@@ -1,0 +1,26 @@
+{
+  "name": "@phil8-li/open-illustration",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "repository": "git+https://github.com/phil8-li/open-illustration.git",
+  "files": [
+    "styles",
+    "skills"
+  ],
+  "exports": {
+    "./styles/*": "./styles/*",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "trace": "node scripts/vectorize-ink.mjs"
+  },
+  "devDependencies": {
+    "potrace": "2.1.8",
+    "sharp": "0.35.5"
+  }
+}

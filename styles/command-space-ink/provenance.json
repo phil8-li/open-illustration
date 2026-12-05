@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "family": "Playful ink · transparent SVG",
+  "date": "2026-09-12",
+  "assetCatalog": "catalog.json",
+  "provenance": "Editable SVG contours traced from reviewed generated ink masters. Raster predecessors remain available for provenance and email compatibility; app and sticker sheet use only transparent paths.",
+  "assets": {
+    "artifacts": {
+      "version": 2,
+      "sha256": "ba25b9dbca828de3dae90bcb35c4531b83861450625780eae4fc6437dc06e97d",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [],
+      "rasterSource": "artwork/artifacts-v1.png",
+      "rasterSha256": "9ed79305fe13e36e7f71f08ec9a297b27d274f883d90f78d96c889763600ea2d",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/artifacts-v2.svg"
+    },
+    "collaboration": {
+      "version": 2,
+      "sha256": "80ec8452471a9eda9bbcdd8ceac2de3bf82381fcd223aac4f9a3e37e58e2512e",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "team"
+      ],
+      "rasterSource": "artwork/collaboration-v1.png",
+      "rasterSha256": "7f7f63dec92fb45515b830d4c41bcbcd5d00132a59ec84f6273e1e4d394bd8c5",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/collaboration-v2.svg"
+    },
+    "context": {
+      "version": 2,
+      "sha256": "e9390117fda2ec8ce4acc958a97d9cf991fae2ae5f69cc43408c1aac782d7ad9",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "team"
+      ],
+      "rasterSource": "artwork/context-v1.png",
+      "rasterSha256": "b402d5b6e0d6528f230f994b0ea3a84ab9e13fe4b497f02d0ba23728b3d87469",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/context-v2.svg"
+    },
+    "first-project": {
+      "version": 2,
+      "sha256": "1a6e53790f5f14253580e2dcf08171f7b31825cd59fe385d293c8631fd324237",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "team"
+      ],
+      "rasterSource": "artwork/first-project-v1.png",
+      "rasterSha256": "e7bc5faa0f1c6f4d0e1881f5982037e7ec351c700c3d51dc09cd198e22338dfc",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/first-project-v2.svg"
+    },
+    "memory": {
+      "version": 2,
+      "sha256": "f8cc68c008d4d53a9923367169eb7b42754b27dc350a18d0e2616975c286bb2d",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [],
+      "rasterSource": "artwork/memory-v1.png",
+      "rasterSha256": "d1db1f543ea212b0681dc41936d9397ca9a7d87ad3c33265c6d754bb8e0e0be8",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/memory-v2.svg"
+    },
+    "share": {
+      "version": 2,
+      "sha256": "8670fc58575f567f0cc641f3c8138121d501a83c7885c80183bd3f8492f00c1f",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "team"
+      ],
+      "rasterSource": "artwork/share-v1.png",
+      "rasterSha256": "4e12e2412c2465e014dd41cbdf86e72cbbe1bd3845c05d05d5c9a4690880ef5c",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/share-v2.svg"
+    },
+    "team": {
+      "version": 2,
+      "sha256": "7aa512ed9edb109c6db61b344f389ea06e910d654825206f512bfa5775c1563c",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [],
+      "rasterSource": "artwork/team-v1.png",
+      "rasterSha256": "d1ea74df02fcff89cb8461c1a2fc9b534b9154846c14008698abda7f1e8281c8",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/team-v2.svg"
+    },
+    "welcome": {
+      "version": 2,
+      "sha256": "2d81a83bb5a38ea354a4d91ce6cb5ea30d327820ac497235fa2cf56f3b563896",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "team"
+      ],
+      "rasterSource": "artwork/welcome-v1.png",
+      "rasterSha256": "76793a2a5685ab63fac8c8e96d867be825d862c0dae745b0e78bf31112912e62",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/welcome-v2.svg"
+    },
+    "sign-in": {
+      "version": 2,
+      "sha256": "bd5914f3d65ef3e38bebca88d5af26281f532f4417fe46dcbb0541093d4a1073",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "memory",
+        "team"
+      ],
+      "rasterSource": "artwork/sign-in-v1.png",
+      "rasterSha256": "1ce3b75c4a0a71c62f54b60c2de781294be4cb638652345849a186ce80f5f70f",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/sign-in-v2.svg"
+    },
+    "notifications": {
+      "version": 2,
+      "sha256": "6bdc41f1ed36d3fe4b2b02ed9230fcc468200f580b6342b91e846bf9e05e1452",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "memory",
+        "team"
+      ],
+      "rasterSource": "artwork/notifications-v1.png",
+      "rasterSha256": "57edabe3dfe4b9602a236e55eec97d712782a3bf11d04b36966f409b07686374",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/notifications-v2.svg"
+    },
+    "chats": {
+      "version": 2,
+      "sha256": "783316e410ef2ed735504e99136a45c794be6a035b33ef175af5a2d4c77af8e9",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "memory",
+        "team"
+      ],
+      "rasterSource": "artwork/chats-v1.png",
+      "rasterSha256": "4265b278a6adcac68f0dab6e7b76639634f802aa4559855ba3b177abee3bf250",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/chats-v2.svg"
+    },
+    "recents": {
+      "version": 2,
+      "sha256": "7f5cd7b705dc95f4a658ca9a70dfb311130b2fb5b285d01bd1a58e9358f1d628",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "memory",
+        "team"
+      ],
+      "rasterSource": "artwork/recents-v1.png",
+      "rasterSha256": "a7d9940e71955225624d2f594cddfe1036a843801212becda463a24f39e911a9",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/recents-v2.svg"
+    },
+    "automations": {
+      "version": 2,
+      "sha256": "e86e6854e70b4413e9aa1260f769185891f7b2209b67bd4b18253d84b8ae0218",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "memory",
+        "team"
+      ],
+      "rasterSource": "artwork/automations-v1.png",
+      "rasterSha256": "5cad85ad657c11341c80eb512c22e7fc8857e2757e38408c0f775eb56ef2d67e",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/automations-v2.svg"
+    },
+    "welcome-canvas": {
+      "version": 1,
+      "sha256": "0b7c9dc437486f075cbf39b8c62e4a70d564da8cedc82104397ee108c83d7e3e",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "memory",
+        "team"
+      ],
+      "rasterSource": "artwork/welcome-canvas-v1.png",
+      "rasterSha256": "bc6d13697c805fe0b9ef1400e5faaeed027cc0b57a956a08cd6fcc514e199ac8",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/welcome-canvas-v1.svg"
+    },
+    "chats-canvas": {
+      "version": 1,
+      "sha256": "727d7cacaa7092909f9b04d733cb3a0d8808948c10e2efeea23bbe364fd4b108",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "welcome-canvas",
+        "team"
+      ],
+      "rasterSource": "artwork/chats-canvas-v1.png",
+      "rasterSha256": "355e76ae288400a7ddcbc4629cb8ba844ff92bd817240d16b2483ffc388454c9",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/chats-canvas-v1.svg"
+    },
+    "notifications-canvas": {
+      "version": 1,
+      "sha256": "a366dd55f9d0f0a76e896dd050ec53cfb370f4f293008b71b5303b99f0b5b129",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "welcome-canvas"
+      ],
+      "rasterSource": "artwork/notifications-canvas-v1.png",
+      "rasterSha256": "fa057801a926a12fc726cafc6b085d33f9194a09d905f9ae6153930b1ad46541",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/notifications-canvas-v1.svg"
+    },
+    "recents-canvas": {
+      "version": 1,
+      "sha256": "ba6a63239bfc29e2886f5f7d382c7203c190fb25b2bc4146a06f08051443b816",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "welcome-canvas"
+      ],
+      "rasterSource": "artwork/recents-canvas-v1.png",
+      "rasterSha256": "3852cc5db6308cae631a6173b460117fa9f1a05d29187b06b938043874049b7f",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/recents-canvas-v1.svg"
+    },
+    "automations-canvas": {
+      "version": 1,
+      "sha256": "8210a5c07c904c6ea381f7e84a70198545dc0f96804906bbd8eac476778f38f6",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "welcome-canvas"
+      ],
+      "rasterSource": "artwork/automations-canvas-v1.png",
+      "rasterSha256": "27bbbd2306c324c5f29ac57c8383b100b65b091ddb8c45c3b3332c339f602a00",
+      "review": "2026-09-12: original and vector contours inspected. Path-only SVG has transparent paper and object interiors, no embedded raster, filter or background paint. New canvas scenes reviewed at520×390; finer outlines and richer purposeful relationships replace enlargement of compact masters.",
+      "svg": "artwork/automations-canvas-v1.svg"
+    },
+    "first-project-micro": {
+      "version": 1,
+      "sha256": "b34fa1d2c18d140dbb04b665684d35aa282cbb56bf709a9a21964aefeaa20ab4",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "first-project",
+        "artifacts"
+      ],
+      "rasterSource": "artwork/first-project-micro-v1.png",
+      "rasterSha256": "bba35a01690566a6a590d7b43cdde4ed66f1cb3021d5dd58af2634bd3c7cb636",
+      "review": "2026-09-13: generated master visually inspected: one connected hand tucks a page into a folder with a recognizable command mark, no private text. Transparent path-only SVG traced for a 64×48 micro-spot frame. Browser review recorded in audit-2026-09-13-micro-spots.md.",
+      "svg": "artwork/first-project-micro-v1.svg"
+    },
+    "add-note-micro": {
+      "version": 1,
+      "sha256": "03982e4a7438224c2eb1d80c5f8d2bfdb86281642009850c8667bde54e53c384",
+      "source": "built-in image_gen; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "first-project-micro"
+      ],
+      "rasterSource": "artwork/add-note-micro-v1.png",
+      "rasterSha256": "db3c130869dcfcf38d9b36e2193abf4682ed07f587c843829dd15656929c97af",
+      "review": "2026-09-13: original inspected: a chunky pencil touches a folded note page and makes a first stroke, with no text or private metadata. Path-only transparent SVG; actual 64×48 card evidence in audit-2026-09-13-micro-spots.md.",
+      "svg": "artwork/add-note-micro-v1.svg"
+    }
+  }
+}

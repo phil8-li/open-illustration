@@ -1,0 +1,22 @@
+# Open Illustration
+
+Editable illustration families from Command Space, with source artwork, provenance and a reusable creation skill.
+
+| Style | Artwork |
+| --- | --- |
+| [Command Space Ink](styles/command-space-ink/README.md) | 20 transparent SVG scenes and their 20 PNG masters |
+| [Command Space Filled](styles/command-space-filled/README.md) | Four archived color compositions and their editable React source |
+
+Download individual assets from the style catalogs or install the tagged package.
+
+```sh
+npm install git+https://github.com/phil8-li/open-illustration.git#v0.1.0
+```
+
+For the web, serve the chosen SVG at a local URL and use an empty alt attribute for decorative artwork. Use the PNG master when an email client needs a raster image. Embed the SVG inline to inherit the host's ink color.
+
+The [illustration skill](skills/command-space-illustrations/SKILL.md) covers story selection, image generation, vector tracing and acceptance. Run `npm test` to check artwork and provenance. See [contributing](CONTRIBUTING.md) for adding a style or animated artwork.
+
+Open Illustration supplies artwork to [Open Design System](https://github.com/phil8-li/open-design-system). Interface glyphs live in [Open Icon Library](https://github.com/phil8-li/open-icon-library).
+
+[MIT license](LICENSE). The Command Space name and marks identify the source project.

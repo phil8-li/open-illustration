@@ -1,0 +1,182 @@
+{
+  "add-note-micro": {
+    "id": "A20",
+    "title": "Make the first mark",
+    "description": "A short pencil makes the first stroke on a note page.",
+    "src": "artwork/add-note-micro-v1.svg",
+    "rasterSrc": "artwork/add-note-micro-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "first-project-micro": {
+    "id": "A19",
+    "title": "A home for the first page",
+    "description": "A hand places the first page into a project folder.",
+    "src": "artwork/first-project-micro-v1.svg",
+    "rasterSrc": "artwork/first-project-micro-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "artifacts": {
+    "id": "A01",
+    "title": "Give an idea a shape",
+    "description": "A helpful paperclip holds project work steady.",
+    "src": "artwork/artifacts-v2.svg",
+    "rasterSrc": "artwork/artifacts-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "memory": {
+    "id": "A02",
+    "title": "Keep what matters",
+    "description": "A person deliberately marks a useful place in a notebook.",
+    "src": "artwork/memory-v2.svg",
+    "rasterSrc": "artwork/memory-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "team": {
+    "id": "A03",
+    "title": "Invite someone to join",
+    "description": "Two people exchange a project invitation.",
+    "src": "artwork/team-v2.svg",
+    "rasterSrc": "artwork/team-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "welcome": {
+    "id": "A04",
+    "title": "A place to begin",
+    "description": "A person enters through an open door held by a pencil.",
+    "src": "artwork/welcome-v2.svg",
+    "rasterSrc": "artwork/welcome-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "context": {
+    "id": "A05",
+    "title": "Bring context together",
+    "description": "Hands gather relevant pages into one clip.",
+    "src": "artwork/context-v2.svg",
+    "rasterSrc": "artwork/context-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "first-project": {
+    "id": "A06",
+    "title": "Start a small place",
+    "description": "A person opens a project folder for its first contribution.",
+    "src": "artwork/first-project-v2.svg",
+    "rasterSrc": "artwork/first-project-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "share": {
+    "id": "A07",
+    "title": "Choose what to share",
+    "description": "A hand selects one page to display while the notebook stays closed.",
+    "src": "artwork/share-v2.svg",
+    "rasterSrc": "artwork/share-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "collaboration": {
+    "id": "A08",
+    "title": "Different things, useful together",
+    "description": "A paperclip and a pencil hold one piece of work together.",
+    "src": "artwork/collaboration-v2.svg",
+    "rasterSrc": "artwork/collaboration-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "sign-in": {
+    "id": "A09",
+    "title": "Unlock your work",
+    "description": "A hand turns a key in the lock on personal work.",
+    "src": "artwork/sign-in-v2.svg",
+    "rasterSrc": "artwork/sign-in-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "notifications": {
+    "id": "A10",
+    "title": "Pick up an update",
+    "description": "A hand lifts a project update from an inbox beside a bell.",
+    "src": "artwork/notifications-v2.svg",
+    "rasterSrc": "artwork/notifications-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "chats": {
+    "id": "A11",
+    "title": "Start a conversation",
+    "description": "Two hands bring speech bubbles together in conversation.",
+    "src": "artwork/chats-v2.svg",
+    "rasterSrc": "artwork/chats-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "recents": {
+    "id": "A12",
+    "title": "Pick up where you left off",
+    "description": "A hand returns to a bookmarked project folder.",
+    "src": "artwork/recents-v2.svg",
+    "rasterSrc": "artwork/recents-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "automations": {
+    "id": "A13",
+    "title": "Choose when work happens",
+    "description": "A hand places a project task on a calendar beside a clock.",
+    "src": "artwork/automations-v2.svg",
+    "rasterSrc": "artwork/automations-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "welcome-canvas": {
+    "id": "A14",
+    "title": "Room for your work",
+    "description": "A person opens a workroom with project pages, references and conversations ready to continue.",
+    "src": "artwork/welcome-canvas-v1.svg",
+    "rasterSrc": "artwork/welcome-canvas-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "chats-canvas": {
+    "id": "A15",
+    "title": "Talk through the work",
+    "description": "People discuss a project with references and shared conversation in view.",
+    "src": "artwork/chats-canvas-v1.svg",
+    "rasterSrc": "artwork/chats-canvas-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "notifications-canvas": {
+    "id": "A16",
+    "title": "From update to understanding",
+    "description": "A person reviews a project update alongside the work it refers to.",
+    "src": "artwork/notifications-canvas-v1.svg",
+    "rasterSrc": "artwork/notifications-canvas-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "recents-canvas": {
+    "id": "A17",
+    "title": "Return to a project",
+    "description": "A person reopens a bookmarked project and lays out its working pages.",
+    "src": "artwork/recents-canvas-v1.svg",
+    "rasterSrc": "artwork/recents-canvas-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "automations-canvas": {
+    "id": "A18",
+    "title": "Give work a schedule",
+    "description": "A person arranges recurring work around a calendar and its results.",
+    "src": "artwork/automations-canvas-v1.svg",
+    "rasterSrc": "artwork/automations-canvas-v1.png",
+    "width": 1448,
+    "height": 1086
+  }
+}
