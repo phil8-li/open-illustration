@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Open Illustration</title>
+  <style>
+    :root { color-scheme:light dark; --paper:light-dark(#f7f4ed,#201e1a); --card:light-dark(#fdfbf6,#292620); --line:light-dark(#ddd5c8,#494235); --ink:light-dark(#262c28,#f4ecde); --muted:light-dark(#5f5b50,#c1b7a4); --link:light-dark(#33563e,#b5dab9); font:15px/1.55 system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); }
+    main { max-width:1180px; margin:auto; padding:clamp(24px,6vw,80px) max(20px,4vw); }
+    header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; column-gap:24px; }
+    h1,h2 { font-family:Georgia,serif; font-weight:normal; letter-spacing:-.045em; }
+    h1 { font-size:clamp(40px,8vw,84px); line-height:1; margin:0; }
+    h2 { font-size:clamp(26px,4vw,42px); line-height:1.1; margin:0 0 12px; }
+    p { color:var(--muted); }
+    a { color:var(--link); text-underline-offset:3px; }
+    a:focus-visible { outline:2px solid var(--link); outline-offset:3px; }
+    nav { display:flex; flex-wrap:wrap; gap:8px 22px; padding:12px 0 16px; border-bottom:1px solid var(--line); }
+    nav a { display:inline-flex; align-items:center; min-height:36px; }
+    section { margin-top:30px; scroll-margin-top:16px; }
+    .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr)); gap:14px; }
+    figure { margin:0; border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden; }
+    figure > svg, figure > img { width:100%; aspect-ratio:4/3; height:auto; display:block; object-fit:contain; padding:20px; }
+    .study { max-width:480px; }
+    figcaption { padding:0 14px 12px; }
+    figcaption strong { display:block; font-weight:650; }
+    figcaption p { margin:4px 0 7px; }
+    figcaption a { display:inline-flex; align-items:center; min-height:34px; margin-right:12px; }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>Open Illustration</h1><a href="https://github.com/phil8-li/open-illustration">GitHub</a></header>
+  <p>Command Space artwork with editable vectors and original ink masters.</p>
+  <nav aria-label="Artwork collections"><a href="#ink">Ink</a><a href="#filled">Filled</a><a href="#studies">Interface studies</a><a href="./skills/command-space-illustrations/SKILL.md">Illustration skill</a></nav>
+  <section id="ink"><h2>Command Space Ink</h2><div class="gallery" id="ink-gallery"></div><p id="status" role="status">Loading the ink catalog…</p></section>
+  <section id="filled"><h2>Command Space Filled</h2><div class="gallery" id="filled-gallery"></div></section>
+  <section id="studies"><h2>Interface studies</h2>
+    <figure class="study">
+      <img src="./styles/interface-studies/banner-in-context.svg" alt="" width="400" height="300" loading="lazy">
+      <figcaption><strong>Banner in context</strong><a href="./styles/interface-studies/banner-in-context.svg">SVG</a></figcaption>
+    </figure>
+  </section>
+</main>
+<noscript><p><a href="./styles/command-space-ink/catalog.json">Read the ink catalog</a></p></noscript>
+<script type="module">
+  const inkBase = "./styles/command-space-ink/"
+  const filledBase = "./styles/command-space-filled/archive/"
+  const namespace = "http://www.w3.org/2000/svg"
+
+  function tile(art, title, description, files) {
+    const figure = document.createElement("figure")
+    const caption = document.createElement("figcaption")
+    const label = document.createElement("strong")
+    label.textContent = title
+    caption.append(label)
+    if (description) {
+      const note = document.createElement("p")
+      note.textContent = description
+      caption.append(note)
+    }
+    for (const [format, url] of files) {
+      const link = document.createElement("a")
+      link.href = url
+      link.textContent = format
+      link.setAttribute("aria-label", title + " " + format)
+      caption.append(link)
+    }
+    figure.append(art, caption)
+    return figure
+  }
+
+  const filledGallery = document.querySelector("#filled-gallery")
+  for (const [name, label] of [["welcome", "Welcome"], ["first-project", "First project"], ["artifacts", "Artifacts"], ["team", "Team"]]) {
+    const path = filledBase + name + ".svg"
+    const image = new Image(400, 300)
+    image.src = path
+    image.loading = "lazy"
+    image.alt = ""
+    filledGallery.append(tile(image, label, "", [["SVG", path]]))
+  }
+
+  const status = document.querySelector("#status")
+  try {
+    const response = await fetch(inkBase + "catalog.json")
+    if (!response.ok) throw new Error("Catalog unavailable")
+    const gallery = document.querySelector("#ink-gallery")
+    for (const asset of Object.values(await response.json())) {
+      const svg = document.createElementNS(namespace, "svg")
+      svg.setAttribute("viewBox", `0 0 ${asset.width} ${asset.height}`)
+      svg.setAttribute("aria-hidden", "true")
+      const use = document.createElementNS(namespace, "use")
+      use.setAttribute("href", inkBase + asset.src + "#ink")
+      svg.append(use)
+      gallery.append(tile(svg, asset.title, asset.description, [["SVG", inkBase + asset.src], ["PNG master", inkBase + asset.rasterSrc]]))
+    }
+    status.hidden = true
+  } catch {
+    status.textContent = "The ink catalog could not load."
+  }
+</script>
+</body>
+</html>

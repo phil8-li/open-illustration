@@ -32,3 +32,7 @@ import { Illustration } from "@phil8-li/open-illustration/react"
 ```
 
 Import `LegacyIllustration` from `@phil8-li/open-illustration/react/filled` for the four editable color compositions. Set `--workspace-theme-color` on a parent and pass a local `texture` recipe when needed.
+
+## Specimen sheet
+
+Run `python3 -m http.server 8095 --bind 127.0.0.1` from the repository root and open the [illustration specimen sheet](http://localhost:8095/).
