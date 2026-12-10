@@ -20,3 +20,13 @@ The [illustration skill](skills/command-space-illustrations/SKILL.md) covers sto
 Open Illustration supplies artwork to [Open Design System](https://github.com/phil8-li/open-design-system). Interface glyphs live in [Open Icon Library](https://github.com/phil8-li/open-icon-library).
 
 [MIT license](LICENSE). The Command Space name and marks identify the source project.
+
+## React and interface studies
+
+[Interface studies](styles/interface-studies/README.md) contains the banner-in-context illustration. The `./react` export includes Command Space's ink renderer, frame, size selection and micro-spots. Serve the SVGs together at a same-origin URL and pass that URL as `assetBase`.
+
+```tsx
+import { Illustration } from "@phil8-li/open-illustration/react"
+
+<Illustration name="welcome" assetBase="/illustrations" />
+```

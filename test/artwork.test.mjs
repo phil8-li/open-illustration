@@ -30,3 +30,14 @@ test("the ink catalog covers every asset and matches reviewed provenance", async
   const files = await readdir(new URL("artwork/", style))
   assert.deepEqual(files.map(name => `artwork/${name}`).sort(), listed.sort())
 })
+
+test("the public renderer uses the same asset inventory, sizing and local paths", async () => {
+  const { illustrationCatalog, illustrationSizeFor, microSpotIllustrations } = await import("../dist/ink.js")
+  assert.deepEqual(Object.keys(illustrationCatalog).sort(), Object.keys(catalog).sort())
+  for (const [name, asset] of Object.entries(illustrationCatalog)) {
+    assert.equal(catalog[name].src, "artwork/" + asset.src.split("/").at(-1))
+    assert.equal(catalog[name].rasterSrc, "artwork/" + asset.rasterSrc.split("/").at(-1))
+  }
+  assert.equal(illustrationSizeFor(microSpotIllustrations["add-note"]), "micro-spot")
+  assert.match(await readFile(new URL("../styles/interface-studies/banner-in-context.svg", import.meta.url), "utf8"), /<svg\b/)
+})

@@ -1,0 +1,357 @@
+/** One asset and story catalog for the app, review gallery and email. */
+export declare const illustrationCatalog: {
+    readonly "add-note-micro": {
+        readonly id: "A20";
+        readonly title: "Make the first mark";
+        readonly description: "A short pencil makes the first stroke on a note page.";
+        readonly src: "/illustrations/add-note-micro-v1.svg";
+        readonly rasterSrc: "/illustrations/add-note-micro-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "first-project-micro": {
+        readonly id: "A19";
+        readonly title: "A home for the first page";
+        readonly description: "A hand places the first page into a project folder.";
+        readonly src: "/illustrations/first-project-micro-v1.svg";
+        readonly rasterSrc: "/illustrations/first-project-micro-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly artifacts: {
+        readonly id: "A01";
+        readonly title: "Give an idea a shape";
+        readonly description: "A helpful paperclip holds project work steady.";
+        readonly src: "/illustrations/artifacts-v2.svg";
+        readonly rasterSrc: "/illustrations/artifacts-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly memory: {
+        readonly id: "A02";
+        readonly title: "Keep what matters";
+        readonly description: "A person deliberately marks a useful place in a notebook.";
+        readonly src: "/illustrations/memory-v2.svg";
+        readonly rasterSrc: "/illustrations/memory-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly team: {
+        readonly id: "A03";
+        readonly title: "Invite someone to join";
+        readonly description: "Two people exchange a project invitation.";
+        readonly src: "/illustrations/team-v2.svg";
+        readonly rasterSrc: "/illustrations/team-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly welcome: {
+        readonly id: "A04";
+        readonly title: "A place to begin";
+        readonly description: "A person enters through an open door held by a pencil.";
+        readonly src: "/illustrations/welcome-v2.svg";
+        readonly rasterSrc: "/illustrations/welcome-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly context: {
+        readonly id: "A05";
+        readonly title: "Bring context together";
+        readonly description: "Hands gather relevant pages into one clip.";
+        readonly src: "/illustrations/context-v2.svg";
+        readonly rasterSrc: "/illustrations/context-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "first-project": {
+        readonly id: "A06";
+        readonly title: "Start a small place";
+        readonly description: "A person opens a project folder for its first contribution.";
+        readonly src: "/illustrations/first-project-v2.svg";
+        readonly rasterSrc: "/illustrations/first-project-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly share: {
+        readonly id: "A07";
+        readonly title: "Choose what to share";
+        readonly description: "A hand selects one page to display while the notebook stays closed.";
+        readonly src: "/illustrations/share-v2.svg";
+        readonly rasterSrc: "/illustrations/share-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly collaboration: {
+        readonly id: "A08";
+        readonly title: "Different things, useful together";
+        readonly description: "A paperclip and a pencil hold one piece of work together.";
+        readonly src: "/illustrations/collaboration-v2.svg";
+        readonly rasterSrc: "/illustrations/collaboration-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "sign-in": {
+        readonly id: "A09";
+        readonly title: "Unlock your work";
+        readonly description: "A hand turns a key in the lock on personal work.";
+        readonly src: "/illustrations/sign-in-v2.svg";
+        readonly rasterSrc: "/illustrations/sign-in-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly notifications: {
+        readonly id: "A10";
+        readonly title: "Pick up an update";
+        readonly description: "A hand lifts a project update from an inbox beside a bell.";
+        readonly src: "/illustrations/notifications-v2.svg";
+        readonly rasterSrc: "/illustrations/notifications-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly chats: {
+        readonly id: "A11";
+        readonly title: "Start a conversation";
+        readonly description: "Two hands bring speech bubbles together in conversation.";
+        readonly src: "/illustrations/chats-v2.svg";
+        readonly rasterSrc: "/illustrations/chats-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly recents: {
+        readonly id: "A12";
+        readonly title: "Pick up where you left off";
+        readonly description: "A hand returns to a bookmarked project folder.";
+        readonly src: "/illustrations/recents-v2.svg";
+        readonly rasterSrc: "/illustrations/recents-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly automations: {
+        readonly id: "A13";
+        readonly title: "Choose when work happens";
+        readonly description: "A hand places a project task on a calendar beside a clock.";
+        readonly src: "/illustrations/automations-v2.svg";
+        readonly rasterSrc: "/illustrations/automations-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "welcome-canvas": {
+        readonly id: "A14";
+        readonly title: "Room for your work";
+        readonly description: "A person opens a workroom with project pages, references and conversations ready to continue.";
+        readonly src: "/illustrations/welcome-canvas-v1.svg";
+        readonly rasterSrc: "/illustrations/welcome-canvas-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "chats-canvas": {
+        readonly id: "A15";
+        readonly title: "Talk through the work";
+        readonly description: "People discuss a project with references and shared conversation in view.";
+        readonly src: "/illustrations/chats-canvas-v1.svg";
+        readonly rasterSrc: "/illustrations/chats-canvas-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "notifications-canvas": {
+        readonly id: "A16";
+        readonly title: "From update to understanding";
+        readonly description: "A person reviews a project update alongside the work it refers to.";
+        readonly src: "/illustrations/notifications-canvas-v1.svg";
+        readonly rasterSrc: "/illustrations/notifications-canvas-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "recents-canvas": {
+        readonly id: "A17";
+        readonly title: "Return to a project";
+        readonly description: "A person reopens a bookmarked project and lays out its working pages.";
+        readonly src: "/illustrations/recents-canvas-v1.svg";
+        readonly rasterSrc: "/illustrations/recents-canvas-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "automations-canvas": {
+        readonly id: "A18";
+        readonly title: "Give work a schedule";
+        readonly description: "A person arranges recurring work around a calendar and its results.";
+        readonly src: "/illustrations/automations-canvas-v1.svg";
+        readonly rasterSrc: "/illustrations/automations-canvas-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+};
+export type IllustrationName = keyof typeof illustrationCatalog;
+export declare const illustrationNames: IllustrationName[];
+export type IllustrationSize = "micro-spot" | "inline" | "compact" | "spot" | "hero" | "canvas";
+export declare const illustrationWidths: Record<IllustrationSize, number>;
+/** Card actions select their dedicated small composition here, never at a call site. */
+export declare const microSpotIllustrations: {
+    readonly "create-project": "first-project-micro";
+    readonly "add-note": "add-note-micro";
+};
+export type MicroSpotAction = keyof typeof microSpotIllustrations;
+export declare function isMicroSpotIllustration(name: IllustrationName): boolean;
+/** Micro compositions and larger stories cannot silently trade display sizes. */
+export declare function illustrationSizeFor(name: IllustrationName, requested?: IllustrationSize): IllustrationSize;
+export declare function illustrationAsset(name: IllustrationName): {
+    readonly id: "A20";
+    readonly title: "Make the first mark";
+    readonly description: "A short pencil makes the first stroke on a note page.";
+    readonly src: "/illustrations/add-note-micro-v1.svg";
+    readonly rasterSrc: "/illustrations/add-note-micro-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A19";
+    readonly title: "A home for the first page";
+    readonly description: "A hand places the first page into a project folder.";
+    readonly src: "/illustrations/first-project-micro-v1.svg";
+    readonly rasterSrc: "/illustrations/first-project-micro-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A01";
+    readonly title: "Give an idea a shape";
+    readonly description: "A helpful paperclip holds project work steady.";
+    readonly src: "/illustrations/artifacts-v2.svg";
+    readonly rasterSrc: "/illustrations/artifacts-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A02";
+    readonly title: "Keep what matters";
+    readonly description: "A person deliberately marks a useful place in a notebook.";
+    readonly src: "/illustrations/memory-v2.svg";
+    readonly rasterSrc: "/illustrations/memory-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A03";
+    readonly title: "Invite someone to join";
+    readonly description: "Two people exchange a project invitation.";
+    readonly src: "/illustrations/team-v2.svg";
+    readonly rasterSrc: "/illustrations/team-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A04";
+    readonly title: "A place to begin";
+    readonly description: "A person enters through an open door held by a pencil.";
+    readonly src: "/illustrations/welcome-v2.svg";
+    readonly rasterSrc: "/illustrations/welcome-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A05";
+    readonly title: "Bring context together";
+    readonly description: "Hands gather relevant pages into one clip.";
+    readonly src: "/illustrations/context-v2.svg";
+    readonly rasterSrc: "/illustrations/context-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A06";
+    readonly title: "Start a small place";
+    readonly description: "A person opens a project folder for its first contribution.";
+    readonly src: "/illustrations/first-project-v2.svg";
+    readonly rasterSrc: "/illustrations/first-project-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A07";
+    readonly title: "Choose what to share";
+    readonly description: "A hand selects one page to display while the notebook stays closed.";
+    readonly src: "/illustrations/share-v2.svg";
+    readonly rasterSrc: "/illustrations/share-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A08";
+    readonly title: "Different things, useful together";
+    readonly description: "A paperclip and a pencil hold one piece of work together.";
+    readonly src: "/illustrations/collaboration-v2.svg";
+    readonly rasterSrc: "/illustrations/collaboration-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A09";
+    readonly title: "Unlock your work";
+    readonly description: "A hand turns a key in the lock on personal work.";
+    readonly src: "/illustrations/sign-in-v2.svg";
+    readonly rasterSrc: "/illustrations/sign-in-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A10";
+    readonly title: "Pick up an update";
+    readonly description: "A hand lifts a project update from an inbox beside a bell.";
+    readonly src: "/illustrations/notifications-v2.svg";
+    readonly rasterSrc: "/illustrations/notifications-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A11";
+    readonly title: "Start a conversation";
+    readonly description: "Two hands bring speech bubbles together in conversation.";
+    readonly src: "/illustrations/chats-v2.svg";
+    readonly rasterSrc: "/illustrations/chats-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A12";
+    readonly title: "Pick up where you left off";
+    readonly description: "A hand returns to a bookmarked project folder.";
+    readonly src: "/illustrations/recents-v2.svg";
+    readonly rasterSrc: "/illustrations/recents-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A13";
+    readonly title: "Choose when work happens";
+    readonly description: "A hand places a project task on a calendar beside a clock.";
+    readonly src: "/illustrations/automations-v2.svg";
+    readonly rasterSrc: "/illustrations/automations-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A14";
+    readonly title: "Room for your work";
+    readonly description: "A person opens a workroom with project pages, references and conversations ready to continue.";
+    readonly src: "/illustrations/welcome-canvas-v1.svg";
+    readonly rasterSrc: "/illustrations/welcome-canvas-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A15";
+    readonly title: "Talk through the work";
+    readonly description: "People discuss a project with references and shared conversation in view.";
+    readonly src: "/illustrations/chats-canvas-v1.svg";
+    readonly rasterSrc: "/illustrations/chats-canvas-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A16";
+    readonly title: "From update to understanding";
+    readonly description: "A person reviews a project update alongside the work it refers to.";
+    readonly src: "/illustrations/notifications-canvas-v1.svg";
+    readonly rasterSrc: "/illustrations/notifications-canvas-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A17";
+    readonly title: "Return to a project";
+    readonly description: "A person reopens a bookmarked project and lays out its working pages.";
+    readonly src: "/illustrations/recents-canvas-v1.svg";
+    readonly rasterSrc: "/illustrations/recents-canvas-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A18";
+    readonly title: "Give work a schedule";
+    readonly description: "A person arranges recurring work around a calendar and its results.";
+    readonly src: "/illustrations/automations-canvas-v1.svg";
+    readonly rasterSrc: "/illustrations/automations-canvas-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+};
