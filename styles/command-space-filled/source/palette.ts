@@ -1,6 +1,6 @@
 /** Artwork paint recipes, not new interface token rungs. The primary is the
  * theme's exact published color, so prepaint, previews and nested themes agree. */
-const primary = "var(--workspace-theme-color, var(--sem-background-inverse))";
+const primary = "var(--workspace-theme-color, var(--sem-background-inverse, #22303F))";
 const ink = "#22303F";
 const paper = "#F2EDE3";
 // Keep the opposite hue quiet and legible even for extreme primary colors.

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "styles/command-space-filled/source",
+    "outDir": "dist/filled"
+  },
+  "include": ["styles/command-space-filled/source"]
+}

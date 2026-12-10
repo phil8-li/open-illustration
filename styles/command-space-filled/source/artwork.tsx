@@ -1,4 +1,4 @@
-import { illustrationPalette as p } from "./palette";
+import { illustrationPalette as p } from "./palette.js";
 
 // Original SVG compositions interpreting the approved Open Space grammar.
 // These are editable filled contours, not embedded or traced raster artwork.

@@ -1,0 +1,6 @@
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+/** Paint the supplied texture and clip it to the editable drawing's alpha. */
+export function IllustrationTexture({ id, recipe, width }) {
+    const image = "image" in recipe;
+    return (_jsxs("filter", { id: id, x: "0", y: "0", width: "400", height: "300", filterUnits: "userSpaceOnUse", colorInterpolationFilters: "sRGB", children: [image ? _jsxs(_Fragment, { children: [_jsx("feImage", { href: recipe.image, x: "0", y: "0", width: recipe.tileSize * 400 / width, height: recipe.tileSize * 400 / width, preserveAspectRatio: "none", imageRendering: "pixelated" }), _jsx("feTile", {}), _jsx("feComponentTransfer", { children: _jsx("feFuncA", { type: "table", tableValues: `${recipe.alpha} ${recipe.alpha}` }) })] }) : _jsxs(_Fragment, { children: [_jsx("feTurbulence", { type: "fractalNoise", baseFrequency: recipe.frequency.split(" ").map(value => Number(value) * width / 400).join(" "), numOctaves: recipe.octaves, stitchTiles: "stitch", seed: recipe.seed }), _jsx("feColorMatrix", { type: "matrix", values: recipe.neutralAlphaMatrix })] }), _jsx("feBlend", { in2: "SourceGraphic", mode: recipe.blend }), _jsx("feComposite", { in2: "SourceAlpha", operator: "in" })] }));
+}

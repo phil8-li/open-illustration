@@ -30,3 +30,5 @@ import { Illustration } from "@phil8-li/open-illustration/react"
 
 <Illustration name="welcome" assetBase="/illustrations" />
 ```
+
+Import `LegacyIllustration` from `@phil8-li/open-illustration/react/filled` for the four editable color compositions. Set `--workspace-theme-color` on a parent and pass a local `texture` recipe when needed.
