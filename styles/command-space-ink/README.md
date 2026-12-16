@@ -12,4 +12,4 @@ The [catalog](catalog.json) gives each scene's SVG, PNG, title and description. 
 
 | Micro-spot | Compact | Canvas |
 | --- | --- | --- |
-| ![Pencil on a page](artwork/add-note-micro-v1.svg) | ![Working together](artwork/collaboration-v2.svg) | ![Workroom](artwork/welcome-canvas-v1.svg) |
+| ![Pencil on a page](artwork/add-note-micro-v2.svg) | ![Working together](artwork/collaboration-v3.svg) | ![Workroom](artwork/welcome-canvas-v2.svg) |
