@@ -1,0 +1,1549 @@
+{
+  "name": "chats-canvas",
+  "id": "A15",
+  "title": "Talk through the work",
+  "description": "People discuss a project with references and shared conversation in view.",
+  "src": "artwork/chats-canvas-v2.svg",
+  "width": 1448,
+  "height": 1086,
+  "subpathCount": 206,
+  "islandCount": 70,
+  "islands": [
+    {
+      "id": 0,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        131,
+        192,
+        1318,
+        978
+      ],
+      "centroid": [
+        715,
+        591
+      ],
+      "inkArea": 156795,
+      "bboxArea": 932982,
+      "subpaths": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        18,
+        19,
+        20,
+        21,
+        23,
+        24,
+        25,
+        26,
+        29,
+        30,
+        31,
+        32,
+        34,
+        37,
+        39,
+        40,
+        42,
+        43,
+        44,
+        46,
+        47,
+        49,
+        51,
+        52,
+        53,
+        54,
+        55,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        67,
+        68,
+        73,
+        74,
+        79,
+        80,
+        81,
+        82,
+        84,
+        85,
+        87,
+        88,
+        91,
+        97,
+        100,
+        101,
+        103,
+        105,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        116,
+        117,
+        121,
+        122,
+        123,
+        124,
+        125,
+        127,
+        128,
+        133,
+        139,
+        143,
+        145,
+        146,
+        147,
+        149,
+        151,
+        153,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        165,
+        166,
+        167,
+        169,
+        170,
+        172,
+        177,
+        181,
+        182,
+        183,
+        184,
+        185,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205
+      ]
+    },
+    {
+      "id": 1,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        573,
+        109,
+        897,
+        319
+      ],
+      "centroid": [
+        732,
+        204
+      ],
+      "inkArea": 6547,
+      "bboxArea": 68040,
+      "subpaths": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "id": 2,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        717,
+        633,
+        901,
+        725
+      ],
+      "centroid": [
+        813,
+        679
+      ],
+      "inkArea": 2385,
+      "bboxArea": 16928,
+      "subpaths": [
+        106,
+        107
+      ]
+    },
+    {
+      "id": 3,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        949,
+        597,
+        1043,
+        642
+      ],
+      "centroid": [
+        995,
+        620
+      ],
+      "inkArea": 1082,
+      "bboxArea": 4230,
+      "subpaths": [
+        89,
+        92,
+        95,
+        96,
+        99,
+        104
+      ]
+    },
+    {
+      "id": 4,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        617,
+        553,
+        700,
+        602
+      ],
+      "centroid": [
+        659,
+        578
+      ],
+      "inkArea": 845,
+      "bboxArea": 4067,
+      "subpaths": [
+        66,
+        69
+      ]
+    },
+    {
+      "id": 5,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        867,
+        715,
+        1059,
+        726
+      ],
+      "centroid": [
+        969,
+        720
+      ],
+      "inkArea": 735,
+      "bboxArea": 2112,
+      "subpaths": [
+        142
+      ]
+    },
+    {
+      "id": 6,
+      "depth": 2,
+      "enclosingIsland": 1,
+      "bbox": [
+        612,
+        151,
+        715,
+        167
+      ],
+      "centroid": [
+        664,
+        158
+      ],
+      "inkArea": 492,
+      "bboxArea": 1648,
+      "subpaths": [
+        2
+      ]
+    },
+    {
+      "id": 7,
+      "depth": 2,
+      "enclosingIsland": 1,
+      "bbox": [
+        615,
+        180,
+        715,
+        196
+      ],
+      "centroid": [
+        664,
+        188
+      ],
+      "inkArea": 472,
+      "bboxArea": 1600,
+      "subpaths": [
+        4
+      ]
+    },
+    {
+      "id": 8,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        514,
+        362,
+        590,
+        375
+      ],
+      "centroid": [
+        552,
+        369
+      ],
+      "inkArea": 300,
+      "bboxArea": 988,
+      "subpaths": [
+        41
+      ]
+    },
+    {
+      "id": 9,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        509,
+        384,
+        584,
+        397
+      ],
+      "centroid": [
+        545,
+        391
+      ],
+      "inkArea": 285,
+      "bboxArea": 975,
+      "subpaths": [
+        45
+      ]
+    },
+    {
+      "id": 10,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        504,
+        406,
+        577,
+        419
+      ],
+      "centroid": [
+        541,
+        412
+      ],
+      "inkArea": 282,
+      "bboxArea": 949,
+      "subpaths": [
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "depth": 2,
+      "enclosingIsland": 1,
+      "bbox": [
+        762,
+        235,
+        854,
+        245
+      ],
+      "centroid": [
+        809,
+        240
+      ],
+      "inkArea": 436,
+      "bboxArea": 920,
+      "subpaths": [
+        16
+      ]
+    },
+    {
+      "id": 12,
+      "depth": 2,
+      "enclosingIsland": 1,
+      "bbox": [
+        775,
+        207,
+        858,
+        218
+      ],
+      "centroid": [
+        815,
+        213
+      ],
+      "inkArea": 396,
+      "bboxArea": 913,
+      "subpaths": [
+        10
+      ]
+    },
+    {
+      "id": 13,
+      "depth": 4,
+      "enclosingIsland": 2,
+      "bbox": [
+        772,
+        672,
+        845,
+        684
+      ],
+      "centroid": [
+        809,
+        678
+      ],
+      "inkArea": 227,
+      "bboxArea": 876,
+      "subpaths": [
+        126
+      ]
+    },
+    {
+      "id": 14,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        422,
+        233,
+        453,
+        261
+      ],
+      "centroid": [
+        438,
+        247
+      ],
+      "inkArea": 255,
+      "bboxArea": 868,
+      "subpaths": [
+        15
+      ]
+    },
+    {
+      "id": 15,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        979,
+        247,
+        1003,
+        282
+      ],
+      "centroid": [
+        991,
+        265
+      ],
+      "inkArea": 278,
+      "bboxArea": 840,
+      "subpaths": [
+        17
+      ]
+    },
+    {
+      "id": 16,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        950,
+        283,
+        988,
+        303
+      ],
+      "centroid": [
+        969,
+        293
+      ],
+      "inkArea": 277,
+      "bboxArea": 760,
+      "subpaths": [
+        28
+      ]
+    },
+    {
+      "id": 17,
+      "depth": 4,
+      "enclosingIsland": 2,
+      "bbox": [
+        762,
+        684,
+        825,
+        696
+      ],
+      "centroid": [
+        794,
+        690
+      ],
+      "inkArea": 182,
+      "bboxArea": 756,
+      "subpaths": [
+        129
+      ]
+    },
+    {
+      "id": 18,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        516,
+        325,
+        542,
+        349
+      ],
+      "centroid": [
+        529,
+        337
+      ],
+      "inkArea": 286,
+      "bboxArea": 624,
+      "subpaths": [
+        35,
+        36
+      ]
+    },
+    {
+      "id": 19,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        431,
+        576,
+        462,
+        596
+      ],
+      "centroid": [
+        447,
+        586
+      ],
+      "inkArea": 72,
+      "bboxArea": 620,
+      "subpaths": [
+        77
+      ]
+    },
+    {
+      "id": 20,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        498,
+        426,
+        551,
+        436
+      ],
+      "centroid": [
+        524,
+        431
+      ],
+      "inkArea": 209,
+      "bboxArea": 530,
+      "subpaths": [
+        50
+      ]
+    },
+    {
+      "id": 21,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        851,
+        594,
+        909,
+        603
+      ],
+      "centroid": [
+        881,
+        598
+      ],
+      "inkArea": 127,
+      "bboxArea": 522,
+      "subpaths": [
+        86
+      ]
+    },
+    {
+      "id": 22,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        841,
+        604,
+        896,
+        613
+      ],
+      "centroid": [
+        868,
+        608
+      ],
+      "inkArea": 123,
+      "bboxArea": 495,
+      "subpaths": [
+        94
+      ]
+    },
+    {
+      "id": 23,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        428,
+        280,
+        467,
+        292
+      ],
+      "centroid": [
+        448,
+        286
+      ],
+      "inkArea": 260,
+      "bboxArea": 468,
+      "subpaths": [
+        27
+      ]
+    },
+    {
+      "id": 24,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        961,
+        725,
+        1052,
+        730
+      ],
+      "centroid": [
+        1011,
+        728
+      ],
+      "inkArea": 158,
+      "bboxArea": 455,
+      "subpaths": [
+        152
+      ]
+    },
+    {
+      "id": 25,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        679,
+        464,
+        700,
+        485
+      ],
+      "centroid": [
+        690,
+        475
+      ],
+      "inkArea": 226,
+      "bboxArea": 441,
+      "subpaths": [
+        56,
+        57
+      ]
+    },
+    {
+      "id": 26,
+      "depth": 4,
+      "enclosingIsland": 2,
+      "bbox": [
+        780,
+        649,
+        807,
+        665
+      ],
+      "centroid": [
+        794,
+        657
+      ],
+      "inkArea": 193,
+      "bboxArea": 432,
+      "subpaths": [
+        118,
+        119
+      ]
+    },
+    {
+      "id": 27,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        554,
+        338,
+        598,
+        347
+      ],
+      "centroid": [
+        576,
+        343
+      ],
+      "inkArea": 164,
+      "bboxArea": 396,
+      "subpaths": [
+        38
+      ]
+    },
+    {
+      "id": 28,
+      "depth": 4,
+      "enclosingIsland": 2,
+      "bbox": [
+        816,
+        659,
+        859,
+        668
+      ],
+      "centroid": [
+        838,
+        663
+      ],
+      "inkArea": 126,
+      "bboxArea": 387,
+      "subpaths": [
+        120
+      ]
+    },
+    {
+      "id": 29,
+      "depth": 4,
+      "enclosingIsland": 4,
+      "bbox": [
+        630,
+        569,
+        686,
+        575
+      ],
+      "centroid": [
+        660,
+        572
+      ],
+      "inkArea": 221,
+      "bboxArea": 336,
+      "subpaths": [
+        75
+      ]
+    },
+    {
+      "id": 30,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        711,
+        477,
+        750,
+        485
+      ],
+      "centroid": [
+        731,
+        481
+      ],
+      "inkArea": 127,
+      "bboxArea": 312,
+      "subpaths": [
+        58
+      ]
+    },
+    {
+      "id": 31,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1265,
+        758,
+        1270,
+        798
+      ],
+      "centroid": [
+        1268,
+        778
+      ],
+      "inkArea": 84,
+      "bboxArea": 200,
+      "subpaths": [
+        171
+      ]
+    },
+    {
+      "id": 32,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1132,
+        608,
+        1142,
+        626
+      ],
+      "centroid": [
+        1137,
+        617
+      ],
+      "inkArea": 19,
+      "bboxArea": 180,
+      "subpaths": [
+        98
+      ]
+    },
+    {
+      "id": 33,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1256,
+        721,
+        1260,
+        763
+      ],
+      "centroid": [
+        1258,
+        743
+      ],
+      "inkArea": 66,
+      "bboxArea": 168,
+      "subpaths": [
+        148
+      ]
+    },
+    {
+      "id": 34,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        393,
+        688,
+        447,
+        691
+      ],
+      "centroid": [
+        417,
+        690
+      ],
+      "inkArea": 83,
+      "bboxArea": 162,
+      "subpaths": [
+        132
+      ]
+    },
+    {
+      "id": 35,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        271,
+        694,
+        324,
+        697
+      ],
+      "centroid": [
+        295,
+        696
+      ],
+      "inkArea": 89,
+      "bboxArea": 159,
+      "subpaths": [
+        137
+      ]
+    },
+    {
+      "id": 36,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        954,
+        623,
+        983,
+        628
+      ],
+      "centroid": [
+        967,
+        626
+      ],
+      "inkArea": 50,
+      "bboxArea": 145,
+      "subpaths": [
+        102
+      ]
+    },
+    {
+      "id": 37,
+      "depth": 4,
+      "enclosingIsland": 4,
+      "bbox": [
+        636,
+        582,
+        670,
+        586
+      ],
+      "centroid": [
+        653,
+        584
+      ],
+      "inkArea": 87,
+      "bboxArea": 136,
+      "subpaths": [
+        83
+      ]
+    },
+    {
+      "id": 38,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        359,
+        265,
+        367,
+        277
+      ],
+      "centroid": [
+        363,
+        271
+      ],
+      "inkArea": 70,
+      "bboxArea": 96,
+      "subpaths": [
+        22
+      ]
+    },
+    {
+      "id": 39,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        269,
+        646,
+        276,
+        658
+      ],
+      "centroid": [
+        272,
+        652
+      ],
+      "inkArea": 12,
+      "bboxArea": 84,
+      "subpaths": [
+        115
+      ]
+    },
+    {
+      "id": 40,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1050,
+        304,
+        1057,
+        315
+      ],
+      "centroid": [
+        1053,
+        309
+      ],
+      "inkArea": 59,
+      "bboxArea": 77,
+      "subpaths": [
+        33
+      ]
+    },
+    {
+      "id": 41,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        361,
+        769,
+        364,
+        789
+      ],
+      "centroid": [
+        363,
+        779
+      ],
+      "inkArea": 40,
+      "bboxArea": 60,
+      "subpaths": [
+        174
+      ]
+    },
+    {
+      "id": 42,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        463,
+        570,
+        470,
+        576
+      ],
+      "centroid": [
+        466,
+        573
+      ],
+      "inkArea": 12,
+      "bboxArea": 42,
+      "subpaths": [
+        76
+      ]
+    },
+    {
+      "id": 43,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        220,
+        788,
+        225,
+        796
+      ],
+      "centroid": [
+        223,
+        792
+      ],
+      "inkArea": 9,
+      "bboxArea": 40,
+      "subpaths": [
+        179
+      ]
+    },
+    {
+      "id": 44,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1272,
+        755,
+        1274,
+        771
+      ],
+      "centroid": [
+        1273,
+        764
+      ],
+      "inkArea": 18,
+      "bboxArea": 32,
+      "subpaths": [
+        168
+      ]
+    },
+    {
+      "id": 45,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1265,
+        740,
+        1267,
+        753
+      ],
+      "centroid": [
+        1266,
+        747
+      ],
+      "inkArea": 14,
+      "bboxArea": 26,
+      "subpaths": [
+        164
+      ]
+    },
+    {
+      "id": 46,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1273,
+        773,
+        1275,
+        784
+      ],
+      "centroid": [
+        1274,
+        779
+      ],
+      "inkArea": 17,
+      "bboxArea": 22,
+      "subpaths": [
+        176
+      ]
+    },
+    {
+      "id": 47,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        422,
+        598,
+        427,
+        602
+      ],
+      "centroid": [
+        424,
+        600
+      ],
+      "inkArea": 8,
+      "bboxArea": 20,
+      "subpaths": [
+        90
+      ]
+    },
+    {
+      "id": 48,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        521,
+        558,
+        541,
+        559
+      ],
+      "centroid": [
+        531,
+        559
+      ],
+      "inkArea": 7,
+      "bboxArea": 20,
+      "subpaths": [
+        70
+      ]
+    },
+    {
+      "id": 49,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        472,
+        566,
+        477,
+        570
+      ],
+      "centroid": [
+        475,
+        568
+      ],
+      "inkArea": 4,
+      "bboxArea": 20,
+      "subpaths": [
+        72
+      ]
+    },
+    {
+      "id": 50,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        456,
+        691,
+        465,
+        693
+      ],
+      "centroid": [
+        460,
+        692
+      ],
+      "inkArea": 13,
+      "bboxArea": 18,
+      "subpaths": [
+        135
+      ]
+    },
+    {
+      "id": 51,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1245,
+        694,
+        1247,
+        703
+      ],
+      "centroid": [
+        1246,
+        698
+      ],
+      "inkArea": 13,
+      "bboxArea": 18,
+      "subpaths": [
+        138
+      ]
+    },
+    {
+      "id": 52,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        378,
+        688,
+        385,
+        690
+      ],
+      "centroid": [
+        382,
+        689
+      ],
+      "inkArea": 10,
+      "bboxArea": 14,
+      "subpaths": [
+        131
+      ]
+    },
+    {
+      "id": 53,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1246,
+        707,
+        1248,
+        714
+      ],
+      "centroid": [
+        1247,
+        711
+      ],
+      "inkArea": 10,
+      "bboxArea": 14,
+      "subpaths": [
+        141
+      ]
+    },
+    {
+      "id": 54,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        333,
+        697,
+        340,
+        699
+      ],
+      "centroid": [
+        336,
+        698
+      ],
+      "inkArea": 7,
+      "bboxArea": 14,
+      "subpaths": [
+        140
+      ]
+    },
+    {
+      "id": 55,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1247,
+        726,
+        1249,
+        732
+      ],
+      "centroid": [
+        1248,
+        729
+      ],
+      "inkArea": 9,
+      "bboxArea": 12,
+      "subpaths": [
+        154
+      ]
+    },
+    {
+      "id": 56,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        416,
+        602,
+        420,
+        605
+      ],
+      "centroid": [
+        418,
+        603
+      ],
+      "inkArea": 4,
+      "bboxArea": 12,
+      "subpaths": [
+        93
+      ]
+    },
+    {
+      "id": 57,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        466,
+        576,
+        470,
+        579
+      ],
+      "centroid": [
+        468,
+        578
+      ],
+      "inkArea": 4,
+      "bboxArea": 12,
+      "subpaths": [
+        78
+      ]
+    },
+    {
+      "id": 58,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1245,
+        684,
+        1246,
+        694
+      ],
+      "centroid": [
+        1245,
+        688
+      ],
+      "inkArea": 8,
+      "bboxArea": 10,
+      "subpaths": [
+        130
+      ]
+    },
+    {
+      "id": 59,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1246,
+        717,
+        1248,
+        722
+      ],
+      "centroid": [
+        1247,
+        719
+      ],
+      "inkArea": 6,
+      "bboxArea": 10,
+      "subpaths": [
+        144
+      ]
+    },
+    {
+      "id": 60,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1020,
+        559,
+        1025,
+        561
+      ],
+      "centroid": [
+        1022,
+        560
+      ],
+      "inkArea": 6,
+      "bboxArea": 10,
+      "subpaths": [
+        71
+      ]
+    },
+    {
+      "id": 61,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1269,
+        802,
+        1271,
+        806
+      ],
+      "centroid": [
+        1270,
+        804
+      ],
+      "inkArea": 5,
+      "bboxArea": 8,
+      "subpaths": [
+        180
+      ]
+    },
+    {
+      "id": 62,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1274,
+        787,
+        1276,
+        791
+      ],
+      "centroid": [
+        1275,
+        789
+      ],
+      "inkArea": 5,
+      "bboxArea": 8,
+      "subpaths": [
+        178
+      ]
+    },
+    {
+      "id": 63,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1034,
+        831,
+        1036,
+        834
+      ],
+      "centroid": [
+        1035,
+        832
+      ],
+      "inkArea": 5,
+      "bboxArea": 6,
+      "subpaths": [
+        186
+      ]
+    },
+    {
+      "id": 64,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        947,
+        724,
+        950,
+        726
+      ],
+      "centroid": [
+        948,
+        725
+      ],
+      "inkArea": 4,
+      "bboxArea": 6,
+      "subpaths": [
+        150
+      ]
+    },
+    {
+      "id": 65,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        451,
+        691,
+        454,
+        693
+      ],
+      "centroid": [
+        453,
+        692
+      ],
+      "inkArea": 3,
+      "bboxArea": 6,
+      "subpaths": [
+        134
+      ]
+    },
+    {
+      "id": 66,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1259,
+        765,
+        1260,
+        769
+      ],
+      "centroid": [
+        1260,
+        767
+      ],
+      "inkArea": 2,
+      "bboxArea": 4,
+      "subpaths": [
+        173
+      ]
+    },
+    {
+      "id": 67,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        467,
+        692,
+        471,
+        693
+      ],
+      "centroid": [
+        469,
+        692
+      ],
+      "inkArea": 2,
+      "bboxArea": 4,
+      "subpaths": [
+        136
+      ]
+    },
+    {
+      "id": 68,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1259,
+        771,
+        1260,
+        774
+      ],
+      "centroid": [
+        1259,
+        772
+      ],
+      "inkArea": 2,
+      "bboxArea": 3,
+      "subpaths": [
+        175
+      ]
+    },
+    {
+      "id": 69,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1248,
+        736,
+        1249,
+        739
+      ],
+      "centroid": [
+        1248,
+        737
+      ],
+      "inkArea": 2,
+      "bboxArea": 3,
+      "subpaths": [
+        163
+      ]
+    }
+  ]
+}

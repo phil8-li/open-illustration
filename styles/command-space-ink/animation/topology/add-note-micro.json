@@ -1,0 +1,187 @@
+{
+  "name": "add-note-micro",
+  "id": "A20",
+  "title": "Make the first mark",
+  "description": "A short pencil makes the first stroke on a note page.",
+  "src": "artwork/add-note-micro-v2.svg",
+  "width": 1448,
+  "height": 1086,
+  "subpathCount": 60,
+  "islandCount": 6,
+  "islands": [
+    {
+      "id": 0,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        264,
+        376,
+        964,
+        930
+      ],
+      "centroid": [
+        549,
+        658
+      ],
+      "inkArea": 52835,
+      "bboxArea": 387800,
+      "subpaths": [
+        12,
+        15,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        26,
+        27,
+        28,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    {
+      "id": 1,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        512,
+        156,
+        1185,
+        664
+      ],
+      "centroid": [
+        930,
+        408
+      ],
+      "inkArea": 55112,
+      "bboxArea": 341884,
+      "subpaths": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        9,
+        13,
+        14,
+        16,
+        23,
+        24,
+        25,
+        29,
+        30
+      ]
+    },
+    {
+      "id": 2,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        678,
+        310,
+        726,
+        401
+      ],
+      "centroid": [
+        702,
+        352
+      ],
+      "inkArea": 1790,
+      "bboxArea": 4368,
+      "subpaths": [
+        10
+      ]
+    },
+    {
+      "id": 3,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        756,
+        310,
+        794,
+        394
+      ],
+      "centroid": [
+        774,
+        348
+      ],
+      "inkArea": 1693,
+      "bboxArea": 3192,
+      "subpaths": [
+        11
+      ]
+    },
+    {
+      "id": 4,
+      "depth": 2,
+      "enclosingIsland": 1,
+      "bbox": [
+        1062,
+        206,
+        1078,
+        224
+      ],
+      "centroid": [
+        1069,
+        215
+      ],
+      "inkArea": 34,
+      "bboxArea": 288,
+      "subpaths": [
+        4
+      ]
+    },
+    {
+      "id": 5,
+      "depth": 2,
+      "enclosingIsland": 1,
+      "bbox": [
+        1084,
+        193,
+        1101,
+        200
+      ],
+      "centroid": [
+        1093,
+        196
+      ],
+      "inkArea": 46,
+      "bboxArea": 119,
+      "subpaths": [
+        3
+      ]
+    }
+  ]
+}

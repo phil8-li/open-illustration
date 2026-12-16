@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Open Illustration · Animation Lab</title>
+  <style>
+    :root {
+      --paper: #f7f4ed;
+      --card: #fdfbf6;
+      --line: #ddd5c8;
+      --ink: #262c28;
+      --muted: #5f5b50;
+      --workspace-theme-color: #33563e;
+      --sem-background-inverse: #262c28;
+    }
+    html[data-theme="dark"] {
+      --paper: #201e1a;
+      --card: #292620;
+      --line: #494235;
+      --ink: #f4ecde;
+      --muted: #c1b7a4;
+      --workspace-theme-color: #78b38c;
+      --sem-background-inverse: #f4ecde;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: var(--paper); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+    .stage-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+    .lab-card {
+      width: 320px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    .lab-card[data-format="study"] { width: 420px; }
+    .lab-slot {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      padding: 16px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+    }
+    .lab-card[data-format="study"] .lab-slot { aspect-ratio: 16 / 9; padding: 0; }
+    .lab-slot > svg, .lab-slot > img { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .lab-meta { padding: 8px 12px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    .lab-meta strong { color: var(--ink); display: block; }
+  </style>
+</head>
+<body>
+  <div id="stage-grid" class="stage-grid"></div>
+  <script type="module">
+    import { storyList, storiesByKey } from "./index.mjs";
+    import { IllustrationMotionPlayer } from "./engine/player.mjs";
+
+    const params = new URLSearchParams(location.search);
+    const theme = params.get("theme") || "light";
+    document.documentElement.dataset.theme = theme;
+    const requested = params.get("keys")
+      ? params.get("keys").split(",").map((s) => s.trim()).filter(Boolean)
+      : storyList.map((s) => s.key);
+
+    const grid = document.getElementById("stage-grid");
+    const player = new IllustrationMotionPlayer(storiesByKey, { baseUrl: ".." });
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    for (const key of requested) {
+      const story = storiesByKey[key];
+      if (!story) continue;
+      const card = document.createElement("figure");
+      card.className = "lab-card";
+      card.dataset.fxHost = "";
+      card.dataset.storyKey = key;
+      card.dataset.format = story.format;
+
+      const slot = document.createElement("div");
+      slot.className = "lab-slot";
+      slot.dataset.fxSlot = key;
+
+      if (story.style === "ink") {
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", "0 0 1448 1086");
+        svg.setAttribute("aria-hidden", "true");
+        const use = document.createElementNS(SVG_NS, "use");
+        use.setAttribute("href", `../styles/command-space-ink/${story.src}#ink`);
+        svg.append(use);
+        slot.append(svg);
+      } else if (story.style === "filled") {
+        const txt = await (await fetch(`../styles/command-space-filled/${story.src}`)).text();
+        const doc = new DOMParser().parseFromString(txt, "image/svg+xml");
+        const svg = document.importNode(doc.documentElement, true);
+        svg.setAttribute("aria-hidden", "true");
+        slot.append(svg);
+      } else {
+        const txt = await (await fetch(`../styles/interface-studies/${story.src}`)).text();
+        const doc = new DOMParser().parseFromString(txt, "image/svg+xml");
+        const svg = document.importNode(doc.documentElement, true);
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        svg.setAttribute("aria-hidden", "true");
+        slot.append(svg);
+      }
+
+      const meta = document.createElement("figcaption");
+      meta.className = "lab-meta";
+      meta.innerHTML = `<strong>${story.key}</strong><span>${story.says}</span>`;
+      card.append(slot, meta);
+      grid.append(card);
+      player.bindHost(card, slot, key);
+    }
+
+    window.__OPEN_ILLUS_LAB__ = {
+      player,
+      storiesByKey,
+      keys: requested.filter((k) => Boolean(storiesByKey[k])),
+      async seek(key, ms) {
+        return player.seekKey(key, ms);
+      },
+    };
+    window.__LAB_READY__ = true;
+  </script>
+</body>
+</html>

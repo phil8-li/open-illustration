@@ -1,0 +1,682 @@
+{
+  "name": "first-project",
+  "id": "A06",
+  "title": "Start a small place",
+  "description": "A person opens a project folder for its first contribution.",
+  "src": "artwork/first-project-v3.svg",
+  "width": 1448,
+  "height": 1086,
+  "subpathCount": 137,
+  "islandCount": 28,
+  "islands": [
+    {
+      "id": 0,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        153,
+        144,
+        1297,
+        942
+      ],
+      "centroid": [
+        771,
+        539
+      ],
+      "inkArea": 173977,
+      "bboxArea": 912912,
+      "subpaths": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        17,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        51,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        62,
+        63,
+        65,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        74,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        87,
+        88,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        133,
+        134,
+        135,
+        136
+      ]
+    },
+    {
+      "id": 1,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        630,
+        537,
+        1061,
+        816
+      ],
+      "centroid": [
+        847,
+        676
+      ],
+      "inkArea": 16965,
+      "bboxArea": 120249,
+      "subpaths": [
+        50,
+        52
+      ]
+    },
+    {
+      "id": 2,
+      "depth": 4,
+      "enclosingIsland": 1,
+      "bbox": [
+        700,
+        683,
+        1002,
+        751
+      ],
+      "centroid": [
+        850,
+        718
+      ],
+      "inkArea": 6728,
+      "bboxArea": 20536,
+      "subpaths": [
+        89
+      ]
+    },
+    {
+      "id": 3,
+      "depth": 4,
+      "enclosingIsland": 1,
+      "bbox": [
+        685,
+        601,
+        987,
+        666
+      ],
+      "centroid": [
+        835,
+        634
+      ],
+      "inkArea": 6776,
+      "bboxArea": 19630,
+      "subpaths": [
+        60
+      ]
+    },
+    {
+      "id": 4,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        936,
+        304,
+        984,
+        360
+      ],
+      "centroid": [
+        961,
+        331
+      ],
+      "inkArea": 874,
+      "bboxArea": 2688,
+      "subpaths": [
+        28
+      ]
+    },
+    {
+      "id": 5,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        797,
+        281,
+        835,
+        345
+      ],
+      "centroid": [
+        816,
+        312
+      ],
+      "inkArea": 892,
+      "bboxArea": 2432,
+      "subpaths": [
+        27
+      ]
+    },
+    {
+      "id": 6,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        885,
+        262,
+        907,
+        339
+      ],
+      "centroid": [
+        895,
+        298
+      ],
+      "inkArea": 1030,
+      "bboxArea": 1694,
+      "subpaths": [
+        26
+      ]
+    },
+    {
+      "id": 7,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1054,
+        235,
+        1071,
+        239
+      ],
+      "centroid": [
+        1063,
+        237
+      ],
+      "inkArea": 35,
+      "bboxArea": 68,
+      "subpaths": [
+        21
+      ]
+    },
+    {
+      "id": 8,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        514,
+        624,
+        518,
+        639
+      ],
+      "centroid": [
+        516,
+        631
+      ],
+      "inkArea": 39,
+      "bboxArea": 60,
+      "subpaths": [
+        66
+      ]
+    },
+    {
+      "id": 9,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        1013,
+        912,
+        1027,
+        916
+      ],
+      "centroid": [
+        1019,
+        914
+      ],
+      "inkArea": 24,
+      "bboxArea": 56,
+      "subpaths": [
+        132
+      ]
+    },
+    {
+      "id": 10,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        522,
+        662,
+        526,
+        673
+      ],
+      "centroid": [
+        524,
+        668
+      ],
+      "inkArea": 26,
+      "bboxArea": 44,
+      "subpaths": [
+        84
+      ]
+    },
+    {
+      "id": 11,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1042,
+        232,
+        1052,
+        236
+      ],
+      "centroid": [
+        1047,
+        234
+      ],
+      "inkArea": 23,
+      "bboxArea": 40,
+      "subpaths": [
+        18
+      ]
+    },
+    {
+      "id": 12,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1239,
+        652,
+        1242,
+        658
+      ],
+      "centroid": [
+        1241,
+        655
+      ],
+      "inkArea": 12,
+      "bboxArea": 18,
+      "subpaths": [
+        75
+      ]
+    },
+    {
+      "id": 13,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        512,
+        610,
+        514,
+        617
+      ],
+      "centroid": [
+        513,
+        614
+      ],
+      "inkArea": 10,
+      "bboxArea": 14,
+      "subpaths": [
+        61
+      ]
+    },
+    {
+      "id": 14,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1037,
+        906,
+        1043,
+        908
+      ],
+      "centroid": [
+        1040,
+        907
+      ],
+      "inkArea": 9,
+      "bboxArea": 12,
+      "subpaths": [
+        129
+      ]
+    },
+    {
+      "id": 15,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        520,
+        668,
+        522,
+        673
+      ],
+      "centroid": [
+        521,
+        671
+      ],
+      "inkArea": 6,
+      "bboxArea": 10,
+      "subpaths": [
+        86
+      ]
+    },
+    {
+      "id": 16,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        205,
+        643,
+        207,
+        648
+      ],
+      "centroid": [
+        206,
+        646
+      ],
+      "inkArea": 6,
+      "bboxArea": 10,
+      "subpaths": [
+        73
+      ]
+    },
+    {
+      "id": 17,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        521,
+        654,
+        523,
+        658
+      ],
+      "centroid": [
+        522,
+        656
+      ],
+      "inkArea": 6,
+      "bboxArea": 8,
+      "subpaths": [
+        76
+      ]
+    },
+    {
+      "id": 18,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1026,
+        224,
+        1030,
+        226
+      ],
+      "centroid": [
+        1028,
+        225
+      ],
+      "inkArea": 5,
+      "bboxArea": 8,
+      "subpaths": [
+        16
+      ]
+    },
+    {
+      "id": 19,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        829,
+        198,
+        832,
+        200
+      ],
+      "centroid": [
+        830,
+        199
+      ],
+      "inkArea": 5,
+      "bboxArea": 6,
+      "subpaths": [
+        11
+      ]
+    },
+    {
+      "id": 20,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1237,
+        664,
+        1239,
+        667
+      ],
+      "centroid": [
+        1238,
+        666
+      ],
+      "inkArea": 4,
+      "bboxArea": 6,
+      "subpaths": [
+        85
+      ]
+    },
+    {
+      "id": 21,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1257,
+        622,
+        1260,
+        624
+      ],
+      "centroid": [
+        1259,
+        623
+      ],
+      "inkArea": 3,
+      "bboxArea": 6,
+      "subpaths": [
+        64
+      ]
+    },
+    {
+      "id": 22,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1053,
+        908,
+        1056,
+        910
+      ],
+      "centroid": [
+        1055,
+        909
+      ],
+      "inkArea": 3,
+      "bboxArea": 6,
+      "subpaths": [
+        131
+      ]
+    },
+    {
+      "id": 23,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        763,
+        178,
+        768,
+        179
+      ],
+      "centroid": [
+        765,
+        178
+      ],
+      "inkArea": 5,
+      "bboxArea": 5,
+      "subpaths": [
+        8
+      ]
+    },
+    {
+      "id": 24,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        392,
+        772,
+        394,
+        774
+      ],
+      "centroid": [
+        393,
+        773
+      ],
+      "inkArea": 3,
+      "bboxArea": 4,
+      "subpaths": [
+        112
+      ]
+    },
+    {
+      "id": 25,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        380,
+        774,
+        382,
+        776
+      ],
+      "centroid": [
+        381,
+        775
+      ],
+      "inkArea": 3,
+      "bboxArea": 4,
+      "subpaths": [
+        113
+      ]
+    },
+    {
+      "id": 26,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1238,
+        660,
+        1240,
+        662
+      ],
+      "centroid": [
+        1239,
+        661
+      ],
+      "inkArea": 3,
+      "bboxArea": 4,
+      "subpaths": [
+        83
+      ]
+    },
+    {
+      "id": 27,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        1049,
+        908,
+        1052,
+        909
+      ],
+      "centroid": [
+        1051,
+        908
+      ],
+      "inkArea": 2,
+      "bboxArea": 3,
+      "subpaths": [
+        130
+      ]
+    }
+  ]
+}

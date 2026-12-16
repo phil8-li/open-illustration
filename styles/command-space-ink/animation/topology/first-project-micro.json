@@ -1,0 +1,404 @@
+{
+  "name": "first-project-micro",
+  "id": "A19",
+  "title": "A home for the first page",
+  "description": "A hand places the first page into a project folder.",
+  "src": "artwork/first-project-micro-v2.svg",
+  "width": 1448,
+  "height": 1086,
+  "subpathCount": 125,
+  "islandCount": 14,
+  "islands": [
+    {
+      "id": 0,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        288,
+        141,
+        1160,
+        922
+      ],
+      "centroid": [
+        686,
+        588
+      ],
+      "inkArea": 80977,
+      "bboxArea": 681032,
+      "subpaths": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        77,
+        79,
+        85,
+        86,
+        87,
+        89,
+        91,
+        92,
+        93,
+        94,
+        95,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        122,
+        123,
+        124
+      ]
+    },
+    {
+      "id": 1,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        476,
+        627,
+        798,
+        786
+      ],
+      "centroid": [
+        639,
+        705
+      ],
+      "inkArea": 12699,
+      "bboxArea": 51198,
+      "subpaths": [
+        76,
+        82
+      ]
+    },
+    {
+      "id": 2,
+      "depth": 4,
+      "enclosingIsland": 1,
+      "bbox": [
+        526,
+        684,
+        746,
+        726
+      ],
+      "centroid": [
+        635,
+        705
+      ],
+      "inkArea": 4681,
+      "bboxArea": 9240,
+      "subpaths": [
+        90,
+        96
+      ]
+    },
+    {
+      "id": 3,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        367,
+        268,
+        452,
+        356
+      ],
+      "centroid": [
+        409,
+        312
+      ],
+      "inkArea": 2776,
+      "bboxArea": 7480,
+      "subpaths": [
+        10
+      ]
+    },
+    {
+      "id": 4,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        435,
+        242,
+        491,
+        326
+      ],
+      "centroid": [
+        463,
+        283
+      ],
+      "inkArea": 2304,
+      "bboxArea": 4704,
+      "subpaths": [
+        7
+      ]
+    },
+    {
+      "id": 5,
+      "depth": 0,
+      "enclosingIsland": null,
+      "bbox": [
+        336,
+        339,
+        422,
+        391
+      ],
+      "centroid": [
+        377,
+        366
+      ],
+      "inkArea": 2221,
+      "bboxArea": 4472,
+      "subpaths": [
+        29
+      ]
+    },
+    {
+      "id": 6,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        334,
+        637,
+        344,
+        675
+      ],
+      "centroid": [
+        339,
+        655
+      ],
+      "inkArea": 99,
+      "bboxArea": 380,
+      "subpaths": [
+        80
+      ]
+    },
+    {
+      "id": 7,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        341,
+        651,
+        345,
+        662
+      ],
+      "centroid": [
+        343,
+        656
+      ],
+      "inkArea": 20,
+      "bboxArea": 44,
+      "subpaths": [
+        84
+      ]
+    },
+    {
+      "id": 8,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        774,
+        890,
+        786,
+        893
+      ],
+      "centroid": [
+        780,
+        892
+      ],
+      "inkArea": 20,
+      "bboxArea": 36,
+      "subpaths": [
+        120
+      ]
+    },
+    {
+      "id": 9,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        341,
+        639,
+        344,
+        647
+      ],
+      "centroid": [
+        342,
+        643
+      ],
+      "inkArea": 12,
+      "bboxArea": 24,
+      "subpaths": [
+        81
+      ]
+    },
+    {
+      "id": 10,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        332,
+        628,
+        335,
+        634
+      ],
+      "centroid": [
+        334,
+        631
+      ],
+      "inkArea": 11,
+      "bboxArea": 18,
+      "subpaths": [
+        78
+      ]
+    },
+    {
+      "id": 11,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        340,
+        645,
+        342,
+        650
+      ],
+      "centroid": [
+        341,
+        647
+      ],
+      "inkArea": 6,
+      "bboxArea": 10,
+      "subpaths": [
+        83
+      ]
+    },
+    {
+      "id": 12,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        344,
+        679,
+        346,
+        682
+      ],
+      "centroid": [
+        345,
+        680
+      ],
+      "inkArea": 5,
+      "bboxArea": 6,
+      "subpaths": [
+        88
+      ]
+    },
+    {
+      "id": 13,
+      "depth": 2,
+      "enclosingIsland": 0,
+      "bbox": [
+        806,
+        895,
+        810,
+        896
+      ],
+      "centroid": [
+        808,
+        896
+      ],
+      "inkArea": 2,
+      "bboxArea": 4,
+      "subpaths": [
+        121
+      ]
+    }
+  ]
+}
