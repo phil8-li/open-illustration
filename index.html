@@ -4,102 +4,1304 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
   <title>Open Illustration</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("open-illustration-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
-    :root { color-scheme:light dark; --paper:light-dark(#f7f4ed,#201e1a); --card:light-dark(#fdfbf6,#292620); --line:light-dark(#ddd5c8,#494235); --ink:light-dark(#262c28,#f4ecde); --muted:light-dark(#5f5b50,#c1b7a4); --link:light-dark(#33563e,#b5dab9); font:15px/1.55 system-ui,sans-serif; }
-    * { box-sizing:border-box; }
-    body { margin:0; color:var(--ink); background:var(--paper); }
-    main { max-width:1180px; margin:auto; padding:clamp(24px,6vw,80px) max(20px,4vw); }
-    header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; column-gap:24px; }
-    h1,h2 { font-family:Georgia,serif; font-weight:normal; letter-spacing:-.045em; }
-    h1 { font-size:clamp(40px,8vw,84px); line-height:1; margin:0; }
-    h2 { font-size:clamp(26px,4vw,42px); line-height:1.1; margin:0 0 12px; }
-    p { color:var(--muted); }
-    a { color:var(--link); text-underline-offset:3px; }
-    a:focus-visible { outline:2px solid var(--link); outline-offset:3px; }
-    nav { display:flex; flex-wrap:wrap; gap:8px 22px; padding:12px 0 16px; border-bottom:1px solid var(--line); }
-    nav a { display:inline-flex; align-items:center; min-height:36px; }
-    section { margin-top:30px; scroll-margin-top:16px; }
-    .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr)); gap:14px; }
-    figure { margin:0; border:1px solid var(--line); border-radius:12px; background:var(--card); overflow:hidden; }
-    figure > svg, figure > img { width:100%; aspect-ratio:4/3; height:auto; display:block; object-fit:contain; padding:20px; }
-    .study { max-width:480px; }
-    figcaption { padding:0 14px 12px; }
-    figcaption strong { display:block; font-weight:650; }
-    figcaption p { margin:4px 0 7px; }
-    figcaption a { display:inline-flex; align-items:center; min-height:34px; margin-right:12px; }
+    :root {
+      color-scheme: light dark;
+      --paper: light-dark(#f7f4ed, #201e1a);
+      --card: light-dark(#fdfbf6, #292620);
+      --card-hover: light-dark(#f5f1e8, #302c25);
+      --control-bg: light-dark(#efeae0, #1a1814);
+      --control-active-bg: light-dark(#262c28, #f4ecde);
+      --control-active-fg: light-dark(#fdfbf6, #201e1a);
+      --line: light-dark(#ddd5c8, #494235);
+      --line-strong: light-dark(#c3b8a6, #655b49);
+      --ink: light-dark(#262c28, #f4ecde);
+      --muted: light-dark(#5f5b50, #c1b7a4);
+      --link: light-dark(#33563e, #b5dab9);
+      --inspector-shadow: light-dark(0 12px 32px rgba(32, 28, 22, 0.14), 0 14px 38px rgba(0, 0, 0, 0.5));
+      font: 15px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --paper: #f7f4ed;
+      --card: #fdfbf6;
+      --card-hover: #f5f1e8;
+      --control-bg: #efeae0;
+      --control-active-bg: #262c28;
+      --control-active-fg: #fdfbf6;
+      --line: #ddd5c8;
+      --line-strong: #c3b8a6;
+      --ink: #262c28;
+      --muted: #5f5b50;
+      --link: #33563e;
+      --inspector-shadow: 0 12px 32px rgba(32, 28, 22, 0.14);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #201e1a;
+      --card: #292620;
+      --card-hover: #302c25;
+      --control-bg: #1a1814;
+      --control-active-bg: #f4ecde;
+      --control-active-fg: #201e1a;
+      --line: #494235;
+      --line-strong: #655b49;
+      --ink: #f4ecde;
+      --muted: #c1b7a4;
+      --link: #b5dab9;
+      --inspector-shadow: 0 14px 38px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      overflow-x: clip;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: auto;
+      padding: clamp(24px, 6vw, 80px) max(20px, 4vw) clamp(110px, 14vh, 160px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      column-gap: 24px;
+      row-gap: 8px;
+    }
+
+    h1, h2, h3 {
+      font-family: Georgia, serif;
+      font-weight: normal;
+      letter-spacing: -.045em;
+    }
+
+    h1 {
+      font-size: clamp(40px, 8vw, 84px);
+      line-height: 1;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.1;
+      margin: 0 0 14px;
+    }
+
+    .lead {
+      color: var(--muted);
+      margin: 14px 0 8px;
+      max-width: 62ch;
+    }
+
+    p { color: var(--muted); }
+
+    a {
+      color: var(--link);
+      text-underline-offset: 3px;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 22px;
+      padding: 10px 0 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+    }
+
+    /* Calm cinema control bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      padding: 12px 0 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-group--end {
+      margin-inline-start: auto;
+    }
+
+    .control-label {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--line-strong);
+    }
+
+    .ctrl-btn[aria-pressed="true"]:not(.theme-btn) {
+      background: var(--control-active-bg);
+      color: var(--control-active-fg);
+      border-color: var(--control-active-bg);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--control-bg);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .seg-btn:hover:not(:disabled):not([aria-pressed="true"]) {
+      color: var(--ink);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--control-active-bg);
+      color: var(--control-active-fg);
+    }
+
+    .seg-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .theme-icon {
+      display: inline-flex;
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+
+    .theme-icon svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .theme-label-stack {
+      display: inline-grid;
+      text-align: start;
+    }
+
+    .theme-label-stack > span {
+      grid-area: 1 / 1;
+    }
+
+    .theme-label-stack > span[aria-hidden="true"] {
+      visibility: hidden;
+    }
+
+    .motion-note {
+      margin: 12px 0 0;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ctrl-btn,
+      .seg-btn,
+      .card,
+      .inspector {
+        transition: none;
+      }
+    }
+
+    section {
+      margin-top: 38px;
+      scroll-margin-top: 20px;
+    }
+
+    #ink:not([data-loaded="error"]) {
+      min-height: 920px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+    }
+
+    .section-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .subgroup {
+      margin-top: 24px;
+    }
+
+    .subgroup:first-of-type {
+      margin-top: 8px;
+    }
+
+    .subgroup-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 0 0 12px;
+      font-family: Georgia, serif;
+      font-weight: normal;
+      font-size: 19px;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+
+    .subgroup-meta {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(218px, 100%), 1fr));
+      gap: 14px;
+    }
+
+    .gallery--canvas {
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    }
+
+    .gallery--study {
+      display: block;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      overflow: hidden;
+      transition: border-color 150ms ease;
+    }
+
+    .card:hover {
+      border-color: var(--line-strong);
+    }
+
+    .card[data-selected="true"] {
+      border-color: var(--link);
+    }
+
+    .card:has(.card-title-btn:focus-visible) {
+      outline: 2px solid var(--link);
+      outline-offset: 2px;
+    }
+
+    .study {
+      max-width: 520px;
+    }
+
+    .fx-slot {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      flex: 0 0 auto;
+    }
+
+    .fx-slot > svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card[data-format="study"] .fx-slot {
+      aspect-ratio: 16 / 9;
+      padding: 0;
+      background: #f5f5f7;
+      border-bottom: 1px solid var(--line);
+    }
+
+    figcaption {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      padding: 0 14px 12px;
+    }
+
+    .card[data-format="study"] figcaption {
+      padding-top: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-btn {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 600;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .card-title-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .card-title-btn:focus-visible {
+      outline: none;
+    }
+
+    @supports not selector(:has(*)) {
+      .card-title-btn:focus-visible {
+        outline: 2px solid var(--link);
+        outline-offset: 2px;
+      }
+    }
+
+    .card-id {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .card-desc {
+      margin: 4px 0 8px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .card-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px 12px;
+      margin-top: auto;
+    }
+
+    .card-links a {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      font-size: 14px;
+    }
+
+    /* Non-blocking floating Story Inspector */
+    .inspector {
+      position: fixed;
+      inset-inline-end: max(20px, 2vw);
+      bottom: 20px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      width: min(410px, calc(100% - 24px));
+      max-height: calc(100dvh - 40px);
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--inspector-shadow);
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1), transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .inspector[hidden] {
+      display: none;
+    }
+
+    .inspector-header {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+      flex: 0 0 auto;
+    }
+
+    .inspector-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .inspector-eyebrow {
+      margin: 0 0 2px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+      letter-spacing: -.03em;
+      color: var(--ink);
+    }
+
+    .inspector-close {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .inspector-close:hover {
+      color: var(--ink);
+      background: var(--card-hover);
+      border-color: var(--line);
+    }
+
+    .inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inspector-meta strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .inspector-meta-sep {
+      color: var(--line-strong);
+      user-select: none;
+    }
+
+    .inspector-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+
+    .inspector-dl {
+      margin: 0;
+      display: grid;
+      gap: 11px;
+    }
+
+    .inspector-dl dt {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .inspector-dl dd {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+
+    .inspector-beats {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .inspector-beats li {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 8px;
+      align-items: baseline;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .beat-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .inspector-reduced {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .inspector-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      flex: 0 0 auto;
+    }
+
+    .inspector-downloads {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      margin-inline-start: auto;
+    }
+
+    .inspector-downloads a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 719px) {
+      .inspector {
+        inset-inline: 12px;
+        bottom: 12px;
+        width: auto;
+        max-height: 62dvh;
+      }
+    }
   </style>
 </head>
 <body>
 <main>
-  <header><h1>Open Illustration</h1><a href="https://github.com/phil8-li/open-illustration">GitHub</a></header>
-  <p>Command Space artwork with editable vectors and original ink masters.</p>
-  <nav aria-label="Artwork collections"><a href="#ink">Ink</a><a href="#filled">Filled</a><a href="#studies">Interface studies</a><a href="./skills/command-space-illustrations/SKILL.md">Illustration skill</a></nav>
-  <section id="ink"><h2>Command Space Ink</h2><div class="gallery" id="ink-gallery"></div><p id="status" role="status">Loading the ink catalog…</p></section>
-  <section id="filled"><h2>Command Space Filled</h2><div class="gallery" id="filled-gallery"></div></section>
-  <section id="studies"><h2>Interface studies</h2>
-    <figure class="study">
-      <img src="./styles/interface-studies/banner-in-context.svg" alt="" width="400" height="300" loading="lazy">
-      <figcaption><strong>Banner in context</strong><a href="./styles/interface-studies/banner-in-context.svg">SVG</a></figcaption>
-    </figure>
+  <header>
+    <h1>Open Illustration</h1>
+    <a href="https://github.com/phil8-li/open-illustration">GitHub</a>
+  </header>
+  <p class="lead">Command Space artwork with editable vectors, original ink masters, and expressive interactive stories on hover or click.</p>
+  <nav aria-label="Artwork collections">
+    <a href="#ink">Ink</a>
+    <a href="#studies">Interface studies</a>
+    <a href="./skills/command-space-illustrations/SKILL.md">Illustration skill</a>
+  </nav>
+
+  <div class="controls" role="region" aria-label="Playback and display controls">
+    <div class="control-group">
+      <button type="button" class="ctrl-btn" id="play-all-btn">Play all</button>
+      <button type="button" class="ctrl-btn" id="showcase-btn" aria-pressed="false">Loop showcase</button>
+    </div>
+    <div class="control-group">
+      <span class="control-label" id="speed-label">Speed</span>
+      <div class="segmented" role="group" aria-labelledby="speed-label">
+        <button type="button" class="seg-btn" data-speed="1" aria-pressed="true">1×</button>
+        <button type="button" class="seg-btn" data-speed="0.5" aria-pressed="false">0.5×</button>
+        <button type="button" class="seg-btn" data-speed="0.25" aria-pressed="false">0.25×</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <span class="control-label" id="motion-label">Motion</span>
+      <div class="segmented" role="group" aria-labelledby="motion-label">
+        <button type="button" class="seg-btn" data-motion="animated" aria-pressed="true">Animated</button>
+        <button type="button" class="seg-btn" data-motion="static" aria-pressed="false">Static</button>
+      </div>
+    </div>
+    <div class="control-group control-group--end">
+      <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" data-theme-toggle aria-label="Switch theme">
+        <span class="theme-icon" id="theme-icon" aria-hidden="true"></span>
+        <span class="theme-label-stack">
+          <span data-theme-label="light">Light</span>
+          <span data-theme-label="dark">Dark</span>
+        </span>
+      </button>
+    </div>
+  </div>
+  <p id="reduced-motion-note" class="motion-note" role="status" hidden>
+    Reduced motion is active. Animations are paused and static artwork stays clear.
+  </p>
+
+  <section id="ink">
+    <div class="section-head">
+      <h2>Command Space Ink</h2>
+      <span class="section-meta">20 transparent SVG scenes and PNG masters</span>
+    </div>
+    <p id="status" role="status">Loading the ink catalog…</p>
+    <div id="ink-subgroups"></div>
+  </section>
+
+  <section id="studies">
+    <div class="section-head">
+      <h2>Interface studies</h2>
+      <span class="section-meta">1 mobile context study</span>
+    </div>
+    <div class="gallery gallery--study" id="study-gallery"></div>
   </section>
 </main>
+
+<aside id="story-inspector" class="inspector" aria-label="Story inspector" hidden>
+  <div class="inspector-header">
+    <div class="inspector-top">
+      <div>
+        <p class="inspector-eyebrow" id="inspector-eyebrow"></p>
+        <h3 class="inspector-title" id="inspector-title"></h3>
+      </div>
+      <button type="button" class="inspector-close" id="inspector-close" aria-label="Close story inspector">×</button>
+    </div>
+    <div class="inspector-meta" id="inspector-meta"></div>
+  </div>
+  <div class="inspector-body">
+    <dl class="inspector-dl">
+      <div>
+        <dt>Means</dt>
+        <dd id="inspector-means"></dd>
+      </div>
+      <div>
+        <dt>Says</dt>
+        <dd id="inspector-says"></dd>
+      </div>
+      <div>
+        <dt>Timeline beats</dt>
+        <dd><ol class="inspector-beats" id="inspector-beats"></ol></dd>
+      </div>
+      <div>
+        <dt>Reduced motion</dt>
+        <dd class="inspector-reduced" id="inspector-reduced"></dd>
+      </div>
+    </dl>
+  </div>
+  <div class="inspector-actions">
+    <button type="button" class="ctrl-btn" id="inspector-replay">Replay</button>
+    <div class="inspector-downloads" id="inspector-downloads"></div>
+  </div>
+</aside>
+
 <noscript><p><a href="./styles/command-space-ink/catalog.json">Read the ink catalog</a></p></noscript>
+
 <script type="module">
-  const inkBase = "./styles/command-space-ink/"
-  const filledBase = "./styles/command-space-filled/archive/"
-  const namespace = "http://www.w3.org/2000/svg"
+  import { storiesByKey } from "./animation/index.mjs";
+  import { IllustrationMotionPlayer, prefersReducedMotion, LEAVE_RATE } from "./animation/engine/player.mjs";
+  import { fetchTextCached } from "./animation/engine/svg-rig.mjs";
 
-  function tile(art, title, description, files) {
-    const figure = document.createElement("figure")
-    const caption = document.createElement("figcaption")
-    const label = document.createElement("strong")
-    label.textContent = title
-    caption.append(label)
+  const inkBase = "./styles/command-space-ink/";
+  const studyBase = "./styles/interface-studies/";
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const THEME_STORAGE_KEY = "open-illustration-theme";
+
+  const RUNG_LABELS = {
+    1: "Rung 1 · Act",
+    2: "Rung 2 · Add marks",
+    3: "Rung 3 · Draw",
+  };
+
+  const FORMAT_LABELS = {
+    "micro-spot": "Micro-spot",
+    compact: "Compact",
+    canvas: "Canvas",
+    study: "Interface study",
+  };
+
+  const INK_GROUPS = [
+    { format: "micro-spot", title: "Micro-spot", meta: "2 · 64 × 48", gridClass: "gallery" },
+    { format: "compact", title: "Compact", meta: "13 · 4:3", gridClass: "gallery" },
+    { format: "canvas", title: "Canvas", meta: "5 · 520 × 390", gridClass: "gallery gallery--canvas" },
+  ];
+
+  const STUDY_ITEM = {
+    name: "banner-in-context",
+    title: "Banner in context",
+    description: "An in-app banner resting above the first feed item on a phone screen.",
+    src: studyBase + "banner-in-context.svg",
+  };
+
+  const player = new IllustrationMotionPlayer(storiesByKey, { baseUrl: "." });
+
+  const cardsByKey = new Map();
+  const orderedCards = [];
+
+  let motionMode = "animated";
+  let waveTimers = [];
+  let showcaseActive = false;
+  let showcaseTimer = null;
+  let showcaseIndex = 0;
+  let inspectedKey = null;
+
+  const playAllBtn = document.querySelector("#play-all-btn");
+  const showcaseBtn = document.querySelector("#showcase-btn");
+  const speedBtns = [...document.querySelectorAll("[data-speed]")];
+  const motionBtns = [...document.querySelectorAll("[data-motion]")];
+  const themeToggleBtn = document.querySelector("#theme-toggle");
+  const themeIcon = document.querySelector("#theme-icon");
+  const themeLabels = [...document.querySelectorAll("[data-theme-label]")];
+  const reducedMotionNote = document.querySelector("#reduced-motion-note");
+
+  const inspector = document.querySelector("#story-inspector");
+  const inspectorEyebrow = document.querySelector("#inspector-eyebrow");
+  const inspectorTitle = document.querySelector("#inspector-title");
+  const inspectorClose = document.querySelector("#inspector-close");
+  const inspectorMeta = document.querySelector("#inspector-meta");
+  const inspectorMeans = document.querySelector("#inspector-means");
+  const inspectorSays = document.querySelector("#inspector-says");
+  const inspectorBeats = document.querySelector("#inspector-beats");
+  const inspectorReduced = document.querySelector("#inspector-reduced");
+  const inspectorReplay = document.querySelector("#inspector-replay");
+  const inspectorDownloads = document.querySelector("#inspector-downloads");
+
+  // --- Theme toggle (system preference by default, persisted in localStorage) ---
+  const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+  const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const SUN_SVG =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M12.4 3.6l-1.05 1.05M4.65 11.35L3.6 12.4"/></svg>';
+  const MOON_SVG =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.7 9.8A5.2 5.2 0 0 1 6.2 3.3a5.4 5.4 0 1 0 6.5 6.5Z"/></svg>';
+
+  function effectiveTheme() {
+    const explicit = document.documentElement.dataset.theme;
+    if (explicit === "light" || explicit === "dark") return explicit;
+    return darkMedia.matches ? "dark" : "light";
+  }
+
+  function syncThemeControl() {
+    const active = effectiveTheme();
+    themeIcon.innerHTML = active === "dark" ? MOON_SVG : SUN_SVG;
+    themeToggleBtn.setAttribute(
+      "aria-label",
+      active === "dark" ? "Theme: Dark. Switch to light theme" : "Theme: Light. Switch to dark theme"
+    );
+    themeToggleBtn.setAttribute("aria-pressed", String(active === "dark"));
+    for (const span of themeLabels) {
+      const isCurrent = span.dataset.themeLabel === active;
+      span.setAttribute("aria-hidden", String(!isCurrent));
+    }
+  }
+
+  themeToggleBtn.addEventListener("click", () => {
+    const next = effectiveTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {}
+    syncThemeControl();
+  });
+
+  darkMedia.addEventListener("change", syncThemeControl);
+  syncThemeControl();
+
+  // --- Playback & motion state ---
+  function clearWaveTimers() {
+    for (const tid of waveTimers) window.clearTimeout(tid);
+    waveTimers = [];
+  }
+
+  function stopShowcase() {
+    showcaseActive = false;
+    if (showcaseTimer !== null) {
+      window.clearTimeout(showcaseTimer);
+      showcaseTimer = null;
+    }
+    showcaseBtn.setAttribute("aria-pressed", "false");
+  }
+
+  function getVisibleCards() {
+    const vh = window.innerHeight || 900;
+    const visible = orderedCards.filter(({ host }) => {
+      const r = host.getBoundingClientRect();
+      return r.bottom > 32 && r.top < vh - 32;
+    });
+    return visible.length ? visible : orderedCards.slice(0, 8);
+  }
+
+  function syncMotionControls() {
+    const reduced = prefersReducedMotion();
+    const canAnimate = !reduced && motionMode === "animated";
+    reducedMotionNote.hidden = !reduced;
+    player.setEnabled(canAnimate);
+
+    if (!canAnimate) {
+      clearWaveTimers();
+      stopShowcase();
+    }
+
+    playAllBtn.disabled = !canAnimate;
+    showcaseBtn.disabled = !canAnimate;
+    inspectorReplay.disabled = !canAnimate;
+
+    for (const btn of motionBtns) {
+      const isActive = reduced ? btn.dataset.motion === "static" : btn.dataset.motion === motionMode;
+      btn.setAttribute("aria-pressed", String(isActive));
+      btn.disabled = reduced;
+    }
+  }
+
+  playAllBtn.addEventListener("click", () => {
+    if (!player.enabled || prefersReducedMotion()) return;
+    stopShowcase();
+    clearWaveTimers();
+    const targets = getVisibleCards();
+    targets.forEach((entry, index) => {
+      const tid = window.setTimeout(() => {
+        if (!player.enabled || prefersReducedMotion()) return;
+        player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
+      }, index * 180);
+      waveTimers.push(tid);
+    });
+  });
+
+  function stepShowcase() {
+    if (!showcaseActive || !player.enabled || prefersReducedMotion()) {
+      stopShowcase();
+      return;
+    }
+    const list = getVisibleCards();
+    if (!list.length) {
+      stopShowcase();
+      return;
+    }
+    const entry = list[showcaseIndex % list.length];
+    showcaseIndex = (showcaseIndex + 1) % list.length;
+    const story = storiesByKey[entry.key];
+    player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
+
+    const playMs = Math.round((story?.duration ?? 1400) / player.playbackRate);
+    const settleMs = story?.holds ? 700 + Math.round(playMs / LEAVE_RATE) : 0;
+    showcaseTimer = window.setTimeout(stepShowcase, playMs + settleMs + 360);
+  }
+
+  showcaseBtn.addEventListener("click", () => {
+    if (!player.enabled || prefersReducedMotion()) return;
+    if (showcaseActive) {
+      stopShowcase();
+      return;
+    }
+    clearWaveTimers();
+    showcaseActive = true;
+    showcaseBtn.setAttribute("aria-pressed", "true");
+    stepShowcase();
+  });
+
+  for (const btn of speedBtns) {
+    btn.addEventListener("click", () => {
+      const rate = Number(btn.dataset.speed);
+      player.setPlaybackRate(rate);
+      for (const peer of speedBtns) {
+        peer.setAttribute("aria-pressed", String(peer === btn));
+      }
+    });
+  }
+
+  for (const btn of motionBtns) {
+    btn.addEventListener("click", () => {
+      if (prefersReducedMotion()) return;
+      motionMode = btn.dataset.motion;
+      syncMotionControls();
+    });
+  }
+
+  reducedMedia.addEventListener("change", syncMotionControls);
+  syncMotionControls();
+
+  // --- Story Inspector ---
+  function openInspector(key) {
+    const entry = cardsByKey.get(key);
+    const story = storiesByKey[key];
+    if (!entry || !story) return;
+
+    if (inspectedKey && cardsByKey.has(inspectedKey)) {
+      const prev = cardsByKey.get(inspectedKey);
+      prev.host.dataset.selected = "false";
+      prev.titleBtn.setAttribute("aria-expanded", "false");
+    }
+
+    inspectedKey = key;
+    entry.host.dataset.selected = "true";
+    entry.titleBtn.setAttribute("aria-expanded", "true");
+
+    const formatLabel = FORMAT_LABELS[story.format] ?? story.format;
+    inspectorEyebrow.textContent = `${formatLabel} · ${story.id} · ${story.key}`;
+    inspectorTitle.textContent = story.title;
+
+    const rungLabel = RUNG_LABELS[story.rung] ?? `Rung ${story.rung}`;
+    const holdLabel = story.holds ? "Holds on hover" : "Once";
+    inspectorMeta.replaceChildren();
+    const parts = [rungLabel, holdLabel, `${story.duration} ms`];
+    parts.forEach((value, idx) => {
+      if (idx > 0) {
+        const sep = document.createElement("span");
+        sep.className = "inspector-meta-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = "·";
+        inspectorMeta.append(sep);
+      }
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+      inspectorMeta.append(strong);
+    });
+
+    inspectorMeans.textContent = story.means;
+    inspectorSays.textContent = story.says;
+
+    inspectorBeats.replaceChildren();
+    for (const beat of story.beats) {
+      const li = document.createElement("li");
+      const time = document.createElement("span");
+      time.className = "beat-time";
+      time.textContent = `${beat.at} ms`;
+      const desc = document.createElement("span");
+      desc.textContent = beat.label;
+      li.append(time, desc);
+      inspectorBeats.append(li);
+    }
+
+    inspectorReduced.textContent = story.reducedMotion;
+
+    inspectorDownloads.replaceChildren();
+    for (const [label, href] of entry.files) {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = label;
+      a.setAttribute("aria-label", `${story.title} ${label}`);
+      inspectorDownloads.append(a);
+    }
+
+    inspectorReplay.disabled = !player.enabled || prefersReducedMotion();
+    inspector.hidden = false;
+  }
+
+  function closeInspector({ returnFocus = false } = {}) {
+    if (!inspectedKey) return;
+    const prev = cardsByKey.get(inspectedKey);
+    if (prev) {
+      prev.host.dataset.selected = "false";
+      prev.titleBtn.setAttribute("aria-expanded", "false");
+      if (returnFocus) prev.titleBtn.focus();
+    }
+    inspectedKey = null;
+    inspector.hidden = true;
+  }
+
+  inspectorClose.addEventListener("click", () => closeInspector({ returnFocus: true }));
+
+  inspectorReplay.addEventListener("click", () => {
+    if (!inspectedKey || !player.enabled || prefersReducedMotion()) return;
+    const entry = cardsByKey.get(inspectedKey);
+    if (!entry) return;
+    stopShowcase();
+    entry.host.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+    player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !inspector.hidden) {
+      const focusInside = inspector.contains(document.activeElement);
+      closeInspector({ returnFocus: focusInside });
+    }
+  });
+
+  // --- Card builder ---
+  function createCard({ key, format, id, title, description, files, extraClass = "" }) {
+    const figure = document.createElement("figure");
+    figure.className = extraClass ? `card ${extraClass}` : "card";
+    figure.dataset.fxHost = "";
+    figure.dataset.storyKey = key;
+    figure.dataset.format = format;
+    figure.dataset.selected = "false";
+
+    const slot = document.createElement("div");
+    slot.className = "fx-slot";
+    slot.dataset.fxSlot = key;
+
+    const caption = document.createElement("figcaption");
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+
+    const titleBtn = document.createElement("button");
+    titleBtn.type = "button";
+    titleBtn.className = "card-title-btn";
+    titleBtn.textContent = title;
+    titleBtn.setAttribute("aria-controls", "story-inspector");
+    titleBtn.setAttribute("aria-expanded", "false");
+    head.append(titleBtn);
+
+    if (id) {
+      const code = document.createElement("span");
+      code.className = "card-id";
+      code.textContent = id;
+      head.append(code);
+    }
+
+    caption.append(head);
+
     if (description) {
-      const note = document.createElement("p")
-      note.textContent = description
-      caption.append(note)
+      const desc = document.createElement("p");
+      desc.className = "card-desc";
+      desc.textContent = description;
+      caption.append(desc);
     }
-    for (const [format, url] of files) {
-      const link = document.createElement("a")
-      link.href = url
-      link.textContent = format
-      link.setAttribute("aria-label", title + " " + format)
-      caption.append(link)
+
+    const links = document.createElement("div");
+    links.className = "card-links";
+    for (const [label, url] of files) {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = label;
+      link.setAttribute("aria-label", `${title} ${label}`);
+      links.append(link);
     }
-    figure.append(art, caption)
-    return figure
+    caption.append(links);
+
+    figure.append(slot, caption);
+
+    const entry = { key, host: figure, slot, titleBtn, files };
+    cardsByKey.set(key, entry);
+    orderedCards.push(entry);
+
+    // Stop Loop showcase immediately on user hover (pointer) or click
+    figure.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "touch" && showcaseActive) stopShowcase();
+    });
+
+    titleBtn.addEventListener("click", () => {
+      stopShowcase();
+      openInspector(key);
+      if (player.enabled && !prefersReducedMotion()) {
+        player.playSlot(slot, { restart: true, releaseAfterHold: true });
+      }
+    });
+
+    return entry;
   }
 
-  const filledGallery = document.querySelector("#filled-gallery")
-  for (const [name, label] of [["welcome", "Welcome"], ["first-project", "First project"], ["artifacts", "Artifacts"], ["team", "Team"]]) {
-    const path = filledBase + name + ".svg"
-    const image = new Image(400, 300)
-    image.src = path
-    image.loading = "lazy"
-    image.alt = ""
-    filledGallery.append(tile(image, label, "", [["SVG", path]]))
+  function parseInlineSvg(svgText, { scopePhoneId = null } = {}) {
+    const source = scopePhoneId
+      ? svgText
+          .replaceAll('id="phone"', `id="${scopePhoneId}"`)
+          .replaceAll("url(#phone)", `url(#${scopePhoneId})`)
+      : svgText;
+    const doc = new DOMParser().parseFromString(source, "image/svg+xml");
+    if (doc.querySelector("parsererror")) {
+      throw new Error("Invalid SVG markup");
+    }
+    const svg = document.importNode(doc.documentElement, true);
+    svg.removeAttribute("width");
+    svg.removeAttribute("height");
+    svg.setAttribute("aria-hidden", "true");
+    return svg;
   }
 
-  const status = document.querySelector("#status")
-  try {
-    const response = await fetch(inkBase + "catalog.json")
-    if (!response.ok) throw new Error("Catalog unavailable")
-    const gallery = document.querySelector("#ink-gallery")
-    for (const asset of Object.values(await response.json())) {
-      const svg = document.createElementNS(namespace, "svg")
-      svg.setAttribute("viewBox", `0 0 ${asset.width} ${asset.height}`)
-      svg.setAttribute("aria-hidden", "true")
-      const use = document.createElementNS(namespace, "use")
-      use.setAttribute("href", inkBase + asset.src + "#ink")
-      svg.append(use)
-      gallery.append(tile(svg, asset.title, asset.description, [["SVG", inkBase + asset.src], ["PNG master", inkBase + asset.rasterSrc]]))
+  // --- Mount Study (1, inline SVG) with reserved slot ---
+  const studyGallery = document.querySelector("#study-gallery");
+  const studyKey = `study/${STUDY_ITEM.name}`;
+  const studyEntry = createCard({
+    key: studyKey,
+    format: "study",
+    id: storiesByKey[studyKey]?.id ?? "S01",
+    title: STUDY_ITEM.title,
+    description: STUDY_ITEM.description,
+    files: [["SVG", STUDY_ITEM.src]],
+    extraClass: "study",
+  });
+  studyGallery.append(studyEntry.host);
+
+  // --- Parallel load: Ink catalog + 1 Study inline SVG ---
+  const statusEl = document.querySelector("#status");
+  const inkSection = document.querySelector("#ink");
+  const inkSubgroups = document.querySelector("#ink-subgroups");
+
+  const inkPromise = (async () => {
+    try {
+      const response = await fetch(inkBase + "catalog.json");
+      if (!response.ok) throw new Error("Catalog unavailable");
+      const catalog = await response.json();
+
+      // Place Ink entries before Study in orderedCards so Play all & Loop showcase flow top-to-bottom
+      const inkEntries = [];
+      for (const group of INK_GROUPS) {
+        const assets = Object.entries(catalog).filter(([name]) => {
+          const story = storiesByKey[`ink/${name}`];
+          return story?.format === group.format;
+        });
+        if (!assets.length) continue;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "subgroup";
+
+        const heading = document.createElement("h3");
+        heading.className = "subgroup-head";
+        heading.textContent = group.title;
+        const meta = document.createElement("span");
+        meta.className = "subgroup-meta";
+        meta.textContent = group.meta;
+        heading.append(" ", meta);
+
+        const grid = document.createElement("div");
+        grid.className = group.gridClass;
+
+        for (const [name, asset] of assets) {
+          const key = `ink/${name}`;
+          const svg = document.createElementNS(SVG_NS, "svg");
+          svg.setAttribute("viewBox", `0 0 ${asset.width} ${asset.height}`);
+          svg.setAttribute("aria-hidden", "true");
+          const use = document.createElementNS(SVG_NS, "use");
+          use.setAttribute("href", inkBase + asset.src + "#ink");
+          svg.append(use);
+
+          const entry = createCard({
+            key,
+            format: group.format,
+            id: asset.id,
+            title: asset.title,
+            description: asset.description,
+            files: [
+              ["SVG", inkBase + asset.src],
+              ["PNG master", inkBase + asset.rasterSrc],
+            ],
+          });
+          entry.slot.append(svg);
+          grid.append(entry.host);
+          player.bindHost(entry.host, entry.slot, key);
+          inkEntries.push(entry);
+        }
+
+        wrapper.append(heading, grid);
+        inkSubgroups.append(wrapper);
+      }
+
+      // Keep orderedCards in visual document order (Ink -> Study)
+      const nonInk = orderedCards.filter((c) => !c.key.startsWith("ink/"));
+      orderedCards.length = 0;
+      orderedCards.push(...inkEntries, ...nonInk);
+
+      statusEl.hidden = true;
+      inkSection.dataset.loaded = "ok";
+    } catch {
+      inkSection.dataset.loaded = "error";
+      statusEl.textContent = "The ink catalog could not load.";
     }
-    status.hidden = true
-  } catch {
-    status.textContent = "The ink catalog could not load."
-  }
+  })();
+
+  const studyPromise = (async () => {
+    try {
+      const svgText = await fetchTextCached(STUDY_ITEM.src);
+      const svg = parseInlineSvg(svgText, { scopePhoneId: "rest-study-phone" });
+      studyEntry.slot.replaceChildren(svg);
+      player.bindHost(studyEntry.host, studyEntry.slot, studyKey);
+    } catch {
+      studyEntry.slot.textContent = "SVG unavailable";
+    }
+  })();
+
+  await Promise.all([inkPromise, studyPromise]);
 </script>
 </body>
 </html>

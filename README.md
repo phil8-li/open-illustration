@@ -33,6 +33,20 @@ import { Illustration } from "@phil8-li/open-illustration/react"
 
 Import `LegacyIllustration` from `@phil8-li/open-illustration/react/filled` for the four editable color compositions. Set `--workspace-theme-color` on a parent and pass a local `texture` recipe when needed.
 
+## Animation
+
+All 25 illustrations carry a calm interactive story module beside their style under `styles/*/animation/`:
+
+- **Command Space Ink** (`styles/command-space-ink/animation/`): 20 stories (`stories/*.mjs`) paired with lossless subpath island maps (`topology/*.json`).
+- **Command Space Filled** (`styles/command-space-filled/animation/`): 4 stories animating semantic `data-layer` groups while inheriting `--workspace-theme-color`.
+- **Interface studies** (`styles/interface-studies/animation/`): 1 story (`banner-in-context.mjs`) animating the banner dismissal and feed reflow inside the phone frame.
+
+Root metadata and playback live in `animation/manifest.json`, `animation/index.mjs`, and `animation/engine/player.mjs`.
+
+- **Static fallback:** every card mounts its unmodified static SVG at rest with zero extra DOM or transforms, and restores exact rest when playback ends.
+- **Hover trigger:** pointer hover plays after a 50 ms intent delay (never hover-triggered on touch). Held poses stay while hovered and reverse at 1.4× on leave; one-shot stories settle back to rest on their own. Click a card (or press Enter/Space) to replay and open the Story Inspector.
+- **Reduced motion:** when `prefers-reduced-motion: reduce` is active, all playback is disabled automatically and static artwork stays clear. The specimen sheet also includes an **Animated / Static** toggle.
+
 ## Specimen sheet
 
-Run `python3 -m http.server 8095 --bind 127.0.0.1` from the repository root and open the [illustration specimen sheet](http://localhost:8095/).
+Run `python3 -m http.server 8095 --bind 127.0.0.1` from the repository root and open the [illustration specimen sheet](http://localhost:8095/) to inspect the 21 specimen scenes (and `animation/lab.html` for all 25 stories) with **Play all**, **Loop showcase**, speed (`1×`, `0.5×`, `0.25×`), motion, theme, and Story Inspector controls.
