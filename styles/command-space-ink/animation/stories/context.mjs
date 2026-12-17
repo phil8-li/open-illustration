@@ -2,9 +2,9 @@ import {
   SPRINGS,
   arc,
   go,
-  keys,
   paperDrag,
   sum,
+  tickBreath,
   wave,
 } from "../../../../animation/engine/physics.mjs";
 
@@ -433,11 +433,12 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
-    // Beat 1 (0–32%, 0..560ms): Right cuffed hand squeezes the hinged wire levers smoothly wide open (+13 deg),
-    // holds them open while the 3 sheets gather, then springs softly closed (58–92%, 1020..1620ms) to clamp!
+    // Beat 1 (0–28%, 0..480ms): Right cuffed hand squeezes the hinged wire levers smoothly wide open (+13 deg),
+    // holds them open until ALL 3 sheets finish seating (1210ms + 60ms seating dwell), then springs closed
+    // (1270..1650ms) so paper never passes through already-closed jaws.
     const leverOpen = sum(
-      go(1, { at: 0, dur: 560, ease: "soft" }),
-      go(-0.92, { at: 1020, spring: SPRINGS.tactile, within: 600 })
+      go(1, { at: 0, dur: 480, ease: "inOut" }),
+      go(-0.92, { at: 1270, spring: SPRINGS.tactile, within: 380 })
     );
     const leverDeg = (ms) => 13.0 * leverOpen(ms);
     const leverTrack = { x: () => 0, y: () => 0, rotate: leverDeg };
@@ -455,57 +456,57 @@ export default {
       DURATION
     );
 
-    // Beat 2a (22–68%, 380..1200ms): Front-center diagram sheet sweeps along a curved gathering arc()
-    // clockwise (+12.5 deg) & seats cleanly (+24, +34) into the open binder clip jaws with airy paperDrag()!
-    const diagArc = arc(24, 34, { bow: -20, at: 380, dur: 780, ease: "soft" });
+    // Beat 2a (18–59%, 320..1040ms): Front-center diagram sheet sweeps along a smooth curved gathering arc
+    // clockwise (+12.5 deg) & seats cleanly (+24, +34) inside the open binder clip jaws before clamping.
+    const diagArc = arc(24, 34, { bow: -14, at: 320, dur: 720, ease: "inOut" });
     const diagRot = paperDrag(12.5, {
-      dragDeg: -5.5,
-      at: 380,
-      dur: 940,
-      spring: SPRINGS.gentle,
-      flutterAmp: 1.8,
-      flutterPeriod: 380,
+      dragDeg: -4.8,
+      at: 320,
+      dur: 840,
+      spring: SPRINGS.poised,
+      flutterAmp: 1.4,
+      flutterPeriod: 360,
     });
     const diagTrack = { x: diagArc.x, y: diagArc.y, rotate: diagRot };
     ctx.track("page-diagram", diagTrack, DURATION);
 
     // Left cuffed hand sweeps along the exact coupled gathering arc of `page-diagram`'s left grip
-    // with organic wrist follow-through and gentle release at climax.
+    // with organic wrist follow-through.
     const leftGripRide = ridePoint(P_LEFT_GRIP, P_DIAG, diagArc.x, diagArc.y, diagRot);
     const leftHandTrack = {
       x: leftGripRide.x,
       y: leftGripRide.y,
       rotate: sum(
         (ms) => diagRot(ms) * 0.52,
-        wave({ amp: 1.2, period: 600, at: 980, dur: 640, fadeIn: 140, fadeOut: 320 })
+        wave({ amp: 0.7, period: 580, at: 960, dur: 520, fadeIn: 120, fadeOut: 260 })
       ),
     };
     ctx.track("left-hand", leftHandTrack, DURATION);
 
-    // Beat 2b (25–72%, 430..1260ms): Back-left lined notes sheet fans boldly inward CW (+20.5 deg)
-    // and seats smoothly into the jaws with staggered airy paperDrag() settle!
-    const notesArc = arc(32, 44, { bow: -18, at: 430, dur: 800, ease: "soft" });
+    // Beat 2b (22–64%, 390..1130ms): Back-left lined notes sheet fans inward CW (+20.5 deg)
+    // and seats completely inside the open jaws before lever closure.
+    const notesArc = arc(32, 44, { bow: -13, at: 390, dur: 740, ease: "inOut" });
     const notesRot = paperDrag(20.5, {
-      dragDeg: -7.5,
-      at: 430,
-      dur: 1000,
-      spring: SPRINGS.gentle,
-      flutterAmp: 2.4,
-      flutterPeriod: 400,
+      dragDeg: -6.2,
+      at: 390,
+      dur: 840,
+      spring: SPRINGS.poised,
+      flutterAmp: 1.7,
+      flutterPeriod: 380,
     });
     const notesTrack = { x: notesArc.x, y: notesArc.y, rotate: notesRot };
     ctx.track("page-notes", notesTrack, DURATION);
 
-    // Beat 2c (28–75%, 480..1310ms): Back-right checklist sheet fans boldly inward CCW (-15 deg)
-    // and seats smoothly into the jaws with staggered airy paperDrag() settle!
-    const checkArc = arc(-26, 42, { bow: -18, at: 480, dur: 800, ease: "soft" });
+    // Beat 2c (26–69%, 460..1210ms): Back-right checklist sheet fans inward CCW (-15 deg)
+    // and completes seating 60ms before the wire levers clamp shut at 1270ms.
+    const checkArc = arc(-26, 42, { bow: -12, at: 460, dur: 750, ease: "inOut" });
     const checkRot = paperDrag(-15.0, {
-      dragDeg: 6.5,
-      at: 480,
-      dur: 1000,
-      spring: SPRINGS.gentle,
-      flutterAmp: 2.2,
-      flutterPeriod: 420,
+      dragDeg: 5.4,
+      at: 460,
+      dur: 820,
+      spring: SPRINGS.poised,
+      flutterAmp: 1.6,
+      flutterPeriod: 400,
     });
     ctx.track("page-checklist", { x: checkArc.x, y: checkArc.y, rotate: checkRot }, DURATION);
 
@@ -539,32 +540,17 @@ export default {
       ctx.track(diagMasks[1], leverTrack, DURATION);
     }
 
-    // Beat 3 (58–94%, 1040..1650ms): Three bold emphasis ticks burst sequentially outward
-    // along curved radial arcs as the wire levers clamp softly shut onto the aligned stack!
+    // Beat 3 (74–94%, 1300..1650ms): Three restrained confirmation ticks breathe gently outward
+    // (~14u, <=3 deg, steady opacity: 1) as the wire levers clamp shut onto the seated stack.
     const tickSpecs = [
-      { name: "tick-left", at: 1040, dx: -16, dy: -46, rot: -14 },
-      { name: "tick-mid", at: 1140, dx: 24, dy: -48, rot: 8 },
-      { name: "tick-right", at: 1240, dx: 48, dy: -24, rot: 16 },
+      { name: "tick-left", at: 1300, dx: -5, dy: -14, rot: -3 },
+      { name: "tick-mid", at: 1350, dx: 5, dy: -15, rot: 2 },
+      { name: "tick-right", at: 1400, dx: 14, dy: -7, rot: 3 },
     ];
     for (const tk of tickSpecs) {
-      const burst = arc(tk.dx, tk.dy, { bow: -10, at: tk.at, dur: 460, spring: SPRINGS.brisk, within: 480 });
       ctx.track(
         tk.name,
-        {
-          x: burst.x,
-          y: burst.y,
-          rotate: go(tk.rot, { at: tk.at, spring: SPRINGS.brisk, within: 480 }),
-          opacity: keys(
-            [
-              [0, 1],
-              [tk.at - 20, 1],
-              [tk.at + 30, 0.74],
-              [tk.at + 160, 1],
-              [DURATION, 1],
-            ],
-            "out"
-          ),
-        },
+        tickBreath({ dx: tk.dx, dy: tk.dy, rotate: tk.rot, at: tk.at, dur: 300, ease: "inOut" }),
         DURATION
       );
     }

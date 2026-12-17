@@ -1,4 +1,5 @@
 import {
+  SPRINGS,
   clamp01,
   smooth,
   settle,
@@ -7,7 +8,7 @@ import {
 } from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1280;
+const DURATION = 1160;
 
 // Poised balance pivot at the base of the upright wire paperclip behind the sheet
 const BODY_PIVOT = [865, 595];
@@ -435,14 +436,19 @@ export default {
   animate(stage, ctx) {
     const { sheetOccMover } = mountOcclusions(stage);
 
-    // Critically-damped lift spring (zeta = 0.91): calm, grounded presentation with zero bounce or jitter.
-    const liftSpring = { freq: 0.9, zeta: 0.91 };
-    const tiltSpring = { freq: 0.88, zeta: 0.9 };
-    const tickSpring = { freq: 1.35, zeta: 0.92 };
+    // Near-critical poised springs (zeta ~0.91) with body-led initiation (0ms) ahead of sheet response (65ms)
+    // so character effort visibly initiates the lift before the sheet settles into its balanced showcase hold.
+    const liftSpring = { freq: 1.0, zeta: 0.91 };
+    const tiltSpring = { freq: 0.96, zeta: 0.9 };
+    const tickSpring = { freq: 1.45, zeta: 0.92 };
 
-    // One smooth critically-damped curved upward arc (0..980 ms): the drafted sheet rises to (-4, -52)
-    // along a prog-parameterized smooth bow so both launch (0 ms) and arrival (980 ms) have zero velocity
-    // kinks, catching a single whisper-gentle air-settle tilt into a poised, balanced -2.0° showcase hold.
+    const bodyProg = settle(1, {
+      from: 0,
+      at: 0,
+      spring: SPRINGS.poised,
+      within: 780,
+    });
+
     const hoistDx = -4;
     const hoistDy = -52;
     const hoistBow = 5;
@@ -451,9 +457,9 @@ export default {
     const hoistNy = hoistDx / hoistDist;
     const hoistProg = settle(1, {
       from: 0,
-      at: 0,
+      at: 65,
       spring: liftSpring,
-      within: 980,
+      within: 840,
     });
     const sheetX = (ms) => {
       const p = hoistProg(ms);
@@ -465,17 +471,17 @@ export default {
     };
     const sheetDeg = settle(-2.0, {
       from: 0,
-      at: 0,
+      at: 65,
       spring: tiltSpring,
       v0: 0,
-      within: 1080,
+      within: 920,
     });
     const sheetTracks = { x: sheetX, y: sheetY, rotate: sheetDeg };
 
-    // Upright wire paperclip rises calmly along its ~11° wire axis (+4.8, -24) in unison with
-    // the sheet hoist so both IK-locked curved arms articulate naturally into complete closure.
-    const bodyX = (ms) => 4.8 * hoistProg(ms);
-    const bodyY = (ms) => -24 * hoistProg(ms);
+    // Upright wire paperclip initiates the rise along its ~11° wire axis (+4.8, -24) 65ms ahead of the sheet
+    // so character effort leads the lift cleanly while both IK-locked curved arms articulate naturally.
+    const bodyX = (ms) => 4.8 * bodyProg(ms);
+    const bodyY = (ms) => -24 * bodyProg(ms);
     const bodyDeg = (ms) => (ms <= 0 ? 0 : sheetDeg(ms) * 0.05);
     const bodyTracks = { x: bodyX, y: bodyY, rotate: bodyDeg };
     ctx.track("base", bodyTracks, DURATION);
@@ -495,14 +501,12 @@ export default {
       DURATION
     );
 
-    // Curled wrist ribbon builds smoothly from 0 deg/s via a 180 ms smoothstep entry envelope into
-    // one soft, calm trailing pendulum settle (~13.4° peak, 1.4 cycles, settling completely still
-    // by 1096 ms = 86% of duration).
-    const ribbonSwing = swing({ peak: 13.5, period: 740, decay: 0.32, cycles: 1.4, at: 60 });
+    // Curled wrist ribbon trails smoothly into one soft, calm pendulum settle finishing cleanly before hold.
+    const ribbonSwing = swing({ peak: 13.0, period: 660, decay: 0.34, cycles: 1.35, at: 100 });
     ctx.track(
       "ribbon-tail",
       {
-        rotate: (ms) => ribbonSwing(ms) * smooth((ms - 60) / 180),
+        rotate: (ms) => ribbonSwing(ms) * smooth((ms - 100) / 160),
       },
       DURATION
     );

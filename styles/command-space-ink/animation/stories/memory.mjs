@@ -476,10 +476,12 @@ export default {
       DURATION
     );
 
-    // Beat 2b (55..1000ms): Bottom swallowtail ribbon tail slips smoothly out the bottom spine
-    // along the true spine slope (`dx = -0.238 * dy`) and settles calmly in ONE gentle weighted
-    // swing (+6.8 deg momentum swing -> +1.8 deg gravity hang), with zero multi-cycle jitter.
-    const tailY = go(90, { at: 55, dur: 575, ease: "soft" });
+    // Beat 2b (55..1000ms): Bottom swallowtail ribbon tail conserves true physical ribbon length
+    // (`incomingLength` lagged 55 ms) along the bottom spine channel (`dx = -0.238 * dy`) instead of
+    // stretching ~40u longer than the top shaft, settling in ONE calm weighted swing.
+    const incomingLen = (ms) => Math.hypot(bmX(ms), bmY(ms));
+    const tailSlopeHyp = Math.hypot(1, 0.238);
+    const tailY = (ms) => incomingLen(Math.max(0, ms - 55)) / tailSlopeHyp;
     const tailX = (ms) => -0.238 * tailY(ms);
     ctx.track(
       "bookmark-tail",

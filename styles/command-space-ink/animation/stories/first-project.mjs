@@ -1,7 +1,10 @@
 import {
-  arc,
-  go,
+  easedArc,
+  hingeAffine,
   keys,
+  paperSettle,
+  tickBreath,
+  xformPt,
 } from "../../../../animation/engine/physics.mjs";
 
 const DURATION = 1440;
@@ -44,44 +47,9 @@ const NECK_PIVOT = [346, 318];
 const SHOULDER_PIVOT = [402, 304];
 const PAGE_PIVOT = [870, 440];
 
-const H_VEC = [HINGE_R[0] - HINGE_L[0], HINGE_R[1] - HINGE_L[1]]; // [640, 92]
-const G_VEC = [GRIP_PT[0] - HINGE_L[0], GRIP_PT[1] - HINGE_L[1]]; // [-82, -246]
-const DET_HG = H_VEC[0] * G_VEC[1] - H_VEC[1] * G_VEC[0];
-
-function xformPt(pt, pivot, tx, ty, deg) {
-  const rad = (deg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  const lx = pt[0] - pivot[0];
-  const ly = pt[1] - pivot[1];
-  return [pivot[0] + tx + lx * c - ly * s, pivot[1] + ty + lx * s + ly * c];
-}
-
 /** Exact CSS `rotate * skewX * scale(sx, sy)` factorization pinning HINGE_L & HINGE_R while tracking gripWorld. */
 function lidAffineTo(gripWorld) {
-  const gNew = [gripWorld[0] - HINGE_L[0], gripWorld[1] - HINGE_L[1]];
-  if (Math.hypot(gNew[0] - G_VEC[0], gNew[1] - G_VEC[1]) < 1e-4) {
-    return { rotate: 0, skewX: 0, scaleX: 1, scaleY: 1 };
-  }
-  const m00 = (H_VEC[0] * G_VEC[1] - gNew[0] * H_VEC[1]) / DET_HG;
-  const m01 = (gNew[0] * H_VEC[0] - H_VEC[0] * G_VEC[0]) / DET_HG;
-  const m10 = (H_VEC[1] * G_VEC[1] - gNew[1] * H_VEC[1]) / DET_HG;
-  const m11 = (gNew[1] * H_VEC[0] - H_VEC[1] * G_VEC[0]) / DET_HG;
-
-  const sx = Math.hypot(m00, m10);
-  const rotRad = Math.atan2(m10, m00);
-  const c = Math.cos(rotRad);
-  const s = Math.sin(rotRad);
-  const u01 = c * m01 + s * m11;
-  const u11 = -s * m01 + c * m11;
-  const skewRad = Math.atan(u01 / (u11 || 1));
-
-  return {
-    rotate: (rotRad * 180) / Math.PI,
-    skewX: (skewRad * 180) / Math.PI,
-    scaleX: sx,
-    scaleY: u11,
-  };
+  return hingeAffine({ hingeL: HINGE_L, hingeR: HINGE_R, gripRest: GRIP_PT }, gripWorld);
 }
 
 export default {
@@ -486,33 +454,27 @@ export default {
   },
   animate(_stage, ctx) {
     // -------------------------------------------------------------------------
-    // Calm Realism & Complete Closure Choreography (1440ms, holds: true):
-    //   1. Grounded Anticipation & Calm Full-Body Lift (0-52%, 0..750ms):
-    //      Soft knee bend (+5.0px), subtle forward weight load (-1.2 deg),
-    //      gentle torso brace (-2.2 deg), arm settles into load (+4.5 deg);
-    //      then legs lean smoothly forward (-5.6 deg, back heel <= 4.4 deg),
-    //      torso leans warmly (+14.4 deg), and raised arm sweeps cleanly on its
-    //      concentric shoulder arc (-36.0 deg) to hinge the oversized folder lid
-    //      WIDE OPEN around its pinned back spine with critically-damped weight.
-    //   2. Inner Sheet Reveal & Quiet Ticks (26-74%, 375..1065ms):
-    //      First inner sheet glides calmly up along the open pocket walls with
-    //      ONE soft air-settle (zero multi-wave flutter); the 3 reveal ticks
-    //      (#5, #6, #4) breathe gently outward ~15u at steady opacity: 1.
-    //   3. True Closure (58-96%, 835..1380ms):
-    //      Person finishes the effort and eases back smoothly: torso relaxes
-    //      3.6 deg (+14.4 -> +10.8 deg), legs soften (-5.6 -> -4.2 deg), back
-    //      heel settles down (+4.4 -> +2.0 deg), shoulder softens (-36.0 ->
-    //      -27.5 deg) with fingers naturally cupped over the open lid, and head
-    //      finishes a quiet satisfied nod (world tilt <= 21.6 deg -> 17.0 deg).
+    // Disney 12-Principles Staggered Effort & Closure Choreography (1440ms, holds: true):
+    //   1. Grounded Anticipation without Wrong-Way Lid Dip (0–15%):
+    //      Knees soften (+4.2px) and feet take load (-1.6 deg) while shoulder stays poised
+    //      (-2.2 deg) so the gripping hand never closes the lid downward before lifting.
+    //   2. Staggered Joint Drive (15–56%):
+    //      Pelvis (560ms) -> Torso (620ms) -> Shoulder (710ms) -> Lid Wide Open (760ms),
+    //      eliminating synchronized robotic peaks while preserving 0.000px spine lock.
+    //   3. Generous Inner Sheet Reveal & Quiet Ticks (28–76%):
+    //      First inner sheet rises cleanly (+14, -48u) along a progress-coupled arc with
+    //      one calm paperSettle tilt while three reveal ticks breathe ~16u outward.
+    //   4. Relaxed Closure & Satisfied Nod (58–96%):
+    //      Torso relaxes first (1210ms), shoulder eases softly (1280ms), head completes its
+    //      quiet satisfied nod last (1370ms) into poised stillness.
     // -------------------------------------------------------------------------
 
-    // Lower-body weight shift onto grounded front foot, easing back smoothly on closure
     const legSkew = keys(
       [
         [0, 0],
-        [210, -1.2],
-        [750, -5.6],
-        [1340, -4.2],
+        [150, -1.6],
+        [620, -5.6],
+        [1200, -4.2],
         [DURATION, -4.2],
       ],
       "inOut"
@@ -520,146 +482,85 @@ export default {
     const legY = keys(
       [
         [0, 0],
-        [200, 5.0],
-        [620, 0.5],
-        [1340, 1.5],
-        [DURATION, 1.5],
+        [150, 4.2],
+        [560, 0.4],
+        [1200, 1.4],
+        [DURATION, 1.4],
       ],
       "inOut"
     );
     const hipDx = (ms) =>
       (TORSO_PIVOT[1] - ANKLE_PIVOT[1]) * Math.tan((legSkew(ms) * Math.PI) / 180);
 
-    ctx.track(
-      "person-lower",
-      {
-        y: legY,
-        skewX: legSkew,
-      },
-      DURATION
-    );
+    ctx.track("person-lower", { y: legY, skewX: legSkew }, DURATION);
 
-    // Subtle back heel lift (<= 4.4 deg peak, relaxing cleanly to +2.0 deg on closure)
     const backHeelLift = keys(
       [
         [0, 0],
-        [210, 0],
-        [750, 4.4],
-        [1340, 2.0],
+        [170, 0],
+        [650, 4.4],
+        [1220, 2.0],
         [DURATION, 2.0],
       ],
       "inOut"
     );
     ctx.track("back-shoe", { rotate: backHeelLift }, DURATION);
 
-    // Braced left sleeve gliding smoothly into planted cuff and easing back with torso
-    const bracedX = keys(
-      [
-        [0, 0],
-        [210, 5.0],
-        [750, 25.0],
-        [1340, 18.5],
-        [DURATION, 18.5],
-      ],
-      "inOut"
-    );
-    const bracedY = keys(
-      [
-        [0, 0],
-        [200, 3.8],
-        [620, 0.5],
-        [1340, 1.5],
-        [DURATION, 1.5],
-      ],
-      "inOut"
-    );
-    const bracedRot = keys(
-      [
-        [0, 0],
-        [200, -2.4],
-        [750, 3.2],
-        [1340, 2.0],
-        [DURATION, 2.0],
-      ],
-      "inOut"
-    );
-    ctx.track(
-      "braced-arm",
-      {
-        x: bracedX,
-        y: bracedY,
-        rotate: bracedRot,
-      },
-      DURATION
-    );
-
-    // Skeletal upper-body root: warm forward lift (+14.4 deg), then ~3.6 deg relaxation to +10.8 deg
+    // Torso peaks at 650 ms and relaxes by 1230 ms (leading the shoulder & head)
     const torsoDeg = keys(
       [
         [0, 0],
-        [210, -2.2],
-        [750, 14.4],
-        [1340, 10.8],
+        [155, -1.2],
+        [650, 14.4],
+        [1230, 10.8],
         [DURATION, 10.8],
       ],
       "inOut"
     );
-    ctx.track(
-      "person-torso",
-      {
-        x: hipDx,
-        y: legY,
-        rotate: torsoDeg,
-      },
-      DURATION
-    );
+    ctx.track("person-torso", { x: hipDx, y: legY, rotate: torsoDeg }, DURATION);
 
-    // Raised lifting arm: concentric rotation around SHOULDER_PIVOT [402, 304]
-    // takes calm load (+4.5 deg), sweeps lid wide open (-36.0 deg), then softens cleanly
-    // (-27.5 deg) as torso eases back, keeping fingers naturally cupped over the open lid.
+    // Braced arm is coupled geometrically to the torso's hip carry & lean while keeping the wrist
+    // anchored cleanly behind the stationary cuff slotClip (no hand-tuned disconnected curves).
+    const bracedX = (ms) => hipDx(ms) * 0.42 + torsoDeg(ms) * 0.35;
+    const bracedY = (ms) => legY(ms) * 0.65;
+    const bracedRot = (ms) => torsoDeg(ms) * 0.22;
+    ctx.track("braced-arm", { x: bracedX, y: bracedY, rotate: bracedRot }, DURATION);
+
+    // Shoulder counter-lifts gently (-2.2 deg) during knee load so the lid NEVER closes downward
+    // during anticipation, peaks 70 ms after torso (720 ms, -36.5 deg), and softens at 1290 ms (-28.0 deg).
     const armDeg = keys(
       [
         [0, 0],
-        [200, 4.5],
-        [740, -36.0],
-        [1340, -27.5],
-        [DURATION, -27.5],
+        [155, -2.2],
+        [720, -36.5],
+        [1290, -28.0],
+        [DURATION, -28.0],
       ],
       "inOut"
     );
     ctx.track("raised-arm", { rotate: armDeg }, DURATION);
 
-    // Quiet, satisfied head nod trailing torso lift and finishing smoothly during closure:
-    // cumulative world tilt peaks at ~21.6 deg (<= 24 deg) and settles calmly at ~17.0 deg,
-    // keeping chin, neck, and collar crisp and readable throughout.
+    // Quiet, satisfied head nod trailing torso & shoulder and finishing last at 1370 ms
     const headNodDeg = keys(
       [
         [0, 0],
-        [210, -1.5],
-        [340, -3.6],
-        [800, 4.2],
-        [1060, 9.0],
-        [1370, 6.2],
-        [DURATION, 6.2],
+        [180, -1.2],
+        [340, -3.2],
+        [780, 4.4],
+        [1060, 8.8],
+        [1370, 6.0],
+        [DURATION, 6.0],
       ],
       "inOut"
     );
     ctx.track("person-head", { rotate: headNodDeg }, DURATION);
 
-    // Folder lid: exact 2x2 affine hinge fixing BOTH HINGE_L and HINGE_R to 0.000px drift
-    // while tracking the raised hand's exact world grip point (constant ink weight).
+    // Folder lid: pinned 2-point spine affine (0.000px drift on HINGE_L -- HINGE_R)
     const evalLid = (ms) => {
       const localGrip = xformPt(GRIP_PT, SHOULDER_PIVOT, 0, 0, armDeg(ms));
-      const worldGrip = xformPt(
-        localGrip,
-        TORSO_PIVOT,
-        hipDx(ms),
-        legY(ms),
-        torsoDeg(ms)
-      );
+      const worldGrip = xformPt(localGrip, TORSO_PIVOT, hipDx(ms), legY(ms), torsoDeg(ms));
       return lidAffineTo(worldGrip);
     };
-
     ctx.track(
       "folder-lid",
       {
@@ -671,69 +572,15 @@ export default {
       DURATION
     );
 
-    // Inner sheet reveal (26-74%, 375..1065ms):
-    // First sheet glides calmly up out of the open pocket along the pocket wall angle
-    // with ONE soft air-cushion tilt settle (zero multi-wave flutter).
-    const pageArc = arc(10, -28, {
-      bow: -8,
-      at: 375,
-      dur: 690,
-      ease: "soft",
-    });
-    const pageTilt = keys(
-      [
-        [0, 0],
-        [375, 0],
-        [790, 2.4],
-        [1075, 0.8],
-        [DURATION, 0.8],
-      ],
-      "inOut"
-    );
+    // Inner sheet reveal (340..1080 ms): bold, readable (+14, -48u) emergence along a progress-coupled
+    // curved arc with ONE calm paperSettle air cushion so the reveal unmistakably rewards the lift.
+    const pageArc = easedArc(14, -48, { bow: -8, at: 340, dur: 680, ease: "cinematic" });
+    const pageTilt = paperSettle(1.0, { dragDeg: 2.6, at: 340, dur: 740 });
+    ctx.track("inner-page", { x: pageArc.x, y: pageArc.y, rotate: pageTilt }, DURATION);
 
-    ctx.track(
-      "inner-page",
-      {
-        x: pageArc.x,
-        y: pageArc.y,
-        rotate: pageTilt,
-      },
-      DURATION
-    );
-
-    // Quiet reveal ticks (#5 -> #6 -> #4): gentle ~15u outward breath at steady opacity: 1
-    // in clean open air above the risen sheet (no flying sparks or opacity blinking).
-    const tickLeft = arc(-5, -14, { bow: -2, at: 390, dur: 520, ease: "soft" });
-    ctx.track(
-      "reveal-tick-left",
-      {
-        x: tickLeft.x,
-        y: tickLeft.y,
-        rotate: go(-3.5, { at: 390, dur: 520, ease: "soft" }),
-      },
-      DURATION
-    );
-
-    const tickMid = arc(0, -15, { bow: -1, at: 450, dur: 520, ease: "soft" });
-    ctx.track(
-      "reveal-tick-mid",
-      {
-        x: tickMid.x,
-        y: tickMid.y,
-        rotate: go(1.5, { at: 450, dur: 520, ease: "soft" }),
-      },
-      DURATION
-    );
-
-    const tickRight = arc(5, -14, { bow: -2, at: 510, dur: 520, ease: "soft" });
-    ctx.track(
-      "reveal-tick-right",
-      {
-        x: tickRight.x,
-        y: tickRight.y,
-        rotate: go(3.5, { at: 510, dur: 520, ease: "soft" }),
-      },
-      DURATION
-    );
+    // Quiet reveal ticks (#5 -> #6 -> #4): gentle ~16u outward breath at steady opacity 1
+    ctx.track("reveal-tick-left", tickBreath({ dx: -6, dy: -16, rotate: -3.5, at: 400, dur: 520, ease: "inOut" }), DURATION);
+    ctx.track("reveal-tick-mid", tickBreath({ dx: 0, dy: -17, rotate: 1.5, at: 455, dur: 520, ease: "inOut" }), DURATION);
+    ctx.track("reveal-tick-right", tickBreath({ dx: 6, dy: -16, rotate: 3.5, at: 510, dur: 520, ease: "inOut" }), DURATION);
   },
 };

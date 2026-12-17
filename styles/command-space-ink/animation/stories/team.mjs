@@ -1,5 +1,7 @@
 import {
+  SPRINGS,
   arc,
+  hoist,
   settle,
   sum,
 } from "../../../../animation/engine/physics.mjs";
@@ -835,23 +837,24 @@ export default {
     ctx.track("sender-legs", { skewX: sendLegSkew }, DURATION);
     ctx.track("sender-torso", { x: sendWaistX, rotate: sendTorsoRot }, DURATION);
 
-    // Sender's skeletal child head trails his offer (120ms lag) and finishes with a warm, unhurried acknowledging nod.
+    // Sender's skeletal child head trails his offer (120ms lag) and performs ONE bounded acknowledging nod
+    // (hoist excursion that dips and returns cleanly instead of accumulating tilt).
     const sendHeadRot = sum(
-      settle(2.2, { from: 0, at: 120, spring: { freq: 0.92, zeta: 0.92 }, within: 720 }),
-      settle(2.4, { from: 0, at: 660, spring: { freq: 1.05, zeta: 0.90 }, within: 560 })
+      settle(2.2, { from: 0, at: 120, spring: SPRINGS.poised, within: 650 }),
+      hoist(2.6, { at: 640, out: 175, hold: 40, back: 270, easeOut: "inOut", easeBack: "inOut" })
     );
     ctx.track("sender-head", { rotate: sendHeadRot }, DURATION);
 
-    // Beat 1b (0..880ms): Open envelope rises along ONE smooth critically-damped upward arc (+6, -21)
-    // with one gentle poise tilt (+0.9 deg) — zero reversing, zero wave wobble.
-    const envArc = arc(6, -21, { bow: 2.2, at: 0, spring: { freq: 0.88, zeta: 0.90 }, within: 880 });
+    // Beat 1b (0..880ms): Open envelope leads the handoff cleanly along a poised upward arc (+14, -24)
+    // with one gentle poise tilt (+0.9 deg) toward the recipient.
+    const envArc = arc(14, -24, { bow: 3.0, at: 0, spring: { freq: 0.88, zeta: 0.90 }, within: 880 });
     const envX = envArc.x;
     const envY = envArc.y;
     const envRot = settle(0.9, { from: 0, at: 0, spring: { freq: 0.88, zeta: 0.92 }, within: 880 });
     ctx.track("envelope", { x: envX, y: envY, rotate: envRot }, DURATION);
 
     // Beat 2 (180..1020ms): Right receiver meets the offer naturally from head to toe with grounded
-    // floor-anchored poise over planted shoes, then completes a warm, unhurried accepting nod (680..1230ms).
+    // floor-anchored poise over planted shoes, answering with a staggered bounded nod (770..1225ms).
     const recvLegSkew = settle(1.3, { from: 0, at: 180, spring: { freq: 0.90, zeta: 0.92 }, within: 840 });
     const recvWaistX = (ms) => (P_RECV_WAIST[1] - P_RECV_FLOOR[1]) * Math.tan((recvLegSkew(ms) * Math.PI) / 180);
     const recvTorsoRot = settle(-2.0, { from: 0, at: 180, spring: { freq: 0.90, zeta: 0.90 }, within: 840 });
@@ -860,14 +863,14 @@ export default {
     ctx.track("receiver-torso", { x: recvWaistX, rotate: recvTorsoRot }, DURATION);
 
     const recvHeadRot = sum(
-      settle(-2.6, { from: 0, at: 320, spring: { freq: 0.92, zeta: 0.92 }, within: 660 }),
-      settle(-3.8, { from: 0, at: 680, spring: { freq: 1.05, zeta: 0.88 }, within: 550 })
+      settle(-2.4, { from: 0, at: 320, spring: SPRINGS.poised, within: 600 }),
+      hoist(-3.0, { at: 770, out: 165, hold: 40, back: 250, easeOut: "inOut", easeBack: "inOut" })
     );
     ctx.track("receiver-head", { rotate: recvHeadRot }, DURATION);
 
-    // Beat 3 (220..1180ms): Wax-sealed invitation card glides smoothly upward (-7, -77) out of
-    // the V-pocket to a calm, poised presentation height with ONE whisper-soft settling tilt (-3.2 deg).
-    const cardArc = arc(-7, -77, { bow: 2.6, at: 220, spring: { freq: 0.90, zeta: 0.90 }, within: 900 });
+    // Beat 3 (240..1120ms): Wax-sealed invitation card glides calmly upward (-5, -48) out of
+    // the V-pocket so the envelope carries the primary handoff rather than a self-propelled card.
+    const cardArc = arc(-5, -48, { bow: 2.2, at: 240, spring: { freq: 0.92, zeta: 0.90 }, within: 880 });
     const cardRot = settle(-3.2, { from: 0, at: 280, spring: { freq: 0.90, zeta: 0.88 }, within: 900 });
     const cardTrack = {
       x: cardArc.x,

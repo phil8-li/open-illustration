@@ -2,6 +2,7 @@ import {
   clamp01,
   followThrough,
   go,
+  hingeAffine,
   sum,
 } from "../../../../animation/engine/physics.mjs";
 
@@ -35,8 +36,11 @@ function smoothArc(dx, dy, { bow = 0, prog }) {
   };
 }
 
-// Exact bottom-right spine hinge vertex where the front and back folder walls meet cleanly
+// Exact bottom-right & bottom-left spine hinge vertices measured from FRONT_COVER_OCCLUDER so both
+// ends of the inclined folder spine stay pinned within <0.5u throughout cover opening and closure.
 const SPINE_PIVOT = [942, 912];
+const SPINE_LEFT = [372, 838];
+const COVER_LIP_REST = [628, 540];
 
 let maskUid = 0;
 
@@ -294,21 +298,27 @@ export default {
     const coverOccMover = mountFrontCoverMask(stage);
 
     // Beat 1 (0..430 ms soft ease-in-out launch) + Beat 4 (510..1050 ms complete physical closure):
-    // Folder front cover eases smoothly open (~14.6 deg) on its grounded bottom spine with zero
-    // 8% launch jolt, then cushions deeply back in (-11.4 deg skewX to ~3.2 deg, +1.85 deg rotate
-    // to ~-0.45 deg) on a critically damped spring (zeta 0.92) to hug and close around the seated page.
-    const coverSkew = sum(
-      go(14.6, { at: 0, dur: 430, ease: "inOut" }),
-      followThrough(-11.4, { at: 480, lag: 30, freq: 1.5, zeta: 0.92, within: 540 })
+    // True two-point spine-pinned hinge (`hingeAffine`): BOTH ends of the inclined bottom spine
+    // (`SPINE_LEFT` and `SPINE_PIVOT`) stay strictly locked while the top lip swings smoothly open
+    // and then cushions gently back around the seated page.
+    const opening = sum(
+      go(1, { at: 0, dur: 430, ease: "inOut" }),
+      followThrough(-0.78, { at: 480, lag: 30, freq: 1.5, zeta: 0.92, within: 540 })
     );
-    const coverRot = sum(
-      go(-2.3, { at: 0, dur: 430, ease: "inOut" }),
-      followThrough(1.85, { at: 480, lag: 30, freq: 1.5, zeta: 0.92, within: 540 })
-    );
+    const coverPose = (ms) => {
+      const p = opening(ms);
+      // Opening pulls the top lip slightly outward-left & forward-down in perspective while keeping spine pinned
+      return hingeAffine(
+        { hingeL: SPINE_PIVOT, hingeR: SPINE_LEFT, gripRest: COVER_LIP_REST },
+        [COVER_LIP_REST[0] - 88 * p, COVER_LIP_REST[1] + 24 * p]
+      );
+    };
 
     const coverTracks = {
-      rotate: coverRot,
-      skewX: coverSkew,
+      rotate: (ms) => coverPose(ms).rotate,
+      skewX: (ms) => coverPose(ms).skewX,
+      scaleX: (ms) => coverPose(ms).scaleX,
+      scaleY: (ms) => coverPose(ms).scaleY,
     };
     ctx.track("folder-front", coverTracks, DURATION);
     if (coverOccMover) ctx.track(coverOccMover, coverTracks, DURATION);

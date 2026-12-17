@@ -5,10 +5,12 @@ Every animated illustration is one self-contained ES module (`export default { .
 - Filled (4): `styles/command-space-filled/animation/stories/<name>.mjs`
 - Interface study (1): `styles/interface-studies/animation/stories/<name>.mjs`
 
+For the full Disney 12-principles choreography guide, rigging patterns, and filmstrip review rubric, read [`skills/command-space-illustration-animation/SKILL.md`](../../skills/command-space-illustration-animation/SKILL.md).
+
 ## Required story export schema
 
 ```js
-import { SPRINGS, settle, lunge, swing, go, keys, wave, calmTurn, pathTrack, tickPulse, sum } from "../../../../animation/engine/physics.mjs";
+import { SPRINGS, poisedArc, settle, lunge, swing, go, keys, paperSettle, tickBreath, sum } from "../../../../animation/engine/physics.mjs";
 
 export default {
   key: "ink/notifications",           // "<style>/<name>"
@@ -16,55 +18,56 @@ export default {
   name: "notifications",              // catalog key
   id: "A10",                          // catalog id (or "F01".."F04", "S01")
   title: "Pick up an update",
-  src: "artwork/notifications-v2.svg",// path relative to styles/<family>/
+  src: "artwork/notifications-v3.svg",// path relative to styles/<family>/
   format: "compact",                  // "micro-spot" | "compact" | "canvas" | "filled" | "study"
-  rung: 1,                            // 1 (Act with what is there) | 2 (Add marks) | 3 (Draw)
-  rungWhy: "Why this rung was chosen (and why higher rungs did not suffice if > 1).",
-  means: "Hand bell beside an inbox tray: the bell rings, then the hand lifts the update card.",
-  says: "Bell swings with delayed clapper ring while the hand smoothly lifts the Command update card out of the tray.",
+  rung: 1,                            // 1 (Act + hidden structural continuations) | 2 (Add visible marks) | 3 (Draw)
+  rungWhy: "Why this rung was chosen (and why Rung 1 did not suffice if > 1).",
+  means: "Hand bell beside an inbox tray: one calm chime cues the hand to lift the update card.",
+  says: "Bell gives one refined chime while the hand lifts the update card along a smooth curved arc into a poised reading hold.",
   trigger: "hover",                   // "hover" (50 ms intent) + click replay
   holds: true,                        // true when climax represents an open/lifted/active state; false for one-shot return to rest
-  duration: 1450,                     // ms (micro: 900-1300, compact/filled/study: 1100-1800, canvas: 1400-2200)
+  duration: 1240,                     // ms (micro: 900-1300, compact/filled/study: 1100-1800, canvas: 1400-2200)
   reducedMotion: "Static SVG fallback with no transforms; story stays legible with motion off.",
   beats: [
-    { at: 0, label: "Bell rings from crown; sound ticks radiate" },
-    { at: 180, label: "Hand lifts update card smoothly out of inbox slot" },
+    { at: 0, label: "Bell gives one grounded chime from its crown; quiet ticks breathe beside the rim" },
+    { at: 150, label: "Hand lifts the update card cleanly out of the inbox slot along a progress-coupled curved arc" },
   ],
   rig: {
-    // For style: "ink"
     actors: [
-      { name: "bell", islands: [1, 12, 13, 14], pivot: [240, 480] },
-      { name: "bell-ticks", islands: [9, 10], pivot: [145, 655] },
+      { name: "bell", islands: [1, 13, 14, 15, 24, 28], pivot: [316, 558] },
     ],
     cuts: [
       {
         name: "card-and-hand",
         fromIsland: 0,
-        polygon: [[505, 650], [1010, 718], [1448, 718], [1448, 0], [340, 0]],
-        baseExcludePolygon: [[505, 650], [1010, 718], [1448, 718], [1448, 0], [340, 0]],
-        slotClip: [[0, 0], [1448, 0], [1448, 718], [1010, 718], [505, 650], [0, 650]],
-        includeIslands: [2, 5, 6, 8],
-        pivot: [760, 560],
+        polygon: [[524, 0], [1448, 0], [1448, 520], [524, 670]],
+        baseExcludePolygon: [[524, 0], [1448, 0], [1448, 520], [524, 670]],
+        slotClip: [[0, 0], [1448, 0], [1448, 775], [0, 619]],
+        includeIslands: [2, 3, 4, 8],
+        attachPaths: [{ d: "M 521 654 L 468 954", strokeWidth: 15 }],
+        pivot: [790, 510],
         layer: "front", // "back" | "front"
       },
     ],
-    extras: [], // optional rung-2 source-anchored ink marks only when parts alone cannot tell the story
+    continuations: [], // optional rest-hidden Rung-1 structural geometry restoring occluded edges
+    extras: [],        // optional Rung-2 visible ink marks only when existing parts alone cannot tell the story
   },
   animate(stage, ctx) {
     // Use ctx.track(actorName, { x, y, rotate, opacity }, duration)
     // Use ctx.sweepReveal(revealName, { axis, from, to, duration, delay, ease, retractFirst })
     // Use ctx.drawExtra(extraName, { duration, delay, ease })
+    // Use ctx.tween({ duration, delay, onUpdate }) — driven by the same authoritative clock as WAAPI!
   },
 };
 ```
 
-## Craft & Physics Rules (Organic, Living 2D Ink Motion — Hill-Climbed `icon-animation-skill` L-01..L-62)
+## Craft & Physics Rules (Disney 12 Principles for Editorial Ink)
 
-1. **Truly organic, lifelike, cinematic storytelling (`L-28`, `L-37`, `L-52`, `L-57`, `L-59`, `L-61`, `L-62`).** NEVER stiff paper-cutout sliding on straight rails, and NEVER slam to a frozen dead statue at 25% of the clock! Every animation feels hand-animated with authentic physical weight, curved arcs (`arc()`), real walking/reaching biomechanics (`walkStride()`), paper & ribbon air-drag settle (`paperDrag()`, `swing()`), and delayed follow-through (`followThrough()`).
-2. **Hierarchical skeletal chains (`parent: "<actor>"` in `svg-rig.mjs`).** Nest real physical joints so parts move in natural coupled chains with zero kinematic shear: `torso` -> `head` (lags 80–120 ms with warm nod) + `arm` -> `hand-and-prop` (wrist leads/settles organically); `bell` -> `clapper` (out-of-phase resonant ring-down); `folder-cover` -> `ribbon-bookmark` (delayed silk pendulum); `envelope` -> `invitation-card`!
-3. **Curved arcs & full-duration multi-beat life.** Human hands, lifted pages, offered letters, keys, and tools travel along curved `arc()` paths rather than straight lines. Spread causal beats across 0% -> 20% -> 45% -> 70% -> 92% of the clock so secondary follow-through (settling paper flutter, swinging ribbon, ringing bell, nodding head, twinkling sparks) stays gracefully alive across the whole timeline before resting cleanly at climax!
-4. **Every element obeys anatomy and real-world mechanics (`L-34`, `L-39`, `L-40`, `L-56`).** Doors pivot wide on hinges with subtle 3D foreshortening (`scaleX`); walking figures bob gently on a natural stride (`walkStride`); bells ring with multi-cycle damped oscillation (`SPRINGS.bell`) driven by their clapper; cards/pages/bookmarks slide deep behind a stationary `slotClip` lip (using rest-hidden `attachPaths` so 100+ unit slides have zero gap and 0.00% rest delta); keys insert -> turn with tactile torque -> trigger subtle lock recoil -> pop the shackle skyward with realistic spring settle; clock hands sweep 90°–140°; pencils draw their actual ink stroke end-to-end (`L-34`).
-5. **First move goes the meaning's way (`L-43`) & constant brush-pen weight (`L-33`).** Zero visible backward wind-up. Never uniform-scale ink strokes (gentle `scaleX` 0.84–1.0 strictly for 3D door/cover hinge foreshortening).
-6. **Seam-free cuts with `attachPaths` + `slotClip`.** Carve at natural seams, include every enclosed fleck island, and tuck rest-hidden `attachPaths` behind stationary `slotClip` lips so big, joyful motion NEVER tears open a white crack while keeping frame-0 rest delta at `0.00%`.
-7. **Generous, unmistakably readable dose (`L-37`, `L-57`, `L-61`).** Target `maxDeltaPct` of 60%–165% on Ink and 45%–130% on Filled/Study (Micro/Compact Ink: ~85–165 viewBox units, ~14°–35°; Canvas Ink: ~70–130 units, ~10°–24°; Filled: ~35–70 units, ~12°–26°; Study: ~115–150 units).
-8. **Hover is a state (`L-14`, `L-39`, `L-45`, `L-61`).** Open/lifted/placed/unlocked/active states hold cleanly (`holds: true`, reversing at `1.4×` on leave). One-shot stories (`holds: false`) hold a clear ~250–350 ms iconic breath before settling smoothly to exact identity `(0, 0, 0)` at `duration`.
+1. **Authoritative single story clock (`player.mjs`).** Transforms, reveals, dynamic masks, and custom attribute updates all evaluate from one run-level timeline. Forward playback, `1.4×` reversal, mid-reverse re-entry (`resumeForward()`), live speed changes, and deterministic `seek(ms)` never desynchronize.
+2. **Posture compression, constant brush-pen weight.** Never uniformly scale ink contours. Achieve Disney *Squash & Stretch* through articulated joint bending (knees, hips, shoulders, wrists). Reserve restrained directional projection (`scaleX` 0.84–1.0 or verified `hingeAffine`) strictly for 3D hinge foreshortening of doors, covers, and folded pages.
+3. **Meaning-first anticipation & causal staging.** Grounded loading in supporting joints (weight shift, knee soften, grip settle, bell cue) is encouraged; visibly reversing the primary objective (dipping a card into a tray before lifting, closing a lid before opening) is prohibited.
+4. **Progress-coupled curved arcs (`spatialArc`, `poisedArc`, `easedArc`).** Human hands, lifted cards, folders, and tools travel along curved arcs whose perpendicular bow is parameterized by the same eased progress as longitudinal travel—zero endpoint velocity hooks or late sideways drift.
+5. **Hierarchical skeletal chains & overlapping action (`parent: "<actor>"`).** Nest physical joints (`torso → head / arm → forearm → hand`, `folder → ribbon`, `bell → clapper`) and stagger peaks by 55–140 ms so connected parts trail and settle organically, arriving at **intentional stillness** rather than endless idle wobble.
+6. **Material-accurate damping & contacts.** Match springs to real material weight: `SPRINGS.wood` (`ζ = 0.93`, near-critical), `SPRINGS.poised` (`ζ = 0.92`), `SPRINGS.paperCalm` (`ζ = 0.86`), `SPRINGS.wrist` (`ζ = 0.88`), `SPRINGS.critical` (`ζ = 1.0`, true critical damping), `SPRINGS.brisk` (`ζ = 0.64`), `SPRINGS.bell` (`ζ = 0.44`). Reserve *critically damped* strictly for `ζ = 1.0`.
+7. **Theme-neutral occlusion & seam-free cuts.** Use `mountOccluder` / `mountSelfArtMask` (`userSpaceOnUse` luminance masks) plus rest-hidden `attachPaths` / `continuations` behind stationary `slotClip` lips so light and dark themes stay opaque and crack-free with `0.00%` rest delta.
+8. **Hover state, interruption, and reduced motion.** Held states (`holds: true`) pause cleanly at arrival, reverse at `1.4×` on leave, and smoothly resume forward on re-entry; pending hover builds cancel on early leave. One-shot stories (`holds: false`) hold a supported climax breath (~220–320 ms) and arrive smoothly at exact identity before static restoration. Reduced motion (`prefers-reduced-motion: reduce`) disables and cancels all playback immediately.

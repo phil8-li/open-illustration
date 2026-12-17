@@ -10,25 +10,25 @@
       "src": "artwork/add-note-micro-v2.svg",
       "format": "micro-spot",
       "rung": 1,
-      "rungWhy": "Rung 1 expresses one unhurried, painterly brush gesture using only the illustration's bold ink: the pencil glides gently out of rest to the left tip while clearing the prior mark beneath the nib, draws the S-wave in one soft monotonic wrist arc (-3.2 to +2.3 deg, L-34, L-33), and lifts ~23u into a calm, poised rest above the finished mark as both ink ticks breathe subtly outward (~11.5u) at steady opacity.",
-      "means": "A tilted note page with a folded corner, a bold flowing S-wave brush stroke, a short pencil, and two bold ink ticks: the pencil glides smoothly to the mark's start while clearing the prior line, paints the S-wave in one calm wrist arc, and lifts into a poised rest above the mark as both ticks breathe gently outward.",
-      "says": "Pencil glides softly back, paints one calm S-wave under the nib, and lifts into poised rest as both ticks breathe.",
+      "rungWhy": "Rung 1 expresses one unhurried, painterly brush gesture using only the illustration's bold ink and a rest-hidden note-edge continuation: the pencil repositions briskly to the mark's start, draws the S-wave strictly under the graphite nib in one soft monotonic wrist arc (-3.0 to +2.4 deg), and lifts ~23u cleanly after stroke completion into poised stillness as both ink ticks breathe gently outward.",
+      "means": "A tilted note page with a folded corner, a bold flowing S-wave brush stroke, a short pencil, and two bold ink ticks: the pencil repositions cleanly to the mark's start, paints the S-wave strictly beneath the nib in one calm wrist arc, and lifts into poised stillness above the finished mark as both ticks breathe gently outward.",
+      "says": "Pencil repositions briskly, paints one calm S-wave strictly under the nib, and lifts into poised stillness as both ticks breathe.",
       "trigger": "hover",
       "holds": true,
-      "duration": 1310,
+      "duration": 1220,
       "reducedMotion": "Static SVG fallback with no transforms; the tilted note page, completed bold brush S-wave, pencil, and two ink ticks stay clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "Pencil eases gently out of rest along a low curve to the left start tip (-3.2 deg touch-down) while the prior ink stroke clears smoothly beneath the retreating nib"
+          "label": "Purposeful approach (0–16%): pencil lifts slightly along a low arc to the left start tip (-3.0 deg touch-down) while clearing the prior mark cleanly beneath the nib"
         },
         {
-          "at": 340,
-          "label": "Pencil paints the S-wave end-to-end in one unhurried, continuous painterly stroke and gentle 5.5 deg monotonic wrist arc (-3.2 to +2.3 deg) with ink revealed directly under the nib (L-34)"
+          "at": 200,
+          "label": "Painterly brush stroke (16–64%): pencil paints the S-wave end-to-end with the reveal clip locked 1:1 to the graphite nib and one calm monotonic wrist roll"
         },
         {
-          "at": 880,
-          "label": "Stroke flows seamlessly into a critically damped ~23u poised wrist lift above the finished mark as both visible ink ticks settle into a whisper-subtle ~11.5u outward breath"
+          "at": 780,
+          "label": "Poised wrist lift & calm closure (64–93%): after completing the stroke, the pencil lifts ~23u along its barrel axis on a near-critical wrist spring while both ink ticks settle into a quiet ~11u breath"
         }
       ]
     },
@@ -81,7 +81,7 @@
       "says": "Upright wire paperclip lifts the drafted sheet along one smooth critically-damped curved arc into a poised, balanced showcase hold, with a single whisper-gentle air-settle tilt, one calm trailing pendulum settle on the curled wrist ribbon, and a subtle outward breath on the four hand ticks.",
       "trigger": "hover",
       "holds": true,
-      "duration": 1280,
+      "duration": 1160,
       "reducedMotion": "Static SVG fallback with no transforms; the upright wire paperclip, billowing drafted sheet with geometric diagram and lines, curled wrist ribbon, and motion ticks stay clear with motion off.",
       "beats": [
         {
@@ -283,7 +283,7 @@
       "says": "Cuffed hand sweeps the framed mountain-sunrise page smoothly along a lifted curved arc off the wooden easel with airy paper drag while the closed notebook holds rock-solid, the easel cushions gently, and three showcase ticks radiate.",
       "trigger": "hover",
       "holds": true,
-      "duration": 1760,
+      "duration": 1560,
       "reducedMotion": "Static SVG fallback with no transforms; the closed strapped notebook and framed mountain-sunrise page on the wooden easel remain clear with motion off.",
       "beats": [
         {
@@ -313,29 +313,29 @@
       "src": "artwork/collaboration-v3.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "Every moving actor exists in the bold brush-pen artwork (L-31): the paperclip character, the pencil character, both jointed upper arms, the shared illustrated work sheet with all four gripping hands, and both pairs of celebratory ticks. Curved elastic arcs, rigid-span wrist-coupled kinematics, airy paperDrag billow, a living apex breath, and staggered landings bring authentic character vitality with zero added visible marks (L-52).",
-      "means": "Paperclip and pencil characters standing together holding one shared illustrated sheet: the paperclip leans and lifts its side along a buoyant curved arc, 150 ms later the pencil answers on its own spring lifting the right side into joyful balanced height as the sheet catches air with paperDrag billow, both share a living apex breath, and settle back with staggered foot landings.",
-      "says": "Paperclip leans and lifts its side of the shared work along a buoyant curved arc, then the pencil answers 150 ms later into joyful balanced height as the sheet billows with paper drag, holds a living apex breath, and both land in staggered sequence.",
+      "rungWhy": "Every moving actor exists in the bold brush-pen artwork: the paperclip character, the pencil character, both jointed upper arms, the shared illustrated work sheet with all four gripping hands, and both pairs of celebratory ticks. Grounded weight-load anticipation, staggered cooperative lift, exact rigid-span wrist coupling (zero drift), supported climax poise, and cushioned landing absorption bring authentic Disney character weight with zero rigid-cutout levitation.",
+      "means": "Paperclip and pencil characters standing together holding one shared illustrated sheet: the paperclip loads weight and lifts its side first, 130 ms later the pencil answers to raise the shared work cleanly into a proud, supported climax hold, and both set it down in staggered sequence with soft landing absorption.",
+      "says": "Paperclip loads weight and lifts its side of the shared work first, then the pencil answers 130 ms later so both partners hoist the shared sheet high into a poised supported climax and lower it back in staggered sequence.",
       "trigger": "hover",
       "holds": false,
-      "duration": 1860,
+      "duration": 1660,
       "reducedMotion": "Static SVG fallback with no transforms; the paperclip, pencil, and shared illustrated work sheet remain clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "Paperclip leans and lifts its side of the shared work along a buoyant curved arc as its two left celebratory ticks spark outward (0-42%)"
+          "label": "Grounded anticipation & lead lift (0–38%): paperclip stays planted on its sneakers (sole pivot y=895), leans subtly inward (+1.5° load), then pivots proudly outward (-7.5°) lifting the left wrist along a circular arc"
         },
         {
-          "at": 150,
-          "label": "Pencil answers 150 ms later on its own spring lifting the right side into joyful balanced height as its two right ticks burst outward (15-58%) (L-52)"
+          "at": 130,
+          "label": "Cooperative answer (8–48%): pencil stays planted on its sneakers and answers 130 ms later (-1.5° load -> +7.5° proud tilt) raising the shared sheet cleanly into balanced showcase height"
         },
         {
-          "at": 680,
-          "label": "Billowing shared sheet catches air with paperDrag wave while both partners share a joyful living apex breath (37-62%) (L-61)"
+          "at": 640,
+          "label": "Supported climax poise (39–58%): partners hold the lifted work proudly over planted feet while quiet celebratory ticks breathe ~20u above their owners"
         },
         {
-          "at": 1120,
-          "label": "Both partners settle gracefully back to their ground lines with staggered foot landings (paperclip first, pencil 150 ms after) (60-96%)"
+          "at": 980,
+          "label": "Staggered lowering & grounded settle (59–96%): paperclip eases home first and pencil follows 130 ms later with a gentle settling cushion (+1.2° / -1.2°) back to exact rest"
         }
       ]
     },
@@ -383,33 +383,25 @@
       "src": "artwork/notifications-v3.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "All moving elements exist in the brush-pen artwork: the grounded handbell shell with its inner clapper, quiet acoustic sound ticks, cuffed hand with the dotted-headline update card, three corner-coupled lift ticks, and the cushioned inbox tray. Rest-hidden lower card walls and two continuation text lines tucked below the tray rim slotClip keep the high hero lift completely seam-free.",
-      "means": "Handbell beside an inbox tray: one calm, grounded chime from the bell cues the cuffed hand to lift the dotted-headline update card high out of the tray into a steady reading presentation hold.",
-      "says": "Grounded handbell gives one refined, critically-damped chime with quiet rim-hugging acoustic ticks that settles still before mid-clock, handing the spotlight to the cuffed hand as it lifts the dotted-headline update card high out of the cushioned inbox tray along one smooth curved arc and settles calmly into a poised reading presentation hold.",
+      "rungWhy": "All moving elements exist in the brush-pen artwork: the grounded handbell shell with its validated inner clapper, quiet acoustic sound ticks, cuffed hand with the dotted-headline update card, three corner-coupled lift ticks, and the cushioned inbox tray. Rest-hidden lower card walls and continuation text lines tucked below the tray rim slotClip keep the hero lift completely seam-free.",
+      "means": "Handbell beside an inbox tray: one calm, grounded chime from the bell cues the cuffed hand to lift the dotted-headline update card high out of the tray along a smooth curved arc, then settle into a poised reading presentation hold.",
+      "says": "Grounded handbell gives one refined chime with quiet rim-hugging acoustic ticks, cueing the cuffed hand to lift the dotted-headline update card high out of the cushioned inbox tray along a progress-coupled curved arc and settle cleanly into a poised reading hold.",
       "trigger": "hover",
       "holds": true,
-      "duration": 1360,
+      "duration": 1240,
       "reducedMotion": "Static SVG fallback with no transforms; the handbell, inbox tray, and dotted-headline update card stay clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "Grounded handbell cue: inner clapper leads subtly (-9.2°) inside the bell mouth, driving one refined ~8° damped chime with a tiny <=3u grounded settle that quiets completely by ~34% of clock"
+          "label": "Grounded handbell cue (0–33%): inner clapper leads (-9.0°) inside the bell mouth, driving one refined 8° damped chime while two quiet acoustic ticks breathe beside the rim"
         },
         {
-          "at": 24,
-          "label": "Two bell acoustic ticks breathe quietly (~14-15u radial breath, steady opacity 1) right beside the rim and return cleanly to rest"
+          "at": 150,
+          "label": "Poised hero pickup (12–74%): cued by the chime, the cuffed hand lifts the update card high along a progress-coupled curved arc (near-critical zeta 0.92) as the tray cushions softly"
         },
         {
-          "at": 170,
-          "label": "Poised hero pickup: cued by the chime, the cuffed hand lifts the update card boldly high (~172u center / ~196u corner, >=29u cuff top-edge clearance) along one smooth critically-damped curved arc (zeta 0.92)"
-        },
-        {
-          "at": 195,
-          "label": "Inbox tray cushions subtly (~2.2u) as the card slides free into a +7.2° reading presentation tilt, while three lift ticks ride tightly with the rising corner and bloom ~15-18u calmly (steady opacity 1)"
-        },
-        {
-          "at": 1180,
-          "label": "Complete calm closure: card, cuffed hand, and corner ticks rest poised and steady in the reading presentation hold with zero bounce or drift"
+          "at": 260,
+          "label": "Reading-angle presentation & calm closure (21–92%): card settles into a +7.2° reading tilt with full tray-coupled corner ticks blooming ~14–16u into poised stillness"
         }
       ]
     },
@@ -457,25 +449,25 @@
       "src": "artwork/recents-v3.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "All moving elements exist in the brush-pen artwork: the front tabbed project folder with cuffed hand, the child notched silk ribbon bookmark mounted hierarchically at the top fold, and two finger emphasis ticks above the tab. No added marks are needed.",
-      "means": "Cuffed hand gripping the front bookmarked folder in a three-folder stack: the hand slides the front folder upward and forward along a graceful lifted arc while the child silk ribbon lags and swings freely on a 3-cycle pendulum.",
-      "says": "Cuffed hand grasps the front tabbed folder and slides it decisively upward and forward along a graceful lifted arc clear of the two stationary back folders while its child notched silk ribbon bookmark lags backward from inertia and swings freely across a silky 3-cycle damped pendulum as finger ticks bloom.",
+      "rungWhy": "All moving elements exist in the brush-pen artwork: the front tabbed project folder with cuffed hand, the child notched silk ribbon bookmark mounted hierarchically at the top fold, and two finger emphasis ticks coupled above the tab. Rest-hidden middle-folder and top-rim continuations preserve depth cleanly in both themes.",
+      "means": "Cuffed hand gripping the front bookmarked folder in a three-folder stack: the hand extracts the front folder upward and forward along a smooth progress-coupled curved arc (+7.2° presentation tilt) while the child silk ribbon lags from inertia and settles into gravity-draped stillness.",
+      "says": "Cuffed hand smoothly extracts the front tabbed folder clear of the stationary stack along a progress-coupled curved arc (+7.2° lift) while its child notched silk ribbon trails with realistic cloth drag and settles calmly as the coupled tab ticks breathe outward.",
       "trigger": "hover",
       "holds": true,
-      "duration": 1660,
+      "duration": 1520,
       "reducedMotion": "Static SVG fallback with no transforms; the three-folder stack, notched ribbon bookmark, and returning hand stay clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "Cuffed hand grasps the front tabbed folder and lifts it decisively upward and forward (~128 units + 9° lift) along a graceful curved arc clear of the stationary back folders"
+          "label": "Weighted folder extraction (0–60%): cuffed hand lifts the front tabbed folder smoothly upward and forward (~125u along a progress-coupled curved arc, zero sideways hook) revealing the stationary middle folder behind it"
         },
         {
-          "at": 55,
-          "label": "Child notched silk ribbon bookmark (parent: front-folder) lags backward from launch inertia and swings freely across a silky 3-cycle damped pendulum (peak 22°, decaying through 92% of the clock, L-52)"
+          "at": 70,
+          "label": "Silk ribbon follow-through (5–88%): child notched ribbon bookmark (parent: front-folder) lags backward from inertia (+16.5°), completes one soft counter-swing, and settles smoothly into a -3.8° gravity drape"
         },
         {
-          "at": 240,
-          "label": "Two bold finger emphasis ticks above the folder tab bloom radially outward and hold cleanly while hovered"
+          "at": 180,
+          "label": "Presentation turn & coupled ticks (12–78%): wrist finishes a +7.2° reading tilt as both tab ticks ride cleanly with the lifted tab and breathe ~16u outward at steady opacity"
         }
       ]
     },
@@ -722,7 +714,7 @@
       "says": "The offering hand sweeps along a graceful curved arc with natural wrist follow-through as the card trails lightly into contact, triggering a soft organic cushion and curled-corner settle across the working plane through 88%.",
       "trigger": "hover",
       "holds": true,
-      "duration": 1680,
+      "duration": 1480,
       "reducedMotion": "Static SVG fallback with no transforms; the offering hand, contribution card, and folded working plane stay clear with motion off.",
       "beats": [
         {
@@ -753,7 +745,7 @@
       "says": "The gathering hand lifts smoothly up-left along a natural human arc with wrist articulation while keeping a solid fingertip grip on the front sheet as it rises with airy paper flutter and the back sheet fans wider in delayed counterpoint through 94% strictly inside the folio pocket.",
       "trigger": "hover",
       "holds": true,
-      "duration": 1720,
+      "duration": 1520,
       "reducedMotion": "Static SVG fallback with no transforms; the gathering hand and receiving folio with its tucked sheets stay clear with motion off.",
       "beats": [
         {
@@ -784,7 +776,7 @@
       "says": "Left and right hands unfold the shared brochure along opposing curved arcs as the three workspace panels cascade left, top-right, and bottom-right along leftward-clearing pop arcs with airy paper flutter into crisp parallel alignment through 94%.",
       "trigger": "hover",
       "holds": true,
-      "duration": 1740,
+      "duration": 1580,
       "reducedMotion": "Static SVG fallback with no transforms; the shared working plane, colored panels, and collaborative hands stay clear with motion off.",
       "beats": [
         {

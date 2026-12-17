@@ -1,30 +1,28 @@
 import {
   EASES,
+  SPRINGS,
   clamp01,
   smoother,
   settle,
   pathTrack,
+  spatialArc,
+  tickBreath,
   go,
 } from "../../../../animation/engine/physics.mjs";
+import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1310;
-const APPROACH_MS = 340;
-const DRAW_DUR = 560;
-const DRAW_END_MS = APPROACH_MS + DRAW_DUR; // 900 ms (68.7% of clock)
-const LIFT_AT = DRAW_END_MS - 20; // 880 ms — seamless momentum carry off the mark
-const LIFT_DUR = 370; // settles calmly by 1250 ms (95.4% of clock)
-const ROLL_END_MS = 1250;
-const TICK_BREATH_AT = 470;
-const TICK_BREATH_DUR = 740; // settles cleanly at 1210 ms alongside the poised lift
-
-// Critically damped spring (zeta 0.92, zero rebound) for calm, poised lift closure
-const LIFT_SPRING = { freq: 1.55, zeta: 0.92 };
+const DURATION = 1220;
+const APPROACH_MS = 200; // Crisp purposeful repositioning (16% of clock, not a long erase)
+const DRAW_DUR = 580; // Calm painterly S-wave stroke (200..780 ms)
+const DRAW_END_MS = APPROACH_MS + DRAW_DUR; // 780 ms (63.9% of clock)
+const LIFT_AT = DRAW_END_MS; // 780 ms — strictly after stroke completes (zero premature nib detachment)
+const LIFT_DUR = 360; // Settles calmly by 1140 ms (93.4% of clock), leaving poised stillness to 1220 ms
+const ROLL_END_MS = 1140;
+const TICK_BREATH_AT = 420;
+const TICK_BREATH_DUR = 680; // Settles cleanly at 1100 ms alongside the poised lift
 
 // Exact graphite nib apex of the bold brush-pen pencil (island #1) at rest
 const REST_TIP = [696, 644];
-
-let maskUid = 0;
 
 // Exact measured centerline of the flowing fude brush S-wave (from island #1, x=512..696),
 // tracing left-to-right from the rounded start tip over the upper crest, through the lower belly,
@@ -49,8 +47,8 @@ const S_WAVE_CENTERLINE = [
 const START_X = S_WAVE_CENTERLINE[0][0]; // 515
 const START_DX = START_X - REST_TIP[0]; // -181
 const START_DY = S_WAVE_CENTERLINE[0][1] - REST_TIP[1]; // -3
-const TOUCHDOWN_DEG = -3.2;
-const LIFTOFF_DEG = 2.3; // gentle 5.5 deg single monotonic wrist arc
+const TOUCHDOWN_DEG = -3.0;
+const LIFTOFF_DEG = 2.4; // Gentle 5.4 deg monotonic wrist arc with follow-through after liftoff
 
 // Hollow interior silhouette of the pencil barrel (strictly inside island #1's outer ink contours,
 // with >30u clearance from the note page and ink ticks at rest for 0.00% rest delta). Masks the
@@ -78,97 +76,17 @@ const PENCIL_PAGE_OCCLUDER = [
   [1106, 174],
 ];
 
-/** Smooth launch ease for approach: zero initial jerk, steady travel, zero-velocity touch-down. */
-const approachEase = (u) => EASES.inOut(u) ** 1.75;
+const REVEAL_X0 = 506;
+const REVEAL_FULL_W = 208;
+
+/** Crisp launch ease for approach: zero initial jerk, quick travel, zero-velocity touch-down. */
+const approachEase = (u) => EASES.inOut(u) ** 1.35;
 
 /** Calm, unhurried painterly cadence: zero-velocity touch-down, steady flowing middle, silky release. */
 const drawCadence = (u) => {
   const v = clamp01(u);
   return 0.6 * EASES.inOut(v) + 0.4 * smoother(v);
 };
-
-/**
- * C1-smooth curved arc whose perpendicular bow follows the eased progress `prog(ms)`
- * rather than raw linear `u`, guaranteeing zero launch and landing velocity in both axes.
- */
-function smoothArc(dx, dy, { bow = 0, prog }) {
-  const dist = Math.hypot(dx, dy) || 1;
-  let nx = -dy / dist;
-  let ny = dx / dist;
-  if (ny > 0) {
-    nx = -nx;
-    ny = -ny;
-  }
-  return {
-    x: (ms) => {
-      const p = prog(ms);
-      return dx * p + nx * Math.sin(Math.PI * clamp01(p)) * bow;
-    },
-    y: (ms) => {
-      const p = prog(ms);
-      return dy * p + ny * Math.sin(Math.PI * clamp01(p)) * bow;
-    },
-  };
-}
-
-function mountPencilOccluder(stage) {
-  const defs = stage.svg?.querySelector?.("defs");
-  const doc = stage.svg?.ownerDocument;
-  const baseMover = stage.actors.get("base");
-  const baseLayer = baseMover?.parentElement?.parentElement;
-  const backLayer = stage.svg?.querySelector?.('[data-layer-order="back"]');
-  if (!defs || !doc || !baseLayer) return null;
-
-  const maskId = `oi-anm-pencil-occ-${++maskUid}`;
-  const mask = doc.createElementNS(SVG_NS, "mask");
-  mask.setAttribute("id", maskId);
-  mask.setAttribute("maskUnits", "userSpaceOnUse");
-  mask.setAttribute("x", "0");
-  mask.setAttribute("y", "0");
-  mask.setAttribute("width", String(stage.width));
-  mask.setAttribute("height", String(stage.height));
-
-  const bg = doc.createElementNS(SVG_NS, "rect");
-  bg.setAttribute("x", "0");
-  bg.setAttribute("y", "0");
-  bg.setAttribute("width", String(stage.width));
-  bg.setAttribute("height", String(stage.height));
-  bg.setAttribute("fill", "#ffffff");
-  mask.append(bg);
-
-  const outer = doc.createElementNS(SVG_NS, "g");
-  outer.setAttribute("transform", `translate(${REST_TIP[0]}, ${REST_TIP[1]})`);
-  const mover = doc.createElementNS(SVG_NS, "g");
-  if (mover?.style) mover.style.transformOrigin = "0px 0px";
-  const inner = doc.createElementNS(SVG_NS, "g");
-  inner.setAttribute("transform", `translate(${-REST_TIP[0]}, ${-REST_TIP[1]})`);
-
-  const poly = doc.createElementNS(SVG_NS, "polygon");
-  poly.setAttribute("points", PENCIL_PAGE_OCCLUDER.map(([x, y]) => `${x},${y}`).join(" "));
-  poly.setAttribute("fill", "#000000");
-
-  inner.append(poly);
-  mover.append(inner);
-  outer.append(mover);
-  mask.append(outer);
-  defs.append(mask);
-  baseLayer.setAttribute("mask", `url(#${maskId})`);
-  if (backLayer) backLayer.setAttribute("mask", `url(#${maskId})`);
-
-  return mover;
-}
-
-/**
- * Whisper-subtle outward breath along each ink tick's radial stem direction (~11.5u),
- * steady opacity: 1 throughout with zero chasing, flinging, or spinning.
- */
-function buildTickBreath({ holdX, holdY, holdRot }) {
-  return {
-    x: go(holdX, { at: TICK_BREATH_AT, dur: TICK_BREATH_DUR, ease: "inOut" }),
-    y: go(holdY, { at: TICK_BREATH_AT, dur: TICK_BREATH_DUR, ease: "inOut" }),
-    rotate: go(holdRot, { at: TICK_BREATH_AT, dur: TICK_BREATH_DUR, ease: "inOut" }),
-  };
-}
 
 export default {
   key: "ink/add-note-micro",
@@ -180,11 +98,11 @@ export default {
   format: "micro-spot",
   rung: 1,
   rungWhy:
-    "Rung 1 expresses one unhurried, painterly brush gesture using only the illustration's bold ink: the pencil glides gently out of rest to the left tip while clearing the prior mark beneath the nib, draws the S-wave in one soft monotonic wrist arc (-3.2 to +2.3 deg, L-34, L-33), and lifts ~23u into a calm, poised rest above the finished mark as both ink ticks breathe subtly outward (~11.5u) at steady opacity.",
+    "Rung 1 expresses one unhurried, painterly brush gesture using only the illustration's bold ink and a rest-hidden note-edge continuation: the pencil repositions briskly to the mark's start, draws the S-wave strictly under the graphite nib in one soft monotonic wrist arc (-3.0 to +2.4 deg), and lifts ~23u cleanly after stroke completion into poised stillness as both ink ticks breathe gently outward.",
   means:
-    "A tilted note page with a folded corner, a bold flowing S-wave brush stroke, a short pencil, and two bold ink ticks: the pencil glides smoothly to the mark's start while clearing the prior line, paints the S-wave in one calm wrist arc, and lifts into a poised rest above the mark as both ticks breathe gently outward.",
+    "A tilted note page with a folded corner, a bold flowing S-wave brush stroke, a short pencil, and two bold ink ticks: the pencil repositions cleanly to the mark's start, paints the S-wave strictly beneath the nib in one calm wrist arc, and lifts into poised stillness above the finished mark as both ticks breathe gently outward.",
   says:
-    "Pencil glides softly back, paints one calm S-wave under the nib, and lifts into poised rest as both ticks breathe.",
+    "Pencil repositions briskly, paints one calm S-wave strictly under the nib, and lifts into poised stillness as both ticks breathe.",
   trigger: "hover",
   holds: true,
   duration: DURATION,
@@ -193,30 +111,25 @@ export default {
   beats: [
     {
       at: 0,
-      label: "Pencil eases gently out of rest along a low curve to the left start tip (-3.2 deg touch-down) while the prior ink stroke clears smoothly beneath the retreating nib",
+      label: "Purposeful approach (0–16%): pencil lifts slightly along a low arc to the left start tip (-3.0 deg touch-down) while clearing the prior mark cleanly beneath the nib",
     },
     {
-      at: 340,
-      label: "Pencil paints the S-wave end-to-end in one unhurried, continuous painterly stroke and gentle 5.5 deg monotonic wrist arc (-3.2 to +2.3 deg) with ink revealed directly under the nib (L-34)",
+      at: 200,
+      label: "Painterly brush stroke (16–64%): pencil paints the S-wave end-to-end with the reveal clip locked 1:1 to the graphite nib and one calm monotonic wrist roll",
     },
     {
-      at: 880,
-      label: "Stroke flows seamlessly into a critically damped ~23u poised wrist lift above the finished mark as both visible ink ticks settle into a whisper-subtle ~11.5u outward breath",
+      at: 780,
+      label: "Poised wrist lift & calm closure (64–93%): after completing the stroke, the pencil lifts ~23u along its barrel axis on a near-critical wrist spring while both ink ticks settle into a quiet ~11u breath",
     },
   ],
   rig: {
     basePivot: [549, 658],
     actors: [
-      // Island #2: left bold ink tick above the pencil; base(719,400) -> tip(690,310)
       { name: "tick-left", islands: [2], pivot: [718, 398], layer: "back" },
-      // Island #3: right bold ink tick above the pencil; base(763,385) -> tip(782,310)
       { name: "tick-right", islands: [3], pivot: [764, 386], layer: "back" },
     ],
     cuts: [
       {
-        // Flowing bold brush S-wave carved cleanly from island #1 right at the graphite nib junction.
-        // Includes a rest-hidden rounded brush cap tucked strictly inside the solid black nib tip
-        // so frame 0 is 0.00% delta and the completed stroke ends in a natural rounded brush tip on lift-off.
         name: "ink-stroke",
         fromIsland: 1,
         maskOutFromBase: false,
@@ -235,12 +148,10 @@ export default {
         layer: "front",
         reveal: {
           name: "ink-stroke",
-          rect: [506, 595, 208, 80],
+          rect: [REVEAL_X0, 595, REVEAL_FULL_W, 80],
         },
       },
       {
-        // Complete bold brush pencil carved cleanly from island #1 (overlapping 6px into the solid black
-        // nib junction for a crisp pointed graphite apex on lift-off) + enclosed eraser dry-brush flecks #4 & #5.
         name: "pencil",
         fromIsland: 1,
         polygon: [
@@ -264,10 +175,8 @@ export default {
         layer: "front",
       },
     ],
-    extras: [
-      // Rest-hidden tangent-matched continuation bridging the sticky note's right border behind the resting pencil barrel.
-      // Mounted under `parent: "base"` so PENCIL_PAGE_OCCLUDER masks it whenever the barrel crosses over,
-      // and faded 0->1 once the pencil moves off REST_TIP (0.00% rest delta, clean edge across 8%..96%).
+    continuations: [
+      // Rest-hidden Rung-1 structural continuation bridging the sticky note's right border behind the resting pencil barrel.
       {
         name: "note-edge-bridge",
         parent: "base",
@@ -278,18 +187,24 @@ export default {
         pivot: [790, 552],
       },
     ],
+    extras: [],
   },
   animate(stage, ctx) {
-    const occMover = mountPencilOccluder(stage);
-
-    // Beat 1 (0..340 ms): Silky, calm glide along a low C1-smooth curve to the left start tip [515, 641]
-    // Gentle power-weighted ease-in-out softens the opening at 8% while landing at zero velocity at 340 ms.
-    const approachArc = smoothArc(START_DX, START_DY, {
-      bow: 10,
-      prog: go(1, { at: 0, dur: APPROACH_MS, ease: approachEase }),
+    const occ = mountOccluder(stage, {
+      name: "pencil-over-note",
+      targets: [{ layer: "base" }, { layer: "back" }],
+      pivot: REST_TIP,
+      polygon: PENCIL_PAGE_OCCLUDER,
     });
 
-    // Beat 2 (340..900 ms): Single unhurried, painterly brush stroke tracing the S-wave end-to-end
+    // Beat 1 (0..200 ms): Crisp, slightly elevated repositioning arc to the left start tip [515, 641]
+    const approachArc = spatialArc(START_DX, START_DY, {
+      bow: 14,
+      progress: go(1, { at: 0, dur: APPROACH_MS, ease: approachEase }),
+      profile: "sine",
+    });
+
+    // Beat 2 (200..780 ms): Single unhurried, painterly brush stroke tracing the S-wave end-to-end
     const waveTrack = pathTrack(S_WAVE_CENTERLINE, {
       rest: REST_TIP,
       at: APPROACH_MS,
@@ -298,27 +213,27 @@ export default {
       hold: true,
     });
 
-    // Beat 3 (880..1250 ms): Calm, critically damped ~23u poised wrist lift along the barrel axis
-    // into a grounded resting pose above the completed mark (zero overshoot, rebound, or velocity kink).
-    const liftArc = smoothArc(17, -16, {
+    // Beat 3 (780..1140 ms): Near-critical ~23u poised wrist lift strictly AFTER stroke completion
+    const liftArc = spatialArc(17, -16, {
       bow: 5,
-      prog: settle(1, { from: 0, at: LIFT_AT, spring: LIFT_SPRING, within: LIFT_DUR }),
+      progress: settle(1, { from: 0, at: LIFT_AT, spring: SPRINGS.wrist, within: LIFT_DUR }),
+      profile: "smooth",
     });
 
-    // ONE calm monotonic wrist arc: soft -3.2 deg touch-down on approach (0..340 ms),
-    // rolling once monotonically from -3.2 deg to +2.3 deg (5.5 deg total) across draw and poised lift.
     const rollSpan = ROLL_END_MS - APPROACH_MS;
+    const tipDx = (ms) => {
+      if (ms <= 0) return 0;
+      if (ms < APPROACH_MS) return approachArc.x(ms);
+      return waveTrack.x(ms) + liftArc.x(ms);
+    };
+    const tipDy = (ms) => {
+      if (ms <= 0) return 0;
+      if (ms < APPROACH_MS) return approachArc.y(ms);
+      return waveTrack.y(ms) + liftArc.y(ms);
+    };
     const pencilTracks = {
-      x: (ms) => {
-        if (ms <= 0) return 0;
-        if (ms < APPROACH_MS) return approachArc.x(ms);
-        return waveTrack.x(ms) + liftArc.x(ms);
-      },
-      y: (ms) => {
-        if (ms <= 0) return 0;
-        if (ms < APPROACH_MS) return approachArc.y(ms);
-        return waveTrack.y(ms) + liftArc.y(ms);
-      },
+      x: tipDx,
+      y: tipDy,
       rotate: (ms) => {
         if (ms <= 0) return 0;
         if (ms < APPROACH_MS) {
@@ -330,67 +245,53 @@ export default {
     };
 
     ctx.track("pencil", pencilTracks, DURATION);
-    if (occMover) ctx.track(occMover, pencilTracks, DURATION);
+    if (occ?.mover) ctx.track(occ.mover, pencilTracks, DURATION);
 
     // Smoothly fade the sticky note's right-edge continuation 0->1 once the pencil moves off REST_TIP
-    // so frame 0 has 0.00% rest delta while the page contour stays whole across 8%..96% (masked by PENCIL_PAGE_OCCLUDER).
     ctx.track(
       "note-edge-bridge",
       {
         opacity: (ms) => {
-          if (ms <= 24) return 0;
-          if (ms < 140) return EASES.inOut((ms - 24) / 116);
+          if (ms <= 16) return 0;
+          if (ms < 100) return EASES.inOut((ms - 16) / 84);
           return 1;
         },
       },
       DURATION
     );
 
-    // Coupled bold brush-stroke reveal locked 1:1 to the graphite nib across both retreat (0..340 ms)
-    // and forward painterly draw (340..900 ms) with zero discontinuity at touch-down or lift-off (L-34, L-33).
-    const retreatSpan = REST_TIP[0] - START_X;
-    const drawSpan = REST_TIP[0] - 512;
+    // Unified geometric nib-to-ink evaluator: reveal width tracks `tipX - REVEAL_X0 + capAt(ms)`
+    // so ink never draws ahead of the graphite tip or detaches behind it on touchdown/liftoff.
     ctx.sweepReveal("ink-stroke", {
       axis: "width",
       from: 0,
-      to: 208,
+      to: REVEAL_FULL_W,
       duration: DURATION,
       delay: 0,
       retractFirst: false,
       ease: (u) => {
         const ms = u * DURATION;
-        if (ms <= 0) return 1;
+        if (ms <= 0 || ms >= DRAW_END_MS) return 1;
+        const nibX = REST_TIP[0] + (ms < APPROACH_MS ? approachArc.x(ms) : waveTrack.x(ms));
         if (ms < APPROACH_MS) {
-          const nibX = REST_TIP[0] + approachArc.x(ms);
-          return clamp01((nibX - START_X) / retreatSpan);
+          const retractU = clamp01(ms / APPROACH_MS);
+          const cap = 18 * (1 - retractU);
+          return clamp01((nibX - REVEAL_X0 + cap) / REVEAL_FULL_W);
         }
-        if (ms < DRAW_END_MS) {
-          const nibX = REST_TIP[0] + waveTrack.x(ms);
-          return clamp01((nibX - 512) / drawSpan);
-        }
-        return 1;
+        // Strict 1:1 nib-to-ink reveal with zero premature end-cap lead ahead of the pencil tip
+        return clamp01((nibX - REVEAL_X0) / REVEAL_FULL_W);
       },
     });
 
-    // Both ink ticks stay calmly visible at steady opacity: 1 with only a whisper-subtle ~11.5u
-    // outward breath along their natural radial stem directions (zero flinging, chasing, or spinning).
+    // Both ink ticks breathe quietly outward (~11u) at steady opacity: 1
     ctx.track(
       "tick-left",
-      buildTickBreath({
-        holdX: -5,
-        holdY: -10.5,
-        holdRot: -2.2,
-      }),
+      tickBreath({ dx: -5, dy: -10.5, rotate: -2.2, at: TICK_BREATH_AT, dur: TICK_BREATH_DUR, ease: "inOut" }),
       DURATION
     );
-
     ctx.track(
       "tick-right",
-      buildTickBreath({
-        holdX: 3.5,
-        holdY: -11,
-        holdRot: 2.2,
-      }),
+      tickBreath({ dx: 3.5, dy: -11, rotate: 2.2, at: TICK_BREATH_AT, dur: TICK_BREATH_DUR, ease: "inOut" }),
       DURATION
     );
   },
