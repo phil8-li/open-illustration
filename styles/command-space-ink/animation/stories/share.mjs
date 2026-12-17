@@ -1,17 +1,17 @@
 import {
   arc,
   clamp01,
+  followThrough,
   go,
   keys,
   paperDrag,
   smooth,
   sum,
   swing,
-  wave,
 } from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1760;
+const DURATION = 1560;
 
 let maskUid = 0;
 
@@ -397,22 +397,23 @@ export default {
     // -------------------------------------------------------------------------
 
     const handArc = arc(-34, -98, {
-      bow: 26,
+      bow: 24,
       at: 0,
-      dur: 1080,
+      dur: 920,
       ease: "inOut",
     });
+    // One delayed wrist relaxation instead of an authored multi-cycle wave after arrival
     const handRot = sum(
-      go(-2.7, { at: 0, dur: 1080, ease: "inOut" }),
-      wave({ amp: 0.55, period: 620, at: 660, dur: 980, fadeIn: 180, fadeOut: 440 })
+      go(-3.2, { at: 0, dur: 920, ease: "inOut" }),
+      followThrough(0.7, { at: 900, lag: 55, freq: 1.6, zeta: 0.92, within: 390 })
     );
     const pageSwing = paperDrag(-7.2, {
-      dragDeg: 4.8,
-      at: 120,
-      dur: 1580,
-      spring: { freq: 0.94, zeta: 0.52 },
-      flutterAmp: 2.2,
-      flutterPeriod: 600,
+      dragDeg: 4.5,
+      at: 110,
+      dur: 1360,
+      spring: { freq: 1.0, zeta: 0.58 },
+      flutterAmp: 1.8,
+      flutterPeriod: 560,
     });
 
     ctx.track(
@@ -478,39 +479,39 @@ export default {
       DURATION
     );
 
-    // Beat 4 (870..1700ms / 49-97%): Three bold showcase ticks radiate sequentially off the lifted top-right corner
-    const tickTop = arc(24, -14, { bow: 8, at: 870, dur: 520, ease: "soft" });
+    // Beat 4 (760..1490ms): Three showcase ticks radiate sequentially off the lifted top-right corner
+    const tickTop = arc(22, -13, { bow: 6, at: 760, dur: 460, ease: "inOut" });
     ctx.track(
       "share-tick-top",
       {
         x: tickTop.x,
         y: tickTop.y,
-        rotate: go(-10, { at: 870, dur: 520, ease: "soft" }),
-        opacity: keys([[0, 0], [860, 0], [960, 1], [DURATION, 1]], "out"),
+        rotate: go(-8, { at: 760, dur: 460, ease: "inOut" }),
+        opacity: keys([[0, 0], [750, 0], [840, 1], [DURATION, 1]], "out"),
       },
       DURATION
     );
 
-    const tickMid = arc(36, -6, { bow: 8, at: 1000, dur: 520, ease: "soft" });
+    const tickMid = arc(32, -5, { bow: 6, at: 880, dur: 460, ease: "inOut" });
     ctx.track(
       "share-tick-mid",
       {
         x: tickMid.x,
         y: tickMid.y,
-        rotate: go(4, { at: 1000, dur: 520, ease: "soft" }),
-        opacity: keys([[0, 0], [980, 0], [1080, 1], [DURATION, 1]], "out"),
+        rotate: go(4, { at: 880, dur: 460, ease: "inOut" }),
+        opacity: keys([[0, 0], [860, 0], [950, 1], [DURATION, 1]], "out"),
       },
       DURATION
     );
 
-    const tickLow = arc(34, 14, { bow: -8, at: 1140, dur: 540, ease: "soft" });
+    const tickLow = arc(30, 12, { bow: -6, at: 1000, dur: 480, ease: "inOut" });
     ctx.track(
       "share-tick-low",
       {
         x: tickLow.x,
         y: tickLow.y,
-        rotate: go(12, { at: 1140, dur: 540, ease: "soft" }),
-        opacity: keys([[0, 0], [1120, 0], [1220, 1], [DURATION, 1]], "out"),
+        rotate: go(10, { at: 1000, dur: 480, ease: "inOut" }),
+        opacity: keys([[0, 0], [980, 0], [1070, 1], [DURATION, 1]], "out"),
       },
       DURATION
     );

@@ -205,6 +205,10 @@ test("every story module imports cleanly, matches manifest metadata, and exports
         declaredActors.add(c.name)
         if (c.reveal) declaredReveals.add(c.reveal.name ?? c.name)
       }
+      for (const cn of story.rig?.continuations ?? []) {
+        declaredActors.add(cn.name)
+        declaredExtras.add(cn.name)
+      }
       for (const ex of story.rig?.extras ?? []) {
         declaredActors.add(ex.name)
         declaredExtras.add(ex.name)
@@ -291,5 +295,56 @@ test("every story module imports cleanly, matches manifest metadata, and exports
 
     story.animate(mockStage, mockCtx)
     assert.ok(callCount > 0, `${story.key}.animate must register at least one animation track`)
+  }
+})
+
+test("physics primitives preserve C1 progress-coupled arcs, smooth strideBob, and impulse settleMs", async () => {
+  const {
+    SPRINGS,
+    arc,
+    poisedArc,
+    strideBob,
+    settleMs,
+    twoBoneIK,
+    hingeAffine,
+    physicalSpring,
+  } = await import("../animation/engine/physics.mjs")
+  const { validateRig } = await import("../animation/engine/svg-rig.mjs")
+  const { storiesByName: inkStories } = await import("../styles/command-space-ink/animation/index.mjs")
+
+  // 1. Progress-coupled arc has zero velocity hook at endpoints (no 103 u/s linear-u jump)
+  const a = poisedArc(66, -106, { bow: 32, at: 0, within: 960, spring: SPRINGS.poised })
+  const dxStart = Math.abs(a.x(1) - a.x(0))
+  assert.ok(dxStart < 0.05, `poisedArc initial x jump (${dxStart}) must stay smooth near zero`)
+  assert.ok(Math.abs(a.x(960) - 66) < 1e-3 && Math.abs(a.y(960) - -106) < 1e-3, "poisedArc lands on exact target")
+
+  // 2. Legacy arc() also uses progress-coupled bow with exact endpoints
+  const b = arc(60, -80, { bow: 20, at: 0, dur: 600, ease: "inOut" })
+  assert.equal(b.x(0), 0)
+  assert.equal(b.y(0), 0)
+  assert.ok(Math.abs(b.x(600) - 60) < 1e-3 && Math.abs(b.y(600) - -80) < 1e-3)
+
+  // 3. strideBob has C1 zero-velocity ground touch at mid-step (no sharp abs-sin cusp)
+  const sb = strideBob({ dx: 60, steps: 2, stepHeight: 14, dur: 800, ease: "linear" })
+  const midSlope = Math.abs((sb.y(401) - sb.y(399)) / 2)
+  assert.ok(midSlope < 0.01, `strideBob mid-step ground slope (${midSlope}) must be C1 smooth`)
+
+  // 4. Critical-damping zero-displacement impulse does not truncate before its peak (tPeak = 1/(2*pi*1.5) ≈ 106ms)
+  const impMs = settleMs(SPRINGS.critical, 0, 100)
+  assert.ok(impMs > 300, `critical impulse settleMs (${impMs}) must extend past peak and decay cleanly`)
+
+  // 5. physicalSpring & twoBoneIK & hingeAffine return finite, physically valid outputs
+  const ps = physicalSpring({ mass: 2, stiffness: 180, damping: 24 })
+  assert.ok(ps.freq > 0 && ps.zeta > 0)
+  const ik = twoBoneIK({ root: [0, 0], target: [120, 0], upperLen: 80, lowerLen: 80, bend: 1 })
+  assert.ok(Math.hypot(ik.end[0] - 120, ik.end[1]) < 1e-3 && ik.reachError === 0)
+  const aff = hingeAffine({ hingeL: [0, 0], hingeR: [100, 0], gripRest: [0, -100] }, [0, -100])
+  assert.deepEqual(aff, { rotate: 0, skewX: 0, scaleX: 1, scaleY: 1 })
+
+  // 6. validateRig passes on all 20 Ink stories
+  for (const [name, story] of Object.entries(inkStories)) {
+    const topology = JSON.parse(await readUtf8(`styles/command-space-ink/animation/topology/${name}.json`))
+    const res = validateRig(story, topology)
+    assert.ok(res.valid, `validateRig failed for ${name}: ${res.errors.join("; ")}`)
   }
 })

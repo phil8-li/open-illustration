@@ -393,12 +393,11 @@ export default {
       "inOut"
     );
 
-    // 3D foreshortening strictly perpendicular to the shaft axis (1.00 -> 0.84 at peak twist,
-    // relaxing calmly to 0.965) + subtle local wrist roll (-4.0 deg -> 0 deg) & axial shear
-    // (-4.8 deg -> 0 deg) so the hand finishes in a completely natural, calm neutral grip.
-    const keyForeshorten = (ms) => 1 - 0.16 * twistDrive(ms);
-    const keyRoll = (ms) => -4.0 * wristTension(ms);
-    const keySkew = (ms) => -4.8 * wristTension(ms);
+    // Restrained axial key-turn projection (1.00 -> 0.91 at peak twist so the hand and cuff silhouette
+    // stays solid and never visibly squashes) paired with crisp wrist torque roll (-4.5 deg -> 0 deg).
+    const keyForeshorten = (ms) => 1 - 0.09 * twistDrive(ms);
+    const keyRoll = (ms) => -4.5 * wristTension(ms);
+    const keySkew = (ms) => -3.2 * wristTension(ms);
 
     // -------------------------------------------------------------------------
     // Beat 3 (565-1095ms, 40-77%): Crisp Mechanical CLICK & Damped Shackle Pop

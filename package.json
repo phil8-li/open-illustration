@@ -5,11 +5,14 @@
   "license": "MIT",
   "repository": "git+https://github.com/phil8-li/open-illustration.git",
   "files": [
+    "animation",
     "styles",
     "skills",
     "dist"
   ],
   "exports": {
+    "./animation": "./animation/index.mjs",
+    "./animation/*": "./animation/*",
     "./styles/*": "./styles/*",
     "./package.json": "./package.json",
     "./react": {

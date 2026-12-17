@@ -1451,7 +1451,9 @@ export default {
       }
 
       if (Array.isArray(frontOverBackHoles)) {
-        const sepU = clamp01((-blr - 4.2) / 5.5);
+        // Calibrated to the actual back-leg arrival angle (-5.5 deg) so editorial leg separation
+        // smoothly reaches full 1.0 strength at arrival while staying 0.000 at frame 0.
+        const sepU = clamp01((-blr - 1.5) / 3.8);
         const sepOp = sepU <= 0.001 ? "0" : String(Math.round(sepU * 1000) / 1000);
         const frontLegSepRoot = FRONT_LEG_SEP_OCC.map(frontLegToRoot);
         const frontShoeSepRoot = FRONT_SHOE_SEP_OCC.map((pt) => frontLegToRoot(xformPt(pt, FRONT_ANKLE, 0, 0, fsr)));

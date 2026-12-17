@@ -15,7 +15,7 @@ npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0bd9c4
 
 For the web, serve the chosen SVG at a local URL and use an empty alt attribute for decorative artwork. Use the PNG master when an email client needs a raster image. Embed the SVG inline to inherit the host's ink color.
 
-The [illustration skill](skills/command-space-illustrations/SKILL.md) covers story selection, image generation, vector tracing and acceptance. Run `npm test` to check artwork and provenance. See [contributing](CONTRIBUTING.md) for adding a style or animated artwork.
+The [illustration design skill](skills/command-space-illustrations/SKILL.md) covers story selection, brand-independent visual grammar, animation-ready construction, tracing, and acceptance; the [illustration animation skill](skills/command-space-illustration-animation/SKILL.md) covers Disney 12-principles choreography, physics, skeletal rigging, and filmstrip review. Run `npm test` to check artwork, provenance, and animation invariants. See [contributing](CONTRIBUTING.md) for adding a style or animated artwork.
 
 Open Illustration supplies artwork to [Open Design System](https://github.com/phil8-li/open-design-system). Interface glyphs live in [Open Icon Library](https://github.com/phil8-li/open-icon-library).
 

@@ -1,6 +1,6 @@
 import { arc, followThrough, go, paperDrag, sum, wave } from "../../../../animation/engine/physics.mjs";
 
-const DURATION = 1740;
+const DURATION = 1580;
 const PLANE_PIVOT = [202, 151];
 const LEFT_GRIP = [70, 180];
 const RIGHT_GRIP = [308, 82];
@@ -68,29 +68,26 @@ export default {
     },
   },
   animate(_stage, ctx) {
-    // Beat 1 & 2 (0–1010 ms, 0–58%): Opposing curved arcs unfold the shared brochure smoothly with slight settling breath (L-43).
-    const leftArc = arc(-19.5, 0, { bow: 5.5, at: 0, dur: 890, ease: "soft" });
-    const leftLift = go(-8.0, { at: 0, dur: 900, ease: "soft" });
-    const leftBreathX = wave({ amp: -0.45, period: 840, at: 720, dur: 820, fadeIn: 200, fadeOut: 400 });
+    // Beat 1 & 2 (0..860ms): Distinct collaborative choreography vs F01 (welcome):
+    // Right hand initiates a slight inviting pull while left answers 110ms later, unfolding
+    // the shared plane cleanly along C1 arcs with restrained critically-damped settle (no wave drift).
+    const leftArc = arc(-18.5, 0, { bow: 5.0, at: 110, dur: 780, ease: "inOut" });
+    const leftLift = go(-7.5, { at: 110, dur: 780, ease: "inOut" });
 
-    const rightArc = arc(6.5, 0, { bow: 4.5, at: 120, dur: 890, ease: "soft" });
-    const rightLift = go(-7.5, { at: 120, dur: 900, ease: "soft" });
-    const rightBreathX = wave({ amp: 0.4, period: 840, at: 760, dur: 800, fadeIn: 200, fadeOut: 400 });
+    const rightArc = arc(7.5, 0, { bow: 4.5, at: 0, dur: 780, ease: "inOut" });
+    const rightLift = go(-7.5, { at: 0, dur: 780, ease: "inOut" });
 
-    const leftEdgeX = sum(leftArc.x, leftBreathX);
-    const rightEdgeX = sum(rightArc.x, rightBreathX);
+    const leftEdgeX = leftArc.x;
+    const rightEdgeX = rightArc.x;
 
-    const planeBreathY = wave({ amp: -0.75, period: 860, at: 740, dur: 820, fadeIn: 200, fadeOut: 400 });
     const planeY = (ms) =>
-      0.55 * (leftArc.y(ms) + leftLift(ms)) +
-      0.45 * (rightArc.y(ms) + rightLift(ms)) +
-      planeBreathY(ms);
+      0.5 * (leftArc.y(ms) + leftLift(ms)) +
+      0.5 * (rightArc.y(ms) + rightLift(ms));
 
-    const planeBaseRot = go(2.0, { at: 0, dur: 940, ease: "soft" });
-    const planeBreathRot = wave({ amp: 0.4, period: 860, at: 740, dur: 820, fadeIn: 200, fadeOut: 400 });
+    const planeBaseRot = go(1.8, { at: 0, dur: 840, ease: "inOut" });
     const planeRot = (ms) => {
-      const staggerTilt = ((rightArc.y(ms) + rightLift(ms)) - (leftArc.y(ms) + leftLift(ms))) * 0.13;
-      return planeBaseRot(ms) + staggerTilt + planeBreathRot(ms);
+      const staggerTilt = ((rightArc.y(ms) + rightLift(ms)) - (leftArc.y(ms) + leftLift(ms))) * 0.14;
+      return planeBaseRot(ms) + staggerTilt;
     };
 
     const gripSpan = RIGHT_GRIP[0] - LEFT_GRIP[0];

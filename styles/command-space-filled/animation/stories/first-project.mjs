@@ -1,6 +1,6 @@
-import { arc, followThrough, go, paperDrag, sum, wave } from "../../../../animation/engine/physics.mjs";
+import { arc, followThrough, go, paperDrag, sum } from "../../../../animation/engine/physics.mjs";
 
-const DURATION = 1680;
+const DURATION = 1480;
 
 export default {
   key: "filled/first-project",
@@ -55,10 +55,10 @@ export default {
     },
   },
   animate(_stage, ctx) {
-    // Beat 1 (0–975 ms, 0–58%): Offering hand sweeps along a graceful curved human arc with realistic delayed wrist follow-through (L-43).
-    const handArc = arc(32.5, 8.5, { bow: 16, at: 0, dur: 975, ease: "soft" });
-    const handRotMain = go(5.0, { at: 0, dur: 940, ease: "soft" });
-    const handWristFollow = followThrough(2.1, { at: 500, lag: 110, freq: 1.05, zeta: 0.68, within: 920 });
+    // Beat 1 (0..860ms): Offering hand sweeps along a smooth curved human arc with delayed wrist follow-through.
+    const handArc = arc(32.5, 8.5, { bow: 15, at: 0, dur: 860, ease: "inOut" });
+    const handRotMain = go(5.0, { at: 0, dur: 840, ease: "inOut" });
+    const handWristFollow = followThrough(1.9, { at: 460, lag: 95, freq: 1.2, zeta: 0.78, within: 820 });
 
     ctx.track(
       "giving-hand",
@@ -70,29 +70,28 @@ export default {
       DURATION
     );
 
-    // Beat 2 (120–1340 ms): Contribution card trails against air resistance around the exact thumb pinch [186, 132] and settles flush with delicate flutter.
+    // Beat 2 (110..1200ms): Contribution card trails against air resistance around thumb pinch [186, 132]
+    // and settles flush before the plane finishes cushioning.
     ctx.track(
       "offered-card",
       {
         rotate: paperDrag(3.9, {
-          dragDeg: -5.6,
-          at: 120,
-          dur: 1220,
-          spring: { freq: 1.24, zeta: 0.7 },
-          flutterAmp: 1.8,
-          flutterPeriod: 410,
+          dragDeg: -5.2,
+          at: 110,
+          dur: 1090,
+          spring: { freq: 1.32, zeta: 0.78 },
+          flutterAmp: 1.4,
+          flutterPeriod: 400,
         }),
       },
       DURATION
     );
 
-    // Beat 3 (380–1520 ms, 23–90%, L-52): Working plane cushions organically beneath the arriving card with a soft settling breath through 88%.
-    const planeCushionX = followThrough(3.5, { at: 360, lag: 80, freq: 0.9, zeta: 0.76, within: 1080 });
-    const planeCushionY = sum(
-      followThrough(10.8, { at: 360, lag: 80, freq: 0.88, zeta: 0.72, within: 1080 }),
-      wave({ amp: 1.2, period: 760, at: 800, dur: 740, fadeIn: 180, fadeOut: 360 })
-    );
-    const planeCushionRot = followThrough(2.7, { at: 360, lag: 95, freq: 0.92, zeta: 0.7, within: 1080 });
+    // Beat 3 (430..1400ms): Working plane cushions organically AFTER the card begins landing
+    // (removing artificial post-settle wave drift so the plane lands and rests cleanly).
+    const planeCushionX = followThrough(3.2, { at: 430, lag: 75, freq: 1.05, zeta: 0.84, within: 940 });
+    const planeCushionY = followThrough(9.8, { at: 430, lag: 75, freq: 1.02, zeta: 0.82, within: 940 });
+    const planeCushionRot = followThrough(2.4, { at: 430, lag: 90, freq: 1.05, zeta: 0.82, within: 940 });
 
     ctx.track(
       "working-plane",
@@ -104,17 +103,17 @@ export default {
       DURATION
     );
 
-    // Curled top-right corner subtly flexes inward with the paper cushion and settles softly (negative/inward angle keeps crease 100% seam-free).
+    // Curled top-right corner subtly flexes inward with the paper cushion and settles cleanly.
     ctx.track(
       "curled-corner",
       {
-        rotate: paperDrag(-1.9, {
-          dragDeg: -2.3,
-          at: 500,
-          dur: 1040,
-          spring: { freq: 1.22, zeta: 0.72 },
-          flutterAmp: 1.0,
-          flutterPeriod: 410,
+        rotate: paperDrag(-1.8, {
+          dragDeg: -2.0,
+          at: 520,
+          dur: 880,
+          spring: { freq: 1.3, zeta: 0.8 },
+          flutterAmp: 0.8,
+          flutterPeriod: 400,
         }),
       },
       DURATION

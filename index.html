@@ -416,6 +416,119 @@
       border-bottom: 1px solid var(--line);
     }
 
+    /* Actual-size optical review mode (64x48 micro, 224x168 compact spot, 520x390 canvas) */
+    body[data-scale="actual"] .card[data-format="micro-spot"] .fx-slot > svg {
+      width: 64px;
+      height: 48px;
+    }
+
+    body[data-scale="actual"] .card[data-format="compact"] .fx-slot > svg {
+      width: min(224px, 100%);
+      height: auto;
+      max-height: 168px;
+    }
+
+    body[data-scale="actual"] .gallery--canvas {
+      grid-template-columns: repeat(auto-fill, minmax(min(520px, 100%), 1fr));
+    }
+
+    body[data-scale="actual"] .card[data-format="canvas"] .fx-slot > svg {
+      width: min(520px, 100%);
+      height: auto;
+      max-height: 390px;
+    }
+
+    /* Blind caption-free recognition review mode */
+    body[data-review="blind"] .card-desc,
+    body[data-review="blind"] .card-links {
+      display: none;
+    }
+
+    body[data-review="blind"] .card-title-btn {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .inspector-scrubber {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--control-bg);
+    }
+
+    .inspector-scrubber input[type="range"] {
+      flex: 1 1 auto;
+      accent-color: var(--link);
+      cursor: pointer;
+    }
+
+    .inspector-time {
+      font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .inspector-polarity {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .inspector-polarity[hidden] {
+      display: none;
+    }
+
+    .polarity-pane {
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .polarity-pane--light {
+      background: #fdfbf6;
+      color: #262c28;
+    }
+
+    .polarity-pane--dark {
+      background: #292620;
+      color: #f4ecde;
+    }
+
+    .polarity-pane svg {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: block;
+    }
+
+    .polarity-label {
+      font-size: 11px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      opacity: .72;
+    }
+
+    .beat-seek-btn {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: none;
+      color: var(--link);
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: underline dotted;
+      text-underline-offset: 2px;
+    }
+
     figcaption {
       display: flex;
       flex-direction: column;
@@ -694,11 +807,12 @@
     <a href="#ink">Ink</a>
     <a href="#studies">Interface studies</a>
     <a href="./skills/command-space-illustrations/SKILL.md">Illustration skill</a>
+    <a href="./skills/command-space-illustration-animation/SKILL.md">Animation skill</a>
   </nav>
 
   <div class="controls" role="region" aria-label="Playback and display controls">
     <div class="control-group">
-      <button type="button" class="ctrl-btn" id="play-all-btn">Play all</button>
+      <button type="button" class="ctrl-btn" id="play-all-btn">Play visible</button>
       <button type="button" class="ctrl-btn" id="showcase-btn" aria-pressed="false">Loop showcase</button>
     </div>
     <div class="control-group">
@@ -715,6 +829,16 @@
         <button type="button" class="seg-btn" data-motion="animated" aria-pressed="true">Animated</button>
         <button type="button" class="seg-btn" data-motion="static" aria-pressed="false">Static</button>
       </div>
+    </div>
+    <div class="control-group">
+      <span class="control-label" id="scale-label">Scale</span>
+      <div class="segmented" role="group" aria-labelledby="scale-label">
+        <button type="button" class="seg-btn" data-scale="fit" aria-pressed="true">Fit</button>
+        <button type="button" class="seg-btn" data-scale="actual" aria-pressed="false">Actual size</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <button type="button" class="ctrl-btn" id="review-toggle" aria-pressed="false">Hide captions</button>
     </div>
     <div class="control-group control-group--end">
       <button type="button" class="ctrl-btn theme-btn" id="theme-toggle" data-theme-toggle aria-label="Switch theme">
@@ -759,6 +883,20 @@
     </div>
     <div class="inspector-meta" id="inspector-meta"></div>
   </div>
+  <div class="inspector-scrubber">
+    <input type="range" id="inspector-scrubber" min="0" max="1000" step="10" value="0" aria-label="Scrub animation timeline">
+    <span class="inspector-time" id="inspector-time">0 ms</span>
+  </div>
+  <div class="inspector-polarity" id="inspector-polarity" hidden>
+    <div class="polarity-pane polarity-pane--light">
+      <div id="polarity-light-slot" style="width:100%"></div>
+      <span class="polarity-label">Static ink · Light</span>
+    </div>
+    <div class="polarity-pane polarity-pane--dark">
+      <div id="polarity-dark-slot" style="width:100%"></div>
+      <span class="polarity-label">Static ink · Dark</span>
+    </div>
+  </div>
   <div class="inspector-body">
     <dl class="inspector-dl">
       <div>
@@ -781,6 +919,7 @@
   </div>
   <div class="inspector-actions">
     <button type="button" class="ctrl-btn" id="inspector-replay">Replay</button>
+    <button type="button" class="ctrl-btn" id="inspector-polarity-btn" aria-pressed="false">Compare polarity</button>
     <div class="inspector-downloads" id="inspector-downloads"></div>
   </div>
 </aside>
@@ -839,6 +978,8 @@
   const showcaseBtn = document.querySelector("#showcase-btn");
   const speedBtns = [...document.querySelectorAll("[data-speed]")];
   const motionBtns = [...document.querySelectorAll("[data-motion]")];
+  const scaleBtns = [...document.querySelectorAll("[data-scale]")];
+  const reviewToggleBtn = document.querySelector("#review-toggle");
   const themeToggleBtn = document.querySelector("#theme-toggle");
   const themeIcon = document.querySelector("#theme-icon");
   const themeLabels = [...document.querySelectorAll("[data-theme-label]")];
@@ -849,6 +990,12 @@
   const inspectorTitle = document.querySelector("#inspector-title");
   const inspectorClose = document.querySelector("#inspector-close");
   const inspectorMeta = document.querySelector("#inspector-meta");
+  const inspectorScrubber = document.querySelector("#inspector-scrubber");
+  const inspectorTime = document.querySelector("#inspector-time");
+  const inspectorPolarity = document.querySelector("#inspector-polarity");
+  const inspectorPolarityBtn = document.querySelector("#inspector-polarity-btn");
+  const polarityLightSlot = document.querySelector("#polarity-light-slot");
+  const polarityDarkSlot = document.querySelector("#polarity-dark-slot");
   const inspectorMeans = document.querySelector("#inspector-means");
   const inspectorSays = document.querySelector("#inspector-says");
   const inspectorBeats = document.querySelector("#inspector-beats");
@@ -935,6 +1082,8 @@
     playAllBtn.disabled = !canAnimate;
     showcaseBtn.disabled = !canAnimate;
     inspectorReplay.disabled = !canAnimate;
+    inspectorScrubber.disabled = !canAnimate;
+    for (const btn of speedBtns) btn.disabled = !canAnimate;
 
     for (const btn of motionBtns) {
       const isActive = reduced ? btn.dataset.motion === "static" : btn.dataset.motion === motionMode;
@@ -1007,19 +1156,80 @@
     });
   }
 
+  for (const btn of scaleBtns) {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.scale;
+      document.body.dataset.scale = mode;
+      for (const peer of scaleBtns) peer.setAttribute("aria-pressed", String(peer === btn));
+    });
+  }
+
+  reviewToggleBtn.addEventListener("click", () => {
+    const blind = document.body.dataset.review !== "blind";
+    document.body.dataset.review = blind ? "blind" : "";
+    reviewToggleBtn.setAttribute("aria-pressed", String(blind));
+    reviewToggleBtn.textContent = blind ? "Show captions" : "Hide captions";
+    for (const entry of orderedCards) {
+      entry.titleBtn.textContent = blind ? `Inspect ${entry.id || entry.key}` : entry.title;
+    }
+  });
+
+  inspectorScrubber.addEventListener("input", () => {
+    if (!inspectedKey) return;
+    const ms = Number(inspectorScrubber.value);
+    inspectorTime.textContent = `${ms} ms`;
+    player.seekKey(inspectedKey, ms);
+  });
+
+  inspectorPolarityBtn.addEventListener("click", () => {
+    const open = inspectorPolarity.hidden;
+    inspectorPolarity.hidden = !open;
+    inspectorPolarityBtn.setAttribute("aria-pressed", String(open));
+    if (open && inspectedKey) syncPolarityPreview(inspectedKey);
+  });
+
+  function syncPolarityPreview(key) {
+    const entry = cardsByKey.get(key);
+    const staticSvg = entry?.slot?._oiStaticNode;
+    if (!staticSvg) return;
+    polarityLightSlot.replaceChildren(staticSvg.cloneNode(true));
+    polarityDarkSlot.replaceChildren(staticSvg.cloneNode(true));
+  }
+
   reducedMedia.addEventListener("change", syncMotionControls);
   syncMotionControls();
 
   // --- Story Inspector ---
+  function syncInspectorClock(run, duration) {
+    if (!run) return;
+    run.onTime((t, dur) => {
+      if (inspectedKey !== run.story.key) return;
+      const ms = Math.round(t);
+      inspectorScrubber.max = String(dur);
+      inspectorScrubber.value = String(ms);
+      inspectorTime.textContent = `${ms} / ${dur} ms`;
+    });
+    run.onDone(() => {
+      if (inspectedKey !== run.story.key) return;
+      inspectorScrubber.value = "0";
+      inspectorTime.textContent = `0 / ${duration} ms`;
+    });
+  }
+
   function openInspector(key) {
     const entry = cardsByKey.get(key);
     const story = storiesByKey[key];
     if (!entry || !story) return;
 
-    if (inspectedKey && cardsByKey.has(inspectedKey)) {
+    if (inspectedKey && inspectedKey !== key && cardsByKey.has(inspectedKey)) {
       const prev = cardsByKey.get(inspectedKey);
       prev.host.dataset.selected = "false";
       prev.titleBtn.setAttribute("aria-expanded", "false");
+      // Restore previously inspected card if it was left frozen in seeking state (fixes P1.3!)
+      const prevRun = player.activeRuns.get(prev.slot);
+      if (prevRun && (prevRun.state === "seeking" || prevRun.state === "paused")) {
+        player.stopSlot(prev.slot);
+      }
     }
 
     inspectedKey = key;
@@ -1050,15 +1260,27 @@
     inspectorMeans.textContent = story.means;
     inspectorSays.textContent = story.says;
 
+    inspectorScrubber.max = String(story.duration);
+    inspectorScrubber.value = "0";
+    inspectorTime.textContent = `0 / ${story.duration} ms`;
+    if (!inspectorPolarity.hidden) syncPolarityPreview(key);
+
     inspectorBeats.replaceChildren();
     for (const beat of story.beats) {
       const li = document.createElement("li");
-      const time = document.createElement("span");
-      time.className = "beat-time";
-      time.textContent = `${beat.at} ms`;
+      const timeBtn = document.createElement("button");
+      timeBtn.type = "button";
+      timeBtn.className = "beat-time beat-seek-btn";
+      timeBtn.textContent = `${beat.at} ms`;
+      timeBtn.title = `Jump to ${beat.at} ms`;
+      timeBtn.addEventListener("click", () => {
+        inspectorScrubber.value = String(beat.at);
+        inspectorTime.textContent = `${beat.at} / ${story.duration} ms`;
+        player.seekKey(key, beat.at);
+      });
       const desc = document.createElement("span");
       desc.textContent = beat.label;
-      li.append(time, desc);
+      li.append(timeBtn, desc);
       inspectorBeats.append(li);
     }
 
@@ -1083,6 +1305,11 @@
     if (prev) {
       prev.host.dataset.selected = "false";
       prev.titleBtn.setAttribute("aria-expanded", "false");
+      // Restore scrubbed/paused card cleanly back to pristine static SVG (fixes P1.3!)
+      const prevRun = player.activeRuns.get(prev.slot);
+      if (prevRun && (prevRun.state === "seeking" || prevRun.state === "paused")) {
+        player.stopSlot(prev.slot);
+      }
       if (returnFocus) prev.titleBtn.focus();
     }
     inspectedKey = null;
@@ -1091,13 +1318,15 @@
 
   inspectorClose.addEventListener("click", () => closeInspector({ returnFocus: true }));
 
-  inspectorReplay.addEventListener("click", () => {
+  inspectorReplay.addEventListener("click", async () => {
     if (!inspectedKey || !player.enabled || prefersReducedMotion()) return;
     const entry = cardsByKey.get(inspectedKey);
-    if (!entry) return;
+    const story = storiesByKey[inspectedKey];
+    if (!entry || !story) return;
     stopShowcase();
     entry.host.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
-    player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
+    const run = await player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
+    syncInspectorClock(run, story.duration);
   });
 
   document.addEventListener("keydown", (e) => {
@@ -1162,7 +1391,7 @@
 
     figure.append(slot, caption);
 
-    const entry = { key, host: figure, slot, titleBtn, files };
+    const entry = { key, id, title, host: figure, slot, titleBtn, files };
     cardsByKey.set(key, entry);
     orderedCards.push(entry);
 
@@ -1171,11 +1400,13 @@
       if (e.pointerType !== "touch" && showcaseActive) stopShowcase();
     });
 
-    titleBtn.addEventListener("click", () => {
+    titleBtn.addEventListener("click", async () => {
       stopShowcase();
       openInspector(key);
       if (player.enabled && !prefersReducedMotion()) {
-        player.playSlot(slot, { restart: true, releaseAfterHold: true });
+        const run = await player.playSlot(slot, { restart: true, releaseAfterHold: true });
+        const story = storiesByKey[key];
+        if (story) syncInspectorClock(run, story.duration);
       }
     });
 
@@ -1224,13 +1455,17 @@
       if (!response.ok) throw new Error("Catalog unavailable");
       const catalog = await response.json();
 
-      // Place Ink entries before Study in orderedCards so Play all & Loop showcase flow top-to-bottom
+      // Catalog is authoritative for asset identity & composition family (never hides static assets if animation metadata is missing)
+      const inferFormat = (name) => {
+        if (storiesByKey[`ink/${name}`]?.format) return storiesByKey[`ink/${name}`].format;
+        if (name.endsWith("-micro")) return "micro-spot";
+        if (name.endsWith("-canvas")) return "canvas";
+        return "compact";
+      };
+
       const inkEntries = [];
       for (const group of INK_GROUPS) {
-        const assets = Object.entries(catalog).filter(([name]) => {
-          const story = storiesByKey[`ink/${name}`];
-          return story?.format === group.format;
-        });
+        const assets = Object.entries(catalog).filter(([name]) => inferFormat(name) === group.format);
         if (!assets.length) continue;
 
         const wrapper = document.createElement("div");

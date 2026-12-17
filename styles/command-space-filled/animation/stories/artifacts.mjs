@@ -1,6 +1,6 @@
 import { arc, followThrough, go, paperDrag, sum } from "../../../../animation/engine/physics.mjs";
 
-const DURATION = 1720;
+const DURATION = 1520;
 const WRIST_PIVOT = [342, 42];
 const FRONT_PIVOT = [210, 200];
 const BACK_PIVOT = [136, 206];
@@ -54,10 +54,11 @@ export default {
     },
   },
   animate(_stage, ctx) {
-    // Beat 1 (0–960 ms lift, wrist follow-through through 1650 ms / 96%): Gathering hand lifts immediately up-left (L-43) with fuller wrist rotation (+15.5 deg total) so fingertips keep full height and grip while the purple sleeve cuff stays safely inside the top of the 400x300 viewBox (y >= +4.7 px).
-    const handArc = arc(-24, -12, { bow: -2, at: 0, dur: 960, ease: "soft" });
-    const handRotMain = go(13.0, { at: 0, dur: 960, ease: "soft" });
-    const handWristSettle = followThrough(2.5, { at: 460, lag: 110, freq: 1.05, zeta: 0.64, within: 1080 });
+    // Beat 1 (0..860ms lift, wrist settle through 1420ms): Gathering hand lifts smoothly up-left
+    // while keeping its fingertip pinch tightly coupled to the rising front sheet (zero floating finger gap).
+    const handArc = arc(-18, -16, { bow: -2, at: 0, dur: 860, ease: "inOut" });
+    const handRotMain = go(10.5, { at: 0, dur: 860, ease: "inOut" });
+    const handWristSettle = followThrough(1.8, { at: 440, lag: 95, freq: 1.25, zeta: 0.82, within: 880 });
 
     ctx.track(
       "gathering-hand",
@@ -73,21 +74,22 @@ export default {
     ctx.track(
       "receiving-folio",
       {
-        x: followThrough(-3.2, { at: 180, lag: 90, freq: 0.95, zeta: 0.78, within: 1100 }),
-        y: followThrough(-4.2, { at: 180, lag: 90, freq: 0.95, zeta: 0.76, within: 1100 }),
-        rotate: followThrough(-2.6, { at: 180, lag: 100, freq: 0.95, zeta: 0.74, within: 1120 }),
+        x: followThrough(-2.8, { at: 160, lag: 80, freq: 1.1, zeta: 0.85, within: 920 }),
+        y: followThrough(-3.6, { at: 160, lag: 80, freq: 1.1, zeta: 0.84, within: 920 }),
+        rotate: followThrough(-2.2, { at: 160, lag: 90, freq: 1.1, zeta: 0.82, within: 940 }),
       },
       DURATION
     );
 
-    // Beat 2 (45–1425 ms, 3–83%): Gripped front sheet (with coupled curled corner) rises smoothly with the pinching fingertips (~10 px overlap) and settles with extended airy paperDrag flutter past 72%, bottoms deeply tucked behind the front green lip.
-    const frontArc = arc(-10, -30, { bow: -3, at: 45, dur: 960, ease: "soft" });
-    const frontRot = paperDrag(-8.5, {
-      dragDeg: 4.5,
-      at: 45,
-      dur: 1380,
-      spring: { freq: 1.15, zeta: 0.64 },
-      flutterAmp: 2.2,
+    // Beat 2 (35..1240ms): Gripped front sheet stays locked under the pinching fingertips with calm
+    // paperDrag settle (no over-extended multi-cycle spring tail).
+    const frontArc = arc(-12, -26, { bow: -2.5, at: 35, dur: 860, ease: "inOut" });
+    const frontRot = paperDrag(-7.2, {
+      dragDeg: 3.6,
+      at: 35,
+      dur: 1180,
+      spring: { freq: 1.25, zeta: 0.78 },
+      flutterAmp: 1.4,
       flutterPeriod: 390,
     });
 
@@ -101,14 +103,14 @@ export default {
       DURATION
     );
 
-    // Beat 3 (420–1680 ms, 24–98%): Back sheet fans clearly in delayed organic counterpoint through ~94–98%, curving gently right/upward (bow > 0 with dx < 0) around left-shifted BACK_PIVOT so its left edge stays strictly inside both the folio outer wall and front pocket lip on every frame.
-    const backArc = arc(-3, -26, { bow: 3, at: 420, dur: 1180, ease: "soft" });
-    const backRot = paperDrag(-8.5, {
-      dragDeg: 4.0,
-      at: 420,
-      dur: 1260,
-      spring: { freq: 1.12, zeta: 0.62 },
-      flutterAmp: 1.8,
+    // Beat 3 (340..1440ms): Back sheet fans cleanly in delayed counterpoint inside the folio pocket.
+    const backArc = arc(-3, -24, { bow: 2.5, at: 340, dur: 980, ease: "inOut" });
+    const backRot = paperDrag(-7.8, {
+      dragDeg: 3.2,
+      at: 340,
+      dur: 1080,
+      spring: { freq: 1.22, zeta: 0.78 },
+      flutterAmp: 1.2,
       flutterPeriod: 420,
     });
 

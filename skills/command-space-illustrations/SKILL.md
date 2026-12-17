@@ -1,49 +1,130 @@
 ---
 name: command-space-illustrations
-description: Create or revise Command Space ink illustrations using reviewed masters and the public artwork catalog.
+description: Create, review, and revise Command Space Ink illustrations with caption-independent visual clarity, optical scale discipline, brand independence, and animation-ready construction.
 license: MIT
 ---
 
-# Command Space illustrations
+# Command Space Illustrations
 
-Read the [ink style](../../styles/command-space-ink/README.md) and its [catalog](../../styles/command-space-ink/catalog.json). Use the original artwork as the visual reference. Keep the [previous filled-vector family](../../styles/command-space-filled/README.md) as a distinct historical style.
+A Command Space Ink illustration is a caption-independent physical story, expressed through an iconic silhouette, pressure-varied brushwork, purposeful negative space, and one playful change of scale or behavior. It must remain recognizable at its intended display size, in light or dark theme, without branding or motion—and its actors, contacts, joints, and hidden geometry must be constructed so the same drawing can move convincingly without being redesigned.
 
-## Choose the story
+Read the [Command Space Ink style guide](../../styles/command-space-ink/README.md), its [catalog](../../styles/command-space-ink/catalog.json), and the companion [illustration animation skill](../command-space-illustration-animation/SKILL.md). Keep the [historical filled-vector family](../../styles/command-space-filled/README.md) as a distinct archived style.
 
-Start with the surface and the person's situation. Name the concrete verb, intended next action, size/crop, and existing reference asset. Keep one action legible without its caption. The reviewed paperclip, bookmark, and person-to-person invitation are the principal visual anchors; inspect the actual PNGs linked by the catalog before generating.
+---
 
-Use ⌘ where it identifies a project or its work. Keep it recognizable. It is not a requirement to place a mark on every prop. Preserve the helpful paperclip when iterating its story: the mark belongs on its page. Prefer a familiar invitation being exchanged over an indirect empty-chair metaphor.
+## 1. Choose the story and scale
 
-Reuse a master when the action is already covered. Commission a new one when the story differs, rather than making a near-duplicate for each route. Compact status, errors, search, active editors, verification codes, and routine notifications generally need functional text or glyphs. Do not invent a campaign or a product capability to give an illustration somewhere to live.
+Start with the product surface and the person's situation. Name the concrete verb, the intended next action, the composition family, the application display token, and existing reference anchors before generating anything.
 
-Micro-spots use a dedicated simple composition in a 64×48 frame: one familiar object relationship, bold readable contours, no full figures, hatching or small labels. Reuse a micro master across the same action; do not shrink a detailed compact/canvas scene. Create project and Add note are approved micro-spot placements. Record the action in the catalog and review the drawing at 64 × 48.
+- **One unmistakable action:** The drawing must explain one physical action without its caption.
+- **Brand independence:** Command Space Ink communicates through recognizable objects, physical relationships, and human gestures—not logos. Do not draw the Command symbol (`⌘`), wordmarks, branded badges, letterforms, or readable text anywhere in the illustration. Preserve established character relationships (such as the helpful paperclip holding a drafted sheet, the bookmarked folder, and two people exchanging an invitation) without placing any logo on the props. Simple abstract strokes suggesting document lines or diagrams are permitted only when subordinate to the action and unreadable as text.
+- **Reuse before commissioning:** Reuse an approved master when the action is already covered. Commission a new scene only when the story genuinely differs. Routine status indicators, inline errors, search controls, verification codes, and transient notifications generally need functional UI text or glyphs; use illustration only for dedicated empty states, onboarding, or explanatory surfaces.
 
-## Generate or edit
+### Composition families and application display tokens
 
-For raster work, use the available image generation tool. Use the imagegen skill when it is available; do not assume a model selector or backend that the tool does not expose. For code-native vector edits, use the existing editable source only when that format is actually requested. The current app assets are transparent path-only SVGs traced from retained PNG masters. New scene generation may use raster intermediates; app delivery must be real vector paths, with no embedded bitmap or paper background.
+All 20 reviewed masters share a `1448 × 1086` (4:3) source resolution, but they belong to **three optical composition families** delivered across **six application size tokens** (`src/ink-catalog.ts`):
 
-Label references as style anchors or edit targets. For a new scene, preserve the ink grammar and invent the composition. For an edit, change the requested element and explicitly preserve the approved contours, gesture, proportions, perspective, and focal hierarchy. Do not redesign the character to add a brand mark.
+| Composition family | App size tokens (max px) | Primary review size | Story & visual construction |
+| --- | --- | --- | --- |
+| **Micro-spot** | `micro-spot` (`64 × 48`) | **64 × 48** | One primitive object relationship (e.g., pencil on a note, hand placing a page in a folder). Optically bold contours (~29–45 source units so strokes read at ~1.3–2 CSS px at 64 px), no full figures, no fine texture or hatching, no small labels. Never shrink a compact or canvas scene into a micro-spot. |
+| **Compact** | `inline` (`112 × 84`), `compact` (`160 × 120`), `spot` (`224 × 168`, default), `hero` (`400 × 300`) | **160 × 120** and **224 × 168** | One clear physical action with one figure, two cooperating actors, or cropped hands and a minimal explanatory prop set. Pressure-varied contours with selective dry brush. |
+| **Canvas** | `canvas` (`520 × 390`), responsive `hero` (`400 × 300`) | **520 × 390** and **400 × 300** | One dominant action anchored inside a richer room or workspace context. Secondary context props are grouped and visually subordinate so the primary action reads immediately. |
 
-A useful prompt structure:
+---
 
-- **Situation and action:** what the drawing shows and what the person does next.
-- **Visual anchors:** catalog names and supplied reference images, with their roles.
-- **Drawing voice:** bold irregular brush-pen contours, varying pressure, selective dry-brush gaps, simple connected hands, open space, and one playful change in scale or behavior.
-- **Composition:** one compact relationship, a 4:3 canvas, clear margins, intended display size, and only the props needed to explain the action.
-- **Constraints:** recognizable ⌘ when appropriate; no other baked text, UI, border, watermark, gray paper texture, or cast shadow. Current masters use black ink on clean white for vector tracing and email.
-- **Edit invariants:** what must remain unchanged from the selected version.
+## 2. Visual design grammar
 
-Keep exact generation prompts, intermediate outputs, and machine paths in ignored local working records. Save a new version; keep the reviewed predecessor until its replacement is accepted. The tracked manifest records asset digests, reference names, tool provenance, and review evidence without private session history.
+Replace vague style adjectives with enforceable construction rules:
 
-## Review and iterate
+### A. Silhouette hierarchy
+- Identify **one actor**, **one acted-upon object**, and **one physical relationship** before adding any interior detail.
+- Use **one deliberate exaggeration** in scale or behavior (an oversized folder, a pencil propping a door, a living paperclip) to give the drawing personality. Avoid competing visual jokes.
+- **Suppression test:** Mentally hide document lines, interior panel rules, dry-brush breaks, and emphasis ticks. The primary silhouette and action must still read immediately.
 
-Describe the image before reading its title. Compare that description with the intended action. Check physical contact, connected anatomy, the shape of ⌘, and whether scale makes the meaning clearer. Then compare it with the anchors as a family. Inspect the original and the actual display size; matching colors alone is insufficient.
+### B. Figure-ground contrast and anti-tangency
+- Anchor the drawing with restrained solid ink masses (hair, trousers, shoes, bell mouths, pencil graphite tips) balanced against generous open, unfilled interiors.
+- Separate foreground from background via overlap, contour hierarchy, and negative space—never gray fills, drop shadows, gradients, or paper textures.
+- **Zero accidental tangencies:** Where two objects meet, draw an unmistakable physical contact or overlap. Where they do not touch, protect a clear channel of negative space that remains open at the smallest delivery size.
 
-Make one targeted revision for a material defect. Preserve the accepted parts. For an ambiguous story or a substantial skill revision, an independent read-only reviewer can test the image without its caption or try the workflow from a realistic request. Do not give the reviewer the answer to confirm. Ordinary single-image edits do not require delegation.
+### C. Relative line-weight hierarchy
+Keep local fude brush pressure variation within three clear optical tiers:
+- **Primary (100%):** Dominant silhouettes, load-bearing edges, and contact-defining contours (hands, character outlines, primary prop perimeters).
+- **Secondary (60–80%):** Interior construction, subordinate props, architectural panels, and secondary folds.
+- **Tertiary (35–55%):** Abstract document strokes, label contents, and restrained internal accents. Never let document lines or label boxes outweigh the folder, card, or hand holding them.
 
-## Trace and deliver
+### D. Dry-brush discipline
+- Concentrate dry-brush breaks along long outer strokes, directional turns, and broad filled masses so gaps follow brush travel and pressure.
+- Keep critical contact surfaces, fingertips, facial profiles, hinge seams, and small identifying curves continuous.
+- Never scatter uniform distress noise, random grain, or ornamental crosshatching. Keep micro-spots free of fine texture.
 
-1. Name the accepted clean PNG master with a new version and keep it beside its SVG in the style's artwork folder.
-2. Install the locked development dependencies with `npm ci`. Trace one master with `npm run trace -- master.png drawing.svg`.
-3. Check ink contours and transparent interiors on light and dark grounds. Reserve the 4:3 frame before the asset loads. When an illustration sits beside equivalent text, make it decorative.
-4. Update the catalog and provenance with placement, intrinsic dimensions, references and SHA-256 hashes. Run `npm test`. Add a static fallback and reduced-motion behavior for any animated contribution.
+### E. Margins, negative space, and emphasis marks
+- Distinguish **outer margin** (~10–15% optical breathing room on the dominant axis), **internal negative space** (open channels between limbs and props), and **motion clearance** (extra air in the direction a hand, door, card, or bell will travel).
+- Use radiating emphasis ticks sparingly: prefer one primary cluster of 2–3 detached marks clarifying the focal force or discovery. Keep any secondary cluster quieter, and never use ticks to rescue an unclear action.
+
+### F. Light and dark polarity
+- Deliver a single transparent, path-only ink layer using `fill="currentColor"` (`fill-rule="evenodd"`).
+- Treat uninked interiors as transparent negative space, never white paint. Never rely on white knockout patches, baked paper grounds, or CSS color inversion.
+- Review both light (`#262c28` on `#fdfbf6`) and dark (`#f4ecde` on `#292620`) surfaces: verify that inverted solid masses (hair, trousers) do not overpower line work and narrow negative channels do not visually close.
+
+---
+
+## 3. Animation-ready illustration construction
+
+Interactive stories animate every reviewed scene directly from its static vector paths (`styles/command-space-ink/animation/`). Plan motion construction **before** finalizing the drawing so animation does not require expensive downstream repairs:
+
+1. **Actor & contact plan:** Before drawing, list what stays stationary (ground plane, inbox tray, folder pocket, door jamb), what moves independently (limbs, head, lid, sheet, bell, clapper, ticks), and every physical contact (`feet → floor`, `hand → grip`, `lid → spine`, `sheet → pocket`).
+2. **Three-to-four pose check (Pose-to-Pose):** Verify the composition works across **Rest** (the static drawing), **Anticipation** (grounded weight load or preparation without reversing the primary meaning), **Action extreme** (peak reach/opening/lift with clear silhouette), and **Settle** (relaxed arrival). If the extreme pose causes impossible limb extension, tangencies, or frame clipping, adjust the static composition first.
+3. **Clear line of action & limb separation:** Give characters an expressive asymmetric line of action. Keep arms, hands, hair, and props cleanly separated or clearly overlapped so limbs can rotate on natural anatomical joints without colliding into one ambiguous black mass.
+4. **Seam-safe joints & hidden geometry:** Place natural separation opportunities at cuffs, collars, waistlines, ankles, and prop rims. Plan what lies behind foreground occluders (a page's lower wall inside a tray, a door panel behind a figure, an arm behind a torso) in a short construction note rather than painting it into the static PNG.
+5. **Disney 12-principles alignment:** Preserve solid volume and constant brush weight; plan posture compression through bendable joints rather than rubbery scaling; separate loose secondary elements (ribbons, hair, ticks) cleanly from primary silhouettes. See [command-space-illustration-animation](../command-space-illustration-animation/SKILL.md) for the full motion contract.
+
+---
+
+## 4. Generate or edit
+
+- Distinguish **style anchors** (`first-project-micro`, `sign-in`, `welcome-canvas`), **story anchors** (`artifacts` paperclip, `recents` bookmark, `team` invitation), and **edit targets** explicitly.
+- For a new scene, preserve the ink grammar and invent a fresh composition. For an edit, modify only the requested defect while preserving accepted contours, gesture, proportions, perspective, and focal hierarchy.
+- Use raster generation intermediates (`1448 × 1086` black ink on pure white) when generating new scenes, then trace to transparent path-only SVG for app delivery (no embedded bitmaps or paper grounds). Keep raw prompts and private scratch records out of tracked files.
+
+### Prompt structure
+- **Situation & verb:** Concrete action shown and the user's next step.
+- **Scale & anchors:** Composition family (`micro-spot` / `compact` / `canvas`), intended display px, and named reference images with their roles.
+- **Drawing voice:** Bold pressure-varied fude brush contours (Primary 100% / Secondary 70% / Tertiary 45%), selective directional dry-brush gaps, open interiors, restrained solid ink anchors, and one playful scale or behavioral twist.
+- **Animation-ready composition:** 4:3 frame with 10–15% optical margin plus motion clearance, unmistakable contacts, clean negative-space channels between moving parts, and natural cuff/collar/rim seams.
+- **Hard constraints:** Zero logos, zero `⌘`, zero baked text, zero UI chrome, borders, gray paper texture, or cast shadows.
+- **Edit invariants (for revisions):** Exact elements that must remain unchanged.
+
+---
+
+## 5. Review and acceptance checklist
+
+Describe the drawing **before** reading its title, then verify every item at actual delivery size on light and dark grounds:
+
+### Story & brand independence
+- [ ] A fresh viewer identifies the concrete action without the caption or motion.
+- [ ] One deliberate exaggeration of scale or behavior carries personality; no competing visual jokes.
+- [ ] Zero `⌘`, logos, wordmarks, readable text, or UI chrome appear anywhere.
+
+### Visual clarity & construction
+- [ ] Dominant silhouettes read cleanly with internal details suppressed.
+- [ ] Primary contours visibly outweigh subordinate document lines, labels, and panel rules.
+- [ ] Solid ink masses anchor the scene without closing up open interiors.
+- [ ] Dry-brush breaks reinforce brush direction; fingertips, contacts, and joints stay continuous.
+- [ ] No accidental tangencies; clear air separates non-touching limbs and props.
+
+### Scale, polarity & motion readiness
+- [ ] Passes at actual delivery size (`64 × 48` micro, `160 × 120` & `224 × 168` compact, `520 × 390` canvas) and matches the PNG master cleanly after tracing.
+- [ ] Light and dark polarity both preserve hierarchy and open negative channels.
+- [ ] Moving actors, pivots, contacts, hidden continuations, and clearance envelopes are clear and feasible without redesigning the static drawing.
+
+Make one targeted revision per material defect while preserving accepted regions. For ambiguous stories or major skill changes, run an independent read-only review without supplying the expected caption.
+
+---
+
+## 6. Trace, register, and deliver
+
+1. Save the accepted clean PNG master with a new version beside its SVG in `styles/command-space-ink/artwork/`.
+2. Install dependencies with `npm ci` and trace the master: `npm run trace -- <master.png> <drawing.svg>`.
+3. Verify transparent `currentColor` ink contours on light and dark grounds at actual delivery size (use the [specimen sheet](../../index.html) in **Actual size** and **Compare polarity** modes). Reserve the 4:3 frame before load and mark decorative illustrations `aria-hidden="true"` / `alt=""`.
+4. Update `styles/command-space-ink/catalog.json`, `styles/command-space-ink/provenance.json` (with SHA-256 digests and scene-specific review notes), and `src/ink-catalog.ts` (including micro action mappings when adding a micro-spot).
+5. Because animation topology depends on the exact traced SVG subpaths, any redraw or re-trace requires regenerating topology (`node scripts/analyze-ink-topology.mjs`), verifying actor/island correspondence, rebuilding manifests (`node scripts/build-animation-manifests.mjs`), and re-checking filmstrips (`scripts/verify-animations.mjs`) alongside `npm test`.

@@ -1,4 +1,5 @@
-import { SPRINGS, arc, lunge, wave, followThrough, keys, sum } from "../../../../animation/engine/physics.mjs";
+import { SPRINGS, arc, followThrough, hoist, lunge, sum } from "../../../../animation/engine/physics.mjs";
+import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const DURATION = 1680;
@@ -31,51 +32,6 @@ const LEFT_BUBBLE_OCCLUDER = [
   [368, 242],
   [455, 202],
 ];
-
-/** Attach a theme-neutral dynamic SVG occlusion mask to backLayer locked to left-chat. */
-function mountLeftBubbleMask(stage) {
-  const doc = stage.svg?.ownerDocument;
-  const defs = stage.svg?.querySelector("defs");
-  const rightMover = stage.actors.get("right-chat");
-  const backLayer = rightMover?.parentElement?.parentElement;
-  if (!doc || !defs || !backLayer) return null;
-
-  const id = `oi-chats-occ-${++chatRigUid}`;
-  const mask = doc.createElementNS(SVG_NS, "mask");
-  mask.setAttribute("id", id);
-  mask.setAttribute("maskUnits", "userSpaceOnUse");
-  mask.setAttribute("x", "0");
-  mask.setAttribute("y", "0");
-  mask.setAttribute("width", String(stage.width));
-  mask.setAttribute("height", String(stage.height));
-
-  const bg = doc.createElementNS(SVG_NS, "rect");
-  bg.setAttribute("x", "0");
-  bg.setAttribute("y", "0");
-  bg.setAttribute("width", String(stage.width));
-  bg.setAttribute("height", String(stage.height));
-  bg.setAttribute("fill", "#ffffff");
-  mask.append(bg);
-
-  const outer = doc.createElementNS(SVG_NS, "g");
-  outer.setAttribute("transform", `translate(${LEFT_PIVOT[0]}, ${LEFT_PIVOT[1]})`);
-  const mover = doc.createElementNS(SVG_NS, "g");
-  if (mover?.style) mover.style.transformOrigin = "0px 0px";
-  const inner = doc.createElementNS(SVG_NS, "g");
-  inner.setAttribute("transform", `translate(${-LEFT_PIVOT[0]}, ${-LEFT_PIVOT[1]})`);
-
-  const poly = doc.createElementNS(SVG_NS, "polygon");
-  poly.setAttribute("points", LEFT_BUBBLE_OCCLUDER.map(([x, y]) => `${x},${y}`).join(" "));
-  poly.setAttribute("fill", "#000000");
-
-  inner.append(poly);
-  mover.append(inner);
-  outer.append(mover);
-  mask.append(outer);
-  defs.append(mask);
-  backLayer.setAttribute("mask", `url(#${id})`);
-  return mover;
-}
 
 export default {
   key: "ink/chats",
@@ -209,72 +165,65 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
-    const maskMover = mountLeftBubbleMask(stage);
+    // Use shared user-space occluder locked to left-chat so backLayer clips cleanly in light & dark themes
+    const occ = mountOccluder(stage, {
+      name: "chats-left",
+      targets: [{ layer: "back" }],
+      pivot: LEFT_PIVOT,
+      polygon: LEFT_BUBBLE_OCCLUDER,
+    });
+    const maskMover = occ?.mover ?? null;
 
-    // Beat 1 (0ms..520ms): Left cuffed hand gestures upward along a warm curved arc() that bows
-    // cleanly left of the central spark ticks, yields gently down-left during Beat 2 to listen
-    // (440ms..1040ms), then glides organically to exact rest.
-    const leftOut = arc(-6, -78, { bow: -18, at: 0, dur: 330, ease: "soft" });
-    const leftYield = arc(-8, 90, { bow: -14, at: 440, dur: 420, ease: "inOut" });
-    const leftHome = arc(14, -12, { bow: -8, at: 1080, dur: 460, spring: SPRINGS.home, within: 560 });
+    // Beat 1 (0..480ms): Left cuffed hand gestures upward along a smooth C1 arc, yields gently
+    // during Beat 2 (420..980ms), and settles back to exact 0.00% rest by 1500ms (89% of duration)
+    // so the once-shot completes cleanly before DOM restoration.
+    const leftOut = arc(-6, -74, { bow: -16, at: 0, dur: 340, ease: "inOut" });
+    const leftYield = arc(-8, 84, { bow: -12, at: 420, dur: 400, ease: "inOut" });
+    const leftHome = arc(14, -10, { bow: -6, at: 1020, dur: 460, ease: "inOut" });
 
     const leftTracks = {
       x: sum(leftOut.x, leftYield.x, leftHome.x),
       y: sum(leftOut.y, leftYield.y, leftHome.y),
       rotate: sum(
-        lunge(3.8, { at: 0, out: 280, hold: 165, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-        lunge(-1.8, { at: 600, out: 240, hold: 210, spring: SPRINGS.home, ease: "inOut", backWithin: 440 })
+        hoist(3.6, { at: 0, out: 260, hold: 160, back: 380, easeOut: "inOut", easeBack: "inOut" }),
+        hoist(-1.8, { at: 580, out: 220, hold: 180, back: 400, easeOut: "inOut", easeBack: "inOut" })
       ),
     };
 
     ctx.track("left-chat", leftTracks, DURATION);
     if (maskMover) ctx.track(maskMover, leftTracks, DURATION);
 
-    // Beat 1 sequential conversation dots (parent: "left-chat", L-51): natural living typing cadence
-    // with staggered upward pop (70ms -> 170ms -> 270ms) and gentle trailing ripple wave (constant dot weight L-33).
+    // Beat 1 sequential conversation dots (parent: "left-chat"): keep all 3 dots 100% legible
+    // at steady opacity: 1 (no blinking disappearance!) with a crisp staggered vertical ripple.
     const dotSpecs = [
-      { name: "dot-1", at: 70 },
-      { name: "dot-2", at: 170 },
-      { name: "dot-3", at: 270 },
+      { name: "dot-1", at: 110 },
+      { name: "dot-2", at: 195 },
+      { name: "dot-3", at: 280 },
     ];
     for (const d of dotSpecs) {
       ctx.track(
         d.name,
         {
-          y: sum(
-            lunge(-28, { at: d.at, out: 120, hold: 35, spring: SPRINGS.brisk, ease: "out", backWithin: 320 }),
-            wave({ amp: 6, period: 340, at: d.at + 180, dur: 520, fadeIn: 90, fadeOut: 260 })
-          ),
-          opacity: keys(
-            [
-              [0, 1],
-              [16, 0.15],
-              [d.at - 10, 0.15],
-              [d.at + 65, 1],
-              [DURATION, 1],
-            ],
-            "out"
-          ),
+          y: hoist(-16, {
+            at: d.at,
+            out: 115,
+            hold: 30,
+            back: 185,
+            easeOut: "inOut",
+            easeBack: "inOut",
+          }),
         },
         DURATION
       );
     }
 
-    // Left emphasis ticks fan radially outward along their drawn rays on Beat 1 and cushion
-    // gently outward during Beat 2's leftward yield so every tick keeps >=21u air gap.
+    // Restrained left emphasis ticks at steady opacity: 1, returning cleanly to rest by 1480ms
     ctx.track(
       "left-tick-top",
       {
-        x: sum(
-          lunge(-38, { at: 35, out: 175, hold: 115, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(-14, { at: 620, out: 220, hold: 220, spring: SPRINGS.home, ease: "inOut", backWithin: 420 })
-        ),
-        y: sum(
-          lunge(-44, { at: 35, out: 175, hold: 115, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(-10, { at: 620, out: 220, hold: 220, spring: SPRINGS.home, ease: "inOut", backWithin: 420 })
-        ),
-        rotate: lunge(-14, { at: 35, out: 175, hold: 115, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-        opacity: keys([[0, 1], [25, 1], [58, 0.78], [165, 1], [DURATION, 1]], "out"),
+        x: hoist(-16, { at: 40, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
+        y: hoist(-18, { at: 40, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
+        rotate: hoist(-5, { at: 40, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
       },
       DURATION
     );
@@ -282,13 +231,9 @@ export default {
     ctx.track(
       "left-tick-mid",
       {
-        x: sum(
-          lunge(-46, { at: 75, out: 175, hold: 115, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(-16, { at: 620, out: 220, hold: 220, spring: SPRINGS.home, ease: "inOut", backWithin: 420 })
-        ),
-        y: lunge(-14, { at: 75, out: 175, hold: 115, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-        rotate: lunge(-8, { at: 75, out: 175, hold: 115, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-        opacity: keys([[0, 1], [60, 1], [95, 0.78], [200, 1], [DURATION, 1]], "out"),
+        x: hoist(-18, { at: 80, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
+        y: hoist(-6, { at: 80, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
+        rotate: hoist(-3, { at: 80, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
       },
       DURATION
     );
@@ -296,49 +241,40 @@ export default {
     ctx.track(
       "left-tick-low",
       {
-        x: sum(
-          lunge(-36, { at: 110, out: 175, hold: 110, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(-24, { at: 600, out: 230, hold: 240, spring: SPRINGS.home, ease: "inOut", backWithin: 420 })
-        ),
-        y: sum(
-          lunge(14, { at: 110, out: 175, hold: 110, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(10, { at: 600, out: 230, hold: 240, spring: SPRINGS.home, ease: "inOut", backWithin: 420 })
-        ),
-        rotate: lunge(12, { at: 110, out: 175, hold: 110, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-        opacity: keys([[0, 1], [95, 1], [130, 0.78], [235, 1], [DURATION, 1]], "out"),
+        x: hoist(-16, { at: 120, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
+        y: hoist(7, { at: 120, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
+        rotate: hoist(4, { at: 120, out: 180, hold: 140, back: 360, easeOut: "inOut", easeBack: "inOut" }),
       },
       DURATION
     );
 
-    // Beat 1->2 (180ms lag listening tilt -> 460ms curved inward reply arc -> smooth return home):
-    // Right cuffed hand listens attentively at 180ms, then sweeps boldly upward & inward along a
-    // graceful curved arc(), holds a warm reply breath, and glides home along a softer lower return arc.
-    const rightOut = arc(-34, -84, { bow: 30, at: 460, dur: 360, ease: "soft" });
-    const rightReturn = arc(34, 84, { bow: -16, at: 1060, dur: 480, spring: SPRINGS.home, within: 580 });
+    // Beat 1->2 (180ms attentive listening tilt -> 430ms curved inward reply arc -> smooth return
+    // reaching exact 0.00% rest by 1540ms = 92% of duration, eliminating any end discontinuity).
+    const rightOut = arc(-32, -80, { bow: 26, at: 430, dur: 380, ease: "inOut" });
+    const rightReturn = arc(32, 80, { bow: -14, at: 1040, dur: 490, ease: "inOut" });
 
     const rightTracks = {
       x: sum(rightOut.x, rightReturn.x),
       y: sum(
-        lunge(-14, { at: 180, out: 160, hold: 80, spring: SPRINGS.home, ease: "soft", backWithin: 260 }),
+        hoist(-10, { at: 180, out: 150, hold: 60, back: 200, easeOut: "inOut", easeBack: "inOut" }),
         rightOut.y,
         rightReturn.y
       ),
       rotate: sum(
-        followThrough(-2.6, { at: 90, lag: 90, freq: 1.9, zeta: 0.78, within: 360 }),
-        lunge(-3.4, { at: 460, out: 280, hold: 290, spring: SPRINGS.home, ease: "out", backWithin: 540 }),
-        followThrough(2.6, { at: 980, lag: 70, freq: 1.9, zeta: 0.9, within: 560 })
+        hoist(-2.2, { at: 170, out: 160, hold: 80, back: 200, easeOut: "inOut", easeBack: "inOut" }),
+        hoist(-3.4, { at: 440, out: 280, hold: 280, back: 460, easeOut: "inOut", easeBack: "inOut" })
       ),
     };
 
     ctx.track("right-chat", rightTracks, DURATION);
 
-    // Beat 2 progressive left-to-right reply lines (parent: "right-chat", constant full brush weight L-33).
+    // Beat 2 progressive left-to-right reply lines (parent: "right-chat", constant full brush weight).
     ctx.sweepReveal("reply-line-1", {
       axis: "width",
       from: 0,
       to: 282,
-      delay: 485,
-      duration: 420,
+      delay: 460,
+      duration: 400,
       ease: "draw",
       retractFirst: true,
     });
@@ -347,31 +283,19 @@ export default {
       axis: "width",
       from: 0,
       to: 198,
-      delay: 635,
-      duration: 380,
+      delay: 600,
+      duration: 360,
       ease: "draw",
       retractFirst: true,
     });
 
-    // Beat 1->2 central spark ticks: lift up-right early at 40ms/65ms in sympathetic clearance
-    // ahead of the rising left speech bubble (>=22u air gap), then bloom radially outward on
-    // Beat 2 (490ms & 535ms) as the right bubble replies before gliding smoothly home.
+    // Restrained central spark ticks at steady opacity: 1, finishing cleanly before 1540ms
     ctx.track(
       "spark-top",
       {
-        x: sum(
-          lunge(22, { at: 40, out: 180, hold: 260, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(12, { at: 490, out: 185, hold: 280, spring: SPRINGS.home, ease: "out", backWithin: 520 })
-        ),
-        y: sum(
-          lunge(-56, { at: 40, out: 180, hold: 260, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(-62, { at: 490, out: 185, hold: 280, spring: SPRINGS.home, ease: "out", backWithin: 520 })
-        ),
-        rotate: sum(
-          lunge(6, { at: 40, out: 180, hold: 260, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(10, { at: 490, out: 185, hold: 280, spring: SPRINGS.home, ease: "out", backWithin: 520 })
-        ),
-        opacity: keys([[0, 1], [30, 1], [65, 0.84], [175, 1], [470, 1], [505, 0.78], [615, 1], [DURATION, 1]], "out"),
+        x: hoist(16, { at: 470, out: 190, hold: 260, back: 440, easeOut: "inOut", easeBack: "inOut" }),
+        y: hoist(-24, { at: 470, out: 190, hold: 260, back: 440, easeOut: "inOut", easeBack: "inOut" }),
+        rotate: hoist(6, { at: 470, out: 190, hold: 260, back: 440, easeOut: "inOut", easeBack: "inOut" }),
       },
       DURATION
     );
@@ -379,19 +303,9 @@ export default {
     ctx.track(
       "spark-right",
       {
-        x: sum(
-          lunge(34, { at: 65, out: 180, hold: 280, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(54, { at: 535, out: 185, hold: 265, spring: SPRINGS.home, ease: "out", backWithin: 500 })
-        ),
-        y: sum(
-          lunge(-42, { at: 65, out: 180, hold: 280, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(-48, { at: 535, out: 185, hold: 265, spring: SPRINGS.home, ease: "out", backWithin: 500 })
-        ),
-        rotate: sum(
-          lunge(9, { at: 65, out: 180, hold: 280, spring: SPRINGS.home, ease: "out", backWithin: 440 }),
-          lunge(16, { at: 535, out: 185, hold: 265, spring: SPRINGS.home, ease: "out", backWithin: 500 })
-        ),
-        opacity: keys([[0, 1], [55, 1], [90, 0.84], [200, 1], [515, 1], [550, 0.76], [660, 1], [DURATION, 1]], "out"),
+        x: hoist(22, { at: 520, out: 190, hold: 250, back: 440, easeOut: "inOut", easeBack: "inOut" }),
+        y: hoist(-18, { at: 520, out: 190, hold: 250, back: 440, easeOut: "inOut", easeBack: "inOut" }),
+        rotate: hoist(8, { at: 520, out: 190, hold: 250, back: 440, easeOut: "inOut", easeBack: "inOut" }),
       },
       DURATION
     );

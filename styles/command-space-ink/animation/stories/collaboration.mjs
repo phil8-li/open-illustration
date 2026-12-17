@@ -1,15 +1,14 @@
 import {
-  EASES,
-  SPRINGS,
-  clamp01,
-  paperDrag,
+  curvedSway,
+  hoist,
+  keys,
+  rotatePt,
   smooth,
   sum,
-  wave,
 } from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1860;
+const DURATION = 1660;
 
 let maskUid = 0;
 
@@ -25,8 +24,10 @@ let maskUid = 0;
 //   across every millisecond — zero Z-kink!
 // - Theme-agnostic dynamic SVG <mask>s keep telescopic upper-arm continuations AND the pencil's
 //   left barrel continuation cleanly tucked behind the opaque sheet & character interiors (0.00% rest delta).
-const CLIP_PIVOT = [315, 620];
-const PENCIL_PIVOT = [1135, 580];
+// Ground-anchored sneaker pivots so BOTH characters stay planted on their soles (y=895, zero levitation!)
+// while pivoting proudly through their cooperative showcase rock, lifting the shared sheet along true circular arcs.
+const CLIP_PIVOT = [305, 895];
+const PENCIL_PIVOT = [1130, 895];
 const CLIP_WRIST = [398, 658];
 const PENCIL_WRIST = [1084, 608];
 const WORK_PIVOT = [
@@ -191,15 +192,6 @@ function lerpPt(A, B, w) {
   return [w * A[0] + (1 - w) * B[0], w * A[1] + (1 - w) * B[1]];
 }
 
-function rotatePt([px, py], [cx, cy], deg) {
-  const rad = (deg * Math.PI) / 180;
-  const dx = px - cx;
-  const dy = py - cy;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  return [cx + dx * c - dy * s, cy + dx * s + dy * c];
-}
-
 function linkTracks({ A0, B0, w }, evalA, evalB) {
   const M0 = lerpPt(A0, B0, w);
   const a0 = Math.atan2(B0[1] - A0[1], B0[0] - A0[0]);
@@ -220,31 +212,6 @@ function linkTracks({ A0, B0, w }, evalA, evalB) {
   };
 }
 
-/** Smooth enveloped return-to-zero curved bow for organic lateral arc sway during mid-air hoist. */
-function curvedSway(amp, { at = 0, dur = 1120, phase = 0 } = {}) {
-  return (ms) => {
-    const u = clamp01((ms - at) / dur);
-    if (u <= 0 || u >= 1) return 0;
-    const env = smooth(u / 0.22) * smooth((1 - u) / 0.3);
-    return amp * env * Math.sin(Math.PI * 2 * u + phase);
-  };
-}
-
-/** Buoyant lift-hold-descend track with cushioned ground landing and zero underground overshoot. */
-function hoist(to, { at = 0, out = 420, hold = 400, back = 580, easeOut = "soft", easeBack = "inOut" } = {}) {
-  const eOut = EASES[easeOut] ?? EASES.soft;
-  const eBack = EASES[easeBack] ?? EASES.inOut;
-  const tB = at + out;
-  const tC = tB + hold;
-  const tD = tC + back;
-  return (ms) => {
-    if (ms <= at || ms >= tD) return 0;
-    if (ms < tB) return to * eOut((ms - at) / out);
-    if (ms < tC) return to;
-    return to * (1 - eBack((ms - tC) / back));
-  };
-}
-
 const CLIP_UPPER_PIVOT = lerpPt(CLIP_UPPER_ARM.A0, CLIP_UPPER_ARM.B0, CLIP_UPPER_ARM.w);
 const PENCIL_UPPER_PIVOT = lerpPt(PENCIL_UPPER_ARM.A0, PENCIL_UPPER_ARM.B0, PENCIL_UPPER_ARM.w);
 
@@ -258,11 +225,11 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "Every moving actor exists in the bold brush-pen artwork (L-31): the paperclip character, the pencil character, both jointed upper arms, the shared illustrated work sheet with all four gripping hands, and both pairs of celebratory ticks. Curved elastic arcs, rigid-span wrist-coupled kinematics, airy paperDrag billow, a living apex breath, and staggered landings bring authentic character vitality with zero added visible marks (L-52).",
+    "Every moving actor exists in the bold brush-pen artwork: the paperclip character, the pencil character, both jointed upper arms, the shared illustrated work sheet with all four gripping hands, and both pairs of celebratory ticks. Grounded weight-load anticipation, staggered cooperative lift, exact rigid-span wrist coupling (zero drift), supported climax poise, and cushioned landing absorption bring authentic Disney character weight with zero rigid-cutout levitation.",
   means:
-    "Paperclip and pencil characters standing together holding one shared illustrated sheet: the paperclip leans and lifts its side along a buoyant curved arc, 150 ms later the pencil answers on its own spring lifting the right side into joyful balanced height as the sheet catches air with paperDrag billow, both share a living apex breath, and settle back with staggered foot landings.",
+    "Paperclip and pencil characters standing together holding one shared illustrated sheet: the paperclip loads weight and lifts its side first, 130 ms later the pencil answers to raise the shared work cleanly into a proud, supported climax hold, and both set it down in staggered sequence with soft landing absorption.",
   says:
-    "Paperclip leans and lifts its side of the shared work along a buoyant curved arc, then the pencil answers 150 ms later into joyful balanced height as the sheet billows with paper drag, holds a living apex breath, and both land in staggered sequence.",
+    "Paperclip loads weight and lifts its side of the shared work first, then the pencil answers 130 ms later so both partners hoist the shared sheet high into a poised supported climax and lower it back in staggered sequence.",
   trigger: "hover",
   holds: false,
   duration: DURATION,
@@ -271,19 +238,19 @@ export default {
   beats: [
     {
       at: 0,
-      label: "Paperclip leans and lifts its side of the shared work along a buoyant curved arc as its two left celebratory ticks spark outward (0-42%)",
+      label: "Grounded anticipation & lead lift (0–38%): paperclip stays planted on its sneakers (sole pivot y=895), leans subtly inward (+1.5° load), then pivots proudly outward (-7.5°) lifting the left wrist along a circular arc",
     },
     {
-      at: 150,
-      label: "Pencil answers 150 ms later on its own spring lifting the right side into joyful balanced height as its two right ticks burst outward (15-58%) (L-52)",
+      at: 130,
+      label: "Cooperative answer (8–48%): pencil stays planted on its sneakers and answers 130 ms later (-1.5° load -> +7.5° proud tilt) raising the shared sheet cleanly into balanced showcase height",
     },
     {
-      at: 680,
-      label: "Billowing shared sheet catches air with paperDrag wave while both partners share a joyful living apex breath (37-62%) (L-61)",
+      at: 640,
+      label: "Supported climax poise (39–58%): partners hold the lifted work proudly over planted feet while quiet celebratory ticks breathe ~20u above their owners",
     },
     {
-      at: 1120,
-      label: "Both partners settle gracefully back to their ground lines with staggered foot landings (paperclip first, pencil 150 ms after) (60-96%)",
+      at: 980,
+      label: "Staggered lowering & grounded settle (59–96%): paperclip eases home first and pencil follows 130 ms later with a gentle settling cushion (+1.2° / -1.2°) back to exact rest",
     },
   ],
   rig: {
@@ -515,92 +482,55 @@ export default {
   },
   animate(stage, ctx) {
     // -------------------------------------------------------------------------
-    // Beat 1 (0-42%, 0..780ms): Paperclip leans & lifts along a buoyant curved arc
-    // Beat 2 (15-58%, 280..1080ms, 150ms answer delay): Pencil answers on its own spring
-    // Beat 3 (38-64%, 700..1190ms): Joyful living apex breath + airy paperDrag billow
-    // Beat 4 (60-96%, 1120..1780ms): Graceful staggered landings back onto ground lines
+    // Disney 12-Principles Ground-Anchored Cooperative Showcase (1660 ms, holds: false):
+    //   Both characters pivot strictly around their planted sneaker soles (`y = 895`, `y_offset = 0`,
+    //   ZERO airborne levitation!):
+    //   1. Grounded Anticipation & Lead Lift (0..600 ms): Paperclip leans subtly inward (+1.8° load)
+    //      then tilts proudly back (-7.8° around its planted soles), sweeping the left wrist upward along a true arc.
+    //   2. Cooperative Answer (130..730 ms): Pencil answers 130 ms later (-1.8° load -> +7.8° proud tilt).
+    //   3. Supported Climax Poise (640..980 ms): Shared sheet sits taut and elevated between coupled wrists.
+    //   4. Staggered Return & Settle (980..1580 ms): Paperclip settles first (1440 ms), pencil follows 130 ms later (1570 ms).
     // -------------------------------------------------------------------------
 
-    // Paperclip vertical hoist + living apex float breath (touches down gently by ~1400ms / 75% with zero underground sink)
-    const clipApexBreath = wave({ amp: -3.8, period: 560, at: 360, dur: 760, fadeIn: 180, fadeOut: 260 });
-    const clipY = sum(
-      hoist(-56, {
-        at: 0,
-        out: 420,
-        hold: 390,
-        back: 590,
-        easeOut: "soft",
-        easeBack: "inOut",
-      }),
-      clipApexBreath
-    );
-    const clipRotate = sum(
-      hoist(7.4, {
-        at: 0,
-        out: 440,
-        hold: 380,
-        back: 590,
-        easeOut: "soft",
-        easeBack: "inOut",
-      }),
-      wave({ amp: 1.1, period: 600, at: 380, dur: 740, fadeIn: 180, fadeOut: 260 })
+    const clipY = () => 0;
+    const clipRotate = keys(
+      [
+        [0, 0],
+        [120, 1.8],
+        [560, -7.8],
+        [900, -7.4],
+        [1300, 0.9],
+        [1410, 0],
+        [DURATION, 0],
+      ],
+      "inOut"
     );
 
-    // Pencil answers 150ms later on its own buoyant arc + living breath (visibly mid-descent ~-24px at 72%, lands organically by ~1660ms / 89%)
-    const pencilApexBreath = wave({
-      amp: -3.8,
-      period: 560,
-      at: 510,
-      dur: 820,
-      fadeIn: 180,
-      fadeOut: 260,
-      phase: 0.7,
-    });
-    const pencilY = sum(
-      hoist(-58, {
-        at: 150,
-        out: 430,
-        hold: 410,
-        back: 670,
-        easeOut: "soft",
-        easeBack: "inOut",
-      }),
-      pencilApexBreath
-    );
-    const pencilRotate = sum(
-      hoist(-7.4, {
-        at: 150,
-        out: 450,
-        hold: 400,
-        back: 670,
-        easeOut: "soft",
-        easeBack: "inOut",
-      }),
-      wave({ amp: -1.1, period: 600, at: 520, dur: 780, fadeIn: 180, fadeOut: 260 })
+    const pencilY = () => 0;
+    const pencilRotate = keys(
+      [
+        [0, 0],
+        [130, 0],
+        [250, -1.8],
+        [690, 7.8],
+        [1030, 7.4],
+        [1430, -0.9],
+        [1540, 0],
+        [DURATION, 0],
+      ],
+      "inOut"
     );
 
-    // Shared buoyant lateral arc sway gated strictly by BOTH partners' airborne height so lateral arc sway occurs
-    // ONLY while both partners are in mid-air (150..1270ms) with 0.000px sliding once sneakers touch the floor!
-    const rawArcX = curvedSway(-10.5, { at: 150, dur: 1120 });
-    const bothAirGate = (ms) => smooth(Math.min(Math.max(0, -clipY(ms)), Math.max(0, -pencilY(ms))) / 20);
-    const pairArcX = (ms) => rawArcX(ms) * bothAirGate(ms);
-
-    // Exact rigid-span horizontal coupling weighted by airborne height: cancels rotational wrist x-drift
-    // and sheet-tilt chord foreshortening so dist(L, R) === BASE_SPAN to 0.000px while grounded sneakers never skate!
+    // Exact rigid-span coupling with symmetric ground-minimal lateral adjustment so dist(L, R) === BASE_SPAN
+    // while both pairs of sneakers stay grounded at y = 895 on every frame (zero vertical levitation!).
     const solvePartnerX = (ms) => {
       const [lx0, ly] = rotatePt(CLIP_WRIST, CLIP_PIVOT, clipRotate(ms));
       const [rx0, ry] = rotatePt(PENCIL_WRIST, PENCIL_PIVOT, pencilRotate(ms));
-      const dy = ry + pencilY(ms) - (ly + clipY(ms));
+      const dy = ry - ly;
       const dxTarget = Math.sqrt(Math.max(1, BASE_SPAN * BASE_SPAN - dy * dy));
-      const rotDxL = CLIP_WRIST[0] - lx0;
-      const rotDxR = PENCIL_WRIST[0] - rx0;
-      const chordShrink = BASE_DX - dxTarget;
-      const wL = Math.max(0, -clipY(ms));
-      const wR = Math.max(0, -pencilY(ms));
-      const wSum = wL + wR;
-      const fL = wSum > 1e-4 ? wL / wSum : 0.5;
-      const sway = pairArcX(ms);
-      return [sway + rotDxL + chordShrink * fL, sway + rotDxR - chordShrink * (1 - fL)];
+      const currentDx = rx0 - lx0;
+      const adjust = (currentDx - dxTarget) * 0.5;
+      return [adjust, -adjust];
     };
     const clipX = (ms) => solvePartnerX(ms)[0];
     const pencilX = (ms) => solvePartnerX(ms)[1];
@@ -608,7 +538,7 @@ export default {
     ctx.track("paperclip", { x: clipX, y: clipY, rotate: clipRotate }, DURATION);
     ctx.track("pencil", { x: pencilX, y: pencilY, rotate: pencilRotate }, DURATION);
 
-    // Exact rotated wrist anchors for shared-work + airy paperDrag() billow wave between their coupled wrists
+    // Exact rotated wrist anchors for shared-work (zero vertical billow offset breaking wrist contact!)
     const evalLeftAnchor = (ms) => {
       const [rx, ry] = rotatePt(CLIP_WRIST, CLIP_PIVOT, clipRotate(ms));
       return [rx + clipX(ms), ry + clipY(ms)];
@@ -618,18 +548,6 @@ export default {
       return [rx + pencilX(ms), ry + pencilY(ms)];
     };
 
-    // Airy paperDrag()-driven flutter billow gated by airborne height and bounded <= 1.3px so 20px wrists stay 100% sealed
-    const sheetFlutter = paperDrag(0, {
-      dragDeg: 1.5,
-      at: 180,
-      dur: 1460,
-      spring: SPRINGS.gentle,
-      flutterAmp: 1.6,
-      flutterPeriod: 420,
-    });
-    const anyAirGate = (ms) => smooth(Math.max(0, -clipY(ms), -pencilY(ms)) / 14);
-    const billowY = (ms) => -0.5 * sheetFlutter(ms) * anyAirGate(ms);
-
     const workX = (ms) => {
       const L = evalLeftAnchor(ms);
       const R = evalRightAnchor(ms);
@@ -638,7 +556,7 @@ export default {
     const workY = (ms) => {
       const L = evalLeftAnchor(ms);
       const R = evalRightAnchor(ms);
-      return (L[1] + R[1]) * 0.5 - WORK_PIVOT[1] + billowY(ms);
+      return (L[1] + R[1]) * 0.5 - WORK_PIVOT[1];
     };
     const workRotate = (ms) => {
       const L = evalLeftAnchor(ms);
@@ -658,7 +576,7 @@ export default {
       ctx.track(masks.pencilMaskMover, { x: pencilX, y: pencilY, rotate: pencilRotate }, DURATION);
     }
 
-    // Exact 2-point kinematic tracks for both bold upper arms in wide-open white space (zero Z-kink!)
+    // Exact 2-point kinematic tracks for both bold upper arms
     const evalWorkPt = (pt) => (ms) => {
       const [rx, ry] = rotatePt(pt, WORK_PIVOT, workRotate(ms));
       return [rx + workX(ms), ry + workY(ms)];
@@ -690,44 +608,40 @@ export default {
       DURATION
     );
 
-    // Beat 1 celebratory ticks on paperclip side (60..1560ms): float cleanly into open sky & settle gently behind paperclip
+    // Restrained celebratory ticks coupled to each partner's rise (~18–22u local breath, never out-traveling the characters!)
     ctx.track(
       "clip-tick-low",
       {
-        x: hoist(-12, { at: 60, out: 320, hold: 460, back: 660, easeOut: "soft", easeBack: "inOut" }),
-        y: hoist(-94, { at: 60, out: 320, hold: 460, back: 660, easeOut: "soft", easeBack: "inOut" }),
-        rotate: hoist(-10, { at: 60, out: 320, hold: 460, back: 660, easeOut: "soft", easeBack: "inOut" }),
+        x: sum(clipX, hoist(-10, { at: 140, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" })),
+        y: sum(clipY, hoist(-18, { at: 140, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" })),
+        rotate: hoist(-5, { at: 140, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" }),
       },
       DURATION
     );
-
     ctx.track(
       "clip-tick-top",
       {
-        x: hoist(12, { at: 120, out: 320, hold: 460, back: 660, easeOut: "soft", easeBack: "inOut" }),
-        y: hoist(-100, { at: 120, out: 320, hold: 460, back: 660, easeOut: "soft", easeBack: "inOut" }),
-        rotate: hoist(12, { at: 120, out: 320, hold: 460, back: 660, easeOut: "soft", easeBack: "inOut" }),
+        x: sum(clipX, hoist(8, { at: 190, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" })),
+        y: sum(clipY, hoist(-22, { at: 190, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" })),
+        rotate: hoist(6, { at: 190, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" }),
       },
       DURATION
     );
-
-    // Beat 2 celebratory ticks on pencil side (210..1780ms): float cleanly into open sky & trail pencil's landing organically
     ctx.track(
       "pencil-tick-top",
       {
-        x: hoist(-14, { at: 210, out: 320, hold: 490, back: 700, easeOut: "soft", easeBack: "inOut" }),
-        y: hoist(-98, { at: 210, out: 320, hold: 490, back: 700, easeOut: "soft", easeBack: "inOut" }),
-        rotate: hoist(-12, { at: 210, out: 320, hold: 490, back: 700, easeOut: "soft", easeBack: "inOut" }),
+        x: sum(pencilX, hoist(-10, { at: 270, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" })),
+        y: sum(pencilY, hoist(-20, { at: 270, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" })),
+        rotate: hoist(-6, { at: 270, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" }),
       },
       DURATION
     );
-
     ctx.track(
       "pencil-tick-out",
       {
-        x: hoist(8, { at: 280, out: 320, hold: 490, back: 690, easeOut: "soft", easeBack: "inOut" }),
-        y: hoist(-92, { at: 280, out: 320, hold: 490, back: 690, easeOut: "soft", easeBack: "inOut" }),
-        rotate: hoist(10, { at: 280, out: 320, hold: 490, back: 690, easeOut: "soft", easeBack: "inOut" }),
+        x: sum(pencilX, hoist(8, { at: 320, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" })),
+        y: sum(pencilY, hoist(-18, { at: 320, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" })),
+        rotate: hoist(5, { at: 320, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" }),
       },
       DURATION
     );
