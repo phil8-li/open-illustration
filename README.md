@@ -50,3 +50,9 @@ Root metadata and playback live in `animation/manifest.json`, `animation/index.m
 ## Specimen sheet
 
 Run `python3 -m http.server 8095 --bind 127.0.0.1` from the repository root and open the [illustration specimen sheet](http://localhost:8095/) to inspect the 24 specimen scenes (and `animation/lab.html` for all 28 stories) with **Play all**, **Loop showcase**, speed (`1×`, `0.5×`, `0.25×`), motion, theme, and Story Inspector controls.
+
+## Maintainer handoff
+
+The /catalog entry exposes metadata, width roles, raster alternatives and small-format rules without importing React. The /react entry remains available for interactive rendering.
+
+Read the [handoff](docs/HANDOFF.md), [requirements](docs/REQUIREMENTS.md) and [test guide](docs/TESTING.md).

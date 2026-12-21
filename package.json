@@ -22,6 +22,10 @@
     "./react/filled": {
       "types": "./dist/filled/filled.d.ts",
       "default": "./dist/filled/filled.js"
+    },
+    "./catalog": {
+      "types": "./dist/ink-catalog.d.ts",
+      "default": "./dist/ink-catalog.js"
     }
   },
   "engines": {
