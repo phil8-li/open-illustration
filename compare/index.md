@@ -1,0 +1,131 @@
+# Compare Open Illustration with peer SVG and animation tools
+
+> Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.
+
+- **Canonical comparison page:** https://phil8-li.github.io/open-illustration/compare/
+- **Homepage:** https://phil8-li.github.io/open-illustration/
+- **Coding-agent setup:** https://phil8-li.github.io/open-illustration/setup.md
+- **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
+- **GitHub (MIT):** https://github.com/phil8-li/open-illustration
+- **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a`
+- **Last updated:** 2026-12-21
+
+## Side-by-side comparison
+
+| Dimension | Open Illustration | unDraw | Open Peeps | Open Doodles | Storyset | Lottie (dotLottie) | Rive |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Primary category | Editorial SVG library + motion engine + agent skills | General-purpose web illustration gallery | Mix-and-match hand-drawn character kit | Sketchy hand-drawn scene gallery | Customizable, animatable illustration gallery | Vector animation format and player runtimes | Interactive graphics editor and runtime |
+| Catalog vs format | 28 fixed scenes + skills to author more | Large hosted gallery of standalone scenes | Modular body, pose, and expression parts | Static scene gallery and Blush integration | Large multi-style gallery (5 styles) | Format/runtime; assets come from authors or marketplace | Editor/runtime; assets authored in Rive Editor |
+| License | MIT (code, SVGs, PNGs, skills) | Custom free license (no attribution; no packs or AI training) | CC0 1.0 Public Domain | CC0 1.0 Public Domain | Freepik license (free requires attribution; paid removes it) | Runtimes MIT; individual asset licenses vary | Runtimes MIT; Rive Editor governed by separate plan terms |
+| Asset formats | SVG, PNG masters, React TSX, ESM stories | SVG, PNG | Figma, Sketch, XD, Studio, SVG, PNG | SVG, PNG, animated GIF | SVG, PNG, HTML/CSS, GIF, MP4, Lottie JSON | Lottie JSON (.json), dotLottie (.lottie) | Compiled binary (.riv) |
+| Dark mode & theming | Native currentColor (Ink) and oklch CSS var (Filled) | Pick 1 accent color before download | Recolor manually in SVG or design tool | Recolor manually in SVG or editor | Pick palette before download in web editor | Runtime themes in dotLottie or manual color swap | Data binding / state inputs inside .riv file |
+| Interactive animation | Hover/click/scrub engine; static SVG at rest | Static only | Static only | Static (plus limited GIFs) | Preset timeline animations from web editor | Timeline playback; state machines in dotLottie | Built-in interactive state machines |
+| Runtime dependencies | 0 dependencies (vanilla ESM + WAAPI) | None (static files) | None (static files) | None (static files) | None for CSS/SVG; player needed for Lottie | lottie-web or dotlottie-web (WASM/ThorVG) | Rive runtime package (Canvas/WebGL2 + WASM) |
+| Provenance & agent skills | SHA-256 checksums + 3 MIT Markdown skills | None | None | None | None | None | None |
+
+*Note:* Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only tracing tools (potrace, GPL-2.0; sharp, Apache-2.0) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.
+
+## When Open Illustration fits your project
+
+- **You want monochrome artwork that follows light and dark themes automatically:** All 23 Command Space Ink SVGs are transparent path-only drawings using fill="currentColor" with zero opaque white patches, so they flip cleanly between paper, white, and charcoal backgrounds.
+- **You want hover and click motion with zero runtime packages:** Every scene stays an unmodified static SVG at rest with 0.00% rest delta, runs on a single-clock ES module engine using standard WAAPI, reverses at 1.4x on leave, and shuts off automatically when prefers-reduced-motion is active.
+- **You need a standard MIT license and verifiable provenance:** Every SVG, PNG master, story module, React renderer, and agent skill is MIT-licensed in one Git repository, with SHA-256 digests and lossless subpath topology checked by npm test.
+- **You work in plain HTML or React with TypeScript:** Mount static SVGs from any same-origin folder with zero build step, or import typed Illustration and LegacyIllustration components with optional React 18+ support and enforced micro-spot sizing.
+- **You extend the catalog with AI coding or design agents:** Three bundled MIT Markdown skills define visual grammar, optical sizes (64 x 48, 224 x 168, 520 x 390), Potrace tracing flags, spring presets, occlusion masks, and 7-frame filmstrip checks.
+
+## When another tool fits better
+
+- **unDraw:** Pick unDraw when you need a broad, ready-made gallery of hundreds of flat accent-colored static scenes right away and its custom license fits your product (with no redistribution or AI training).
+- **Open Peeps and Open Doodles:** Pick Open Peeps or Open Doodles when you want CC0 public-domain character kits with native Figma, Sketch, or Adobe XD component libraries and interchangeable poses.
+- **Storyset:** Pick Storyset when you want multi-style colorful illustrations customizable inside a browser editor with quick HTML, GIF, MP4, or Lottie exports, and either attribution or a paid license works for you.
+- **Lottie (lottie-web and dotLottie):** Pick Lottie when your motion designer already exports complex After Effects timelines to .json or .lottie files and you want shared playback across web, iOS, and Android runtimes.
+- **Rive:** Pick Rive when you need full mesh deformation, skeletal rigging authored visually in a dedicated editor, or complex multi-input state machines running inside Canvas or WebGL2 via WASM.
+- **UI icon libraries (such as Open Icon Library):** Open Illustration targets editorial scenes from 64 x 48 micro-spots up to 520 x 390 canvases. For 16 to 24 px toolbar glyphs, chevrons, or navigation icons, use a dedicated icon library.
+- **Figma-native kits or hosted CDNs:** Open Illustration ships no Figma, Sketch, Illustrator, Lottie, or Rive source files, and no hosted CDN or public API. Assets live in Git and are served from your own origin.
+
+## Illustration families
+
+| Family | Status | Count | Canvas | Color model | Stories |
+| --- | --- | --- | --- | --- | --- |
+| Command Space Ink | Active | 23 scenes | 1448 x 1086 (4:3) | Transparent <g id="ink" fill="currentColor"> | 23 stories (20 Rung 1, 3 Rung 2) |
+| Command Space Filled | Archived | 4 scenes | 400 x 300 (4:3) | CSS Color 5 oklch derived from --workspace-theme-color | 4 stories (4 Rung 1, semantic data-layer groups) |
+| Interface studies | Active | 1 scene | 1600 x 900 (16:9) | Fixed light mobile surface (#F5F5F7), no embedded text | 1 story (Rung 1, banner dismiss and feed reflow) |
+
+## Package subpath exports
+
+| Subpath | Target | Runtime | Contents |
+| --- | --- | --- | --- |
+| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | illustrationNames, illustrationCatalog, illustrationAsset, illustrationWidths, illustrationSizeFor (metadata, raster fallbacks, size rules) |
+| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration, MicroSpotIllustration, IllustrationFrame, illustrationCatalog, illustrationSizeFor |
+| `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
+| `./animation` | `./animation/index.mjs` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs, engine/physics.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
+| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Raw SVGs, PNG masters, catalog.json, provenance.json, topology JSON, individual story modules |
+| `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
+
+## Supported runtimes and integration paths
+
+| Environment | Integration | Animation | Notes |
+| --- | --- | --- | --- |
+| Plain HTML and static sites | Serve SVGs from a same-origin path and mount <svg><use href=".../file.svg#ink"/></svg> or inline SVG | Import IllustrationMotionPlayer from animation/engine/player.mjs with ES modules | Requires HTTP/HTTPS for SVG <use> and fetch() (not file://) |
+| React 18+ (Next.js, Vite, Remix) | Import Illustration from @phil8-li/open-illustration/react or LegacyIllustration from .../react/filled | Mount static SVG in a slot element and bind IllustrationMotionPlayer inside useEffect | Both entry points include "use client"; pass assetBase pointing to hosted Ink SVGs |
+| Email and static raster outputs | Use the 23 matching 1448 x 1086 PNG masters in styles/command-space-ink/artwork/ | Static raster only | Checked by SHA-256 checksums in provenance.json |
+| AI coding and design agents | Load Markdown skill files from skills/ (Claude Code, Cursor, Codex, Gemini CLI, Copilot, Antigravity, OpenCode) | Follow Part B of skills/open-illustration or skills/command-space-illustration-animation | No MCP server or daemon; plain MIT Markdown files bundled in the package |
+
+## Bundled AI agent skills
+
+| Skill | Version | Files | Scope |
+| --- | --- | ---: | --- |
+| [`open-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md) | 1.1.0 | 5 | Unified Part A (visual grammar, face canon, anti-repetition, tracing) and Part B (motion tiers, physics, rigging, blind-eval rubric) |
+| [`command-space-illustrations`](https://github.com/phil8-li/open-illustration/blob/main/skills/command-space-illustrations/SKILL.md) | Bundled | 1 | Command Space Ink rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration |
+| [`command-space-illustration-animation`](https://github.com/phil8-li/open-illustration/blob/main/skills/command-space-illustration-animation/SKILL.md) | Bundled | 3 | 12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification |
+
+## Questions about Open Illustration
+
+### What is Open Illustration?
+
+Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 28 editable SVG scenes, 23 matching PNG masters, 23 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.
+
+### What problems does Open Illustration solve?
+
+It solves four common product-illustration issues: hardcoded colors that break in dark mode, heavy third-party animation players or ambient loops that slow pages down, custom gallery licenses that forbid redistribution in internal packages, and style drift when adding new scenes with contributors or AI agents.
+
+### Who is Open Illustration for?
+
+It is built for product designers, design-system engineers, frontend and React developers, and builders using AI coding or design agents who need unbranded empty-state, onboarding, or feature-explainer illustrations that work in both light and dark themes.
+
+### What artwork and capabilities are included?
+
+The catalog contains 28 scenes across three groups: 23 active Command Space Ink monochrome fude-ink scenes (2 micro-spot, 16 compact, 5 canvas) with 23 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story.
+
+### How do the animation engine and reduced motion work?
+
+Every card renders unmodified static SVG markup at rest with zero extra DOM. On pointer hover, the engine waits 50 ms, swaps in a rigged SVG built from the scene's topology map, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce is active, playback stops automatically and static artwork stays visible.
+
+### How do illustrations adapt to light mode, dark mode, and brand colors?
+
+Command Space Ink SVGs use transparent <g id="ink" fill="currentColor"> paths, so they inherit CSS text color directly (the React renderer sets color: var(--foreground)). Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7).
+
+### What dependencies and versions does Open Illustration require?
+
+The shipped assets, animation engine, and topology maps have zero runtime dependencies. React 18+ is an optional peer dependency needed only for the ./react and ./react/filled exports. Node.js 24+ is declared in package.json for running local tests and TypeScript builds. Optional animation filmstrip verification also requires playwright-core and Chromium.
+
+### How do I install Open Illustration?
+
+Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/.
+
+### How do I use Open Illustration in plain HTML, React, or with AI coding agents?
+
+Serve the SVG files from a same-origin HTTP route (not file://). In plain HTML, reference a scene with <svg viewBox="0 0 1448 1086"><use href="/illustrations/welcome-v3.svg#ink"/></svg>. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md.
+
+### What license covers Open Illustration and its tracing scripts?
+
+Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, animation engine, React renderers, and agent skills. Development-only tracing and inspection scripts depend on potrace (GPL-2.0) and sharp (Apache-2.0); neither is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project.
+
+### How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?
+
+Open Illustration is much smaller than galleries like unDraw or Storyset (28 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library.
+
+### How can I contribute a fix, scene, or animation story?
+
+Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New Ink scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), and src/ink-catalog.ts, analyzed for topology, and checked with npm test.

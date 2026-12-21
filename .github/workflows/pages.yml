@@ -1,0 +1,100 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: node check.mjs --only static
+      - run: node tools/aeo-gen.mjs --check
+      - run: node tools/aeo-audit.mjs
+
+      - name: Stage static site (allowlisted)
+        run: |
+          STAGE="$RUNNER_TEMP/site"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+          rsync -a \
+            --include '/index.html' \
+            --include '/index.md' \
+            --include '/setup.md' \
+            --include '/llms.txt' \
+            --include '/robots.txt' \
+            --include '/sitemap.xml' \
+            --include '/LICENSE' \
+            --include '/compare/' \
+            --include '/compare/**' \
+            --include '/site/' \
+            --include '/site/**' \
+            --include '/animation/' \
+            --include '/animation/**' \
+            --include '/styles/' \
+            --include '/styles/command-space-ink/' \
+            --include '/styles/command-space-ink/catalog.json' \
+            --include '/styles/command-space-ink/provenance.json' \
+            --include '/styles/command-space-ink/artwork/' \
+            --include '/styles/command-space-ink/artwork/**' \
+            --include '/styles/command-space-ink/animation/' \
+            --include '/styles/command-space-ink/animation/**' \
+            --include '/styles/command-space-filled/' \
+            --include '/styles/command-space-filled/archive/' \
+            --include '/styles/command-space-filled/archive/**' \
+            --include '/styles/command-space-filled/animation/' \
+            --include '/styles/command-space-filled/animation/**' \
+            --include '/styles/interface-studies/' \
+            --include '/styles/interface-studies/banner-in-context.svg' \
+            --include '/styles/interface-studies/animation/' \
+            --include '/styles/interface-studies/animation/**' \
+            --exclude 'styles/command-space-filled/source/**' \
+            --exclude '/src/**' \
+            --exclude '/dist/**' \
+            --exclude '/scripts/**' \
+            --exclude '/tools/**' \
+            --exclude '/test/**' \
+            --exclude '/node_modules/**' \
+            --exclude '/.local/**' \
+            --exclude '*' \
+            ./ "$STAGE/"
+          touch "$STAGE/.nojekyll"
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
