@@ -8,7 +8,7 @@ license: MIT
 
 A Command Space Ink illustration is a caption-independent physical story, expressed through an iconic silhouette, pressure-varied brushwork, purposeful negative space, and one playful change of scale or behavior. It must remain recognizable at its intended display size, in light or dark theme, without branding or motion—and its actors, contacts, joints, and hidden geometry must be constructed so the same drawing can move convincingly without being redesigned.
 
-Read the [Command Space Ink style guide](../../styles/command-space-ink/README.md), its [catalog](../../styles/command-space-ink/catalog.json), and the companion [illustration animation skill](../command-space-illustration-animation/SKILL.md). Keep the [historical filled-vector family](../../styles/command-space-filled/README.md) as a distinct archived style.
+Read the unified **[Open Illustration Design System skill](../open-illustration/SKILL.md)** (and its [Part A design guide](../open-illustration/references/part-a-illustration-design.md), [reference lineage](../open-illustration/references/reference-principles.md), and [blind evaluation rubric](../open-illustration/references/evolution-and-evaluation.md)) for the domain-agnostic design system, unified character-face canon, and cross-domain anti-repetition matrix. Also read the [Command Space Ink style guide](../../styles/command-space-ink/README.md), its [catalog](../../styles/command-space-ink/catalog.json), and the companion [illustration animation skill](../command-space-illustration-animation/SKILL.md). Keep the [historical filled-vector family](../../styles/command-space-filled/README.md) as a distinct archived style.
 
 ---
 
@@ -47,10 +47,12 @@ Replace vague style adjectives with enforceable construction rules:
 - **Zero accidental tangencies:** Where two objects meet, draw an unmistakable physical contact or overlap. Where they do not touch, protect a clear channel of negative space that remains open at the smallest delivery size.
 
 ### C. Relative line-weight hierarchy
-Keep local fude brush pressure variation within three clear optical tiers:
+Keep local fude brush pressure variation within three clear optical stroke-weight tiers (always solid 100% `currentColor` ink — never gray fills or reduced opacity):
 - **Primary (100%):** Dominant silhouettes, load-bearing edges, and contact-defining contours (hands, character outlines, primary prop perimeters).
 - **Secondary (60–80%):** Interior construction, subordinate props, architectural panels, and secondary folds.
 - **Tertiary (35–55%):** Abstract document strokes, label contents, and restrained internal accents. Never let document lines or label boxes outweigh the folder, card, or hand holding them.
+
+> For human figures, follow the unified **quiet editorial profile / minimal dot-eye face canon** (zero drawn cartoon smiles) and pre-ideation anti-repetition quotas defined in [Open Illustration Part A](../open-illustration/references/part-a-illustration-design.md).
 
 ### D. Dry-brush discipline
 - Concentrate dry-brush breaks along long outer strokes, directional turns, and broad filled masses so gaps follow brush travel and pressure.
@@ -59,7 +61,7 @@ Keep local fude brush pressure variation within three clear optical tiers:
 
 ### E. Margins, negative space, and emphasis marks
 - Distinguish **outer margin** (~10–15% optical breathing room on the dominant axis), **internal negative space** (open channels between limbs and props), and **motion clearance** (extra air in the direction a hand, door, card, or bell will travel).
-- Use radiating emphasis ticks sparingly: prefer one primary cluster of 2–3 detached marks clarifying the focal force or discovery. Keep any secondary cluster quieter, and never use ticks to rescue an unclear action.
+- Use radiating emphasis ticks only when opt-in justified (default to zero ticks; never in formal registers): prefer at most one quiet primary cluster of 2–3 detached marks clarifying an invisible focal force or acoustic cue, and never use ticks to rescue an unclear action.
 
 ### F. Light and dark polarity
 - Deliver a single transparent, path-only ink layer using `fill="currentColor"` (`fill-rule="evenodd"`).
@@ -89,7 +91,7 @@ Interactive stories animate every reviewed scene directly from its static vector
 ### Prompt structure
 - **Situation & verb:** Concrete action shown and the user's next step.
 - **Scale & anchors:** Composition family (`micro-spot` / `compact` / `canvas`), intended display px, and named reference images with their roles.
-- **Drawing voice:** Bold pressure-varied fude brush contours (Primary 100% / Secondary 70% / Tertiary 45%), selective directional dry-brush gaps, open interiors, restrained solid ink anchors, and one playful scale or behavioral twist.
+- **Drawing voice:** Bold pressure-varied fude brush contours (Primary 100% / Secondary 70% / Tertiary 45% stroke weight — omit Tertiary lines and fine dry-brush for `micro-spot`), selective directional dry-brush gaps (`compact`/`canvas`), open interiors, restrained solid ink anchors, and one playful scale or behavioral twist.
 - **Animation-ready composition:** 4:3 frame with 10–15% optical margin plus motion clearance, unmistakable contacts, clean negative-space channels between moving parts, and natural cuff/collar/rim seams.
 - **Hard constraints:** Zero logos, zero `⌘`, zero baked text, zero UI chrome, borders, gray paper texture, or cast shadows.
 - **Edit invariants (for revisions):** Exact elements that must remain unchanged.
@@ -124,7 +126,7 @@ Make one targeted revision per material defect while preserving accepted regions
 ## 6. Trace, register, and deliver
 
 1. Save the accepted clean PNG master with a new version beside its SVG in `styles/command-space-ink/artwork/`.
-2. Install dependencies with `npm ci` and trace the master: `npm run trace -- <master.png> <drawing.svg>`.
-3. Verify transparent `currentColor` ink contours on light and dark grounds at actual delivery size (use the [specimen sheet](../../index.html) in **Actual size** and **Compare polarity** modes). Reserve the 4:3 frame before load and mark decorative illustrations `aria-hidden="true"` / `alt=""`.
-4. Update `styles/command-space-ink/catalog.json`, `styles/command-space-ink/provenance.json` (with SHA-256 digests and scene-specific review notes), and `src/ink-catalog.ts` (including micro action mappings when adding a micro-spot).
-5. Because animation topology depends on the exact traced SVG subpaths, any redraw or re-trace requires regenerating topology (`node scripts/analyze-ink-topology.mjs`), verifying actor/island correspondence, rebuilding manifests (`node scripts/build-animation-manifests.mjs`), and re-checking filmstrips (`scripts/verify-animations.mjs`) alongside `npm test`.
+2. Install dependencies with `npm ci` and trace the master with explicit `<master.png> <drawing.svg>` paths (do not use legacy `--all`): `npm run trace -- <master.png> <drawing.svg>`.
+3. Verify transparent `currentColor` ink contours on light and dark grounds at actual delivery size (use the [specimen sheet](../../index.html) in **Actual size** and **Compare polarity** modes). Reserve the 4:3 frame before load and mark decorative illustrations `aria-hidden="true"` / `alt=""`. Note that `illustrationSizeFor()` in `src/ink-catalog.ts` enforces micro-spot vs. non-micro in TypeScript (defaulting non-micro to `spot`), while compact vs. canvas sizing is enforced via author QA.
+4. Update `styles/command-space-ink/catalog.json`, `styles/command-space-ink/provenance.json` (with SHA-256 digests and scene-specific review notes), and `src/ink-catalog.ts` (including micro action mappings when adding a micro-spot; rebuild `npm run build`) **before** analyzing topology (the analyzer enumerates `catalog.json`).
+5. Because animation topology depends on the exact traced SVG subpaths, any redraw or re-trace requires regenerating topology (`node scripts/analyze-ink-topology.mjs`), verifying actor/island correspondence, rebuilding manifests (`node scripts/build-animation-manifests.mjs`), keeping human-facing gallery/doc totals in `index.html` and `README.md` updated (`test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected counts dynamically from `catalog.json` + archive folders), and re-checking filmstrips (`scripts/verify-animations.mjs`) alongside `npm test`.

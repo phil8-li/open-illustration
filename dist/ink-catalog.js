@@ -135,6 +135,33 @@ export const illustrationCatalog = {
         "width": 1448,
         "height": 1086
     },
+    "note-taking": {
+        "id": "A21",
+        "title": "Catch the thought",
+        "description": "A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs.",
+        "src": "/illustrations/note-taking-v1.svg",
+        "rasterSrc": "/illustrations/note-taking-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "document-writing": {
+        "id": "A22",
+        "title": "Shape the draft",
+        "description": "A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page.",
+        "src": "/illustrations/document-writing-v1.svg",
+        "rasterSrc": "/illustrations/document-writing-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "legal-work": {
+        "id": "A23",
+        "title": "Weigh the terms",
+        "description": "A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume.",
+        "src": "/illustrations/legal-work-v1.svg",
+        "rasterSrc": "/illustrations/legal-work-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
     "welcome-canvas": {
         "id": "A14",
         "title": "Room for your work",

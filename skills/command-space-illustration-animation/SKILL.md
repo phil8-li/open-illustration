@@ -11,6 +11,7 @@ Animate the **meaning and physical weight** of the illustration—not its boundi
 The static editorial drawing is the source of truth. Preserve its brush-pen weight, silhouette, dry-brush texture, proportions, negative space, and light/dark themeability. A technically passing filmstrip (`restΔ 0.00%`, `minSil 100%`) is necessary engineering hygiene, **not** proof of great animation: real craft comes from convincing weight transfer, clear causal staging, natural arcs, overlapping joint timing, and calm intentional stillness.
 
 Read before authoring:
+- [Unified Open Illustration Design System skill](../open-illustration/SKILL.md) & [Part B — Illustration Animation Guide](../open-illustration/references/part-b-illustration-animation.md) (*"Clarify, Never Decorate"* gate and 3 Motion Restraint Tiers)
 - [Engine contract](../../animation/engine/README.md)
 - [Physics & kinematics primitives](../../animation/engine/physics.mjs)
 - [SVG rig & occlusion builder](../../animation/engine/svg-rig.mjs)
@@ -55,8 +56,8 @@ Sketch or tabulate the key poses before writing tracks:
 - **Pose 2 — Primary Drive & Action Extreme (`15–65%`):** Asymmetric acceleration through a curved spatial arc (`poisedArc`, `easedArc`, `pathTrack`) with staggered joint initiation (pelvis → torso → shoulder → forearm → hand → prop).
 - **Pose 3 — Follow-Through, Secondary & Calm Closure (`55–95%`):** Dependent materials finish their damped decay (silk ribbon, wrist cuff, head acknowledgment, restrained source ticks), weight eases into a relaxed poised stance, and motion arrives at **intentional stillness**—never endless idle wobble.
 
-### Step 3 — Apply all 12 Disney principles (editorial adaptation)
-Every story should deliberately apply the relevant principles from [references/disney-12-principles.md](references/disney-12-principles.md):
+### Step 3 — Apply relevant Disney 12 principles calibrated to restraint tier
+Select the lowest Motion Restraint Tier (`Tier 1 Whisper` / `Tier 2 Editorial Focal Beat` / `Tier 3 Character Choreography`) that clearly communicates the verb ([restraint tier matrix](../open-illustration/references/part-b-illustration-animation.md#2-three-motion-restraint-tiers-reconciled-with-disney-12-principles)), then deliberately apply the relevant principles from [references/disney-12-principles.md](references/disney-12-principles.md):
 
 | Principle | Editorial Ink Rule |
 | --- | --- |
@@ -80,15 +81,19 @@ Inspect the actual SVG and `topology/<name>.json` first—never guess island IDs
 - Use shared helpers in `animation/engine/svg-rig.mjs` (`mountOccluder`, `mountSelfArtMask`, `mountDynamicClip`, `extractIslandHole`) and `animation/engine/physics.mjs` (`spatialArc`, `poisedArc`, `easedArc`, `hoist`, `frictionCushion`, `paperSettle`, `tickBreath`, `xformPt`, `invXformPt`, `linkTracks`, `hingeAffine`, `twoBoneIK`, `pinPoint`) instead of copy-pasting boilerplate into stories.
 
 ### Step 5 — Verify quantitatively and visually
-1. Rebuild manifest and run tests:
+1. Rebuild manifest and run tests (`test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected counts dynamically from `catalog.json` + archive folders; keep `index.html`/`README.md` totals synced when adding scenes):
    ```sh
    node scripts/build-animation-manifests.mjs
    npm test
    ```
-2. Capture 7-frame light + dark filmstrips and run live Playwright checks:
+2. Start a local server (default `http://127.0.0.1:8095`, or pass `--url`), then capture labeled 7-frame filmstrips (`--mode pilot`, skips `npm test` and live checks) and run full live Playwright verification (`--mode live`, runs `npm test` + `verifyLiveIndex`):
    ```sh
+   python3 -m http.server 8095 --bind 127.0.0.1 &
    node scripts/verify-animations.mjs --mode pilot --keys ink/<name> --out .local/filmstrips/check
+   node scripts/verify-animations.mjs --mode live --out .local/filmstrips/live
    ```
+   - **Separate endpoint check required:** `verify-animations.mjs` samples static rest → rigged `8/25/48/72/96%` → restored static (`seek("rest")`, a hard reset on held stories rather than `1.4×` reversal; `PASS` tolerates `<= 0.5%` restored delta and `>= 52%` silhouette). Separately compare `lab.seek(key, 0)` (and `lab.seek(key, duration)` for `holds: false` one-shots) directly against static rest for exact `0.00%` identity.
+   - **Blind review hygiene:** Crop/strip filmstrip headers and text labels before giving strips to an independent blind evaluator.
 3. Inspect the actual filmstrips AND live playback at `1×`, `0.5×`, and `0.25×` in **Actual size** and **Compare polarity** modes on `index.html`.
 
 ### Step 6 — Reject motion that fails craft review

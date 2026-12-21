@@ -135,6 +135,33 @@ export declare const illustrationCatalog: {
         readonly width: 1448;
         readonly height: 1086;
     };
+    readonly "note-taking": {
+        readonly id: "A21";
+        readonly title: "Catch the thought";
+        readonly description: "A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs.";
+        readonly src: "/illustrations/note-taking-v1.svg";
+        readonly rasterSrc: "/illustrations/note-taking-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "document-writing": {
+        readonly id: "A22";
+        readonly title: "Shape the draft";
+        readonly description: "A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page.";
+        readonly src: "/illustrations/document-writing-v1.svg";
+        readonly rasterSrc: "/illustrations/document-writing-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "legal-work": {
+        readonly id: "A23";
+        readonly title: "Weigh the terms";
+        readonly description: "A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume.";
+        readonly src: "/illustrations/legal-work-v1.svg";
+        readonly rasterSrc: "/illustrations/legal-work-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
     readonly "welcome-canvas": {
         readonly id: "A14";
         readonly title: "Room for your work";
@@ -312,6 +339,30 @@ export declare function illustrationAsset(name: IllustrationName): {
     readonly description: "A hand places a project task on a calendar beside a clock.";
     readonly src: "/illustrations/automations-v3.svg";
     readonly rasterSrc: "/illustrations/automations-v2.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A21";
+    readonly title: "Catch the thought";
+    readonly description: "A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs.";
+    readonly src: "/illustrations/note-taking-v1.svg";
+    readonly rasterSrc: "/illustrations/note-taking-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A22";
+    readonly title: "Shape the draft";
+    readonly description: "A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page.";
+    readonly src: "/illustrations/document-writing-v1.svg";
+    readonly rasterSrc: "/illustrations/document-writing-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A23";
+    readonly title: "Weigh the terms";
+    readonly description: "A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume.";
+    readonly src: "/illustrations/legal-work-v1.svg";
+    readonly rasterSrc: "/illustrations/legal-work-v1.png";
     readonly width: 1448;
     readonly height: 1086;
 } | {
