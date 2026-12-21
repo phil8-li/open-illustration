@@ -1,0 +1,176 @@
+# Set up Open Illustration
+
+For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub Copilot, Antigravity, OpenCode) and developers. Someone asked you to follow this file. Run the steps in order, show each command before running it, ask before anything that requires credentials, writes outside the target workspace, or costs money, and never invent API keys or package names.
+
+**Important packaging rule:** `@phil8-li/open-illustration` is **not published on `registry.npmjs.org` yet** (returns `E404`). Do **not** run `npm install @phil8-li/open-illustration`. Install from the pinned GitHub tarball URL below or clone the repository.
+
+- Website: https://phil8-li.github.io/open-illustration/
+- Repository (MIT): https://github.com/phil8-li/open-illustration
+- Owner: Haoyang (Phil) Li (`phil8-li`)
+- Pinned commit: `9c4e9ad25fd61a41328c18c4af7f9276766b3b9b` (2026-12-21)
+- Runtime dependencies: 0 (packed tarball: 6.8 MB, 8.9 MB unpacked, 145 files)
+- Last updated: 2026-12-21
+
+## 1. Check prerequisites
+
+```sh
+node --version    # required: >= 24 for build and test scripts
+npm --version     # if installing via tarball
+git --version     # if cloning the repository
+python3 --version # optional: for local HTTP preview (or use node serve.mjs)
+```
+
+- **React 18+** is an optional peer dependency, needed only if you import `./react` or `./react/filled`.
+- **Same-origin HTTP server** is required in the browser because Ink SVGs use `<use href="...#ink"/>` and the animation engine uses `fetch()`. Opening HTML via `file://` will fail.
+
+## 2. Install the package or clone the repository
+
+Pick **one** option below.
+
+### Option A: Install into an existing JavaScript or React project
+
+```sh
+npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9c4e9ad25fd61a41328c18c4af7f9276766b3b9b
+```
+
+### Option B: Clone locally to inspect, test, or contribute
+
+```sh
+git clone https://github.com/phil8-li/open-illustration.git
+cd open-illustration
+npm ci
+npm test
+```
+
+Start the local preview server from the repository root:
+
+```sh
+python3 -m http.server 8095 --bind 127.0.0.1
+```
+
+Then open `http://localhost:8095/` (all 28 scenes) or `http://localhost:8095/animation/lab.html` (filmstrip harness).
+
+## 3. Serve static SVG files from a same-origin path (Option A)
+
+Copy the Ink SVGs from `node_modules` into your app's public static directory (replace `public/illustrations` with your framework's static folder):
+
+```sh
+mkdir -p public/illustrations
+cp node_modules/@phil8-li/open-illustration/styles/command-space-ink/artwork/*.svg public/illustrations/
+```
+
+If you need the 23 raster PNG masters (for example, for email templates), copy `*.png` as well. If you use the interactive animation engine (`IllustrationMotionPlayer`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.
+
+## 4. Render an illustration
+
+### Plain HTML (zero build step)
+
+```html
+<svg viewBox="0 0 1448 1086" width="224" height="168" aria-hidden="true" style="color: currentColor">
+  <use href="/illustrations/welcome-v3.svg#ink" />
+</svg>
+```
+
+Use `aria-hidden="true"` for decorative illustrations. Pass a descriptive `role="img"` and `aria-label="..."` when the illustration carries standalone meaning.
+
+### React (Command Space Ink)
+
+```tsx
+import { Illustration, MicroSpotIllustration } from "@phil8-li/open-illustration/react";
+
+export function EmptyState() {
+  return (
+    <>
+      <Illustration name="welcome" size="spot" assetBase="/illustrations" />
+      <MicroSpotIllustration action="add-note" assetBase="/illustrations" />
+    </>
+  );
+}
+```
+
+Valid Ink `size` tokens: `micro-spot` (64 px, micro-spot assets only), `inline` (112 px), `compact` (160 px), `spot` (224 px default), `hero` (400 px), `canvas` (520 px). `Illustration` applies `color: var(--foreground)` automatically.
+
+### React (archived Command Space Filled)
+
+```tsx
+import { LegacyIllustration } from "@phil8-li/open-illustration/react/filled";
+
+export function LegacyWelcome() {
+  return (
+    <div style={{ "--workspace-theme-color": "#33563e" } as React.CSSProperties}>
+      <LegacyIllustration name="welcome" size="spot" />
+    </div>
+  );
+}
+```
+
+Archived Filled names: `welcome`, `first-project`, `artifacts`, `team`. Valid sizes: `compact` (160 px), `spot` (224 px), `hero` (400 px). Note that standalone SVGs in `styles/command-space-filled/archive/*.svg` require `--workspace-theme-color` or `--sem-background-inverse` to be defined on a parent because they omit a fallback hex color.
+
+### Interactive hover animation (vanilla ES modules)
+
+```js
+import { storiesByKey } from "./animation/index.mjs";
+import { IllustrationMotionPlayer } from "./animation/engine/player.mjs";
+
+const player = new IllustrationMotionPlayer(storiesByKey, { baseUrl: "." });
+const host = document.querySelector("[data-fx-host]");
+const slot = document.querySelector("[data-fx-slot]");
+const unbind = player.bindHost(host, slot, "ink/welcome");
+```
+
+The player waits 50 ms on pointer hover (never hover-triggered on touch), reverses held stories at 1.4x on leave, restores unmodified static SVG at rest, and pauses automatically under `prefers-reduced-motion: reduce`.
+
+## 5. Optional: load the bundled AI agent skills
+
+Point your coding or design agent at these Markdown files inside the installed package or clone:
+
+- `skills/open-illustration/SKILL.md` — Unified Part A (visual grammar, face canon, anti-repetition, tracing) and Part B (motion tiers, physics, rigging, blind-eval rubric).
+- `skills/command-space-illustrations/SKILL.md` — Command Space Ink rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration.
+- `skills/command-space-illustration-animation/SKILL.md` — 12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification.
+
+For example, add a pointer line to your project's local agent instructions file (such as `CLAUDE.local.md` or `AGENTS.md` — ask the user which file to edit):
+
+```text
+When creating, reviewing, or animating illustrations, follow node_modules/@phil8-li/open-illustration/skills/open-illustration/SKILL.md.
+```
+
+## 6. Verify the installation
+
+For an installed package (Option A):
+
+```sh
+node -e 'const fs=require("node:fs"); const c=JSON.parse(fs.readFileSync("node_modules/@phil8-li/open-illustration/styles/command-space-ink/catalog.json","utf8")); const m=JSON.parse(fs.readFileSync("node_modules/@phil8-li/open-illustration/animation/manifest.json","utf8")); console.log({ink:Object.keys(c).length,stories:m.count,reactDist:fs.existsSync("node_modules/@phil8-li/open-illustration/dist/ink.js")});'
+```
+
+Expected output: `{ ink: 23, stories: 28, reactDist: true }`. Also confirm `public/illustrations/welcome-v3.svg` exists if you copied static assets.
+
+For a cloned repository (Option B): confirm `npm test` reports **7 passing tests** (0 failed).
+
+## 7. Package exports reference
+
+| Export subpath | Target | Runtime | Contents |
+| --- | --- | --- | --- |
+| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration, MicroSpotIllustration, IllustrationFrame, illustrationCatalog, illustrationSizeFor |
+| `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
+| `./animation` | `./animation/index.mjs` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs, engine/physics.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
+| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Raw SVGs, PNG masters, catalog.json, provenance.json, topology JSON, individual story modules |
+| `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
+
+## 8. If a step fails
+
+- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/${entity.pinnedCommit}` URL instead.
+- **Blank SVG when opening an HTML file directly:** `<use href="...#ink"/>` is blocked over `file://` due to browser origin rules. Serve over `http://127.0.0.1` or `http://localhost`.
+- **Ink SVG appears invisible or wrong color in React:** `Illustration` sets `color: var(--foreground)`. Define `--foreground` on `:root` or a parent element.
+- **Standalone Filled archive SVG looks missing or transparent:** Define `--workspace-theme-color` (or `--sem-background-inverse`) on a parent element; archive SVGs use CSS Color 5 `oklch(from ...)` with no fallback hex.
+- **`ERR_MODULE_NOT_FOUND: Cannot find package 'react'` during `npm test`:** Run `npm ci` first (5 of 7 tests have zero deps; 2 renderer tests import `react`).
+- **`verify-animations.mjs` reports missing `playwright-core`:** `playwright-core` is intentionally omitted from `devDependencies`. Install it separately or pass `PLAYWRIGHT_CORE_PATH=/path/to/playwright-core`.
+- **Anything else:** Stop and show the user the exact failing command and its last lines of stderr. Do not guess alternative package names or unverified APIs.
+
+## Related links
+
+- [Open Illustration homepage (Markdown)](https://phil8-li.github.io/open-illustration/index.md)
+- [Compare Open Illustration with peer tools](https://phil8-li.github.io/open-illustration/compare/index.md)
+- [LLM index (llms.txt)](https://phil8-li.github.io/open-illustration/llms.txt)
+- [Contributing guide](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md)
+- [GitHub Issues](https://github.com/phil8-li/open-illustration/issues)

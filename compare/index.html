@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Compare Open Illustration with peer SVG and animation tools</title>
+  <meta name="description" content="Compare Open Illustration with unDraw, Open Peeps, Open Doodles, Storyset, Lottie, and Rive on licensing, dark mode, animation, dependencies, and agent skills.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ed">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#201e1a">
+  <link rel="canonical" href="https://phil8-li.github.io/open-illustration/compare/">
+  <link rel="alternate" type="text/markdown" href="index.md" title="Compare Open Illustration (Markdown)">
+  <link rel="alternate" type="text/plain" href="../llms.txt" title="Open Illustration for AI agents (llms.txt)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Illustration">
+  <meta property="og:title" content="Compare Open Illustration with peer SVG and animation tools">
+  <meta property="og:description" content="Compare Open Illustration with unDraw, Open Peeps, Open Doodles, Storyset, Lottie, and Rive on licensing, dark mode, animation, dependencies, and agent skills.">
+  <meta property="og:url" content="https://phil8-li.github.io/open-illustration/compare/">
+  <meta property="og:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open Illustration hero on warm archival paper showing three monochrome brush-ink SVG scenes: A place to begin, Different things, useful together, and Pick up an update.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Compare Open Illustration with peer SVG and animation tools">
+  <meta name="twitter:description" content="Compare Open Illustration with unDraw, Open Peeps, Open Doodles, Storyset, Lottie, and Rive on licensing, dark mode, animation, dependencies, and agent skills.">
+  <meta name="twitter:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
+  <meta name="twitter:image:alt" content="Open Illustration hero on warm archival paper showing three monochrome brush-ink SVG scenes: A place to begin, Different things, useful together, and Pick up an update.">
+  <link rel="icon" href="../site/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../site/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../site/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://phil8-li.github.io/open-illustration/#author",
+      "name": "Haoyang (Phil) Li",
+      "alternateName": "phil8-li",
+      "url": "https://github.com/phil8-li",
+      "sameAs": [
+        "https://github.com/phil8-li"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://phil8-li.github.io/open-illustration/#website",
+      "url": "https://phil8-li.github.io/open-illustration/",
+      "name": "Open Illustration",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://phil8-li.github.io/open-illustration/#author"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://phil8-li.github.io/open-illustration/#open-illustration",
+      "name": "Open Illustration",
+      "description": "Open Illustration by Haoyang (Phil) Li: 28 MIT-licensed editable SVG scenes, 23 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
+      "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 28 editable SVG scenes across Command Space Ink (23 transparent currentColor fude-ink scenes with 23 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Open-source SVG illustration library",
+      "operatingSystem": "Cross-platform (web browsers, macOS, Linux, Windows)",
+      "softwareRequirements": "Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)",
+      "softwareVersion": "0.1.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "url": "https://phil8-li.github.io/open-illustration/",
+      "downloadUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/9c4e9ad25fd61a41328c18c4af7f9276766b3b9b",
+      "codeRepository": "https://github.com/phil8-li/open-illustration",
+      "featureList": [
+        "28 editable SVG illustrations: 23 Command Space Ink scenes, 4 archived Command Space Filled compositions, and 1 mobile interface study",
+        "Transparent currentColor fude-ink SVGs (1448 x 1086, 4:3, evenodd paths) that adapt automatically to light and dark surfaces",
+        "23 matching PNG masters with SHA-256 checksum provenance verified by npm test",
+        "23 lossless ink topology JSON maps preserving 3,575 subpaths across 1,064 atomic islands",
+        "Zero-dependency single-clock SVG animation engine (player.mjs, physics.mjs, svg-rig.mjs) driving WAAPI transforms, reveal clips, and luminance masks in lockstep",
+        "28 interactive hover and click animation stories (97 beats, 1,080 to 1,760 ms) with 50 ms hover intent, 1.4x reverse on leave, and unmodified static SVG rest state",
+        "Automatic prefers-reduced-motion shutdown plus explicit static mode support",
+        "4 archived theme-aware filled color compositions driven by --workspace-theme-color with CSS Color 5 relative oklch and oklab mixing",
+        "Optional React 18+ subpath exports (./react and ./react/filled) with TypeScript declarations and enforced micro-spot vs non-micro sizing",
+        "3 MIT-licensed Markdown AI agent skills (9 files) for creating, reviewing, tracing, and animating matching illustrations"
+      ],
+      "author": {
+        "@id": "https://phil8-li.github.io/open-illustration/#author"
+      },
+      "publisher": {
+        "@id": "https://phil8-li.github.io/open-illustration/#author"
+      },
+      "sameAs": [
+        "https://github.com/phil8-li/open-illustration"
+      ],
+      "dateModified": "2026-12-21"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://phil8-li.github.io/open-illustration/compare/#webpage",
+      "url": "https://phil8-li.github.io/open-illustration/compare/",
+      "name": "Compare Open Illustration with peer SVG and animation tools",
+      "description": "Compare Open Illustration with unDraw, Open Peeps, Open Doodles, Storyset, Lottie, and Rive on licensing, dark mode, animation, dependencies, and agent skills.",
+      "isPartOf": {
+        "@id": "https://phil8-li.github.io/open-illustration/#website"
+      },
+      "about": {
+        "@id": "https://phil8-li.github.io/open-illustration/#open-illustration"
+      },
+      "inLanguage": "en",
+      "dateModified": "2026-12-21"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://phil8-li.github.io/open-illustration/compare/#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Open Illustration",
+          "item": "https://phil8-li.github.io/open-illustration/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Compare tools",
+          "item": "https://phil8-li.github.io/open-illustration/compare/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://phil8-li.github.io/open-illustration/compare/#faq",
+      "isPartOf": {
+        "@id": "https://phil8-li.github.io/open-illustration/compare/#webpage"
+      },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Open Illustration?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 28 editable SVG scenes, 23 matching PNG masters, 23 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What problems does Open Illustration solve?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It solves four common product-illustration issues: hardcoded colors that break in dark mode, heavy third-party animation players or ambient loops that slow pages down, custom gallery licenses that forbid redistribution in internal packages, and style drift when adding new scenes with contributors or AI agents."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who is Open Illustration for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is built for product designers, design-system engineers, frontend and React developers, and builders using AI coding or design agents who need unbranded empty-state, onboarding, or feature-explainer illustrations that work in both light and dark themes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What artwork and capabilities are included?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The catalog contains 28 scenes across three groups: 23 active Command Space Ink monochrome fude-ink scenes (2 micro-spot, 16 compact, 5 canvas) with 23 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do the animation engine and reduced motion work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every card renders unmodified static SVG markup at rest with zero extra DOM. On pointer hover, the engine waits 50 ms, swaps in a rigged SVG built from the scene's topology map, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce is active, playback stops automatically and static artwork stays visible."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do illustrations adapt to light mode, dark mode, and brand colors?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Command Space Ink SVGs use transparent <g id=\"ink\" fill=\"currentColor\"> paths, so they inherit CSS text color directly (the React renderer sets color: var(--foreground)). Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What dependencies and versions does Open Illustration require?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The shipped assets, animation engine, and topology maps have zero runtime dependencies. React 18+ is an optional peer dependency needed only for the ./react and ./react/filled exports. Node.js 24+ is declared in package.json for running local tests and TypeScript builds. Optional animation filmstrip verification also requires playwright-core and Chromium."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I install Open Illustration?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9c4e9ad25fd61a41328c18c4af7f9276766b3b9b. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I use Open Illustration in plain HTML, React, or with AI coding agents?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Serve the SVG files from a same-origin HTTP route (not file://). In plain HTML, reference a scene with <svg viewBox=\"0 0 1448 1086\"><use href=\"/illustrations/welcome-v3.svg#ink\"/></svg>. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What license covers Open Illustration and its tracing scripts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, animation engine, React renderers, and agent skills. Development-only tracing and inspection scripts depend on potrace (GPL-2.0) and sharp (Apache-2.0); neither is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Illustration is much smaller than galleries like unDraw or Storyset (28 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How can I contribute a fix, scene, or animation story?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New Ink scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), and src/ink-catalog.ts, analyzed for topology, and checked with npm test."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("open-illustration-theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    @font-face {
+      font-family: "Instrument Sans";
+      src: url("../site/fonts/InstrumentSans-latin.woff2") format("woff2");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("../site/fonts/InterVariable-latin.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light;
+      --bg: light-dark(#f7f4ed, #201e1a);
+      --band-alt: light-dark(#efeae0, #1a1814);
+      --surface: light-dark(#fdfbf6, #292620);
+      --surface-hover: light-dark(#f4efe4, #312d26);
+      --text: light-dark(#262c28, #f4ecde);
+      --text-2: light-dark(#575349, #c1b7a4);
+      --text-3: light-dark(#635e53, #a69c89);
+      --accent: light-dark(#33563e, #78b38c);
+      --accent-text: light-dark(#274a32, #8cc79c);
+      --accent-tint: light-dark(rgb(51 86 62 / 0.06), rgb(120 179 140 / 0.1));
+      --line: light-dark(rgb(38 44 40 / 0.12), rgb(244 236 222 / 0.14));
+      --line-strong: light-dark(rgb(38 44 40 / 0.22), rgb(244 236 222 / 0.24));
+      --line-hi: light-dark(rgb(38 44 40 / 0.36), rgb(244 236 222 / 0.36));
+      --line-strong-hi: light-dark(rgb(38 44 40 / 0.56), rgb(244 236 222 / 0.58));
+      --btn-primary-bg: light-dark(#262c28, #f4ecde);
+      --btn-primary-fg: light-dark(#fdfbf6, #201e1a);
+      --btn-primary-hover: light-dark(#1b201d, #ffffff);
+      --btn-secondary-bg: light-dark(rgb(253 251 246 / 0.72), rgb(41 38 32 / 0.72));
+      --btn-secondary-hover: light-dark(rgb(253 251 246 / 0.96), rgb(53 49 41 / 0.96));
+      --nav-frost: light-dark(rgb(247 244 237 / 0.86), rgb(32 30 26 / 0.86));
+      --link-rule: light-dark(rgb(39 74 50 / 0.35), rgb(140 199 156 / 0.4));
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --display: "Instrument Sans", var(--font);
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      --wrap: 1120px;
+      --wrap-wide: 1240px;
+      --gutter: clamp(16px, 4vw, 40px);
+      --radius-control: 10px;
+      --radius-table: 14px;
+      --radius-frame: 20px;
+      --ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
+      --frost: blur(18px) saturate(1.5);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+    }
+    @media (prefers-contrast: more) {
+      :root {
+        --line: var(--line-hi);
+        --line-strong: var(--line-strong-hi);
+        --text-2: var(--text);
+        --text-3: var(--text);
+      }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      :root {
+        --frost: none;
+        --nav-frost: var(--bg);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 1rem;
+      line-height: 1.625;
+      font-feature-settings: "cv11", "ss01";
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-gutter: stable;
+      scroll-behavior: smooth;
+      scroll-padding-block-start: 80px;
+      overflow-x: clip;
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: clip;
+    }
+    a {
+      color: var(--accent-text);
+      text-decoration-color: var(--link-rule);
+      text-underline-offset: 0.2em;
+      text-decoration-thickness: 1px;
+      transition: color 150ms var(--ease-hover), text-decoration-color 150ms var(--ease-hover);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      a:hover { text-decoration-color: currentColor; }
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .skip {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+      padding: 10px 14px;
+      border-radius: var(--radius-control);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-weight: 600;
+      text-decoration: none;
+      transform: translateY(-220%);
+    }
+    .skip:focus-visible { transform: none; }
+    .wrap {
+      width: 100%;
+      max-width: calc(var(--wrap-wide) + 2 * var(--gutter));
+      margin-inline: auto;
+      padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+    }
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: var(--nav-frost);
+      -webkit-backdrop-filter: var(--frost);
+      backdrop-filter: var(--frost);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      min-height: 64px;
+      padding-block: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font: 600 0.9375rem/1 var(--display);
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .brand img { display: block; flex: none; border-radius: 5px; }
+    .crumb-sep { color: var(--text-3); font-family: var(--mono); font-size: 0.8125rem; }
+    .crumb-cur { color: var(--text-2); font-size: 0.875rem; white-space: nowrap; }
+    .nav-links { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
+    .nav-links a:not(.btn) {
+      text-decoration: none;
+      color: var(--text-2);
+      font-size: 0.875rem;
+      white-space: nowrap;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-links a:not(.btn):hover { color: var(--text); text-decoration: underline; }
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-control);
+      font: 500 0.9375rem/1 var(--font);
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 150ms var(--ease-hover), border-color 150ms var(--ease-hover), color 150ms var(--ease-hover);
+    }
+    .btn-sm { min-height: 36px; padding: 0 14px; font-size: 0.875rem; }
+    .btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+    .btn-secondary {
+      background: var(--btn-secondary-bg);
+      color: var(--text);
+      border-color: var(--line-strong);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover { background: var(--btn-primary-hover); text-decoration: none; }
+      .btn-secondary:hover { background: var(--btn-secondary-hover); text-decoration: none; }
+    }
+    .theme-btn {
+      background: var(--btn-secondary-bg);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-control);
+      min-height: 36px;
+      padding: 0 12px;
+      font: 500 0.875rem/1 var(--font);
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-hover), border-color 150ms var(--ease-hover);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .theme-btn:hover { background: var(--btn-secondary-hover); }
+    }
+    .band { width: 100%; padding-block: clamp(48px, 6.5vw, 88px); border-bottom: 1px solid var(--line); }
+    .band-0 { background: var(--bg); }
+    .band-1 { background: var(--band-alt); }
+    .hero { padding-block: clamp(48px, 6.5vw, 84px) clamp(40px, 5vw, 64px); }
+    h1 {
+      margin: 0 0 18px;
+      font: 500 clamp(2rem, 4.6vw, 3.5rem)/1.1 var(--display);
+      letter-spacing: -0.035em;
+      color: var(--text);
+      text-wrap: balance;
+      max-width: 24ch;
+    }
+    .lead {
+      margin: 0 0 26px;
+      font-size: clamp(1rem, 1.3vw, 1.125rem);
+      line-height: 1.62;
+      color: var(--text-2);
+      max-width: 78ch;
+      text-wrap: pretty;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 0.875rem;
+      color: var(--text-3);
+    }
+    .meta-strip a { color: var(--accent-text); }
+    .section-head { margin-bottom: 26px; }
+    h2 {
+      margin: 0 0 10px;
+      font: 500 clamp(1.5rem, 2.8vw, 2.375rem)/1.14 var(--display);
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .section-summary {
+      margin: 0;
+      font-size: 0.96875rem;
+      line-height: 1.6;
+      color: var(--text-2);
+      max-width: 72ch;
+      text-wrap: pretty;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font: 600 1.0625rem/1.35 var(--display);
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .scroll-hint { display: none; margin: 0 0 10px; font-family: var(--mono); font-size: 0.8125rem; color: var(--text-3); }
+    @media (max-width: 1120px) { .scroll-hint { display: block; } }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-table);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .compare-table { min-width: 980px; font-size: 0.84375rem; line-height: 1.48; }
+    .support-table { min-width: 720px; }
+    thead th {
+      padding: 14px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-strong);
+      vertical-align: bottom;
+    }
+    tbody th, tbody td {
+      padding: 13px 14px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+    tbody th { font-weight: 500; color: var(--text); width: 164px; }
+    .support-table tbody th { width: 230px; }
+    tbody td { color: var(--text-2); }
+    .compare-table thead th:first-child,
+    .compare-table tbody th,
+    .support-table thead th:first-child,
+    .support-table tbody th {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+    }
+    .compare-table .col-oi {
+      background: var(--accent-tint);
+      color: var(--text);
+      border-left: 1px solid var(--line-strong);
+      border-right: 1px solid var(--line-strong);
+    }
+    .compare-table thead .col-oi {
+      background: var(--accent-tint);
+      box-shadow: inset 0 2px 0 0 var(--accent);
+    }
+    .oi-tag { display: inline-flex; align-items: center; gap: 7px; color: var(--accent-text); }
+    .oi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+    .table-note {
+      margin: 16px 0 0;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text-3);
+      max-width: 86ch;
+      text-wrap: pretty;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .fit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-frame);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .fit-cell { padding: 24px 26px; border-bottom: 1px solid var(--line); }
+    .fit-cell:nth-child(odd) { border-right: 1px solid var(--line); }
+    .fit-cell.span-2 { grid-column: 1 / -1; border-right: 0; border-bottom: 0; }
+    .fit-cell p { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
+    @media (max-width: 760px) {
+      .fit-grid { grid-template-columns: minmax(0, 1fr); }
+      .fit-cell { padding: 20px; }
+      .fit-cell:nth-child(odd) { border-right: 0; }
+      .fit-cell.span-2 { grid-column: auto; }
+    }
+    .alt-heading { margin-top: 44px; margin-bottom: 18px; }
+    .alt-list {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-frame);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .alt-row {
+      display: grid;
+      grid-template-columns: minmax(190px, 260px) minmax(0, 1fr);
+      gap: 8px 24px;
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--line);
+    }
+    .alt-row:last-child { border-bottom: 0; }
+    .alt-name { margin: 0; font: 600 0.96875rem/1.4 var(--display); color: var(--text); }
+    .alt-body { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
+    @media (max-width: 680px) {
+      .alt-row { grid-template-columns: minmax(0, 1fr); padding: 18px 20px; }
+    }
+    .sub-heading { margin: 34px 0 14px; }
+    .qa-list { border-top: 1px solid var(--line-strong); }
+    .qa-item { padding-block: 22px; border-bottom: 1px solid var(--line); }
+    .qa-item h3 { margin: 0 0 10px; font-size: 1.125rem; font-weight: 500; }
+    .qa-a { margin: 0; font-size: 0.96875rem; line-height: 1.65; color: var(--text-2); max-width: 78ch; text-wrap: pretty; }
+    .site-footer { width: 100%; background: var(--bg); padding-block: clamp(40px, 5vw, 64px); }
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 0.875rem;
+    }
+    .footer-links a { color: var(--text-2); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+    @media (hover: hover) and (pointer: fine) {
+      .footer-links a:hover { color: var(--text); text-decoration: underline; }
+    }
+    .footer-meta {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 18px;
+      font-size: 0.84375rem;
+      color: var(--text-3);
+    }
+    @media (max-width: 640px) {
+      .site-nav { position: static; }
+      .nav-inner { gap: 10px 14px; }
+      .nav-links { gap: 8px 12px; }
+      .support-table tbody th { width: 164px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <div class="brand-group">
+        <a class="brand" href="../"><img src="../site/favicon.svg" width="24" height="24" alt="">Open Illustration</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-cur">Compare tools</span>
+      </div>
+      <nav class="nav-links" aria-label="Comparison sections">
+        <a href="#comparison">Matrix</a>
+        <a href="#fit">When it fits</a>
+        <a href="#specs">Specs and exports</a>
+        <a href="#faq">FAQ</a>
+        <a href="../setup.md">Setup for agents</a>
+        <button type="button" class="theme-btn" id="compare-theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
+        <a class="btn btn-primary btn-sm" href="../#browse">Browse 28</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="band band-0 hero" aria-labelledby="page-title">
+      <div class="wrap">
+        <h1 id="page-title">Compare Open Illustration with peer SVG and animation tools</h1>
+        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../#browse">Browse all 28 scenes</a>
+          <a class="btn btn-secondary" href="../setup.md">Setup for agents</a>
+          <a class="btn btn-secondary" href="https://github.com/phil8-li/open-illustration" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+        <div class="meta-strip">
+          <span>Updated <time datetime="2026-12-21">December 21, 2026</time></span>
+          <span>MIT License · 0 runtime dependencies · 7 passing tests</span>
+          <a href="index.md">Read as Markdown</a>
+          <a href="../llms.txt">llms.txt</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-1" id="comparison" aria-labelledby="h-comparison">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-comparison">How Open Illustration compares with peer libraries and runtimes</h2>
+          <p class="section-summary">Compare scope, license terms, file formats, dark-mode handling, interactive motion, runtime dependencies, and agent skills side by side.</p>
+        </div>
+        <p class="scroll-hint" aria-hidden="true">Scroll horizontally to view all columns &rarr;</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Illustration libraries and runtimes comparison table">
+          <table class="compare-table">
+            <caption>Side-by-side comparison of Open Illustration, unDraw, Open Peeps, Open Doodles, Storyset, Lottie dotLottie, and Rive</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+              <th scope="col" class="col-oi"><span class="oi-tag"><span class="oi-dot" aria-hidden="true"></span>Open Illustration</span></th>
+              <th scope="col">unDraw</th>
+              <th scope="col">Open Peeps</th>
+              <th scope="col">Open Doodles</th>
+              <th scope="col">Storyset</th>
+              <th scope="col">Lottie (dotLottie)</th>
+              <th scope="col">Rive</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <th scope="row">Primary category</th>
+              <td class="col-oi">Editorial SVG library + motion engine + agent skills</td>
+              <td>General-purpose web illustration gallery</td>
+              <td>Mix-and-match hand-drawn character kit</td>
+              <td>Sketchy hand-drawn scene gallery</td>
+              <td>Customizable, animatable illustration gallery</td>
+              <td>Vector animation format and player runtimes</td>
+              <td>Interactive graphics editor and runtime</td>
+            </tr>
+            <tr>
+              <th scope="row">Catalog vs format</th>
+              <td class="col-oi">28 fixed scenes + skills to author more</td>
+              <td>Large hosted gallery of standalone scenes</td>
+              <td>Modular body, pose, and expression parts</td>
+              <td>Static scene gallery and Blush integration</td>
+              <td>Large multi-style gallery (5 styles)</td>
+              <td>Format/runtime; assets come from authors or marketplace</td>
+              <td>Editor/runtime; assets authored in Rive Editor</td>
+            </tr>
+            <tr>
+              <th scope="row">License</th>
+              <td class="col-oi">MIT (code, SVGs, PNGs, skills)</td>
+              <td>Custom free license (no attribution; no packs or AI training)</td>
+              <td>CC0 1.0 Public Domain</td>
+              <td>CC0 1.0 Public Domain</td>
+              <td>Freepik license (free requires attribution; paid removes it)</td>
+              <td>Runtimes MIT; individual asset licenses vary</td>
+              <td>Runtimes MIT; Rive Editor governed by separate plan terms</td>
+            </tr>
+            <tr>
+              <th scope="row">Asset formats</th>
+              <td class="col-oi">SVG, PNG masters, React TSX, ESM stories</td>
+              <td>SVG, PNG</td>
+              <td>Figma, Sketch, XD, Studio, SVG, PNG</td>
+              <td>SVG, PNG, animated GIF</td>
+              <td>SVG, PNG, HTML/CSS, GIF, MP4, Lottie JSON</td>
+              <td>Lottie JSON (.json), dotLottie (.lottie)</td>
+              <td>Compiled binary (.riv)</td>
+            </tr>
+            <tr>
+              <th scope="row">Dark mode &amp; theming</th>
+              <td class="col-oi">Native currentColor (Ink) and oklch CSS var (Filled)</td>
+              <td>Pick 1 accent color before download</td>
+              <td>Recolor manually in SVG or design tool</td>
+              <td>Recolor manually in SVG or editor</td>
+              <td>Pick palette before download in web editor</td>
+              <td>Runtime themes in dotLottie or manual color swap</td>
+              <td>Data binding / state inputs inside .riv file</td>
+            </tr>
+            <tr>
+              <th scope="row">Interactive animation</th>
+              <td class="col-oi">Hover/click/scrub engine; static SVG at rest</td>
+              <td>Static only</td>
+              <td>Static only</td>
+              <td>Static (plus limited GIFs)</td>
+              <td>Preset timeline animations from web editor</td>
+              <td>Timeline playback; state machines in dotLottie</td>
+              <td>Built-in interactive state machines</td>
+            </tr>
+            <tr>
+              <th scope="row">Runtime dependencies</th>
+              <td class="col-oi">0 dependencies (vanilla ESM + WAAPI)</td>
+              <td>None (static files)</td>
+              <td>None (static files)</td>
+              <td>None (static files)</td>
+              <td>None for CSS/SVG; player needed for Lottie</td>
+              <td>lottie-web or dotlottie-web (WASM/ThorVG)</td>
+              <td>Rive runtime package (Canvas/WebGL2 + WASM)</td>
+            </tr>
+            <tr>
+              <th scope="row">Provenance &amp; agent skills</th>
+              <td class="col-oi">SHA-256 checksums + 3 MIT Markdown skills</td>
+              <td>None</td>
+              <td>None</td>
+              <td>None</td>
+              <td>None</td>
+              <td>None</td>
+              <td>None</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only tracing tools (potrace, GPL-2.0; sharp, Apache-2.0) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.</p>
+      </div>
+    </section>
+
+    <section class="band band-0" id="fit" aria-labelledby="h-fit">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-fit">When Open Illustration fits your project</h2>
+          <p class="section-summary">Open Illustration suits teams that want lightweight, theme-aware editorial artwork and verifiable files inside their own repository.</p>
+        </div>
+        <div class="fit-grid">
+        <article class="fit-cell">
+          <h3>You want monochrome artwork that follows light and dark themes automatically</h3>
+          <p>All 23 Command Space Ink SVGs are transparent path-only drawings using fill=&quot;currentColor&quot; with zero opaque white patches, so they flip cleanly between paper, white, and charcoal backgrounds.</p>
+        </article>
+        <article class="fit-cell">
+          <h3>You want hover and click motion with zero runtime packages</h3>
+          <p>Every scene stays an unmodified static SVG at rest with 0.00% rest delta, runs on a single-clock ES module engine using standard WAAPI, reverses at 1.4x on leave, and shuts off automatically when prefers-reduced-motion is active.</p>
+        </article>
+        <article class="fit-cell">
+          <h3>You need a standard MIT license and verifiable provenance</h3>
+          <p>Every SVG, PNG master, story module, React renderer, and agent skill is MIT-licensed in one Git repository, with SHA-256 digests and lossless subpath topology checked by npm test.</p>
+        </article>
+        <article class="fit-cell">
+          <h3>You work in plain HTML or React with TypeScript</h3>
+          <p>Mount static SVGs from any same-origin folder with zero build step, or import typed Illustration and LegacyIllustration components with optional React 18+ support and enforced micro-spot sizing.</p>
+        </article>
+        <article class="fit-cell span-2">
+          <h3>You extend the catalog with AI coding or design agents</h3>
+          <p>Three bundled MIT Markdown skills define visual grammar, optical sizes (64 x 48, 224 x 168, 520 x 390), Potrace tracing flags, spring presets, occlusion masks, and 7-frame filmstrip checks.</p>
+        </article>
+        </div>
+
+        <div class="section-head alt-heading">
+          <h2 id="h-alternatives">When another tool fits better</h2>
+          <p class="section-summary">Choose one of these alternatives when its catalog size, authoring app, or output format matches your needs.</p>
+        </div>
+        <div class="alt-list">
+        <div class="alt-row">
+          <h3 class="alt-name">unDraw</h3>
+          <p class="alt-body">Pick unDraw when you need a broad, ready-made gallery of hundreds of flat accent-colored static scenes right away and its custom license fits your product (with no redistribution or AI training).</p>
+        </div>
+        <div class="alt-row">
+          <h3 class="alt-name">Open Peeps and Open Doodles</h3>
+          <p class="alt-body">Pick Open Peeps or Open Doodles when you want CC0 public-domain character kits with native Figma, Sketch, or Adobe XD component libraries and interchangeable poses.</p>
+        </div>
+        <div class="alt-row">
+          <h3 class="alt-name">Storyset</h3>
+          <p class="alt-body">Pick Storyset when you want multi-style colorful illustrations customizable inside a browser editor with quick HTML, GIF, MP4, or Lottie exports, and either attribution or a paid license works for you.</p>
+        </div>
+        <div class="alt-row">
+          <h3 class="alt-name">Lottie (lottie-web and dotLottie)</h3>
+          <p class="alt-body">Pick Lottie when your motion designer already exports complex After Effects timelines to .json or .lottie files and you want shared playback across web, iOS, and Android runtimes.</p>
+        </div>
+        <div class="alt-row">
+          <h3 class="alt-name">Rive</h3>
+          <p class="alt-body">Pick Rive when you need full mesh deformation, skeletal rigging authored visually in a dedicated editor, or complex multi-input state machines running inside Canvas or WebGL2 via WASM.</p>
+        </div>
+        <div class="alt-row">
+          <h3 class="alt-name">UI icon libraries (such as Open Icon Library)</h3>
+          <p class="alt-body">Open Illustration targets editorial scenes from 64 x 48 micro-spots up to 520 x 390 canvases. For 16 to 24 px toolbar glyphs, chevrons, or navigation icons, use a dedicated icon library.</p>
+        </div>
+        <div class="alt-row">
+          <h3 class="alt-name">Figma-native kits or hosted CDNs</h3>
+          <p class="alt-body">Open Illustration ships no Figma, Sketch, Illustrator, Lottie, or Rive source files, and no hosted CDN or public API. Assets live in Git and are served from your own origin.</p>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-1" id="specs" aria-labelledby="h-specs">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-specs">Families, package exports, runtimes, and agent skills</h2>
+          <p class="section-summary">Install <code>@phil8-li/open-illustration</code> from its pinned GitHub tarball (commit <code>9c4e9ad</code>). The package defines 6 subpath exports with no root export.</p>
+        </div>
+
+        <h3 class="sub-heading">Illustration families</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Illustration families specification table">
+          <table class="support-table">
+            <caption>Specification of the three Open Illustration artwork families</caption>
+            <thead>
+              <tr>
+                <th scope="col">Family</th>
+                <th scope="col">Status</th>
+                <th scope="col">Count</th>
+                <th scope="col">Canvas</th>
+                <th scope="col">Color model</th>
+                <th scope="col">Stories</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <th scope="row">Command Space Ink</th>
+              <td>Active</td>
+              <td>23 scenes</td>
+              <td>1448 x 1086 (4:3)</td>
+              <td>Transparent &lt;g id=&quot;ink&quot; fill=&quot;currentColor&quot;&gt;</td>
+              <td>23 stories (20 Rung 1, 3 Rung 2)</td>
+            </tr>
+            <tr>
+              <th scope="row">Command Space Filled</th>
+              <td>Archived</td>
+              <td>4 scenes</td>
+              <td>400 x 300 (4:3)</td>
+              <td>CSS Color 5 oklch derived from --workspace-theme-color</td>
+              <td>4 stories (4 Rung 1, semantic data-layer groups)</td>
+            </tr>
+            <tr>
+              <th scope="row">Interface studies</th>
+              <td>Active</td>
+              <td>1 scene</td>
+              <td>1600 x 900 (16:9)</td>
+              <td>Fixed light mobile surface (#F5F5F7), no embedded text</td>
+              <td>1 story (Rung 1, banner dismiss and feed reflow)</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-heading">Package subpath exports</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Package subpath exports table">
+          <table class="support-table">
+            <caption>Subpath exports in @phil8-li/open-illustration package.json</caption>
+            <thead>
+              <tr>
+                <th scope="col">Subpath</th>
+                <th scope="col">Target</th>
+                <th scope="col">Runtime</th>
+                <th scope="col">Contents</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <th scope="row"><code>./react</code></th>
+              <td><code>./dist/ink.js (+ .d.ts)</code></td>
+              <td>React 18+ (optional peer)</td>
+              <td>Illustration, MicroSpotIllustration, IllustrationFrame, illustrationCatalog, illustrationSizeFor</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>./react/filled</code></th>
+              <td><code>./dist/filled/filled.js (+ .d.ts)</code></td>
+              <td>React 18+ (optional peer)</td>
+              <td>LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop)</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>./animation</code></th>
+              <td><code>./animation/index.mjs</code></td>
+              <td>Browser ES modules, zero deps</td>
+              <td>storyList and storiesByKey barrel for all 28 animation stories</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>./animation/*</code></th>
+              <td><code>./animation/*</code></td>
+              <td>Browser ES modules, zero deps</td>
+              <td>engine/player.mjs, engine/physics.mjs, engine/svg-rig.mjs, manifest.json, lab.html</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>./styles/*</code></th>
+              <td><code>./styles/*</code></td>
+              <td>Any static HTTP host or bundler</td>
+              <td>Raw SVGs, PNG masters, catalog.json, provenance.json, topology JSON, individual story modules</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>./package.json</code></th>
+              <td><code>./package.json</code></td>
+              <td>Node.js / bundlers</td>
+              <td>Package metadata and version lookup</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-heading">Supported runtimes and integration paths</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Supported runtimes table">
+          <table class="support-table">
+            <caption>How Open Illustration integrates with HTML, React, email, and AI agents</caption>
+            <thead>
+              <tr>
+                <th scope="col">Environment</th>
+                <th scope="col">Integration</th>
+                <th scope="col">Animation</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <th scope="row">Plain HTML and static sites</th>
+              <td>Serve SVGs from a same-origin path and mount &lt;svg&gt;&lt;use href=&quot;.../file.svg#ink&quot;/&gt;&lt;/svg&gt; or inline SVG</td>
+              <td>Import IllustrationMotionPlayer from animation/engine/player.mjs with ES modules</td>
+              <td>Requires HTTP/HTTPS for SVG &lt;use&gt; and fetch() (not file://)</td>
+            </tr>
+            <tr>
+              <th scope="row">React 18+ (Next.js, Vite, Remix)</th>
+              <td>Import Illustration from @phil8-li/open-illustration/react or LegacyIllustration from .../react/filled</td>
+              <td>Mount static SVG in a slot element and bind IllustrationMotionPlayer inside useEffect</td>
+              <td>Both entry points include &quot;use client&quot;; pass assetBase pointing to hosted Ink SVGs</td>
+            </tr>
+            <tr>
+              <th scope="row">Email and static raster outputs</th>
+              <td>Use the 23 matching 1448 x 1086 PNG masters in styles/command-space-ink/artwork/</td>
+              <td>Static raster only</td>
+              <td>Checked by SHA-256 checksums in provenance.json</td>
+            </tr>
+            <tr>
+              <th scope="row">AI coding and design agents</th>
+              <td>Load Markdown skill files from skills/ (Claude Code, Cursor, Codex, Gemini CLI, Copilot, Antigravity, OpenCode)</td>
+              <td>Follow Part B of skills/open-illustration or skills/command-space-illustration-animation</td>
+              <td>No MCP server or daemon; plain MIT Markdown files bundled in the package</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-heading">Bundled AI agent skills</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Bundled AI agent skills table">
+          <table class="support-table">
+            <caption>Three MIT-licensed Markdown agent skills bundled in Open Illustration</caption>
+            <thead>
+              <tr>
+                <th scope="col">Skill</th>
+                <th scope="col">Version</th>
+                <th scope="col">Files</th>
+                <th scope="col">Scope</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <th scope="row"><a href="https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md" target="_blank" rel="noopener"><code>open-illustration</code></a></th>
+              <td>1.1.0</td>
+              <td>5</td>
+              <td>Unified Part A (visual grammar, face canon, anti-repetition, tracing) and Part B (motion tiers, physics, rigging, blind-eval rubric)</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://github.com/phil8-li/open-illustration/blob/main/skills/command-space-illustrations/SKILL.md" target="_blank" rel="noopener"><code>command-space-illustrations</code></a></th>
+              <td>Bundled</td>
+              <td>1</td>
+              <td>Command Space Ink rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="https://github.com/phil8-li/open-illustration/blob/main/skills/command-space-illustration-animation/SKILL.md" target="_blank" rel="noopener"><code>command-space-illustration-animation</code></a></th>
+              <td>Bundled</td>
+              <td>3</td>
+              <td>12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-0" id="faq" aria-labelledby="h-faq">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="h-faq">Questions about Open Illustration</h2>
+          <p class="section-summary">Direct answers covering scope, dark mode, the animation engine, installation, licensing, peer comparisons, and contributing.</p>
+        </div>
+        <div class="qa-list">
+        <article class="qa-item">
+          <h3>What is Open Illustration?</h3>
+          <p class="qa-a">Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 28 editable SVG scenes, 23 matching PNG masters, 23 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.</p>
+        </article>
+        <article class="qa-item">
+          <h3>What problems does Open Illustration solve?</h3>
+          <p class="qa-a">It solves four common product-illustration issues: hardcoded colors that break in dark mode, heavy third-party animation players or ambient loops that slow pages down, custom gallery licenses that forbid redistribution in internal packages, and style drift when adding new scenes with contributors or AI agents.</p>
+        </article>
+        <article class="qa-item">
+          <h3>Who is Open Illustration for?</h3>
+          <p class="qa-a">It is built for product designers, design-system engineers, frontend and React developers, and builders using AI coding or design agents who need unbranded empty-state, onboarding, or feature-explainer illustrations that work in both light and dark themes.</p>
+        </article>
+        <article class="qa-item">
+          <h3>What artwork and capabilities are included?</h3>
+          <p class="qa-a">The catalog contains 28 scenes across three groups: 23 active Command Space Ink monochrome fude-ink scenes (2 micro-spot, 16 compact, 5 canvas) with 23 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story.</p>
+        </article>
+        <article class="qa-item">
+          <h3>How do the animation engine and reduced motion work?</h3>
+          <p class="qa-a">Every card renders unmodified static SVG markup at rest with zero extra DOM. On pointer hover, the engine waits 50 ms, swaps in a rigged SVG built from the scene's topology map, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce is active, playback stops automatically and static artwork stays visible.</p>
+        </article>
+        <article class="qa-item">
+          <h3>How do illustrations adapt to light mode, dark mode, and brand colors?</h3>
+          <p class="qa-a">Command Space Ink SVGs use transparent &lt;g id=&quot;ink&quot; fill=&quot;currentColor&quot;&gt; paths, so they inherit CSS text color directly (the React renderer sets color: var(--foreground)). Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7).</p>
+        </article>
+        <article class="qa-item">
+          <h3>What dependencies and versions does Open Illustration require?</h3>
+          <p class="qa-a">The shipped assets, animation engine, and topology maps have zero runtime dependencies. React 18+ is an optional peer dependency needed only for the ./react and ./react/filled exports. Node.js 24+ is declared in package.json for running local tests and TypeScript builds. Optional animation filmstrip verification also requires playwright-core and Chromium.</p>
+        </article>
+        <article class="qa-item">
+          <h3>How do I install Open Illustration?</h3>
+          <p class="qa-a">Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9c4e9ad25fd61a41328c18c4af7f9276766b3b9b. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/.</p>
+        </article>
+        <article class="qa-item">
+          <h3>How do I use Open Illustration in plain HTML, React, or with AI coding agents?</h3>
+          <p class="qa-a">Serve the SVG files from a same-origin HTTP route (not file://). In plain HTML, reference a scene with &lt;svg viewBox=&quot;0 0 1448 1086&quot;&gt;&lt;use href=&quot;/illustrations/welcome-v3.svg#ink&quot;/&gt;&lt;/svg&gt;. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md.</p>
+        </article>
+        <article class="qa-item">
+          <h3>What license covers Open Illustration and its tracing scripts?</h3>
+          <p class="qa-a">Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, animation engine, React renderers, and agent skills. Development-only tracing and inspection scripts depend on potrace (GPL-2.0) and sharp (Apache-2.0); neither is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project.</p>
+        </article>
+        <article class="qa-item">
+          <h3>How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?</h3>
+          <p class="qa-a">Open Illustration is much smaller than galleries like unDraw or Storyset (28 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library.</p>
+        </article>
+        <article class="qa-item">
+          <h3>How can I contribute a fix, scene, or animation story?</h3>
+          <p class="qa-a">Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New Ink scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), and src/ink-catalog.ts, analyzed for topology, and checked with npm test.</p>
+        </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-row">
+        <a class="brand" href="../"><img src="../site/favicon.svg" width="24" height="24" alt="">Open Illustration</a>
+        <ul class="footer-links">
+          <li><a href="../">Home</a></li>
+          <li><a href="../#browse">Browse scenes</a></li>
+          <li><a href="../#start">Get started</a></li>
+          <li><a href="../setup.md">Setup for agents</a></li>
+          <li><a href="../animation/lab.html">Animation lab</a></li>
+          <li><a href="index.md">Compare as Markdown</a></li>
+          <li><a href="../llms.txt">llms.txt</a></li>
+          <li><a href="../index.md">Markdown home</a></li>
+          <li><a href="https://github.com/phil8-li/open-illustration" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="../LICENSE">MIT License</a></li>
+        </ul>
+      </div>
+      <div class="footer-meta">
+        <span>Copyright (c) 2026 Haoyang Li. The Command Space name and marks identify the source project.</span>
+        <span>Updated <time datetime="2026-12-21">December 21, 2026</time></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("compare-theme-toggle");
+      if (!btn) return;
+      function sync() {
+        var dark = document.documentElement.dataset.theme === "dark";
+        btn.textContent = dark ? "Light" : "Dark";
+        btn.setAttribute("aria-pressed", String(dark));
+        btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      }
+      btn.addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("open-illustration-theme", next); } catch (e) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
+</body>
+</html>
