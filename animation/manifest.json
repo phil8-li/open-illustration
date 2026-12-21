@@ -1,5 +1,5 @@
 {
-  "count": 25,
+  "count": 28,
   "stories": [
     {
       "key": "ink/add-note-micro",
@@ -499,6 +499,103 @@
         {
           "at": 790,
           "label": "Bold emphasis ticks above the calendar pop sequentially outward right as the note presses cleanly onto the date"
+        }
+      ]
+    },
+    {
+      "key": "ink/note-taking",
+      "style": "ink",
+      "name": "note-taking",
+      "id": "A21",
+      "title": "Catch the thought",
+      "src": "artwork/note-taking-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "Rung 1 uses only the existing brush-pen artwork plus rest-hidden structural continuations: a notepad right-edge rim bridge concealed behind the pen's theme-neutral luminance occluder at rest, and two upper-tab root continuations tucked deeply behind a stationary notepad-rim slotClip. The rollerball lifts cleanly to the margin while the underline stays intact, resets right at touchdown, sweeps the underline across a 590 ms 3-phase penCruise glide on one shared progress evaluator locked 1:1 beneath the nib, lifts cleanly off the page so the one-shot return never erases ink, and cues a single lagged 36u perk on the upper sticky tab.",
+      "means": "An open top-spiral steno notepad with five bold wire rings, shorthand bullet rows, two staggered sticky tabs, and a clip-top rollerball pen: the pen lifts along a wrist arc, writes the quick capture underline strictly under its nib in one measured sweep, and lifts cleanly away as the upper sticky tab perks outward in delayed response before both settle smoothly to rest.",
+      "says": "Clip-top rollerball lifts to the margin, sweeps the shorthand underline cleanly under its nib, and lifts off the finished mark as the upper sticky tab perks outward on a calm paper lag before settling home.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1260,
+      "reducedMotion": "Static SVG fallback with no transforms; the spiral steno notepad, shorthand marks, staggered index tabs, and clip-top pen remain clear with motion off.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "Wrist lift & approach (0–15%): rollerball lifts cleanly off the page along a C1 curved arc to the left margin (-5.2° writing tilt) while the existing underline remains intact through 8% until pre-touchdown reset"
+        },
+        {
+          "at": 185,
+          "label": "Measured 3-phase capture sweep (15–62%): notepad cushions softly (2u) on touchdown as pen nib and underline reveal glide left-to-right across 590 ms on one shared penCruise progress curve"
+        },
+        {
+          "at": 775,
+          "label": "Clean lift-off & lagged tab accent (62–75%): pen lifts cleanly off the permanently inked line (+5.2° follow-through); 80 ms later the upper sticky tab perks 36u (-4.8°) outward along the pad normal"
+        },
+        {
+          "at": 900,
+          "label": "C2-feathered settle home (71–95%): pen and upper sticky tab decelerate monotonically on SPRINGS.home / SPRINGS.paperCalm with quintic feathering into exact rest before 96%"
+        }
+      ]
+    },
+    {
+      "key": "ink/document-writing",
+      "style": "ink",
+      "name": "document-writing",
+      "id": "A22",
+      "title": "Shape the draft",
+      "src": "artwork/document-writing-v1.svg",
+      "format": "compact",
+      "rung": 2,
+      "rungWhy": "Rung 2 adds one pure currentColor Tertiary-weight prose continuation (`draft-stroke`, 7.5 u) extending rightward from the resting split-nib contact so the act of drafting a real line across the tall standing manuscript reads unmistakably caption-free; all human limbs, pen geometry, interior barrel details, and the curled paper corner come directly from the brush-pen artwork with rest-hidden Rung-1 seam continuations and theme-neutral luminance occluders.",
+      "means": "A focused standing writer leans smoothly forward from planted feet, guiding an oversized split-nib fountain pen across a tall self-standing manuscript to extend the active paragraph line cleanly from under the nib tip while the curled lower corner settles gently into poised stillness.",
+      "says": "Writer leans calmly forward from locked feet to glide the oversized split-nib pen rightward across the manuscript, extending a crisp prose line directly from under the nib tip as the curled paper corner settles into poised stillness.",
+      "trigger": "hover",
+      "holds": true,
+      "duration": 1520,
+      "reducedMotion": "Static SVG fallback with no transforms; the standing writer, oversized split-nib fountain pen, and tall manuscript page remain clear with motion off.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "Grounded lean & draft launch (0–10%): planted feet stay locked as the upper torso leans calmly forward (+5.6°) and the split nib engages smoothly onto the active manuscript line"
+        },
+        {
+          "at": 85,
+          "label": "Focused gaze & rhythmic prose glide (6–95%): head trails 85 ms (+6.4°) tracking the nib as articulated right arm and two-handed fountain pen sweep +142 u rightward (~83% by 72%, final ~25 u gliding smoothly across 72%–95%) revealing the crisp Tertiary prose stroke directly from beneath the moving nib tip"
+        },
+        {
+          "at": 760,
+          "label": "Cotton-paper cushion & poised closure (50–98%): bottom-right manuscript curl responds with one calm SPRINGS.paperCalm settle while the writer eases nib pressure (-3.0 u) into composed editorial stillness"
+        }
+      ]
+    },
+    {
+      "key": "ink/legal-work",
+      "style": "ink",
+      "name": "legal-work",
+      "id": "A23",
+      "title": "Weigh the terms",
+      "src": "artwork/legal-work-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "All mechanical actors exist natively in the fude-ink artwork: the rigid crossbeam with its upright central pointer needle and dry-brush accents (#10, #23, #27), the left and right suspended folio pans (#9, #11, #15, #18, #22 and #5, #13, #14, #19), and the stationary stepped plinth, pillar, circular fulcrum bearing ring with center pin (#6, #20), and closed ribbed-spine law volume (#1, #2, #3, #7, #12, #17, #24, #29, #30). Concentric circular bearing overlap and solid-core hook tongues seal every joint seamlessly at 0.00% rest delta without added marks.",
+      "means": "A sculptural brass balance scale weighs two folded legal folios beside a closed ribbed-spine law volume: the beam dips deliberately to the left, counterswings past center in one diminishing right-side overshoot, and settles level against the fixed fulcrum center pin while both pans hang plumb.",
+      "says": "Balance beam and rigid central pointer tip left in weighted deliberation, sweep through one diminishing right-side overshoot with freely plumb hanging folio pans, and lock cleanly back to dead-level equilibrium beside the still law volume.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1640,
+      "reducedMotion": "Static SVG fallback with no transforms; the balanced scale, folded legal folios, and closed ribbed-spine law volume remain clear with motion off.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "Weighted deliberation (0–29%): crossbeam and rigid upright pointer tip deliberately left-down to -7.8° around the stationary fulcrum pin while both pans track their exact moving hooks and hang plumb with gentle trailing inertia"
+        },
+        {
+          "at": 475,
+          "label": "Diminishing counter-swing (29–70%): beam rises smoothly back through center (~915 ms) into one restrained +2.85° right-side overshoot, maintaining generous open air above the stationary law volume"
+        },
+        {
+          "at": 1150,
+          "label": "Equilibrium lock (70–96%): strictly monotonic near-critical SPRINGS.home convergence (ζ = 0.92) glides pointer and beam squarely to dead-level 0.00° against the fixed fulcrum bearing and settles both pans dead-plumb with zero idle swing"
         }
       ]
     },

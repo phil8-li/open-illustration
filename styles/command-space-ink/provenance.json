@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "family": "Playful ink · transparent SVG",
+  "family": "Playful ink \u00b7 transparent SVG",
   "date": "2026-12-14",
   "assetCatalog": "catalog.json",
   "provenance": "Editable SVG contours traced from reviewed generated ink masters. Raster predecessors remain available for provenance and email compatibility; app and sticker sheet use only transparent paths.",
@@ -272,6 +272,51 @@
       "rasterSha256": "210cd34034a9db4953097b311d7021636bf505b812c41860adf11000b6a5ef0f",
       "review": "2026-12-14: redrawn in original bold irregular fude brush-pen ink without any Command symbol; clear standalone story composition verified side-by-side against v1 masters across light and dark transparent path-only SVG renders and display sizes.",
       "svg": "artwork/add-note-micro-v2.svg"
+    },
+    "note-taking": {
+      "version": 1,
+      "sha256": "05dcba1867033285233098d777a29b133da89b8676ccff6b6940a43e983b4a26",
+      "source": "AI-generated ink master under Open Illustration Part A; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "first-project-micro",
+        "sign-in",
+        "welcome",
+        "notifications"
+      ],
+      "rasterSource": "artwork/note-taking-v1.png",
+      "rasterSha256": "5d218fc3f85614eabad633a1db08862fb2bf17aa8c957f0fbf87d7b4bece2391",
+      "review": "2026-12-20: Authored under Open Illustration Part A (Object Still Life archetype, casual capture register). Independent blind visual review recognized 'note-taking and recording ideas' on first pass (brand 8.5, composition 9.0, clarity 9.3, polarity/scale 8.8, animation-readiness 8.5); 77 Potrace contours preserve open spiral loops, two staggered tabs, and clip-top rollerball tip contact across light/dark and 160x120 delivery.",
+      "svg": "artwork/note-taking-v1.svg"
+    },
+    "document-writing": {
+      "version": 1,
+      "sha256": "37a6f6413d9fa1a4f24d4dcc417bc21e454c25247a4ae9123c6f63c6cf521c57",
+      "source": "AI-generated ink master under Open Illustration Part A; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "first-project-micro",
+        "sign-in",
+        "welcome",
+        "notifications"
+      ],
+      "rasterSource": "artwork/document-writing-v1.png",
+      "rasterSha256": "56a4382c1ca3a933724bc8b67b5d5c9c7729a6fe3046a762dd6e479781b4721c",
+      "review": "2026-12-20: Authored under Open Illustration Part A (Full-Body Editorial Figure + Oversized Craft Prop, focused craft register). R1 caught realistic face/contour drift (brand 7.0); targeted R2 aligned to unified quiet single-dot-eye profile canon and bold directional fude dry-brush contours. Independent blind R2 review recognized 'writing or drafting a document with an oversized fountain pen' (brand 8.5, composition 9.0, clarity 9.0, polarity/scale 9.0); 136 Potrace contours with clean split nib contact and grounded shoes.",
+      "svg": "artwork/document-writing-v1.svg"
+    },
+    "legal-work": {
+      "version": 1,
+      "sha256": "6fb64fbcb114f8ea6012f0e78330f3f505bb892c3c3b307ed42360b33a478a4e",
+      "source": "AI-generated ink master under Open Illustration Part A; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "first-project-micro",
+        "sign-in",
+        "welcome",
+        "notifications"
+      ],
+      "rasterSource": "artwork/legal-work-v1.png",
+      "rasterSha256": "b2624a60eb7b762a6b3e38695bc95342f496f6841d895ee43345dcf0e6f73c5a",
+      "review": "2026-12-20: Authored under Open Illustration Part A (Sculptural Symbolic Instrument, solemn gravitas register). Independent blind visual review recognized 'balanced scales holding documents beside a closed book \u2014 fairness, impartial evaluation, established rules' on first pass (brand 8.1, composition 8.7, clarity 8.5, polarity/scale 9.0, animation-readiness 8.6); 108 Potrace contours keep wide-open triangular suspension windows and carved plinth dry-brush highlights balanced in light and dark mode.",
+      "svg": "artwork/legal-work-v1.svg"
     }
   }
 }

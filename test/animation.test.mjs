@@ -18,9 +18,12 @@ const STYLE_DIRS = {
   study: "styles/interface-studies/",
 }
 
-test("animation manifest covers all 25 illustrations with valid metadata", async () => {
-  assert.equal(manifest.count, 25)
-  assert.equal(manifest.stories.length, 25)
+const EXPECTED_INK = Object.keys(inkCatalog).length
+const EXPECTED_TOTAL = EXPECTED_INK + filledArchiveFiles.length + 1
+
+test("animation manifest covers all illustrations with valid metadata", async () => {
+  assert.equal(manifest.count, EXPECTED_TOTAL)
+  assert.equal(manifest.stories.length, EXPECTED_TOTAL)
 
   const expectedKeys = [
     ...Object.keys(inkCatalog).map((name) => `ink/${name}`),
@@ -29,7 +32,7 @@ test("animation manifest covers all 25 illustrations with valid metadata", async
   ].sort()
 
   const actualKeys = manifest.stories.map((story) => story.key)
-  assert.equal(new Set(actualKeys).size, 25, "manifest keys must be unique")
+  assert.equal(new Set(actualKeys).size, EXPECTED_TOTAL, "manifest keys must be unique")
   assert.deepEqual([...actualKeys].sort(), expectedKeys)
 
   const counts = { ink: 0, filled: 0, study: 0 }
@@ -70,13 +73,13 @@ test("animation manifest covers all 25 illustrations with valid metadata", async
     assert.match(svgText, /<svg\b/, `${story.key} static fallback SVG must exist`)
   }
 
-  assert.deepEqual(counts, { ink: 20, filled: 4, study: 1 })
+  assert.deepEqual(counts, { ink: EXPECTED_INK, filled: filledArchiveFiles.length, study: 1 })
 })
 
 test("every Ink topology JSON preserves 100% of static SVG subpaths and every story references valid island IDs", async () => {
   const { storiesByName: inkStories } = await import("../styles/command-space-ink/animation/index.mjs")
   const inkNames = Object.keys(inkCatalog)
-  assert.equal(inkNames.length, 20)
+  assert.equal(inkNames.length, EXPECTED_INK)
 
   for (const name of inkNames) {
     const asset = inkCatalog[name]
@@ -159,8 +162,8 @@ test("every Ink topology JSON preserves 100% of static SVG subpaths and every st
 
 test("every story module imports cleanly, matches manifest metadata, and exports animate(stage, ctx)", async () => {
   const { storyList, storiesByKey } = await import("../animation/index.mjs")
-  assert.equal(storyList.length, 25)
-  assert.equal(Object.keys(storiesByKey).length, 25)
+  assert.equal(storyList.length, EXPECTED_TOTAL)
+  assert.equal(Object.keys(storiesByKey).length, EXPECTED_TOTAL)
 
   const manifestByKey = new Map(manifest.stories.map((entry) => [entry.key, entry]))
 

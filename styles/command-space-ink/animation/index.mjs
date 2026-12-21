@@ -14,6 +14,9 @@ import story_notifications from "./stories/notifications.mjs";
 import story_chats from "./stories/chats.mjs";
 import story_recents from "./stories/recents.mjs";
 import story_automations from "./stories/automations.mjs";
+import story_note_taking from "./stories/note-taking.mjs";
+import story_document_writing from "./stories/document-writing.mjs";
+import story_legal_work from "./stories/legal-work.mjs";
 import story_welcome_canvas from "./stories/welcome-canvas.mjs";
 import story_chats_canvas from "./stories/chats-canvas.mjs";
 import story_notifications_canvas from "./stories/notifications-canvas.mjs";
@@ -36,6 +39,9 @@ export const storiesByName = {
   "chats": story_chats,
   "recents": story_recents,
   "automations": story_automations,
+  "note-taking": story_note_taking,
+  "document-writing": story_document_writing,
+  "legal-work": story_legal_work,
   "welcome-canvas": story_welcome_canvas,
   "chats-canvas": story_chats_canvas,
   "notifications-canvas": story_notifications_canvas,
@@ -43,5 +49,5 @@ export const storiesByName = {
   "automations-canvas": story_automations_canvas,
 };
 
-export const storyList = [story_add_note_micro, story_first_project_micro, story_artifacts, story_memory, story_team, story_welcome, story_context, story_first_project, story_share, story_collaboration, story_sign_in, story_notifications, story_chats, story_recents, story_automations, story_welcome_canvas, story_chats_canvas, story_notifications_canvas, story_recents_canvas, story_automations_canvas];
+export const storyList = [story_add_note_micro, story_first_project_micro, story_artifacts, story_memory, story_team, story_welcome, story_context, story_first_project, story_share, story_collaboration, story_sign_in, story_notifications, story_chats, story_recents, story_automations, story_note_taking, story_document_writing, story_legal_work, story_welcome_canvas, story_chats_canvas, story_notifications_canvas, story_recents_canvas, story_automations_canvas];
 export default storiesByName;

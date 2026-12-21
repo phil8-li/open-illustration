@@ -227,7 +227,7 @@ export default storiesByKey;
       {
         ok,
         count: allMeta.length,
-        expected: 25,
+        expected: FAMILIES.reduce((sum, f) => sum + f.expected.length, 0),
         missing,
         errors,
       },
