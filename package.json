@@ -43,7 +43,16 @@
     "./catalog": {
       "types": "./dist/ink-catalog.d.ts",
       "default": "./dist/ink-catalog.js"
-    }
+    },
+    "./html": {
+      "types": "./dist/html.d.ts",
+      "default": "./dist/html.js"
+    },
+    "./email": {
+      "types": "./dist/email.d.ts",
+      "default": "./dist/email.js"
+    },
+    "./animation/lazy": "./animation/lazy.mjs"
   },
   "engines": {
     "node": ">=24"
