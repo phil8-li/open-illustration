@@ -8,7 +8,7 @@
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a`
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-22
 
 ## Side-by-side comparison
 
@@ -55,12 +55,15 @@
 
 | Subpath | Target | Runtime | Contents |
 | --- | --- | --- | --- |
-| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | illustrationNames, illustrationCatalog, illustrationAsset, illustrationWidths, illustrationSizeFor (metadata, raster fallbacks, size rules) |
-| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration, MicroSpotIllustration, IllustrationFrame, illustrationCatalog, illustrationSizeFor |
+| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, selectIllustrationVariant, buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
+| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, responsive <picture> (WebP/PNG light+dark), and <img> with zero-CLS framing |
+| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output with explicit dimensions and inline styles |
+| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, picture, img, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
 | `./animation` | `./animation/index.mjs` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation for single-scene on-demand playback |
 | `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs, engine/physics.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
-| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Raw SVGs, PNG masters, catalog.json, provenance.json, topology JSON, individual story modules |
+| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP responsive variants, catalog.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 
 ## Supported runtimes and integration paths

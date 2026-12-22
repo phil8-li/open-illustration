@@ -1,9 +1,10 @@
-import { type IllustrationRef, type IllustrationSize } from "./ink-catalog.js";
+import { type IllustrationRef, type IllustrationSize, type IllustrationTone } from "./ink-catalog.js";
 export interface EmailIllustrationOptions {
     name: IllustrationRef;
     size?: IllustrationSize;
     width?: number;
     dpr?: number;
+    tone?: IllustrationTone;
     assetBase: string;
     variantBase?: string;
     alt?: string;

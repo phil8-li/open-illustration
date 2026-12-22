@@ -9,12 +9,9 @@ import { pictureSources, type IllustrationHtmlOptions } from "./html.js"
 
 export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-catalog.js"
 export type { MicroSpotAction, IllustrationName, IllustrationRef, IllustrationSize } from "./ink-catalog.js"
-// `LegacyIllustration` is deliberately NOT re-exported here. It is review-only
-// art — scripts/verify-illustration-tokens.mjs rejects it outside src/app/ds and
-// src/app/tune — and re-exporting it from the product barrel pulled legacy.tsx
-// and its three-module subtree into the first-frame graph for every surface that
-// imports an illustration. The one reviewer page imports it from "./legacy"
-// directly, as tests/unit/illustration-contract.test.mjs already does.
+// `LegacyIllustration` stays on `@phil8-li/open-illustration/react/filled` so
+// importing monochrome ink illustrations does not pull archived filled artwork
+// or its texture helpers into the bundle.
 
 /** Shared by loaded art and account-data placeholders. Artwork never shifts the host. */
 function frameStyle(size: IllustrationSize): CSSProperties {
@@ -26,7 +23,7 @@ export function IllustrationFrame({ size = "spot", children }: { size?: Illustra
 }
 
 export interface IllustrationProps extends Pick<IllustrationHtmlOptions,
-  "name" | "size" | "assetBase" | "variantBase" | "delivery" | "tone" | "dpr" | "loading" | "decoding"> {
+  "name" | "size" | "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "loading" | "decoding"> {
   label?: string
   fallback?: ReactNode
   onError?: () => void
@@ -69,7 +66,7 @@ export function Illustration(props: IllustrationProps) {
   const format = delivery === "picture" || delivery === "img" ? "png" : delivery
   const variant = selectIllustrationVariant(props.name, { ...props, format })
   if (format === "png") {
-    return <RasterIllustration key={`${delivery}:${variant.src}`} {...props} label={label} variant={variant} />
+    return <RasterIllustration key={`${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}`} {...props} label={label} variant={variant} />
   }
   const { name, size: resolvedSize } = variant
   const asset = illustrationAsset(name)
@@ -79,7 +76,7 @@ export function Illustration(props: IllustrationProps) {
     width="100%"
     height="100%"
     display="block"
-    style={{ ...frameStyle(resolvedSize), color: variant.tone === "light-ink" ? "#fdfbf6" : "var(--foreground)" }}
+    style={{ ...frameStyle(resolvedSize), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }}
     data-illustration-frame={resolvedSize}
     data-illustration={name}
     aria-hidden={label ? undefined : true}

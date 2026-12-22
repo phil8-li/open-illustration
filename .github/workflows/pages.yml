@@ -57,6 +57,8 @@ jobs:
             --include '/styles/command-space-ink/provenance.json' \
             --include '/styles/command-space-ink/artwork/' \
             --include '/styles/command-space-ink/artwork/**' \
+            --include '/styles/command-space-ink/variants/' \
+            --include '/styles/command-space-ink/variants/**' \
             --include '/styles/command-space-ink/animation/' \
             --include '/styles/command-space-ink/animation/**' \
             --include '/styles/command-space-filled/' \

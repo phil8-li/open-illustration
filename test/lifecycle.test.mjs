@@ -1069,3 +1069,52 @@ test("animation/lazy.mjs loads only the requested story, rejects traversal, skip
     env.restore();
   }
 });
+
+test("rebinding an active host restores static SVG before capturing staticNode, and lazy seek respects reduced motion and rejects inherited style keys", async () => {
+  assert.equal(storyModuleRelativePath("constructor/welcome"), null);
+  assert.equal(storyModuleRelativePath("toString/welcome"), null);
+
+  const env = createMockBrowserEnv({ reducedMotion: false });
+  try {
+    env.installMinimalInkFetch();
+    const story = makeTestStory("ink/rebind-test", { holds: true, duration: 800 });
+    const player = new IllustrationMotionPlayer({ "ink/rebind-test": story }, { baseUrl: "." });
+    const tile = env.createTile("ink/rebind-test");
+    const firstUnbind = player.bindHost(tile.host, tile.slot, "ink/rebind-test");
+    const run = await player.playSlot(tile.slot, { restart: true });
+    assert.ok(run);
+    assert.notEqual(tile.slot.firstElementChild, tile.staticSvg, "rig stage should be mounted while playing");
+
+    // Rebind the same host/slot during active playback — must restore staticSvg BEFORE capturing staticNode
+    const secondUnbind = player.bindHost(tile.host, tile.slot, "ink/rebind-test");
+    assert.equal(tile.slot.firstElementChild, tile.staticSvg);
+    assert.equal(tile.slot._oiStaticNode, tile.staticSvg);
+
+    firstUnbind();
+    secondUnbind();
+    player.destroy();
+  } finally {
+    env.restore();
+  }
+
+  const rmEnv = createMockBrowserEnv({ reducedMotion: true });
+  try {
+    rmEnv.installMinimalInkFetch();
+    let loaderCalls = 0;
+    const lazy = createLazyIllustrationPlayer({
+      baseUrl: ".",
+      storyLoader: async () => {
+        loaderCalls += 1;
+        return makeTestStory("ink/welcome");
+      },
+    });
+    const tile = rmEnv.createTile("ink/welcome");
+    lazy.bindHost(tile.host, tile.slot, "ink/welcome");
+    const seekRun = await lazy.seekKey("ink/welcome", 120);
+    assert.equal(seekRun, null);
+    assert.equal(loaderCalls, 0, "reduced-motion seekKey must not fetch story module");
+    lazy.destroy();
+  } finally {
+    rmEnv.restore();
+  }
+});

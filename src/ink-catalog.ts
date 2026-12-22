@@ -223,22 +223,27 @@ export const microSpotIllustrations = {
 } as const satisfies Record<string, IllustrationName>
 export type MicroSpotAction = keyof typeof microSpotIllustrations
 
-export function isMicroSpotIllustration(name: IllustrationName): boolean {
-  return Object.values(microSpotIllustrations).some((master) => master === name)
+export function isMicroSpotIllustration(name: IllustrationRef): boolean {
+  const canonical = resolveIllustrationName(name)
+  return Object.values(microSpotIllustrations).some((master) => master === canonical)
 }
 
 /** Micro compositions and larger stories cannot silently trade display sizes. */
-export function illustrationSizeFor(name: IllustrationName, requested?: IllustrationSize): IllustrationSize {
-  const micro = isMicroSpotIllustration(name)
+export function illustrationSizeFor(name: IllustrationRef, requested?: IllustrationSize): IllustrationSize {
+  const canonical = resolveIllustrationName(name)
+  const micro = isMicroSpotIllustration(canonical)
   const size = requested ?? (micro ? "micro-spot" : "spot")
+  if (!Object.hasOwn(illustrationWidths, size)) {
+    throw new Error(`Unknown illustration size "${size}"`)
+  }
   if (micro !== (size === "micro-spot")) {
-    throw new Error(`Illustration ${name} cannot use ${size}: micro-spots require a dedicated micro master and frame`)
+    throw new Error(`Illustration ${canonical} cannot use ${size}: micro-spots require a dedicated micro master and frame`)
   }
   return size
 }
 
-export function illustrationAsset(name: IllustrationName) {
-  return illustrationCatalog[name]
+export function illustrationAsset(name: IllustrationRef) {
+  return illustrationCatalog[resolveIllustrationName(name)]
 }
 
 export const CATALOG_SCHEMA_VERSION = 1

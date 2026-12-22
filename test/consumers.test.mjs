@@ -4,8 +4,8 @@ import test from "node:test"
 import {
   CATALOG_LICENSE, CATALOG_SCHEMA_VERSION, CATALOG_VERSION, buildIllustrationSrcSet,
   getCatalogManifest, illustrationAliases, illustrationAsset, illustrationFormatFor,
-  illustrationNames, illustrationVariantWidths, illustrationWidths, resolveIllustrationName,
-  selectIllustrationVariant,
+  illustrationNames, illustrationSizeFor, illustrationVariantWidths, illustrationWidths,
+  resolveIllustrationName, selectIllustrationVariant,
 } from "@phil8-li/open-illustration/catalog"
 import { renderIllustrationHtml } from "@phil8-li/open-illustration/html"
 import { renderEmailIllustrationHtml } from "@phil8-li/open-illustration/email"
@@ -71,10 +71,15 @@ test("aliases resolve without changing the asset inventory or accepting inherite
 
 test("compositions reject invalid frames and explicit widths across consumers", () => {
   for (const [name, size] of [["doorway", "micro-spot"], ["add-note", "inline"]]) {
+    assert.throws(() => illustrationSizeFor(name, size), /micro-spot/)
     assert.throws(() => renderIllustrationHtml({ name, size }), /micro-spot/)
     assert.throws(() => renderEmailIllustrationHtml({ name, size, assetBase }), /micro-spot/)
     assert.throws(() => Illustration({ name, size }), /micro-spot/)
   }
+  assert.throws(() => illustrationSizeFor("unknown-scene", "spot"), /Unknown illustration/)
+  assert.throws(() => illustrationSizeFor("welcome", "bogus"), /Unknown illustration size/)
+  assert.equal(illustrationSizeFor("add-note"), "micro-spot")
+  assert.equal(illustrationSizeFor("doorway"), "spot")
   for (const [name, targetWidth] of [["doorway", 72], ["welcome-canvas", 64], ["add-note", 97]]) {
     assert.throws(() => selectIllustrationVariant(name, { targetWidth }), /targetWidth/)
     assert.throws(() => buildIllustrationSrcSet(name, { targetWidth }), /targetWidth/)
@@ -185,17 +190,19 @@ test("mail uses a 2x PNG by default, explicit dimensions, presentation table and
   const email = renderEmailIllustrationHtml({ name: "doorway", assetBase, caption, alt: ` A door & "pencil" `, padding: 8, borderRadius: 12 })
   assert.equal(email.src, `${assetBase}variants/png/welcome-448w.png`)
   assert.deepEqual([email.width, email.height, email.naturalWidth, email.naturalHeight], [224, 168, 448, 336])
-  assert.match(email.html, /^<table role="presentation"/)
+  assert.match(email.html, /^<table role="presentation" align="center" width="240"/)
   assert.match(email.html, /bgcolor="#fdfbf6".*padding:8px;border-radius:12px;mso-line-height-rule:exactly/)
   assert.match(email.html, /width="224" height="168" border="0" alt="A door &amp; &quot;pencil&quot;"/)
   assert.ok(email.html.includes("display:block;width:100%;max-width:224px;height:auto;border:0;outline:none;text-decoration:none;"))
   assert.match(email.html, /word-break:break-word;overflow-wrap:anywhere;/)
   assert.match(email.html, /&lt;script&gt;/)
   assert.doesNotMatch(email.html, /<script|svg|webp|var\(|srcset|<picture|aria-hidden/i)
+  const darkMail = renderEmailIllustrationHtml({ name: "welcome", assetBase, tone: "light-ink", surface: "transparent" })
+  assert.equal(darkMail.src, `${assetBase}variants/png/welcome-448w-dark.png`)
   const transparent = renderEmailIllustrationHtml({ name: "add-note", assetBase, surface: "transparent", alt: "  ", align: "left", dpr: 3 })
-  assert.match(transparent.html, /align="left".*192w.png" width="64" height="48" border="0" alt="" role="presentation"/)
+  assert.match(transparent.html, /align="left" width="64".*192w.png" width="64" height="48" border="0" alt="" role="presentation"/)
   assert.doesNotMatch(transparent.html, /bgcolor|background-color/)
-  for (const invalid of [{ align: '" onclick="' }, { padding: -2 }, { backgroundColor: "red;display:none" }]) {
+  for (const invalid of [{ align: '" onclick="' }, { padding: -2 }, { backgroundColor: "red;display:none" }, { surface: "solid" }]) {
     assert.throws(() => renderEmailIllustrationHtml({ name: "welcome", assetBase, ...invalid }))
   }
 })
@@ -214,6 +221,13 @@ test("React retains original SVG output and micro action semantics", () => {
   const micro = MicroSpotIllustration({ action: "create-project" })
   assert.equal(micro.props.name, "first-project-micro")
   assert.equal(micro.type(micro.props).props.style.maxWidth, 64)
+  const lightInkHtml = renderIllustrationHtml({ name: "welcome", tone: "light-ink" })
+  assert.match(lightInkHtml.html, /color:#f4ecde/)
+  const lightInkReact = Illustration({ name: "welcome", tone: "light-ink" })
+  assert.equal(lightInkReact.props.style.color, "#f4ecde")
+  const picNoDark = Illustration({ name: "welcome", delivery: "picture", darkTone: "none" })
+  const picWithDark = Illustration({ name: "welcome", delivery: "picture", darkTone: "light-ink" })
+  assert.notEqual(picNoDark.key, picWithDark.key)
   const frame = IllustrationFrame({ size: "canvas" })
   assert.equal(frame.props.style.minWidth, 0)
   assert.equal(frame.props.style.maxWidth, 520)

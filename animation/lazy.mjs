@@ -43,9 +43,8 @@ export function storyModuleRelativePath(storyKey) {
   const parts = storyKey.split("/");
   if (parts.length !== 2) return null;
   const [style, name] = parts;
-  const dir = STYLE_STORY_DIRS[style];
-  if (!dir || !VALID_STORY_NAME_RE.test(name)) return null;
-  return `${dir}/${name}.mjs`;
+  if (!Object.hasOwn(STYLE_STORY_DIRS, style) || !VALID_STORY_NAME_RE.test(name)) return null;
+  return `${STYLE_STORY_DIRS[style]}/${name}.mjs`;
 }
 
 /**
@@ -130,9 +129,8 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
   }
 
   async playSlot(slot, opts = {}) {
-    if (this._destroyed || !this.enabled) return null;
+    if (this._destroyed || !this.enabled || prefersReducedMotion()) return null;
     const seekMs = opts.seekMs ?? null;
-    if (seekMs === null && prefersReducedMotion()) return null;
     if (seekMs === null && this.respectVisibility && isDocumentHidden()) return null;
     if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
 
@@ -159,8 +157,7 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
       if (!pending || pending.token !== token) return null;
       this._deletePendingBuild(slot);
 
-      if (this._destroyed || !this.enabled || !slot.isConnected) return null;
-      if (seekMs === null && prefersReducedMotion()) return null;
+      if (this._destroyed || !this.enabled || prefersReducedMotion() || !slot.isConnected) return null;
       if (seekMs === null && this.respectVisibility && isDocumentHidden()) return null;
       if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
       if (effectiveIntent === "hover") {

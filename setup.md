@@ -8,8 +8,8 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: Haoyang (Phil) Li (`phil8-li`)
 - Pinned commit: `0148d82ca2eb418e8dff98b464300d04a886742a` (2026-12-21)
-- Runtime dependencies: 0 (packed tarball: 6.8 MB, 8.9 MB unpacked, 145 files)
-- Last updated: 2026-12-21
+- Runtime dependencies: 0 (packed tarball: 8.9 MB, 12.5 MB unpacked, 443 files)
+- Last updated: 2026-12-22
 
 ## 1. Check prerequisites
 
@@ -144,27 +144,30 @@ node -e 'const fs=require("node:fs"); const c=JSON.parse(fs.readFileSync("node_m
 
 Expected output: `{ ink: 23, stories: 28, reactDist: true }`. Also confirm `public/illustrations/welcome-v3.svg` exists if you copied static assets.
 
-For a cloned repository (Option B): confirm `npm test` reports **8 passing tests** (0 failed).
+For a cloned repository (Option B): confirm `npm test` reports **35 passing tests** (0 failed).
 
 ## 7. Package exports reference
 
 | Export subpath | Target | Runtime | Contents |
 | --- | --- | --- | --- |
-| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | illustrationNames, illustrationCatalog, illustrationAsset, illustrationWidths, illustrationSizeFor (metadata, raster fallbacks, size rules) |
-| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration, MicroSpotIllustration, IllustrationFrame, illustrationCatalog, illustrationSizeFor |
+| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, selectIllustrationVariant, buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
+| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, responsive <picture> (WebP/PNG light+dark), and <img> with zero-CLS framing |
+| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output with explicit dimensions and inline styles |
+| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, picture, img, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
 | `./animation` | `./animation/index.mjs` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation for single-scene on-demand playback |
 | `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs, engine/physics.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
-| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Raw SVGs, PNG masters, catalog.json, provenance.json, topology JSON, individual story modules |
+| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP responsive variants, catalog.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 
 ## 8. If a step fails
 
-- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/${entity.pinnedCommit}` URL instead.
+- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a` URL instead.
 - **Blank SVG when opening an HTML file directly:** `<use href="...#ink"/>` is blocked over `file://` due to browser origin rules. Serve over `http://127.0.0.1` or `http://localhost`.
 - **Ink SVG appears invisible or wrong color in React:** `Illustration` sets `color: var(--foreground)`. Define `--foreground` on `:root` or a parent element.
 - **Standalone Filled archive SVG looks missing or transparent:** Define `--workspace-theme-color` (or `--sem-background-inverse`) on a parent element; archive SVGs use CSS Color 5 `oklch(from ...)` with no fallback hex.
-- **`ERR_MODULE_NOT_FOUND: Cannot find package 'react'` during `npm test`:** Run `npm ci` first (${entity.counts.testCases - 2} of ${entity.counts.testCases} tests have zero deps; 2 renderer tests import `react`).
+- **`ERR_MODULE_NOT_FOUND: Cannot find package 'react'` during `npm test`:** Run `npm ci` first (most tests have zero deps; React renderer tests import `react`).
 - **`verify-animations.mjs` reports missing `playwright-core`:** `playwright-core` is intentionally omitted from `devDependencies`. Install it separately or pass `PLAYWRIGHT_CORE_PATH=/path/to/playwright-core`.
 - **Anything else:** Stop and show the user the exact failing command and its last lines of stderr. Do not guess alternative package names or unverified APIs.
 

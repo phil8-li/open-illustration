@@ -83,7 +83,7 @@
         "28 interactive hover and click animation stories (97 beats, 1,080 to 1,760 ms) with 50 ms hover intent, 1.4x reverse on leave, and unmodified static SVG rest state",
         "Automatic prefers-reduced-motion shutdown plus explicit static mode support",
         "4 archived theme-aware filled color compositions driven by --workspace-theme-color with CSS Color 5 relative oklch and oklab mixing",
-        "React-free ./catalog entry plus optional React 18+ subpath exports (./react and ./react/filled) with TypeScript declarations and enforced micro-spot vs non-micro sizing",
+        "React-free ./catalog, ./html, and ./email entries plus optional React 18+ subpath exports (./react, ./react/filled) and ./animation/lazy with TypeScript declarations and enforced micro-spot vs non-micro sizing",
         "3 MIT-licensed Markdown AI agent skills (9 files) for creating, reviewing, tracing, and animating matching illustrations"
       ],
       "author": {
@@ -95,7 +95,7 @@
       "sameAs": [
         "https://github.com/phil8-li/open-illustration"
       ],
-      "dateModified": "2026-12-21"
+      "dateModified": "2026-12-22"
     },
     {
       "@type": "WebPage",
@@ -110,7 +110,7 @@
         "@id": "https://phil8-li.github.io/open-illustration/#open-illustration"
       },
       "inLanguage": "en",
-      "dateModified": "2026-12-21"
+      "dateModified": "2026-12-22"
     },
     {
       "@type": "BreadcrumbList",
@@ -718,8 +718,8 @@
           <a class="btn btn-secondary" href="https://github.com/phil8-li/open-illustration" target="_blank" rel="noopener">View on GitHub</a>
         </div>
         <div class="meta-strip">
-          <span>Updated <time datetime="2026-12-21">December 21, 2026</time></span>
-          <span>MIT License · 0 runtime dependencies · 8 passing tests</span>
+          <span>Updated <time datetime="2026-12-22">December 22, 2026</time></span>
+          <span>MIT License · 0 runtime dependencies · 35 passing tests</span>
           <a href="index.md">Read as Markdown</a>
           <a href="../llms.txt">llms.txt</a>
         </div>
@@ -906,7 +906,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="h-specs">Families, package exports, runtimes, and agent skills</h2>
-          <p class="section-summary">Install <code>@phil8-li/open-illustration</code> from its pinned GitHub tarball (commit <code>0148d82</code>). The package defines 7 subpath exports with no root export.</p>
+          <p class="section-summary">Install <code>@phil8-li/open-illustration</code> from its pinned GitHub tarball (commit <code>0148d82</code>). The package defines 10 subpath exports with no root export.</p>
         </div>
 
         <h3 class="sub-heading">Illustration families</h3>
@@ -969,13 +969,25 @@
               <th scope="row"><code>./catalog</code></th>
               <td><code>./dist/ink-catalog.js (+ .d.ts)</code></td>
               <td>Any JS runtime, no React</td>
-              <td>illustrationNames, illustrationCatalog, illustrationAsset, illustrationWidths, illustrationSizeFor (metadata, raster fallbacks, size rules)</td>
+              <td>Versioned v1.1.0 catalog, aliases, selectIllustrationVariant, buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>./html</code></th>
+              <td><code>./dist/html.js (+ .d.ts)</code></td>
+              <td>Any JS runtime, no React</td>
+              <td>renderIllustrationHtml for static SVG, optimized SVG, responsive &lt;picture&gt; (WebP/PNG light+dark), and &lt;img&gt; with zero-CLS framing</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>./email</code></th>
+              <td><code>./dist/email.js (+ .d.ts)</code></td>
+              <td>Any JS runtime, no React</td>
+              <td>renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output with explicit dimensions and inline styles</td>
             </tr>
             <tr>
               <th scope="row"><code>./react</code></th>
               <td><code>./dist/ink.js (+ .d.ts)</code></td>
               <td>React 18+ (optional peer)</td>
-              <td>Illustration, MicroSpotIllustration, IllustrationFrame, illustrationCatalog, illustrationSizeFor</td>
+              <td>Illustration (svg, svg-optimized, picture, img, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers</td>
             </tr>
             <tr>
               <th scope="row"><code>./react/filled</code></th>
@@ -990,6 +1002,12 @@
               <td>storyList and storiesByKey barrel for all 28 animation stories</td>
             </tr>
             <tr>
+              <th scope="row"><code>./animation/lazy</code></th>
+              <td><code>./animation/lazy.mjs (+ .d.ts)</code></td>
+              <td>Browser ES modules, zero deps</td>
+              <td>loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation for single-scene on-demand playback</td>
+            </tr>
+            <tr>
               <th scope="row"><code>./animation/*</code></th>
               <td><code>./animation/*</code></td>
               <td>Browser ES modules, zero deps</td>
@@ -999,7 +1017,7 @@
               <th scope="row"><code>./styles/*</code></th>
               <td><code>./styles/*</code></td>
               <td>Any static HTTP host or bundler</td>
-              <td>Raw SVGs, PNG masters, catalog.json, provenance.json, topology JSON, individual story modules</td>
+              <td>Original SVGs, PNG masters, prebuilt SVG/PNG/WebP responsive variants, catalog.json, provenance.json, topology JSON, story modules</td>
             </tr>
             <tr>
               <th scope="row"><code>./package.json</code></th>
@@ -1168,7 +1186,7 @@
       </div>
       <div class="footer-meta">
         <span>Copyright (c) 2026 Haoyang Li. The Command Space name and marks identify the source project.</span>
-        <span>Updated <time datetime="2026-12-21">December 21, 2026</time></span>
+        <span>Updated <time datetime="2026-12-22">December 22, 2026</time></span>
       </div>
     </div>
   </footer>

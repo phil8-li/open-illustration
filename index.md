@@ -12,7 +12,7 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-illustration/llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
 - **Animation lab:** [https://phil8-li.github.io/open-illustration/animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-22
 
 ## Three families on one single-clock engine
 
@@ -32,7 +32,7 @@ Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer 
 - **97** animation beats across 1,080 to 1,760 ms (25 Rung 1, 3 Rung 2; 24 held, 4 one-shot)
 - **3** MIT agent skills across 9 Markdown files
 - **0** runtime dependencies in the engine (optional `react >= 18`, `node >= 24` for build and test)
-- **8** automated tests across 3 test files
+- **35** automated tests across 7 test files
 
 ## Complete 28-illustration catalog
 

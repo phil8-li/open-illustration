@@ -218,19 +218,24 @@ export const microSpotIllustrations = {
     "add-note": "add-note-micro",
 };
 export function isMicroSpotIllustration(name) {
-    return Object.values(microSpotIllustrations).some((master) => master === name);
+    const canonical = resolveIllustrationName(name);
+    return Object.values(microSpotIllustrations).some((master) => master === canonical);
 }
 /** Micro compositions and larger stories cannot silently trade display sizes. */
 export function illustrationSizeFor(name, requested) {
-    const micro = isMicroSpotIllustration(name);
+    const canonical = resolveIllustrationName(name);
+    const micro = isMicroSpotIllustration(canonical);
     const size = requested ?? (micro ? "micro-spot" : "spot");
+    if (!Object.hasOwn(illustrationWidths, size)) {
+        throw new Error(`Unknown illustration size "${size}"`);
+    }
     if (micro !== (size === "micro-spot")) {
-        throw new Error(`Illustration ${name} cannot use ${size}: micro-spots require a dedicated micro master and frame`);
+        throw new Error(`Illustration ${canonical} cannot use ${size}: micro-spots require a dedicated micro master and frame`);
     }
     return size;
 }
 export function illustrationAsset(name) {
-    return illustrationCatalog[name];
+    return illustrationCatalog[resolveIllustrationName(name)];
 }
 export const CATALOG_SCHEMA_VERSION = 1;
 export const CATALOG_VERSION = "1.1.0";

@@ -1,7 +1,7 @@
 # Open Illustration Animation Engine Contract
 
 Every animated illustration is one self-contained ES module (`export default { ... }`) stored beside its style under `animation/stories/<name>.mjs`:
-- Ink (20): `styles/command-space-ink/animation/stories/<name>.mjs`
+- Ink (23): `styles/command-space-ink/animation/stories/<name>.mjs`
 - Filled (4): `styles/command-space-filled/animation/stories/<name>.mjs`
 - Interface study (1): `styles/interface-studies/animation/stories/<name>.mjs`
 
