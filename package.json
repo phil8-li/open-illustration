@@ -60,6 +60,9 @@
   "scripts": {
     "test": "node --test",
     "trace": "node scripts/vectorize-ink.mjs",
+    "variants": "node scripts/build-variants.mjs",
+    "variants:check": "node scripts/build-variants.mjs --check",
+    "check:static": "node check.mjs --only static",
     "build": "tsc && tsc -p tsconfig.filled.json"
   },
   "devDependencies": {
