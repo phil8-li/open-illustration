@@ -33,28 +33,42 @@ function el(tag, attrs = {}, doc = document) {
 
 export async function fetchTextCached(url) {
   if (!textCache.has(url)) {
-    textCache.set(
-      url,
-      fetch(url).then((r) => {
+    const promise = Promise.resolve()
+      .then(() => fetch(url))
+      .then((r) => {
         if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
         return r.text();
       })
-    );
+      .catch((err) => {
+        if (textCache.get(url) === promise) textCache.delete(url);
+        throw err;
+      });
+    textCache.set(url, promise);
   }
   return textCache.get(url);
 }
 
 export async function fetchJsonCached(url) {
   if (!jsonCache.has(url)) {
-    jsonCache.set(
-      url,
-      fetch(url).then((r) => {
+    const promise = Promise.resolve()
+      .then(() => fetch(url))
+      .then((r) => {
         if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
         return r.json();
       })
-    );
+      .catch((err) => {
+        if (jsonCache.get(url) === promise) jsonCache.delete(url);
+        throw err;
+      });
+    jsonCache.set(url, promise);
   }
   return jsonCache.get(url);
+}
+
+/** Clear in-memory SVG text and topology JSON caches for clean teardown or testing. */
+export function clearAssetCaches() {
+  textCache.clear();
+  jsonCache.clear();
 }
 
 /** Wrap content nodes in an exact viewBox-coordinate pivot hierarchy. */
