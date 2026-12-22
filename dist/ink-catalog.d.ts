@@ -406,3 +406,90 @@ export declare function illustrationAsset(name: IllustrationName): {
     readonly width: 1448;
     readonly height: 1086;
 };
+export declare const CATALOG_SCHEMA_VERSION = 1;
+export declare const CATALOG_VERSION = "1.1.0";
+export declare const CATALOG_LICENSE = "MIT";
+export declare const illustrationVariantWidths: {
+    readonly "micro-spot": readonly [128, 192];
+    readonly compact: readonly [320, 448, 800];
+    readonly canvas: readonly [320, 640, 1040];
+};
+export type IllustrationFormat = keyof typeof illustrationVariantWidths;
+export declare const illustrationAliases: {
+    readonly "empty-notes": "add-note-micro";
+    readonly "empty-project": "first-project";
+    readonly doorway: "welcome";
+    readonly "create-project": "first-project-micro";
+    readonly "add-note": "add-note-micro";
+};
+export type IllustrationAlias = keyof typeof illustrationAliases;
+export type IllustrationRef = IllustrationName | IllustrationAlias;
+/** Accept untyped input at the boundary, without looking up prototype properties. */
+export declare function resolveIllustrationName(input: string): IllustrationName;
+/** Composition, unlike frame size, is an intrinsic property of the artwork. */
+export declare function illustrationFormatFor(ref: IllustrationRef): IllustrationFormat;
+export type IllustrationTone = "ink" | "light-ink";
+export type IllustrationMediaFormat = "svg" | "svg-optimized" | "webp" | "png";
+export interface IllustrationVariantOptions {
+    size?: IllustrationSize;
+    targetWidth?: number;
+    dpr?: number;
+    format?: IllustrationMediaFormat | "auto";
+    tone?: IllustrationTone;
+    assetBase?: string;
+    variantBase?: string;
+}
+export interface IllustrationVariant {
+    name: IllustrationName;
+    resolvedFromAlias: IllustrationAlias | null;
+    id: string;
+    format: IllustrationFormat;
+    size: IllustrationSize;
+    displayWidth: number;
+    displayHeight: number;
+    naturalWidth: number;
+    naturalHeight: number;
+    dpr: number;
+    mediaFormat: IllustrationMediaFormat;
+    tone: IllustrationTone;
+    src: string;
+    fallbackSrc: string;
+    masterRasterSrc: string;
+    license: typeof CATALOG_LICENSE;
+    catalogVersion: typeof CATALOG_VERSION;
+}
+/** Auto selects WebP. A PNG fallback and the original master URL remain available. */
+export declare function selectIllustrationVariant(ref: IllustrationRef, options?: IllustrationVariantOptions): IllustrationVariant;
+/** Width descriptors let the browser choose its own density, even for a capped frame. */
+export declare function buildIllustrationSrcSet(ref: IllustrationRef, options?: Omit<IllustrationVariantOptions, "format"> & {
+    format?: "webp" | "png";
+}): {
+    srcSet: string;
+    sizes: string;
+};
+export type IllustrationManifestAsset = ReturnType<typeof illustrationAsset> & {
+    name: IllustrationName;
+    format: IllustrationFormat;
+    defaultSize: IllustrationSize;
+    variantWidths: readonly number[];
+};
+export declare function getCatalogManifest(): {
+    readonly version: "1.1.0";
+    readonly schemaVersion: 1;
+    readonly license: "MIT";
+    readonly aliases: {
+        readonly "empty-notes": "add-note-micro";
+        readonly "empty-project": "first-project";
+        readonly doorway: "welcome";
+        readonly "create-project": "first-project-micro";
+        readonly "add-note": "add-note-micro";
+    };
+    readonly widths: Record<IllustrationSize, number>;
+    readonly variantWidths: {
+        readonly "micro-spot": readonly [128, 192];
+        readonly compact: readonly [320, 448, 800];
+        readonly canvas: readonly [320, 640, 1040];
+    };
+    readonly count: number;
+    readonly assets: IllustrationManifestAsset[];
+};

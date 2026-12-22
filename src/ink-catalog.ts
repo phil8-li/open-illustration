@@ -240,3 +240,167 @@ export function illustrationSizeFor(name: IllustrationName, requested?: Illustra
 export function illustrationAsset(name: IllustrationName) {
   return illustrationCatalog[name]
 }
+
+export const CATALOG_SCHEMA_VERSION = 1
+export const CATALOG_VERSION = "1.1.0"
+export const CATALOG_LICENSE = "MIT"
+
+export const illustrationVariantWidths = {
+  "micro-spot": [128, 192],
+  compact: [320, 448, 800],
+  canvas: [320, 640, 1040],
+} as const
+export type IllustrationFormat = keyof typeof illustrationVariantWidths
+
+export const illustrationAliases = {
+  ...microSpotIllustrations,
+  "empty-notes": "add-note-micro",
+  "empty-project": "first-project",
+  doorway: "welcome",
+} as const satisfies Record<string, IllustrationName>
+export type IllustrationAlias = keyof typeof illustrationAliases
+export type IllustrationRef = IllustrationName | IllustrationAlias
+
+/** Accept untyped input at the boundary, without looking up prototype properties. */
+export function resolveIllustrationName(input: string): IllustrationName {
+  if (typeof input === "string") {
+    if (Object.hasOwn(illustrationCatalog, input)) return input as IllustrationName
+    if (Object.hasOwn(illustrationAliases, input)) return illustrationAliases[input as IllustrationAlias]
+  }
+  throw new Error(`Unknown illustration "${input}". Try "welcome", "add-note" or "chats-canvas".`)
+}
+
+/** Composition, unlike frame size, is an intrinsic property of the artwork. */
+export function illustrationFormatFor(ref: IllustrationRef): IllustrationFormat {
+  const name = resolveIllustrationName(ref)
+  if (isMicroSpotIllustration(name)) return "micro-spot"
+  return name.endsWith("-canvas") ? "canvas" : "compact"
+}
+
+export type IllustrationTone = "ink" | "light-ink"
+export type IllustrationMediaFormat = "svg" | "svg-optimized" | "webp" | "png"
+export interface IllustrationVariantOptions {
+  size?: IllustrationSize
+  targetWidth?: number
+  dpr?: number
+  format?: IllustrationMediaFormat | "auto"
+  tone?: IllustrationTone
+  assetBase?: string
+  variantBase?: string
+}
+
+function assetDirectory(base: string): string {
+  // HTML escaping alone cannot make an executable URL scheme safe.
+  const normalized = base.replace(/[\u0000-\u001f]/g, "").trim()
+  if (/^[a-z][a-z\d+.-]*:/i.test(normalized) && !/^https?:\/\//i.test(normalized)) {
+    throw new Error("Use an HTTP(S) URL or a relative path for illustration assets")
+  }
+  return normalized.replace(/\/+$/, "")
+}
+
+function assetDirectories(options: IllustrationVariantOptions) {
+  const base = assetDirectory(options.assetBase ?? "/illustrations")
+  return { base, variants: assetDirectory(options.variantBase ?? `${base}/variants`) }
+}
+
+function rasterPath(base: string, name: IllustrationName, width: number, format: "webp" | "png", tone: IllustrationTone) {
+  const suffix = tone === "light-ink" ? "-dark" : ""
+  return `${base}/${format}/${name}-${width}w${suffix}.${format}`
+}
+
+function positive(value: number, option: string) {
+  if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${option} must be finite and positive`)
+  return value
+}
+
+export interface IllustrationVariant {
+  name: IllustrationName
+  resolvedFromAlias: IllustrationAlias | null
+  id: string
+  format: IllustrationFormat
+  size: IllustrationSize
+  displayWidth: number
+  displayHeight: number
+  naturalWidth: number
+  naturalHeight: number
+  dpr: number
+  mediaFormat: IllustrationMediaFormat
+  tone: IllustrationTone
+  src: string
+  fallbackSrc: string
+  masterRasterSrc: string
+  license: typeof CATALOG_LICENSE
+  catalogVersion: typeof CATALOG_VERSION
+}
+
+/** Auto selects WebP. A PNG fallback and the original master URL remain available. */
+export function selectIllustrationVariant(ref: IllustrationRef, options: IllustrationVariantOptions = {}): IllustrationVariant {
+  const { targetWidth, dpr = 1, format: requested = "auto", tone = "ink" } = options
+  const name = resolveIllustrationName(ref)
+  const asset = illustrationAsset(name)
+  const format = illustrationFormatFor(name)
+  const size = illustrationSizeFor(name, options.size)
+  if (!Object.hasOwn(illustrationWidths, size)) throw new Error(`Unknown illustration size "${size}"`)
+  if (targetWidth !== undefined) {
+    positive(targetWidth, "targetWidth")
+    if (format === "micro-spot" ? targetWidth > 96 : targetWidth <= 72) {
+      throw new RangeError(`Illustration ${name} cannot use targetWidth ${targetWidth}: micro-spots require at most 96px and full scenes more than 72px`)
+    }
+  }
+  const displayWidth = Math.max(1, Math.round(targetWidth ?? illustrationWidths[size]))
+  const displayHeight = Math.round(displayWidth * 0.75)
+  const density = Math.min(4, Math.max(1, positive(dpr, "dpr")))
+  const widths = illustrationVariantWidths[format]
+  const width = widths.find(w => w >= displayWidth * density) ?? widths[widths.length - 1]
+  const mediaFormat = requested === "auto" ? "webp" : requested
+  if (!["svg", "svg-optimized", "webp", "png"].includes(mediaFormat)) throw new Error(`Unknown media format "${requested}"`)
+  if (tone !== "ink" && tone !== "light-ink") throw new Error(`Unknown illustration tone "${tone}"`)
+
+  const { base, variants } = assetDirectories(options)
+  const masterRasterSrc = `${base}/${asset.rasterSrc.split("/").at(-1)}`
+  const png = rasterPath(variants, name, width, "png", tone)
+  const vector = mediaFormat === "svg" || mediaFormat === "svg-optimized"
+  const svgBase = mediaFormat === "svg" ? base : `${variants}/svg`
+  const src = vector ? `${svgBase}/${asset.src.split("/").at(-1)}` : rasterPath(variants, name, width, mediaFormat, tone)
+  return {
+    name, resolvedFromAlias: ref === name ? null : ref as IllustrationAlias,
+    id: asset.id, format, size, displayWidth, displayHeight,
+    naturalWidth: vector ? asset.width : width,
+    naturalHeight: vector ? asset.height : width * 0.75,
+    dpr: density, mediaFormat, tone, src,
+    fallbackSrc: mediaFormat === "png" ? masterRasterSrc : png,
+    masterRasterSrc, license: CATALOG_LICENSE, catalogVersion: CATALOG_VERSION,
+  }
+}
+
+/** Width descriptors let the browser choose its own density, even for a capped frame. */
+export function buildIllustrationSrcSet(ref: IllustrationRef, options: Omit<IllustrationVariantOptions, "format"> & { format?: "webp" | "png" } = {}) {
+  const { format = "webp" } = options
+  if (format !== "webp" && format !== "png") throw new Error("A srcset requires webp or png")
+  const { name, format: composition, displayWidth, tone } = selectIllustrationVariant(ref, options)
+  const { variants } = assetDirectories(options)
+  const srcSet = illustrationVariantWidths[composition].map(width => {
+    const path = rasterPath(variants, name, width, format, tone).replace(/[\s,]/g, encodeURIComponent)
+    return `${path} ${width}w`
+  }).join(", ")
+  return { srcSet, sizes: `(max-width: ${displayWidth}px) 100vw, ${displayWidth}px` }
+}
+
+export type IllustrationManifestAsset = ReturnType<typeof illustrationAsset> & {
+  name: IllustrationName
+  format: IllustrationFormat
+  defaultSize: IllustrationSize
+  variantWidths: readonly number[]
+}
+
+export function getCatalogManifest() {
+  const assets = illustrationNames.map<IllustrationManifestAsset>(name => {
+    const format = illustrationFormatFor(name)
+    return { name, ...illustrationAsset(name), format, defaultSize: illustrationSizeFor(name), variantWidths: illustrationVariantWidths[format] }
+  })
+  return {
+    version: CATALOG_VERSION, schemaVersion: CATALOG_SCHEMA_VERSION, license: CATALOG_LICENSE,
+    aliases: illustrationAliases, widths: illustrationWidths, variantWidths: illustrationVariantWidths,
+    count: assets.length, assets,
+  } as const
+}
