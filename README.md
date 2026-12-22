@@ -27,11 +27,11 @@ Open Illustration covers editorial scenes from `64 × 48` micro-spots up to `520
 ### Verified counts
 
 - **28** editable SVG scenes and **28** interactive animation stories (**97** beats, **1,080–1,760 ms**; 25 Rung 1, 3 Rung 2; 24 held, 4 one-shot)
-- **23** matching PNG masters with SHA-256 digests recorded in `styles/command-space-ink/provenance.json`
+- **23** matching PNG masters with SHA-256 digests recorded in `styles/command-space-ink/provenance.json`, plus **291** deterministic responsive delivery variants (`styles/command-space-ink/variants/`: 23 optimized SVGs, 134 transparent 4-bit indexed PNGs, 134 lossless WebPs across `ink` `#262c28` and `light-ink` `#f4ecde` tones, indexed in `variants/manifest.json`)
 - **23** lossless ink topology maps (**3,575** subpaths across **1,064** atomic islands)
 - **3** MIT-licensed Markdown agent skills across **9** files
 - **0** runtime dependencies in the engine (`react >= 18` is an optional peer dependency; `node >= 24` is required for build and test scripts)
-- **7** package subpath exports (`./catalog`, `./react`, `./react/filled`, `./animation`, `./animation/*`, `./styles/*`, `./package.json`; no root `.` export)
+- **10** package subpath exports (`./catalog`, `./html`, `./email`, `./react`, `./react/filled`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json`; no root `.` export)
 
 ## Install and quick start
 
@@ -45,15 +45,54 @@ For the web, serve the chosen SVG from a same-origin HTTP URL (not `file://`) an
 
 For full agent-ready setup instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
 
-## React and interface studies
+## Plain HTML, Email, React, and interface studies
 
-The `./react` export includes the ink renderer (`Illustration`), `MicroSpotIllustration`, `IllustrationFrame`, catalog metadata, and size helpers (`micro-spot` 64 px, `inline` 112 px, `compact` 160 px, `spot` 224 px default, `hero` 400 px, `canvas` 520 px). Serve the SVGs together at a same-origin URL and pass that URL as `assetBase`. `Illustration` applies `color: var(--foreground)` automatically.
+All three consumers share the versioned `v1.1.0` catalog (`@phil8-li/open-illustration/catalog`), which resolves compatible aliases (`create-project`, `add-note`, `empty-notes`, `empty-project`, `doorway`), rejects micro-spot vs non-micro frame mismatches, and picks prebuilt width/DPR variants (`128w`/`192w` for micro-spot, `320w`/`448w`/`800w` for compact, `320w`/`640w`/`1040w` for canvas) without loading the rest of the library:
+
+```ts
+// Plain HTML (zero React): static SVG, optimized SVG, responsive <picture>, or <img>
+import { renderIllustrationHtml } from "@phil8-li/open-illustration/html";
+
+const { html } = renderIllustrationHtml({
+  name: "welcome",
+  size: "spot",
+  delivery: "picture",
+  assetBase: "/illustrations",
+  alt: "Open doorway with a pencil",
+});
+
+// Static Email (zero React, zero SVG/JS): table-safe transparent 2x PNG with explicit width/height
+import { renderEmailIllustrationHtml } from "@phil8-li/open-illustration/email";
+
+const mail = renderEmailIllustrationHtml({
+  name: "welcome",
+  size: "spot",
+  assetBase: "https://cdn.example.org/illustrations",
+  alt: "Welcome doorway illustration",
+});
+```
+
+> **Email dark-mode note:** `surface: "paper-card"` (default) sets `bgcolor="#fdfbf6"` behind a transparent `#262c28` PNG. Email clients that force-invert cell backgrounds without inverting images may reduce contrast; for dark email templates, pass `surface: "transparent"` (or a dark `backgroundColor`) with `tone: "light-ink"`.
+
+The `./react` export includes the ink renderer (`Illustration`), `MicroSpotIllustration`, `IllustrationFrame`, catalog metadata, and size helpers (`micro-spot` 64 px, `inline` 112 px, `compact` 160 px, `spot` 224 px default, `hero` 400 px, `canvas` 520 px). Serve the SVGs together at a same-origin URL and pass that URL as `assetBase`. `Illustration` applies `color: var(--foreground)` automatically and supports optional `delivery` (`"svg" | "svg-optimized" | "picture" | "img"`), `tone`, `darkTone`, `dpr`, `variantBase`, `loading`, `decoding`, `fallback`, and `onError` props.
 
 ```tsx
 import { Illustration } from "@phil8-li/open-illustration/react";
 
 <Illustration name="welcome" assetBase="/illustrations" />
 ```
+
+For single-scene interactive animation without bundling all 28 stories or `animation/manifest.json`, import `@phil8-li/open-illustration/animation/lazy`:
+
+```js
+import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
+
+const detach = attachIllustrationAnimation(hostEl, slotEl, "ink/welcome", { baseUrl: "/open-illustration" });
+// Later on unmount:
+detach();
+```
+
+`IllustrationMotionPlayer` and `LazyIllustrationPlayer` respect `prefers-reduced-motion: reduce` (skipping story module loads entirely), pause cleanly on `document.visibilitychange` without time-jump on return, cancel/restore offscreen runs via `IntersectionObserver`, evict failed fetches so retries recover, and provide `destroy()`/`dispose()` for zero-leak teardown.
 
 Import `LegacyIllustration` from `@phil8-li/open-illustration/react/filled` for the four archived editable color compositions (`compact` 160 px, `spot` 224 px, `hero` 400 px). Set `--workspace-theme-color` on a parent and pass a local `texture` recipe when needed. Note that standalone snapshot SVGs in `styles/command-space-filled/archive/` omit a fallback hex color, so define `--workspace-theme-color` or `--sem-background-inverse` on an ancestor when embedding them inline; they use CSS Color 5 relative `oklch` and `oklab` color mixing.
 
@@ -89,7 +128,7 @@ python3 -m http.server 8095 --bind 127.0.0.1
 
 Open `http://localhost:8095/` (or use the hosted [specimen sheet](https://phil8-li.github.io/open-illustration/)) to inspect all 28 illustrations (and `/animation/lab.html` for the 28-scene filmstrip capture view) with **Play visible**, **Loop showcase**, speed (`1×`, `0.5×`, `0.25×`), **Animated / Static**, **Fit / Actual size**, **Hide captions**, light/dark theme toggle, and the Story Inspector.
 
-`npm test` runs 8 tests verifying catalog coverage, SHA-256 provenance, lossless Ink topology, story dry-runs, physics primitives, the React-free `./catalog` sizing contract, and both React renderers.
+`npm test` runs 35 tests across 7 test files verifying catalog coverage, SHA-256 provenance, lossless Ink topology, story dry-runs, physics primitives, deterministic variant integrity and zero-fringe transparency, the React-free `./catalog`, `./html`, and `./email` contracts, React delivery/fallback modes, and leak-free animation lifecycle/lazy loading. Run `npm run variants:check` to verify byte-for-byte variant determinism and `npm run check:static` for the landing page static quality gate.
 
 ## Maintainer handoff
 
@@ -105,5 +144,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a style, scene, or animated st
 
 - [MIT license](LICENSE), Copyright (c) 2026 Haoyang Li.
 - The Command Space name and marks identify the source project.
-- Development-only tracing and inspection scripts depend on `potrace` (GPL-2.0) and `sharp` (Apache-2.0); neither is bundled into `dist/` or the published npm tarball.
+- Development-only tracing, variant-generation, and inspection scripts depend on `potrace` (GPL-2.0) and `sharp` (Apache-2.0); neither is bundled into `dist/` or the published npm tarball.
 - The GitHub Pages landing site self-hosts `Instrument Sans` and `Inter` under the SIL Open Font License 1.1.

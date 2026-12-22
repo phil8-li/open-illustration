@@ -52,7 +52,10 @@
       "types": "./dist/email.d.ts",
       "default": "./dist/email.js"
     },
-    "./animation/lazy": "./animation/lazy.mjs"
+    "./animation/lazy": {
+      "types": "./animation/lazy.d.ts",
+      "default": "./animation/lazy.mjs"
+    }
   },
   "engines": {
     "node": ">=24"

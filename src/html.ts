@@ -57,7 +57,7 @@ export function renderIllustrationHtml(options: IllustrationHtmlOptions) {
   if (delivery === "svg" || delivery === "svg-optimized") {
     const asset = illustrationAsset(variant.name)
     const aria = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${escapeHtml(alt)}"`
-    const color = variant.tone === "light-ink" ? ";color:#fdfbf6" : ""
+    const color = variant.tone === "light-ink" ? ";color:#f4ecde" : ""
     html = `<svg viewBox="0 0 ${asset.width} ${asset.height}" ${dimensions} style="${frame}${color}" focusable="false" ${aria}${extra}${fallback}>`
       + `<use href="${escapeHtml(src)}#ink"/></svg>`
   } else {

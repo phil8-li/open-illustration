@@ -639,16 +639,18 @@ export class IllustrationMotionPlayer {
 
   bindHost(host, slot, storyKey) {
     if (this._destroyed || !host || !slot || !this._canBindStory(storyKey)) return () => {};
-    const staticNode = slot.firstElementChild;
-    if (!staticNode) return () => {};
 
-    // Replace any prior binding for the exact same (host, slot) pair to avoid duplicate listeners.
+    // Replace any prior binding for the exact same (host, slot) pair BEFORE reading
+    // firstElementChild so an active animation restores the real static node first.
     const existingForSlot = this._slotBindings.get(slot);
     if (existingForSlot) {
       for (const prev of [...existingForSlot]) {
         if (prev.host === host) prev.unbind();
       }
     }
+
+    const staticNode = slot.firstElementChild;
+    if (!staticNode) return () => {};
 
     slot._oiStaticNode = staticNode;
     slot._oiStoryKey = storyKey;

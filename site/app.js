@@ -394,7 +394,8 @@ function makeSlotPlaceholder() {
 function renderSlotError(slot, { label = "Artwork unavailable", onRetry = null } = {}) {
   if (!slot) return;
   slot.dataset.slotState = "error";
-  const box = document.createElement("div");
+  const inButton = Boolean(slot.closest?.("button"));
+  const box = document.createElement(inButton ? "span" : "div");
   box.className = "slot-fallback";
   box.setAttribute("role", "status");
 
@@ -1229,7 +1230,11 @@ function syncPolarityPreview(key) {
   const entry = cardsByKey.get(key);
   if (!entry || entry.style !== "ink") return;
   const staticSvg = entry.slot?._oiStaticNode;
-  if (!staticSvg || staticSvg.tagName?.toLowerCase() !== "svg") return;
+  if (!staticSvg || staticSvg.tagName?.toLowerCase() !== "svg") {
+    polarityLightSlot.replaceChildren();
+    polarityDarkSlot.replaceChildren();
+    return;
+  }
   polarityLightSlot.replaceChildren(staticSvg.cloneNode(true));
   polarityDarkSlot.replaceChildren(staticSvg.cloneNode(true));
 }
@@ -1809,7 +1814,7 @@ let activeFooterKey = "ink/document-writing";
 let unbindFooterHost = () => {};
 let footerMountToken = 0;
 let footerHydrated = false;
-let footerHydratePromise = null;
+let footerMountInFlight = null; // { key, token, promise }
 
 function setFooterScrubUi(pct, ms = 0) {
   const clamped = Math.max(0, Math.min(100, pct));
@@ -1830,17 +1835,23 @@ function attachFooterClock(run) {
   });
 }
 
-async function mountFooterScene(key, { initialHydrate = false, force = false } = {}) {
+function mountFooterScene(key, { force = false } = {}) {
   const cfg = FOOTER_SCENES[key];
-  if (!cfg || !footerArtSlot || !footerArtBtn) return false;
+  if (!cfg || !footerArtSlot || !footerArtBtn) return Promise.resolve(false);
   if (!force && footerHydrated && activeFooterKey === key && footerArtSlot.dataset.slotState === "ready") {
-    return true;
+    return Promise.resolve(true);
   }
+  if (!force && footerMountInFlight && footerMountInFlight.key === key) {
+    return footerMountInFlight.promise;
+  }
+
   activeFooterKey = key;
   const token = ++footerMountToken;
+  const isSwitch = footerArtSlot._oiStoryKey !== key;
 
-  if (!initialHydrate) {
+  if (isSwitch || force) {
     unbindFooterHost();
+    unbindFooterHost = () => {};
     footerPlayer.stopSlot(footerArtSlot);
     setFooterScrubUi(0, 0);
   }
@@ -1852,36 +1863,43 @@ async function mountFooterScene(key, { initialHydrate = false, force = false } =
   }
 
   footerArtSlot.dataset.slotState = "loading";
-  try {
-    const txt = cfg.style === "ink" ? await fetchInkDisplaySvg(cfg.file) : await fetchSvgText(cfg.src);
-    if (token !== footerMountToken) return false;
-    const svg = parseInlineSvg(txt, { stripInkId: cfg.style === "ink" });
-    footerArtSlot._oiStaticNode = svg;
-    footerArtSlot.dataset.slotState = "ready";
-    footerHydrated = true;
-    if (!footerPlayer.activeRuns.get(footerArtSlot)) {
-      footerArtSlot.replaceChildren(svg);
+  const promise = (async () => {
+    try {
+      const txt = cfg.style === "ink" ? await fetchInkDisplaySvg(cfg.file) : await fetchSvgText(cfg.src);
+      if (token !== footerMountToken) return false;
+      const svg = parseInlineSvg(txt, { stripInkId: cfg.style === "ink" });
+      footerArtSlot.dataset.slotState = "ready";
+      footerHydrated = true;
+      if (!footerPlayer.activeRuns.get(footerArtSlot)) {
+        footerArtSlot.replaceChildren(svg);
+      }
+      // Guarantee the winning mount always owns a valid binding for `key` and its real static SVG.
+      if (footerArtSlot._oiStoryKey !== key || footerPlayer.getStats().boundSlots === 0) {
+        unbindFooterHost = safeBind(footerPlayer, footerArtBtn, footerArtSlot, key);
+      }
+      footerArtSlot._oiStaticNode = svg;
+      return true;
+    } catch {
+      if (token === footerMountToken) {
+        footerHydrated = false;
+        renderSlotError(footerArtSlot, { label: "Artwork unavailable · Click to retry" });
+      }
+      return false;
+    } finally {
+      if (footerMountInFlight?.token === token) footerMountInFlight = null;
     }
-    if (!initialHydrate) {
-      unbindFooterHost = safeBind(footerPlayer, footerArtBtn, footerArtSlot, key);
-    }
-    return true;
-  } catch {
-    if (token === footerMountToken) {
-      footerHydrated = false;
-      renderSlotError(footerArtSlot, { label: "Artwork unavailable · Click to retry" });
-    }
-    return false;
-  }
+  })();
+
+  footerMountInFlight = { key, token, promise };
+  return promise;
 }
 
-async function ensureFooterHydrated() {
-  if (footerHydrated && footerArtSlot?.dataset.slotState === "ready") return true;
-  if (footerHydratePromise) return footerHydratePromise;
-  footerHydratePromise = mountFooterScene(activeFooterKey, { initialHydrate: true }).finally(() => {
-    footerHydratePromise = null;
-  });
-  return footerHydratePromise;
+function ensureFooterHydrated() {
+  if (footerHydrated && footerArtSlot?.dataset.slotState === "ready") return Promise.resolve(true);
+  if (footerMountInFlight && footerMountInFlight.key === activeFooterKey) {
+    return footerMountInFlight.promise;
+  }
+  return mountFooterScene(activeFooterKey);
 }
 
 if (footerArtSlot && footerArtBtn) {
@@ -1958,14 +1976,11 @@ reducedMedia.addEventListener("change", () => {
   scheduleScrollFrame();
 });
 
-// Pause showcase, wave timers, and active runs when the tab is hidden.
+// Stop showcase and wave timers when the tab is hidden; players pause/resume their own rAF clocks.
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     clearWaveTimers();
     stopShowcase();
-    player.stopAll();
-    heroPlayer.stopAll();
-    footerPlayer.stopAll();
   }
 });
 

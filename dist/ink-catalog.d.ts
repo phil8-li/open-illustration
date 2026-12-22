@@ -218,10 +218,10 @@ export declare const microSpotIllustrations: {
     readonly "add-note": "add-note-micro";
 };
 export type MicroSpotAction = keyof typeof microSpotIllustrations;
-export declare function isMicroSpotIllustration(name: IllustrationName): boolean;
+export declare function isMicroSpotIllustration(name: IllustrationRef): boolean;
 /** Micro compositions and larger stories cannot silently trade display sizes. */
-export declare function illustrationSizeFor(name: IllustrationName, requested?: IllustrationSize): IllustrationSize;
-export declare function illustrationAsset(name: IllustrationName): {
+export declare function illustrationSizeFor(name: IllustrationRef, requested?: IllustrationSize): IllustrationSize;
+export declare function illustrationAsset(name: IllustrationRef): {
     readonly id: "A20";
     readonly title: "Make the first mark";
     readonly description: "A short pencil makes the first stroke on a note page.";
