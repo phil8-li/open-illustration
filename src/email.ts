@@ -54,7 +54,7 @@ export function renderEmailIllustrationHtml(options: EmailIllustrationOptions) {
   const paper = surface === "paper-card"
   const bgcolor = paper ? ` bgcolor="${backgroundColor}"` : ""
   const background = paper ? `background-color:${backgroundColor};` : ""
-  const cardWidth = width + padding * 2
+  const cardWidth = Math.round(width + padding * 2)
   const image = `<img src="${escapeHtml(src)}" width="${width}" height="${height}" border="0" ${attributes} `
     + `style="display:block;width:100%;max-width:${width}px;height:auto;border:0;outline:none;text-decoration:none;">`
   const captionRow = caption ? `<tr><td align="${align}" style="word-break:break-word;overflow-wrap:anywhere;">${escapeHtml(caption)}</td></tr>` : ""

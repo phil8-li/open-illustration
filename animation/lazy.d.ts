@@ -49,7 +49,7 @@ export interface AttachAnimationOptions extends Omit<LazyPlayerOptions, "stories
 }
 
 export type DetachAnimation = (() => void) & {
-  player: LazyIllustrationPlayer;
+  player?: LazyIllustrationPlayer;
 };
 
 export function storyModuleRelativePath(storyKey: string): string | null;
