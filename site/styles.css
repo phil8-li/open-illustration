@@ -757,6 +757,7 @@ select:focus-visible,
   justify-items: center;
   align-items: end;
   width: 100%;
+  min-width: 0;
   padding: 6px;
   margin: 0;
   border: 0;
@@ -797,10 +798,12 @@ select:focus-visible,
 
 .hero-plate-label {
   align-self: start;
+  max-width: 100%;
   margin-top: 14px;
   font-size: 0.8125rem;
   line-height: 1.3;
   color: var(--text-3);
+  overflow-wrap: anywhere;
   transition: color 150ms var(--ease-hover);
 }
 
@@ -981,6 +984,8 @@ select:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .format-field label {
@@ -991,6 +996,8 @@ select:focus-visible,
 
 .format-select {
   min-height: 40px;
+  max-width: 100%;
+  min-width: 0;
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -1485,6 +1492,7 @@ select:focus-visible,
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   margin: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-shot);
@@ -1523,16 +1531,79 @@ select:focus-visible,
   aspect-ratio: 4 / 3;
   padding: 20px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   color: var(--text);
   background-color: transparent;
   flex: 0 0 auto;
+  overflow: hidden;
 }
 
 .fx-slot > svg {
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
   display: block;
+}
+
+.fx-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.family-art > noscript,
+.footer-art-slot > noscript {
+  display: none;
+}
+
+.slot-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 12px;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.slot-fallback-msg {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.slot-retry-btn {
+  position: relative;
+  z-index: 2;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--ease-hover), border-color 140ms var(--ease-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slot-retry-btn:hover {
+    background-color: var(--surface-hover);
+    border-color: var(--accent);
+  }
 }
 
 .card[data-format="study"] .fx-slot {
@@ -1580,6 +1651,7 @@ body[data-review="blind"] .card-title-btn {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+  min-width: 0;
   padding: 0 14px 12px;
 }
 
@@ -1592,12 +1664,14 @@ body[data-review="blind"] .card-title-btn {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 .card-title-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   min-height: 28px;
   border: 0;
   padding: 0;
@@ -1609,6 +1683,7 @@ body[data-review="blind"] .card-title-btn {
   font-weight: 600;
   line-height: 1.3;
   text-align: start;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -1639,10 +1714,12 @@ body[data-review="blind"] .card-title-btn {
 }
 
 .card-desc {
+  min-width: 0;
   margin: 4px 0 10px;
   font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--text-2);
+  overflow-wrap: anywhere;
 }
 
 .card-links {
@@ -1700,6 +1777,7 @@ body[data-review="blind"] .card-title-btn {
 .family-list {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .family-row {
@@ -1708,6 +1786,7 @@ body[data-review="blind"] .card-title-btn {
   flex-direction: column;
   align-items: flex-start;
   width: 100%;
+  min-width: 0;
   padding: 20px 4px;
   border: 0;
   border-top: 1px solid var(--line);
@@ -1737,6 +1816,7 @@ body[data-review="blind"] .card-title-btn {
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text);
+  overflow-wrap: anywhere;
   transition: color 150ms var(--ease-hover);
 }
 
@@ -1762,6 +1842,7 @@ body[data-review="blind"] .card-title-btn {
   line-height: 1.55;
   color: var(--text-2);
   max-width: 50ch;
+  overflow-wrap: anywhere;
 }
 
 .family-stage {
@@ -1777,6 +1858,8 @@ body[data-review="blind"] .card-title-btn {
   width: 100%;
   aspect-ratio: 4 / 3;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: 24px;
   border-radius: var(--radius-shot);
@@ -1789,13 +1872,14 @@ body[data-review="blind"] .card-title-btn {
 
 .family-art[data-kind="study"] {
   padding: 0;
-  aspect-ratio: 16 / 9;
   background-color: var(--study-bg);
 }
 
 .family-art > svg {
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .family-specs {
@@ -1807,6 +1891,7 @@ body[data-review="blind"] .card-title-btn {
 }
 
 .family-specs div {
+  min-width: 0;
   border-top: 1px solid var(--line);
   padding-top: 10px;
 }
@@ -1822,7 +1907,7 @@ body[data-review="blind"] .card-title-btn {
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .family-lab-link {
@@ -2218,6 +2303,9 @@ body[data-review="blind"] .card-title-btn {
 
 .footer-sel {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   width: 100%;
   aspect-ratio: 4 / 3;
   padding: 20px;
@@ -2234,6 +2322,7 @@ body[data-review="blind"] .card-title-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   padding: 4px 10px;
   border-radius: 6px 6px 0 0;
   background-color: var(--accent-fill);
@@ -2243,6 +2332,8 @@ body[data-review="blind"] .card-title-btn {
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .footer-sel-corner {
@@ -2262,9 +2353,13 @@ body[data-review="blind"] .card-title-btn {
 .footer-art-btn {
   appearance: none;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -2275,14 +2370,21 @@ body[data-review="blind"] .card-title-btn {
 .footer-art-slot {
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   color: var(--text);
+  overflow: hidden;
 }
 
 .footer-art-slot > svg {
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 /* Floating frosted 264px "Try it on this page" inspector */
@@ -2857,7 +2959,8 @@ body[data-review="blind"] .card-title-btn {
   .skip-link,
   .swatch-btn,
   .tweak-scene-btn,
-  .copy-btn {
+  .copy-btn,
+  .slot-retry-btn {
     transition: none;
   }
 }
@@ -3025,7 +3128,7 @@ body[data-review="blind"] .card-title-btn {
   }
 
   .hero-stage {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 10px;
   }
 
