@@ -7,14 +7,57 @@ import {
   prefersReducedMotion,
   LEAVE_RATE,
 } from "../animation/engine/player.mjs";
-import { fetchTextCached } from "../animation/engine/svg-rig.mjs";
 import { createHeroShader, createFooterShader } from "./shader.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const THEME_STORAGE_KEY = "open-illustration-theme";
 const INK_BASE = "./styles/command-space-ink/";
+const INK_ARTWORK_SVG_BASE = INK_BASE + "artwork/";
+const INK_VARIANT_SVG_BASE = INK_BASE + "variants/svg/";
 const FILLED_BASE = "./styles/command-space-filled/";
 const STUDY_BASE = "./styles/interface-studies/";
+
+// Auto-detect optimized variant SVGs from the hero <use> href (or explicit data attribute),
+// avoiding eager 404 probes before variant generation while switching seamlessly once enabled.
+function detectInkDisplayBase() {
+  const explicit = document.documentElement.dataset.inkSvgBase;
+  if (explicit) return explicit;
+  const heroHref = document.querySelector(".hero-plate-slot use")?.getAttribute("href") || "";
+  if (heroHref.includes("/variants/svg/")) return INK_VARIANT_SVG_BASE;
+  return INK_ARTWORK_SVG_BASE;
+}
+
+const INK_DISPLAY_SVG_BASE = detectInkDisplayBase();
+
+// Cached text fetcher with reject eviction so Retry and variant fallback always recover cleanly.
+const svgTextCache = new Map();
+async function fetchSvgText(url) {
+  if (!svgTextCache.has(url)) {
+    const promise = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .catch((err) => {
+        svgTextCache.delete(url);
+        throw err;
+      });
+    svgTextCache.set(url, promise);
+  }
+  return svgTextCache.get(url);
+}
+
+async function fetchInkDisplaySvg(basename) {
+  const primaryUrl = INK_DISPLAY_SVG_BASE + basename;
+  try {
+    return await fetchSvgText(primaryUrl);
+  } catch (err) {
+    if (INK_DISPLAY_SVG_BASE !== INK_ARTWORK_SVG_BASE) {
+      return await fetchSvgText(INK_ARTWORK_SVG_BASE + basename);
+    }
+    throw err;
+  }
+}
 
 const RUNG_LABELS = {
   1: "Rung 1 · Act",
@@ -88,7 +131,8 @@ const INK_PALETTES = {
 const FAMILY_SPECS = {
   ink: {
     kind: "ink",
-    src: INK_BASE + "artwork/document-writing-v1.svg#ink",
+    file: "document-writing-v1.svg",
+    src: INK_BASE + "artwork/document-writing-v1.svg",
     viewBox: "0 0 1448 1086",
     specs: [
       ["Canvas", "1448 × 1086 (4:3)"],
@@ -174,15 +218,23 @@ window.addEventListener("pointerdown", restoreSmoothScroll, { passive: true });
 window.addEventListener("wheel", restoreSmoothScroll, { passive: true });
 
 // ============================================================================
-// Lazy story loader + IllustrationMotionPlayer wrapper (avoids eager 589 KB load)
+// Lazy manifest + per-story loader + IllustrationMotionPlayer wrapper
 // ============================================================================
 const storiesMeta = {};
+const storyDict = {};
 const loadedStories = new Map();
 const loadingPromises = new Map();
 
 // Fail-open gallery state: manifest, Ink catalog, or individual story modules.
 // Any failure keeps static artwork visible and shows an inline error with Retry.
 const loadFailures = new Map();
+const MANIFEST_FAILURE = "Animation data could not load, so every illustration stays static.";
+let manifestLoaded = false;
+let manifestPromise = null;
+
+function ensureStoryStub(key) {
+  if (!storyDict[key]) storyDict[key] = { key, lazyStub: true };
+}
 
 function renderLoadFailures() {
   const panel = document.querySelector("#browse-error");
@@ -205,6 +257,39 @@ function clearFailure(id) {
   if (loadFailures.delete(id)) renderLoadFailures();
 }
 
+async function loadManifest() {
+  const res = await fetch("./animation/manifest.json", { cache: "no-cache" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  if (!data || !Array.isArray(data.stories) || data.stories.length === 0) {
+    throw new Error("Malformed animation manifest");
+  }
+  for (const story of data.stories) {
+    storiesMeta[story.key] = story;
+    if (!loadedStories.has(story.key)) storyDict[story.key] = story;
+  }
+  manifestLoaded = true;
+  clearFailure("manifest");
+}
+
+async function ensureManifestLoaded() {
+  if (manifestLoaded) return true;
+  if (manifestPromise) return manifestPromise;
+  manifestPromise = loadManifest()
+    .then(() => {
+      manifestPromise = null;
+      drainPendingBinds();
+      return true;
+    })
+    .catch((err) => {
+      manifestPromise = null;
+      console.warn("[open-illustration] Animation manifest unavailable:", err);
+      reportFailure("manifest", MANIFEST_FAILURE);
+      return false;
+    });
+  return manifestPromise;
+}
+
 function storyModuleUrl(storyKey) {
   const [style, name] = storyKey.split("/");
   if (style === "ink") return `../styles/command-space-ink/animation/stories/${name}.mjs`;
@@ -223,6 +308,8 @@ async function ensureStoryLoaded(storyKey) {
       const story = mod.default;
       if (!story || typeof story.animate !== "function") throw new Error("Story module has no animate()");
       loadedStories.set(storyKey, story);
+      storiesMeta[storyKey] = story;
+      storyDict[storyKey] = story;
       loadingPromises.delete(storyKey);
       clearFailure(`story:${storyKey}`);
       return story;
@@ -245,8 +332,22 @@ class LazyIllustrationPlayer extends IllustrationMotionPlayer {
     const storyKey = slot?._oiStoryKey;
     if (!storyKey) return null;
     const host = slot.closest?.("[data-fx-host], [data-hero-fx-host], [data-footer-fx-host]") || slot;
-    if (!loadedStories.has(storyKey)) {
-      const story = await ensureStoryLoaded(storyKey);
+
+    if (typeof slot._oiHydrate === "function") {
+      const hydrated = await slot._oiHydrate();
+      if (!hydrated) return null;
+      if (opts.intent === "hover" && !this._hoveredHosts.has(host)) return null;
+      if (!this.enabled || (seekMs === null && prefersReducedMotion())) return null;
+      if (!slot.isConnected) return null;
+    }
+
+    const needsStory = !loadedStories.has(storyKey);
+    const needsManifest = !manifestLoaded;
+    if (needsStory || needsManifest) {
+      const [, story] = await Promise.all([
+        needsManifest ? ensureManifestLoaded() : Promise.resolve(true),
+        needsStory ? ensureStoryLoaded(storyKey) : Promise.resolve(loadedStories.get(storyKey)),
+      ]);
       if (!story) return null;
       this.stories[storyKey] = story;
       if (opts.intent === "hover" && !this._hoveredHosts.has(host)) return null;
@@ -260,9 +361,9 @@ class LazyIllustrationPlayer extends IllustrationMotionPlayer {
 }
 
 // ============================================================================
-// Inline SVG parsing & ID scoping
+// Inline SVG parsing, ID scoping & zero-CLS slot placeholders/fallbacks
 // ============================================================================
-function parseInlineSvg(svgText, { scopeIdPrefix = null } = {}) {
+function parseInlineSvg(svgText, { scopeIdPrefix = null, stripInkId = false } = {}) {
   let source = svgText;
   if (scopeIdPrefix) {
     source = source
@@ -274,20 +375,47 @@ function parseInlineSvg(svgText, { scopeIdPrefix = null } = {}) {
     throw new Error("Invalid SVG markup");
   }
   const svg = document.importNode(doc.documentElement, true);
+  if (stripInkId) {
+    svg.querySelector("#ink")?.removeAttribute("id");
+  }
   svg.removeAttribute("width");
   svg.removeAttribute("height");
   svg.setAttribute("aria-hidden", "true");
   return svg;
 }
 
-function makeInkUseSvg(href, viewBox = "0 0 1448 1086") {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", viewBox);
-  svg.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS(SVG_NS, "use");
-  use.setAttribute("href", href);
-  svg.append(use);
-  return svg;
+function makeSlotPlaceholder() {
+  const ph = document.createElement("span");
+  ph.className = "fx-placeholder";
+  ph.setAttribute("aria-hidden", "true");
+  return ph;
+}
+
+function renderSlotError(slot, { label = "Artwork unavailable", onRetry = null } = {}) {
+  if (!slot) return;
+  slot.dataset.slotState = "error";
+  const box = document.createElement("div");
+  box.className = "slot-fallback";
+  box.setAttribute("role", "status");
+
+  const msg = document.createElement("span");
+  msg.className = "slot-fallback-msg";
+  msg.textContent = label;
+  box.append(msg);
+
+  if (typeof onRetry === "function") {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "slot-retry-btn";
+    btn.textContent = "Retry";
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onRetry();
+    });
+    box.append(btn);
+  }
+
+  slot.replaceChildren(box);
 }
 
 // ============================================================================
@@ -572,12 +700,16 @@ const familySpecsEl = document.querySelector("#family-specs");
 let activeFamily = "ink";
 let familyUserPinned = false;
 let familyRenderToken = 0;
+let familiesHydrated = false;
 
-async function renderFamily(key, { fromUser = false } = {}) {
+async function renderFamily(key, { fromUser = false, force = false } = {}) {
   const spec = FAMILY_SPECS[key];
   if (!spec || !familyArt || !familySpecsEl) return;
   if (fromUser) familyUserPinned = true;
-  if (activeFamily === key && familyArt.dataset.rendered === key) return;
+  if (!force && activeFamily === key && familyArt.dataset.rendered === key && familyArt.dataset.slotState === "ready") {
+    return;
+  }
+  familiesHydrated = true;
   activeFamily = key;
   const token = ++familyRenderToken;
 
@@ -598,17 +730,23 @@ async function renderFamily(key, { fromUser = false } = {}) {
 
   familyArt.dataset.kind = spec.kind;
   familyArt.dataset.rendered = key;
+  familyArt.dataset.slotState = "loading";
 
-  if (spec.kind === "ink") {
-    familyArt.replaceChildren(makeInkUseSvg(spec.src, spec.viewBox));
-  } else {
-    try {
-      const txt = await fetchTextCached(spec.src);
-      if (token !== familyRenderToken) return;
-      const svg = parseInlineSvg(txt, { scopeIdPrefix: `family-${key}` });
-      familyArt.replaceChildren(svg);
-    } catch {
-      if (token === familyRenderToken) familyArt.textContent = "Preview unavailable";
+  try {
+    const txt = spec.kind === "ink" ? await fetchInkDisplaySvg(spec.file) : await fetchSvgText(spec.src);
+    if (token !== familyRenderToken) return;
+    const svg = parseInlineSvg(txt, {
+      scopeIdPrefix: spec.kind === "study" ? `family-${key}` : null,
+      stripInkId: spec.kind === "ink",
+    });
+    familyArt.dataset.slotState = "ready";
+    familyArt.replaceChildren(svg);
+  } catch {
+    if (token === familyRenderToken) {
+      renderSlotError(familyArt, {
+        label: "Preview unavailable",
+        onRetry: () => renderFamily(key, { fromUser: true, force: true }),
+      });
     }
   }
 }
@@ -626,13 +764,33 @@ const footerCenterpiece = document.querySelector(".footer-centerpiece");
 const footerTweak = document.querySelector(".tweak");
 const footerBand = document.querySelector(".footer-band");
 
+if (familiesSection && familyArt) {
+  if ("IntersectionObserver" in window) {
+    const famIo = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            famIo.disconnect();
+            if (!familiesHydrated) renderFamily(activeFamily);
+            break;
+          }
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+    famIo.observe(familiesSection);
+  } else {
+    renderFamily(activeFamily);
+  }
+}
+
 let scrollRaf = 0;
 function onScrollFrame() {
   scrollRaf = 0;
   updateStickyNav();
 
   // Passive scroll progression through #families (yields once hovered/clicked/focused)
-  if (!familyUserPinned && familiesSection && !reducedMedia.matches) {
+  if (familiesHydrated && !familyUserPinned && familiesSection && !reducedMedia.matches) {
     const r = familiesSection.getBoundingClientRect();
     const vh = window.innerHeight || 900;
     const p = Math.max(0, Math.min(1, (vh * 0.55 - r.top) / Math.max(1, r.height * 0.65)));
@@ -666,35 +824,10 @@ function scheduleScrollFrame() {
 window.addEventListener("scroll", scheduleScrollFrame, { passive: true });
 window.addEventListener("resize", scheduleScrollFrame, { passive: true });
 onScrollFrame();
-renderFamily("ink");
 
 // ============================================================================
-// Load animation manifest + wire Hero, Browser (28 scenes), and Footer players
+// Wire Hero, Browser (28 scenes), and Footer players (manifest loads lazily)
 // ============================================================================
-const storyDict = {};
-
-async function loadManifest() {
-  const res = await fetch("./animation/manifest.json", { cache: "no-cache" });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  if (!data || !Array.isArray(data.stories) || data.stories.length === 0) {
-    throw new Error("Malformed animation manifest");
-  }
-  for (const story of data.stories) {
-    storiesMeta[story.key] = story;
-    if (!loadedStories.has(story.key)) storyDict[story.key] = story;
-  }
-  clearFailure("manifest");
-}
-
-const MANIFEST_FAILURE = "Animation data could not load, so every illustration stays static.";
-try {
-  await loadManifest();
-} catch (err) {
-  console.warn("[open-illustration] Animation manifest unavailable:", err);
-  reportFailure("manifest", MANIFEST_FAILURE);
-}
-
 const heroPlayer = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
 const player = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
 const footerPlayer = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
@@ -724,9 +857,19 @@ for (const plate of document.querySelectorAll(".hero-plate[data-hero-fx-host]"))
   const key = plate.dataset.heroStoryKey;
   const slot = plate.querySelector(".hero-plate-slot");
   if (!key || !slot) continue;
+  ensureStoryStub(key);
   safeBind(heroPlayer, plate, slot, key);
+  plate.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "touch" && heroPlayer.enabled && !prefersReducedMotion()) {
+      ensureManifestLoaded();
+    }
+  });
+  plate.addEventListener("focusin", () => {
+    if (heroPlayer.enabled && !prefersReducedMotion()) ensureManifestLoaded();
+  });
   plate.addEventListener("click", () => {
     if (!heroPlayer.enabled || prefersReducedMotion()) return;
+    ensureManifestLoaded();
     heroPlayer.playSlot(slot, { restart: true, releaseAfterHold: true });
   });
 }
@@ -799,7 +942,7 @@ function buildJsxSnippet(entry) {
 }
 
 async function getCopyableSvg(entry) {
-  const raw = await fetchTextCached(entry.svgHref);
+  const raw = await fetchSvgText(entry.svgHref);
   if (entry.style === "filled") {
     const hex = currentFilledColor();
     return raw.replaceAll(
@@ -892,17 +1035,21 @@ playAllBtn?.addEventListener("click", () => {
   stopShowcase();
   clearWaveTimers();
   const targets = getVisibleCards();
+  ensureManifestLoaded();
+  targets.forEach((entry) => {
+    hydrateCard(entry);
+  });
   targets.forEach((entry, index) => {
     const tid = window.setTimeout(() => {
-      if (!player.enabled || prefersReducedMotion()) return;
+      if (!player.enabled || prefersReducedMotion() || document.hidden) return;
       player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
     }, index * 180);
     waveTimers.push(tid);
   });
 });
 
-function stepShowcase() {
-  if (!showcaseActive || !player.enabled || prefersReducedMotion()) {
+async function stepShowcase() {
+  if (!showcaseActive || !player.enabled || prefersReducedMotion() || document.hidden) {
     stopShowcase();
     return;
   }
@@ -913,6 +1060,13 @@ function stepShowcase() {
   }
   const entry = list[showcaseIndex % list.length];
   showcaseIndex = (showcaseIndex + 1) % list.length;
+
+  await Promise.all([ensureManifestLoaded(), hydrateCard(entry)]);
+  if (!showcaseActive || !player.enabled || prefersReducedMotion() || document.hidden) {
+    stopShowcase();
+    return;
+  }
+
   const story = storiesMeta[entry.key];
   player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
 
@@ -980,7 +1134,7 @@ function formatShownCount(shown, total) {
     : `Showing ${shown} of ${total} illustrations`;
 }
 
-function applyFilters() {
+function applyFilters({ hydrateInView = false } = {}) {
   const q = searchQuery.trim().toLowerCase();
   let visibleTotal = 0;
 
@@ -1008,6 +1162,17 @@ function applyFilters() {
   if (browseCount) browseCount.textContent = formatShownCount(visibleTotal, 28);
   if (browseEmpty) browseEmpty.hidden = visibleTotal > 0 || orderedCards.length === 0;
   if (searchClear) searchClear.hidden = searchQuery.length === 0;
+
+  if (hydrateInView) {
+    const vh = window.innerHeight || 900;
+    for (const entry of orderedCards) {
+      if (entry.hydrated || entry.host.hidden || entry.host.closest("[hidden]")) continue;
+      const r = entry.host.getBoundingClientRect();
+      if (r.bottom > -160 && r.top < vh + 160) {
+        hydrateCard(entry);
+      }
+    }
+  }
 }
 
 for (const btn of filterBtns) {
@@ -1018,7 +1183,7 @@ for (const btn of filterBtns) {
       activeFormat = "all";
       if (formatSelect) formatSelect.value = "all";
     }
-    applyFilters();
+    applyFilters({ hydrateInView: true });
   });
 }
 
@@ -1030,12 +1195,12 @@ formatSelect?.addEventListener("change", () => {
       for (const peer of filterBtns) peer.setAttribute("aria-pressed", String(peer.dataset.filter === "ink"));
     }
   }
-  applyFilters();
+  applyFilters({ hydrateInView: true });
 });
 
 searchInput?.addEventListener("input", () => {
   searchQuery = searchInput.value;
-  applyFilters();
+  applyFilters({ hydrateInView: true });
 });
 
 searchClear?.addEventListener("click", () => {
@@ -1044,7 +1209,7 @@ searchClear?.addEventListener("click", () => {
     searchInput.value = "";
     searchInput.focus();
   }
-  applyFilters();
+  applyFilters({ hydrateInView: true });
 });
 
 clearFiltersBtn?.addEventListener("click", () => {
@@ -1054,15 +1219,17 @@ clearFiltersBtn?.addEventListener("click", () => {
   for (const peer of filterBtns) peer.setAttribute("aria-pressed", String(peer.dataset.filter === "all"));
   if (formatSelect) formatSelect.value = "all";
   if (searchInput) searchInput.value = "";
-  applyFilters();
+  applyFilters({ hydrateInView: true });
 });
 
 // --- Story Inspector ---
+let inspectorOpenToken = 0;
+
 function syncPolarityPreview(key) {
   const entry = cardsByKey.get(key);
   if (!entry || entry.style !== "ink") return;
   const staticSvg = entry.slot?._oiStaticNode;
-  if (!staticSvg) return;
+  if (!staticSvg || staticSvg.tagName?.toLowerCase() !== "svg") return;
   polarityLightSlot.replaceChildren(staticSvg.cloneNode(true));
   polarityDarkSlot.replaceChildren(staticSvg.cloneNode(true));
 }
@@ -1083,10 +1250,19 @@ function syncInspectorClock(run, duration) {
   });
 }
 
-function openInspector(key) {
+async function openInspector(key) {
   const entry = cardsByKey.get(key);
-  const story = storiesMeta[key];
-  if (!entry || !story) return;
+  if (!entry) return false;
+  const token = ++inspectorOpenToken;
+
+  await Promise.all([ensureManifestLoaded(), hydrateCard(entry)]);
+  if (token !== inspectorOpenToken) return false;
+
+  let story = storiesMeta[key];
+  if (!story) {
+    story = await ensureStoryLoaded(key);
+    if (token !== inspectorOpenToken || !story) return false;
+  }
 
   if (inspectedKey && inspectedKey !== key && cardsByKey.has(inspectedKey)) {
     const prev = cardsByKey.get(inspectedKey);
@@ -1206,6 +1382,7 @@ function openInspector(key) {
 
   inspectorReplay.disabled = !canAnimate;
   inspector.hidden = false;
+  return true;
 }
 
 function closeInspector({ returnFocus = false } = {}) {
@@ -1259,8 +1436,68 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// --- Card builder ---
-function createCard({ key, style, name, format, id, title, description, svgHref, files, extraClass = "" }) {
+// --- Lazy card hydration + Card builder ---
+const cardsByElement = new WeakMap();
+
+async function hydrateCard(entry, { force = false } = {}) {
+  if (!entry) return false;
+  if (entry.hydrated && !force) return true;
+  if (entry.hydratePromise && !force) return entry.hydratePromise;
+
+  entry.slot.dataset.slotState = "loading";
+  const job = (async () => {
+    try {
+      const txt =
+        entry.style === "ink"
+          ? await fetchInkDisplaySvg(entry.svgBasename)
+          : await fetchSvgText(entry.svgHref);
+      const svg = parseInlineSvg(txt, {
+        scopeIdPrefix: entry.style === "study" ? "rest-study" : null,
+        stripInkId: entry.style === "ink",
+      });
+      entry.slot._oiStaticNode = svg;
+      entry.slot.dataset.slotState = "ready";
+      entry.hydrated = true;
+      if (!player.activeRuns.get(entry.slot)) {
+        entry.slot.replaceChildren(svg);
+      }
+      if (inspectedKey === entry.key && !inspectorPolarity.hidden) {
+        syncPolarityPreview(entry.key);
+      }
+      return true;
+    } catch (err) {
+      entry.hydrated = false;
+      console.warn(`[open-illustration] Artwork "${entry.key}" could not load:`, err);
+      renderSlotError(entry.slot, {
+        label: "Artwork unavailable",
+        onRetry: () => hydrateCard(entry, { force: true }),
+      });
+      return false;
+    } finally {
+      if (entry.hydratePromise === job) entry.hydratePromise = null;
+    }
+  })();
+
+  entry.hydratePromise = job;
+  return job;
+}
+
+const cardObserver =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (entries) => {
+          for (const ioEntry of entries) {
+            if (!ioEntry.isIntersecting) continue;
+            cardObserver.unobserve(ioEntry.target);
+            const cardEntry = cardsByElement.get(ioEntry.target);
+            if (cardEntry) hydrateCard(cardEntry);
+          }
+        },
+        { rootMargin: "160px 0px" }
+      )
+    : null;
+
+function createCard({ key, style, name, format, id, title, description, svgHref, svgBasename = null, files, extraClass = "" }) {
   const figure = document.createElement("figure");
   figure.className = extraClass ? `card ${extraClass}` : "card";
   figure.dataset.fxHost = "";
@@ -1271,6 +1508,8 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
   const slot = document.createElement("div");
   slot.className = "fx-slot";
   slot.dataset.fxSlot = key;
+  slot.dataset.slotState = "pending";
+  slot.append(makeSlotPlaceholder());
 
   const caption = document.createElement("figcaption");
   const head = document.createElement("div");
@@ -1307,12 +1546,17 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
     id,
     title,
     svgHref,
+    svgBasename,
     files,
     host: figure,
     slot,
     titleBtn,
+    hydrated: false,
+    hydratePromise: null,
     searchText: `${title} ${name} ${id} ${style} ${format} ${description || ""}`.toLowerCase(),
   };
+
+  slot._oiHydrate = () => hydrateCard(entry);
 
   const links = document.createElement("div");
   links.className = "card-links";
@@ -1360,16 +1604,35 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
   figure.append(slot, caption);
 
   cardsByKey.set(key, entry);
+  cardsByElement.set(figure, entry);
   orderedCards.push(entry);
+
+  ensureStoryStub(key);
+  safeBind(player, figure, slot, key);
+
+  if (cardObserver) {
+    cardObserver.observe(figure);
+  } else {
+    hydrateCard(entry);
+  }
 
   figure.addEventListener("pointerenter", (e) => {
     if (e.pointerType !== "touch" && showcaseActive) stopShowcase();
+    hydrateCard(entry);
+    if (e.pointerType !== "touch" && player.enabled && !prefersReducedMotion()) {
+      ensureManifestLoaded();
+    }
+  });
+
+  figure.addEventListener("focusin", () => {
+    hydrateCard(entry);
+    if (player.enabled && !prefersReducedMotion()) ensureManifestLoaded();
   });
 
   titleBtn.addEventListener("click", async () => {
     stopShowcase();
-    openInspector(key);
-    if (player.enabled && !prefersReducedMotion()) {
+    const opened = await openInspector(key);
+    if (opened && player.enabled && !prefersReducedMotion()) {
       const run = await player.playSlot(slot, { restart: true, releaseAfterHold: true });
       const story = storiesMeta[key];
       if (story) syncInspectorClock(run, story.duration);
@@ -1379,12 +1642,30 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
   return entry;
 }
 
-// --- Mount Ink (23), Filled (4), and Study (1) in parallel ---
+// --- Mount Ink (23), Filled (4), and Study (1) shells lazily ---
 const statusEl = document.querySelector("#status");
 const inkSection = document.querySelector("#ink");
 const inkSubgroups = document.querySelector("#ink-subgroups");
 const filledGallery = document.querySelector("#filled-gallery");
 const studyGallery = document.querySelector("#study-gallery");
+
+if ("IntersectionObserver" in window) {
+  const browseManifestIo = new IntersectionObserver(
+    (entries) => {
+      for (const ioEntry of entries) {
+        if (ioEntry.isIntersecting) {
+          browseManifestIo.disconnect();
+          if (player.enabled && !prefersReducedMotion()) ensureManifestLoaded();
+          break;
+        }
+      }
+    },
+    { threshold: 0.01, rootMargin: "0px" }
+  );
+  for (const el of [inkSubgroups, filledGallery, studyGallery]) {
+    if (el) browseManifestIo.observe(el);
+  }
+}
 
 const filledEntries = [];
 for (const item of FILLED_ITEMS) {
@@ -1458,6 +1739,7 @@ async function loadInkCatalog() {
       for (const [name, asset] of assets) {
         const key = `ink/${name}`;
         const svgHref = INK_BASE + asset.src;
+        const svgBasename = asset.src.replace(/^artwork\//, "");
         const entry = createCard({
           key,
           style: "ink",
@@ -1467,14 +1749,13 @@ async function loadInkCatalog() {
           title: asset.title,
           description: asset.description,
           svgHref,
+          svgBasename,
           files: [
             ["SVG", svgHref],
             ["PNG", INK_BASE + asset.rasterSrc],
           ],
         });
-        entry.slot.append(makeInkUseSvg(`${svgHref}#ink`, `0 0 ${asset.width} ${asset.height}`));
         grid.append(entry.host);
-        safeBind(player, entry.host, entry.slot, key);
         inkEntries.push(entry);
       }
 
@@ -1500,32 +1781,8 @@ async function loadInkCatalog() {
 }
 const inkPromise = loadInkCatalog();
 
-const filledPromise = Promise.all(
-  filledEntries.map(async (entry) => {
-    try {
-      const txt = await fetchTextCached(entry.svgHref);
-      const svg = parseInlineSvg(txt);
-      entry.slot.replaceChildren(svg);
-      safeBind(player, entry.host, entry.slot, entry.key);
-    } catch {
-      entry.slot.textContent = "SVG unavailable";
-    }
-  })
-);
-
-const studyPromise = (async () => {
-  try {
-    const txt = await fetchTextCached(STUDY_ITEM.src);
-    const svg = parseInlineSvg(txt, { scopeIdPrefix: "rest-study" });
-    studyEntry.slot.replaceChildren(svg);
-    safeBind(player, studyEntry.host, studyEntry.slot, studyKey);
-  } catch {
-    studyEntry.slot.textContent = "SVG unavailable";
-  }
-})();
-
 // ============================================================================
-// Footer "Try it on this page" interactive playground
+// Footer "Try it on this page" interactive playground (lazily hydrated)
 // ============================================================================
 const footerArtBtn = document.querySelector("#footer-art-btn");
 const footerArtSlot = document.querySelector("#footer-art-slot");
@@ -1538,17 +1795,21 @@ const footerScrubVal = document.querySelector("#footer-scrub-val");
 const footerReplayBtn = document.querySelector("#footer-replay");
 
 const FOOTER_SCENES = {
-  "ink/document-writing": { label: "Writer", style: "ink", src: INK_BASE + "artwork/document-writing-v1.svg#ink" },
-  "ink/collaboration": { label: "Duo", style: "ink", src: INK_BASE + "artwork/collaboration-v3.svg#ink" },
-  "ink/artifacts": { label: "Paperclip", style: "ink", src: INK_BASE + "artwork/artifacts-v3.svg#ink" },
-  "ink/welcome": { label: "Doorway", style: "ink", src: INK_BASE + "artwork/welcome-v3.svg#ink" },
+  "ink/document-writing": { label: "Writer", style: "ink", file: "document-writing-v1.svg" },
+  "ink/collaboration": { label: "Duo", style: "ink", file: "collaboration-v3.svg" },
+  "ink/artifacts": { label: "Paperclip", style: "ink", file: "artifacts-v3.svg" },
+  "ink/welcome": { label: "Doorway", style: "ink", file: "welcome-v3.svg" },
   "filled/welcome": { label: "Welcome", style: "filled", src: FILLED_BASE + "archive/welcome.svg" },
   "filled/team": { label: "Team", style: "filled", src: FILLED_BASE + "archive/team.svg" },
 };
 
+for (const key of Object.keys(FOOTER_SCENES)) ensureStoryStub(key);
+
 let activeFooterKey = "ink/document-writing";
 let unbindFooterHost = () => {};
 let footerMountToken = 0;
+let footerHydrated = false;
+let footerHydratePromise = null;
 
 function setFooterScrubUi(pct, ms = 0) {
   const clamped = Math.max(0, Math.min(100, pct));
@@ -1569,15 +1830,20 @@ function attachFooterClock(run) {
   });
 }
 
-async function mountFooterScene(key) {
+async function mountFooterScene(key, { initialHydrate = false, force = false } = {}) {
   const cfg = FOOTER_SCENES[key];
-  if (!cfg || !footerArtSlot || !footerArtBtn) return;
+  if (!cfg || !footerArtSlot || !footerArtBtn) return false;
+  if (!force && footerHydrated && activeFooterKey === key && footerArtSlot.dataset.slotState === "ready") {
+    return true;
+  }
   activeFooterKey = key;
   const token = ++footerMountToken;
 
-  unbindFooterHost();
-  footerPlayer.stopSlot(footerArtSlot);
-  setFooterScrubUi(0, 0);
+  if (!initialHydrate) {
+    unbindFooterHost();
+    footerPlayer.stopSlot(footerArtSlot);
+    setFooterScrubUi(0, 0);
+  }
 
   if (footerSelTag) footerSelTag.textContent = key;
   if (footerSceneVal) footerSceneVal.textContent = cfg.label;
@@ -1585,32 +1851,86 @@ async function mountFooterScene(key) {
     btn.setAttribute("aria-pressed", String(btn.dataset.footerScene === key));
   }
 
-  if (cfg.style === "ink") {
-    footerArtSlot.replaceChildren(makeInkUseSvg(cfg.src));
-  } else {
-    try {
-      const txt = await fetchTextCached(cfg.src);
-      if (token !== footerMountToken) return;
-      footerArtSlot.replaceChildren(parseInlineSvg(txt));
-    } catch {
-      if (token === footerMountToken) footerArtSlot.textContent = "SVG unavailable";
-      return;
+  footerArtSlot.dataset.slotState = "loading";
+  try {
+    const txt = cfg.style === "ink" ? await fetchInkDisplaySvg(cfg.file) : await fetchSvgText(cfg.src);
+    if (token !== footerMountToken) return false;
+    const svg = parseInlineSvg(txt, { stripInkId: cfg.style === "ink" });
+    footerArtSlot._oiStaticNode = svg;
+    footerArtSlot.dataset.slotState = "ready";
+    footerHydrated = true;
+    if (!footerPlayer.activeRuns.get(footerArtSlot)) {
+      footerArtSlot.replaceChildren(svg);
     }
+    if (!initialHydrate) {
+      unbindFooterHost = safeBind(footerPlayer, footerArtBtn, footerArtSlot, key);
+    }
+    return true;
+  } catch {
+    if (token === footerMountToken) {
+      footerHydrated = false;
+      renderSlotError(footerArtSlot, { label: "Artwork unavailable · Click to retry" });
+    }
+    return false;
   }
+}
 
-  unbindFooterHost = safeBind(footerPlayer, footerArtBtn, footerArtSlot, key);
+async function ensureFooterHydrated() {
+  if (footerHydrated && footerArtSlot?.dataset.slotState === "ready") return true;
+  if (footerHydratePromise) return footerHydratePromise;
+  footerHydratePromise = mountFooterScene(activeFooterKey, { initialHydrate: true }).finally(() => {
+    footerHydratePromise = null;
+  });
+  return footerHydratePromise;
+}
+
+if (footerArtSlot && footerArtBtn) {
+  footerArtSlot.replaceChildren(makeSlotPlaceholder());
+  footerArtSlot._oiHydrate = ensureFooterHydrated;
+  unbindFooterHost = safeBind(footerPlayer, footerArtBtn, footerArtSlot, activeFooterKey);
+
+  footerArtBtn.addEventListener("pointerenter", (e) => {
+    ensureFooterHydrated();
+    if (e.pointerType !== "touch" && footerPlayer.enabled && !prefersReducedMotion()) {
+      ensureManifestLoaded();
+    }
+  });
+  footerArtBtn.addEventListener("focusin", () => {
+    ensureFooterHydrated();
+    if (footerPlayer.enabled && !prefersReducedMotion()) ensureManifestLoaded();
+  });
+
+  if (footerEl && "IntersectionObserver" in window) {
+    const footerIo = new IntersectionObserver(
+      (entries) => {
+        for (const ioEntry of entries) {
+          if (ioEntry.isIntersecting) {
+            footerIo.disconnect();
+            ensureFooterHydrated();
+            break;
+          }
+        }
+      },
+      { rootMargin: "200px 0px" }
+    );
+    footerIo.observe(footerEl);
+  } else {
+    ensureFooterHydrated();
+  }
 }
 
 for (const btn of footerSceneBtns) {
   btn.addEventListener("click", () => {
+    ensureManifestLoaded();
     mountFooterScene(btn.dataset.footerScene);
     announce(`Footer scene switched to ${FOOTER_SCENES[btn.dataset.footerScene]?.label || "scene"}.`);
   });
 }
 
-footerScrub?.addEventListener("input", () => {
+footerScrub?.addEventListener("input", async () => {
   if (!footerPlayer.enabled || prefersReducedMotion()) return;
   const pct = Number(footerScrub.value);
+  await Promise.all([ensureFooterHydrated(), ensureManifestLoaded()]);
   const dur = storiesMeta[activeFooterKey]?.duration ?? 1500;
   const ms = Math.round((pct / 100) * dur);
   setFooterScrubUi(pct, ms);
@@ -1618,7 +1938,14 @@ footerScrub?.addEventListener("input", () => {
 });
 
 async function replayFooterScene() {
-  if (!footerPlayer.enabled || prefersReducedMotion() || !footerArtSlot) return;
+  if (!footerArtSlot) return;
+  if (footerArtSlot.dataset.slotState === "error") {
+    const ok = await mountFooterScene(activeFooterKey, { force: true });
+    if (!ok) return;
+  }
+  if (!footerPlayer.enabled || prefersReducedMotion()) return;
+  const ok = await ensureFooterHydrated();
+  if (!ok) return;
   const run = await footerPlayer.playSlot(footerArtSlot, { restart: true, releaseAfterHold: true });
   attachFooterClock(run);
 }
@@ -1629,6 +1956,17 @@ footerArtBtn?.addEventListener("click", replayFooterScene);
 reducedMedia.addEventListener("change", () => {
   syncMotionControls();
   scheduleScrollFrame();
+});
+
+// Pause showcase, wave timers, and active runs when the tab is hidden.
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearWaveTimers();
+    stopShowcase();
+    player.stopAll();
+    heroPlayer.stopAll();
+    footerPlayer.stopAll();
+  }
 });
 
 // Inline Retry for every recorded failure (the page-level watchdog reloads if this module never ran).
@@ -1644,17 +1982,25 @@ window.__oiRetry = async () => {
   const jobs = [];
   if (loadFailures.has("manifest")) {
     jobs.push(
-      loadManifest()
-        .then(() => {
-          drainPendingBinds();
-          syncMotionControls();
-        })
-        .catch(() => reportFailure("manifest", MANIFEST_FAILURE))
+      ensureManifestLoaded().then(() => {
+        syncMotionControls();
+      })
     );
   }
   if (loadFailures.has("catalog")) jobs.push(loadInkCatalog());
   for (const id of [...loadFailures.keys()]) {
     if (id.startsWith("story:")) jobs.push(ensureStoryLoaded(id.slice(6)));
+  }
+  for (const entry of orderedCards) {
+    if (entry.slot.dataset.slotState === "error") {
+      jobs.push(hydrateCard(entry, { force: true }));
+    }
+  }
+  if (familyArt?.dataset.slotState === "error") {
+    jobs.push(renderFamily(activeFamily, { force: true }));
+  }
+  if (footerArtSlot?.dataset.slotState === "error") {
+    jobs.push(mountFooterScene(activeFooterKey, { force: true }));
   }
   await Promise.all(jobs);
   if (retryBtn) {
@@ -1667,5 +2013,5 @@ window.__oiRetry = async () => {
 
 applyInkPalette("forest");
 syncMotionControls();
-await Promise.all([inkPromise, filledPromise, studyPromise, mountFooterScene("ink/document-writing")]);
+await inkPromise;
 window.__oiReady = true;
