@@ -80,6 +80,7 @@ import {
   type StoryLoader,
 } from "@phil8-li/open-illustration/animation/lazy";
 
+export function verifyConsumer01() {
 const name: IllustrationName = "welcome";
 const alias: IllustrationAlias = "doorway";
 const ref: IllustrationRef = alias;
@@ -189,7 +190,7 @@ const attachOpts: AttachAnimationOptions = { baseUrl: ".", playbackRate: 1, clic
 const rel: string | null = storyModuleRelativePath("ink/welcome");
 clearStoryCache(loader);
 
-export const check01 = {
+return {
   CATALOG_LICENSE,
   CATALOG_SCHEMA_VERSION,
   CATALOG_VERSION,
@@ -225,4 +226,5 @@ export const check01 = {
   rel,
   attachIllustrationAnimation,
 };
+}
 export type CheckDetach = DetachAnimation;
