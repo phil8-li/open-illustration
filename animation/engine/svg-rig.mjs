@@ -170,7 +170,11 @@ class StageOverlay {
       "position:absolute;right:auto;bottom:auto;margin:0;padding:0;border:0;box-sizing:border-box;min-width:0;min-height:0;max-width:none;" +
       "max-height:none;transform:none;translate:none;rotate:none;scale:none;transition:none;animation:none;pointer-events:none;"
     ).replaceAll(";", "!important;");
+    const spot = () => JSON.stringify(painted.getBoundingClientRect?.());
+    const before = spot();
     slot.insertBefore(svg, slot.firstChild);
+    // A rule such as `.slot > * + *` now styles the picture. As the last child, the stage changes no earlier sibling.
+    if (spot() !== before) slot.insertBefore(svg, null);
     this.fit();
 
     if (typeof ResizeObserver === "function") {

@@ -12,7 +12,7 @@
  * 5. Animation attachIllustrationAnimation mount/play/detach zero-leak cycles in real Chromium.
  * 6. Live specimen sheet (index.html + site/app.js) lazy loading, CLS, dark/light, mobile/landscape,
  *    real hover/leave restoration, and reduced-motion silence.
- * 7. The playback stage over the host's picture, in seven slot layouts and four kinds of picture: nothing moves, the
+ * 7. The playback stage over the host's picture, in eight slot layouts and four kinds of picture: nothing moves, the
  *    drawing keeps its place and colour, the accessible name stays, and the host can change the picture at any time.
  *
  * Usage:
@@ -719,6 +719,7 @@ const STAGE_SLOTS = {
   scaled: "transform:scale(0.75);transform-origin:0 0",
   rtl: "direction:rtl;padding:7.5px 13.25px",
   styled: "",
+  stacked: "",
 };
 const STAGE_KINDS = ["svg", "picture", "img", "mask"];
 
@@ -757,6 +758,8 @@ function buildStageHtml() {
   p { margin: 0; }
   .host { width: 600px; }
   .styled > * { translate: 0 8px; margin: 6px 0 0 20px; transition: all 300ms; opacity: 0.9; }
+  .stacked > * + * { margin-top: 20px; }
+  .stacked > :nth-child(2) { border-top: 5px solid; }
   .styled > svg { padding: 4px 6px; border: 2px solid transparent; }
 </style>
 </head>
@@ -783,8 +786,13 @@ function buildStageHtml() {
     };
     const layout = (key) => { const { slot, node, text } = parts(key); return [box(slot), box(node), box(text)]; };
 
+    // The test itself resizes a slot and removes pictures. Only a shift while playback starts, runs or ends counts.
+    const windows = [];
     window.__stageApi = {
       frame,
+      watchShifts: () => { windows.push([performance.now(), Infinity]); },
+      async unwatchShifts() { await frame(); windows.at(-1)[1] = performance.now(); },
+      shifts: () => window.__oiCls.entries.filter((e) => windows.some(([from, to]) => e.startTime >= from && e.startTime <= to)).reduce((sum, e) => sum + e.value, 0),
       parts,
       open(key, opts = {}) {
         const { host, slot } = parts(key);
@@ -1383,6 +1391,7 @@ async function runStageSuite(cdp, origin) {
       const restShot = await shoot(key);
       const names = [await namedImages(name)];
       await evaluate(`void window.__stageApi.open(${id})`);
+      await evaluate(`window.__stageApi.watchShifts()`);
 
       await evaluate(`window.__stageApi.seek(0)`);
       const start = await evaluate(`window.__stageApi.check()`);
@@ -1393,12 +1402,15 @@ async function runStageSuite(cdp, origin) {
       await evaluate(`window.__stageApi.seek(1e6)`);
       const held = await evaluate(`window.__stageApi.check()`);
       names.push(await namedImages(name));
+      await evaluate(`window.__stageApi.unwatchShifts()`);
       await evaluate(`window.__stageApi.resize("180px")`);
       const narrow = await evaluate(`window.__stageApi.check()`);
       await evaluate(`window.__stageApi.resize("")`);
       const wide = await evaluate(`window.__stageApi.check()`);
 
+      await evaluate(`window.__stageApi.watchShifts()`);
       const end = await evaluate(`window.__stageApi.close()`);
+      await evaluate(`window.__stageApi.unwatchShifts()`);
       names.push(await namedImages(name));
 
       expect(start.moved <= 0.01 && held.moved <= 0.01 && wide.moved <= 0.01, `${key}: the page moved by ${Math.max(start.moved, held.moved, wide.moved)} px`);
@@ -1478,8 +1490,8 @@ async function runStageSuite(cdp, origin) {
     })()`);
     for (const [how, r] of Object.entries(replaced)) expect(r.ended && r.hostContentKept && r.opacity === "", `host change "${how}": ${JSON.stringify(r)}`);
 
-    const cls = await evaluate(`window.__oiCls.total`);
-    expect(cls === 0, `layout shift score ${cls}`);
+    const cls = await evaluate(`window.__stageApi.shifts()`);
+    expect(cls === 0, `layout shift score of playback: ${cls}`);
     expect(page.network.failed.length + page.network.consoleErrors.length + page.network.pageErrors.length === 0, `errors: ${[...page.network.failed, ...page.network.consoleErrors, ...page.network.pageErrors]}`);
 
     // The rig cannot load, then can. The picture stays, one error is logged, and the next play works.
