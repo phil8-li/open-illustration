@@ -798,7 +798,7 @@ export async function verifyAssets({
       masterSvgSha = sha256Hex(masterSvgBuf);
     } catch (err) {
       if (err.code === "ENOENT") {
-        if (scenes !== null) {
+        if (scenes !== null || !ledgerKeySet.has(masterSvgRel)) {
           findings.push(
             makeFinding("MISSING_FILE", "error", masterSvgRel, "master SVG is missing", "Restore the file from git")
           );
@@ -899,7 +899,7 @@ export async function verifyAssets({
       }
     } catch (err) {
       if (err.code === "ENOENT") {
-        if (scenes !== null) {
+        if (scenes !== null || !ledgerKeySet.has(masterPngRel)) {
           findings.push(
             makeFinding("MISSING_FILE", "error", masterPngRel, "master PNG is missing", "Restore the file from git")
           );
@@ -955,7 +955,7 @@ export async function verifyAssets({
       }
     } catch (err) {
       if (err.code === "ENOENT") {
-        if (scenes !== null) {
+        if (scenes !== null || !ledgerKeySet.has(topologyRel)) {
           findings.push(
             makeFinding("MISSING_FILE", "error", topologyRel, "topology file is missing", "Restore the file from git")
           );
@@ -1383,7 +1383,24 @@ export async function recordAssets({
         for (const toneSpec of TONE_SPECS) {
           const relInStyle = `variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`;
           const styleRel = `command-space-ink/${relInStyle}`;
-          const buf = await readFile(join(stylesDir, styleRel));
+          let buf;
+          try {
+            buf = await readFile(join(stylesDir, styleRel));
+          } catch (err) {
+            if (err.code === "ENOENT") {
+              precheckErrors.push(
+                makeFinding(
+                  "MISSING_FILE",
+                  "error",
+                  styleRel,
+                  "published variant file is missing",
+                  "Restore the file, or run: npm run variants"
+                )
+              );
+              continue;
+            }
+            throw err;
+          }
           const f = await checkRaster({
             bytes: buf,
             type: mime,
@@ -1427,7 +1444,24 @@ export async function recordAssets({
     // Delivery SVG
     const deliveryRelInStyle = `variants/svg/${basename(catEntry.src)}`;
     const deliveryStyleRel = `command-space-ink/${deliveryRelInStyle}`;
-    const deliveryBuf = await readFile(join(stylesDir, deliveryStyleRel));
+    let deliveryBuf;
+    try {
+      deliveryBuf = await readFile(join(stylesDir, deliveryStyleRel));
+    } catch (err) {
+      if (err.code === "ENOENT") {
+        precheckErrors.push(
+          makeFinding(
+            "MISSING_FILE",
+            "error",
+            deliveryStyleRel,
+            "delivery SVG is missing",
+            "Restore the file, or run: npm run variants"
+          )
+        );
+        return;
+      }
+      throw err;
+    }
     const svgCheckWidths = largestWidth === 448 ? [448] : [448, largestWidth];
     let svgBad = false;
     for (const w of svgCheckWidths) {
