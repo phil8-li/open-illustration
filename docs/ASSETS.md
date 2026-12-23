@@ -27,11 +27,11 @@ Exit codes: `0` when all checks pass (warnings allowed), `1` when any error find
 
 1. **Source integrity (`SOURCE_CHANGED`)**: every master SVG and master PNG matches `provenance.json` and `styles/integrity.json`, and `catalog.json` agrees with `provenance.json`.
 2. **Encoded bytes (`BYTES_CHANGED`)**: every file under `styles/` matches its recorded size and SHA-256 in `styles/integrity.json`. For pictures, `BYTES_CHANGED` is reported only when the decoded pixels are intact.
-3. **Decoded pixels (`PIXELS_CHANGED`, `RENDERER_DIFFERS`)**: each master SVG is rendered once per published width and quantized to 16 uniform alpha levels. All four published rasters (PNG and WebP, light and dark tones) are decoded and compared pixel by pixel for exact alpha and exact tone RGB wherever alpha is above zero. Delivery SVGs are rendered alongside their master at `448 px` and at the scene's largest published width and must stay at or below `0.5%` composited RMSE.
-4. **Colour profile (`PROFILE_CHANGED`)**: PNG variants must carry exactly one `sRGB` chunk (rendering intent `0`) between `IHDR` and `PLTE`, with no `iCCP`, `cHRM`, `gAMA`, `cICP`, `mDCV`, or `cLLI` chunk. WebP variants must carry no `ICCP` chunk (no profile means sRGB per RFC 9649).
+3. **Decoded pixels (`PIXELS_CHANGED`, `RENDERER_DIFFERS`)**: each master SVG is rendered once per published width and quantized to 16 uniform alpha levels. All four published rasters (PNG and WebP, light and dark tones) are decoded with bounded output limits (PNG `inflateSync` capped to exact scanline length; WebP dimensions checked from the 5-byte `VP8L` header before decoding with `limitInputPixels`) and compared pixel by pixel for exact alpha and exact tone RGB wherever alpha is above zero. Delivery SVGs are rendered alongside their master at `448 px` and at the scene's largest published width and must stay at or below `0.5%` composited RMSE.
+4. **Colour profile (`PROFILE_CHANGED`)**: PNG variants must carry exactly one `sRGB` chunk (rendering intent `0`) between `IHDR` and `PLTE`, with no `iCCP`, `cHRM`, `gAMA`, `cICP`, `mDCV`, or `cLLI` chunk. WebP variants must carry no `ICCP` chunk (no profile means sRGB per RFC 9649). Delivery SVGs must use `fill="currentColor"` on `<g id="ink">`.
 5. **Dimensions (`DIMENSIONS_CHANGED`)**: decoded image dimensions and SVG `width`/`height`/`viewBox` match the declared size.
-6. **Metadata (`METADATA_FOUND`)**: PNG variants contain only `IHDR, sRGB, PLTE, tRNS, IDAT, IEND`. WebP variants contain one `VP8L` chunk and no `EXIF` or `XMP` chunk. Delivery SVGs contain no `<image>`, `<script>`, `<foreignObject>`, or `<metadata>` elements.
-7. **Asset manifest (`NOT_RECORDED`, `MISSING_FILE`, `MANIFEST_DRIFT`)**: disk files, `styles/integrity.json`, `variants/manifest.json`, and topology `fromSha256` links agree.
+6. **Metadata (`METADATA_FOUND`)**: PNG variants contain only `IHDR, sRGB, PLTE, tRNS, IDAT, IEND`. WebP variants contain one `VP8L` chunk and no `EXIF` or `XMP` chunk. Delivery SVGs match the exact canonical single-path `currentColor` wrapper with no comments, event handlers, or extra elements (`<image>`, `<script>`, `<foreignObject>`, `<metadata>`, `<desc>`, `<title>`).
+7. **Asset manifest (`NOT_RECORDED`, `MISSING_FILE`, `MANIFEST_DRIFT`)**: disk files, `styles/integrity.json` (header and full per-file rows), `variants/manifest.json` (header, `tones`, `widthsByFormat`, and per-scene lists), and topology `fromSha256` links agree. Stray files under `variants/` and symbolic links under `styles/` are rejected. Ignored `.DS_Store` files and active `variants.next-*`/`variants.old-*` build staging directories are skipped.
 
 ### Cross-platform SVG renderers
 
@@ -50,7 +50,7 @@ node scripts/assets.mjs record
 node scripts/assets.mjs record --check
 ```
 
-`record` runs the full source and pixel verification first and refuses to write if any master or picture fails. It edits only `styles/integrity.json`.
+`record` runs the full source, manifest, topology-freshness, and pixel verification first and refuses to write if any master, topology map, manifest entry, or picture fails. If a master SVG changed while its topology map digest did not, `record` refuses and directs you to run `node scripts/analyze-ink-topology.mjs <scene>`. It edits only `styles/integrity.json`.
 
 ## Building and checking variants
 

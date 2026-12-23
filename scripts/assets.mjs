@@ -7,8 +7,9 @@
 //   node scripts/assets.mjs record [--check] [--json]
 
 import { createHash } from "node:crypto";
-import { createRequire } from "node:module";
+import { realpathSync } from "node:fs";
 import { readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -27,7 +28,7 @@ import {
   serializeCanonicalJson,
   sha256Hex,
 } from "./build-variants.mjs";
-import { decodeIndexedPng4, pngChunks, webpChunks } from "./png.mjs";
+import { decodeIndexedPng4, pngChunks, readVp8lDimensions, webpChunks } from "./png.mjs";
 
 const require = createRequire(import.meta.url);
 const PAKO_VERSION = require("pako/package.json").version;
@@ -41,6 +42,9 @@ export const RENDERER_DIFF_MAX_RMSE_PCT = 1.5;
 const PNG_FORBIDDEN_PROFILE_CHUNKS = new Set(["iCCP", "cHRM", "gAMA", "cICP", "mDCV", "cLLI"]);
 const PNG_ALLOWED_CHUNKS = new Set(["IHDR", "sRGB", "PLTE", "tRNS", "IDAT", "IEND"]);
 const TONE_BY_KEY = new Map(TONE_SPECS.map((t) => [t.key, t]));
+const LEDGER_TOP_KEYS = ["builder", "files", "hash", "license", "pixelHash", "schemaVersion"];
+const BUILDER_KEYS = ["librsvg", "libvips", "libwebp", "pako", "sharp"];
+const SHA256_RE = /^[0-9a-f]{64}$/;
 
 export function getCurrentBuilder() {
   return {
@@ -101,6 +105,10 @@ function makeFinding(code, severity, path, detail, fix, measured = null) {
   return { code, severity, path, detail, measured, fix };
 }
 
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 function parseSvgDimensions(svgText) {
   const tagMatch = svgText.match(/<svg\b[^>]*>/);
   if (!tagMatch) return null;
@@ -122,6 +130,12 @@ function parseSvgDimensions(svgText) {
   if (width === null) width = vbW;
   if (height === null) height = vbH;
   return { width, height, vbW, vbH };
+}
+
+function countMasterSubpaths(svgText) {
+  const dMatch = svgText.match(/<path\b[^>]*\bd="([^"]+)"/);
+  if (!dMatch) return null;
+  return (dMatch[1].match(/M/g) || []).length;
 }
 
 function readPngHeaderDimensions(buf) {
@@ -324,7 +338,7 @@ export async function checkRaster({
 
     let decoded;
     try {
-      decoded = decodeIndexedPng4(buf);
+      decoded = decodeIndexedPng4(buf, { maxPixels: Math.max(1, width * height) });
     } catch (err) {
       return makeFinding(
         "PIXELS_CHANGED",
@@ -391,9 +405,33 @@ export async function checkRaster({
       );
     }
 
+    // Read dimensions from the 5-byte VP8L header before decoding so oversized bombs never unpack.
+    const vp8lDims = readVp8lDimensions(chunks[0].data);
+    if (!vp8lDims) {
+      return makeFinding(
+        "PIXELS_CHANGED",
+        "error",
+        path,
+        "corrupt WebP VP8L header",
+        "Restore the file, or run: npm run variants"
+      );
+    }
+    if (vp8lDims.width !== width || vp8lDims.height !== height) {
+      return makeFinding(
+        "DIMENSIONS_CHANGED",
+        "error",
+        path,
+        `WebP dimensions are ${vp8lDims.width}x${vp8lDims.height}, expected ${width}x${height}`,
+        "Restore the file, or run: npm run variants"
+      );
+    }
+
     let decoded;
     try {
-      decoded = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      decoded = await sharp(buf, { limitInputPixels: Math.max(1, width * height) })
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
     } catch (err) {
       return makeFinding(
         "PIXELS_CHANGED",
@@ -424,13 +462,32 @@ export async function checkRaster({
 
   if (normType === "image/svg+xml") {
     const svgText = buf.toString("utf8");
-    const forbiddenTag = svgText.match(/<(image|script|foreignObject|metadata)\b/i);
+    const forbiddenTag = svgText.match(/<(image|script|foreignObject|metadata|desc|title)\b/i);
     if (forbiddenTag) {
       return makeFinding(
         "METADATA_FOUND",
         "error",
         path,
         `unexpected <${forbiddenTag[1]}> element in delivery SVG`,
+        "Rebuild variants with: npm run variants"
+      );
+    }
+    if (svgText.includes("<!--")) {
+      return makeFinding(
+        "METADATA_FOUND",
+        "error",
+        path,
+        "unexpected XML comment in delivery SVG",
+        "Rebuild variants with: npm run variants"
+      );
+    }
+    const eventHandler = svgText.match(/\b(on[a-z]+)\s*=/i);
+    if (eventHandler) {
+      return makeFinding(
+        "METADATA_FOUND",
+        "error",
+        path,
+        `unexpected event handler attribute ${eventHandler[1]} in delivery SVG`,
         "Rebuild variants with: npm run variants"
       );
     }
@@ -443,6 +500,29 @@ export async function checkRaster({
         path,
         `delivery SVG dimensions are ${dims ? `${dims.width}x${dims.height} (viewBox ${dims.vbW}x${dims.vbH})` : "unreadable"}, expected ${svgWidth}x${svgHeight}`,
         "Restore the file, or run: npm run variants"
+      );
+    }
+
+    if (!svgText.includes('<g id="ink" fill="currentColor">')) {
+      return makeFinding(
+        "PROFILE_CHANGED",
+        "error",
+        path,
+        'delivery SVG must use <g id="ink" fill="currentColor">',
+        "Rebuild variants with: npm run variants"
+      );
+    }
+
+    const exactWrapper = new RegExp(
+      `^<svg xmlns="http://www\\.w3\\.org/2000/svg" width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}"><g id="ink" fill="currentColor"><path fill-rule="evenodd" d="[^"]+"\\/></g></svg>\\n$`
+    );
+    if (!exactWrapper.test(svgText)) {
+      return makeFinding(
+        "METADATA_FOUND",
+        "error",
+        path,
+        "delivery SVG does not match the canonical single-path currentColor wrapper",
+        "Rebuild variants with: npm run variants"
       );
     }
 
@@ -495,27 +575,50 @@ export async function checkRaster({
   throw new Error(`Unsupported raster type: ${type}`);
 }
 
-async function listFilesRecursive(dir, baseDir = dir) {
+function isTempVariantDirRel(relPath) {
+  return /^command-space-ink\/variants\.(?:next|old)-\d+$/.test(relPath);
+}
+
+async function walkStylesTree(dir, baseDir = dir, out = { files: [], symlinks: [] }) {
   let entries;
   try {
     entries = await readdir(dir, { withFileTypes: true });
   } catch (err) {
-    if (err.code === "ENOENT") return [];
+    if (err.code === "ENOENT") return out;
     throw err;
   }
-  const found = [];
   for (const entry of entries) {
+    if (entry.name === ".DS_Store") continue;
     const abs = join(dir, entry.name);
+    const rel = relative(baseDir, abs).replaceAll("\\", "/");
+    if (rel === "integrity.json" || rel.startsWith(".integrity.json.tmp-")) continue;
+    if (entry.isSymbolicLink()) {
+      out.symlinks.push(rel);
+      continue;
+    }
     if (entry.isDirectory()) {
-      found.push(...(await listFilesRecursive(abs, baseDir)));
+      if (isTempVariantDirRel(rel)) continue;
+      await walkStylesTree(abs, baseDir, out);
     } else if (entry.isFile()) {
-      found.push(relative(baseDir, abs).replaceAll("\\", "/"));
+      out.files.push(rel);
     }
   }
-  return found.sort();
+  if (dir === baseDir) {
+    out.files.sort();
+    out.symlinks.sort();
+  }
+  return out;
+}
+
+function validateConcurrency(concurrency) {
+  if (!Number.isInteger(concurrency) || concurrency < 1) {
+    throw makeUsageError(`Invalid concurrency: expected a positive integer, got ${String(concurrency)}`);
+  }
+  return Math.min(4, concurrency);
 }
 
 async function runPool(items, concurrency, fn) {
+  if (items.length === 0) return [];
   const results = new Array(items.length);
   let cursor = 0;
   const worker = async () => {
@@ -563,6 +666,361 @@ function makeUsageError(message) {
   return err;
 }
 
+async function readJsonSafely(absPath, relPath, { missingFix, brokenFix }) {
+  let raw;
+  try {
+    raw = await readFile(absPath, "utf8");
+  } catch (err) {
+    if (err.code === "ENOENT") {
+      return {
+        data: null,
+        raw: null,
+        finding: makeFinding("MISSING_FILE", "error", relPath, `styles/${relPath} does not exist`, missingFix),
+      };
+    }
+    throw err;
+  }
+  try {
+    const data = JSON.parse(raw);
+    if (!isPlainObject(data)) {
+      return {
+        data: null,
+        raw,
+        finding: makeFinding("MANIFEST_DRIFT", "error", relPath, `styles/${relPath} must be a JSON object`, brokenFix),
+      };
+    }
+    return { data, raw, finding: null };
+  } catch (err) {
+    return {
+      data: null,
+      raw,
+      finding: makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        relPath,
+        `styles/${relPath} is not valid JSON (${err.message})`,
+        brokenFix
+      ),
+    };
+  }
+}
+
+function buildExpectedVariantSet(catalog) {
+  const expected = new Set(["command-space-ink/variants/manifest.json"]);
+  for (const [name, catEntry] of Object.entries(catalog)) {
+    const widths = WIDTHS_BY_FORMAT[formatForScene(name)];
+    expected.add(`command-space-ink/variants/svg/${basename(catEntry.src)}`);
+    for (const ext of ["png", "webp"]) {
+      for (const width of widths) {
+        for (const toneSpec of TONE_SPECS) {
+          expected.add(`command-space-ink/variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`);
+        }
+      }
+    }
+  }
+  return expected;
+}
+
+function buildExpectedLedgerRow(
+  rel,
+  buf,
+  {
+    sha256 = sha256Hex(buf),
+    catalog = {},
+    inkMasterSceneByRel = new Map(),
+    variantMetaByPath = new Map(),
+    pixelShaByVariant = new Map(),
+    masterSvgRelByScene = new Map(),
+    masterSvgShaByScene = new Map(),
+  } = {}
+) {
+  const role = roleForStylePath(rel);
+  const type = mimeForStylePath(rel);
+  const entry = {
+    bytes: buf.length,
+    role,
+    sha256,
+    type,
+  };
+
+  if (inkMasterSceneByRel.has(rel)) {
+    const scene = inkMasterSceneByRel.get(rel);
+    const catEntry = catalog[scene];
+    entry.width = catEntry.width;
+    entry.height = catEntry.height;
+    entry.color = type === "image/svg+xml" ? "currentColor" : "srgb";
+    entry.origin = `command-space-ink/provenance.json#/assets/${scene}`;
+  } else if (variantMetaByPath.has(rel)) {
+    const meta = variantMetaByPath.get(rel);
+    entry.width = meta.width;
+    entry.height = meta.height;
+    entry.color = meta.color;
+    entry.from = meta.from;
+    entry.fromSha256 = meta.fromSha256;
+    if (pixelShaByVariant.has(rel)) {
+      entry.pixelSha256 = pixelShaByVariant.get(rel);
+    }
+  } else if (role === "topology") {
+    const scene = basename(rel, ".json");
+    if (masterSvgRelByScene.has(scene)) {
+      entry.from = masterSvgRelByScene.get(scene);
+      entry.fromSha256 = masterSvgShaByScene.get(scene);
+    }
+  } else if (role === "master" && type === "image/svg+xml") {
+    const dims = parseSvgDimensions(buf.toString("utf8"));
+    if (dims?.width && dims?.height) {
+      entry.width = dims.width;
+      entry.height = dims.height;
+    }
+    entry.color = "srgb";
+    if (rel.startsWith("command-space-filled/")) {
+      entry.origin = "command-space-filled/README.md";
+    } else if (rel.startsWith("interface-studies/")) {
+      entry.origin = "interface-studies/README.md";
+    }
+  }
+
+  return entry;
+}
+
+function diffLedgerRowMetadata(actualRow, expectedRow, { allowDifferentPixelSha = false } = {}) {
+  if (!isPlainObject(actualRow)) return ["<row>"];
+  const diffs = [];
+  const allKeys = new Set([...Object.keys(expectedRow), ...Object.keys(actualRow)]);
+  for (const key of [...allKeys].sort()) {
+    if (key === "bytes" || key === "sha256") continue;
+    if (key === "pixelSha256") {
+      const hasExpected = Object.prototype.hasOwnProperty.call(expectedRow, "pixelSha256");
+      const actualVal = actualRow.pixelSha256;
+      if (hasExpected) {
+        if (typeof actualVal !== "string" || !SHA256_RE.test(actualVal)) {
+          diffs.push("pixelSha256");
+        } else if (!allowDifferentPixelSha && actualVal !== expectedRow.pixelSha256) {
+          diffs.push("pixelSha256");
+        }
+      } else if (Object.prototype.hasOwnProperty.call(actualRow, "pixelSha256")) {
+        diffs.push("pixelSha256");
+      }
+      continue;
+    }
+    if (actualRow[key] !== expectedRow[key]) {
+      diffs.push(key);
+    }
+  }
+  return diffs;
+}
+
+function validateLedgerHeader(ledger, ledgerRaw) {
+  const findings = [];
+  const topKeys = Object.keys(ledger).sort();
+  if (JSON.stringify(topKeys) !== JSON.stringify(LEDGER_TOP_KEYS)) {
+    findings.push(
+      makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        "integrity.json",
+        `styles/integrity.json top-level keys [${topKeys.join(", ")}] do not match expected schema`,
+        "Regenerate the ledger with: node scripts/assets.mjs record"
+      )
+    );
+    return findings;
+  }
+
+  if (
+    ledger.schemaVersion !== LEDGER_SCHEMA_VERSION ||
+    ledger.license !== LICENSE ||
+    ledger.hash !== "sha256" ||
+    ledger.pixelHash !== PIXEL_HASH_SPEC ||
+    !isPlainObject(ledger.files) ||
+    !isPlainObject(ledger.builder)
+  ) {
+    findings.push(
+      makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        "integrity.json",
+        "styles/integrity.json header metadata (schemaVersion, license, hash, pixelHash, builder, or files) is invalid",
+        "Regenerate the ledger with: node scripts/assets.mjs record"
+      )
+    );
+    return findings;
+  }
+
+  const builderKeys = Object.keys(ledger.builder).sort();
+  if (
+    JSON.stringify(builderKeys) !== JSON.stringify(BUILDER_KEYS) ||
+    !builderKeys.every((k) => typeof ledger.builder[k] === "string" && ledger.builder[k].length > 0)
+  ) {
+    findings.push(
+      makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        "integrity.json",
+        "styles/integrity.json builder record is missing required version strings",
+        "Regenerate the ledger with: node scripts/assets.mjs record"
+      )
+    );
+  }
+
+  if (ledgerRaw !== serializeCanonicalJson(ledger)) {
+    findings.push(
+      makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        "integrity.json",
+        "styles/integrity.json is not in canonical key order",
+        "Regenerate the ledger with: node scripts/assets.mjs record"
+      )
+    );
+  }
+
+  return findings;
+}
+
+function validateManifestStructure(manifest, manifestRaw, { catalog, targetScenes, allSceneNames, fullCheck }) {
+  const manifestRelStyle = "command-space-ink/variants/manifest.json";
+  const findings = [];
+
+  if (manifestRaw !== serializeCanonicalJson(manifest)) {
+    findings.push(
+      makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        manifestRelStyle,
+        "variants/manifest.json is not in canonical key order",
+        "Rebuild variants with: npm run variants"
+      )
+    );
+  }
+
+  if (
+    manifest.schemaVersion !== SCHEMA_VERSION ||
+    manifest.catalogVersion !== CATALOG_VERSION ||
+    manifest.license !== LICENSE ||
+    serializeCanonicalJson(manifest.tones) !== serializeCanonicalJson(TONES) ||
+    serializeCanonicalJson(manifest.widthsByFormat) !== serializeCanonicalJson(WIDTHS_BY_FORMAT)
+  ) {
+    findings.push(
+      makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        manifestRelStyle,
+        "variants/manifest.json header metadata (schemaVersion, catalogVersion, license, tones, or widthsByFormat) disagrees with build-variants constants",
+        "Rebuild variants with: npm run variants"
+      )
+    );
+  }
+
+  if (!isPlainObject(manifest.assets)) {
+    findings.push(
+      makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        manifestRelStyle,
+        "variants/manifest.json is missing a valid assets map",
+        "Rebuild variants with: npm run variants"
+      )
+    );
+    return findings;
+  }
+
+  if (fullCheck) {
+    const manifestScenes = Object.keys(manifest.assets).sort();
+    if (JSON.stringify(manifestScenes) !== JSON.stringify(allSceneNames)) {
+      findings.push(
+        makeFinding(
+          "MANIFEST_DRIFT",
+          "error",
+          manifestRelStyle,
+          "variants/manifest.json scene list disagrees with catalog.json",
+          "Rebuild variants with: npm run variants"
+        )
+      );
+    }
+  }
+
+  for (const name of targetScenes) {
+    const catEntry = catalog[name];
+    const manEntry = manifest.assets[name];
+    const expectedFormat = formatForScene(name);
+    const expectedWidths = WIDTHS_BY_FORMAT[expectedFormat];
+
+    if (!isPlainObject(manEntry)) {
+      findings.push(
+        makeFinding(
+          "MANIFEST_DRIFT",
+          "error",
+          manifestRelStyle,
+          `variants/manifest.json is missing asset entry for "${name}"`,
+          "Rebuild variants with: npm run variants"
+        )
+      );
+      continue;
+    }
+
+    if (
+      manEntry.id !== catEntry.id ||
+      manEntry.format !== expectedFormat ||
+      manEntry.sourceSvg !== catEntry.src ||
+      manEntry.sourcePng !== catEntry.rasterSrc
+    ) {
+      findings.push(
+        makeFinding(
+          "MANIFEST_DRIFT",
+          "error",
+          manifestRelStyle,
+          `variants/manifest.json metadata for "${name}" disagrees with catalog.json`,
+          "Rebuild variants with: npm run variants"
+        )
+      );
+    }
+
+    for (const ext of ["png", "webp"]) {
+      const list = manEntry.raster?.[ext];
+      const expectedPaths = new Set();
+      for (const width of expectedWidths) {
+        for (const toneSpec of TONE_SPECS) {
+          expectedPaths.add(`variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`);
+        }
+      }
+      if (!Array.isArray(list)) {
+        findings.push(
+          makeFinding(
+            "MANIFEST_DRIFT",
+            "error",
+            manifestRelStyle,
+            `variants/manifest.json is missing raster.${ext} list for "${name}"`,
+            "Rebuild variants with: npm run variants"
+          )
+        );
+        continue;
+      }
+      const seen = new Set();
+      let listBad = list.length !== expectedPaths.size;
+      for (const item of list) {
+        if (!isPlainObject(item) || typeof item.path !== "string" || !expectedPaths.has(item.path) || seen.has(item.path)) {
+          listBad = true;
+          break;
+        }
+        seen.add(item.path);
+      }
+      if (listBad || seen.size !== expectedPaths.size) {
+        findings.push(
+          makeFinding(
+            "MANIFEST_DRIFT",
+            "error",
+            manifestRelStyle,
+            `variants/manifest.json raster.${ext} list for "${name}" has missing, duplicate, or unexpected entries`,
+            "Rebuild variants with: npm run variants"
+          )
+        );
+      }
+    }
+  }
+
+  return findings;
+}
+
 export async function verifyAssets({
   root = REPO_ROOT,
   scenes = null,
@@ -570,6 +1028,7 @@ export async function verifyAssets({
   builder = getCurrentBuilder(),
   concurrency = 4,
 } = {}) {
+  const boundedConcurrency = validateConcurrency(concurrency);
   const stylesDir = join(root, "styles");
   const inkDir = join(stylesDir, "command-space-ink");
   const ledgerPath = join(stylesDir, "integrity.json");
@@ -578,10 +1037,62 @@ export async function verifyAssets({
   let checkedPictures = 0;
   let checkedPixels = 0;
 
-  const catalog = JSON.parse(await readFile(join(inkDir, "catalog.json"), "utf8"));
-  const provenance = JSON.parse(await readFile(join(inkDir, "provenance.json"), "utf8"));
-  const allSceneNames = Object.keys(catalog).sort();
+  const catalogRes = await readJsonSafely(join(inkDir, "catalog.json"), "command-space-ink/catalog.json", {
+    missingFix: "Restore catalog.json from git",
+    brokenFix: "Restore catalog.json from git",
+  });
+  if (catalogRes.finding) findings.push(catalogRes.finding);
+  const catalog = catalogRes.data;
 
+  const provenanceRes = await readJsonSafely(join(inkDir, "provenance.json"), "command-space-ink/provenance.json", {
+    missingFix: "Restore provenance.json from git",
+    brokenFix: "Restore provenance.json from git",
+  });
+  if (provenanceRes.finding) findings.push(provenanceRes.finding);
+  const provenance = provenanceRes.data;
+  if (provenance && !isPlainObject(provenance.assets)) {
+    findings.push(
+      makeFinding(
+        "MANIFEST_DRIFT",
+        "error",
+        "command-space-ink/provenance.json",
+        "styles/command-space-ink/provenance.json is missing an assets object",
+        "Restore provenance.json from git"
+      )
+    );
+  }
+
+  // 1. Load and validate styles/integrity.json
+  const ledgerRes = await readJsonSafely(ledgerPath, "integrity.json", {
+    missingFix: "Generate the ledger with: node scripts/assets.mjs record",
+    brokenFix: "Regenerate the ledger with: node scripts/assets.mjs record",
+  });
+  if (ledgerRes.finding) findings.push(ledgerRes.finding);
+  const ledger = ledgerRes.data;
+  if (ledger) {
+    findings.push(...validateLedgerHeader(ledger, ledgerRes.raw));
+  }
+
+  // 2. Load variants/manifest.json
+  const manifestRelStyle = "command-space-ink/variants/manifest.json";
+  const manifestRes = await readJsonSafely(join(stylesDir, manifestRelStyle), manifestRelStyle, {
+    missingFix: "Rebuild variants with: npm run variants",
+    brokenFix: "Rebuild variants with: npm run variants",
+  });
+  if (manifestRes.finding) findings.push(manifestRes.finding);
+  const manifest = manifestRes.data;
+
+  if (!catalog) {
+    sortFindings(findings);
+    return {
+      ok: false,
+      builder,
+      checked: { files: checkedFiles, pictures: checkedPictures, pixels: checkedPixels },
+      findings,
+    };
+  }
+
+  const allSceneNames = Object.keys(catalog).sort();
   let targetScenes = allSceneNames;
   if (scenes !== null) {
     const requested = Array.isArray(scenes) ? scenes : [scenes];
@@ -594,118 +1105,62 @@ export async function verifyAssets({
     targetScenes = [...new Set(requested)].sort();
   }
 
-  // 1. Load and validate styles/integrity.json
-  let ledger = null;
-  let ledgerRaw = null;
-  try {
-    ledgerRaw = await readFile(ledgerPath, "utf8");
-  } catch (err) {
-    if (err.code === "ENOENT") {
-      findings.push(
-        makeFinding(
-          "MISSING_FILE",
-          "error",
-          "integrity.json",
-          "styles/integrity.json does not exist",
-          "Generate the ledger with: node scripts/assets.mjs record"
-        )
-      );
-    } else {
-      throw err;
-    }
-  }
-  if (ledgerRaw !== null) {
-    try {
-      ledger = JSON.parse(ledgerRaw);
-      if (ledger?.schemaVersion !== LEDGER_SCHEMA_VERSION || !ledger?.files || typeof ledger.files !== "object") {
-        findings.push(
-          makeFinding(
-            "MANIFEST_DRIFT",
-            "error",
-            "integrity.json",
-            "styles/integrity.json has an invalid schema",
-            "Regenerate the ledger with: node scripts/assets.mjs record"
-          )
-        );
-      } else if (ledgerRaw !== serializeCanonicalJson(ledger)) {
-        findings.push(
-          makeFinding(
-            "MANIFEST_DRIFT",
-            "error",
-            "integrity.json",
-            "styles/integrity.json is not in canonical key order",
-            "Regenerate the ledger with: node scripts/assets.mjs record"
-          )
-        );
-      }
-    } catch (err) {
-      findings.push(
-        makeFinding(
-          "MANIFEST_DRIFT",
-          "error",
-          "integrity.json",
-          `styles/integrity.json is not valid JSON (${err.message})`,
-          "Regenerate the ledger with: node scripts/assets.mjs record"
-        )
-      );
-    }
-  }
-
-  const ledgerFiles = ledger?.files && typeof ledger.files === "object" ? ledger.files : {};
-  const builderDiffers = Boolean(ledger?.builder?.librsvg && ledger.builder.librsvg !== builder.librsvg);
-
-  // 2. Load and validate variants/manifest.json
-  let manifest = null;
-  const manifestRelStyle = "command-space-ink/variants/manifest.json";
-  try {
-    const manifestRaw = await readFile(join(stylesDir, manifestRelStyle), "utf8");
-    manifest = JSON.parse(manifestRaw);
-    if (manifestRaw !== serializeCanonicalJson(manifest)) {
-      findings.push(
-        makeFinding(
-          "MANIFEST_DRIFT",
-          "error",
-          manifestRelStyle,
-          "variants/manifest.json is not in canonical key order",
-          "Rebuild variants with: npm run variants"
-        )
-      );
-    }
-    if (
-      manifest.schemaVersion !== SCHEMA_VERSION ||
-      manifest.catalogVersion !== CATALOG_VERSION ||
-      manifest.license !== LICENSE
-    ) {
-      findings.push(
-        makeFinding(
-          "MANIFEST_DRIFT",
-          "error",
-          manifestRelStyle,
-          "variants/manifest.json header metadata disagrees with build-variants constants",
-          "Rebuild variants with: npm run variants"
-        )
-      );
-    }
-  } catch (err) {
+  if (manifest) {
     findings.push(
-      makeFinding(
-        err.code === "ENOENT" ? "MISSING_FILE" : "MANIFEST_DRIFT",
-        "error",
-        manifestRelStyle,
-        `variants/manifest.json could not be read (${err.message})`,
-        "Rebuild variants with: npm run variants"
-      )
+      ...validateManifestStructure(manifest, manifestRes.raw, {
+        catalog,
+        targetScenes,
+        allSceneNames,
+        fullCheck: scenes === null,
+      })
     );
   }
 
+  const ledgerFiles = isPlainObject(ledger?.files) ? ledger.files : {};
+  const builderDiffers = Boolean(ledger?.builder?.librsvg && ledger.builder.librsvg !== builder.librsvg);
+
+  const inkMasterSceneByRel = new Map();
+  for (const name of allSceneNames) {
+    inkMasterSceneByRel.set(`command-space-ink/${catalog[name].src}`, name);
+    inkMasterSceneByRel.set(`command-space-ink/${catalog[name].rasterSrc}`, name);
+  }
+  const expectedVariantSet = buildExpectedVariantSet(catalog);
+
   // 3. Check full disk vs ledger file list (when not filtering to a scene subset)
-  const diskStyleFiles = (await listFilesRecursive(stylesDir, stylesDir)).filter((f) => f !== "integrity.json");
+  const { files: diskStyleFiles, symlinks: diskSymlinks } = await walkStylesTree(stylesDir, stylesDir);
   const diskSet = new Set(diskStyleFiles);
   const ledgerKeySet = new Set(Object.keys(ledgerFiles));
 
   if (scenes === null) {
+    for (const sym of diskSymlinks) {
+      findings.push(
+        makeFinding(
+          "NOT_RECORDED",
+          "error",
+          sym,
+          "symbolic link is not allowed under styles/",
+          "Remove the symbolic link"
+        )
+      );
+    }
+
+    const reportedNotRecorded = new Set();
     for (const rel of diskStyleFiles) {
+      if (rel.startsWith("command-space-ink/variants/") && !expectedVariantSet.has(rel)) {
+        reportedNotRecorded.add(rel);
+        findings.push(
+          makeFinding(
+            "NOT_RECORDED",
+            "error",
+            rel,
+            "unexpected file under variants/ is not owned by any scene in catalog.json",
+            "Remove the stray file, or rebuild variants with: npm run variants"
+          )
+        );
+        continue;
+      }
       if (ledger && !ledgerKeySet.has(rel)) {
+        reportedNotRecorded.add(rel);
         findings.push(
           makeFinding(
             "NOT_RECORDED",
@@ -731,31 +1186,19 @@ export async function verifyAssets({
       }
     }
 
-    if (manifest?.assets) {
-      const manifestScenes = Object.keys(manifest.assets).sort();
-      if (JSON.stringify(manifestScenes) !== JSON.stringify(allSceneNames)) {
+    if (provenance && isPlainObject(provenance.assets)) {
+      const provScenes = Object.keys(provenance.assets).sort();
+      if (JSON.stringify(provScenes) !== JSON.stringify(allSceneNames)) {
         findings.push(
           makeFinding(
-            "MANIFEST_DRIFT",
+            "SOURCE_CHANGED",
             "error",
-            manifestRelStyle,
-            "variants/manifest.json scene list disagrees with catalog.json",
-            "Rebuild variants with: npm run variants"
+            "command-space-ink/provenance.json",
+            "provenance.json scene list disagrees with catalog.json",
+            "Restore catalog.json or provenance.json"
           )
         );
       }
-    }
-    const provScenes = Object.keys(provenance.assets || {}).sort();
-    if (JSON.stringify(provScenes) !== JSON.stringify(allSceneNames)) {
-      findings.push(
-        makeFinding(
-          "SOURCE_CHANGED",
-          "error",
-          "command-space-ink/provenance.json",
-          "provenance.json scene list disagrees with catalog.json",
-          "Restore catalog.json or provenance.json"
-        )
-      );
     }
   }
 
@@ -763,10 +1206,9 @@ export async function verifyAssets({
   const handledFiles = new Set();
 
   // 4. Verify each scene (bounded concurrency <= 4, sequential one decoded image at a time per scene)
-  const boundedConcurrency = Math.max(1, Math.min(4, concurrency));
   await runPool(targetScenes, boundedConcurrency, async (name) => {
     const catEntry = catalog[name];
-    const provEntry = provenance.assets?.[name];
+    const provEntry = provenance?.assets?.[name];
     const manEntry = manifest?.assets?.[name];
     const format = formatForScene(name);
     const widths = WIDTHS_BY_FORMAT[format];
@@ -777,21 +1219,55 @@ export async function verifyAssets({
     handledFiles.add(masterSvgRel);
     handledFiles.add(masterPngRel);
 
-    if (!provEntry || provEntry.svg !== catEntry.src || provEntry.rasterSource !== catEntry.rasterSrc) {
-      findings.push(
-        makeFinding(
-          "SOURCE_CHANGED",
-          "error",
-          masterSvgRel,
-          `catalog.json and provenance.json disagree on master paths for scene "${name}"`,
-          "Restore catalog.json and provenance.json"
-        )
-      );
+    const checkLedgerRow = (rel, expectedRow, { allowDifferentPixelSha = false } = {}) => {
+      if (!ledger) return;
+      const actualRow = ledgerFiles[rel];
+      if (!actualRow) {
+        if (scenes !== null) {
+          findings.push(
+            makeFinding(
+              "NOT_RECORDED",
+              "error",
+              rel,
+              "file exists under styles/ but has no record in styles/integrity.json",
+              "Run: node scripts/assets.mjs record"
+            )
+          );
+        }
+        return;
+      }
+      const diffs = diffLedgerRowMetadata(actualRow, expectedRow, { allowDifferentPixelSha });
+      if (diffs.length > 0) {
+        findings.push(
+          makeFinding(
+            "MANIFEST_DRIFT",
+            "error",
+            rel,
+            `styles/integrity.json row differs on field(s): ${diffs.join(", ")}`,
+            "Run: node scripts/assets.mjs record"
+          )
+        );
+      }
+    };
+
+    if (provenance && isPlainObject(provenance.assets)) {
+      if (!provEntry || provEntry.svg !== catEntry.src || provEntry.rasterSource !== catEntry.rasterSrc) {
+        findings.push(
+          makeFinding(
+            "SOURCE_CHANGED",
+            "error",
+            masterSvgRel,
+            `catalog.json and provenance.json disagree on master paths for scene "${name}"`,
+            "Restore catalog.json and provenance.json"
+          )
+        );
+      }
     }
 
     // Master SVG
     let masterSvgBuf = null;
     let masterSvgSha = null;
+    let masterSubpathCount = null;
     try {
       masterSvgBuf = await readFile(join(stylesDir, masterSvgRel));
       checkedFiles += 1;
@@ -826,7 +1302,16 @@ export async function verifyAssets({
           )
         );
       }
-      const dims = parseSvgDimensions(masterSvgBuf.toString("utf8"));
+      const expectedMasterSvgRow = buildExpectedLedgerRow(masterSvgRel, masterSvgBuf, {
+        sha256: masterSvgSha,
+        catalog,
+        inkMasterSceneByRel,
+      });
+      checkLedgerRow(masterSvgRel, expectedMasterSvgRow);
+
+      const masterSvgTextTmp = masterSvgBuf.toString("utf8");
+      masterSubpathCount = countMasterSubpaths(masterSvgTextTmp);
+      const dims = parseSvgDimensions(masterSvgTextTmp);
       if (!dims || dims.width !== catEntry.width || dims.height !== catEntry.height) {
         findings.push(
           makeFinding(
@@ -874,6 +1359,13 @@ export async function verifyAssets({
           )
         );
       }
+      const expectedMasterPngRow = buildExpectedLedgerRow(masterPngRel, masterPngBuf, {
+        sha256: masterPngSha,
+        catalog,
+        inkMasterSceneByRel,
+      });
+      checkLedgerRow(masterPngRel, expectedMasterPngRow);
+
       const pngDims = readPngHeaderDimensions(masterPngBuf);
       if (!pngDims || pngDims.width !== catEntry.width || pngDims.height !== catEntry.height) {
         findings.push(
@@ -929,27 +1421,46 @@ export async function verifyAssets({
             )
           );
         }
-        if (masterSvgSha && (ledgerTopo.from !== masterSvgRel || ledgerTopo.fromSha256 !== masterSvgSha)) {
+      }
+      if (masterSvgSha) {
+        const expectedTopoRow = buildExpectedLedgerRow(topologyRel, topoBuf, {
+          sha256: topoSha,
+          masterSvgRelByScene: new Map([[name, masterSvgRel]]),
+          masterSvgShaByScene: new Map([[name, masterSvgSha]]),
+        });
+        if (ledgerTopo && (ledgerTopo.from !== masterSvgRel || ledgerTopo.fromSha256 !== masterSvgSha)) {
           findings.push(
             makeFinding(
               "MANIFEST_DRIFT",
               "error",
               topologyRel,
               `topology ledger fromSha256 does not match master SVG ${masterSvgRel}`,
-              "Re-analyze topology from the current master SVG and run: node scripts/assets.mjs record"
+              `Re-analyze topology with: node scripts/analyze-ink-topology.mjs ${name}`
             )
           );
+        } else {
+          checkLedgerRow(topologyRel, expectedTopoRow);
         }
       }
       const topoJson = JSON.parse(topoBuf.toString("utf8"));
-      if (topoJson.src !== catEntry.src) {
+      if (topoJson.src !== catEntry.src || topoJson.width !== catEntry.width || topoJson.height !== catEntry.height) {
         findings.push(
           makeFinding(
             "MANIFEST_DRIFT",
             "error",
             topologyRel,
-            `topology src "${topoJson.src}" disagrees with catalog "${catEntry.src}"`,
-            "Re-analyze topology from the current master SVG"
+            `topology metadata disagrees with catalog "${catEntry.src}" (${catEntry.width}x${catEntry.height})`,
+            `Re-analyze topology with: node scripts/analyze-ink-topology.mjs ${name}`
+          )
+        );
+      } else if (masterSubpathCount !== null && topoJson.subpathCount !== masterSubpathCount) {
+        findings.push(
+          makeFinding(
+            "MANIFEST_DRIFT",
+            "error",
+            topologyRel,
+            `topology subpathCount (${topoJson.subpathCount}) disagrees with master SVG (${masterSubpathCount})`,
+            `Re-analyze topology with: node scripts/analyze-ink-topology.mjs ${name}`
           )
         );
       }
@@ -980,8 +1491,9 @@ export async function verifyAssets({
       try {
         const storyBuf = await readFile(join(stylesDir, storyRel));
         checkedFiles += 1;
+        const storySha = sha256Hex(storyBuf);
         const ledgerStory = ledgerFiles[storyRel];
-        if (ledgerStory && (sha256Hex(storyBuf) !== ledgerStory.sha256 || storyBuf.length !== ledgerStory.bytes)) {
+        if (ledgerStory && (storySha !== ledgerStory.sha256 || storyBuf.length !== ledgerStory.bytes)) {
           findings.push(
             makeFinding(
               "BYTES_CHANGED",
@@ -992,6 +1504,8 @@ export async function verifyAssets({
             )
           );
         }
+        const expectedStoryRow = buildExpectedLedgerRow(storyRel, storyBuf, { sha256: storySha });
+        checkLedgerRow(storyRel, expectedStoryRow);
       } catch (err) {
         if (err.code === "ENOENT") {
           findings.push(
@@ -1080,32 +1594,34 @@ export async function verifyAssets({
                 )
               );
             }
-            if (ledgerRow && (ledgerRow.from !== masterSvgRel || ledgerRow.fromSha256 !== masterSvgSha)) {
-              findings.push(
-                makeFinding(
-                  "MANIFEST_DRIFT",
-                  "error",
+            const expectedPixelSha = computePixelSha256FromAlpha(quantized, width, height, toneSpec.rgb);
+            const expectedRow = buildExpectedLedgerRow(styleRel, buf, {
+              sha256: actualSha,
+              variantMetaByPath: new Map([
+                [
                   styleRel,
-                  `styles/integrity.json source link disagrees with master SVG ${masterSvgRel}`,
-                  "Run: node scripts/assets.mjs record"
-                )
-              );
-            }
-            if (!rasterFinding && ledgerRow?.pixelSha256) {
-              const expectedPixelSha = computePixelSha256FromAlpha(quantized, width, height, toneSpec.rgb);
-              if (expectedPixelSha !== ledgerRow.pixelSha256) {
-                findings.push(
-                  makeFinding(
-                    "MANIFEST_DRIFT",
-                    "error",
-                    styleRel,
-                    "styles/integrity.json pixelSha256 disagrees with verified pixels",
-                    "Run: node scripts/assets.mjs record"
-                  )
-                );
-              }
-            }
-            if (!manRow || manRow.sha256 !== actualSha || manRow.bytes !== buf.length || manRow.width !== width || manRow.height !== height || manRow.tone !== toneSpec.key) {
+                  {
+                    width,
+                    height,
+                    color: "srgb",
+                    from: masterSvgRel,
+                    fromSha256: masterSvgSha,
+                  },
+                ],
+              ]),
+              pixelShaByVariant: new Map([[styleRel, expectedPixelSha]]),
+            });
+            checkLedgerRow(styleRel, expectedRow, {
+              allowDifferentPixelSha: rasterFinding?.code === "RENDERER_DIFFERS",
+            });
+            if (
+              !manRow ||
+              manRow.sha256 !== actualSha ||
+              manRow.bytes !== buf.length ||
+              manRow.width !== width ||
+              manRow.height !== height ||
+              manRow.tone !== toneSpec.key
+            ) {
               findings.push(
                 makeFinding(
                   "MANIFEST_DRIFT",
@@ -1193,17 +1709,22 @@ export async function verifyAssets({
             )
           );
         }
-        if (ledgerRow && (ledgerRow.from !== masterSvgRel || ledgerRow.fromSha256 !== masterSvgSha)) {
-          findings.push(
-            makeFinding(
-              "MANIFEST_DRIFT",
-              "error",
+        const expectedDeliveryRow = buildExpectedLedgerRow(deliveryStyleRel, deliveryBuf, {
+          sha256: actualSha,
+          variantMetaByPath: new Map([
+            [
               deliveryStyleRel,
-              `styles/integrity.json source link disagrees with master SVG ${masterSvgRel}`,
-              "Run: node scripts/assets.mjs record"
-            )
-          );
-        }
+              {
+                width: catEntry.width,
+                height: catEntry.height,
+                color: "currentColor",
+                from: masterSvgRel,
+                fromSha256: masterSvgSha,
+              },
+            ],
+          ]),
+        });
+        checkLedgerRow(deliveryStyleRel, expectedDeliveryRow);
         const manSvg = manEntry?.svg;
         if (!manSvg || manSvg.path !== deliveryRelInStyle || manSvg.sha256 !== actualSha || manSvg.bytes !== deliveryBuf.length) {
           findings.push(
@@ -1259,6 +1780,20 @@ export async function verifyAssets({
           );
         }
       }
+
+      const expectedRow = buildExpectedLedgerRow(rel, buf, { sha256: actualSha });
+      const diffs = diffLedgerRowMetadata(ledgerRow, expectedRow);
+      if (diffs.length > 0) {
+        findings.push(
+          makeFinding(
+            "MANIFEST_DRIFT",
+            "error",
+            rel,
+            `styles/integrity.json row differs on field(s): ${diffs.join(", ")}`,
+            "Run: node scripts/assets.mjs record"
+          )
+        );
+      }
     }
   }
 
@@ -1277,6 +1812,16 @@ export async function verifyAssets({
   };
 }
 
+function throwRecordRefusal(findings) {
+  sortFindings(findings);
+  const first = findings[0];
+  const err = new Error(
+    `Refusing to write styles/integrity.json: ${findings.length} verification error(s), starting with ${first.code} ${first.path}: ${first.detail}`
+  );
+  err.findings = findings;
+  throw err;
+}
+
 export async function recordAssets({
   root = REPO_ROOT,
   check = false,
@@ -1284,35 +1829,114 @@ export async function recordAssets({
   builder = getCurrentBuilder(),
   concurrency = 4,
 } = {}) {
+  const boundedConcurrency = validateConcurrency(concurrency);
   const stylesDir = join(root, "styles");
   const inkDir = join(stylesDir, "command-space-ink");
   const ledgerPath = join(stylesDir, "integrity.json");
 
-  const catalog = JSON.parse(await readFile(join(inkDir, "catalog.json"), "utf8"));
-  const provenance = JSON.parse(await readFile(join(inkDir, "provenance.json"), "utf8"));
-  const manifestRaw = await readFile(join(inkDir, "variants/manifest.json"), "utf8");
-  const manifest = JSON.parse(manifestRaw);
+  const metaErrors = [];
+  const catalogRes = await readJsonSafely(join(inkDir, "catalog.json"), "command-space-ink/catalog.json", {
+    missingFix: "Restore catalog.json from git",
+    brokenFix: "Restore catalog.json from git",
+  });
+  if (catalogRes.finding) metaErrors.push(catalogRes.finding);
 
-  if (manifestRaw !== serializeCanonicalJson(manifest)) {
-    throw new Error("Refusing to record: variants/manifest.json is not canonical. Run: npm run variants");
+  const provenanceRes = await readJsonSafely(join(inkDir, "provenance.json"), "command-space-ink/provenance.json", {
+    missingFix: "Restore provenance.json from git",
+    brokenFix: "Restore provenance.json from git",
+  });
+  if (provenanceRes.finding) metaErrors.push(provenanceRes.finding);
+
+  const manifestRelStyle = "command-space-ink/variants/manifest.json";
+  const manifestRes = await readJsonSafely(join(stylesDir, manifestRelStyle), manifestRelStyle, {
+    missingFix: "Rebuild variants with: npm run variants",
+    brokenFix: "Rebuild variants with: npm run variants",
+  });
+  if (manifestRes.finding) metaErrors.push(manifestRes.finding);
+
+  if (metaErrors.length > 0) {
+    throwRecordRefusal(metaErrors);
   }
 
+  const catalog = catalogRes.data;
+  const provenance = provenanceRes.data;
+  const manifest = manifestRes.data;
   const sceneNames = Object.keys(catalog).sort();
-  if (JSON.stringify(Object.keys(provenance.assets || {}).sort()) !== JSON.stringify(sceneNames)) {
-    throw new Error("Refusing to record: provenance.json scene list disagrees with catalog.json");
+
+  const precheckErrors = [];
+  if (!isPlainObject(provenance.assets) || JSON.stringify(Object.keys(provenance.assets).sort()) !== JSON.stringify(sceneNames)) {
+    precheckErrors.push(
+      makeFinding(
+        "SOURCE_CHANGED",
+        "error",
+        "command-space-ink/provenance.json",
+        "provenance.json scene list disagrees with catalog.json",
+        "Restore catalog.json or provenance.json"
+      )
+    );
   }
 
-  // Run pixel & source proof before recording; never write a ledger over broken masters or pictures.
-  const precheckErrors = [];
+  precheckErrors.push(
+    ...validateManifestStructure(manifest, manifestRes.raw, {
+      catalog,
+      targetScenes: sceneNames,
+      allSceneNames: sceneNames,
+      fullCheck: true,
+    })
+  );
+
+  // Read the existing ledger before verification so stale topology maps can be detected.
+  let prevLedger = null;
+  let prevRaw = null;
+  try {
+    prevRaw = await readFile(ledgerPath, "utf8");
+    prevLedger = JSON.parse(prevRaw);
+  } catch (err) {
+    if (err.code !== "ENOENT") {
+      prevLedger = null;
+    }
+  }
+
+  const expectedVariantSet = buildExpectedVariantSet(catalog);
+  const { files: allStyleFiles, symlinks: diskSymlinks } = await walkStylesTree(stylesDir, stylesDir);
+  for (const sym of diskSymlinks) {
+    precheckErrors.push(
+      makeFinding(
+        "NOT_RECORDED",
+        "error",
+        sym,
+        "symbolic link is not allowed under styles/",
+        "Remove the symbolic link"
+      )
+    );
+  }
+  for (const rel of allStyleFiles) {
+    if (rel.startsWith("command-space-ink/variants/") && !expectedVariantSet.has(rel)) {
+      precheckErrors.push(
+        makeFinding(
+          "NOT_RECORDED",
+          "error",
+          rel,
+          "unexpected file under variants/ is not owned by any scene in catalog.json",
+          "Remove the stray file, or rebuild variants with: npm run variants"
+        )
+      );
+    }
+  }
+
+  if (precheckErrors.length > 0) {
+    throwRecordRefusal(precheckErrors);
+  }
+
+  // Run pixel & source proof before recording; never write a ledger over broken masters, stale topology, or wrong pictures.
   const masterSvgShaByScene = new Map();
   const masterSvgRelByScene = new Map();
   const pixelShaByVariant = new Map();
   const variantMetaByPath = new Map();
 
-  const boundedConcurrency = Math.max(1, Math.min(4, concurrency));
   await runPool(sceneNames, boundedConcurrency, async (name) => {
     const catEntry = catalog[name];
-    const provEntry = provenance.assets[name];
+    const provEntry = provenance.assets?.[name];
     const manEntry = manifest.assets?.[name];
     const format = formatForScene(name);
     const widths = WIDTHS_BY_FORMAT[format];
@@ -1322,15 +1946,36 @@ export async function recordAssets({
     const masterPngRel = `command-space-ink/${catEntry.rasterSrc}`;
     masterSvgRelByScene.set(name, masterSvgRel);
 
-    const [masterSvgBuf, masterPngBuf] = await Promise.all([
-      readFile(join(stylesDir, masterSvgRel)),
-      readFile(join(stylesDir, masterPngRel)),
-    ]);
+    let masterSvgBuf;
+    let masterPngBuf;
+    try {
+      masterSvgBuf = await readFile(join(stylesDir, masterSvgRel));
+    } catch (err) {
+      if (err.code === "ENOENT") {
+        precheckErrors.push(
+          makeFinding("MISSING_FILE", "error", masterSvgRel, "master SVG is missing", "Restore the file from git")
+        );
+        return;
+      }
+      throw err;
+    }
+    try {
+      masterPngBuf = await readFile(join(stylesDir, masterPngRel));
+    } catch (err) {
+      if (err.code === "ENOENT") {
+        precheckErrors.push(
+          makeFinding("MISSING_FILE", "error", masterPngRel, "master PNG is missing", "Restore the file from git")
+        );
+        return;
+      }
+      throw err;
+    }
+
     const masterSvgSha = sha256Hex(masterSvgBuf);
     const masterPngSha = sha256Hex(masterPngBuf);
     masterSvgShaByScene.set(name, masterSvgSha);
 
-    if (catEntry.src !== provEntry.svg || masterSvgSha !== provEntry.sha256) {
+    if (!provEntry || catEntry.src !== provEntry.svg || masterSvgSha !== provEntry.sha256) {
       precheckErrors.push(
         makeFinding(
           "SOURCE_CHANGED",
@@ -1355,21 +2000,64 @@ export async function recordAssets({
       return;
     }
 
+    const masterSvgText = masterSvgBuf.toString("utf8");
+    const masterSubpathCount = countMasterSubpaths(masterSvgText);
+
     const topoRel = `command-space-ink/animation/topology/${name}.json`;
-    const topoJson = JSON.parse(await readFile(join(stylesDir, topoRel), "utf8"));
-    if (topoJson.src !== catEntry.src) {
+    try {
+      const topoBuf = await readFile(join(stylesDir, topoRel));
+      const topoSha = sha256Hex(topoBuf);
+      const topoJson = JSON.parse(topoBuf.toString("utf8"));
+      if (topoJson.src !== catEntry.src || topoJson.width !== catEntry.width || topoJson.height !== catEntry.height) {
+        precheckErrors.push(
+          makeFinding(
+            "MANIFEST_DRIFT",
+            "error",
+            topoRel,
+            `topology metadata disagrees with catalog "${catEntry.src}" (${catEntry.width}x${catEntry.height})`,
+            `Re-analyze topology with: node scripts/analyze-ink-topology.mjs ${name}`
+          )
+        );
+      } else if (masterSubpathCount !== null && topoJson.subpathCount !== masterSubpathCount) {
+        precheckErrors.push(
+          makeFinding(
+            "MANIFEST_DRIFT",
+            "error",
+            topoRel,
+            `topology subpathCount (${topoJson.subpathCount}) disagrees with master SVG (${masterSubpathCount})`,
+            `Re-analyze topology with: node scripts/analyze-ink-topology.mjs ${name}`
+          )
+        );
+      }
+      const prevTopo = prevLedger?.files?.[topoRel];
+      if (
+        prevTopo &&
+        typeof prevTopo.fromSha256 === "string" &&
+        prevTopo.fromSha256 !== masterSvgSha &&
+        prevTopo.sha256 === topoSha
+      ) {
+        precheckErrors.push(
+          makeFinding(
+            "MANIFEST_DRIFT",
+            "error",
+            topoRel,
+            `topology map is unchanged while master SVG ${masterSvgRel} changed (${prevTopo.fromSha256.slice(0, 12)} -> ${masterSvgSha.slice(0, 12)})`,
+            `Re-analyze topology with: node scripts/analyze-ink-topology.mjs ${name}`
+          )
+        );
+      }
+    } catch (err) {
       precheckErrors.push(
         makeFinding(
-          "MANIFEST_DRIFT",
+          err.code === "ENOENT" ? "MISSING_FILE" : "MANIFEST_DRIFT",
           "error",
           topoRel,
-          `topology src "${topoJson.src}" disagrees with catalog "${catEntry.src}"`,
-          "Re-analyze topology from the current master SVG"
+          `topology file could not be read (${err.message})`,
+          `Re-analyze topology with: node scripts/analyze-ink-topology.mjs ${name}`
         )
       );
     }
 
-    const masterSvgText = masterSvgBuf.toString("utf8");
     const masterRawAlphaByWidth = new Map();
 
     for (const width of widths) {
@@ -1417,12 +2105,19 @@ export async function recordAssets({
           }
           const actualSha = sha256Hex(buf);
           const manRow = manEntry?.raster?.[ext]?.find((r) => r.path === relInStyle);
-          if (!manRow || manRow.sha256 !== actualSha || manRow.bytes !== buf.length) {
+          if (
+            !manRow ||
+            manRow.sha256 !== actualSha ||
+            manRow.bytes !== buf.length ||
+            manRow.width !== width ||
+            manRow.height !== height ||
+            manRow.tone !== toneSpec.key
+          ) {
             precheckErrors.push(
               makeFinding(
                 "MANIFEST_DRIFT",
                 "error",
-                "command-space-ink/variants/manifest.json",
+                manifestRelStyle,
                 `manifest entry for ${relInStyle} disagrees with disk`,
                 "Rebuild variants with: npm run variants"
               )
@@ -1491,12 +2186,17 @@ export async function recordAssets({
     }
     if (!svgBad) {
       const actualSha = sha256Hex(deliveryBuf);
-      if (!manEntry?.svg || manEntry.svg.sha256 !== actualSha || manEntry.svg.bytes !== deliveryBuf.length) {
+      if (
+        !manEntry?.svg ||
+        manEntry.svg.path !== deliveryRelInStyle ||
+        manEntry.svg.sha256 !== actualSha ||
+        manEntry.svg.bytes !== deliveryBuf.length
+      ) {
         precheckErrors.push(
           makeFinding(
             "MANIFEST_DRIFT",
             "error",
-            "command-space-ink/variants/manifest.json",
+            manifestRelStyle,
             `manifest SVG entry for "${name}" disagrees with disk`,
             "Rebuild variants with: npm run variants"
           )
@@ -1514,13 +2214,7 @@ export async function recordAssets({
   });
 
   if (precheckErrors.length > 0) {
-    sortFindings(precheckErrors);
-    const first = precheckErrors[0];
-    const err = new Error(
-      `Refusing to write styles/integrity.json: ${precheckErrors.length} verification error(s), starting with ${first.code} ${first.path}: ${first.detail}`
-    );
-    err.findings = precheckErrors;
-    throw err;
+    throwRecordRefusal(precheckErrors);
   }
 
   // Build reverse lookup for ink masters -> scene name
@@ -1530,60 +2224,17 @@ export async function recordAssets({
     inkMasterSceneByRel.set(`command-space-ink/${catalog[name].rasterSrc}`, name);
   }
 
-  const allStyleFiles = (await listFilesRecursive(stylesDir, stylesDir)).filter(
-    (f) => f !== "integrity.json" && !f.startsWith(".integrity.json.tmp-")
-  );
   const filesObj = {};
-
   for (const rel of allStyleFiles) {
     const buf = await readFile(join(stylesDir, rel));
-    const role = roleForStylePath(rel);
-    const type = mimeForStylePath(rel);
-    const entry = {
-      bytes: buf.length,
-      role,
-      sha256: sha256Hex(buf),
-      type,
-    };
-
-    if (inkMasterSceneByRel.has(rel)) {
-      const scene = inkMasterSceneByRel.get(rel);
-      const catEntry = catalog[scene];
-      entry.width = catEntry.width;
-      entry.height = catEntry.height;
-      entry.color = type === "image/svg+xml" ? "currentColor" : "srgb";
-      entry.origin = `command-space-ink/provenance.json#/assets/${scene}`;
-    } else if (variantMetaByPath.has(rel)) {
-      const meta = variantMetaByPath.get(rel);
-      entry.width = meta.width;
-      entry.height = meta.height;
-      entry.color = meta.color;
-      entry.from = meta.from;
-      entry.fromSha256 = meta.fromSha256;
-      if (pixelShaByVariant.has(rel)) {
-        entry.pixelSha256 = pixelShaByVariant.get(rel);
-      }
-    } else if (role === "topology") {
-      const scene = basename(rel, ".json");
-      if (masterSvgRelByScene.has(scene)) {
-        entry.from = masterSvgRelByScene.get(scene);
-        entry.fromSha256 = masterSvgShaByScene.get(scene);
-      }
-    } else if (role === "master" && type === "image/svg+xml") {
-      const dims = parseSvgDimensions(buf.toString("utf8"));
-      if (dims?.width && dims?.height) {
-        entry.width = dims.width;
-        entry.height = dims.height;
-      }
-      entry.color = "srgb";
-      if (rel.startsWith("command-space-filled/")) {
-        entry.origin = "command-space-filled/README.md";
-      } else if (rel.startsWith("interface-studies/")) {
-        entry.origin = "interface-studies/README.md";
-      }
-    }
-
-    filesObj[rel] = entry;
+    filesObj[rel] = buildExpectedLedgerRow(rel, buf, {
+      catalog,
+      inkMasterSceneByRel,
+      variantMetaByPath,
+      pixelShaByVariant,
+      masterSvgRelByScene,
+      masterSvgShaByScene,
+    });
   }
 
   const nextLedger = {
@@ -1596,20 +2247,9 @@ export async function recordAssets({
   };
   const nextRaw = serializeCanonicalJson(nextLedger);
 
-  let prevLedger = null;
-  let prevRaw = null;
-  try {
-    prevRaw = await readFile(ledgerPath, "utf8");
-    prevLedger = JSON.parse(prevRaw);
-  } catch (err) {
-    if (err.code !== "ENOENT") {
-      prevLedger = null;
-    }
-  }
-
   const changed = [];
   if (prevRaw !== nextRaw) {
-    const prevFiles = prevLedger?.files && typeof prevLedger.files === "object" ? prevLedger.files : {};
+    const prevFiles = isPlainObject(prevLedger?.files) ? prevLedger.files : {};
     const keys = new Set([...Object.keys(prevFiles), ...Object.keys(filesObj)]);
     for (const key of [...keys].sort()) {
       const before = prevFiles[key] ? serializeCanonicalJson(prevFiles[key]) : null;
@@ -1689,24 +2329,54 @@ async function runCli() {
     opts = parseCliArgs(process.argv.slice(2));
   } catch (err) {
     console.error(err.message);
-    process.exit(2);
+    process.exitCode = 2;
+    return;
   }
 
   if (opts.command === "record") {
-    const res = await recordAssets({ root: REPO_ROOT, check: opts.check });
-    if (opts.json) {
-      console.log(JSON.stringify({ ok: !opts.check || res.changed.length === 0, ...res }, null, 2));
-    } else if (opts.check) {
-      if (res.changed.length > 0) {
-        for (const p of res.changed) console.error(`DRIFT ${p}`);
-        console.error(`FAIL: styles/integrity.json has ${res.changed.length} drifted entry(s). Run: node scripts/assets.mjs record`);
-        process.exit(1);
+    try {
+      const res = await recordAssets({ root: REPO_ROOT, check: opts.check });
+      if (opts.json) {
+        console.log(JSON.stringify({ ok: !opts.check || res.changed.length === 0, ...res }, null, 2));
+      } else if (opts.check) {
+        if (res.changed.length > 0) {
+          for (const p of res.changed) console.error(`DRIFT ${p}`);
+          console.error(
+            `FAIL: styles/integrity.json has ${res.changed.length} drifted entry(s). Run: node scripts/assets.mjs record`
+          );
+          process.exitCode = 1;
+          return;
+        }
+        console.log(`PASS: styles/integrity.json is up to date (${res.fileCount} files).`);
+      } else {
+        console.log(`Recorded ${res.fileCount} files in styles/integrity.json (${res.changed.length} changed).`);
       }
-      console.log(`PASS: styles/integrity.json is up to date (${res.fileCount} files).`);
-    } else {
-      console.log(`Recorded ${res.fileCount} files in styles/integrity.json (${res.changed.length} changed).`);
+      if (opts.check && res.changed.length > 0) {
+        process.exitCode = 1;
+      }
+    } catch (err) {
+      if (err?.code === "ERR_USAGE") {
+        console.error(err.message);
+        process.exitCode = 2;
+        return;
+      }
+      if (opts.json) {
+        console.log(
+          JSON.stringify(
+            {
+              ok: false,
+              error: err?.message || String(err),
+              findings: Array.isArray(err?.findings) ? err.findings : [],
+            },
+            null,
+            2
+          )
+        );
+      } else {
+        console.error(err?.message || err);
+      }
+      process.exitCode = 1;
     }
-    if (opts.check && res.changed.length > 0) process.exit(1);
     return;
   }
 
@@ -1714,9 +2384,10 @@ async function runCli() {
   try {
     report = await verifyAssets({ root: REPO_ROOT, scenes: opts.scenes });
   } catch (err) {
-    if (err.code === "ERR_USAGE") {
+    if (err?.code === "ERR_USAGE") {
       console.error(err.message);
-      process.exit(2);
+      process.exitCode = 2;
+      return;
     }
     throw err;
   }
@@ -1742,13 +2413,23 @@ async function runCli() {
     }
   }
 
-  if (!report.ok) process.exit(1);
+  if (!report.ok) {
+    process.exitCode = 1;
+  }
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+function isDirectRun(metaUrl) {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return resolve(process.argv[1]) === fileURLToPath(metaUrl);
+  }
+}
+
+if (isDirectRun(import.meta.url)) {
   runCli().catch((err) => {
-    console.error(err.message || err);
-    process.exit(err?.code === "ERR_USAGE" ? 2 : 1);
+    console.error(err?.message || err);
+    process.exitCode = err?.code === "ERR_USAGE" ? 2 : 1;
   });
 }
