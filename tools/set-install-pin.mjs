@@ -18,13 +18,14 @@ const TARBALL = /https:\/\/codeload\.github\.com\/phil8-li\/open-illustration\/t
 const git = (...args) => execFileSync("git", ["-C", ROOT, ...args], { encoding: "utf8" }).trim();
 const [sha, date] = git("log", "-1", "--format=%H %cs", process.argv[2] ?? "HEAD", "--").split(" ");
 
-const entity = JSON.parse(fs.readFileSync(ENTITY_PATH, "utf8"));
+const tarball = `https://codeload.github.com/phil8-li/open-illustration/tar.gz/${sha}`;
+const entity = JSON.parse(fs.readFileSync(ENTITY_PATH, "utf8").replace(TARBALL, tarball));
 entity.pinnedCommit = sha;
 entity.pinnedCommitShort = sha.slice(0, 7);
 entity.pinnedCommitDate = date;
-entity.tarballUrl = `https://codeload.github.com/phil8-li/open-illustration/tar.gz/${sha}`;
-entity.installCommand = `npm install ${entity.tarballUrl}`;
+entity.tarballUrl = tarball;
+entity.installCommand = `npm install ${tarball}`;
 fs.writeFileSync(ENTITY_PATH, `${JSON.stringify(entity, null, 2)}\n`);
-fs.writeFileSync(README_PATH, fs.readFileSync(README_PATH, "utf8").replace(TARBALL, entity.tarballUrl));
+fs.writeFileSync(README_PATH, fs.readFileSync(README_PATH, "utf8").replace(TARBALL, tarball));
 execFileSync(process.execPath, [path.join(ROOT, "tools/aeo-gen.mjs")], { stdio: "inherit" });
 console.log(`The install commands now point at ${sha} (${date}).`);
