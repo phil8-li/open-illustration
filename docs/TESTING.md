@@ -26,18 +26,16 @@ node tools/aeo-audit.mjs
 | `npm run test:smoke` | Fast check of `./catalog`, `./html`, `./email`, and `./react` core contracts | Any OS, Node 22/24/26 |
 | `npm run test:integration` | End-to-end integration tests, unpacked `npm pack` tarball check (with and without React), and strict `NodeNext` type checks | Any OS, Node 24+ |
 | `npm run test:compatibility` | Pixel-exact asset proof plus `0.1` / `0.2` TypeScript consumer compatibility and README install-pin verification | Any OS, Node 24+ (Git history needed for pin test) |
-| `npm run test:performance` | Headless Chromium CDP checks: no-prefetch lazy loading, CLS, fallback, email rendering, and stage geometry (`--only stage`) | Linux / macOS with Chrome or Chromium |
+| `npm run test:performance` | Size limits of each entry (the released size plus 3%), then Chromium: first paint bytes, the landing page (layout shift, hover, reduced motion) and the playback stage | Linux / macOS with Chrome or Chromium |
+| `npm run test:stress` | Chromium: 200 pictures on one page with fast scrolling, rotation and theme changes; missing files; email without JavaScript | Linux / macOS with Chrome or Chromium |
+| `npm run test:soak` | Chromium: 2,000 times attach, play and detach. No node or listener stays and the heap grows by less than 1 MB. `node scripts/verify-browser-cdp.mjs --only soak --cycles 10000` runs longer | Linux / macOS with Chrome or Chromium |
 | `npm run assets:verify` | Read-only pixel-for-pixel proof of all 291 published variants against master SVGs, plus `styles/integrity.json` ledger completeness | Linux, macOS, Windows on Node 22/24/26 |
 | `npm run assets:record` | Regenerates `styles/integrity.json` after verifying pixels and provenance | Any OS, Node 24+ |
 | `npm run variants:check` | Full re-encode byte-for-byte check of all 291 variants (uses `pako` 2.1.0 for cross-Node PNG bytes) | Any OS, Node 22/24/26 |
 | `npm run guide:check` | Checks `styles/command-space-ink/guide.json` and `src/ink-guide-data.ts` are canonical and up to date | Any OS, Node 24+ |
-| `npm run check:static` | Landing page metadata, heading order, `DESIGN.md` token parity, local refs, and GLSL reserved words | Any OS, Node 24+ |
+| `npm run check:static` | Landing page metadata, heading order, `DESIGN.md` token parity, and local refs | Any OS, Node 24+ |
 | `node tools/aeo-gen.mjs --check` | Generated pages (`index.html` blocks, `index.md`, `setup.md`, `llms.txt`, `compare/*`, `robots.txt`, `sitemap.xml`) match `tools/entity.json` | Any OS, Node 24+ |
 | `node tools/aeo-audit.mjs` | SEO/AEO metadata, JSON-LD, FAQ parity, install command sync, and public hygiene audit | Any OS, Node 24+ |
-
-## Soak tests
-
-There is no `npm run test:soak` script in this repository. The package serves static files with no long-lived server state. Lifecycle teardown across repeated attach/play/detach cycles is covered in `test/lifecycle.test.mjs`, and 1,000-cycle headless Chromium heap/listener/observer checks run in the external browser benchmark harness.
 
 ## Distribution and backwards-compatibility checks
 
