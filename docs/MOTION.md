@@ -81,7 +81,7 @@ If a file does not load, the picture stays, one error is logged, and the next pl
 
 ## Limits
 
-- **A picture that is rotated, skewed or mirrored**, itself or through its parents, is not supported: the stage covers its bounding box. Move and scale are fine, also on a picture with padding or a border.
+- **A picture that is rotated, skewed or mirrored by its own style** is not supported: the stage lies on its middle, but is not turned. On the slot or a parent each of these works, for example a card that leans towards the pointer. Move and scale work on the picture too, also with padding or a border.
 - If the picture has a `scale` of its own and does not start on a whole pixel, the drawing can shift by about half a CSS pixel when a scene starts, because the browser rounds the two layers differently.
 - For an element with a CSS mask, use no padding: a mask covers the padding by default, and the stage covers only the content box.
 - An opacity that changes during playback because of a parent or a state, for example `.card:hover img { opacity: 0.8 }`, is not followed until the picture or the slot itself changes.
