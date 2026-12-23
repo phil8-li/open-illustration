@@ -7,12 +7,12 @@
  * Checks:
  * - Head metadata (lang, single title, description, canonical/og:url parity, og:image, icon)
  * - Heading order (single h1, zero skipped heading levels)
- * - DESIGN.md frontmatter token parity against site/styles.css (:root & html[data-theme="dark"])
+ * - DESIGN.md archetype metadata (hero_archetype, footer_archetype, closing_device) & token parity
  * - Zero raw hex literals outside :root and html[data-theme="dark"] in site/styles.css
  * - Banned repo palette hexes (#D97757, #FAF9F5) and forbidden internal strings/paths
  * - Local links, fragments, CSS url() references, and JS imports resolve inside repo root
  * - External target="_blank" links include rel="noopener"
- * - GLSL ES reserved words absent from inline shaders in site/*.js
+ * - Zero orphaned WebGL shader files or canvas shader hosts
  * - Core package.json#files untouched
  */
 
@@ -65,6 +65,7 @@ function parseDesignFrontmatter(md) {
   const m = md.match(/^---\n([\s\S]*?)\n---/);
   assert(m, "DESIGN.md missing YAML frontmatter");
   const sections = {};
+  const scalars = {};
   let current = null;
   for (const rawLine of m[1].split("\n")) {
     if (!rawLine.trim() || rawLine.trim().startsWith("#")) continue;
@@ -72,6 +73,16 @@ function parseDesignFrontmatter(md) {
     if (secMatch) {
       current = secMatch[1];
       sections[current] = {};
+      continue;
+    }
+    const topScalar = rawLine.match(/^([a-zA-Z0-9_-]+):\s+(.+)$/);
+    if (topScalar) {
+      current = null;
+      let val = topScalar[2].trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      scalars[topScalar[1]] = val.replace(/\s+/g, " ").trim();
       continue;
     }
     const kvMatch = rawLine.match(/^  ([a-zA-Z0-9_-]+):\s*(.+)$/);
@@ -83,13 +94,12 @@ function parseDesignFrontmatter(md) {
       sections[current][kvMatch[1]] = val.replace(/\s+/g, " ").trim();
     }
   }
-  return sections;
+  return { sections, scalars };
 }
 
 const html = readUtf8("index.html");
 const css = readUtf8("site/styles.css");
 const appJs = readUtf8("site/app.js");
-const shaderJs = readUtf8("site/shader.js");
 const designMd = readUtf8("DESIGN.md");
 const pkg = JSON.parse(readUtf8("package.json"));
 
@@ -177,14 +187,17 @@ check("css-banned-patterns", () => {
   assert(!/\b100vw\b/.test(clean), "Forbidden 100vw found in CSS");
   assert(!/\b100vh\b/.test(clean), "Forbidden 100vh found in CSS (use 100svh)");
   assert(!/transition\s*:\s*all\b/i.test(clean), "Forbidden transition: all found in CSS");
-  const joined = `${html}\n${css}\n${appJs}\n${shaderJs}`;
+  const joined = `${html}\n${css}\n${appJs}`;
   assert(!/#d97757/i.test(joined), "Banned terracotta #D97757 found");
   assert(!/#faf9f5/i.test(joined), "Banned warm ivory #FAF9F5 found");
   return "0 banned viewport/transition/hex patterns";
 });
 
 check("design-token-parity", () => {
-  const fm = parseDesignFrontmatter(designMd);
+  const { sections: fm, scalars } = parseDesignFrontmatter(designMd);
+  assert(scalars.hero_archetype === "H4", `Expected hero_archetype=H4, got "${scalars.hero_archetype || ""}"`);
+  assert(scalars.footer_archetype === "F5", `Expected footer_archetype=F5, got "${scalars.footer_archetype || ""}"`);
+  assert(Boolean(scalars.closing_device), "DESIGN.md missing closing_device");
   const rootVars = extractCssBlockVars(css, /(?:^|\n):root\s*\{([^}]*)\}/g);
   const darkVars = extractCssBlockVars(css, /(?:^|\n)html\[data-theme="dark"\]\s*\{([^}]*)\}/g);
 
@@ -208,7 +221,7 @@ check("design-token-parity", () => {
   total += checkGroup("spacing", rootVars);
   total += checkGroup("typography", rootVars);
   total += checkGroup("colors-dark", darkVars);
-  return `${total} tokens match 1:1`;
+  return `${total} tokens match 1:1 (${scalars.hero_archetype} + ${scalars.footer_archetype})`;
 });
 
 check("local-links-and-refs", () => {
@@ -271,8 +284,6 @@ check("forbidden-strings-and-paths", () => {
     "DESIGN.md",
     "site/styles.css",
     "site/app.js",
-    "site/shader.js",
-    "site/family-shader.js",
     "compare/index.html",
     "index.md",
     "setup.md",
@@ -322,32 +333,13 @@ check("forbidden-strings-and-paths", () => {
   return `${files.length} files clean`;
 });
 
-check("glsl-reserved-words", () => {
-  const reserved = new Set([
-    "active", "asm", "cast", "class", "common", "enum", "extern", "external",
-    "filter", "fixed", "flat", "fvec2", "fvec3", "fvec4", "goto", "half",
-    "hvec2", "hvec3", "hvec4", "inline", "input", "interface", "long",
-    "namespace", "noinline", "noperspective", "output", "packed", "partition",
-    "patch", "public", "resource", "sample", "short", "sizeof", "static",
-    "subroutine", "superp", "template", "this", "typedef", "union", "unsigned",
-    "using", "volatile",
-  ]);
+check("no-orphaned-shaders", () => {
   const siteDir = path.join(ROOT, "site");
-  let blocks = 0;
-  for (const file of fs.readdirSync(siteDir).filter((f) => f.endsWith(".js"))) {
-    const src = fs.readFileSync(path.join(siteDir, file), "utf8");
-    for (const m of src.matchAll(/`([\s\S]*?)`/g)) {
-      if (/\bvoid\s+main\s*\(/.test(m[1]) && /\b(?:gl_FragColor|gl_Position)\b/.test(m[1])) {
-        blocks += 1;
-        const clean = m[1].replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
-        for (const tok of clean.matchAll(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g)) {
-          assert(!reserved.has(tok[1]), `Reserved GLSL word "${tok[1]}" in site/${file}`);
-        }
-      }
-    }
-  }
-  assert(blocks >= 1, "No shader blocks found");
-  return `${blocks} shader blocks clean`;
+  const shaderFiles = fs.readdirSync(siteDir).filter((f) => /shader/i.test(f));
+  assert(shaderFiles.length === 0, `Orphaned shader file(s) in site/: ${shaderFiles.join(", ")}`);
+  assert(!/data-shader-host|\bhero-shader\b|\bfooter-shader\b/.test(html), "Residual shader host markup in index.html");
+  assert(!/\bgetContext\s*\(\s*["'](?:webgl|webgl2|experimental-webgl)["']/.test(appJs), "Unexpected WebGL context in site/app.js");
+  return "0 shader files, 0 WebGL hosts";
 });
 
 for (const p of passed) console.log(`PASS  ${p.name} (${p.detail})`);

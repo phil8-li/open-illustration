@@ -12,7 +12,7 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-illustration/llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
 - **Animation lab:** [https://phil8-li.github.io/open-illustration/animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
-- **Last updated:** 2026-12-22
+- **Last updated:** 2026-12-23
 
 ## Three families on one single-clock engine
 
@@ -121,6 +121,7 @@ Open `http://localhost:8095/` for the interactive specimen sheet and `/animation
 
 - [Open Design System](https://github.com/phil8-li/open-design-system): Consumes artwork from Open Illustration for design-system surfaces
 - [Open Icon Library](https://github.com/phil8-li/open-icon-library): Sibling repository for 16 to 24 px interface glyphs
+- [Open Note Editor](https://github.com/phil8-li/open-note-editor): Sibling repository for calm exact-text rich-text note editing
 - [Compare Open Illustration with peer tools](https://phil8-li.github.io/open-illustration/compare/)
 - [Coding-agent setup guide (setup.md)](https://phil8-li.github.io/open-illustration/setup.md)
 - [LLM index (llms.txt)](https://phil8-li.github.io/open-illustration/llms.txt)

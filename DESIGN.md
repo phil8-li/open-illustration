@@ -1,82 +1,106 @@
 ---
 version: alpha
 name: Open Illustration
-description: "Warm archival paper (Light default with pre-paint Dark toggle) paired with botanical forest press-ink accents, Instrument Sans display type over Inter UI copy, and bare fude-ink SVG artwork seated directly on flat paper with zero gradients or shadows behind illustrations. Tokens below mirror site/styles.css 1:1."
+hero_archetype: H4
+footer_archetype: F5
+closing_device: "Warm handmade paper closing specimen and install strip hard-cut along a razor-sharp horizontal seam into a sumi-black colophon with a vermilion hanko seal badge and SHA-256 provenance digest"
+ground_temp: warm
+description: "Warm archival handmade paper (Light default with pre-paint Sumi Dark toggle) paired with deep sumi ink, muted stone editorial serif display wordmark, vermilion hanko seal accents, Instrument Sans headings, Inter UI copy, and bare fude-ink SVG artwork seated directly on flat paper with zero WebGL shaders, gradients, or shadows behind illustrations. Tokens below mirror site/styles.css 1:1."
 colors:
-  bg: "#f7f4ed"
-  surface: "#fdfbf6"
-  surface-2: "#efeae0"
-  surface-hover: "#f4efe4"
-  text: "#262c28"
-  text-2: "#575349"
-  text-3: "#635e53"
-  accent: "#33563e"
-  accent-text: "#274a32"
-  accent-fill: "#2c5238"
-  accent-on: "#fdfbf6"
-  accent-glow: "rgb(51 86 62 / 0.16)"
-  line: "rgb(38 44 40 / 0.12)"
-  line-strong: "rgb(38 44 40 / 0.22)"
-  btn-primary-bg: "#262c28"
-  btn-primary-fg: "#fdfbf6"
-  btn-primary-hover: "#1b201d"
-  btn-secondary-bg: "rgb(253 251 246 / 0.56)"
-  btn-secondary-hover: "rgb(253 251 246 / 0.92)"
-  nav-frost: "rgb(247 244 237 / 0.82)"
-  tweak-frost: "rgb(253 251 246 / 0.88)"
-  cmd-bg: "#efeae0"
+  bg: "#fbf9f5"
+  surface: "#f2ede4"
+  surface-2: "#eae4d8"
+  surface-hover: "#e7e0d2"
+  text: "#191816"
+  text-2: "#5c564d"
+  text-3: "#686157"
+  wordmark: "#ddd6c8"
+  seal: "#e65c00"
+  seal-on: "#141210"
+  accent: "#e65c00"
+  accent-text: "#b34300"
+  accent-fill: "#c04800"
+  accent-on: "#fbf9f5"
+  line: "rgb(25 24 22 / 0.12)"
+  line-strong: "rgb(25 24 22 / 0.22)"
+  btn-primary-bg: "#191816"
+  btn-primary-fg: "#fbf9f5"
+  btn-primary-hover: "#2d2a26"
+  btn-secondary-bg: "rgb(242 237 228 / 0.72)"
+  btn-secondary-hover: "#eae4d8"
+  nav-pill-bg: "rgb(25 24 22 / 0.92)"
+  nav-pill-text: "#f5f1e8"
+  nav-pill-muted: "#c6beb0"
+  nav-pill-border: "rgb(245 241 232 / 0.14)"
+  nav-pill-hover: "rgb(245 241 232 / 0.12)"
+  footer-upper-bg: "#fbf9f5"
+  footer-bg: "#141210"
+  footer-surface: "#1e1b18"
+  footer-text: "#f5f1e8"
+  footer-text-2: "#bdb5a7"
+  footer-text-3: "#9b9385"
+  footer-line: "rgb(245 241 232 / 0.14)"
+  footer-line-strong: "rgb(245 241 232 / 0.24)"
+  cmd-bg: "#eae4d8"
   study-bg: "#f5f5f7"
-  polarity-light-bg: "#fdfbf6"
-  polarity-light-ink: "#262c28"
-  polarity-dark-bg: "#292620"
-  polarity-dark-ink: "#f4ecde"
-  scrim-mid: "rgb(247 244 237 / 0.52)"
-  scrim-end: "rgb(247 244 237 / 0.94)"
+  polarity-light-bg: "#fbf9f5"
+  polarity-light-ink: "#191816"
+  polarity-dark-bg: "#191816"
+  polarity-dark-ink: "#f5f1e8"
   add: "#274a32"
-  thumb-bg: "#262c28"
+  swatch-vermilion: "#e65c00"
   swatch-forest: "#33563e"
   swatch-slate: "#2f4860"
   swatch-indigo: "#3b4999"
   swatch-ochre: "#7c5318"
-  swatch-plum: "#6c3b5b"
   swatch-teal: "#1f5c5b"
 colors-dark:
-  bg: "#201e1a"
-  surface: "#292620"
-  surface-2: "#1a1814"
-  surface-hover: "#312d26"
-  text: "#f4ecde"
-  text-2: "#c1b7a4"
-  text-3: "#a69c89"
-  accent: "#78b38c"
-  accent-text: "#8cc79c"
-  accent-fill: "#78b38c"
-  accent-on: "#111a14"
-  accent-glow: "rgb(120 179 140 / 0.2)"
-  line: "rgb(244 236 222 / 0.14)"
-  line-strong: "rgb(244 236 222 / 0.24)"
-  btn-primary-bg: "#f4ecde"
-  btn-primary-fg: "#201e1a"
+  bg: "#191816"
+  surface: "#22201d"
+  surface-2: "#141210"
+  surface-hover: "#2c2925"
+  text: "#f5f1e8"
+  text-2: "#bfb7a8"
+  text-3: "#a39b8d"
+  wordmark: "#33302a"
+  seal: "#e65c00"
+  seal-on: "#141210"
+  accent: "#f27a2e"
+  accent-text: "#f58e4c"
+  accent-fill: "#f27a2e"
+  accent-on: "#141210"
+  line: "rgb(245 241 232 / 0.14)"
+  line-strong: "rgb(245 241 232 / 0.24)"
+  btn-primary-bg: "#f5f1e8"
+  btn-primary-fg: "#141210"
   btn-primary-hover: "#ffffff"
-  btn-secondary-bg: "rgb(41 38 32 / 0.62)"
-  btn-secondary-hover: "rgb(53 49 41 / 0.92)"
-  nav-frost: "rgb(32 30 26 / 0.8)"
-  tweak-frost: "rgb(34 31 26 / 0.88)"
-  cmd-bg: "#1a1814"
+  btn-secondary-bg: "rgb(34 32 29 / 0.78)"
+  btn-secondary-hover: "#2c2925"
+  nav-pill-bg: "rgb(34 32 29 / 0.92)"
+  nav-pill-text: "#f5f1e8"
+  nav-pill-muted: "#c6beb0"
+  nav-pill-border: "rgb(245 241 232 / 0.18)"
+  nav-pill-hover: "rgb(245 241 232 / 0.12)"
+  footer-upper-bg: "#22201d"
+  footer-bg: "#0e0d0b"
+  footer-surface: "#171512"
+  footer-text: "#f5f1e8"
+  footer-text-2: "#bdb5a7"
+  footer-text-3: "#9b9385"
+  footer-line: "rgb(245 241 232 / 0.14)"
+  footer-line-strong: "rgb(245 241 232 / 0.24)"
+  cmd-bg: "#141210"
   study-bg: "#f5f5f7"
-  polarity-light-bg: "#fdfbf6"
-  polarity-light-ink: "#262c28"
-  polarity-dark-bg: "#292620"
-  polarity-dark-ink: "#f4ecde"
-  scrim-mid: "rgb(32 30 26 / 0.56)"
-  scrim-end: "rgb(32 30 26 / 0.94)"
+  polarity-light-bg: "#fbf9f5"
+  polarity-light-ink: "#191816"
+  polarity-dark-bg: "#191816"
+  polarity-dark-ink: "#f5f1e8"
   add: "#8cc79c"
-  thumb-bg: "#f4ecde"
+  swatch-vermilion: "#f27a2e"
   swatch-forest: "#78b38c"
   swatch-slate: "#84a9cc"
   swatch-indigo: "#8fa0f0"
   swatch-ochre: "#d4a862"
-  swatch-plum: "#c991b5"
   swatch-teal: "#73b8b5"
 rounded:
   radius-control: "10px"
@@ -85,8 +109,6 @@ rounded:
   radius-frame: "20px"
   radius-tab-rail: "12px"
   radius-tab: "9px"
-  radius-track: "8px"
-  radius-thumb: "4px"
   radius-pill: "999px"
 spacing:
   wrap: "1120px"
@@ -95,47 +117,49 @@ spacing:
   section: "clamp(72px, 9vw, 128px)"
   head-gap: "clamp(28px, 3.6vw, 44px)"
   tabs-gap: "clamp(18px, 2vw, 26px)"
-  nav-h: "64px"
+  nav-h: "48px"
 typography:
   font: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
   display: '"Instrument Sans", var(--font)'
+  serif: '"Georgia", "Iowan Old Style", "Palatino Linotype", "Liberation Serif", serif'
   mono: 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace'
 ---
 
 # Open Illustration — Design System
 
-Warm archival paper and botanical letterpress ink give bold fude-ink SVG drawings an editorial proof-sheet stage without competing with their line weight, paired with self-hosted `Instrument Sans` headings and `Inter` interface copy so the specimen sheet shares typography and concentric geometry with its sibling documentation sites.
+Warm archival handmade paper, deep sumi ink, and a single vermilion printmaker seal frame bold fude-ink SVG drawings without competing with their brush weight. The page opens with an **H4 Z-Axis Interleaved Wordmark** (live physics-rigged fude-ink SVG over edge-to-edge muted stone serif type) and closes with an **F5 Hard-Split Paper-to-Ink Band** (zero WebGL shaders).
 
 ## Visual Thesis
 
-- **First read:** `Open Illustration` ships 28 editable, animated SVG scenes seated directly on flat archival paper (`#f7f4ed`), flipping cleanly to warm charcoal (`#201e1a`) on toggle.
-- **Density:** Calm editorial breathing room in the hero, families split, skills ledger, and closing cadence; scannable specimen grid inside `#browse`.
-- **Atmosphere:** Original pure-MIT WebGL1 press-room daylight slats appear strictly in the hero upper band (faded cleanly into `--bg` above the artwork) and the footer band (with a pointer-following spotlight and calm central clearing).
+- **Hero (`H4`):** 3-plane Z-axis stack on flat archival paper (`#fbf9f5`): warm paper ground, edge-to-edge muted stone serif wordmark (`OPEN` / `ILLUSTRATION`, `#ddd6c8`), and foreground live interactive fude-ink SVG (`welcome-v3.svg`) wired to `IllustrationMotionPlayer` with critically-damped pointer spring response and a `44×44px` Replay button, constrained to `<= 25%` glyph stem occlusion.
+- **Navigation:** Floating dark-ink pill nav centered at top (`height: 48px`, `<= 4` items: Mark, `Scenes`, `Skills`, `GitHub`) so links stay legible over paper and artwork without unbacked overlays.
+- **Middle Specimen Sheet:** Interactive 28-scene catalog (`#browse`) with Paper/Sumi theme toggle, live search, collection/format filters, Story Inspector, style families (`#families`), 3 reusable agent skills (`#skills`), facts (`#facts`), setup (`#start`), and contributing (`#contribute`).
+- **Footer (`F5`):** Razor-sharp horizontal two-tone split: warm handmade paper upper specimen & install strip cutting cleanly into a sumi-black (`#141210`) asymmetric colophon with a vermilion (`#e65c00`) hanko seal badge, verified SHA-256 provenance digest, 3 link columns (`Catalog & Engine`, `Agent Skills`, `Community & MIT`), and native links to the 3 public Open Craft sibling repositories.
 
 ## Do's and Don'ts
 
 ### Palette & Artwork Presentation
 
 - **Rule:** Keep zero raw hex literals outside `:root` and `html[data-theme="dark"]` in `site/styles.css`. **Why:** Enforces a single token owner synced 1:1 with this file and guarantees instant Light/Dark polarity flips. **Scope:** `site/styles.css`. **Escape:** None.
-- **Rule:** Never place gradients, pastel card tints, or drop shadows behind illustration artwork slots (`.hero-plate-slot`, `.fx-slot`, `.family-art`, `.footer-art-slot`). **Why:** Transparent monochrome brush-ink SVGs depend on flat paper contrast and crisp silhouette edges. **Scope:** All illustration rendering containers. **Escape:** `study/banner-in-context` keeps its fixed flat light-mode `#f5f5f7` token (`--study-bg`) in both themes because the SVG encodes a fixed light mobile screen.
-- **Rule:** Never use `#D97757`, `#FAF9F5`, starburst glyphs, neon splashes, rainbow waves, or cursive script. **Why:** Keeps Open Illustration visually independent from unrelated third-party brand palettes referenced in the repo's lineage notes. **Scope:** Landing page, shaders, favicon, and docs. **Escape:** None.
+- **Rule:** Never place gradients, WebGL shaders, pastel card tints, or drop shadows behind illustration artwork slots (`.hero-art-slot`, `.fx-slot`, `.family-art`, `.footer-specimen-slot`). **Why:** Transparent monochrome brush-ink SVGs depend on flat paper contrast and crisp silhouette edges. **Scope:** All illustration rendering containers. **Escape:** `study/banner-in-context` keeps its fixed flat light-mode `#f5f5f7` token (`--study-bg`) in both themes because the SVG encodes a fixed light mobile screen.
+- **Rule:** Never use `#D97757`, `#FAF9F5`, starburst glyphs, neon splashes, rainbow waves, or cursive script. **Why:** Keeps Open Illustration visually independent from unrelated third-party brand palettes referenced in the repo's lineage notes. **Scope:** Landing page, favicon, and docs. **Escape:** None.
+- **Rule:** Keep foreground H4 artwork stem occlusion `<= 25%` against the stone wordmark, and break the wordmark cleanly into two lines (`OPEN` / `ILLUSTRATION`) inside `overflow-x: clip` with zero mid-word wraps. **Why:** Preserves instant brand readability across desktop and `320px`/`390px` mobile viewports. **Scope:** `#top` hero stage. **Escape:** None.
 - **Rule:** Scope the Story Inspector's `Compare polarity` pane strictly to `ink` scenes. **Why:** Filled compositions follow `--workspace-theme-color` and `study/banner-in-context` is a fixed `16:9` light-mode frame. **Scope:** `site/app.js`. **Escape:** None.
 
-### Motion, Shaders & Accessibility
+### Motion, Accessibility & Typography
 
-- **Rule:** Render pristine static SVG markup (`0.00%` rest delta) on initial load, after playback finishes, and under `prefers-reduced-motion: reduce`. **Why:** Dignified stillness is the default; motion clarifies meaning on hover or click without idle loops. **Scope:** Hero trio, 28 browser cards, and footer centerpiece. **Escape:** None.
-- **Rule:** Restrict WebGL shader contexts to hero (`defer: false`) and footer (`defer: true`) bands, capped at DPR `<= 1.5`, with a 9-stop smoothstep CSS `mask-image` and a non-empty CSS `background-image` fallback. **Why:** Protects first-frame hero performance, keeps peak contexts `<= 2`, and preserves visual intent when WebGL is disabled. **Scope:** `site/shader.js`, `site/family-shader.js`, `site/styles.css`. **Escape:** None.
-- **Rule:** Disable `.beat-seek-btn`, scrubbers, speed toggles, `Play visible`, `Loop showcase`, and `Replay` whenever `prefers-reduced-motion: reduce` or `Static` mode is active. **Why:** Prevents controls from mutating timeline readouts when playback is suppressed. **Scope:** Story Inspector, browser toolbar, and footer inspector. **Escape:** None.
-- **Rule:** Keep `header.nav` hidden and `inert` over the hero and over `#footer`. **Why:** Keeps the hero and closing showcase unobstructed and prevents keyboard focus from landing on hidden links. **Scope:** `index.html`, `site/app.js`. **Escape:** None.
+- **Rule:** Render pristine static SVG markup (`0.00%` rest delta) on initial load, after playback finishes, and under `prefers-reduced-motion: reduce`. **Why:** Dignified stillness is the default; motion clarifies meaning on hover or click without idle loops. **Scope:** Hero centerpiece, 28 browser cards, and F5 closing specimen. **Escape:** None.
+- **Rule:** Halt the hero pointer spring and disable `#hero-replay-btn`, `.beat-seek-btn`, scrubbers, speed toggles, `Play visible`, `Loop showcase`, and `Replay` whenever `prefers-reduced-motion: reduce` or `Static` mode is active. **Why:** Guarantees zero running animations and prevents controls from mutating timeline readouts when playback is suppressed. **Scope:** Hero, Story Inspector, and browser toolbar. **Escape:** None.
+- **Rule:** Keep all F5 footer text `>= 13px` and mobile footer tap targets `>= 44px`. **Why:** Ensures scannable utility and accessible touch targets across narrow viewports. **Scope:** `#footer`. **Escape:** None.
 - **Rule:** Set `text-rendering: geometricPrecision` on the landing `body`, with `button, input, select, textarea { text-rendering: inherit; }`. **Why:** Linux Chromium hints Inter Variable advances to whole pixels, opening uneven glyph gaps. **Scope:** `site/styles.css` landing chrome only. **Escape:** Authentic product specimens and embedded catalogs keep their own rendering if they set it explicitly.
 
 ### Packaging & Paths
 
-- **Rule:** Keep `package.json#files` untouched (`["animation","styles","skills","dist"]`) and place landing-only assets under `site/`. **Why:** Leaves the published npm tarball unaffected by landing-page fonts, shaders, or verification scripts. **Scope:** Repository root and `site/`. **Escape:** None.
+- **Rule:** Keep `package.json#files` untouched (`["animation","styles","skills","dist"]`) and place landing-only assets under `site/`. **Why:** Leaves the published npm tarball unaffected by landing-page fonts or verification scripts. **Scope:** Repository root and `site/`. **Escape:** None.
 - **Rule:** Use strictly relative `./` paths for all local assets and module imports. **Why:** Works identically on `http://127.0.0.1:8095/` and `https://phil8-li.github.io/open-illustration/`. **Scope:** `index.html`, `site/*`, `compare/*`. **Escape:** Canonical, `og:url`, `og:image`, and `twitter:image` meta tags use absolute HTTPS URLs.
 
 ## Settled Trade-offs
 
-- **npm tarball install:** `@phil8-li/open-illustration` is not yet published on `registry.npmjs.org`, so `#start` installs from a pinned GitHub tarball URL (`0148d82`) instead of a bare registry specifier.
+- **npm tarball install:** `@phil8-li/open-illustration` is not yet published on `registry.npmjs.org`, so the hero install pill, F5 upper strip, and `#start` copy the pinned GitHub tarball URL (`0148d82`) instead of a bare registry specifier.
 - **Lazy story loading:** Initial page load reads `animation/manifest.json` (~70 KB) and dynamically imports individual story `.mjs` modules on hover/click/seek instead of eagerly pulling all 28 stories (~589 KB).
-- **Single-shadow exception:** Only the floating `"Try it on this page"` footer inspector (`.tweak`) and the floating Story Inspector (`.inspector`) carry elevation shadows (`--shadow-float`, `--shadow-inspector`), separating them from scrolled or textured layers underneath.
+- **Elevation discipline:** Only the floating dark-ink pill nav (`.pill-bar`) and the floating Story Inspector (`.inspector`) carry elevation shadows (`--shadow-pill`, `--shadow-inspector`); all artwork containers remain flat on paper.

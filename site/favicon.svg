@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <style>
-    .bg { fill: #f7f4ed; }
-    .ink { stroke: #262c28; }
-    .acc { fill: #2c5238; }
+    .bg { fill: #fbf9f5; }
+    .ink { stroke: #191816; }
+    .seal { fill: #e65c00; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #201e1a; }
-      .ink { stroke: #f4ecde; }
-      .acc { fill: #78b38c; }
+      .bg { fill: #191816; }
+      .ink { stroke: #f5f1e8; }
+      .seal { fill: #f27a2e; }
     }
   </style>
   <rect class="bg" width="24" height="24" rx="5"/>
   <rect class="ink" x="4" y="5.5" width="16" height="13" rx="2" stroke-width="1.75"/>
   <path class="ink" d="M8 14.5 11.2 10.6 13.6 13 15.8 10.2 17 11.7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle class="acc" cx="8.5" cy="9" r="1.4"/>
+  <rect class="seal" x="7" y="7.5" width="3.2" height="3.2" rx="0.6"/>
 </svg>

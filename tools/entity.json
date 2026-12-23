@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-22",
+  "updatedDate": "2026-12-23",
   "name": "Open Illustration",
   "siteName": "Open Illustration",
   "packageName": "@phil8-li/open-illustration",
@@ -8,7 +8,7 @@
   "compareUrl": "https://phil8-li.github.io/open-illustration/compare/",
   "labUrl": "https://phil8-li.github.io/open-illustration/animation/lab.html",
   "ogImage": "https://phil8-li.github.io/open-illustration/site/assets/og.jpg",
-  "ogImageAlt": "Open Illustration hero on warm archival paper showing three monochrome brush-ink SVG scenes: A place to begin, Different things, useful together, and Pick up an update.",
+  "ogImageAlt": "Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.",
   "title": "Open Illustration: 28 open-source editable, animated SVG scenes",
   "description": "Open Illustration by Haoyang (Phil) Li: 28 MIT-licensed editable SVG scenes, 23 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
   "githubDescription": "Open-source library of 28 editable, animated SVG illustrations: 23 transparent fude-ink scenes, 4 archived color scenes, 1 interface study, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
@@ -54,6 +54,11 @@
       "name": "Open Icon Library",
       "url": "https://github.com/phil8-li/open-icon-library",
       "role": "Sibling repository for 16 to 24 px interface glyphs"
+    },
+    {
+      "name": "Open Note Editor",
+      "url": "https://github.com/phil8-li/open-note-editor",
+      "role": "Sibling repository for calm exact-text rich-text note editing"
     }
   ],
   "counts": {
