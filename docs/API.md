@@ -88,6 +88,7 @@ The WebP file is a CSS mask over `currentColor`. The drawing has the page's text
 - The HTML needs its inline styles. If a content security policy blocks them, the scene has no size and draws nothing.
 - The markup is a frame and one `<span>` inside it that holds the paint. `className` and `id` go on the frame, so a class can set the colour. Forced colours still replace that colour.
 - `tone: "light-ink"` paints `#f4ecde`, as `svg` does. Without a `tone` the text colour is used.
+- Do not use it on a page that people print or save as a PDF on macOS. Chrome writes a correct PDF, but Preview and other macOS tools draw it as a dark box, and a PDF that WebKit exports has the same box. Use `svg` or `picture` there: both print correctly.
 - The animation entries work with it. They load the master SVG as well when the scene first plays.
 
 ### `picture` and the page theme
