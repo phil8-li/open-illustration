@@ -12,7 +12,7 @@
  * 5. Animation attachIllustrationAnimation mount/play/detach zero-leak cycles in real Chromium.
  * 6. Live specimen sheet (index.html + site/app.js) lazy loading, CLS, dark/light, mobile/landscape,
  *    real hover/leave restoration, and reduced-motion silence.
- * 7. The playback stage over the host's picture, in eight slot layouts and four kinds of picture: nothing moves, the
+ * 7. The playback stage over the host's picture, in nine slot layouts and four kinds of picture: nothing moves, the
  *    drawing keeps its place and colour, the accessible name stays, and the host can change the picture at any time.
  *
  * Usage:
@@ -720,6 +720,7 @@ const STAGE_SLOTS = {
   rtl: "direction:rtl;padding:7.5px 13.25px",
   styled: "",
   stacked: "",
+  shrunk: "",
 };
 const STAGE_KINDS = ["svg", "picture", "img", "mask"];
 
@@ -761,6 +762,12 @@ function buildStageHtml() {
   .stacked > * + * { margin-top: 20px; }
   .stacked > :nth-child(2) { border-top: 5px solid; }
   .styled > svg { padding: 4px 6px; border: 2px solid transparent; }
+  .shrunk > * { display: block; scale: 0.5; transform-origin: 20px 12px; }
+  .shrunk > svg, .shrunk img { padding: 20px 12px 8px 24px; border: 4px solid transparent; box-sizing: border-box; }
+  .shrunk > img { box-sizing: content-box; }
+  .faded { opacity: 0.4; transition: opacity 300ms; }
+  .red { color: rgb(1, 2, 3); }
+  .blue { color: rgb(4, 5, 6); }
 </style>
 </head>
 <body>
@@ -775,7 +782,8 @@ function buildStageHtml() {
     const inner = (el) => {
       const [x, y, w, h] = box(el);
       const css = getComputedStyle(el);
-      const edge = (s) => parseFloat(css["padding" + s]) + parseFloat(css["border" + s + "Width"]);
+      const own = el.closest(".shrunk") ? 0.5 : 1;
+      const edge = (s) => own * (parseFloat(css["padding" + s]) + parseFloat(css["border" + s + "Width"]));
       return [x + edge("Left"), y + edge("Top"), w - edge("Left") - edge("Right"), h - edge("Top") - edge("Bottom")];
     };
     const parts = (key) => {
@@ -1441,54 +1449,76 @@ async function runStageSuite(cdp, origin) {
     // The colour follows a theme switch during a held pose, when the picture inherits it and when it uses a variable.
     const theme = await evaluate(`(async () => {
       const api = window.__stageApi, out = {};
-      for (const [how, css] of [["inherits", ""], ["variable", "var(--foreground)"], ["class", ""]]) {
+      for (const [how, css] of [["inherits", ""], ["variable", "var(--foreground)"], ["inline", "rgb(1, 2, 3)"], ["class", ""]]) {
         const { node } = api.parts("block-svg");
         const inline = node.getAttribute("style");
         node.style.color = css;
-        if (how === "class") node.style.color = "rgb(1, 2, 3)";
+        if (how === "class") node.classList.add("red");
         api.open("block-svg");
         await api.seek(1e6);
         const ink = () => getComputedStyle(api.parts("block-svg").stage).color;
         const before = ink();
         document.body.style.color = "rgb(9, 9, 9)";
         document.documentElement.style.setProperty("--foreground", "rgb(9, 9, 9)");
-        if (how === "class") node.style.color = "rgb(4, 5, 6)";
+        if (how === "inline") node.style.color = "rgb(4, 5, 6)";
+        if (how === "class") node.classList.replace("red", "blue");
         await api.frame();
         out[how] = [before, ink()];
         api.close();
         document.body.style.color = "";
         document.documentElement.style.removeProperty("--foreground");
         node.setAttribute("style", inline);
+        node.classList.remove("blue");
       }
       return out;
     })()`);
     expect(theme.inherits.join() === "rgb(244, 236, 222),rgb(9, 9, 9)" && theme.variable.join() === theme.inherits.join(), `theme switch: ${JSON.stringify(theme)}`);
-    expect(theme.class.join() === "rgb(1, 2, 3),rgb(4, 5, 6)", `colour change by the host: ${JSON.stringify(theme.class)}`);
+    for (const how of ["inline", "class"]) expect(theme[how].join() === "rgb(1, 2, 3),rgb(4, 5, 6)", `colour change by the host, ${how}: ${JSON.stringify(theme[how])}`);
+
+    // A class can change the strength of the picture too. The picture does not show through, and gets no fade afterwards.
+    const faded = await evaluate(`(async () => {
+      const api = window.__stageApi;
+      const { node } = api.parts("block-svg");
+      const inline = node.getAttribute("style");
+      api.open("block-svg");
+      await api.seek(1e6);
+      node.classList.add("faded");
+      await api.frame();
+      const during = [api.parts("block-svg").stage, node].map((el) => getComputedStyle(el).opacity);
+      window.__case.detach();
+      const after = [getComputedStyle(node).opacity, node.getAttribute("style") === inline, node.getAnimations().length];
+      node.classList.remove("faded");
+      return [...during, ...after];
+    })()`);
+    expect(faded.join() === "0.4,0,0.4,true,0", `opacity from a class: ${JSON.stringify(faded)}`);
 
     // A host that removes, replaces or re-addresses the picture ends the run before its own next task.
     const replaced = await evaluate(`(async () => {
       const api = window.__stageApi, out = {};
       const change = {
         remove: ({ node }) => node.remove(),
+        removeStyled: ({ node }) => node.remove(), // it has a transition
         replace: ({ node }) => node.replaceWith(Object.assign(document.createElement("b"), { textContent: "new" })),
         clear: ({ slot }) => slot.replaceChildren(),
         url: ({ node }) => node.querySelector("use").setAttribute("href", "/styles/command-space-ink/artwork/chats-v3.svg#ink"),
         xlink: ({ node }) => node.querySelector("use").setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#x"),
       };
       for (const [how, act] of Object.entries(change)) {
-        const { slot, node } = api.parts("block-svg"), copy = node.cloneNode(true);
-        const { player, detach } = api.open("block-svg");
+        const key = how === "removeStyled" ? "styled-svg" : "block-svg";
+        const { slot, node } = api.parts(key), copy = node.cloneNode(true);
+        const { player, detach } = api.open(key);
+        const inline = node.getAttribute("style");
         await player.playSlot(slot);
         act({ slot, node });
         const after = slot.querySelectorAll("*").length - slot.querySelectorAll("[data-fx-active], [data-fx-active] *").length;
         await Promise.resolve();
-        out[how] = { ended: player.getStats().activeRuns === 0 && !slot.querySelector("[data-fx-active]"), hostContentKept: slot.querySelectorAll("*").length === after, opacity: node.style.opacity };
+        out[how] = { ended: player.getStats().activeRuns === 0 && !slot.querySelector("[data-fx-active]"), hostContentKept: slot.querySelectorAll("*").length === after, inlineKept: node.getAttribute("style") === inline };
         detach();
         slot.replaceChildren(copy);
       }
       return out;
     })()`);
-    for (const [how, r] of Object.entries(replaced)) expect(r.ended && r.hostContentKept && r.opacity === "", `host change "${how}": ${JSON.stringify(r)}`);
+    for (const [how, r] of Object.entries(replaced)) expect(r.ended && r.hostContentKept && r.inlineKept, `host change "${how}": ${JSON.stringify(r)}`);
 
     const cls = await evaluate(`window.__stageApi.shifts()`);
     expect(cls === 0, `layout shift score of playback: ${cls}`);
@@ -1510,9 +1540,9 @@ async function runStageSuite(cdp, origin) {
     } finally {
       await retry.close();
     }
-    expect(!recovery.blocked.played && recovery.blocked.opacity === "1" && recovery.after.played, `rig that fails once: ${JSON.stringify(recovery)}`);
+    expect(!recovery.blocked.played && recovery.blocked.opacity === "1" && recovery.logged === 1 && recovery.after.played, `rig that fails once: ${JSON.stringify(recovery)}`);
 
-    return { pass: failures.length === 0, failures, cases: Object.keys(rows).length, rows, caption, theme, replaced, recovery, cls };
+    return { pass: failures.length === 0, failures, cases: Object.keys(rows).length, rows, caption, theme, faded, replaced, recovery, cls };
   } finally {
     await page.close();
   }
