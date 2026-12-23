@@ -82,7 +82,7 @@ If a file does not load, the picture stays, one error is logged, and the next pl
 ## Limits
 
 - **A picture that is rotated, skewed or mirrored**, itself or through its parents, is not supported: the stage covers its bounding box. Move and scale are fine, also on a picture with padding or a border.
-- If the picture has a `scale` of its own and does not start on a whole pixel, the drawing can shift by up to half a CSS pixel when a scene starts, because the browser rounds the two layers differently.
+- If the picture has a `scale` of its own and does not start on a whole pixel, the drawing can shift by about half a CSS pixel when a scene starts, because the browser rounds the two layers differently.
 - For an element with a CSS mask, use no padding: a mask covers the padding by default, and the stage covers only the content box.
 - An opacity that changes during playback because of a parent or a state, for example `.card:hover img { opacity: 0.8 }`, is not followed until the picture or the slot itself changes.
 - A `transform` on the picture itself that changes during playback, for example `.card:hover img { scale: 1.05 }`, is not followed. Put it on the slot or the host: the stage then moves with the picture.
@@ -114,4 +114,4 @@ node --test test/stage.test.mjs test/lifecycle.test.mjs   # DOM contract, faults
 node scripts/verify-browser-cdp.mjs --only stage           # real Chromium: boxes, pixels, names, theme, host changes
 ```
 
-The browser check needs Chrome or Chromium; set `CHROME_PATH` if it is not in a usual place. It was run in Chromium only. Safari and Firefox were not tested.
+The browser check needs Chrome or Chromium; set `CHROME_PATH` if it is not in a usual place. The script runs in Chromium only. The same page was also checked by hand in WebKit, in a macOS web view: boxes, colours and host changes. The Safari app, Firefox and real touch devices were not tested.
