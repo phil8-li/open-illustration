@@ -1,0 +1,364 @@
+/** One asset and story catalog for the app, review gallery and email. */
+export const illustrationCatalog = {
+    "add-note-micro": {
+        "id": "A20",
+        "title": "Make the first mark",
+        "description": "A short pencil makes the first stroke on a note page.",
+        "src": "/illustrations/add-note-micro-v2.svg",
+        "rasterSrc": "/illustrations/add-note-micro-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "first-project-micro": {
+        "id": "A19",
+        "title": "A home for the first page",
+        "description": "A hand places the first page into a project folder.",
+        "src": "/illustrations/first-project-micro-v2.svg",
+        "rasterSrc": "/illustrations/first-project-micro-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "artifacts": {
+        "id": "A01",
+        "title": "Give an idea a shape",
+        "description": "A helpful paperclip holds project work steady.",
+        "src": "/illustrations/artifacts-v3.svg",
+        "rasterSrc": "/illustrations/artifacts-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "memory": {
+        "id": "A02",
+        "title": "Keep what matters",
+        "description": "A person deliberately marks a useful place in a notebook.",
+        "src": "/illustrations/memory-v3.svg",
+        "rasterSrc": "/illustrations/memory-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "team": {
+        "id": "A03",
+        "title": "Invite someone to join",
+        "description": "Two people exchange a project invitation.",
+        "src": "/illustrations/team-v3.svg",
+        "rasterSrc": "/illustrations/team-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "welcome": {
+        "id": "A04",
+        "title": "A place to begin",
+        "description": "A person enters through an open door held by a pencil.",
+        "src": "/illustrations/welcome-v3.svg",
+        "rasterSrc": "/illustrations/welcome-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "context": {
+        "id": "A05",
+        "title": "Bring context together",
+        "description": "Hands gather relevant pages into one clip.",
+        "src": "/illustrations/context-v3.svg",
+        "rasterSrc": "/illustrations/context-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "first-project": {
+        "id": "A06",
+        "title": "Start a small place",
+        "description": "A person opens a project folder for its first contribution.",
+        "src": "/illustrations/first-project-v3.svg",
+        "rasterSrc": "/illustrations/first-project-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "share": {
+        "id": "A07",
+        "title": "Choose what to share",
+        "description": "A hand selects one page to display while the notebook stays closed.",
+        "src": "/illustrations/share-v3.svg",
+        "rasterSrc": "/illustrations/share-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "collaboration": {
+        "id": "A08",
+        "title": "Different things, useful together",
+        "description": "A paperclip and a pencil hold one piece of work together.",
+        "src": "/illustrations/collaboration-v3.svg",
+        "rasterSrc": "/illustrations/collaboration-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "sign-in": {
+        "id": "A09",
+        "title": "Unlock your work",
+        "description": "A hand turns a key in the lock on personal work.",
+        "src": "/illustrations/sign-in-v3.svg",
+        "rasterSrc": "/illustrations/sign-in-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "notifications": {
+        "id": "A10",
+        "title": "Pick up an update",
+        "description": "A hand lifts a project update from an inbox beside a bell.",
+        "src": "/illustrations/notifications-v3.svg",
+        "rasterSrc": "/illustrations/notifications-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "chats": {
+        "id": "A11",
+        "title": "Start a conversation",
+        "description": "Two hands bring speech bubbles together in conversation.",
+        "src": "/illustrations/chats-v3.svg",
+        "rasterSrc": "/illustrations/chats-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "recents": {
+        "id": "A12",
+        "title": "Pick up where you left off",
+        "description": "A hand returns to a bookmarked project folder.",
+        "src": "/illustrations/recents-v3.svg",
+        "rasterSrc": "/illustrations/recents-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "automations": {
+        "id": "A13",
+        "title": "Choose when work happens",
+        "description": "A hand places a project task on a calendar beside a clock.",
+        "src": "/illustrations/automations-v3.svg",
+        "rasterSrc": "/illustrations/automations-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "note-taking": {
+        "id": "A21",
+        "title": "Catch the thought",
+        "description": "A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs.",
+        "src": "/illustrations/note-taking-v1.svg",
+        "rasterSrc": "/illustrations/note-taking-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "document-writing": {
+        "id": "A22",
+        "title": "Shape the draft",
+        "description": "A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page.",
+        "src": "/illustrations/document-writing-v1.svg",
+        "rasterSrc": "/illustrations/document-writing-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "legal-work": {
+        "id": "A23",
+        "title": "Weigh the terms",
+        "description": "A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume.",
+        "src": "/illustrations/legal-work-v1.svg",
+        "rasterSrc": "/illustrations/legal-work-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "welcome-canvas": {
+        "id": "A14",
+        "title": "Room for your work",
+        "description": "A person opens a workroom with project pages, references and conversations ready to continue.",
+        "src": "/illustrations/welcome-canvas-v2.svg",
+        "rasterSrc": "/illustrations/welcome-canvas-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "chats-canvas": {
+        "id": "A15",
+        "title": "Talk through the work",
+        "description": "People discuss a project with references and shared conversation in view.",
+        "src": "/illustrations/chats-canvas-v2.svg",
+        "rasterSrc": "/illustrations/chats-canvas-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "notifications-canvas": {
+        "id": "A16",
+        "title": "From update to understanding",
+        "description": "A person reviews a project update alongside the work it refers to.",
+        "src": "/illustrations/notifications-canvas-v2.svg",
+        "rasterSrc": "/illustrations/notifications-canvas-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "recents-canvas": {
+        "id": "A17",
+        "title": "Return to a project",
+        "description": "A person reopens a bookmarked project and lays out its working pages.",
+        "src": "/illustrations/recents-canvas-v2.svg",
+        "rasterSrc": "/illustrations/recents-canvas-v2.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "automations-canvas": {
+        "id": "A18",
+        "title": "Give work a schedule",
+        "description": "A person arranges recurring work around a calendar and its results.",
+        "src": "/illustrations/automations-canvas-v2.svg",
+        "rasterSrc": "/illustrations/automations-canvas-v2.png",
+        "width": 1448,
+        "height": 1086
+    }
+};
+export const illustrationNames = Object.keys(illustrationCatalog);
+// Canvas art needs a larger ink footprint than a dialog or a bounded section.
+// The shared renderer fits this ceiling to the available width on small screens.
+export const illustrationWidths = { "micro-spot": 64, inline: 112, compact: 160, spot: 224, hero: 400, canvas: 520 };
+/** Card actions select their dedicated small composition here, never at a call site. */
+export const microSpotIllustrations = {
+    "create-project": "first-project-micro",
+    "add-note": "add-note-micro",
+};
+export function isMicroSpotIllustration(name) {
+    const canonical = resolveIllustrationName(name);
+    return Object.values(microSpotIllustrations).some((master) => master === canonical);
+}
+/** Micro compositions and larger stories cannot silently trade display sizes. */
+export function illustrationSizeFor(name, requested) {
+    const canonical = resolveIllustrationName(name);
+    const micro = isMicroSpotIllustration(canonical);
+    const size = requested ?? (micro ? "micro-spot" : "spot");
+    if (!Object.hasOwn(illustrationWidths, size)) {
+        throw new Error(`Unknown illustration size "${size}"`);
+    }
+    if (micro !== (size === "micro-spot")) {
+        throw new Error(`Illustration ${canonical} cannot use ${size}: micro-spots require a dedicated micro master and frame`);
+    }
+    return size;
+}
+export function illustrationAsset(name) {
+    return illustrationCatalog[resolveIllustrationName(name)];
+}
+export const CATALOG_SCHEMA_VERSION = 1;
+export const CATALOG_VERSION = "1.1.0";
+export const CATALOG_LICENSE = "MIT";
+export const illustrationVariantWidths = {
+    "micro-spot": [128, 192],
+    compact: [320, 448, 800],
+    canvas: [320, 640, 1040],
+};
+export const illustrationAliases = {
+    ...microSpotIllustrations,
+    "empty-notes": "add-note-micro",
+    "empty-project": "first-project",
+    doorway: "welcome",
+};
+/** Accept untyped input at the boundary, without looking up prototype properties. */
+export function resolveIllustrationName(input) {
+    if (typeof input === "string") {
+        if (Object.hasOwn(illustrationCatalog, input))
+            return input;
+        if (Object.hasOwn(illustrationAliases, input))
+            return illustrationAliases[input];
+    }
+    throw new Error(`Unknown illustration "${input}". Try "welcome", "add-note" or "chats-canvas".`);
+}
+/** Composition, unlike frame size, is an intrinsic property of the artwork. */
+export function illustrationFormatFor(ref) {
+    const name = resolveIllustrationName(ref);
+    if (isMicroSpotIllustration(name))
+        return "micro-spot";
+    return name.endsWith("-canvas") ? "canvas" : "compact";
+}
+function assetDirectory(base) {
+    // HTML escaping alone cannot make an executable URL scheme safe.
+    const normalized = base.replace(/[\u0000-\u001f]/g, "").trim();
+    if (/^[a-z][a-z\d+.-]*:/i.test(normalized) && !/^https?:\/\//i.test(normalized)) {
+        throw new Error("Use an HTTP(S) URL or a relative path for illustration assets");
+    }
+    return normalized.replace(/\/+$/, "");
+}
+function assetDirectories(options) {
+    const base = assetDirectory(options.assetBase ?? "/illustrations");
+    return { base, variants: assetDirectory(options.variantBase ?? `${base}/variants`) };
+}
+function rasterPath(base, name, width, format, tone) {
+    const suffix = tone === "light-ink" ? "-dark" : "";
+    return `${base}/${format}/${name}-${width}w${suffix}.${format}`;
+}
+function positive(value, option) {
+    if (!Number.isFinite(value) || value <= 0)
+        throw new RangeError(`${option} must be finite and positive`);
+    return value;
+}
+/** @internal The integer CSS width that every size rule uses. */
+export function roundTargetWidth(targetWidth) {
+    return Math.max(1, Math.round(positive(targetWidth, "targetWidth")));
+}
+/** @internal Micro compositions stay small, and full scenes stay legible. */
+export function widthFits(format, displayWidth) {
+    return format === "micro-spot" ? displayWidth <= 96 : displayWidth > 72;
+}
+/**
+ * Auto selects WebP. A PNG fallback and the original master URL remain available.
+ * The fallback of a light PNG is a light PNG too: the next larger published width, or the next smaller one at the top.
+ * When `targetWidth` is provided, its rounded integer CSS pixel width
+ * (`Math.max(1, Math.round(targetWidth))`) is validated against micro-spot (`<= 96`)
+ * and full-scene (`> 72`) bounds; out-of-bounds values throw a `RangeError`.
+ */
+export function selectIllustrationVariant(ref, options = {}) {
+    const { targetWidth, dpr = 1, format: requested = "auto", tone = "ink" } = options;
+    const name = resolveIllustrationName(ref);
+    const asset = illustrationAsset(name);
+    const format = illustrationFormatFor(name);
+    const size = illustrationSizeFor(name, options.size);
+    if (!Object.hasOwn(illustrationWidths, size))
+        throw new Error(`Unknown illustration size "${size}"`);
+    let displayWidth = illustrationWidths[size];
+    if (targetWidth !== undefined) {
+        displayWidth = roundTargetWidth(targetWidth);
+        if (!widthFits(format, displayWidth)) {
+            throw new RangeError(`Illustration ${name} cannot use targetWidth ${targetWidth} (rounds to ${displayWidth}px): micro-spots require rounded displayWidth <= 96px and full scenes > 72px. Try findIllustrations({ targetWidth: ${displayWidth} }) for scenes that fit.`);
+        }
+    }
+    const displayHeight = Math.round(displayWidth * 0.75);
+    const requestedDensity = Math.min(4, Math.max(1, positive(dpr, "dpr")));
+    const density = options.saveData ? 1 : requestedDensity;
+    const widths = illustrationVariantWidths[format];
+    const width = widths.find(w => w >= displayWidth * density) ?? widths[widths.length - 1];
+    const mediaFormat = requested === "auto" ? "webp" : requested;
+    if (!["svg", "svg-optimized", "webp", "png"].includes(mediaFormat))
+        throw new Error(`Unknown media format "${requested}"`);
+    if (tone !== "ink" && tone !== "light-ink")
+        throw new Error(`Unknown illustration tone "${tone}"`);
+    const { base, variants } = assetDirectories(options);
+    const masterRasterSrc = `${base}/${asset.rasterSrc.split("/").at(-1)}`;
+    const png = rasterPath(variants, name, width, "png", tone);
+    // The master is dark ink on opaque paper, so a light PNG falls back to another width of the same drawing.
+    const step = widths.indexOf(width);
+    const pngFallback = tone === "ink" ? masterRasterSrc : rasterPath(variants, name, widths[step + 1] ?? widths[step - 1], "png", tone);
+    const vector = mediaFormat === "svg" || mediaFormat === "svg-optimized";
+    const svgBase = mediaFormat === "svg" ? base : `${variants}/svg`;
+    const src = vector ? `${svgBase}/${asset.src.split("/").at(-1)}` : rasterPath(variants, name, width, mediaFormat, tone);
+    return {
+        name, resolvedFromAlias: ref === name ? null : ref,
+        id: asset.id, format, size, displayWidth, displayHeight,
+        naturalWidth: vector ? asset.width : width,
+        naturalHeight: vector ? asset.height : width * 0.75,
+        dpr: density, mediaFormat, tone, src,
+        fallbackSrc: mediaFormat === "png" ? pngFallback : png,
+        masterRasterSrc, license: CATALOG_LICENSE, catalogVersion: CATALOG_VERSION,
+    };
+}
+/** Width descriptors let the browser choose its own density, even for a capped frame. */
+export function buildIllustrationSrcSet(ref, options = {}) {
+    const { format = "webp" } = options;
+    if (format !== "webp" && format !== "png")
+        throw new Error("A srcset requires webp or png");
+    const { name, format: composition, displayWidth, naturalWidth, tone } = selectIllustrationVariant(ref, options);
+    const { variants } = assetDirectories(options);
+    const offered = illustrationVariantWidths[composition].filter(width => !options.saveData || width <= naturalWidth);
+    const srcSet = offered.map(width => {
+        const path = rasterPath(variants, name, width, format, tone).replace(/[\s,]/g, encodeURIComponent);
+        return `${path} ${width}w`;
+    }).join(", ");
+    return { srcSet, sizes: `(max-width: ${displayWidth}px) 100vw, ${displayWidth}px` };
+}

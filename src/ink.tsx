@@ -4,11 +4,11 @@ import { Component, type CSSProperties, type ReactNode } from "react"
 import {
   illustrationAsset, illustrationWidths, microSpotIllustrations, selectIllustrationVariant,
   type IllustrationSize, type IllustrationVariant, type MicroSpotAction,
-} from "./ink-catalog.js"
-import { pictureSources, type IllustrationHtmlOptions } from "./html.js"
+} from "./ink-core.js"
+import { maskImages, pictureSources, type IllustrationHtmlOptions } from "./html.js"
 
-export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-catalog.js"
-export type { MicroSpotAction, IllustrationName, IllustrationRef, IllustrationSize } from "./ink-catalog.js"
+export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-core.js"
+export type { MicroSpotAction, IllustrationName, IllustrationRef, IllustrationSize } from "./ink-core.js"
 // `LegacyIllustration` stays on `@phil8-li/open-illustration/react/filled` so
 // importing monochrome ink illustrations does not pull archived filled artwork
 // or its texture helpers into the bundle.
@@ -23,8 +23,9 @@ export function IllustrationFrame({ size = "spot", children }: { size?: Illustra
 }
 
 export interface IllustrationProps extends Pick<IllustrationHtmlOptions,
-  "name" | "size" | "targetWidth" | "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "loading" | "decoding"> {
+  "name" | "size" | "targetWidth" | "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "saveData" | "loading" | "decoding"> {
   label?: string
+  /** `delivery="mask"` has no error event, so it uses neither `fallback` nor `onError`. */
   fallback?: ReactNode
   onError?: () => void
 }
@@ -61,6 +62,25 @@ function renderSvgElement(variant: IllustrationVariant, label: string | undefine
   >
     <use href={`${variant.src}#ink`} onError={onError} />
   </svg>
+}
+
+/** The frame holds the colour and the inner span paints with it: forced colours reach a mask only from a parent. */
+function renderMaskElement(variant: IllustrationVariant, label: string | undefined, props: IllustrationProps) {
+  const { mask, imageSet } = maskImages(props)
+  return <span
+    style={{ ...frameStyle(variant.size, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }}
+    data-illustration-frame={variant.size}
+    data-illustration={variant.name}
+    aria-hidden={label ? undefined : true}
+    aria-label={label}
+    role={label ? "img" : undefined}
+  >
+    {/* An update that drops maskImage clears it but does not set an equal mask again, which leaves a solid box. The key remounts instead. */}
+    <span key={imageSet ?? mask} style={{
+      display: "block", aspectRatio: "4 / 3", backgroundColor: "currentColor", forcedColorAdjust: "preserve-parent-color",
+      WebkitPrintColorAdjust: "exact", printColorAdjust: "exact", WebkitMask: mask, mask, ...(imageSet ? { maskImage: imageSet } : undefined),
+    }} />
+  </span>
 }
 
 /** Raster frames manage img error state. A different source remounts this component. */
@@ -121,12 +141,13 @@ class SvgIllustration extends Component<IllustrationProps & { variant: Illustrat
   }
 }
 
-/** Render transparent vector ink by default. Opt in to raster or optimized delivery. */
+/** Render transparent vector ink by default. Opt in to raster, mask or optimized delivery. */
 export function Illustration(props: IllustrationProps) {
   const { delivery = "svg" } = props
   const label = props.label?.trim() || undefined
-  const format = delivery === "picture" || delivery === "img" ? "png" : delivery
+  const format = delivery === "picture" || delivery === "img" ? "png" : delivery === "mask" ? "webp" : delivery
   const variant = selectIllustrationVariant(props.name, { ...props, format })
+  if (delivery === "mask") return renderMaskElement(variant, label, props)
   if (format === "png") {
     return <RasterIllustration key={`${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}`} {...props} label={label} variant={variant} />
   }
@@ -137,7 +158,7 @@ export function Illustration(props: IllustrationProps) {
 }
 
 export interface MicroSpotIllustrationProps extends Pick<IllustrationProps,
-  "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "targetWidth" | "loading" | "decoding" | "label" | "fallback" | "onError"> {
+  "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "saveData" | "targetWidth" | "loading" | "decoding" | "label" | "fallback" | "onError"> {
   action: MicroSpotAction
 }
 
