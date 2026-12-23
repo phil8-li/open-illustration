@@ -49,3 +49,4 @@ Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and
 
 - [Open Design System](https://github.com/phil8-li/open-design-system): Consumes artwork from Open Illustration for design-system surfaces
 - [Open Icon Library](https://github.com/phil8-li/open-icon-library): Sibling repository for 16 to 24 px interface glyphs
+- [Open Note Editor](https://github.com/phil8-li/open-note-editor): Sibling repository for calm exact-text rich-text note editing
