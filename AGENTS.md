@@ -7,7 +7,7 @@ Static and animated editorial SVG illustration library (`@phil8-li/open-illustra
 ## Module borders
 
 - `src/ink-core.ts` — core catalog, aliases, frame bounds, variant selection (no guide data, no React).
-- `src/ink-catalog.ts` (`./catalog`) — core + `src/ink-guide-data.ts` (`findIllustrations`, `illustrationGuide`).
+- `src/ink-catalog.ts` (`./catalog`) — re-exports `src/ink-core.ts` and `src/ink-guide.ts` (uses `src/ink-guide-data.ts` for `findIllustrations`, `illustrationGuide`).
 - `src/html.ts` (`./html`), `src/email.ts` (`./email`), `src/ink.tsx` (`./react`) — import `./ink-core.js` only; never import guide data.
 - `styles/command-space-filled/source/` (`./react/filled`) — archived color scenes.
 - `animation/` — single-clock ESM player (`engine/player.mjs`, `engine/timeline.mjs`, lazy `svg-rig.mjs` + `physics.mjs`), `./animation/lazy`, 28 stories.
@@ -29,7 +29,7 @@ Static and animated editorial SVG illustration library (`@phil8-li/open-illustra
 ## Build and test commands (Node 24+)
 
 ```sh
-npm run build && git diff --exit-code -- dist
+npm run build && git diff --exit-code -- dist && test -z "$(git status --porcelain -- dist)"
 npm test && npm run assets:verify && npm run variants:check && npm run guide:check
 npm run check:static && node tools/aeo-gen.mjs --check && node tools/aeo-audit.mjs
 ```

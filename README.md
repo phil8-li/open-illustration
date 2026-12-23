@@ -53,12 +53,13 @@ Measured at `size: "spot"` (`224 × 168`, scene `welcome`, gzipped):
 | --- | --- | --- | --- | --- | --- | --- |
 | Smallest file that follows page theme and forced colours | `"mask"` | 4,500 B / 6,866 B | Yes (`currentColor`) | Needs CORS | No | No |
 | Native `<img>` lazy loading, error events, or cross-origin CDN without CORS | `"picture"` | 4,500 B / 6,866 B | System theme only | Yes | Yes | Yes |
-| One fixed ink tone on a single-theme surface | `"img"` | 4,500 B / 6,866 B | Fixed (`ink` or `light-ink`) | Yes | Yes | Yes |
+| One fixed ink tone on a single-theme surface | `"img"` | 5,341 B / 5,341 B | Fixed (`ink` or `light-ink`) | Yes | Yes | Yes |
 | Sharp vector at every zoom level, smaller than master | `"svg-optimized"` | 12,019 B | Yes (`currentColor`) | Same-origin only | No | Engine-dependent |
 | Backwards-compatible default pointing only at `artwork/*.svg` | `"svg"` (default) | 31,320 B | Yes (`currentColor`) | Same-origin only | No | Engine-dependent |
 
-Notes on theme matching:
+Notes on theme matching and density:
 
+- `delivery: "img"` links a single PNG file with no `srcset` and no automatic density switching: `5,341 B` at both 1x and 2x without `dpr`, or `8,163 B` when you pass `dpr: 2`.
 - `delivery: "picture"` reads `prefers-color-scheme` (the operating system theme), not a page-level theme toggle. If a light page runs on a dark system, or a dark page runs on a light system, ink contrast drops to `1.17:1`. Use `delivery: "mask"` or an SVG delivery when page and system themes can differ.
 - For a light-only page using `"picture"`, pass `darkTone: "none"`.
 - For a dark-only page using `"picture"` or `"img"`, pass `tone: "light-ink"`.
@@ -83,7 +84,7 @@ None of the 23 current drawings shows waiting or failure, so queries with `conte
 
 ### Email (HTML, zero React)
 
-Use `@phil8-li/open-illustration/email` for static email templates. It renders a table-safe transparent 2x PNG variant (`1` to `19 KB`) with explicit integer dimensions and inline styles instead of the opaque `1448 × 1086` PNG master (`101` to `665 KB`):
+Use `@phil8-li/open-illustration/email` for static email templates. It renders a table-safe transparent 2x PNG variant (1 to 19 KB up to size `spot`, up to 35 KB for `hero` and `canvas`) with explicit integer dimensions and inline styles instead of the opaque `1448 × 1086` PNG master (`101` to `665 KB`):
 
 ```ts
 import { renderEmailIllustrationHtml } from "@phil8-li/open-illustration/email";
@@ -124,11 +125,11 @@ if (hostEl && slotEl) {
   const detach = attachIllustrationAnimation(hostEl, slotEl, "ink/welcome", {
     baseUrl: "/open-illustration",
   });
-  detach();
+  // Call detach() on unmount.
 }
 ```
 
-The player loads only its lifecycle shell at rest and imports the rig and physics modules on pointer intent. During playback it lays the animated SVG stage over the host's static node without removing that node from the DOM, preserving frame box, colour, accessible name, and React reconciliation. Playback stops automatically under `prefers-reduced-motion: reduce`, `lowPower` (default: `navigator.connection?.saveData === true`), hidden tabs, and offscreen scroll.
+Set `baseUrl` to the URL prefix where the package's `styles/` folder is served (for example `"/open-illustration"` when `styles/command-space-ink/...` is hosted at `"/open-illustration/styles/command-space-ink/..."`, or `""` when `styles/` sits at the site root). The player loads only its lifecycle shell at rest and imports the rig and physics modules on pointer intent. During playback it lays the animated SVG stage over the host's static node without removing that node from the DOM, preserving frame box, colour, accessible name, and React reconciliation. Playback stops automatically under `prefers-reduced-motion: reduce`, `lowPower` (default: `navigator.connection?.saveData === true`), hidden tabs, and offscreen scroll.
 
 ## Families and catalog
 

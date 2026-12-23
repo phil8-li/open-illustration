@@ -59,7 +59,7 @@ mkdir -p public/illustrations
 cp node_modules/@phil8-li/open-illustration/styles/command-space-ink/artwork/*.svg public/illustrations/
 ```
 
-For responsive rasters, `delivery: "mask"`, or email templates, copy `styles/command-space-ink/variants/` alongside `artwork/` (transparent 2x PNGs for email are 1 to 19 KB; the 1448 x 1086 PNG masters in `artwork/` are opaque and up to 665 KB). If you use the interactive animation engine (`IllustrationMotionPlayer` or `attachIllustrationAnimation`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.
+For responsive rasters, `delivery: "mask"`, or email templates, copy `styles/command-space-ink/variants/` alongside `artwork/` (transparent 2x PNGs for email are 1 to 19 KB up to size spot, and up to 35 KB for hero and canvas; the 1448 x 1086 PNG masters in `artwork/` are opaque and up to 665 KB). If you use the interactive animation engine (`IllustrationMotionPlayer` or `attachIllustrationAnimation`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.
 
 ## 4. Render an illustration
 
@@ -152,7 +152,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | --- | --- | --- | --- |
 | `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
 | `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> with zero-CLS framing and saveData |
-| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB) with explicit dimensions and inline styles |
+| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
