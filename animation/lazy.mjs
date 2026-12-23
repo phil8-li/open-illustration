@@ -1,9 +1,6 @@
 /**
- * Standalone on-demand single-illustration animation loader for Open Illustration.
- *
- * Allows an app embedding one illustration to load ONLY that single story module
- * on first interaction — never importing all 28 stories or `animation/manifest.json`
- * and never fetching story code at all when `prefers-reduced-motion: reduce` is active.
+ * Animation for one scene at a time: the story and the code that plays it load on the first play, never the other
+ * stories or `animation/manifest.json`, and never with reduced motion or low power.
  */
 
 import { IllustrationMotionPlayer, prefersReducedMotion } from "./engine/player.mjs";
@@ -88,11 +85,7 @@ export function clearStoryCache(loader = null) {
   defaultStoryCache.clear();
 }
 
-/**
- * `IllustrationMotionPlayer` subclass that loads each story module strictly on demand
- * on first interaction, skipping module loads entirely under `prefers-reduced-motion: reduce`
- * or `lowPower`, or when disabled.
- */
+/** An `IllustrationMotionPlayer` that loads each story on the first play. */
 export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
   constructor({ storyLoader = null, stories = {}, ...options } = {}) {
     super({ ...stories }, options);

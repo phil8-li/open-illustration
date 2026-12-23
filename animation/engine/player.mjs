@@ -24,37 +24,12 @@ function isDocumentHidden() {
   return Boolean(typeof document !== "undefined" && document.hidden);
 }
 
-function scheduleTimeout(fn, ms) {
-  if (typeof window !== "undefined" && typeof window.setTimeout === "function") {
-    return window.setTimeout(fn, ms);
-  }
-  return setTimeout(fn, ms);
-}
-
-function cancelTimeout(id) {
-  if (id === undefined || id === null) return;
-  if (typeof window !== "undefined" && typeof window.clearTimeout === "function") {
-    window.clearTimeout(id);
-  } else {
-    clearTimeout(id);
-  }
-}
-
-function scheduleRaf(fn) {
-  if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
-    return window.requestAnimationFrame(fn);
-  }
-  return requestAnimationFrame(fn);
-}
-
-function cancelRaf(id) {
-  if (id === undefined || id === null) return;
-  if (typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
-    window.cancelAnimationFrame(id);
-  } else {
-    cancelAnimationFrame(id);
-  }
-}
+/** Timers and frames come from `window` where it has them, so a test page can replace them. */
+const clockOf = (name) => (typeof window !== "undefined" && typeof window[name] === "function" ? window : globalThis);
+const scheduleTimeout = (fn, ms) => clockOf("setTimeout").setTimeout(fn, ms);
+const cancelTimeout = (id) => clockOf("clearTimeout").clearTimeout(id);
+const scheduleRaf = (fn) => clockOf("requestAnimationFrame").requestAnimationFrame(fn);
+const cancelRaf = (id) => clockOf("cancelAnimationFrame").cancelAnimationFrame(id);
 
 let rig = null;
 
