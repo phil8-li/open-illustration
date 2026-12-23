@@ -1,5 +1,7 @@
 import { illustrationAsset, type IllustrationFormat, type IllustrationName, type IllustrationSize } from "./ink-core.js";
+import { type IllustrationGuideEntry } from "./ink-guide.js";
 export * from "./ink-core.js";
+export * from "./ink-guide.js";
 export type IllustrationManifestAsset = ReturnType<typeof illustrationAsset> & {
     name: IllustrationName;
     format: IllustrationFormat;
@@ -24,5 +26,5 @@ export declare function getCatalogManifest(): {
         readonly canvas: readonly [320, 640, 1040];
     };
     readonly count: number;
-    readonly assets: IllustrationManifestAsset[];
+    readonly assets: (IllustrationManifestAsset & IllustrationGuideEntry)[];
 };
