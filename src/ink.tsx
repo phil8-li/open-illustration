@@ -57,6 +57,7 @@ function renderSvgElement(variant: IllustrationVariant, label: string | undefine
     aria-label={label}
     role={label ? "img" : undefined}
     focusable="false"
+    onErrorCapture={onError}
   >
     <use href={`${variant.src}#ink`} onError={onError} />
   </svg>

@@ -21,7 +21,7 @@ function renderErrorFrame(variant, label, fallback) {
 function renderSvgElement(variant, label, onError) {
     const { name, size: resolvedSize } = variant;
     const asset = illustrationAsset(name);
-    return _jsx("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: `0 0 ${asset.width} ${asset.height}`, width: "100%", height: "100%", display: "block", style: { ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }, "data-illustration-frame": resolvedSize, "data-illustration": name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, focusable: "false", children: _jsx("use", { href: `${variant.src}#ink`, onError: onError }) });
+    return _jsx("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: `0 0 ${asset.width} ${asset.height}`, width: "100%", height: "100%", display: "block", style: { ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }, "data-illustration-frame": resolvedSize, "data-illustration": name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, focusable: "false", onErrorCapture: onError, children: _jsx("use", { href: `${variant.src}#ink`, onError: onError }) });
 }
 /** Raster frames manage img error state. A different source remounts this component. */
 class RasterIllustration extends Component {

@@ -531,16 +531,14 @@ export class IllustrationMotionPlayer {
   }
 
   _clearSlotClickHoldTimers(slot) {
-    for (const host of this._getHostsForSlot(slot)) {
-      this._clearHostTimer(this.clickHoldTimers, host);
-    }
+    this._clearHostTimer(this.clickHoldTimers, slot);
   }
 
   _clearSlotTimers(slot) {
     for (const host of this._getHostsForSlot(slot)) {
       this._clearHostTimer(this.intentTimers, host);
-      this._clearHostTimer(this.clickHoldTimers, host);
     }
+    this._clearHostTimer(this.clickHoldTimers, slot);
   }
 
   _handleVisibilityChange() {
@@ -570,14 +568,10 @@ export class IllustrationMotionPlayer {
           this._visibilityPausedSlots.add(slot);
         } else if (run.state === "held") {
           // If a click-replay hold countdown was active, restore immediately so no timer lingers.
-          let hadHoldTimer = false;
-          for (const host of this._getHostsForSlot(slot)) {
-            if (this.clickHoldTimers.has(host)) {
-              this._clearHostTimer(this.clickHoldTimers, host);
-              hadHoldTimer = true;
-            }
+          if (this.clickHoldTimers.has(slot)) {
+            this._clearHostTimer(this.clickHoldTimers, slot);
+            this.stopSlot(slot);
           }
-          if (hadHoldTimer) this.stopSlot(slot);
         }
       }
     } else {
@@ -735,7 +729,6 @@ export class IllustrationMotionPlayer {
       const wasHovered = this._hoveredHosts.has(host);
       this._hoveredHosts.delete(host);
       this._clearHostTimer(this.intentTimers, host);
-      this._clearHostTimer(this.clickHoldTimers, host);
 
       this._bindings.delete(binding);
       const slotSet = this._slotBindings.get(slot);

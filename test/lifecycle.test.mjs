@@ -1195,6 +1195,37 @@ test("multi-host slot tracks hover state across ALL bound hosts in player.mjs an
     env.advanceTimers(1000);
     assert.equal(run.state, "held", "hovering first bound host must prevent click-hold timer from releasing run");
 
+    // 3. Unbinding a host that IS the slot while another host remains bound must NOT cancel slot-owned click-hold timer
+    const slot3 = env.document.createElement("div");
+    slot3.isConnected = true;
+    const static3 = env.document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    slot3.append(static3);
+    const otherHost = env.document.createElement("div");
+    otherHost.isConnected = true;
+
+    const unbindSlotAsHost = player.bindHost(slot3, slot3, story.key);
+    const unbindOtherHost = player.bindHost(otherHost, slot3, story.key);
+
+    const run3 = await player.playSlot(slot3, { restart: true, releaseAfterHold: true });
+    assert.ok(run3);
+    env.stepRaf(0);
+    env.stepRaf(600);
+    assert.equal(run3.state, "held");
+
+    // Unbind ONLY the first binding (where host === slot3); otherHost remains bound
+    unbindSlotAsHost();
+    env.advanceTimers(1500);
+    assert.equal(
+      run3.state,
+      "reversing",
+      "unbinding slot-as-host while another host remains bound must not cancel slot-owned click-hold release timer"
+    );
+    env.stepRaf(1000);
+    env.stepRaf(2000);
+    assert.equal(run3.state, "finished");
+    assert.equal(slot3.firstElementChild, static3);
+    unbindOtherHost();
+
     player.destroy();
     assert.deepEqual(env.getLeakMetrics(), {
       rmListenersLeaked: 0,
