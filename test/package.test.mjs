@@ -7,8 +7,22 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const NPM_CMD = process.platform === "win32" ? "npm.cmd" : "npm";
 const TAR_CMD = "tar";
+
+function resolveNpmSpawn(args, { platform = process.platform, env = process.env, execPath = process.execPath } = {}) {
+  const npmExecPath = env.npm_execpath;
+  if (npmExecPath && /\.[cm]?js$/i.test(npmExecPath)) {
+    return { command: execPath, args: [npmExecPath, ...args], shell: false };
+  }
+  if (platform === "win32") {
+    const bundledCli = path.join(path.dirname(execPath), "node_modules", "npm", "bin", "npm-cli.js");
+    if (fs.existsSync(bundledCli)) {
+      return { command: execPath, args: [bundledCli, ...args], shell: false };
+    }
+    return { command: "npm.cmd", args, shell: true };
+  }
+  return { command: "npm", args, shell: false };
+}
 
 function walkFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -47,11 +61,13 @@ function extractRelativeSpecifiers(source) {
 test("npm pack archive matches entity.json, resolves every export and relative import, and runs with and without React", () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "oi-pkg-test-"));
   try {
-    const packRaw = execFileSync(
-      NPM_CMD,
-      ["pack", "--json", "--pack-destination", tmpRoot],
-      { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }
-    );
+    const npmSpawn = resolveNpmSpawn(["pack", "--json", "--pack-destination", tmpRoot]);
+    const packRaw = execFileSync(npmSpawn.command, npmSpawn.args, {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+      maxBuffer: 20 * 1024 * 1024,
+      shell: npmSpawn.shell,
+    });
     const packList = JSON.parse(packRaw);
     assert.ok(Array.isArray(packList) && packList.length === 1, "npm pack --json must return one entry");
     const packInfo = packList[0];
@@ -244,4 +260,55 @@ console.log("with-react-ok");
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
+});
+
+test("resolveNpmSpawn avoids shell-less npm.cmd on win32", () => {
+  const viaEnv = resolveNpmSpawn(["pack"], {
+    platform: "win32",
+    env: { npm_execpath: "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js" },
+    execPath: "C:\\Program Files\\nodejs\\node.exe",
+  });
+  assert.equal(viaEnv.command, "C:\\Program Files\\nodejs\\node.exe");
+  assert.equal(viaEnv.args[0], "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js");
+  assert.equal(viaEnv.shell, false);
+
+  const fallbackWin = resolveNpmSpawn(["pack"], {
+    platform: "win32",
+    env: {},
+    execPath: "/nonexistent/node.exe",
+  });
+  assert.equal(fallbackWin.command, "npm.cmd");
+  assert.equal(fallbackWin.shell, true, "win32 npm.cmd fallback must pass shell: true");
+});
+
+test("CI stale-dist gate checks untracked files and clean build removes orphaned dist outputs", () => {
+  const testYml = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "test.yml"), "utf8");
+  assert.match(
+    testYml,
+    /git diff --exit-code -- dist && test -z "\$\(git status --porcelain -- dist\)"/,
+    "test.yml must check both modified and untracked files in dist/"
+  );
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+  assert.match(
+    pkg.scripts.build,
+    /rmSync\(['"]dist['"]/,
+    "package.json#scripts.build must clear dist/ before running tsc so removed sources do not leave orphan outputs"
+  );
+});
+
+test("package-lock.json uses only registry.npmjs.org and keeps utif pako at 1.0.11", () => {
+  const lock = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package-lock.json"), "utf8"));
+  for (const [pkgPath, entry] of Object.entries(lock.packages || {})) {
+    if (entry.resolved) {
+      assert.ok(
+        entry.resolved.startsWith("https://registry.npmjs.org/"),
+        `Non-npmjs resolved URL for ${pkgPath}: ${entry.resolved}`
+      );
+    }
+  }
+  assert.equal(
+    lock.packages?.["node_modules/utif/node_modules/pako"]?.version,
+    "1.0.11",
+    "utif transitive pako must stay at 1.0.11 (no downgrade to 1.0.8)"
+  );
 });
