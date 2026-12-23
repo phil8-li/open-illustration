@@ -116,9 +116,10 @@ def subset_font(
     options.layout_features = list(features)
     options.name_IDs = ["*"]
     options.notdef_outline = True
+    options.recalc_timestamp = False
 
     subsetter = subset.Subsetter(options)
-    subsetter.populate(unicodes=codepoints)
+    subsetter.populate(unicodes=sorted(codepoints))
     subsetter.subset(font)
 
     if axis_limits:

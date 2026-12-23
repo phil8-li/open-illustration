@@ -37,6 +37,8 @@ const JSONLD_START = "<!-- AEO:JSONLD:START -->";
 const JSONLD_END = "<!-- AEO:JSONLD:END -->";
 const NOSCRIPT_START = "<!-- AEO:NOSCRIPT:START -->";
 const NOSCRIPT_END = "<!-- AEO:NOSCRIPT:END -->";
+const INSTALL_START = "<!-- AEO:INSTALL:START -->";
+const INSTALL_END = "<!-- AEO:INSTALL:END -->";
 
 const NAMED_ENTITIES = {
   amp: "&",
@@ -339,6 +341,21 @@ function buildNoscriptCatalog(scenes) {
   ].join("\n");
 }
 
+function buildInstallBlock(entity) {
+  return [
+    INSTALL_START,
+    `            <div class="path-cmd">`,
+    `              <pre><span class="t-cmd">${escapeHtml(entity.installCommand)}</span></pre>`,
+    `              <button type="button" class="copy-btn" data-copy-cmd aria-label="Copy install command">`,
+    `                <svg class="ico ico-copy" viewBox="0 0 16 16" aria-hidden="true"><use href="#icon-copy"/></svg>`,
+    `                <svg class="ico ico-check" viewBox="0 0 16 16" aria-hidden="true"><use href="#icon-check"/></svg>`,
+    `              </button>`,
+    `            </div>`,
+    `            <p class="path-meta">Pinned to commit ${escapeHtml(entity.pinnedCommitShort)} on main (includes all ${entity.counts.animatedStories} animated stories, ${entity.counts.agentSkills} skills, and the React-free ./catalog, ./html, and ./email entries).</p>`,
+    `            ${INSTALL_END}`,
+  ].join("\n");
+}
+
 function injectHomeBlocks(html, entity, scenes, dateModified) {
   const data = buildHomeJsonLd(html, entity, dateModified);
   const safeJson = JSON.stringify(data).replace(/<\/script/gi, "<\\/script");
@@ -346,6 +363,9 @@ function injectHomeBlocks(html, entity, scenes, dateModified) {
   let next = replaceBlock(html, JSONLD_START, JSONLD_END, jsonldBlock, "index.html");
   if (next.includes(NOSCRIPT_START) && next.includes(NOSCRIPT_END)) {
     next = replaceBlock(next, NOSCRIPT_START, NOSCRIPT_END, buildNoscriptCatalog(scenes), "index.html");
+  }
+  if (next.includes(INSTALL_START) && next.includes(INSTALL_END)) {
+    next = replaceBlock(next, INSTALL_START, INSTALL_END, buildInstallBlock(entity), "index.html");
   }
   return next;
 }
@@ -387,7 +407,6 @@ function buildIndexMd(entity, scenes, dateModified) {
     `- **${c.timelineBeats}** animation beats across ${c.minDurationMs.toLocaleString("en-US")} to ${c.maxDurationMs.toLocaleString("en-US")} ms (${c.rung1Stories} Rung 1, ${c.rung2Stories} Rung 2; ${c.heldStories} held, ${c.oneShotStories} one-shot)`,
     `- **${c.agentSkills}** MIT agent skills across ${c.skillFiles} Markdown files`,
     `- **${c.runtimeDependencies}** runtime dependencies in the engine (optional \`react >= 18\`, \`node >= 24\` for build and test)`,
-    `- **${c.testCases}** automated tests across ${c.testFiles} test files`,
     "",
     "## Complete 28-illustration catalog",
     "",
@@ -527,7 +546,7 @@ function buildSetupMd(entity, dateModified) {
     "cp node_modules/@phil8-li/open-illustration/styles/command-space-ink/artwork/*.svg public/illustrations/",
     "```",
     "",
-    "If you need the 23 raster PNG masters (for example, for email templates), copy `*.png` as well. If you use the interactive animation engine (`IllustrationMotionPlayer`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.",
+    "For responsive rasters, `delivery: \"mask\"`, or email templates, copy `styles/command-space-ink/variants/` alongside `artwork/` (transparent 2x PNGs for email are 1 to 19 KB; the 1448 x 1086 PNG masters in `artwork/` are opaque and up to 665 KB). If you use the interactive animation engine (`IllustrationMotionPlayer` or `attachIllustrationAnimation`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.",
     "",
     "## 4. Render an illustration",
     "",
@@ -610,7 +629,7 @@ function buildSetupMd(entity, dateModified) {
     "",
     `Expected output: \`{ ink: ${c.inkScenes}, stories: ${c.animatedStories}, reactDist: true }\`. Also confirm \`public/illustrations/welcome-v3.svg\` exists if you copied static assets.`,
     "",
-    `For a cloned repository (Option B): confirm \`npm test\` reports **${c.testCases} passing tests** (0 failed).`,
+    `For a cloned repository (Option B): confirm \`npm test\` exits with code 0 and reports 0 failures.`,
     "",
     "## 7. Package exports reference",
     "",
@@ -673,7 +692,9 @@ function buildLlmsTxt(entity) {
     "",
     "## Machine-readable site files",
     "",
+    `- [Asset integrity ledger JSON](${entity.url}styles/integrity.json)`,
     `- [Ink catalog JSON](${entity.url}styles/command-space-ink/catalog.json)`,
+    `- [Ink semantic guide JSON](${entity.url}styles/command-space-ink/guide.json)`,
     `- [Ink provenance JSON (SHA-256)](${entity.url}styles/command-space-ink/provenance.json)`,
     `- [Animation manifest JSON](${entity.url}animation/manifest.json)`,
     `- [Sitemap](${entity.url}sitemap.xml)`,
@@ -887,7 +908,7 @@ ${safeJson}
     @font-face {
       font-family: "Inter";
       src: url("../site/fonts/InterVariable-latin.woff2") format("woff2");
-      font-weight: 100 900;
+      font-weight: 400 700;
       font-style: normal;
       font-display: swap;
     }
@@ -1347,7 +1368,7 @@ ${safeJson}
         </div>
         <div class="meta-strip">
           <span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time></span>
-          <span>MIT License · ${entity.counts.runtimeDependencies} runtime dependencies · ${entity.counts.testCases} passing tests</span>
+          <span>MIT License · ${entity.counts.runtimeDependencies} runtime dependencies</span>
           <a href="index.md">Read as Markdown</a>
           <a href="../llms.txt">llms.txt</a>
         </div>
@@ -1683,6 +1704,15 @@ function buildSitemapXml(entity, fallbackDate) {
 
 function run() {
   const entity = JSON.parse(fs.readFileSync(ENTITY_PATH, "utf8"));
+  if (Array.isArray(entity.faq) && entity.tarballUrl) {
+    entity.faq = entity.faq.map(({ q, a }) => ({
+      q,
+      a: String(a).replace(
+        /https:\/\/codeload\.github\.com\/phil8-li\/open-illustration\/tar\.gz\/[0-9a-f]{40}/g,
+        entity.tarballUrl
+      ),
+    }));
+  }
   const inkCatalog = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8"));
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
   const rawIndex = fs.readFileSync(INDEX_PATH, "utf8");

@@ -63,7 +63,7 @@
       "applicationSubCategory": "Open-source SVG illustration library",
       "operatingSystem": "Cross-platform (web browsers, macOS, Linux, Windows)",
       "softwareRequirements": "Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)",
-      "softwareVersion": "0.1.0",
+      "softwareVersion": "0.2.0",
       "license": "https://opensource.org/licenses/MIT",
       "isAccessibleForFree": true,
       "offers": {
@@ -72,7 +72,7 @@
         "priceCurrency": "USD"
       },
       "url": "https://phil8-li.github.io/open-illustration/",
-      "downloadUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a",
+      "downloadUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a",
       "codeRepository": "https://github.com/phil8-li/open-illustration",
       "featureList": [
         "28 editable SVG illustrations: 23 Command Space Ink scenes, 4 archived Command Space Filled compositions, and 1 mobile interface study",
@@ -95,7 +95,7 @@
       "sameAs": [
         "https://github.com/phil8-li/open-illustration"
       ],
-      "dateModified": "2026-12-22"
+      "dateModified": "2026-12-23"
     },
     {
       "@type": "WebPage",
@@ -110,7 +110,7 @@
         "@id": "https://phil8-li.github.io/open-illustration/#open-illustration"
       },
       "inLanguage": "en",
-      "dateModified": "2026-12-22"
+      "dateModified": "2026-12-23"
     },
     {
       "@type": "BreadcrumbList",
@@ -174,7 +174,7 @@
           "name": "How do the animation engine and reduced motion work?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Every card renders unmodified static SVG markup at rest with zero extra DOM. On pointer hover, the engine waits 50 ms, swaps in a rigged SVG built from the scene's topology map, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce is active, playback stops automatically and static artwork stays visible."
+            "text": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
           }
         },
         {
@@ -182,7 +182,7 @@
           "name": "How do illustrations adapt to light mode, dark mode, and brand colors?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Command Space Ink SVGs use transparent <g id=\"ink\" fill=\"currentColor\"> paths, so they inherit CSS text color directly (the React renderer sets color: var(--foreground)). Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7)."
+            "text": "Command Space Ink SVGs use transparent <g id=\"ink\" fill=\"currentColor\"> paths, and delivery: \"mask\" masks a currentColor fill with the small lossless WebP variant so both follow page text color across light, dark, and forced-colors themes (the React renderer sets color: var(--foreground)). Static <picture> follows only the operating system color scheme. Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7)."
           }
         },
         {
@@ -198,7 +198,7 @@
           "name": "How do I install Open Illustration?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/."
+            "text": "Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/."
           }
         },
         {
@@ -206,7 +206,7 @@
           "name": "How do I use Open Illustration in plain HTML, React, or with AI coding agents?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Serve the SVG files from a same-origin HTTP route (not file://). In plain HTML, reference a scene with <svg viewBox=\"0 0 1448 1086\"><use href=\"/illustrations/welcome-v3.svg#ink\"/></svg>. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md."
+            "text": "Serve the artwork and variant files from a same-origin HTTP route (not file://). In plain HTML, call renderIllustrationHtml with delivery: \"mask\" (4.5 KB WebP, follows page color) or mount <svg viewBox=\"0 0 1448 1086\"><use href=\"/illustrations/welcome-v3.svg#ink\"/></svg>. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md."
           }
         },
         {
@@ -214,7 +214,7 @@
           "name": "What license covers Open Illustration and its tracing scripts?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, animation engine, React renderers, and agent skills. Development-only tracing and inspection scripts depend on potrace (GPL-2.0) and sharp (Apache-2.0); neither is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project."
+            "text": "Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and inspection scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), and pako (MIT and Zlib); none is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project."
           }
         },
         {
@@ -259,7 +259,7 @@
     @font-face {
       font-family: "Inter";
       src: url("../site/fonts/InterVariable-latin.woff2") format("woff2");
-      font-weight: 100 900;
+      font-weight: 400 700;
       font-style: normal;
       font-display: swap;
     }
@@ -718,8 +718,8 @@
           <a class="btn btn-secondary" href="https://github.com/phil8-li/open-illustration" target="_blank" rel="noopener">View on GitHub</a>
         </div>
         <div class="meta-strip">
-          <span>Updated <time datetime="2026-12-22">December 22, 2026</time></span>
-          <span>MIT License · 0 runtime dependencies · 35 passing tests</span>
+          <span>Updated <time datetime="2026-12-23">December 23, 2026</time></span>
+          <span>MIT License · 0 runtime dependencies</span>
           <a href="index.md">Read as Markdown</a>
           <a href="../llms.txt">llms.txt</a>
         </div>
@@ -832,7 +832,7 @@
             </tbody>
           </table>
         </div>
-        <p class="table-note">Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only tracing tools (potrace, GPL-2.0; sharp, Apache-2.0) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.</p>
+        <p class="table-note">Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.</p>
       </div>
     </section>
 
@@ -845,11 +845,11 @@
         <div class="fit-grid">
         <article class="fit-cell">
           <h3>You want monochrome artwork that follows light and dark themes automatically</h3>
-          <p>All 23 Command Space Ink SVGs are transparent path-only drawings using fill=&quot;currentColor&quot; with zero opaque white patches, so they flip cleanly between paper, white, and charcoal backgrounds.</p>
+          <p>All 23 Command Space Ink SVGs are transparent path-only drawings using fill=&quot;currentColor&quot; with zero opaque white patches, and delivery: &quot;mask&quot; applies the same currentColor rule to 4.5 KB lossless WebP variants.</p>
         </article>
         <article class="fit-cell">
           <h3>You want hover and click motion with zero runtime packages</h3>
-          <p>Every scene stays an unmodified static SVG at rest with 0.00% rest delta, runs on a single-clock ES module engine using standard WAAPI, reverses at 1.4x on leave, and shuts off automatically when prefers-reduced-motion is active.</p>
+          <p>Every scene keeps the host's static node in place at rest and during playback, overlays a rigged SVG stage on hover from a single-clock ES module engine using standard WAAPI, reverses at 1.4x on leave, and shuts off automatically when prefers-reduced-motion or lowPower is active.</p>
         </article>
         <article class="fit-cell">
           <h3>You need a standard MIT license and verifiable provenance</h3>
@@ -906,7 +906,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="h-specs">Families, package exports, runtimes, and agent skills</h2>
-          <p class="section-summary">Install <code>@phil8-li/open-illustration</code> from its pinned GitHub tarball (commit <code>0148d82</code>). The package defines 10 subpath exports with no root export.</p>
+          <p class="section-summary">Install <code>@phil8-li/open-illustration</code> from its pinned GitHub tarball (commit <code>9844aca</code>). The package defines 10 subpath exports with no root export.</p>
         </div>
 
         <h3 class="sub-heading">Illustration families</h3>
@@ -969,25 +969,25 @@
               <th scope="row"><code>./catalog</code></th>
               <td><code>./dist/ink-catalog.js (+ .d.ts)</code></td>
               <td>Any JS runtime, no React</td>
-              <td>Versioned v1.1.0 catalog, aliases, selectIllustrationVariant, buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor</td>
+              <td>Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor</td>
             </tr>
             <tr>
               <th scope="row"><code>./html</code></th>
               <td><code>./dist/html.js (+ .d.ts)</code></td>
               <td>Any JS runtime, no React</td>
-              <td>renderIllustrationHtml for static SVG, optimized SVG, responsive &lt;picture&gt; (WebP/PNG light+dark), and &lt;img&gt; with zero-CLS framing</td>
+              <td>renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive &lt;picture&gt;, and &lt;img&gt; with zero-CLS framing and saveData</td>
             </tr>
             <tr>
               <th scope="row"><code>./email</code></th>
               <td><code>./dist/email.js (+ .d.ts)</code></td>
               <td>Any JS runtime, no React</td>
-              <td>renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output with explicit dimensions and inline styles</td>
+              <td>renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB) with explicit dimensions and inline styles</td>
             </tr>
             <tr>
               <th scope="row"><code>./react</code></th>
               <td><code>./dist/ink.js (+ .d.ts)</code></td>
               <td>React 18+ (optional peer)</td>
-              <td>Illustration (svg, svg-optimized, picture, img, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers</td>
+              <td>Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers</td>
             </tr>
             <tr>
               <th scope="row"><code>./react/filled</code></th>
@@ -997,7 +997,7 @@
             </tr>
             <tr>
               <th scope="row"><code>./animation</code></th>
-              <td><code>./animation/index.mjs</code></td>
+              <td><code>./animation/index.mjs (+ .d.mts)</code></td>
               <td>Browser ES modules, zero deps</td>
               <td>storyList and storiesByKey barrel for all 28 animation stories</td>
             </tr>
@@ -1005,19 +1005,19 @@
               <th scope="row"><code>./animation/lazy</code></th>
               <td><code>./animation/lazy.mjs (+ .d.ts)</code></td>
               <td>Browser ES modules, zero deps</td>
-              <td>loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation for single-scene on-demand playback</td>
+              <td>loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback</td>
             </tr>
             <tr>
               <th scope="row"><code>./animation/*</code></th>
               <td><code>./animation/*</code></td>
               <td>Browser ES modules, zero deps</td>
-              <td>engine/player.mjs, engine/physics.mjs, engine/svg-rig.mjs, manifest.json, lab.html</td>
+              <td>engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, manifest.json, lab.html</td>
             </tr>
             <tr>
               <th scope="row"><code>./styles/*</code></th>
               <td><code>./styles/*</code></td>
               <td>Any static HTTP host or bundler</td>
-              <td>Original SVGs, PNG masters, prebuilt SVG/PNG/WebP responsive variants, catalog.json, provenance.json, topology JSON, story modules</td>
+              <td>Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules</td>
             </tr>
             <tr>
               <th scope="row"><code>./package.json</code></th>
@@ -1056,9 +1056,9 @@
             </tr>
             <tr>
               <th scope="row">Email and static raster outputs</th>
-              <td>Use the 23 matching 1448 x 1086 PNG masters in styles/command-space-ink/artwork/</td>
+              <td>Use @phil8-li/open-illustration/email for table-safe transparent 2x PNGs (1 to 19 KB) with explicit width and height</td>
               <td>Static raster only</td>
-              <td>Checked by SHA-256 checksums in provenance.json</td>
+              <td>Verified pixel-for-pixel against master SVGs in styles/integrity.json</td>
             </tr>
             <tr>
               <th scope="row">AI coding and design agents</th>
@@ -1132,11 +1132,11 @@
         </article>
         <article class="qa-item">
           <h3>How do the animation engine and reduced motion work?</h3>
-          <p class="qa-a">Every card renders unmodified static SVG markup at rest with zero extra DOM. On pointer hover, the engine waits 50 ms, swaps in a rigged SVG built from the scene's topology map, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce is active, playback stops automatically and static artwork stays visible.</p>
+          <p class="qa-a">Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.</p>
         </article>
         <article class="qa-item">
           <h3>How do illustrations adapt to light mode, dark mode, and brand colors?</h3>
-          <p class="qa-a">Command Space Ink SVGs use transparent &lt;g id=&quot;ink&quot; fill=&quot;currentColor&quot;&gt; paths, so they inherit CSS text color directly (the React renderer sets color: var(--foreground)). Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7).</p>
+          <p class="qa-a">Command Space Ink SVGs use transparent &lt;g id=&quot;ink&quot; fill=&quot;currentColor&quot;&gt; paths, and delivery: &quot;mask&quot; masks a currentColor fill with the small lossless WebP variant so both follow page text color across light, dark, and forced-colors themes (the React renderer sets color: var(--foreground)). Static &lt;picture&gt; follows only the operating system color scheme. Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7).</p>
         </article>
         <article class="qa-item">
           <h3>What dependencies and versions does Open Illustration require?</h3>
@@ -1144,15 +1144,15 @@
         </article>
         <article class="qa-item">
           <h3>How do I install Open Illustration?</h3>
-          <p class="qa-a">Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/.</p>
+          <p class="qa-a">Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/.</p>
         </article>
         <article class="qa-item">
           <h3>How do I use Open Illustration in plain HTML, React, or with AI coding agents?</h3>
-          <p class="qa-a">Serve the SVG files from a same-origin HTTP route (not file://). In plain HTML, reference a scene with &lt;svg viewBox=&quot;0 0 1448 1086&quot;&gt;&lt;use href=&quot;/illustrations/welcome-v3.svg#ink&quot;/&gt;&lt;/svg&gt;. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md.</p>
+          <p class="qa-a">Serve the artwork and variant files from a same-origin HTTP route (not file://). In plain HTML, call renderIllustrationHtml with delivery: &quot;mask&quot; (4.5 KB WebP, follows page color) or mount &lt;svg viewBox=&quot;0 0 1448 1086&quot;&gt;&lt;use href=&quot;/illustrations/welcome-v3.svg#ink&quot;/&gt;&lt;/svg&gt;. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md.</p>
         </article>
         <article class="qa-item">
           <h3>What license covers Open Illustration and its tracing scripts?</h3>
-          <p class="qa-a">Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, animation engine, React renderers, and agent skills. Development-only tracing and inspection scripts depend on potrace (GPL-2.0) and sharp (Apache-2.0); neither is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project.</p>
+          <p class="qa-a">Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and inspection scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), and pako (MIT and Zlib); none is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project.</p>
         </article>
         <article class="qa-item">
           <h3>How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?</h3>
@@ -1186,7 +1186,7 @@
       </div>
       <div class="footer-meta">
         <span>Copyright (c) 2026 Haoyang Li. The Command Space name and marks identify the source project.</span>
-        <span>Updated <time datetime="2026-12-22">December 22, 2026</time></span>
+        <span>Updated <time datetime="2026-12-23">December 23, 2026</time></span>
       </div>
     </div>
   </footer>
