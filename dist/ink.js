@@ -26,9 +26,11 @@ function renderSvgElement(variant, label, onError) {
 /** Raster frames manage img error state. A different source remounts this component. */
 class RasterIllustration extends Component {
     state = { failed: false };
+    handledError = false;
     handleError = () => {
-        if (this.state.failed)
+        if (this.handledError)
             return;
+        this.handledError = true;
         this.setState({ failed: true });
         this.props.onError?.();
     };
@@ -55,9 +57,11 @@ class RasterIllustration extends Component {
  */
 class SvgIllustration extends Component {
     state = { failed: false };
+    handledError = false;
     handleError = () => {
-        if (this.state.failed)
+        if (this.handledError)
             return;
+        this.handledError = true;
         this.setState({ failed: true });
         this.props.onError?.();
     };

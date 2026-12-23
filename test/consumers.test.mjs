@@ -253,8 +253,8 @@ test("React raster errors preserve frame dimensions, use the caller fallback and
     const options = { name: "welcome", label: "Door", delivery, fallback, onError: () => errors++ }
     const element = Illustration(options)
     const instance = new element.type(element.props)
-    // No DOM renderer dependency: apply the component's state patch synchronously.
-    instance.setState = patch => { instance.state = { ...instance.state, ...patch } }
+    const pendingPatches = []
+    instance.setState = patch => { pendingPatches.push(patch) }
     const rendered = instance.render()
     assert.equal(rendered.type, delivery)
     const img = delivery === "picture" ? rendered.props.children[1] : rendered
@@ -262,7 +262,10 @@ test("React raster errors preserve frame dimensions, use the caller fallback and
     assert.equal(img.props.alt, "Door")
     assert.equal(img.props.src, "/illustrations/variants/png/welcome-320w.png")
     img.props.onError()
+    img.props.onError()
     assert.equal(errors, 1)
+    assert.equal(pendingPatches.length, 1)
+    for (const patch of pendingPatches) instance.state = { ...instance.state, ...patch }
     const failed = instance.render()
     assert.equal(failed.props["data-illustration-state"], "error")
     assert.equal(failed.props.style.aspectRatio, img.props.style.aspectRatio)
@@ -289,14 +292,16 @@ test("React Illustration supports targetWidth, SVG fallback/onError, and MicroSp
   assert.equal(picImg.props.height, 240)
   assert.equal(picRendered.props.children[0][0].props.sizes, "(max-width: 320px) 100vw, 320px")
 
-  // SVG fallback/onError preserves 4:3 geometry and fires at most once
+  // SVG fallback/onError preserves 4:3 geometry and fires at most once even under batched/deferred setState
   for (const delivery of ["svg", "svg-optimized"]) {
     let errors = 0
     const opts = { name: "welcome", delivery, targetWidth: 200, label: "Door", fallback: "SVG failed", onError: () => errors++ }
     const el = Illustration(opts)
     assert.equal(typeof el.type, "function")
     const inst = new el.type(el.props)
-    inst.setState = patch => { inst.state = { ...inst.state, ...patch } }
+    // Simulate batched React setState: defer applying state patch until after both handlers fire
+    const pendingPatches = []
+    inst.setState = patch => { pendingPatches.push(patch) }
     const rendered = inst.render()
     assert.equal(rendered.type, "svg")
     assert.equal(rendered.props.style.maxWidth, 200)
@@ -306,7 +311,9 @@ test("React Illustration supports targetWidth, SVG fallback/onError, and MicroSp
     assert.equal(typeof useEl.props.onError, "function")
     rendered.props.onErrorCapture()
     useEl.props.onError()
-    assert.equal(errors, 1)
+    assert.equal(errors, 1, "batched onErrorCapture + onError must invoke caller at most once")
+    assert.equal(pendingPatches.length, 1, "batched onErrorCapture + onError must enqueue setState at most once")
+    for (const patch of pendingPatches) inst.state = { ...inst.state, ...patch }
     const failed = inst.render()
     assert.equal(failed.props["data-illustration-state"], "error")
     assert.equal(failed.props.style.maxWidth, 200)
