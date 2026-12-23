@@ -1260,10 +1260,14 @@ async function runLiveSiteSuite(cdp, origin) {
 
     // Click hero plate to verify live animation plays and restores cleanly
     await page.evaluate(`document.querySelector('.hero-plate[data-hero-story-key="ink/welcome"]').click()`);
-    await sleep(250);
-    const heroActive = await page.evaluate(
-      `Boolean(document.querySelector('.hero-plate[data-hero-story-key="ink/welcome"] [data-fx-active="true"]'))`
-    );
+    // The rig, the story and its files load on this first play, so a busy machine needs more than a moment.
+    let heroActive = false;
+    for (let i = 0; i < 100 && !heroActive; i++) {
+      await sleep(50);
+      heroActive = await page.evaluate(
+        `Boolean(document.querySelector('.hero-plate[data-hero-story-key="ink/welcome"] [data-fx-active="true"]'))`
+      );
+    }
 
     // Toggle dark theme and back
     await page.evaluate(`document.querySelector('#theme-toggle').click()`);
@@ -1274,10 +1278,13 @@ async function runLiveSiteSuite(cdp, origin) {
 
     // Scroll to gallery to hydrate cards on demand
     await page.evaluate(`document.querySelector('#browse').scrollIntoView()`);
-    await sleep(450);
-    const hydratedAfterScroll = await page.evaluate(
-      `document.querySelectorAll('.card .fx-slot[data-slot-state="ready"]').length`
-    );
+    let hydratedAfterScroll = 0;
+    for (let i = 0; i < 100 && hydratedAfterScroll <= initial.readyCards; i++) {
+      await sleep(50);
+      hydratedAfterScroll = await page.evaluate(
+        `document.querySelectorAll('.card .fx-slot[data-slot-state="ready"]').length`
+      );
+    }
 
     // Rotate to 390x844 mobile portrait and 844x390 landscape
     await page.setViewport({ width: 390, height: 844, dpr: 2, mobile: true });
