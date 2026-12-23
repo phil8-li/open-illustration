@@ -523,6 +523,19 @@ export class IllustrationMotionPlayer {
     return slot?.closest?.("[data-fx-host]") || slot;
   }
 
+  _isSlotHovered(slot) {
+    for (const host of this._getHostsForSlot(slot)) {
+      if (this._hoveredHosts.has(host)) return true;
+    }
+    return false;
+  }
+
+  _clearSlotClickHoldTimers(slot) {
+    for (const host of this._getHostsForSlot(slot)) {
+      this._clearHostTimer(this.clickHoldTimers, host);
+    }
+  }
+
   _clearSlotTimers(slot) {
     for (const host of this._getHostsForSlot(slot)) {
       this._clearHostTimer(this.intentTimers, host);
@@ -676,7 +689,7 @@ export class IllustrationMotionPlayer {
       if (this.respectVisibility && isDocumentHidden()) return;
       if (this.pauseOffscreen && this._offscreenSlots.has(slot)) return;
       this._clearHostTimer(this.intentTimers, host);
-      this._clearHostTimer(this.clickHoldTimers, host);
+      this._clearSlotClickHoldTimers(slot);
       const existing = this.activeRuns.get(slot);
       if (existing && existing.holds && existing.state === "reversing") {
         existing.resumeForward();
@@ -695,13 +708,16 @@ export class IllustrationMotionPlayer {
     const onLeave = () => {
       this._hoveredHosts.delete(host);
       this._clearHostTimer(this.intentTimers, host);
-      // Invalidate any in-flight async hover stage build so it never strands a held pose (P1.3).
-      const pending = this.pendingBuilds.get(slot);
-      if (pending && pending.intent === "hover") {
-        this._deletePendingBuild(slot);
+      // Invalidate any in-flight async hover stage build so it never strands a held pose (P1.3),
+      // while preserving hover state if another bound host on the same slot is still hovered.
+      if (!this._isSlotHovered(slot)) {
+        const pending = this.pendingBuilds.get(slot);
+        if (pending && pending.intent === "hover") {
+          this._deletePendingBuild(slot);
+        }
+        const run = this.activeRuns.get(slot);
+        if (run && run.holds) run.release();
       }
-      const run = this.activeRuns.get(slot);
-      if (run && run.holds) run.release();
     };
 
     host.addEventListener("pointerenter", onEnter, listenerOpts);
@@ -716,6 +732,7 @@ export class IllustrationMotionPlayer {
       host.removeEventListener?.("pointerenter", onEnter);
       host.removeEventListener?.("pointerleave", onLeave);
 
+      const wasHovered = this._hoveredHosts.has(host);
       this._hoveredHosts.delete(host);
       this._clearHostTimer(this.intentTimers, host);
       this._clearHostTimer(this.clickHoldTimers, host);
@@ -756,6 +773,15 @@ export class IllustrationMotionPlayer {
 
         delete slot._oiStaticNode;
         delete slot._oiStoryKey;
+      } else if (wasHovered && !this._isSlotHovered(slot)) {
+        const pending = this.pendingBuilds.get(slot);
+        if (pending && pending.intent === "hover") {
+          this._deletePendingBuild(slot);
+        }
+        if (!this.clickHoldTimers.has(slot)) {
+          const run = this.activeRuns.get(slot);
+          if (run && run.holds) run.release();
+        }
       }
     };
 
@@ -777,8 +803,7 @@ export class IllustrationMotionPlayer {
     const story = this.stories[storyKey];
     if (!story || !staticNode || !slot.isConnected) return null;
 
-    const host = this._getHostForSlot(slot);
-    this._clearHostTimer(this.clickHoldTimers, host);
+    this._clearSlotClickHoldTimers(slot);
 
     const existing = this.activeRuns.get(slot);
     if (existing) {
@@ -820,13 +845,14 @@ export class IllustrationMotionPlayer {
     if (!this.enabled || (seekMs === null && prefersReducedMotion())) return null;
     if (seekMs === null && this.respectVisibility && isDocumentHidden()) return null;
     if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
+    if (effectiveIntent === "hover" && !this._isSlotHovered(slot)) return null;
 
     const run = new IllustrationRun(slot, staticNode, stage, story, this.playbackRate);
     this.activeRuns.set(slot, run);
     this._activeSlotSet.add(slot);
     // Register cleanup BEFORE story.animate() so failed init never leaks state
     run.onDone(() => {
-      this._clearHostTimer(this.clickHoldTimers, host);
+      this._clearSlotClickHoldTimers(slot);
       this._visibilityPausedSlots.delete(slot);
       if (this.activeRuns.get(slot) === run) {
         this.activeRuns.delete(slot);
@@ -840,10 +866,10 @@ export class IllustrationMotionPlayer {
         if (this._destroyed) return;
         this._setHostTimer(
           this.clickHoldTimers,
-          host,
+          slot,
           () => {
             if (
-              !this._hoveredHosts.has(host) &&
+              !this._isSlotHovered(slot) &&
               this.activeRuns.get(slot) === run &&
               run.state === "held"
             ) {

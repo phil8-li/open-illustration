@@ -432,6 +432,13 @@ export type IllustrationTone = "ink" | "light-ink";
 export type IllustrationMediaFormat = "svg" | "svg-optimized" | "webp" | "png";
 export interface IllustrationVariantOptions {
     size?: IllustrationSize;
+    /**
+     * Requested CSS pixel width. Must be finite and positive; rounded via `Math.round`
+     * to an integer `displayWidth` (minimum 1px) before enforcing composition bounds:
+     * micro-spots require rounded `displayWidth <= 96` (e.g. `96.4` -> `96` passes,
+     * `96.5`/`96.6` -> `97` throws `RangeError`) and full scenes require rounded
+     * `displayWidth > 72` (e.g. `72.1`/`72.4` -> `72` throws `RangeError`, `72.5` -> `73` passes).
+     */
     targetWidth?: number;
     dpr?: number;
     format?: IllustrationMediaFormat | "auto";
@@ -458,7 +465,12 @@ export interface IllustrationVariant {
     license: typeof CATALOG_LICENSE;
     catalogVersion: typeof CATALOG_VERSION;
 }
-/** Auto selects WebP. A PNG fallback and the original master URL remain available. */
+/**
+ * Auto selects WebP. A PNG fallback and the original master URL remain available.
+ * When `targetWidth` is provided, its rounded integer CSS pixel width
+ * (`Math.max(1, Math.round(targetWidth))`) is validated against micro-spot (`<= 96`)
+ * and full-scene (`> 72`) bounds; out-of-bounds values throw a `RangeError`.
+ */
 export declare function selectIllustrationVariant(ref: IllustrationRef, options?: IllustrationVariantOptions): IllustrationVariant;
 /** Width descriptors let the browser choose its own density, even for a capped frame. */
 export declare function buildIllustrationSrcSet(ref: IllustrationRef, options?: Omit<IllustrationVariantOptions, "format"> & {

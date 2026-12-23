@@ -8,32 +8,65 @@ export { illustrationNames, illustrationCatalog, illustrationAsset, illustration
 // importing monochrome ink illustrations does not pull archived filled artwork
 // or its texture helpers into the bundle.
 /** Shared by loaded art and account-data placeholders. Artwork never shifts the host. */
-function frameStyle(size) {
-    return { display: "block", width: "100%", minWidth: 0, maxWidth: illustrationWidths[size], height: "auto", aspectRatio: "4 / 3", flexShrink: 0 };
+function frameStyle(size, maxWidth = illustrationWidths[size]) {
+    return { display: "block", width: "100%", minWidth: 0, maxWidth, height: "auto", aspectRatio: "4 / 3", flexShrink: 0 };
 }
 export function IllustrationFrame({ size = "spot", children }) {
     return _jsx("div", { "data-illustration-frame": size, style: frameStyle(size), children: children });
 }
-/** Only raster frames need error state. A different source remounts this component. */
+function renderErrorFrame(variant, label, fallback) {
+    const style = frameStyle(variant.size, variant.displayWidth);
+    return _jsx("div", { "data-illustration-frame": variant.size, "data-illustration": variant.name, "data-illustration-state": "error", style: { ...style, overflow: "auto", overflowWrap: "anywhere" }, children: fallback ?? _jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true }) });
+}
+function renderSvgElement(variant, label, onError) {
+    const { name, size: resolvedSize } = variant;
+    const asset = illustrationAsset(name);
+    return _jsx("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: `0 0 ${asset.width} ${asset.height}`, width: "100%", height: "100%", display: "block", style: { ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }, "data-illustration-frame": resolvedSize, "data-illustration": name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, focusable: "false", children: _jsx("use", { href: `${variant.src}#ink`, onError: onError }) });
+}
+/** Raster frames manage img error state. A different source remounts this component. */
 class RasterIllustration extends Component {
     state = { failed: false };
+    handleError = () => {
+        if (this.state.failed)
+            return;
+        this.setState({ failed: true });
+        this.props.onError?.();
+    };
     render() {
-        const { variant, label, fallback, onError, delivery, loading = "lazy", decoding = "async" } = this.props;
+        const { variant, label, fallback, delivery, loading = "lazy", decoding = "async" } = this.props;
+        if (this.state.failed) {
+            return renderErrorFrame(variant, label, fallback);
+        }
         const frame = {
             "data-illustration-frame": variant.size,
             "data-illustration": variant.name,
-            style: frameStyle(variant.size),
+            style: frameStyle(variant.size, variant.displayWidth),
         };
-        if (this.state.failed) {
-            return _jsx("div", { ...frame, "data-illustration-state": "error", style: { ...frame.style, overflow: "auto", overflowWrap: "anywhere" }, children: fallback ?? _jsx("span", { role: label ? "img" : undefined, "aria-label": label, "aria-hidden": label ? undefined : true }) });
-        }
-        const image = _jsx("img", { ...frame, src: variant.src, width: variant.displayWidth, height: variant.displayHeight, alt: label ?? "", role: label ? undefined : "presentation", "aria-hidden": label ? undefined : true, loading: loading, decoding: decoding, onError: () => {
-                this.setState({ failed: true });
-                onError?.();
-            } });
+        const image = _jsx("img", { ...frame, src: variant.src, width: variant.displayWidth, height: variant.displayHeight, alt: label ?? "", role: label ? undefined : "presentation", "aria-hidden": label ? undefined : true, loading: loading, decoding: decoding, onError: this.handleError });
         if (delivery === "img")
             return image;
         return _jsxs("picture", { style: frame.style, children: [pictureSources(this.props).map(source => _jsx("source", { ...source }, `${source.media}-${source.type}`)), image] });
+    }
+}
+/**
+ * Stateful SVG wrapper mounted only when callers supply `fallback` or `onError`.
+ * Note: browser `<use>` error events vary across engines; prefer `delivery="picture"`
+ * or `"img"` when deterministic load-error fallback is required in every browser.
+ */
+class SvgIllustration extends Component {
+    state = { failed: false };
+    handleError = () => {
+        if (this.state.failed)
+            return;
+        this.setState({ failed: true });
+        this.props.onError?.();
+    };
+    render() {
+        const { variant, label, fallback } = this.props;
+        if (this.state.failed) {
+            return renderErrorFrame(variant, label, fallback);
+        }
+        return renderSvgElement(variant, label, this.handleError);
     }
 }
 /** Render transparent vector ink by default. Opt in to raster or optimized delivery. */
@@ -45,11 +78,15 @@ export function Illustration(props) {
     if (format === "png") {
         return _jsx(RasterIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}`);
     }
-    const { name, size: resolvedSize } = variant;
-    const asset = illustrationAsset(name);
-    return _jsx("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: `0 0 ${asset.width} ${asset.height}`, width: "100%", height: "100%", display: "block", style: { ...frameStyle(resolvedSize), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }, "data-illustration-frame": resolvedSize, "data-illustration": name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, focusable: "false", children: _jsx("use", { href: `${variant.src}#ink` }) });
+    if (props.fallback !== undefined || props.onError !== undefined) {
+        return _jsx(SvgIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${variant.tone}`);
+    }
+    return renderSvgElement(variant, label);
 }
-/** Decorative card art: action is the only caller decision; text remains live UI. */
-export function MicroSpotIllustration({ action, assetBase }) {
-    return _jsx(Illustration, { name: microSpotIllustrations[action], assetBase: assetBase });
+/** Decorative card art: action is the only required caller decision; text remains live UI. */
+export function MicroSpotIllustration({ action, ...rest }) {
+    if (typeof action !== "string" || !Object.hasOwn(microSpotIllustrations, action)) {
+        throw new Error(`Unknown micro-spot action "${String(action)}"`);
+    }
+    return _jsx(Illustration, { name: microSpotIllustrations[action], ...rest });
 }

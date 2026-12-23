@@ -160,9 +160,8 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
       if (this._destroyed || !this.enabled || prefersReducedMotion() || !slot.isConnected) return null;
       if (seekMs === null && this.respectVisibility && isDocumentHidden()) return null;
       if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
-      if (effectiveIntent === "hover") {
-        const host = this._getHostForSlot(slot);
-        if (!this._hoveredHosts.has(host)) return null;
+      if (effectiveIntent === "hover" && !this._isSlotHovered(slot)) {
+        return null;
       }
       if (!story) return null;
     }

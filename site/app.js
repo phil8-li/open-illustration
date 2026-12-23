@@ -328,17 +328,21 @@ async function ensureStoryLoaded(storyKey) {
 class LazyIllustrationPlayer extends IllustrationMotionPlayer {
   async playSlot(slot, opts = {}) {
     const seekMs = opts.seekMs ?? null;
-    if (!this.enabled || (seekMs === null && prefersReducedMotion())) return null;
+    const hidden = () => Boolean(typeof document !== "undefined" && document.hidden);
+    if (this._destroyed || !this.enabled || (seekMs === null && prefersReducedMotion())) return null;
+    if (seekMs === null && this.respectVisibility && hidden()) return null;
+    if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
     const storyKey = slot?._oiStoryKey;
-    if (!storyKey) return null;
-    const host = slot.closest?.("[data-fx-host], [data-hero-fx-host], [data-footer-fx-host]") || slot;
+    if (!storyKey || !slot?.isConnected) return null;
 
     if (typeof slot._oiHydrate === "function") {
       const hydrated = await slot._oiHydrate();
       if (!hydrated) return null;
-      if (opts.intent === "hover" && !this._hoveredHosts.has(host)) return null;
-      if (!this.enabled || (seekMs === null && prefersReducedMotion())) return null;
+      if (this._destroyed || !this.enabled || (seekMs === null && prefersReducedMotion())) return null;
+      if (seekMs === null && this.respectVisibility && hidden()) return null;
+      if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
       if (!slot.isConnected) return null;
+      if (opts.intent === "hover" && !this._isSlotHovered(slot)) return null;
     }
 
     const needsStory = !loadedStories.has(storyKey);
@@ -350,9 +354,11 @@ class LazyIllustrationPlayer extends IllustrationMotionPlayer {
       ]);
       if (!story) return null;
       this.stories[storyKey] = story;
-      if (opts.intent === "hover" && !this._hoveredHosts.has(host)) return null;
-      if (!this.enabled || (seekMs === null && prefersReducedMotion())) return null;
+      if (this._destroyed || !this.enabled || (seekMs === null && prefersReducedMotion())) return null;
+      if (seekMs === null && this.respectVisibility && hidden()) return null;
+      if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
       if (!slot.isConnected) return null;
+      if (opts.intent === "hover" && !this._isSlotHovered(slot)) return null;
     } else if (typeof this.stories[storyKey]?.animate !== "function") {
       this.stories[storyKey] = loadedStories.get(storyKey);
     }
