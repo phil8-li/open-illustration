@@ -721,6 +721,10 @@ const STAGE_SLOTS = {
   styled: "",
   stacked: "",
   shrunk: "",
+  // A card that leans towards the pointer, and one that lies at an angle.
+  tilted: "transform:rotate(1.1deg)",
+  scrollbars: "width:240px;height:176px;overflow:auto",
+  turned: "display:grid;place-items:center;rotate:-35deg;scale:0.7 0.6",
 };
 const STAGE_KINDS = ["svg", "picture", "img", "mask"];
 
@@ -765,6 +769,7 @@ function buildStageHtml() {
   .shrunk > * { display: block; scale: 0.5; transform-origin: 20px 12px; }
   .shrunk > svg, .shrunk img { padding: 20px 12px 8px 24px; border: 4px solid transparent; box-sizing: border-box; }
   .shrunk > img { box-sizing: content-box; }
+  .scrollbars::-webkit-scrollbar { width: 12px; height: 12px; }
   .faded { opacity: 0.4; transition: opacity 300ms; }
   .red { color: rgb(1, 2, 3); }
   .blue { color: rgb(4, 5, 6); }

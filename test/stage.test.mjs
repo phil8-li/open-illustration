@@ -678,14 +678,20 @@ test("a stage without `layOver`, and a stage that cannot be laid", () =>
 
 test("a page with boxes but without computed styles still plays", () =>
   withPage({}, async (page) => {
-    page.Element.prototype.getBoundingClientRect = () => ({ left: 10, top: 20, width: 100, height: 100 });
+    // The stage has the place and the size that its style gives it. The slot starts at 0,0.
+    page.Element.prototype.getBoundingClientRect = function () {
+      const px = (name) => parseFloat(this.style.getPropertyValue(name)) || 0;
+      if (this.dataset.fxActive) return { left: px("left"), top: px("top"), width: px("width"), height: px("height") };
+      return { left: 10, top: 20, width: 100, height: 100 };
+    };
     globalThis.getComputedStyle = undefined;
     try {
       const { host, slot, art } = page.tile();
       const player = makePlayer();
       player.bindHost(host, slot, KEY);
       const run = await player.playSlot(slot);
-      assert.equal(stagesIn(slot)[0].style.getPropertyValue("width"), "100px");
+      const [stage] = stagesIn(slot);
+      assert.deepEqual(["left", "top", "width", "height"].map((name) => stage.style.getPropertyValue(name)), ["10px", "20px", "100px", "100px"]);
       run.cancel();
       assert.deepEqual([slot.children, art.getAttribute("style")], [[art], null]);
       player.destroy();

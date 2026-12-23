@@ -245,28 +245,34 @@ class StageOverlay {
     return !own || own === cssOf(slot).color ? "inherit" : own;
   }
 
-  /** Cover the content box of the picture. A 100 px probe gives the origin and the scale of the slot in one read. */
+  /** Cover the content box of the picture. Three probes give the origin and the axes of the slot, also of a turned one. */
   place() {
     const { svg, painted } = this;
     if (!svg.getBoundingClientRect) return;
     const put = (...px) => ["left", "top", "width", "height"].forEach((name, i) => writeStyle(svg, name, `${px[i]}px`));
-    // Write first, then read: one layout.
-    put(0, 0, 100, 100);
-    const unit = svg.getBoundingClientRect();
-    const box = painted.getBoundingClientRect();
-    if (!unit.width || !unit.height) return;
+    const middle = (node) => {
+      const { left, top, width, height } = node.getBoundingClientRect();
+      return [left + width / 2, top + height / 2, width, height];
+    };
+    const probe = (left, top) => (put(left, top, 0, 0), middle(svg));
+    const [ox, oy] = probe(0, 0);
+    const [x, y, w, h] = middle(painted);
+    // To the left and up, where a probe gives a slot that scrolls no scrollbar.
+    const [[ux, uy], [vx, vy]] = [probe(-1e3, 0), probe(0, -1e3)].map(([x, y]) => [(ox - x) / 1e3, (oy - y) / 1e3]);
+    const area = ux * vy - uy * vx;
+    if (!area) return;
     const css = cssOf(painted) ?? {};
     const edge = (side) => (parseFloat(css[`padding${side}`]) || 0) + (parseFloat(css[`border${side}Width`]) || 0);
-    const span = (size, at, start, end) => {
-      const [a, b] = [edge(start), edge(end)];
-      const scale = unit[size] / 100;
-      // The picture can have a scale of its own, which its padding and border have too.
-      const own = box[size] / (parseFloat(css[size]) + (css.boxSizing === "border-box" ? 0 : a + b)) || scale;
-      return [(box[at] - unit[at] + a * own) / scale, Math.max(0, (box[size] - (a + b) * own) / scale)];
-    };
-    const [left, width] = span("width", "left", "Left", "Right");
-    const [top, height] = span("height", "top", "Top", "Bottom");
-    put(left, top, width, height);
+    const [left, right, top, bottom] = ["Left", "Right", "Top", "Bottom"].map(edge);
+    const outer = (size, edges, seen) => parseFloat(css[size]) + (css.boxSizing === "border-box" ? 0 : edges) || seen;
+    const wide = outer("width", left + right, w / ux);
+    const high = outer("height", top + bottom, h / vy);
+    // The picture can have a scale of its own, which its padding and border have too.
+    const sx = w / (Math.abs(ux) * wide + Math.abs(vx) * high);
+    const sy = h / (Math.abs(uy) * wide + Math.abs(vy) * high);
+    const [dx, dy] = [x - ox, y - oy];
+    const place = [(dx * vy - dy * vx) / area + (left - wide / 2) * sx, (dy * ux - dx * uy) / area + (top - high / 2) * sy];
+    put(...place, Math.max(0, (wide - left - right) * sx), Math.max(0, (high - top - bottom) * sy));
   }
 
   show() {
