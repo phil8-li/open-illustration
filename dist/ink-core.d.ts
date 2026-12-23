@@ -469,7 +469,6 @@ export interface IllustrationVariant {
 }
 /**
  * Auto selects WebP. A PNG fallback and the original master URL remain available.
- * The fallback of a light PNG is a light PNG too: the next larger published width, or the next smaller one at the top.
  * When `targetWidth` is provided, its rounded integer CSS pixel width
  * (`Math.max(1, Math.round(targetWidth))`) is validated against micro-spot (`<= 96`)
  * and full-scene (`> 72`) bounds; out-of-bounds values throw a `RangeError`.
