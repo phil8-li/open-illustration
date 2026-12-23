@@ -7,9 +7,9 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Website: https://phil8-li.github.io/open-illustration/
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: Haoyang (Phil) Li (`phil8-li`)
-- Pinned commit: `0148d82ca2eb418e8dff98b464300d04a886742a` (2026-12-21)
+- Pinned commit: `9844aca3d18df6f3b0fd629c55b59c9b1e354e3a` (2026-12-23)
 - Runtime dependencies: 0 (packed tarball: 8.9 MB, 12.5 MB unpacked, 443 files)
-- Last updated: 2026-12-22
+- Last updated: 2026-12-23
 
 ## 1. Check prerequisites
 
@@ -30,7 +30,7 @@ Pick **one** option below.
 ### Option A: Install into an existing JavaScript or React project
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a
+npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a
 ```
 
 ### Option B: Clone locally to inspect, test, or contribute
@@ -59,7 +59,7 @@ mkdir -p public/illustrations
 cp node_modules/@phil8-li/open-illustration/styles/command-space-ink/artwork/*.svg public/illustrations/
 ```
 
-If you need the 23 raster PNG masters (for example, for email templates), copy `*.png` as well. If you use the interactive animation engine (`IllustrationMotionPlayer`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.
+For responsive rasters, `delivery: "mask"`, or email templates, copy `styles/command-space-ink/variants/` alongside `artwork/` (transparent 2x PNGs for email are 1 to 19 KB; the 1448 x 1086 PNG masters in `artwork/` are opaque and up to 665 KB). If you use the interactive animation engine (`IllustrationMotionPlayer` or `attachIllustrationAnimation`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.
 
 ## 4. Render an illustration
 
@@ -144,26 +144,26 @@ node -e 'const fs=require("node:fs"); const c=JSON.parse(fs.readFileSync("node_m
 
 Expected output: `{ ink: 23, stories: 28, reactDist: true }`. Also confirm `public/illustrations/welcome-v3.svg` exists if you copied static assets.
 
-For a cloned repository (Option B): confirm `npm test` reports **35 passing tests** (0 failed).
+For a cloned repository (Option B): confirm `npm test` exits with code 0 and reports 0 failures.
 
 ## 7. Package exports reference
 
 | Export subpath | Target | Runtime | Contents |
 | --- | --- | --- | --- |
-| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, selectIllustrationVariant, buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
-| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, responsive <picture> (WebP/PNG light+dark), and <img> with zero-CLS framing |
-| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output with explicit dimensions and inline styles |
-| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, picture, img, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
+| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
+| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> with zero-CLS framing and saveData |
+| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB) with explicit dimensions and inline styles |
+| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
-| `./animation` | `./animation/index.mjs` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
-| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation for single-scene on-demand playback |
-| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs, engine/physics.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
-| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP responsive variants, catalog.json, provenance.json, topology JSON, story modules |
+| `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
+| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 
 ## 8. If a step fails
 
-- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a` URL instead.
+- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a` URL instead.
 - **Blank SVG when opening an HTML file directly:** `<use href="...#ink"/>` is blocked over `file://` due to browser origin rules. Serve over `http://127.0.0.1` or `http://localhost`.
 - **Ink SVG appears invisible or wrong color in React:** `Illustration` sets `color: var(--foreground)`. Define `--foreground` on `:root` or a parent element.
 - **Standalone Filled archive SVG looks missing or transparent:** Define `--workspace-theme-color` (or `--sem-background-inverse`) on a parent element; archive SVGs use CSS Color 5 `oklch(from ...)` with no fallback hex.
