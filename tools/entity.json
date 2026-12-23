@@ -193,7 +193,7 @@
       "subpath": "./email",
       "target": "./dist/email.js (+ .d.ts)",
       "runtime": "Any JS runtime, no React",
-      "contents": "renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB) with explicit dimensions and inline styles"
+      "contents": "renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles"
     },
     {
       "subpath": "./react",
@@ -253,7 +253,7 @@
     },
     {
       "name": "Email and static raster outputs",
-      "integration": "Use @phil8-li/open-illustration/email for table-safe transparent 2x PNGs (1 to 19 KB) with explicit width and height",
+      "integration": "Use @phil8-li/open-illustration/email for table-safe transparent 2x PNGs (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit width and height",
       "animation": "Static raster only",
       "notes": "Verified pixel-for-pixel against master SVGs in styles/integrity.json"
     },

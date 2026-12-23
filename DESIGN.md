@@ -136,6 +136,6 @@ Warm archival paper and botanical letterpress ink give bold fude-ink SVG drawing
 
 ## Settled Trade-offs
 
-- **npm tarball install:** `@phil8-li/open-illustration` is not yet published on `registry.npmjs.org`, so `#start` installs from a pinned GitHub tarball URL (`0148d82`) instead of a bare registry specifier.
+- **npm tarball install:** `@phil8-li/open-illustration` is not yet published on `registry.npmjs.org`, so `#start` installs from the pinned GitHub tarball URL in `tools/entity.json` instead of a bare registry specifier.
 - **Lazy story loading:** Initial page load reads `animation/manifest.json` (~70 KB) and dynamically imports individual story `.mjs` modules on hover/click/seek instead of eagerly pulling all 28 stories (~589 KB).
 - **Single-shadow exception:** Only the floating `"Try it on this page"` footer inspector (`.tweak`) and the floating Story Inspector (`.inspector`) carry elevation shadows (`--shadow-float`, `--shadow-inspector`), separating them from scrolled or textured layers underneath.

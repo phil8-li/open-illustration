@@ -22,7 +22,7 @@ Because consumers install from a pinned GitHub commit tarball, every release end
 1. **Commit R (release tree):**
    ```sh
    npm ci && npm run build && npm run guide && npm run assets:record
-   npm pack --dry-run --json   # update packedFiles, packedSizeMb, unpackedSizeMb in tools/entity.json
+   npm pack --dry-run --json   # update updatedDate, packedFiles, packedSizeMb, unpackedSizeMb in tools/entity.json
    node tools/aeo-gen.mjs
    ```
    Commit the release tree and record its 40-character SHA `R`.
@@ -34,10 +34,12 @@ Because consumers install from a pinned GitHub commit tarball, every release end
    node tools/aeo-gen.mjs --check
    node tools/aeo-audit.mjs
    ```
-   Commit as P. Ensure commit `R` remains reachable on the remote (do not discard the ref containing `R` during a squash merge).
+   Commit as P, and re-run `node tools/aeo-gen.mjs --check` after committing (`sitemap.xml` uses `tools/entity.json#updatedDate` only, so commit dates do not drift). Ensure commit `R` remains reachable on the remote (do not discard the ref containing `R` during a squash merge).
 
 ## Unverified boundaries
 
+- Safari and Firefox were not tested; automated browser checks run in headless Chromium only.
+- React 18 was not tested; this repository installs and tests React `19.2.4` only.
 - Physical email clients (Outlook Windows, Apple Mail, Gmail Android dark-mode force-inversion) have not been tested; email output is checked in headless Chromium with JavaScript disabled.
 - Linux x64 and Windows x64 `assets:verify` runs are checked by GitHub Actions CI (`test.yml` `assets` matrix).
 - Hardware energy/battery draw is not measured directly.

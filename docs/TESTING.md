@@ -7,7 +7,7 @@ Run all commands from the repository root with Node.js 24 (`node -v >= 24`). Use
 ```sh
 npm ci
 npm run build
-git diff --exit-code -- dist
+git diff --exit-code -- dist && test -z "$(git status --porcelain -- dist)"
 npm test
 npm run assets:verify
 npm run variants:check
@@ -21,7 +21,7 @@ node tools/aeo-audit.mjs
 
 | Command | What it proves | Where it runs |
 | --- | --- | --- |
-| `npm run build && git diff --exit-code -- dist` | Committed `dist/` matches `src/` TypeScript sources | Any OS, Node 24+ |
+| `npm run build && git diff --exit-code -- dist && test -z "$(git status --porcelain -- dist)"` | Committed `dist/` matches `src/` TypeScript sources with no untracked or orphaned files | Any OS, Node 24+ |
 | `npm test` / `npm run test:regression` | Full Node test suite: catalog, consumers, variants, asset proof, stage lifecycle, guide, package tarball, TypeScript consumer types, and README install pin | Any OS, Node 22/24/26 |
 | `npm run test:smoke` | Fast check of `./catalog`, `./html`, `./email`, and `./react` core contracts | Any OS, Node 22/24/26 |
 | `npm run test:integration` | End-to-end integration tests, unpacked `npm pack` tarball check (with and without React), and strict `NodeNext` type checks | Any OS, Node 24+ |

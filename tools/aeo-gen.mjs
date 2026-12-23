@@ -19,7 +19,6 @@
  *   node tools/aeo-gen.mjs --check  # exit 0 if all generated files are up to date, else 1
  */
 
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -101,29 +100,6 @@ function parseMetaContent(html, attrName, attrVal) {
 function parseTitle(html) {
   const m = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
   return m ? flat(decodeEntities(m[1])) : "";
-}
-
-function getLastModDate(targetPath, fallbackDate) {
-  try {
-    const rel = path.relative(ROOT, targetPath);
-    const status = execFileSync("git", ["-C", ROOT, "status", "--porcelain", "--", rel], {
-      stdio: ["ignore", "pipe", "ignore"],
-      encoding: "utf8",
-    }).trim();
-    if (!status) {
-      const gitDate = execFileSync("git", ["-C", ROOT, "log", "-1", "--format=%cs", "--", rel], {
-        stdio: ["ignore", "pipe", "ignore"],
-        encoding: "utf8",
-      }).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(gitDate)) return gitDate;
-    }
-  } catch {}
-  return fallbackDate;
-}
-
-function maxDate(dates, fallbackDate) {
-  const valid = dates.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
-  return valid.length ? valid[valid.length - 1] : fallbackDate;
 }
 
 function formatLongDate(iso) {
@@ -546,7 +522,7 @@ function buildSetupMd(entity, dateModified) {
     "cp node_modules/@phil8-li/open-illustration/styles/command-space-ink/artwork/*.svg public/illustrations/",
     "```",
     "",
-    "For responsive rasters, `delivery: \"mask\"`, or email templates, copy `styles/command-space-ink/variants/` alongside `artwork/` (transparent 2x PNGs for email are 1 to 19 KB; the 1448 x 1086 PNG masters in `artwork/` are opaque and up to 665 KB). If you use the interactive animation engine (`IllustrationMotionPlayer` or `attachIllustrationAnimation`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.",
+    "For responsive rasters, `delivery: \"mask\"`, or email templates, copy `styles/command-space-ink/variants/` alongside `artwork/` (transparent 2x PNGs for email are 1 to 19 KB up to size spot, and up to 35 KB for hero and canvas; the 1448 x 1086 PNG masters in `artwork/` are opaque and up to 665 KB). If you use the interactive animation engine (`IllustrationMotionPlayer` or `attachIllustrationAnimation`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.",
     "",
     "## 4. Render an illustration",
     "",
@@ -1672,21 +1648,16 @@ function buildRobotsTxt(entity) {
 }
 
 function buildSitemapXml(entity, fallbackDate) {
-  const entityDate = getLastModDate(ENTITY_PATH, fallbackDate);
-  const indexDate = getLastModDate(INDEX_PATH, fallbackDate);
-  const manifestDate = getLastModDate(MANIFEST_PATH, fallbackDate);
-  const catalogDate = getLastModDate(CATALOG_PATH, fallbackDate);
-  const labDate = getLastModDate(LAB_PATH, fallbackDate);
-  const homeAndData = maxDate([entityDate, indexDate, manifestDate, catalogDate], fallbackDate);
+  const lastmod = entity.updatedDate || fallbackDate;
 
   const entries = [
-    { loc: entity.url, lastmod: indexDate },
-    { loc: entity.compareUrl, lastmod: entityDate },
-    { loc: `${entity.url}index.md`, lastmod: homeAndData },
-    { loc: `${entity.url}compare/index.md`, lastmod: entityDate },
-    { loc: `${entity.url}setup.md`, lastmod: entityDate },
-    { loc: `${entity.url}llms.txt`, lastmod: entityDate },
-    { loc: entity.labUrl, lastmod: labDate },
+    { loc: entity.url, lastmod },
+    { loc: entity.compareUrl, lastmod },
+    { loc: `${entity.url}index.md`, lastmod },
+    { loc: `${entity.url}compare/index.md`, lastmod },
+    { loc: `${entity.url}setup.md`, lastmod },
+    { loc: `${entity.url}llms.txt`, lastmod },
+    { loc: entity.labUrl, lastmod },
   ];
 
   const rows = entries.map(
