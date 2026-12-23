@@ -75,7 +75,7 @@
     "guide": "node scripts/build-guide.mjs",
     "guide:check": "node scripts/build-guide.mjs --check",
     "check:static": "node check.mjs --only static",
-    "build": "tsc && tsc -p tsconfig.filled.json"
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc && tsc -p tsconfig.filled.json"
   },
   "devDependencies": {
     "pako": "2.1.0",
