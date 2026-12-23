@@ -67,6 +67,7 @@ export function findIllustrations(query: IllustrationQuery = {}, options: { limi
     throw new Error(`A query must be an object with any of: ${queryFields.join(", ")}`)
   }
   for (const field of Object.keys(query)) oneOf(field, "query field", queryFields)
+  if (typeof options !== "object" || options === null || Array.isArray(options)) throw new Error("options must be an object, for example { limit: 5 }")
   const { limit = 5 } = options
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new RangeError("limit must be an integer from 1 to 100")
 
@@ -84,8 +85,9 @@ export function findIllustrations(query: IllustrationQuery = {}, options: { limi
 
   const matches: IllustrationMatch[] = []
   for (const name of illustrationNames) {
+    // A host can add a scene in memory, and its name can be one that every object inherits.
+    if (!Object.hasOwn(illustrationGuide, name)) continue
     const guide = illustrationGuide[name]
-    if (!guide) continue
     if (context && !guide.contexts.includes(context)) continue
     if (emotion && guide.emotion !== emotion) continue
     if (densities.indexOf(guide.density) > densities.indexOf(maxDensity)) continue

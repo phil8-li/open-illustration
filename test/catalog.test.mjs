@@ -27,13 +27,19 @@ test("the manifest carries the meaning of every scene and accepts a scene withou
     assert.equal(asset.title, illustrationAsset(name).title)
   }
   // A host can extend the catalog in memory. That scene has no guide entry, and the search skips it.
-  illustrationCatalog["zz-extra"] = { ...illustrationCatalog.welcome, title: "Extra" }
-  illustrationNames.push("zz-extra")
-  try {
-    assert.equal(getCatalogManifest().assets.at(-1).intent, undefined)
-    assert.deepEqual(findIllustrations({ text: "extra" }), [])
-  } finally {
-    illustrationNames.pop()
-    delete illustrationCatalog["zz-extra"]
+  // The second and third names are properties that every object inherits.
+  for (const name of ["zz-extra", "toString", "constructor"]) {
+    illustrationCatalog[name] = { ...illustrationCatalog.welcome, title: "Extra" }
+    illustrationNames.push(name)
+    try {
+      const { intent, ...asset } = getCatalogManifest().assets.at(-1)
+      assert.equal(intent, undefined)
+      assert.deepEqual(Object.keys(asset), Object.keys(assets[0]).filter(field => !Object.hasOwn(illustrationGuide.welcome, field)))
+      assert.deepEqual(findIllustrations({ text: "extra" }), [])
+      assert.equal(findIllustrations({ context: "empty" }).length, 5)
+    } finally {
+      illustrationNames.pop()
+      delete illustrationCatalog[name]
+    }
   }
 })
