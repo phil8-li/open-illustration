@@ -27,7 +27,7 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 - `text` ranks. It removes scenes only when the query has no `context`, `intent` or `emotion`: a search for a word that no scene knows then returns `[]`.
 - `reasons` also names the words that did not match. Read it before you trust a result: `{ context: "empty", text: "inbox" }` returns empty-state scenes, and each one says `does not match the word "inbox"`.
 - Matching is by whole word. Case, common words such as "the" and one final "s" do not count. There are no synonyms and no other languages.
-- A wrong word, type, field name or `limit` throws an error that lists what is allowed. `illustrationContexts`, `illustrationIntents` and `illustrationEmotions` hold the same lists for tools.
+- A wrong word, type, field name, `limit` or options value throws an error that lists what is allowed. `illustrationContexts`, `illustrationIntents` and `illustrationEmotions` hold the same lists for tools.
 - An empty list means that no drawing fits. **No drawing shows waiting or failure, so `loading` and `error` always return `[]`.** Show text, not a scene with another meaning.
 
 ### What the catalog knows about a scene
@@ -46,7 +46,7 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 
 The library never uses `alt` by itself. A scene beside text that says the same thing is decoration, so the host decides.
 
-To change a meaning, edit `guide.json`, then run `node scripts/build-guide.mjs` and `npm run build`. `node scripts/build-guide.mjs --check` fails when the generated module is out of date.
+To change a meaning, edit `guide.json`. Keep every word of the scene's name in its keywords or title, so that a search for the name finds it. Then run `node scripts/build-guide.mjs` and `npm run build`. `node scripts/build-guide.mjs --check` fails when the generated module is out of date.
 
 `./html`, `./email` and `./react` do not load the meaning data.
 
@@ -86,6 +86,7 @@ The WebP file is a CSS mask over `currentColor`. The drawing has the page's text
 - Serve the files from the same origin, or send `Access-Control-Allow-Origin`. Without it the browser draws nothing.
 - CSS masks have no error event. If the file is missing, the frame stays empty and keeps its size. `fallback`, `onError`, `loading`, `decoding` and `darkTone` do nothing. `fallbackText` is still written as `data-fallback-text`.
 - The HTML needs its inline styles. If a content security policy blocks them, the scene has no size and draws nothing.
+- The markup is a frame and one `<span>` inside it that holds the paint. `className` and `id` go on the frame, so a class can set the colour. Forced colours still replace that colour.
 - `tone: "light-ink"` paints `#f4ecde`, as `svg` does. Without a `tone` the text colour is used.
 - The animation entries work with it. They load the master SVG as well when the scene first plays.
 
@@ -95,7 +96,7 @@ The WebP file is a CSS mask over `currentColor`. The drawing has the page's text
 
 ### `saveData`
 
-`saveData: true` uses density 1 and offers no larger file, in every delivery. The library does not read the network state. Pass it from the `Save-Data` request header on a server, or from the browser:
+`saveData: true` uses density 1 and offers no larger file, in every delivery. In React, a `picture` that failed tries again when `saveData` turns on. The library does not read the network state. Pass it from the `Save-Data` request header on a server, or from the browser:
 
 ```js
 const saveData = navigator.connection?.saveData === true
