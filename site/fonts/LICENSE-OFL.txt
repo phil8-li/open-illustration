@@ -1,4 +1,4 @@
-Instrument Sans (InstrumentSans-latin.woff2), subset to Latin by Google Fonts:
+Instrument Sans (InstrumentSans-latin.woff2), subset to the glyphs used by the site pages by tools/subset-fonts.py (from the Google Fonts Latin subset):
 
 Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
 

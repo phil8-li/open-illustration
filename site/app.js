@@ -1241,8 +1241,12 @@ function syncPolarityPreview(key) {
     polarityDarkSlot.replaceChildren();
     return;
   }
-  polarityLightSlot.replaceChildren(staticSvg.cloneNode(true));
-  polarityDarkSlot.replaceChildren(staticSvg.cloneNode(true));
+  const lightClone = staticSvg.cloneNode(true);
+  const darkClone = staticSvg.cloneNode(true);
+  lightClone.style?.removeProperty("opacity");
+  darkClone.style?.removeProperty("opacity");
+  polarityLightSlot.replaceChildren(lightClone);
+  polarityDarkSlot.replaceChildren(darkClone);
 }
 
 function syncInspectorClock(run, duration) {
