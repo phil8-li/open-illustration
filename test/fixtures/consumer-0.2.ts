@@ -35,6 +35,7 @@ import {
   type PlayerOptions,
 } from "@phil8-li/open-illustration/animation/engine/player.mjs";
 
+export function verifyConsumer02() {
 const context: IllustrationContext = illustrationContexts[0];
 const intent: IllustrationIntent = illustrationIntents[0];
 const emotion: IllustrationEmotion = illustrationEmotions[0];
@@ -93,7 +94,7 @@ const playerOpts: PlayerOptions = {
 };
 const fullPlayer = new IllustrationMotionPlayer(storiesByKey, playerOpts);
 
-export const check02 = {
+return {
   context,
   intent,
   emotion,
@@ -111,3 +112,4 @@ export const check02 = {
   prefersReducedMotion,
   attachIllustrationAnimation,
 };
+}
