@@ -63,7 +63,7 @@
       : storyList.map((s) => s.key);
 
     const grid = document.getElementById("stage-grid");
-    const player = new IllustrationMotionPlayer(storiesByKey, { baseUrl: ".." });
+    const player = new IllustrationMotionPlayer(storiesByKey, { baseUrl: "..", lowPower: false });
     const SVG_NS = "http://www.w3.org/2000/svg";
 
     for (const key of requested) {
