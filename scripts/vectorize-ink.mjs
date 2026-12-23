@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Trace reviewed PNG masters into transparent SVG paths. See the skill for usage.
 import { createRequire } from "node:module";
+import { realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,7 +91,8 @@ async function runCli() {
       if (failures.length > 0) {
         for (const f of failures) console.error(`DRIFT ${f.output}: ${f.reason}`);
         console.error(`FAIL: ${failures.length} of ${entries.length} master SVGs differ from fresh traces.`);
-        process.exit(1);
+        process.exitCode = 1;
+        return;
       }
       console.log(`PASS: All ${entries.length} master SVGs match fresh traces byte-for-byte.`);
     }
@@ -102,7 +104,8 @@ async function runCli() {
     if (check) {
       if (!res.ok) {
         console.error(`DRIFT ${res.output}: ${res.reason}`);
-        process.exit(1);
+        process.exitCode = 1;
+        return;
       }
       console.log(`PASS: ${res.output} matches fresh trace byte-for-byte.`);
     }
@@ -110,13 +113,21 @@ async function runCli() {
   }
 
   console.error("Usage: vectorize-ink.mjs --all [--check] | input.png output.svg [--check]");
-  process.exit(2);
+  process.exitCode = 2;
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+function isDirectRun(metaUrl) {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return resolve(process.argv[1]) === fileURLToPath(metaUrl);
+  }
+}
+
+if (isDirectRun(import.meta.url)) {
   runCli().catch((err) => {
     console.error(err);
-    process.exit(1);
+    process.exitCode = 1;
   });
 }

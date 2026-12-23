@@ -7,6 +7,7 @@
 //   node scripts/build-variants.mjs --check                         # verify byte-for-byte determinism & zero drift
 
 import { createHash } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { access, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -565,6 +566,9 @@ async function runPool(items, concurrency, fn) {
 }
 
 export async function generateAllVariants(styleDir = STYLE_DIR, { concurrency = 12 } = {}) {
+  if (!Number.isInteger(concurrency) || concurrency < 1) {
+    throw new Error(`Invalid concurrency: expected a positive integer, got ${String(concurrency)}`);
+  }
   const catalog = JSON.parse(await readFile(join(styleDir, "catalog.json"), "utf8"));
   const sceneEntries = Object.entries(catalog).sort(([a], [b]) => a.localeCompare(b));
   const sceneResults = await runPool(sceneEntries, concurrency, ([name, entry]) =>
@@ -604,10 +608,11 @@ async function listFilesRecursive(dir, baseDir = dir) {
   }
   const found = [];
   for (const entry of entries) {
+    if (entry.name === ".DS_Store") continue;
     const abs = join(dir, entry.name);
     if (entry.isDirectory()) {
       found.push(...(await listFilesRecursive(abs, baseDir)));
-    } else if (entry.isFile()) {
+    } else if (entry.isFile() || entry.isSymbolicLink()) {
       found.push(relative(baseDir, abs).replaceAll("\\", "/"));
     }
   }
@@ -633,6 +638,13 @@ function isPidAlive(pid) {
   }
 }
 
+function isOtherPidAlive(pid) {
+  // At startup, a leftover folder tagged with our own PID is from a prior crashed
+  // process that reused this PID (common in containers), not an active sibling.
+  if (pid === process.pid) return false;
+  return isPidAlive(pid);
+}
+
 export async function cleanupStaleVariantDirs(styleDir = STYLE_DIR) {
   const variantsDir = join(styleDir, "variants");
   let entries;
@@ -648,12 +660,12 @@ export async function cleanupStaleVariantDirs(styleDir = STYLE_DIR) {
   for (const entry of entries) {
     if (!entry.isDirectory()) continue;
     const oldMatch = entry.name.match(/^variants\.old-(\d+)$/);
-    if (oldMatch && !isPidAlive(Number(oldMatch[1]))) {
+    if (oldMatch && !isOtherPidAlive(Number(oldMatch[1]))) {
       staleOld.push(entry.name);
       continue;
     }
     const nextMatch = entry.name.match(/^variants\.next-(\d+)$/);
-    if (nextMatch && !isPidAlive(Number(nextMatch[1]))) {
+    if (nextMatch && !isOtherPidAlive(Number(nextMatch[1]))) {
       staleNext.push(entry.name);
     }
   }
@@ -1010,7 +1022,8 @@ async function runCli() {
     parsed = parseCliArgs(process.argv.slice(2));
   } catch (err) {
     console.error(err.message);
-    process.exit(2);
+    process.exitCode = 2;
+    return;
   }
 
   const { checkMode, approve } = parsed;
@@ -1020,7 +1033,8 @@ async function runCli() {
       validateApproveScenes(approve, catalog);
     } catch (err) {
       console.error(err.message);
-      process.exit(2);
+      process.exitCode = 2;
+      return;
     }
   }
 
@@ -1099,7 +1113,8 @@ async function runCli() {
           `FAIL: ${driftLines.length} file(s) drifted (${pixelDriftCount} pixel error(s), ${bytesOnlyCount} encoder-bytes difference(s)). Restore from git, or approve intentionally with: npm run variants -- --approve <scene>`
         );
       }
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
 
     let totalBytes = 0;
@@ -1125,7 +1140,8 @@ async function runCli() {
     console.error(
       `REFUSED: ${result.unapprovedPixelChanges.length} file(s) across ${scenes.length} scene(s) changed pixels without approval (${result.bytesOnlyChanged} file(s) changed bytes only). Nothing was written. Re-run with: npm run variants -- --approve ${scenes.join(",")}`
     );
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const { svgBytes, pngBytes, webpBytes, manifestBytes, totalBytes } = result.totals;
@@ -1140,10 +1156,18 @@ async function runCli() {
   );
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+function isDirectRun(metaUrl) {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return resolve(process.argv[1]) === fileURLToPath(metaUrl);
+  }
+}
+
+if (isDirectRun(import.meta.url)) {
   runCli().catch((err) => {
     console.error(err);
-    process.exit(err?.code === "ERR_USAGE" ? 2 : 1);
+    process.exitCode = err?.code === "ERR_USAGE" ? 2 : 1;
   });
 }

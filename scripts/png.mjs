@@ -6,6 +6,7 @@ import pako from "pako";
 
 const ALPHA_LEVELS = 16;
 const ALPHA_STEP = 255 / (ALPHA_LEVELS - 1); // 17
+const DEFAULT_MAX_PIXELS = 268402689; // 16383 * 16383 (matches sharp default limitInputPixels)
 
 export const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -174,7 +175,7 @@ function paethPredictor(a, b, c) {
   return c;
 }
 
-export function decodeIndexedPng4(bytes) {
+export function decodeIndexedPng4(bytes, { maxPixels = DEFAULT_MAX_PIXELS } = {}) {
   const chunks = pngChunks(bytes);
   for (const chunk of chunks) {
     if (!chunk.crcOk) {
@@ -196,6 +197,17 @@ export function decodeIndexedPng4(bytes) {
 
   if (width === 0 || height === 0) {
     throw new Error(`Invalid PNG dimensions: ${width}x${height}`);
+  }
+  const pixelCount = width * height;
+  const rowBytes = Math.ceil(width / 2);
+  const expectedInflatedLen = height * (rowBytes + 1);
+  if (
+    !Number.isSafeInteger(pixelCount) ||
+    pixelCount > maxPixels ||
+    !Number.isSafeInteger(expectedInflatedLen) ||
+    expectedInflatedLen <= 0
+  ) {
+    throw new Error(`PNG dimensions ${width}x${height} exceed safe decode limit`);
   }
   if (bitDepth !== 4 || colorType !== 3) {
     throw new Error(`Expected 4-bit indexed PNG (depth=4, colorType=3), got depth=${bitDepth}, colorType=${colorType}`);
@@ -223,9 +235,7 @@ export function decodeIndexedPng4(bytes) {
   if (idatParts.length === 0) {
     throw new Error("PNG missing IDAT chunk");
   }
-  const inflated = inflateSync(Buffer.concat(idatParts));
-  const rowBytes = Math.ceil(width / 2);
-  const expectedInflatedLen = height * (rowBytes + 1);
+  const inflated = inflateSync(Buffer.concat(idatParts), { maxOutputLength: expectedInflatedLen });
   if (inflated.length !== expectedInflatedLen) {
     throw new Error(`PNG inflated scanline length ${inflated.length} != expected ${expectedInflatedLen}`);
   }
@@ -257,7 +267,6 @@ export function decodeIndexedPng4(bytes) {
     }
   }
 
-  const pixelCount = width * height;
   const rgba = Buffer.allocUnsafe(pixelCount * 4);
   const alpha = Buffer.allocUnsafe(pixelCount);
 
@@ -314,4 +323,20 @@ export function webpChunks(bytes) {
     offset = dataEnd + pad;
   }
   return chunks;
+}
+
+export function readVp8lDimensions(data) {
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  if (buf.length < 5 || buf[0] !== 0x2f) {
+    return null;
+  }
+  const bits = buf.readUInt32LE(1);
+  const version = (bits >>> 29) & 0x07;
+  if (version !== 0) {
+    return null;
+  }
+  return {
+    width: (bits & 0x3fff) + 1,
+    height: ((bits >>> 14) & 0x3fff) + 1,
+  };
 }

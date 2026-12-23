@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { spawn, spawnSync } from "node:child_process";
+import { cp, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
-import { deflate, deflateSync, constants as zlibConstants } from "node:zlib";
+import { createDeflate, deflate, deflateSync, constants as zlibConstants } from "node:zlib";
 import sharp from "sharp";
 
 const deflateAsync = promisify(deflate);
@@ -38,6 +38,7 @@ import {
   encodeMonochromeIndexedPng4,
   makePngChunk,
   pngChunks,
+  readVp8lDimensions,
   webpChunks,
 } from "../scripts/png.mjs";
 
@@ -747,4 +748,405 @@ test("CLI exit codes and --json output follow the documented contract", () => {
     encoding: "utf8",
   });
   assert.equal(badTraceFlag.status, 2);
+});
+
+test("raster decoding enforces output bounds against PNG and WebP decompression bombs", async () => {
+  const width = 448;
+  const height = 336;
+  const alpha = Buffer.alloc(width * height);
+
+  // 1. PNG decompression bomb: valid 448x336 IHDR whose IDAT inflates to 8 MiB of zeros (expected 75,600 bytes).
+  const parts = [];
+  const z = createDeflate({ level: 6 });
+  z.on("data", (c) => parts.push(c));
+  const zeroMb = Buffer.alloc(1 << 20);
+  for (let i = 0; i < 8; i += 1) {
+    if (!z.write(zeroMb)) await new Promise((r) => z.once("drain", r));
+  }
+  z.end();
+  await new Promise((r) => z.once("end", r));
+
+  const validPng = encodeMonochromeIndexedPng4(alpha, width, height, TONE_SPECS[0].rgb);
+  const bombPng = Buffer.concat([
+    PNG_SIGNATURE,
+    ...pngChunks(validPng).map((c) => makePngChunk(c.type, c.type === "IDAT" ? Buffer.concat(parts) : c.data)),
+  ]);
+  assert.throws(() => decodeIndexedPng4(bombPng), /Cannot create a Buffer larger than|ERR_BUFFER_TOO_LARGE/);
+  const pngFinding = await checkRaster({
+    bytes: bombPng,
+    type: "image/png",
+    tone: "ink",
+    width,
+    height,
+    alpha,
+    path: "bomb.png",
+  });
+  assert.ok(pngFinding);
+  assert.equal(pngFinding.code, "PIXELS_CHANGED");
+  assert.match(pngFinding.detail, /PNG decode failed/);
+
+  // 2. WebP decompression bomb: valid 38-byte lossless 14000x14000 VP8L rejected before pixel decode.
+  const bombWebp = Buffer.from("UklGRh4AAABXRUJQVlA4TBEAAAAvr/arDQdQlpoUpf+BiOh/AAA=", "base64");
+  const vp8l = webpChunks(bombWebp).find((c) => c.type === "VP8L");
+  assert.deepEqual(readVp8lDimensions(vp8l.data), { width: 14000, height: 14000 });
+  const rssBefore = process.resourceUsage().maxRSS;
+  const webpFinding = await checkRaster({
+    bytes: bombWebp,
+    type: "image/webp",
+    tone: "ink",
+    width,
+    height,
+    alpha,
+    path: "bomb.webp",
+  });
+  const rssGrowthMb = (process.resourceUsage().maxRSS - rssBefore) / 1024;
+  assert.ok(webpFinding);
+  assert.equal(webpFinding.code, "DIMENSIONS_CHANGED");
+  assert.match(webpFinding.detail, /14000x14000/);
+  assert.ok(rssGrowthMb < 64, `WebP bomb caused excessive RSS growth: ${rssGrowthMb.toFixed(1)} MB`);
+});
+
+test("verify and record reject delivery SVG tampering, stray variants, ledger/manifest drift, symlinks, and stale topology", async () => {
+  const deliveryPath = join(STYLE_DIR, "variants/svg/add-note-micro-v2.svg");
+  const deliverySvg = await readFile(deliveryPath, "utf8");
+  const masterSvg = await readFile(join(STYLE_DIR, catalog["add-note-micro"].src), "utf8");
+  const masterAlpha448 = await rasterizeSvgAlpha(masterSvg, 448, 336);
+
+  // Delivery SVG tampering: colour, event handler, XML comment, <desc>
+  for (const [label, mutated, expectedCode] of [
+    ["red fill", deliverySvg.replace('fill="currentColor"', 'fill="#ff0000"'), "PROFILE_CHANGED"],
+    ["onload", deliverySvg.replace("<svg ", '<svg onload="alert(1)" '), "METADATA_FOUND"],
+    ["comment", deliverySvg.replace("</svg>", "<!-- note --></svg>"), "METADATA_FOUND"],
+    ["desc", deliverySvg.replace("</svg>", "<desc>x</desc></svg>"), "METADATA_FOUND"],
+  ]) {
+    const f = await checkRaster({
+      bytes: Buffer.from(mutated, "utf8"),
+      type: "image/svg+xml",
+      width: 448,
+      height: 336,
+      alpha: masterAlpha448,
+      path: "command-space-ink/variants/svg/add-note-micro-v2.svg",
+    });
+    assert.ok(f, `Expected delivery SVG ${label} to fail`);
+    assert.equal(f.code, expectedCode, `Wrong finding code for delivery SVG ${label}`);
+  }
+
+  const rasterCache = new Map();
+  const cachedRender = async (svgText, w, h) => {
+    const key = `${w}x${h}:${sha256Hex(Buffer.from(svgText))}`;
+    if (!rasterCache.has(key)) rasterCache.set(key, await rasterizeSvgAlpha(svgText, w, h));
+    return rasterCache.get(key);
+  };
+
+  const tmp = await copyStylesToTemp();
+  try {
+    const sDir = join(tmp, "styles");
+    const inkDir = join(sDir, "command-space-ink");
+    const ledgerPath = join(sDir, "integrity.json");
+    const manifestPath = join(inkDir, "variants/manifest.json");
+    const origLedgerRaw = await readFile(ledgerPath, "utf8");
+    const origManifestRaw = await readFile(manifestPath, "utf8");
+
+    const restoreMeta = async () => {
+      await writeFile(ledgerPath, origLedgerRaw);
+      await writeFile(manifestPath, origManifestRaw);
+    };
+
+    // Ledger header and row drift checks (size, colour/role/type, pixelSha256, origin, license/hash, --scenes missing row)
+    const samplePngRel = "command-space-ink/variants/png/add-note-micro-128w.png";
+    const sampleMasterRel = "command-space-ink/artwork/add-note-micro-v2.svg";
+    for (const [label, mutateLedger, expectedCode, useSceneFilter] of [
+      ["row size", (l) => Object.assign(l.files[samplePngRel], { width: 999, height: 1 }), "MANIFEST_DRIFT", true],
+      [
+        "row colour/role/type",
+        (l) => Object.assign(l.files[samplePngRel], { color: "cmyk", role: "master", type: "text/plain" }),
+        "MANIFEST_DRIFT",
+        true,
+      ],
+      ["missing pixelSha256", (l) => delete l.files[samplePngRel].pixelSha256, "MANIFEST_DRIFT", true],
+      [
+        "wrong master origin",
+        (l) => {
+          l.files[sampleMasterRel].origin = "command-space-ink/provenance.json#/assets/welcome";
+        },
+        "MANIFEST_DRIFT",
+        true,
+      ],
+      [
+        "ledger license/hash",
+        (l) => {
+          l.license = "UNLICENSED";
+          l.hash = "md5";
+        },
+        "MANIFEST_DRIFT",
+        true,
+      ],
+      ["missing row under --scenes", (l) => delete l.files[samplePngRel], "NOT_RECORDED", true],
+    ]) {
+      const l = JSON.parse(origLedgerRaw);
+      mutateLedger(l);
+      await writeFile(ledgerPath, serializeCanonicalJson(l));
+      const res = await verifyAssets({ root: tmp, scenes: useSceneFilter ? ["add-note-micro"] : null, render: cachedRender });
+      await restoreMeta();
+      assert.equal(res.ok, false, `Expected ledger fault "${label}" to fail`);
+      assert.ok(
+        res.findings.some((f) => f.code === expectedCode),
+        `Expected ${expectedCode} for "${label}", got ${JSON.stringify(res.findings)}`
+      );
+    }
+
+    // Manifest ghost entry and mutated tones/widthsByFormat rejected by verify and record
+    for (const [label, mutateManifest] of [
+      [
+        "ghost raster",
+        (m) => {
+          m.assets["add-note-micro"].raster.png.push({
+            ...m.assets["add-note-micro"].raster.png[0],
+            path: "variants/png/ghost-1x.png",
+            width: 1,
+          });
+        },
+      ],
+      [
+        "mutated tones/widths",
+        (m) => {
+          m.tones.ink = "#ff0000";
+          m.widthsByFormat.compact = [1];
+        },
+      ],
+    ]) {
+      const m = JSON.parse(origManifestRaw);
+      mutateManifest(m);
+      await writeFile(manifestPath, serializeCanonicalJson(m));
+      const vRes = await verifyAssets({ root: tmp, scenes: ["add-note-micro"], render: cachedRender });
+      assert.equal(vRes.ok, false, `verifyAssets must reject manifest ${label}`);
+      assert.ok(vRes.findings.some((f) => f.code === "MANIFEST_DRIFT"));
+      await assert.rejects(() => recordAssets({ root: tmp, render: cachedRender }), /MANIFEST_DRIFT/);
+      await restoreMeta();
+    }
+
+    // Stray file under variants/, symbolic link under styles/, and ignored .DS_Store
+    const strayPath = join(inkDir, "variants/png/welcome-2080w.png");
+    const symPath = join(inkDir, "variants/png/linked.png");
+    const dsPath = join(sDir, ".DS_Store");
+    await writeFile(strayPath, await readFile(join(inkDir, "variants/png/chats-800w.png")));
+    await assert.rejects(() => recordAssets({ root: tmp, render: cachedRender }), /NOT_RECORDED/);
+    await symlink("welcome-448w.png", symPath);
+    await writeFile(dsPath, "finder");
+    const combinedVerify = await verifyAssets({ root: tmp, render: cachedRender });
+    await rm(strayPath);
+    await assert.rejects(() => recordAssets({ root: tmp, render: cachedRender }), /NOT_RECORDED/);
+    await rm(symPath);
+    assert.equal(combinedVerify.ok, false);
+    assert.ok(combinedVerify.findings.some((f) => f.code === "NOT_RECORDED" && f.path.endsWith("welcome-2080w.png")));
+    assert.ok(combinedVerify.findings.some((f) => f.code === "NOT_RECORDED" && f.path.endsWith("linked.png")));
+    assert.equal(combinedVerify.findings.some((f) => f.path.includes(".DS_Store")), false);
+
+    // Ignored .DS_Store alone is accepted by record and omitted from styles/integrity.json
+    await recordAssets({ root: tmp, render: cachedRender });
+    const ledgerAfterDs = JSON.parse(await readFile(ledgerPath, "utf8"));
+    await rm(dsPath);
+    assert.equal(Object.prototype.hasOwnProperty.call(ledgerAfterDs.files, ".DS_Store"), false);
+
+    // Stale topology map: master redrawn, provenance updated, variants rebuilt, topology map left unchanged -> record refuses
+    const entry = catalog["add-note-micro"];
+    const masterPath = join(inkDir, entry.src);
+    const provPath = join(inkDir, "provenance.json");
+    const origMaster = await readFile(masterPath, "utf8");
+    const origProv = await readFile(provPath, "utf8");
+    const dStart = origMaster.indexOf(' d="') + 4;
+    const dEnd = origMaster.indexOf("M", dStart + 1);
+    const scaledFirst = origMaster
+      .slice(dStart, dEnd)
+      .replace(/(-?[\d.]+)([ ,]+)(-?[\d.]+)/g, (_, x, sep, y) => `${(Number(x) * 0.5).toFixed(3)}${sep}${(Number(y) * 0.5).toFixed(3)}`);
+    const nextMaster = origMaster.slice(0, dStart) + scaledFirst + origMaster.slice(dEnd);
+    await writeFile(masterPath, nextMaster);
+    await writeFile(
+      provPath,
+      origProv.replaceAll(sha256Hex(Buffer.from(origMaster)), sha256Hex(Buffer.from(nextMaster)))
+    );
+    const rebuilt = await generateSceneVariants("add-note-micro", entry, inkDir);
+    for (const [rel, buf] of rebuilt.files) {
+      await writeFile(join(inkDir, rel), buf);
+    }
+    const nextMan = JSON.parse(origManifestRaw);
+    nextMan.assets["add-note-micro"] = rebuilt.assetEntry;
+    await writeFile(manifestPath, serializeCanonicalJson(nextMan));
+    await assert.rejects(
+      () => recordAssets({ root: tmp, render: cachedRender }),
+      (err) =>
+        Array.isArray(err.findings) &&
+        err.findings.some(
+          (f) =>
+            f.code === "MANIFEST_DRIFT" &&
+            f.path.includes("topology/add-note-micro.json") &&
+            f.fix.includes("analyze-ink-topology.mjs")
+        )
+    );
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
+test("CLI handles symlinked paths, large --json pipe output, missing/broken metadata files, and invalid concurrency", async () => {
+  // Invalid concurrency must reject rather than returning ok: true with 0 pictures
+  for (const bad of [Number.NaN, 0, -3, 1.5, Number.POSITIVE_INFINITY]) {
+    await assert.rejects(() => verifyAssets({ root: REPO_ROOT, concurrency: bad }), (e) => e.code === "ERR_USAGE");
+    await assert.rejects(() => recordAssets({ root: REPO_ROOT, concurrency: bad }), (e) => e.code === "ERR_USAGE");
+  }
+
+  const tmp = await mkdtemp(join(tmpdir(), "open-illustration-cli-"));
+  try {
+    const realDir = join(tmp, "real");
+    const linkDir = join(tmp, "link");
+    await mkdir(realDir, { recursive: true });
+    await cp(STYLES_ROOT, join(realDir, "styles"), { recursive: true });
+    await cp(join(REPO_ROOT, "scripts"), join(realDir, "scripts"), { recursive: true });
+    await cp(join(REPO_ROOT, "package.json"), join(realDir, "package.json"));
+    await symlink(join(REPO_ROOT, "node_modules"), join(realDir, "node_modules"));
+    await symlink(realDir, linkDir);
+
+    const inkDir = join(realDir, "styles/command-space-ink");
+
+    // 1. Symlinked CLI invocation must actually run (not silently exit 0)
+    const symBadArg = spawnSync(process.execPath, [join(linkDir, "scripts/assets.mjs"), "--nope"], {
+      cwd: tmp,
+      encoding: "utf8",
+    });
+    assert.equal(symBadArg.status, 2);
+    const symTraceBadArg = spawnSync(process.execPath, [join(linkDir, "scripts/vectorize-ink.mjs"), "--nope"], {
+      cwd: tmp,
+      encoding: "utf8",
+    });
+    assert.equal(symTraceBadArg.status, 2);
+    const symBuildBadArg = spawnSync(process.execPath, [join(linkDir, "scripts/build-variants.mjs"), "--nope"], {
+      cwd: tmp,
+      encoding: "utf8",
+    });
+    assert.equal(symBuildBadArg.status, 2);
+
+    // 2. Missing or broken catalog.json / provenance.json produce structured findings and valid --json (no raw crash)
+    for (const rel of ["catalog.json", "provenance.json"]) {
+      const p = join(inkDir, rel);
+      const keep = await readFile(p);
+      const verifyArgs =
+        rel === "provenance.json"
+          ? ["scripts/assets.mjs", "verify", "--scenes", "add-note-micro", "--json"]
+          : ["scripts/assets.mjs", "verify", "--json"];
+      try {
+        await rm(p);
+        const missRun = spawnSync(process.execPath, verifyArgs, {
+          cwd: realDir,
+          encoding: "utf8",
+        });
+        assert.equal(missRun.status, 1);
+        const missJson = JSON.parse(missRun.stdout);
+        assert.equal(missJson.ok, false);
+        assert.ok(missJson.findings.some((f) => f.code === "MISSING_FILE" && f.path.endsWith(rel)));
+
+        await writeFile(p, '{"broken":');
+        const brokenRun = spawnSync(process.execPath, verifyArgs, {
+          cwd: realDir,
+          encoding: "utf8",
+        });
+        assert.equal(brokenRun.status, 1);
+        const brokenJson = JSON.parse(brokenRun.stdout);
+        assert.equal(brokenJson.ok, false);
+        assert.ok(brokenJson.findings.some((f) => f.code === "MANIFEST_DRIFT" && f.path.endsWith(rel)));
+      } finally {
+        await writeFile(p, keep);
+      }
+    }
+
+    // 3. Large --json output (> 65,536 bytes) through a pipe must not truncate on exit 1
+    const manifestPath = join(inkDir, "variants/manifest.json");
+    const keepManifest = await readFile(manifestPath);
+    try {
+      await rm(manifestPath);
+      const pipeRun = spawnSync(process.execPath, ["scripts/assets.mjs", "verify", "--json"], {
+        cwd: realDir,
+        encoding: "utf8",
+        maxBuffer: 1e8,
+      });
+      assert.equal(pipeRun.status, 1);
+      assert.ok(pipeRun.stdout.length > 65536, `Expected >64 KB JSON report, got ${pipeRun.stdout.length} bytes`);
+      const parsed = JSON.parse(pipeRun.stdout);
+      assert.equal(parsed.ok, false);
+      assert.ok(parsed.findings.some((f) => f.code === "MISSING_FILE" && f.path.endsWith("variants/manifest.json")));
+    } finally {
+      await writeFile(manifestPath, keepManifest);
+    }
+
+    // 4. Symlinked verify and record --check --json on a wrong picture
+    const targetPng = join(inkDir, "variants/png/welcome-448w.png");
+    const keepPng = await readFile(targetPng);
+    try {
+      await writeFile(targetPng, await readFile(join(inkDir, "variants/png/chats-448w.png")));
+      const symVerify = spawnSync(
+        process.execPath,
+        [join(linkDir, "scripts/assets.mjs"), "verify", "--scenes", "welcome"],
+        { cwd: tmp, encoding: "utf8" }
+      );
+      assert.equal(symVerify.status, 1);
+      assert.match(symVerify.stderr, /PIXELS_CHANGED/);
+
+      const recJsonRun = spawnSync(process.execPath, ["scripts/assets.mjs", "record", "--check", "--json"], {
+        cwd: realDir,
+        encoding: "utf8",
+      });
+      assert.equal(recJsonRun.status, 1);
+      const recJson = JSON.parse(recJsonRun.stdout);
+      assert.equal(recJson.ok, false);
+      assert.ok(Array.isArray(recJson.findings) && recJson.findings.some((f) => f.code === "PIXELS_CHANGED"));
+    } finally {
+      await writeFile(targetPng, keepPng);
+    }
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
+test("write guard recovers same-PID crash folder and ledger ignores live sibling variants.next-* folders", async () => {
+  const tmp = await copyStylesToTemp();
+  let sibling = null;
+  try {
+    const tmpStyleDir = join(tmp, "styles/command-space-ink");
+    const tmpVariantsDir = join(tmpStyleDir, "variants");
+
+    // 1. Same-PID crash between renames: variants.old-<process.pid> holds a mutated picture.
+    const victim = join(tmpVariantsDir, "png/add-note-micro-128w.png");
+    const wrongPng = await readFile(join(tmpVariantsDir, "png/first-project-micro-128w.png"));
+    await writeFile(victim, wrongPng);
+    await rename(tmpVariantsDir, join(tmpStyleDir, `variants.old-${process.pid}`));
+
+    const built = await generateSceneVariants("add-note-micro", catalog["add-note-micro"], tmpStyleDir);
+    const samePidRes = await applyVariantBuild({
+      root: tmp,
+      styleDir: tmpStyleDir,
+      files: built.files,
+      approve: [],
+      record: false,
+    });
+    assert.equal(samePidRes.ok, false, "Same-PID recovery must restore variants/ and enforce pixel approval guard");
+    assert.ok((await readFile(victim)).equals(wrongPng), "Restored variants/ must remain untouched after refusal");
+    const tempDirs = (await readdir(tmpStyleDir)).filter((d) => d.startsWith("variants."));
+    assert.deepEqual(tempDirs, []);
+
+    // Restore original PNG and verify a live sibling variants.next-<pid> never enters styles/integrity.json
+    await writeFile(victim, await readFile(join(STYLE_DIR, "variants/png/add-note-micro-128w.png")));
+    sibling = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"]);
+    const liveNext = join(tmpStyleDir, `variants.next-${sibling.pid}/png`);
+    await mkdir(liveNext, { recursive: true });
+    await writeFile(join(liveNext, "half.png"), "half");
+
+    await recordAssets({ root: tmp });
+    const recLedger = JSON.parse(await readFile(join(tmp, "styles/integrity.json"), "utf8"));
+    const tempRows = Object.keys(recLedger.files).filter((k) => k.includes("variants."));
+    assert.deepEqual(tempRows, [], `Temporary build folder leaked into ledger: ${tempRows.join(", ")}`);
+    const vRes = await verifyAssets({ root: tmp });
+    assert.equal(vRes.ok, true, `verifyAssets must ignore live staging dir, got: ${JSON.stringify(vRes.findings)}`);
+  } finally {
+    sibling?.kill();
+    await rm(tmp, { recursive: true, force: true });
+  }
 });
