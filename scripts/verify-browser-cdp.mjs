@@ -12,9 +12,12 @@
  * 5. Animation attachIllustrationAnimation mount/play/detach zero-leak cycles in real Chromium.
  * 6. Live specimen sheet (index.html + site/app.js) lazy loading, CLS, dark/light, mobile/landscape,
  *    real hover/leave restoration, and reduced-motion silence.
+ * 7. The playback stage over the host's picture, in nine slot layouts and four kinds of picture: nothing moves, the
+ *    drawing keeps its place and colour, the accessible name stays, and the host can change the picture at any time.
  *
  * Usage:
  *   node scripts/verify-browser-cdp.mjs
+ *   node scripts/verify-browser-cdp.mjs --only stage        one or more suites, separated by commas
  */
 
 import { spawn } from "node:child_process";
@@ -708,6 +711,127 @@ function buildEmailHtml(origin) {
 </html>`;
 }
 
+const STAGE_SLOTS = {
+  block: "",
+  flex: "display:flex;justify-content:center;gap:12px;padding:10px",
+  grid: "display:grid;place-items:center;gap:8px;min-height:240px",
+  padded: "padding:24px 40px;border:3px solid;overflow:auto;height:160px;box-sizing:border-box",
+  scaled: "transform:scale(0.75);transform-origin:0 0",
+  rtl: "direction:rtl;padding:7.5px 13.25px",
+  styled: "",
+  stacked: "",
+  shrunk: "",
+};
+const STAGE_KINDS = ["svg", "picture", "img", "mask"];
+
+/** Every slot layout with every kind of picture. Each picture has its own name, so a test can find it by that name. */
+function buildStageHtml() {
+  const assetBase = "/styles/command-space-ink/artwork";
+  const variantBase = "/styles/command-space-ink/variants";
+  const base = { name: "welcome", size: "spot", assetBase, variantBase, loading: "eager" };
+  const art = {
+    svg: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", alt }).html,
+    picture: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", delivery: "picture", alt }).html,
+    img: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", delivery: "img", alt }).html,
+    mask: (alt) => {
+      const url = `url(${variantBase}/webp/welcome-448w.webp) center / 100% 100% no-repeat`;
+      return `<span role="img" aria-label="${alt}" style="display:block;width:100%;max-width:224px;aspect-ratio:4/3;background:currentColor;-webkit-mask:${url};mask:${url}"></span>`;
+    },
+  };
+  const cases = Object.entries(STAGE_SLOTS).flatMap(([slot, css]) =>
+    STAGE_KINDS.map(
+      (kind) => `<section data-case="${slot}-${kind}"><div class="host"><div class="slot ${slot}" style="${css}">${art[kind](`${slot} ${kind}`)}</div></div><p>Text below</p></section>`
+    )
+  );
+  const captioned = renderIllustrationHtml({ ...base, alt: "captioned", caption: "A caption that stays" }).html;
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/site/favicon.svg">
+<title>Playback stage</title>
+<style>
+  :root { --foreground: rgb(244, 236, 222); }
+  body { margin: 0; background: #201e1a; color: rgb(244, 236, 222); font: 16px/24px system-ui, sans-serif; }
+  section { height: 380px; overflow: hidden; }
+  p { margin: 0; }
+  .host { width: 600px; }
+  .styled > * { translate: 0 8px; margin: 6px 0 0 20px; transition: all 300ms; opacity: 0.9; }
+  .stacked > * + * { margin-top: 20px; }
+  .stacked > :nth-child(2) { border-top: 5px solid; }
+  .styled > svg { padding: 4px 6px; border: 2px solid transparent; }
+  .shrunk > * { display: block; scale: 0.5; transform-origin: 20px 12px; }
+  .shrunk > svg, .shrunk img { padding: 20px 12px 8px 24px; border: 4px solid transparent; box-sizing: border-box; }
+  .shrunk > img { box-sizing: content-box; }
+  .faded { opacity: 0.4; transition: opacity 300ms; }
+  .red { color: rgb(1, 2, 3); }
+  .blue { color: rgb(4, 5, 6); }
+</style>
+</head>
+<body>
+  ${cases.join("\n  ")}
+  <section data-case="captioned"><div class="host"><div class="slot">${captioned}</div></div><p>Text below</p></section>
+  <script type="module">
+    import { attachIllustrationAnimation } from "/animation/lazy.mjs";
+
+    const box = (el) => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 0.05);
+    const inner = (el) => {
+      const [x, y, w, h] = box(el);
+      const css = getComputedStyle(el);
+      const own = el.closest(".shrunk") ? 0.5 : 1;
+      const edge = (s) => own * (parseFloat(css["padding" + s]) + parseFloat(css["border" + s + "Width"]));
+      return [x + edge("Left"), y + edge("Top"), w - edge("Left") - edge("Right"), h - edge("Top") - edge("Bottom")];
+    };
+    const parts = (key) => {
+      const root = document.querySelector('[data-case="' + key + '"]');
+      const slot = root.querySelector(".slot");
+      const node = [...slot.children].find((el) => el.dataset.fxActive !== "true");
+      return { root, slot, node, host: root.querySelector(".host"), text: root.querySelector("p"), painted: node.querySelector?.("img") ?? node, stage: slot.querySelector("[data-fx-active]") };
+    };
+    const layout = (key) => { const { slot, node, text } = parts(key); return [box(slot), box(node), box(text)]; };
+
+    // The test itself resizes a slot and removes pictures. Only a shift while playback starts, runs or ends counts.
+    const windows = [];
+    window.__stageApi = {
+      frame,
+      watchShifts: () => { windows.push([performance.now(), Infinity]); },
+      async unwatchShifts() { await frame(); windows.at(-1)[1] = performance.now(); },
+      shifts: () => window.__oiCls.entries.filter((e) => windows.some(([from, to]) => e.startTime >= from && e.startTime <= to)).reduce((sum, e) => sum + e.value, 0),
+      parts,
+      open(key, opts = {}) {
+        const { host, slot } = parts(key);
+        // The browser writes a changed style attribute in its own format ("a: b;"), so compare in that format.
+        for (const el of slot.parentNode.querySelectorAll("[style]")) el.style.cssText += "";
+        const markup = slot.outerHTML;
+        const rest = layout(key);
+        const detach = attachIllustrationAnimation(host, slot, "ink/welcome", { baseUrl: "", ...opts });
+        return (window.__case = { key, markup, rest, slot, player: detach.player, detach });
+      },
+      seek: async (ms) => { await window.__case.player.playSlot(window.__case.slot, { seekMs: ms }); await frame(); },
+      /** What a reader sees while a stage is up, compared with the page at rest. */
+      check() {
+        const { key, rest } = window.__case;
+        const { stage, painted, node, slot } = parts(key);
+        const moved = layout(key).flat().reduce((max, v, i) => Math.max(max, Math.abs(v - rest.flat()[i])), 0);
+        return { moved, covers: Boolean(stage) && near(box(stage), inner(painted)), stage: stage && box(stage), painted: inner(painted), ink: stage && getComputedStyle(stage).color, inPlace: node.parentNode === slot };
+      },
+      async resize(px) { parts(window.__case.key).host.style.width = px; await frame(); await frame(); },
+      close() {
+        const { detach, slot, markup, key, rest } = window.__case;
+        detach();
+        return { sameMarkup: slot.outerHTML === markup, sameLayout: JSON.stringify(layout(key)) === JSON.stringify(rest), opacity: getComputedStyle(parts(key).node).opacity };
+      },
+    };
+    window.__stageReady = true;
+  </script>
+</body>
+</html>`;
+}
+
 function startHarnessServer() {
   const requestLog = [];
   let origin = "";
@@ -725,6 +849,7 @@ function startHarnessServer() {
       else if (pathname === "/__harness/first-paint-svg-optimized.html") body = buildFirstPaintHtml("svg-optimized");
       else if (pathname === "/__harness/fallback.html") body = buildFallbackHtml();
       else if (pathname === "/__harness/email.html") body = buildEmailHtml(origin);
+      else if (pathname === "/__harness/stage.html") body = buildStageHtml();
 
       if (body !== null) {
         const buf = Buffer.from(body, "utf8");
@@ -1228,25 +1353,227 @@ async function runLiveSiteSuite(cdp, origin) {
   }
 }
 
+async function runStageSuite(cdp, origin) {
+  const page = await openPage(cdp, { width: 1000, height: 800, dpr: 2 });
+  const { evaluate } = page;
+  const failures = [];
+  const expect = (ok, text) => {
+    if (!ok) failures.push(text);
+  };
+  const namedImages = async (name) => {
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree", {}, page.sessionId);
+    return nodes.filter((n) => !n.ignored && /^(image|img)$/i.test(n.role?.value ?? "") && n.name?.value === name).length;
+  };
+  const shoot = async (key) => {
+    const clip = await evaluate(`(() => { const r = window.__stageApi.parts(${JSON.stringify(key)}).root.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: 640, height: r.height, scale: 1 }; })()`);
+    return (await cdp.send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: true }, page.sessionId)).data;
+  };
+  /** Mean ink difference of two screenshots, as a share of the ink in the first. Edges differ by about 0.1, a wrong place or colour by more than 0.5. */
+  const inkDelta = (a, b) =>
+    evaluate(`(async () => {
+      const read = async (data) => {
+        const img = new Image();
+        img.src = "data:image/png;base64," + data;
+        await img.decode();
+        const ctx = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }).getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        return ctx.getImageData(0, 0, img.width, img.height).data;
+      };
+      const [a, b] = await Promise.all([read(${JSON.stringify(a)}), read(${JSON.stringify(b)})]);
+      let diff = 0, ink = 0;
+      for (let i = 1; i < a.length; i += 4) { diff += Math.abs(a[i] - b[i]); ink += Math.abs(a[i] - 0x1e); }
+      return diff / ink;
+    })()`);
+
+  try {
+    await page.setMedia([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+    await page.goto(`${origin}/__harness/stage.html`);
+    for (let i = 0; i < 100 && !(await evaluate(`window.__stageReady === true`)); i++) await sleep(50);
+    await sleep(200);
+
+    const rows = {};
+    for (const key of Object.keys(STAGE_SLOTS).flatMap((slot) => STAGE_KINDS.map((kind) => `${slot}-${kind}`))) {
+      const name = key.replace("-", " ");
+      const id = JSON.stringify(key);
+      await evaluate(`window.__stageApi.parts(${id}).root.scrollIntoView({ block: "center" })`);
+      const restShot = await shoot(key);
+      const names = [await namedImages(name)];
+      await evaluate(`void window.__stageApi.open(${id})`);
+      await evaluate(`window.__stageApi.watchShifts()`);
+
+      await evaluate(`window.__stageApi.seek(0)`);
+      const start = await evaluate(`window.__stageApi.check()`);
+      const delta = await inkDelta(restShot, await shoot(key));
+      names.push(await namedImages(name));
+
+      // The end of a story that holds is the held pose. The slot then changes its size.
+      await evaluate(`window.__stageApi.seek(1e6)`);
+      const held = await evaluate(`window.__stageApi.check()`);
+      names.push(await namedImages(name));
+      await evaluate(`window.__stageApi.unwatchShifts()`);
+      await evaluate(`window.__stageApi.resize("180px")`);
+      const narrow = await evaluate(`window.__stageApi.check()`);
+      await evaluate(`window.__stageApi.resize("")`);
+      const wide = await evaluate(`window.__stageApi.check()`);
+
+      await evaluate(`window.__stageApi.watchShifts()`);
+      const end = await evaluate(`window.__stageApi.close()`);
+      await evaluate(`window.__stageApi.unwatchShifts()`);
+      names.push(await namedImages(name));
+
+      expect(start.moved <= 0.01 && held.moved <= 0.01 && wide.moved <= 0.01, `${key}: the page moved by ${Math.max(start.moved, held.moved, wide.moved)} px`);
+      for (const [when, state] of Object.entries({ start, held, narrow, wide })) {
+        expect(state.covers, `${key}: the stage misses the picture at "${when}": ${state.stage} against ${state.painted}`);
+        expect(state.inPlace, `${key}: the picture left its slot at "${when}"`);
+      }
+      expect(delta <= 0.2, `${key}: the first frame differs from the picture by ${(100 * delta).toFixed(1)}% of its ink`);
+      expect(names.every((n) => n === 1), `${key}: images named "${name}" at rest, start, held, after: ${names}`);
+      expect(end.sameMarkup && end.sameLayout, `${key}: the slot is not the same after playback`);
+      expect(end.opacity === (key.startsWith("styled") ? "0.9" : "1"), `${key}: the picture ends with opacity ${end.opacity}`);
+      rows[key] = { movedPx: Math.max(start.moved, held.moved, wide.moved), ink: start.ink, firstFrameDelta: Number(delta.toFixed(4)), names: names.join() };
+    }
+
+    // A caption is not part of the drawing: it stays visible and in place.
+    await evaluate(`window.__stageApi.parts("captioned").root.scrollIntoView({ block: "center" })`);
+    const caption = await evaluate(`(async () => {
+      const api = window.__stageApi;
+      api.open("captioned");
+      await api.seek(0);
+      const { slot, stage, node } = api.parts("captioned");
+      const art = node.querySelector("svg");
+      const out = { figure: getComputedStyle(node).opacity, art: getComputedStyle(art).opacity, same: JSON.stringify(stage.getBoundingClientRect()) === JSON.stringify(art.getBoundingClientRect()), moved: api.check().moved };
+      return { ...out, ...api.close(), slotClean: !slot.querySelector("[data-fx-active]") };
+    })()`);
+    expect(caption.figure === "1" && caption.art === "0" && caption.same && caption.moved === 0 && caption.sameMarkup && caption.slotClean, `captioned: ${JSON.stringify(caption)}`);
+
+    // The colour follows a theme switch during a held pose, when the picture inherits it and when it uses a variable.
+    const theme = await evaluate(`(async () => {
+      const api = window.__stageApi, out = {};
+      for (const [how, css] of [["inherits", ""], ["variable", "var(--foreground)"], ["inline", "rgb(1, 2, 3)"], ["class", ""]]) {
+        const { node } = api.parts("block-svg");
+        const inline = node.getAttribute("style");
+        node.style.color = css;
+        if (how === "class") node.classList.add("red");
+        api.open("block-svg");
+        await api.seek(1e6);
+        const ink = () => getComputedStyle(api.parts("block-svg").stage).color;
+        const before = ink();
+        document.body.style.color = "rgb(9, 9, 9)";
+        document.documentElement.style.setProperty("--foreground", "rgb(9, 9, 9)");
+        if (how === "inline") node.style.color = "rgb(4, 5, 6)";
+        if (how === "class") node.classList.replace("red", "blue");
+        await api.frame();
+        out[how] = [before, ink()];
+        api.close();
+        document.body.style.color = "";
+        document.documentElement.style.removeProperty("--foreground");
+        node.setAttribute("style", inline);
+        node.classList.remove("blue");
+      }
+      return out;
+    })()`);
+    expect(theme.inherits.join() === "rgb(244, 236, 222),rgb(9, 9, 9)" && theme.variable.join() === theme.inherits.join(), `theme switch: ${JSON.stringify(theme)}`);
+    for (const how of ["inline", "class"]) expect(theme[how].join() === "rgb(1, 2, 3),rgb(4, 5, 6)", `colour change by the host, ${how}: ${JSON.stringify(theme[how])}`);
+
+    // A class can change the strength of the picture too. The picture does not show through, and gets no fade afterwards.
+    const faded = await evaluate(`(async () => {
+      const api = window.__stageApi;
+      const { node } = api.parts("block-svg");
+      const inline = node.getAttribute("style");
+      api.open("block-svg");
+      await api.seek(1e6);
+      node.classList.add("faded");
+      await api.frame();
+      const during = [api.parts("block-svg").stage, node].map((el) => getComputedStyle(el).opacity);
+      window.__case.detach();
+      const after = [getComputedStyle(node).opacity, node.getAttribute("style") === inline, node.getAnimations().length];
+      node.classList.remove("faded");
+      return [...during, ...after];
+    })()`);
+    expect(faded.join() === "0.4,0,0.4,true,0", `opacity from a class: ${JSON.stringify(faded)}`);
+
+    // A host that removes, replaces or re-addresses the picture ends the run before its own next task.
+    const replaced = await evaluate(`(async () => {
+      const api = window.__stageApi, out = {};
+      const change = {
+        remove: ({ node }) => node.remove(),
+        removeStyled: ({ node }) => node.remove(), // it has a transition
+        replace: ({ node }) => node.replaceWith(Object.assign(document.createElement("b"), { textContent: "new" })),
+        clear: ({ slot }) => slot.replaceChildren(),
+        url: ({ node }) => node.querySelector("use").setAttribute("href", "/styles/command-space-ink/artwork/chats-v3.svg#ink"),
+        xlink: ({ node }) => node.querySelector("use").setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#x"),
+      };
+      for (const [how, act] of Object.entries(change)) {
+        const key = how === "removeStyled" ? "styled-svg" : "block-svg";
+        const { slot, node } = api.parts(key), copy = node.cloneNode(true);
+        const { player, detach } = api.open(key);
+        const inline = node.getAttribute("style");
+        await player.playSlot(slot);
+        act({ slot, node });
+        const after = slot.querySelectorAll("*").length - slot.querySelectorAll("[data-fx-active], [data-fx-active] *").length;
+        await Promise.resolve();
+        out[how] = { ended: player.getStats().activeRuns === 0 && !slot.querySelector("[data-fx-active]"), hostContentKept: slot.querySelectorAll("*").length === after, inlineKept: node.getAttribute("style") === inline };
+        detach();
+        slot.replaceChildren(copy);
+      }
+      return out;
+    })()`);
+    for (const [how, r] of Object.entries(replaced)) expect(r.ended && r.hostContentKept && r.inlineKept, `host change "${how}": ${JSON.stringify(r)}`);
+
+    const cls = await evaluate(`window.__stageApi.shifts()`);
+    expect(cls === 0, `layout shift score of playback: ${cls}`);
+    expect(page.network.failed.length + page.network.consoleErrors.length + page.network.pageErrors.length === 0, `errors: ${[...page.network.failed, ...page.network.consoleErrors, ...page.network.pageErrors]}`);
+
+    // The rig cannot load, then can. The picture stays, one error is logged, and the next play works.
+    const retry = await openPage(cdp, { width: 1000, height: 800 });
+    let recovery;
+    try {
+      await cdp.send("Network.setBlockedURLs", { urls: ["*svg-rig.mjs*"] }, retry.sessionId);
+      await retry.goto(`${origin}/__harness/stage.html`);
+      for (let i = 0; i < 100 && !(await retry.evaluate(`window.__stageReady === true`)); i++) await sleep(50);
+      const play = `(async () => { const { player, slot } = window.__case; const run = await player.playSlot(slot); return { played: Boolean(run), opacity: getComputedStyle(window.__stageApi.parts("block-svg").node).opacity }; })()`;
+      await retry.evaluate(`void window.__stageApi.open("block-svg")`);
+      const blocked = await retry.evaluate(play);
+      const logged = retry.network.consoleErrors.length;
+      await cdp.send("Network.setBlockedURLs", { urls: [] }, retry.sessionId);
+      recovery = { blocked, logged, after: await retry.evaluate(play) };
+    } finally {
+      await retry.close();
+    }
+    expect(!recovery.blocked.played && recovery.blocked.opacity === "1" && recovery.logged === 1 && recovery.after.played, `rig that fails once: ${JSON.stringify(recovery)}`);
+
+    return { pass: failures.length === 0, failures, cases: Object.keys(rows).length, rows, caption, theme, faded, replaced, recovery, cls };
+  } finally {
+    await page.close();
+  }
+}
+
+const SUITES = {
+  stress200: runStress200Suite,
+  firstPaintBytes: runFirstPaintBytesSuite,
+  fallback: runFallbackSuite,
+  email: runEmailSuite,
+  liveSite: runLiveSiteSuite,
+  stage: runStageSuite,
+};
+
+function selectedSuites(argv) {
+  const at = argv.indexOf("--only");
+  if (at < 0) return Object.keys(SUITES);
+  const names = (argv[at + 1] ?? "").split(",").map((name) => name.trim());
+  const unknown = names.filter((name) => !Object.hasOwn(SUITES, name));
+  if (unknown.length) throw new Error(`Unknown suite "${unknown.join(", ")}". Use: ${Object.keys(SUITES).join(", ")}`);
+  return names;
+}
+
 async function main() {
+  const names = selectedSuites(process.argv.slice(2));
   const server = await startHarnessServer();
   const browser = await launchBrowser();
   try {
-    const stress200 = await runStress200Suite(browser.cdp, server.origin);
-    const firstPaintBytes = await runFirstPaintBytesSuite(browser.cdp, server.origin);
-    const fallback = await runFallbackSuite(browser.cdp, server.origin);
-    const email = await runEmailSuite(browser.cdp, server.origin);
-    const liveSite = await runLiveSiteSuite(browser.cdp, server.origin);
-
-    const summary = {
-      ok: stress200.pass && firstPaintBytes.pass && fallback.pass && email.pass && liveSite.pass,
-      browser: browser.version.product,
-      stress200,
-      firstPaintBytes,
-      fallback,
-      email,
-      liveSite,
-    };
+    const results = {};
+    for (const name of names) results[name] = await SUITES[name](browser.cdp, server.origin);
+    const summary = { ok: Object.values(results).every((r) => r.pass), browser: browser.version.product, ...results };
     console.log(JSON.stringify(summary, null, 2));
     if (!summary.ok) process.exitCode = 1;
   } finally {
