@@ -289,17 +289,16 @@ function positive(value, option) {
         throw new RangeError(`${option} must be finite and positive`);
     return value;
 }
-/** @internal The integer CSS width that every size rule uses. */
+/** @internal */
 export function roundTargetWidth(targetWidth) {
     return Math.max(1, Math.round(positive(targetWidth, "targetWidth")));
 }
-/** @internal Micro compositions stay small, and full scenes stay legible. */
+/** @internal */
 export function widthFits(format, displayWidth) {
     return format === "micro-spot" ? displayWidth <= 96 : displayWidth > 72;
 }
 /**
  * Auto selects WebP. A PNG fallback and the original master URL remain available.
- * The fallback of a light PNG is a light PNG too: the next larger published width, or the next smaller one at the top.
  * When `targetWidth` is provided, its rounded integer CSS pixel width
  * (`Math.max(1, Math.round(targetWidth))`) is validated against micro-spot (`<= 96`)
  * and full-scene (`> 72`) bounds; out-of-bounds values throw a `RangeError`.
@@ -320,8 +319,7 @@ export function selectIllustrationVariant(ref, options = {}) {
         }
     }
     const displayHeight = Math.round(displayWidth * 0.75);
-    const requestedDensity = Math.min(4, Math.max(1, positive(dpr, "dpr")));
-    const density = options.saveData ? 1 : requestedDensity;
+    const density = Math.min(options.saveData ? 1 : 4, Math.max(1, positive(dpr, "dpr")));
     const widths = illustrationVariantWidths[format];
     const width = widths.find(w => w >= displayWidth * density) ?? widths[widths.length - 1];
     const mediaFormat = requested === "auto" ? "webp" : requested;
@@ -332,9 +330,8 @@ export function selectIllustrationVariant(ref, options = {}) {
     const { base, variants } = assetDirectories(options);
     const masterRasterSrc = `${base}/${asset.rasterSrc.split("/").at(-1)}`;
     const png = rasterPath(variants, name, width, "png", tone);
-    // The master is dark ink on opaque paper, so a light PNG falls back to another width of the same drawing.
-    const step = widths.indexOf(width);
-    const pngFallback = tone === "ink" ? masterRasterSrc : rasterPath(variants, name, widths[step + 1] ?? widths[step - 1], "png", tone);
+    // The master is dark ink on opaque paper, so a light PNG falls back to the next larger light PNG, or the next smaller.
+    const spare = widths.find(w => w > width) ?? widths[widths.length - 2];
     const vector = mediaFormat === "svg" || mediaFormat === "svg-optimized";
     const svgBase = mediaFormat === "svg" ? base : `${variants}/svg`;
     const src = vector ? `${svgBase}/${asset.src.split("/").at(-1)}` : rasterPath(variants, name, width, mediaFormat, tone);
@@ -344,7 +341,7 @@ export function selectIllustrationVariant(ref, options = {}) {
         naturalWidth: vector ? asset.width : width,
         naturalHeight: vector ? asset.height : width * 0.75,
         dpr: density, mediaFormat, tone, src,
-        fallbackSrc: mediaFormat === "png" ? pngFallback : png,
+        fallbackSrc: mediaFormat !== "png" ? png : tone === "ink" ? masterRasterSrc : rasterPath(variants, name, spare, "png", tone),
         masterRasterSrc, license: CATALOG_LICENSE, catalogVersion: CATALOG_VERSION,
     };
 }
@@ -355,8 +352,7 @@ export function buildIllustrationSrcSet(ref, options = {}) {
         throw new Error("A srcset requires webp or png");
     const { name, format: composition, displayWidth, naturalWidth, tone } = selectIllustrationVariant(ref, options);
     const { variants } = assetDirectories(options);
-    const offered = illustrationVariantWidths[composition].filter(width => !options.saveData || width <= naturalWidth);
-    const srcSet = offered.map(width => {
+    const srcSet = illustrationVariantWidths[composition].filter(width => !options.saveData || width <= naturalWidth).map(width => {
         const path = rasterPath(variants, name, width, format, tone).replace(/[\s,]/g, encodeURIComponent);
         return `${path} ${width}w`;
     }).join(", ");

@@ -75,8 +75,8 @@ function renderMaskElement(variant: IllustrationVariant, label: string | undefin
     aria-label={label}
     role={label ? "img" : undefined}
   >
-    {/* An update that drops maskImage clears it but does not set an equal mask again, which leaves a solid box. The key remounts instead. */}
-    <span key={imageSet ?? mask} style={{
+    {/* React clears a dropped maskImage without setting an equal mask again: a solid box. The key remounts instead. */}
+    <span key={imageSet || mask} style={{
       display: "block", aspectRatio: "4 / 3", backgroundColor: "currentColor", forcedColorAdjust: "preserve-parent-color",
       WebkitPrintColorAdjust: "exact", printColorAdjust: "exact", WebkitMask: mask, mask, ...(imageSet ? { maskImage: imageSet } : undefined),
     }} />

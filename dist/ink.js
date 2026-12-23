@@ -29,7 +29,7 @@ function renderMaskElement(variant, label, props) {
     return _jsx("span", { style: { ...frameStyle(variant.size, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }, "data-illustration-frame": variant.size, "data-illustration": variant.name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, children: _jsx("span", { style: {
                 display: "block", aspectRatio: "4 / 3", backgroundColor: "currentColor", forcedColorAdjust: "preserve-parent-color",
                 WebkitPrintColorAdjust: "exact", printColorAdjust: "exact", WebkitMask: mask, mask, ...(imageSet ? { maskImage: imageSet } : undefined),
-            } }, imageSet ?? mask) });
+            } }, imageSet || mask) });
 }
 /** Raster frames manage img error state. A different source remounts this component. */
 class RasterIllustration extends Component {

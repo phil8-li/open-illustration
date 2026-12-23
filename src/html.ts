@@ -46,22 +46,19 @@ export function pictureSources({ name, darkTone = "light-ink", ...options }: Ill
   return darkTone === "none" || options.tone === "light-ink" ? sources(false) : [...sources(true), ...sources(false)]
 }
 
-/** @internal A quoted CSS url(). An HTML attribute still needs `escapeHtml` around it. */
+/** @internal An HTML attribute still needs `escapeHtml` around it. */
 export function cssUrl(url: string) {
   return `url("${url.replace(/["\\\n\r\f]/g, encodeURIComponent)}")`
 }
 
-/** @internal The 1x mask, and an image-set() when a denser screen needs another file. */
+/** @internal The 1x mask, and an image-set() for denser screens. */
 export function maskImages({ name, ...options }: IllustrationHtmlOptions) {
-  // A file that serves several densities keeps the highest one, so no screen skips it for a larger file.
-  const files = new Map<string, number>()
-  for (const dpr of options.saveData ? [1] : [1, 2, 3]) {
-    files.set(cssUrl(selectIllustrationVariant(name, { ...options, dpr, format: "webp" }).src), dpr)
-  }
+  // A file that serves several densities keeps the highest, so no screen skips it for a larger file.
+  const files = new Map([1, 2, 3].map(dpr => [cssUrl(selectIllustrationVariant(name, { ...options, dpr, format: "webp" }).src), dpr]))
   const [first] = files.keys()
   return {
     mask: `${first} center/100% 100% no-repeat`,
-    imageSet: files.size > 1 ? `image-set(${[...files].map(([url, dpr]) => `${url} ${dpr}x`).join(",")})` : undefined,
+    imageSet: files.size > 1 && `image-set(${[...files].map(([url, dpr]) => `${url} ${dpr}x`)})`,
   }
 }
 
@@ -85,13 +82,12 @@ export function renderIllustrationHtml(options: IllustrationHtmlOptions) {
       + `<use href="${escapeHtml(src)}#ink"/></svg>`
   } else if (delivery === "mask") {
     const { mask, imageSet } = maskImages(options)
-    const paint = escapeHtml("background-color:currentColor;forced-color-adjust:preserve-parent-color;"
-      + `-webkit-print-color-adjust:exact;print-color-adjust:exact;-webkit-mask:${mask};mask:${mask}`
-      + (imageSet ? `;mask-image:${imageSet}` : ""))
-    // Forced colours reach the mask only from a parent, so a fixed colour sits on its own element.
-    html = variant.tone === "light-ink"
-      ? `<span style="${frame};color:#f4ecde" ${aria}${extra}${fallback}><span style="display:block;aspect-ratio:4/3;${paint}"></span></span>`
-      : `<span style="${frame};${paint}" ${aria}${extra}${fallback}></span>`
+    const paint = `background-color:currentColor;forced-color-adjust:preserve-parent-color;-webkit-print-color-adjust:exact;print-color-adjust:exact`
+      + escapeHtml(`;-webkit-mask:${mask};mask:${mask}${imageSet ? `;mask-image:${imageSet}` : ""}`)
+    // Forced colours reach a mask only from a parent, so a fixed colour needs its own element.
+    const [color, inner] = variant.tone === "light-ink"
+      ? ["color:#f4ecde", `<span style="display:block;aspect-ratio:4/3;${paint}"></span>`] : [paint, ""]
+    html = `<span style="${frame};${color}" ${aria}${extra}${fallback}>${inner}</span>`
   } else {
     const img = `<img src="${escapeHtml(src)}" ${dimensions} ${attributes} loading="${escapeHtml(loading)}" decoding="${escapeHtml(decoding)}"`
       + ` style="${frame}"${delivery === "picture" ? "" : extra}${fallback}>`
