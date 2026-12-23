@@ -65,11 +65,25 @@ function runAll(callbacks, ...args) {
   }
 }
 
-/**
- * Execution context passed to each story's `animate(stage, ctx)`.
- * Owns one authoritative timeline (`currentTime` in `[0, duration]`) so WAAPI animations
- * and custom SVG attribute/mask/reveal tweens never drift out of phase.
- */
+/** A stage without `layOver` was built by the caller and has its own size: it takes the picture's place in the layout. */
+function layInstead(svg, slot, node, onReplaced) {
+  const { style } = node;
+  const old = [style.getPropertyValue("display"), style.getPropertyPriority("display")];
+  slot.insertBefore(svg, slot.firstChild);
+  style.setProperty("display", "none", "important");
+  const changes = typeof MutationObserver === "function" && new MutationObserver(() => node.parentNode === slot || onReplaced());
+  if (changes) changes.observe(slot, { childList: true });
+  return {
+    remove() {
+      if (changes) changes.disconnect();
+      svg.remove();
+      style.setProperty("display", ...old);
+      if (!node.getAttribute("style")) node.removeAttribute("style");
+    },
+  };
+}
+
+/** The `ctx` of a story's `animate(stage, ctx)`. One clock, `currentTime`, drives everything, so nothing drifts apart. */
 export class IllustrationRun {
   constructor(slot, staticNode, stage, story, playbackRate = 1) {
     this.slot = slot;
@@ -77,7 +91,7 @@ export class IllustrationRun {
     this.stage = stage;
     this.story = story;
     this.duration = Math.max(1, story.duration || 1000);
-    this.baseRate = Math.max(0.05, playbackRate);
+    this.baseRate = Math.max(0.05, playbackRate) || 1;
     this.holds = Boolean(story.holds);
     this.waapis = [];
     this.tweens = []; // { duration, delay, onUpdate }
@@ -96,10 +110,17 @@ export class IllustrationRun {
     this._tick = this._tick.bind(this);
     this._over = false;
 
+    // The callbacks of the run before can take the picture away or start another run. Then this one never shows.
     runOnSlot.get(slot)?.cancel();
-    runOnSlot.set(slot, this);
+    if (runOnSlot.has(slot) || staticNode.parentNode !== slot) {
+      this._over = true;
+      this.state = "cancelled";
+      return;
+    }
     stage.svg.dataset.fxActive = "true";
-    this._overlay = stage.layOver(slot, staticNode, () => this.cancel());
+    const place = [slot, staticNode, () => this.cancel()];
+    this._overlay = stage.layOver ? stage.layOver(...place) : layInstead(stage.svg, ...place);
+    runOnSlot.set(slot, this);
   }
 
   actor(name) {
@@ -128,7 +149,7 @@ export class IllustrationRun {
     });
   }
 
-  /** Register a paused WAAPI effect driven strictly by the run's authoritative clock. */
+  /** Add a paused WAAPI effect that the clock of the run moves. */
   waapi(target, keyframes, opts = {}) {
     const el = typeof target === "string" ? this.actor(target) : target;
     if (!el) return null;
@@ -147,10 +168,7 @@ export class IllustrationRun {
     return anim;
   }
 
-  /**
-   * Progressive stroke-reveal clip sweep (keeps full brush-pen contour weight in every frame).
-   * Driven synchronously from the authoritative clock so pencil tip & ink line stay 100% locked.
-   */
+  /** Uncover a stroke with a clip, so that its line keeps its weight in every frame. */
   sweepReveal(name, { axis = "width", from = 0, to, duration = 600, delay = 0, ease = "draw", retractFirst = false } = {}) {
     const rect = this.revealRect(name);
     if (!rect) return null;
@@ -175,7 +193,7 @@ export class IllustrationRun {
     });
   }
 
-  /** Smooth stroke-dasharray draw for optional source-anchored Rung-2 ink strokes. */
+  /** Draw an extra stroke with a dash. */
   drawExtra(name, { duration = 380, delay = 0, ease = "draw" } = {}) {
     const pathEl = this.extra(name);
     if (!pathEl || typeof pathEl.getTotalLength !== "function") return null;
@@ -207,7 +225,7 @@ export class IllustrationRun {
     });
   }
 
-  /** Register a deterministic clock-driven SVG attribute/mask/clip updater. */
+  /** Call `onUpdate` with the progress at each clock step, for attributes, masks and clips. */
   tween({ duration = this.story.duration, delay = 0, onUpdate }) {
     const dur = Math.max(1, duration || 1);
     if (delay + dur > this.duration) this.duration = delay + dur;
@@ -216,9 +234,9 @@ export class IllustrationRun {
     return entry;
   }
 
-  /** Synchronously render every WAAPI transform and SVG tween at absolute story time `ms`. */
+  /** Show the scene at story time `ms`. */
   renderAt(ms) {
-    const t = Math.max(0, Math.min(this.duration, ms));
+    const t = Math.max(0, Math.min(this.duration, ms)) || 0; // NaN is the start
     this.currentTime = t;
     for (const anim of this.waapis) {
       try {
@@ -329,7 +347,7 @@ export class IllustrationRun {
     }
   }
 
-  /** Pause and seek every transform, mask, and reveal deterministically to `ms`. */
+  /** Pause, and show the scene at `ms`. */
   seek(ms) {
     if (this._over) return;
     this._stopLoop();
@@ -337,7 +355,7 @@ export class IllustrationRun {
     this.renderAt(ms);
   }
 
-  /** Re-enter forward smoothly from current playhead if pointer returns mid-reverse. */
+  /** Play forward again from where the way back is. */
   resumeForward() {
     if (!this.holds) return;
     if (this.state === "reversing" || this.state === "paused" || this.state === "seeking") {
@@ -348,7 +366,7 @@ export class IllustrationRun {
     }
   }
 
-  /** Reverse a held story from its exact current time at `1.4x` speed back to rest. */
+  /** Play a held story back to rest, `LEAVE_RATE` times faster. */
   release({ force = false } = {}) {
     if (!this.holds || this.state === "reversing" || this.state === "finished" || this.state === "cancelled") {
       return;
@@ -371,7 +389,7 @@ export class IllustrationRun {
   }
 
   setRate(rate) {
-    this.baseRate = Math.max(0.05, rate);
+    this.baseRate = Math.max(0.05, rate) || this.baseRate;
     if (this.state === "running" || this.state === "reversing") {
       this._anchorTime = this.currentTime;
       this._anchorTs = null;
@@ -404,9 +422,7 @@ export class IllustrationRun {
   }
 }
 
-/**
- * Manages interactive playback across a gallery of illustration tiles.
- */
+/** Plays the scenes of a page: which slot may play, when, and what ends it. */
 export class IllustrationMotionPlayer {
   constructor(storiesByKey = {}, { baseUrl = ".", pauseOffscreen = true, respectVisibility = true, lowPower = savesData } = {}) {
     this.stories = storiesByKey;
@@ -435,7 +451,7 @@ export class IllustrationMotionPlayer {
     this._offscreenSlots = new Set();
     this._observedSlots = new Set();
 
-    // Subscribe to live prefers-reduced-motion changes so active runs stop immediately.
+    // Runs end when the reader asks for reduced motion.
     this._rmQuery = null;
     this._onRmChange = null;
     if (typeof window !== "undefined" && window.matchMedia) {
@@ -450,7 +466,7 @@ export class IllustrationMotionPlayer {
       }
     }
 
-    // Subscribe to document visibility changes so hidden tabs burn zero rAF CPU and never time-jump.
+    // A hidden tab runs no frames, and the clock does not jump when it comes back.
     this._onVisibilityChange = null;
     if (this.respectVisibility && typeof document !== "undefined" && typeof document.addEventListener === "function") {
       this._onVisibilityChange = () => {
@@ -459,7 +475,7 @@ export class IllustrationMotionPlayer {
       document.addEventListener("visibilitychange", this._onVisibilityChange);
     }
 
-    // Observe bound slots when IntersectionObserver is available so offscreen slots stop cleanly.
+    // A slot that leaves the screen stops.
     this._io = null;
     if (this.pauseOffscreen && typeof IntersectionObserver !== "undefined") {
       this._io = new IntersectionObserver(
@@ -546,11 +562,7 @@ export class IllustrationMotionPlayer {
   }
 
   _clearAllTimers() {
-    for (const [tid, meta] of [...this._activeTimers.entries()]) {
-      cancelTimeout(tid);
-      if (meta.map.get(meta.host) === tid) meta.map.delete(meta.host);
-      this._activeTimers.delete(tid);
-    }
+    for (const { map, host } of [...this._activeTimers.values()]) this._clearHostTimer(map, host);
   }
 
   _getHostsForSlot(slot) {
@@ -572,6 +584,12 @@ export class IllustrationMotionPlayer {
     return false;
   }
 
+  /** The pointer left the last host of this slot: drop a build that only the hover asked for, and play a held scene back. */
+  _endHover(slot, keepRun = false) {
+    if (this.pendingBuilds.get(slot)?.intent === "hover") this._deletePendingBuild(slot);
+    if (!keepRun) this.activeRuns.get(slot)?.release();
+  }
+
   _clearSlotClickHoldTimers(slot) {
     this._clearHostTimer(this.clickHoldTimers, slot);
   }
@@ -586,22 +604,16 @@ export class IllustrationMotionPlayer {
   _handleVisibilityChange() {
     if (this._destroyed) return;
     if (isDocumentHidden()) {
-      // Clear pending hover intent timers so hidden tabs never start new runs.
-      for (const [tid, meta] of [...this._activeTimers.entries()]) {
-        if (meta.map === this.intentTimers) {
-          cancelTimeout(tid);
-          if (meta.map.get(meta.host) === tid) meta.map.delete(meta.host);
-          this._activeTimers.delete(tid);
-        }
+      // Nothing new starts in a hidden tab: not from a timer, not from a build.
+      for (const { map, host } of [...this._activeTimers.values()]) {
+        if (map === this.intentTimers) this._clearHostTimer(map, host);
       }
-      // Invalidate non-seek in-flight builds so async completions while hidden never start rAF.
       for (const slot of [...this._pendingBuildSlots]) {
         const pending = this.pendingBuilds.get(slot);
         if (!pending || pending.intent !== "seek") {
           this._deletePendingBuild(slot);
         }
       }
-      // Pause running/reversing animations immediately so zero rAF CPU burns while hidden.
       for (const slot of [...this._activeSlotSet]) {
         const run = this.activeRuns.get(slot);
         if (!run) continue;
@@ -609,7 +621,7 @@ export class IllustrationMotionPlayer {
           run.pause();
           this._visibilityPausedSlots.add(slot);
         } else if (run.state === "held") {
-          // If a click-replay hold countdown was active, restore immediately so no timer lingers.
+          // The countdown of a click must not run on.
           if (this.clickHoldTimers.has(slot)) {
             this._clearHostTimer(this.clickHoldTimers, slot);
             this.stopSlot(slot);
@@ -617,18 +629,13 @@ export class IllustrationMotionPlayer {
         }
       }
     } else {
-      if (!this.enabled || prefersReducedMotion()) {
-        this._visibilityPausedSlots.clear();
-        return;
-      }
       for (const slot of [...this._visibilityPausedSlots]) {
         this._visibilityPausedSlots.delete(slot);
-        if (!slot.isConnected) continue;
-        if (this.pauseOffscreen && this._offscreenSlots.has(slot)) continue;
         const run = this.activeRuns.get(slot);
-        if (run && run.state === "paused") {
-          run.resume();
-        }
+        if (run?.state !== "paused") continue;
+        // The rules can change while the tab is hidden. A run that may not go on ends: it must not stay frozen.
+        if (this._mayPlay(slot)) run.resume();
+        else run.cancel();
       }
     }
   }
@@ -657,7 +664,7 @@ export class IllustrationMotionPlayer {
   }
 
   setPlaybackRate(rate) {
-    this.playbackRate = Math.max(0.05, rate);
+    this.playbackRate = Math.max(0.05, rate) || this.playbackRate;
     for (const slot of this._activeSlotSet) {
       const run = this.activeRuns.get(slot);
       if (run) run.setRate(this.playbackRate);
@@ -689,8 +696,7 @@ export class IllustrationMotionPlayer {
   bindHost(host, slot, storyKey) {
     if (this._destroyed || !host || !slot || !this._canBindStory(storyKey)) return () => {};
 
-    // Replace any prior binding for the exact same (host, slot) pair BEFORE reading
-    // firstElementChild so an active animation restores the real static node first.
+    // The same pair again replaces its old binding, and ends its run.
     const existingForSlot = this._slotBindings.get(slot);
     if (existingForSlot) {
       for (const prev of [...existingForSlot]) {
@@ -713,9 +719,6 @@ export class IllustrationMotionPlayer {
       this._observedSlots.add(slot);
       this._io.observe(slot);
     }
-
-    const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const listenerOpts = ac ? { signal: ac.signal } : undefined;
 
     const onEnter = (e) => {
       if (this._destroyed) return;
@@ -743,27 +746,17 @@ export class IllustrationMotionPlayer {
     const onLeave = () => {
       this._hoveredHosts.delete(host);
       this._clearHostTimer(this.intentTimers, host);
-      // Invalidate any in-flight async hover stage build so it never strands a held pose (P1.3),
-      // while preserving hover state if another bound host on the same slot is still hovered.
-      if (!this._isSlotHovered(slot)) {
-        const pending = this.pendingBuilds.get(slot);
-        if (pending && pending.intent === "hover") {
-          this._deletePendingBuild(slot);
-        }
-        const run = this.activeRuns.get(slot);
-        if (run && run.holds) run.release();
-      }
+      if (!this._isSlotHovered(slot)) this._endHover(slot);
     };
 
-    host.addEventListener("pointerenter", onEnter, listenerOpts);
-    host.addEventListener("pointerleave", onLeave, listenerOpts);
+    host.addEventListener("pointerenter", onEnter);
+    host.addEventListener("pointerleave", onLeave);
 
     let unbound = false;
     const unbind = () => {
       if (unbound) return;
       unbound = true;
 
-      ac?.abort();
       host.removeEventListener?.("pointerenter", onEnter);
       host.removeEventListener?.("pointerleave", onLeave);
 
@@ -808,14 +801,7 @@ export class IllustrationMotionPlayer {
         delete slot._oiStaticNode;
         delete slot._oiStoryKey;
       } else if (wasHovered && !this._isSlotHovered(slot)) {
-        const pending = this.pendingBuilds.get(slot);
-        if (pending && pending.intent === "hover") {
-          this._deletePendingBuild(slot);
-        }
-        if (!this.clickHoldTimers.has(slot)) {
-          const run = this.activeRuns.get(slot);
-          if (run && run.holds) run.release();
-        }
+        this._endHover(slot, this.clickHoldTimers.has(slot));
       }
     };
 
@@ -855,68 +841,68 @@ export class IllustrationMotionPlayer {
     }
 
     const token = Symbol("build");
-    const effectiveIntent = seekMs !== null ? "seek" : intent;
-    this._setPendingBuild(slot, { token, intent: effectiveIntent });
+    this._setPendingBuild(slot, { token, intent: seekMs !== null ? "seek" : intent });
+    const isCurrent = () => this.pendingBuilds.get(slot)?.token === token;
     let stage;
     try {
       const { buildStage } = await loadRig();
       stage = await buildStage(story, { baseUrl: this.baseUrl });
     } catch (err) {
-      if (this.pendingBuilds.get(slot)?.token === token) {
-        this._deletePendingBuild(slot);
-      }
+      if (isCurrent()) this._deletePendingBuild(slot);
       console.error(`[open-illustration] Failed to build stage for "${storyKey}":`, err);
       return null;
     }
 
-    // Recheck ownership, attachment, enabled state, visibility, offscreen, and reduced-motion preference after async build
-    const pending = this.pendingBuilds.get(slot);
-    if (!pending || pending.token !== token) return null;
-    this._deletePendingBuild(slot);
-    if (!this._mayPlay(slot, seekMs !== null)) return null;
-    if (effectiveIntent === "hover" && !this._isSlotHovered(slot)) return null;
-    const staticNode = this._pictureOf(slot);
+    // Everything can change during the build.
+    const isAllowed = () =>
+      isCurrent() && this._mayPlay(slot, seekMs !== null) && (seekMs !== null || intent !== "hover" || this._isSlotHovered(slot));
+    // End the run of another player first: its callbacks can change the picture, the slot and this player.
+    if (isAllowed()) runOnSlot.get(slot)?.cancel();
+    const staticNode = isAllowed() ? this._pictureOf(slot) : null;
+    if (isCurrent()) this._deletePendingBuild(slot);
     if (!staticNode) return null;
 
-    const run = new IllustrationRun(slot, staticNode, stage, story, this.playbackRate);
-    this.activeRuns.set(slot, run);
-    this._activeSlotSet.add(slot);
-    // Register cleanup BEFORE story.animate() so failed init never leaks state
-    run.onDone(() => {
-      this._clearSlotClickHoldTimers(slot);
-      this._visibilityPausedSlots.delete(slot);
-      if (this.activeRuns.get(slot) === run) {
-        this.activeRuns.delete(slot);
-        this._activeSlotSet.delete(slot);
-      }
-    });
-
-    if (seekMs === null && releaseAfterHold && run.holds) {
-      // Schedule release countdown strictly upon actual arrival in `held` (fixes wall-clock timer drift at 0.25x!)
-      run.onHeld(() => {
-        if (this._destroyed) return;
-        this._setHostTimer(
-          this.clickHoldTimers,
-          slot,
-          () => {
-            if (
-              !this._isSlotHovered(slot) &&
-              this.activeRuns.get(slot) === run &&
-              run.state === "held"
-            ) {
-              if (this.respectVisibility && isDocumentHidden()) {
-                run.cancel();
-              } else {
-                run.release();
-              }
-            }
-          },
-          CLICK_HOLD_AFTER_MS
-        );
-      });
-    }
-
+    let run;
     try {
+      run = new IllustrationRun(slot, staticNode, stage, story, this.playbackRate);
+      if (run._over) return null;
+      this.activeRuns.set(slot, run);
+      this._activeSlotSet.add(slot);
+      // Before `animate`, which can throw.
+      run.onDone(() => {
+        this._clearSlotClickHoldTimers(slot);
+        this._visibilityPausedSlots.delete(slot);
+        if (this.activeRuns.get(slot) === run) {
+          this.activeRuns.delete(slot);
+          this._activeSlotSet.delete(slot);
+        }
+      });
+
+      if (seekMs === null && releaseAfterHold && run.holds) {
+        // The countdown starts at the held pose, at any playback rate.
+        run.onHeld(() => {
+          if (this._destroyed) return;
+          this._setHostTimer(
+            this.clickHoldTimers,
+            slot,
+            () => {
+              if (
+                !this._isSlotHovered(slot) &&
+                this.activeRuns.get(slot) === run &&
+                run.state === "held"
+              ) {
+                if (this.respectVisibility && isDocumentHidden()) {
+                  run.cancel();
+                } else {
+                  run.release();
+                }
+              }
+            },
+            CLICK_HOLD_AFTER_MS
+          );
+        });
+      }
+
       story.animate(stage, run);
       if (seekMs !== null) {
         run.seek(seekMs);
@@ -925,7 +911,7 @@ export class IllustrationMotionPlayer {
       }
     } catch (err) {
       console.error(`[open-illustration] Failed to animate "${storyKey}":`, err);
-      run.cancel();
+      run?.cancel();
       return null;
     }
 

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { clearAssetCaches } from "../animation/engine/svg-rig.mjs";
-import { IllustrationMotionPlayer, INTENT_MS } from "../animation/engine/player.mjs";
+import { IllustrationMotionPlayer, IllustrationRun, INTENT_MS } from "../animation/engine/player.mjs";
 import { attachIllustrationAnimation, clearStoryCache, createLazyIllustrationPlayer } from "../animation/lazy.mjs";
 
 /**
@@ -214,22 +215,24 @@ function createPage({ reducedMotion = false, saveData } = {}) {
     if (own && own !== "inherit") return resolved(own);
     return (inherits || own) && node.parentNode ? computed(node.parentNode, name, initial, inherits) : initial;
   };
+  // As in a browser: a node outside the page has no computed values.
+  const live = (node, name, ...rest) => (node.isConnected ? computed(node, name, ...rest) : "");
   const globals = {
     window,
     document,
     navigator: saveData === undefined ? {} : { connection: { saveData } },
     getComputedStyle: (node) => ({
       get color() {
-        return computed(node, "color", "rgb(0, 0, 0)", true);
+        return live(node, "color", "rgb(0, 0, 0)", true);
       },
       get opacity() {
-        return computed(node, "opacity", "1", false);
+        return live(node, "opacity", "1", false);
       },
       get position() {
-        return computed(node, "position", "static", false);
+        return live(node, "position", "static", false);
       },
       get transitionDuration() {
-        return node.style.getPropertyValue("transition") === "none" ? "0s" : computed(node, "transition-duration", "0s", false);
+        return node.style.getPropertyValue("transition") === "none" ? "0s" : live(node, "transition-duration", "0s", false);
       },
     }),
     MutationObserver: class extends Watcher {
@@ -298,8 +301,9 @@ function createPage({ reducedMotion = false, saveData } = {}) {
       for (const fn of [...document.onHide]) fn();
     },
     reduceMotion(value) {
-      reduced = value;
-      for (const fn of [...media.onChange]) fn({ matches: value });
+      reduced = Boolean(value);
+      // "silent": a browser can hold the event back while the tab is hidden.
+      if (value !== "silent") for (const fn of [...media.onChange]) fn({ matches: value });
     },
     left: () => ({
       frames: frames.size,
@@ -459,6 +463,32 @@ test("a host transition does not fade the picture in or out", () =>
     assert.equal(art.style.getPropertyValue("transition"), "none");
     run.cancel();
     assert.equal(art.getAttribute("style"), null);
+
+    // The host takes the picture off the page: it can use it again somewhere else, so nothing of ours may stay on it.
+    await player.playSlot(slot);
+    art.remove();
+    await nextTurn();
+    assert.equal(art.getAttribute("style"), null);
+    player.destroy();
+  }));
+
+test("a class that changes the opacity of the picture during playback changes the stage", () =>
+  withPage({}, async (page) => {
+    const art = page.el("img", { src: "/x.png", css: { opacity: "0.9", "transition-duration": "0.3s" } });
+    const { host, slot } = page.tile(art);
+    const player = makePlayer();
+    player.bindHost(host, slot, KEY);
+    const run = await player.playSlot(slot);
+    const strength = () => stagesIn(slot)[0].style.getPropertyValue("opacity");
+    assert.equal(strength(), "0.9");
+    for (const [node, value] of [[art, "0.4"], [slot, "0.7"]]) {
+      art.css.opacity = value;
+      node.setAttribute("class", `dim-${value}`);
+      await nextTurn();
+      assert.deepEqual([strength(), art.style.getPropertyValue("opacity"), art.style.getPropertyValue("transition")], [value, "0", "none"]);
+    }
+    run.cancel();
+    assert.equal(art.getAttribute("style"), null);
     player.destroy();
   }));
 
@@ -548,6 +578,182 @@ test("two players on one slot show one stage, and one can leave without breaking
     a.destroy();
     assert.deepEqual(slot.children, [art]);
     assert.equal(art.getAttribute("style"), null);
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a callback of the run before can change the slot while the next run starts", () =>
+  withPage({}, async (page) => {
+    const other = "ink/other";
+    const attempt = async (onDone) => {
+      const { host, slot, art } = page.tile();
+      const a = makePlayer();
+      const b = makePlayer(makeStory(undefined, other));
+      a.bindHost(host, slot, KEY);
+      b.bindHost(host, slot, other);
+      const next = page.el("img", { src: "/next.png" });
+      (await a.playSlot(slot)).onDone(() => onDone({ slot, art, next, b }));
+      const run = await b.playSlot(slot);
+      await nextTurn();
+      const seen = { plays: run?.staticNode ?? null, slot: slot.children.map((node) => (stagesIn(slot).includes(node) ? "stage" : node)), art: art.getAttribute("style") };
+      a.destroy();
+      b.destroy();
+      assert.equal(next.getAttribute("style"), null);
+      return { seen, art, next };
+    };
+
+    const removed = await attempt(({ slot, art }) => slot.removeChild(art));
+    assert.deepEqual(removed.seen, { plays: null, slot: [], art: null }, "no picture, no stage");
+    const replaced = await attempt(({ slot, next }) => slot.replaceChildren(next));
+    assert.deepEqual(replaced.seen, { plays: replaced.next, slot: ["stage", replaced.next], art: null }, "the new picture plays");
+    const stopped = await attempt(({ b }) => b.destroy());
+    assert.deepEqual(stopped.seen, { plays: null, slot: [stopped.art], art: null }, "the next player was stopped");
+
+    // Runs without a player. A callback that always starts one more run must end too.
+    const { buildStage } = await import("../animation/engine/svg-rig.mjs");
+    const { slot, art } = page.tile();
+    const stages = await Promise.all(Array.from({ length: 4 }, () => buildStage(makeStory())));
+    const runs = [];
+    const play = () => {
+      const run = new IllustrationRun(slot, art, stages[runs.length], makeStory());
+      runs.push(run);
+      run.onDone(() => runs.length < 3 && play());
+      return run;
+    };
+    play();
+    const late = new IllustrationRun(slot, art, stages[3], makeStory());
+    late.start();
+    assert.deepEqual([late.state, runs.map((run) => run.state), stagesIn(slot).length], ["cancelled", ["cancelled", "idle"], 1]);
+    runs.forEach((run) => run.cancel());
+    runs.at(-1).cancel();
+    assert.deepEqual(slot.children, [art]);
+    assert.equal(art.getAttribute("style"), null);
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a stage without `layOver`, and a stage that cannot be laid", () =>
+  withPage({}, async (page) => {
+    const { host, slot, art } = page.tile(page.el("svg", { style: "display: grid" }));
+    const own = (rest) => ({ svg: page.el("svg"), actors: new Map(), extras: new Map(), reveals: new Map(), ...rest });
+    const story = { key: "ink/own", duration: 200, holds: false };
+
+    // It takes the place of the picture in the layout, and the picture stays in the slot.
+    const run = new IllustrationRun(slot, art, own(), story);
+    run.renderAt(100);
+    assert.deepEqual([run.currentTime, slot.children[0].dataset.fxActive, slot.children[1]], [100, "true", art]);
+    assert.equal(art.style.cssText, "display: none !important;");
+    run.cancel();
+    assert.deepEqual([slot.children, art.style.cssText], [[art], "display: grid;"]);
+
+    const gone = new IllustrationRun(slot, art, own(), story);
+    slot.removeChild(art);
+    await nextTurn();
+    assert.deepEqual([gone.state, slot.children, art.style.cssText], ["cancelled", [], "display: grid;"]);
+    const plain = page.tile();
+    new IllustrationRun(plain.slot, plain.art, own(), story).cancel();
+    assert.equal(plain.art.getAttribute("style"), null);
+    slot.append(art);
+
+    // A stage that throws leaves the slot as it was, and free for the next run.
+    const failure = () => {
+      throw new Error("no layout");
+    };
+    assert.throws(() => new IllustrationRun(slot, art, own({ layOver: failure }), story), /no layout/);
+    const player = makePlayer();
+    player.bindHost(host, slot, KEY);
+    // The stage is in the slot already when its own box is read.
+    page.Element.prototype.getBoundingClientRect = function () {
+      return this.dataset.fxActive ? failure() : { left: 0, top: 0, width: 100, height: 100 };
+    };
+    try {
+      const errors = await errorsOf(async () => assert.equal(await player.playSlot(slot), null));
+      assert.equal(errors.length, 1);
+      assert.deepEqual([slot.children, art.style.cssText, slot.getAttribute("style"), player.getStats().activeRuns], [[art], "display: grid;", null, 0]);
+    } finally {
+      delete page.Element.prototype.getBoundingClientRect;
+    }
+    assert.equal((await player.playSlot(slot)).state, "running");
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a page with boxes but without computed styles still plays", () =>
+  withPage({}, async (page) => {
+    page.Element.prototype.getBoundingClientRect = () => ({ left: 10, top: 20, width: 100, height: 100 });
+    globalThis.getComputedStyle = undefined;
+    try {
+      const { host, slot, art } = page.tile();
+      const player = makePlayer();
+      player.bindHost(host, slot, KEY);
+      const run = await player.playSlot(slot);
+      assert.equal(stagesIn(slot)[0].style.getPropertyValue("width"), "100px");
+      run.cancel();
+      assert.deepEqual([slot.children, art.getAttribute("style")], [[art], null]);
+      player.destroy();
+    } finally {
+      delete page.Element.prototype.getBoundingClientRect;
+    }
+  }));
+
+test("a time or a rate that is not a number does not keep the page busy", () =>
+  withPage({}, async (page) => {
+    const { host, slot } = page.tile();
+    const player = makePlayer({ ...makeStory(), holds: false });
+    player.bindHost(host, slot, KEY);
+    const finish = (run) => {
+      for (const ms of [1, 60, 60]) page.tick(ms);
+      assert.deepEqual([run.state, page.left().frames], ["finished", 0]);
+    };
+
+    player.setPlaybackRate(2);
+    player.setPlaybackRate(NaN);
+    assert.equal(player.playbackRate, 2, "the rate stays");
+    let run = await player.playSlot(slot);
+    run.setRate(undefined);
+    assert.equal(run.baseRate, 2);
+    finish(run);
+
+    run = await player.playSlot(slot, { seekMs: NaN });
+    assert.deepEqual([run.state, run.currentTime], ["seeking", 0]);
+    run.resume();
+    finish(run);
+    player.destroy();
+
+    const free = new IllustrationRun(slot, slot.children[0], { svg: page.el("svg") }, { duration: 100 }, NaN);
+    free.start();
+    for (const ms of [1, 60, 60]) page.tick(ms);
+    assert.equal(free.state, "finished");
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a scene that a hidden tab paused ends when it may not go on", () =>
+  withPage({}, async (page) => {
+    for (const [name, forbid] of [
+      ["nothing changed", () => {}],
+      ["low power", (state) => (state.saves = true)],
+      ["reduced motion", () => page.reduceMotion("silent")],
+    ]) {
+      const { host, slot, art } = page.tile();
+      const state = { saves: false };
+      const player = makePlayer(makeStory(), { lowPower: () => state.saves });
+      player.bindHost(host, slot, KEY);
+      const run = await player.playSlot(slot);
+      page.hide(true);
+      assert.deepEqual([run.state, page.left().frames], ["paused", 0], name);
+      forbid(state);
+      page.hide(false);
+      if (name === "nothing changed") assert.equal(run.state, "running");
+      else assert.deepEqual([run.state, page.left().frames, slot.children, player.getStats().activeRuns], ["cancelled", 0, [art], 0], name);
+
+      // A frame that a tool asked for is not playback, so it stays.
+      if (name === "low power") {
+        await player.playSlot(slot, { seekMs: 40 });
+        page.hide(true);
+        page.hide(false);
+        assert.equal(player.activeRuns.get(slot).currentTime, 40);
+      }
+      player.destroy();
+      page.reduceMotion(false);
+    }
     assert.deepEqual(page.left(), NOTHING_LEFT);
   }));
 
@@ -683,6 +889,32 @@ test("a host that takes the picture away at a bad moment never gets it back, and
     assert.deepEqual(page.left(), NOTHING_LEFT);
   }));
 
+test("the documented calls of a run and a player have types, also for a caller that makes its own run", async () => {
+  const ts = (await import("typescript")).default;
+  const file = fileURLToPath(new URL("types-of-a-consumer.ts", import.meta.url));
+  const source = `
+    import { IllustrationMotionPlayer, IllustrationRun, type IllustrationStory, type RunStage } from "@phil8-li/open-illustration/animation/engine/player.mjs";
+    declare const slot: Element, stage: RunStage, story: IllustrationStory;
+    const player = new IllustrationMotionPlayer({ [story.key]: story });
+    const lowPower: boolean | (() => boolean) = player.lowPower;
+    player.lowPower = () => true;
+    const run = new IllustrationRun(slot, slot.children[0], stage, story, 0.5);
+    run.start();
+    run.renderAt(100);
+    run.cleanups.push(() => {});
+    // @ts-expect-error a rate is a number
+    run.setRate("fast");
+    export { lowPower };`;
+  const options = { strict: true, noEmit: true, skipLibCheck: false, types: [], target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, lib: ["lib.es2022.d.ts", "lib.dom.d.ts"] };
+  const host = ts.createCompilerHost(options);
+  const { fileExists, getSourceFile, readFile } = host;
+  host.fileExists = (name) => name === file || fileExists.call(host, name);
+  host.readFile = (name) => (name === file ? source : readFile.call(host, name));
+  host.getSourceFile = (name, ...rest) => (name === file ? ts.createSourceFile(name, source, ...rest) : getSourceFile.call(host, name, ...rest));
+  const problems = ts.getPreEmitDiagnostics(ts.createProgram([file], options, host));
+  assert.deepEqual(problems.map((problem) => ts.flattenDiagnosticMessageText(problem.messageText, "\n")), []);
+});
+
 /** Repeatable random numbers (mulberry32). */
 function randomFrom(seed) {
   let a = seed;
@@ -713,9 +945,10 @@ test("2,000 random interleavings of the host, the pointer, the network and the p
         let art = tile.art;
         let style = art.getAttribute("style");
         const attached = [];
+        let saves = false;
         const story = { ...makeStory(), holds: pick(4) > 0 };
         const attach = () => {
-          if (attached.length < 2) attached.push(attachIllustrationAnimation(host, slot, KEY, { storyLoader: async () => story, clickToReplay: true }));
+          if (attached.length < 2) attached.push(attachIllustrationAnimation(host, slot, KEY, { storyLoader: async () => story, clickToReplay: true, lowPower: () => saves }));
         };
         const each = (fn) => attached.forEach(({ player }) => player && fn(player, player.activeRuns.get(slot))); // no player without a picture
         const place = (next) => {
@@ -743,6 +976,14 @@ test("2,000 random interleavings of the host, the pointer, the network and the p
           hides: () => page.hide(true),
           shows: () => page.hide(false),
           reducedMotion: () => page.reduceMotion(pick(3) === 0),
+          lowPower: () => (saves = pick(3) === 0),
+          hostChangesClass: () => (art && pick(2) ? art : slot).setAttribute("class", `c${pick(9)}`),
+          // The host changes its picture at the moment when a run ends, also when the next run ends it.
+          hostWaitsForDone: () =>
+            each((_, run) => {
+              const next = pick(2) ? newArt() : null;
+              run?.onDone(() => art === run.staticNode && place(next));
+            }),
           detach: () => attached.splice(pick(2), 1).forEach((detach) => detach()),
           attach,
         };
