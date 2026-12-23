@@ -26,6 +26,14 @@ jobs:
           node-version: "24"
           cache: npm
 
+      - name: Fetch pinned install commit
+        shell: bash
+        run: |
+          PIN="$(node -p 'JSON.parse(require("node:fs").readFileSync("tools/entity.json", "utf8")).pinnedCommit')"
+          if ! git cat-file -e "${PIN}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$PIN"
+          fi
+
       - run: npm ci
       - run: npm test
       - run: node check.mjs --only static
@@ -52,8 +60,10 @@ jobs:
             --include '/animation/' \
             --include '/animation/**' \
             --include '/styles/' \
+            --include '/styles/integrity.json' \
             --include '/styles/command-space-ink/' \
             --include '/styles/command-space-ink/catalog.json' \
+            --include '/styles/command-space-ink/guide.json' \
             --include '/styles/command-space-ink/provenance.json' \
             --include '/styles/command-space-ink/artwork/' \
             --include '/styles/command-space-ink/artwork/**' \

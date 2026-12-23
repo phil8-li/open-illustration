@@ -1,3 +1,5 @@
+Inter Variable (InterVariable-latin.woff2), subset to the glyphs used by the site pages with weight axis 400 to 700 by tools/subset-fonts.py:
+
 Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
