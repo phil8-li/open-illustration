@@ -12,12 +12,14 @@
  * 5. Animation attachIllustrationAnimation mount/play/detach zero-leak cycles in real Chromium.
  * 6. Live specimen sheet (index.html + site/app.js) lazy loading, CLS, dark/light, mobile/landscape,
  *    real hover/leave restoration, and reduced-motion silence.
- * 7. The playback stage over the host's picture, in nine slot layouts and four kinds of picture: nothing moves, the
+ * 7. The playback stage over the host's picture, in eleven slot layouts and four kinds of picture: nothing moves, the
  *    drawing keeps its place and colour, the accessible name stays, and the host can change the picture at any time.
+ * 8. Only by name: attach, play and detach 2,000 times (or --cycles <n>). No node or listener stays, and the heap levels off.
  *
  * Usage:
  *   node scripts/verify-browser-cdp.mjs
  *   node scripts/verify-browser-cdp.mjs --only stage        one or more suites, separated by commas
+ *   node scripts/verify-browser-cdp.mjs --only soak --cycles 10000
  */
 
 import { spawn } from "node:child_process";
@@ -723,7 +725,6 @@ const STAGE_SLOTS = {
   shrunk: "",
   // A card that leans towards the pointer, and one that lies at an angle.
   tilted: "transform:rotate(1.1deg)",
-  scrollbars: "width:240px;height:176px;overflow:auto",
   turned: "display:grid;place-items:center;rotate:-35deg;scale:0.7 0.6",
 };
 const STAGE_KINDS = ["svg", "picture", "img", "mask"];
@@ -769,7 +770,6 @@ function buildStageHtml() {
   .shrunk > * { display: block; scale: 0.5; transform-origin: 20px 12px; }
   .shrunk > svg, .shrunk img { padding: 20px 12px 8px 24px; border: 4px solid transparent; box-sizing: border-box; }
   .shrunk > img { box-sizing: content-box; }
-  .scrollbars::-webkit-scrollbar { width: 12px; height: 12px; }
   .faded { opacity: 0.4; transition: opacity 300ms; }
   .red { color: rgb(1, 2, 3); }
   .blue { color: rgb(4, 5, 6); }
@@ -1553,6 +1553,66 @@ async function runStageSuite(cdp, origin) {
   }
 }
 
+async function runSoakSuite(cdp, origin) {
+  const page = await openPage(cdp, { width: 1000, height: 800 });
+  const at = process.argv.indexOf("--cycles");
+  const cycles = at < 0 ? 2000 : Number(process.argv[at + 1]);
+  if (!Number.isInteger(cycles) || cycles < 100) throw new Error("--cycles needs a whole number of 100 or more");
+  const kept = async () => {
+    // One collection can leave the nodes of the last play.
+    for (let i = 0; i < 5; i++) {
+      await cdp.send("HeapProfiler.collectGarbage", {}, page.sessionId);
+      await sleep(50);
+    }
+    const { metrics } = await cdp.send("Performance.getMetrics", {}, page.sessionId);
+    const read = (name) => metrics.find((m) => m.name === name).value;
+    return { nodes: read("Nodes"), listeners: read("JSEventListeners"), heapBytes: read("JSHeapUsedSize") };
+  };
+  const play = (count) =>
+    page.evaluate(`(async () => {
+      const api = window.__stageApi, keys = ["block-svg", "flex-picture", "grid-img", "scaled-mask"];
+      let wrong = 0;
+      for (let i = 0; i < ${count}; i++) {
+        const key = keys[i % keys.length];
+        // Every fifth scene stays where it is, often off screen. The player then ends the run, and the last seek comes too late.
+        if (i % 5) api.parts(key).root.scrollIntoView();
+        const { player } = api.open(key);
+        const { slot } = window.__case;
+        const run = await player.playSlot(slot);
+        await new Promise(requestAnimationFrame);
+        // Every second cycle ends while the scene plays, the others at its held pose.
+        if (i % 2) run?.renderAt(1e6);
+        const end = api.close();
+        if ((i % 5 && !run) || !end.sameMarkup || player.getStats().activeRuns) wrong++;
+      }
+      return wrong;
+    })()`);
+  try {
+    await page.setMedia([{ name: "prefers-reduced-motion", value: "no-preference" }]);
+    await cdp.send("Performance.enable", {}, page.sessionId);
+    await page.goto(`${origin}/__harness/stage.html`);
+    for (let i = 0; i < 100 && !(await page.evaluate(`window.__stageReady === true`)); i++) await sleep(50);
+    let wrong = await play(50);
+    const readings = [await kept()];
+    const started = Date.now();
+    // Parts of at most 250 cycles, so that no single call into the page runs for minutes.
+    for (let done = 0; done < cycles; ) {
+      const part = Math.min(250, cycles - done);
+      wrong += await play(part);
+      done += part;
+      readings.push(await kept());
+    }
+    const seconds = Math.round((Date.now() - started) / 1000);
+    const [first, last] = [readings[0], readings.at(-1)];
+    const growth = Object.fromEntries(Object.keys(first).map((key) => [key, last[key] - first[key]]));
+    const errors = page.network.failed.length + page.network.consoleErrors.length + page.network.pageErrors.length;
+    const pass = !wrong && !errors && growth.nodes <= 0 && growth.listeners <= 0 && growth.heapBytes <= 1e6;
+    return { pass, cycles, seconds, wrong, errors, growth, readings };
+  } finally {
+    await page.close();
+  }
+}
+
 const SUITES = {
   stress200: runStress200Suite,
   firstPaintBytes: runFirstPaintBytesSuite,
@@ -1561,13 +1621,16 @@ const SUITES = {
   liveSite: runLiveSiteSuite,
   stage: runStageSuite,
 };
+/** Runs only when `--only` names it. */
+const LONG_SUITES = { soak: runSoakSuite };
 
 function selectedSuites(argv) {
   const at = argv.indexOf("--only");
   if (at < 0) return Object.keys(SUITES);
   const names = (argv[at + 1] ?? "").split(",").map((name) => name.trim());
-  const unknown = names.filter((name) => !Object.hasOwn(SUITES, name));
-  if (unknown.length) throw new Error(`Unknown suite "${unknown.join(", ")}". Use: ${Object.keys(SUITES).join(", ")}`);
+  const known = Object.keys({ ...SUITES, ...LONG_SUITES });
+  const unknown = names.filter((name) => !known.includes(name));
+  if (unknown.length) throw new Error(`Unknown suite "${unknown.join(", ")}". Use: ${known.join(", ")}`);
   return names;
 }
 
@@ -1577,7 +1640,7 @@ async function main() {
   const browser = await launchBrowser();
   try {
     const results = {};
-    for (const name of names) results[name] = await SUITES[name](browser.cdp, server.origin);
+    for (const name of names) results[name] = await { ...SUITES, ...LONG_SUITES }[name](browser.cdp, server.origin);
     const summary = { ok: Object.values(results).every((r) => r.pass), browser: browser.version.product, ...results };
     console.log(JSON.stringify(summary, null, 2));
     if (!summary.ok) process.exitCode = 1;

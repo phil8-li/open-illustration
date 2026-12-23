@@ -58,13 +58,13 @@ export async function fetchJsonCached(url) {
   return jsonCache.get(url);
 }
 
-/** Clear in-memory SVG text and topology JSON caches for clean teardown or testing. */
+/** Forget the loaded SVG and topology files. */
 export function clearAssetCaches() {
   textCache.clear();
   jsonCache.clear();
 }
 
-/** Wrap content nodes in an exact viewBox-coordinate pivot hierarchy. */
+/** Wrap nodes so that they turn around a viewBox point. */
 export function wrapPivot(name, pivot, contentNodes, doc = document) {
   const [px, py] = pivot ?? [0, 0];
   const outer = el(
@@ -306,7 +306,7 @@ function finishStage(stage) {
 /* Shared theme-neutral SVG occlusion & rig helpers                           */
 /* -------------------------------------------------------------------------- */
 
-/** Create a stage-scoped `userSpaceOnUse` luminance mask (`#ffffff` reveal, `#000000` conceal). */
+/** Create a luminance mask for one stage: white shows, black hides. */
 export function createUserSpaceMask(stage, name = "occ") {
   const doc = stage.svg?.ownerDocument;
   const defs = stage.defs ?? stage.svg?.querySelector?.("defs");
@@ -331,7 +331,7 @@ export function createUserSpaceMask(stage, name = "occ") {
 }
 
 /**
- * Mount a theme-neutral static or moving occlusion mask on one or more target layers/actors.
+ * Hide a part of layers or actors behind a fixed or moving polygon.
  * Targets accept `{ layer: "base" | "back" | "front" }` or `{ actor: "<name>", scope?: "outer" | "art" }`.
  * Returns `{ id, mover, poly }` (or `null` safely in Node dry-runs).
  */
@@ -389,7 +389,7 @@ export function mountOccluder(stage, { name = "occ", targets = [], pivot = [0, 0
   return { id, mover, poly };
 }
 
-/** Mask strictly an actor's own artwork without masking its skeletal children. */
+/** Mask an actor's own artwork, not its child actors. */
 export function mountSelfArtMask(stage, actorName, { name = `${actorName}-art`, pivot = null, polygon = [] } = {}) {
   return mountOccluder(stage, {
     name,
@@ -399,7 +399,7 @@ export function mountSelfArtMask(stage, actorName, { name = `${actorName}-art`, 
   });
 }
 
-/** Attach a dynamic polygon clip wrapper around an actor's mount node. */
+/** Clip an actor with a polygon that can move. */
 export function mountDynamicClip(stage, actorName, { name = `${actorName}-clip`, polygon = [] } = {}) {
   const doc = stage.svg?.ownerDocument;
   const defs = stage.defs ?? stage.svg?.querySelector?.("defs");
@@ -420,9 +420,8 @@ export function mountDynamicClip(stage, actorName, { name = `${actorName}-clip`,
 }
 
 /**
- * Safely extract an interior even-odd hole subpath (e.g., a bell clapper) from an island path
- * into a theme-neutral moving mask in actor-local space. Never guesses a fallback subpath index
- * if the expected bounding box does not match — leaves the static shell intact instead.
+ * Move a hole of an island (for example a bell clapper) into a mask that moves with an actor.
+ * If no subpath has the expected bounding box, the island stays as it is.
  */
 export function extractIslandHole(stage, { actor, island, expectedBounds, minSize = [20, 20], pivot, name = "hole" } = {}) {
   const doc = stage.svg?.ownerDocument;
@@ -459,9 +458,8 @@ export function extractIslandHole(stage, { actor, island, expectedBounds, minSiz
 }
 
 /**
- * Preflight structural rig validator for Command Space Ink stories.
- * Returns `{ valid, errors }` checking duplicate actor names, invalid island IDs,
- * missing parents, and cyclic parent graphs.
+ * Check the rig of an Ink story: duplicate names, unknown islands, missing parents and cycles.
+ * Returns `{ valid, errors }`.
  */
 export function validateRig(story, topology) {
   const errors = [];
@@ -596,7 +594,7 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
     return holder;
   }
 
-  // 1. Residual static base layer (every unclaimed island, with carved cut polygons cleanly masked out)
+  // 1. Residual static base layer (every island that no actor has, without the cut polygons)
   const basePaths = [];
   for (const isl of topology.islands) {
     if (claimedIslands.has(isl.id)) continue;
@@ -668,7 +666,7 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
   actorInners.set("base", baseWrap.inner);
   const pendingMounts = [];
 
-  // 2. Cut actors (carved cleanly from a touching island, plus optional bundled whole islands + stationary slot clip)
+  // 2. Cut actors (a part of an island, with whole islands and a fixed clip if the story asks for them)
   for (const c of cutDefs) {
     const content = [];
     if (c.fromIsland != null && byId.has(c.fromIsland)) {
@@ -809,7 +807,7 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
 /**
  * Build a rigged stage `<svg>` for a Command Space Filled illustration (`archive/<name>.svg`).
  * Preserves CSS theme variables (`--workspace-theme-color`) and wraps `<g data-layer="...">`
- * (plus optional child path sub-actors) with exact pivot frames.
+ * and child paths in pivot frames.
  */
 export async function buildFilledStage(story, { baseUrl = "." } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");
@@ -857,7 +855,7 @@ export async function buildFilledStage(story, { baseUrl = "." } = {}) {
 
 /**
  * Build a rigged stage `<svg>` for an Interface Study (`banner-in-context.svg`).
- * Re-scopes internal clipPath IDs and groups semantic UI layers cleanly inside the phone clip.
+ * Gives its clip paths their own ids and keeps the interface layers inside the phone clip.
  */
 export async function buildStudyStage(story, { baseUrl = "." } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");

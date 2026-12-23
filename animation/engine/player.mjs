@@ -236,6 +236,7 @@ export class IllustrationRun {
 
   /** Show the scene at story time `ms`. */
   renderAt(ms) {
+    if (this._over) return; // a time would wake the cancelled effects, and the page would keep the stage
     const t = Math.max(0, Math.min(this.duration, ms)) || 0; // NaN is the start
     this.currentTime = t;
     for (const anim of this.waapis) {
