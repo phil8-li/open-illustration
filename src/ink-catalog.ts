@@ -3,8 +3,11 @@ import {
   illustrationNames, illustrationSizeFor, illustrationVariantWidths, illustrationWidths,
   type IllustrationFormat, type IllustrationName, type IllustrationSize,
 } from "./ink-core.js"
+import { illustrationGuide, type IllustrationGuideEntry } from "./ink-guide.js"
 
+// The renderers import ./ink-core.js instead, so the meaning data loads only for a host that asks for the catalog.
 export * from "./ink-core.js"
+export * from "./ink-guide.js"
 
 export type IllustrationManifestAsset = ReturnType<typeof illustrationAsset> & {
   name: IllustrationName
@@ -14,10 +17,11 @@ export type IllustrationManifestAsset = ReturnType<typeof illustrationAsset> & {
 }
 
 export function getCatalogManifest() {
-  const assets = illustrationNames.map<IllustrationManifestAsset>(name => {
+  const assets = illustrationNames.map<IllustrationManifestAsset & IllustrationGuideEntry>(name => {
     const format = illustrationFormatFor(name)
     return {
       name, ...illustrationAsset(name), format, defaultSize: illustrationSizeFor(name), variantWidths: illustrationVariantWidths[format],
+      ...illustrationGuide[name],
     }
   })
   return {
