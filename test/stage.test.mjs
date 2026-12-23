@@ -700,6 +700,20 @@ test("a page with boxes but without computed styles still plays", () =>
     }
   }));
 
+test("a time that comes after the end of a run does not wake its effects", () =>
+  withPage({}, async (page) => {
+    const { slot } = page.tile();
+    const seen = [];
+    const run = new IllustrationRun(slot, slot.children[0], { svg: page.el("svg") }, { duration: 100 });
+    const effect = { cancel: () => seen.push("cancel"), set currentTime(ms) { seen.push(ms); } };
+    run.waapis.push(effect);
+    run.onTime((ms) => seen.push(`time ${ms}`));
+    run.renderAt(50);
+    run.cancel();
+    run.renderAt(80);
+    assert.deepEqual(seen, [50, "time 50", "cancel"]);
+  }));
+
 test("a time or a rate that is not a number does not keep the page busy", () =>
   withPage({}, async (page) => {
     const { host, slot } = page.tile();
