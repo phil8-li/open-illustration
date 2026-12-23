@@ -1,4 +1,4 @@
-import { buildIllustrationSrcSet, illustrationAsset, selectIllustrationVariant, } from "./ink-catalog.js";
+import { buildIllustrationSrcSet, illustrationAsset, selectIllustrationVariant, } from "./ink-core.js";
 /** @internal Shared by the two markup serializers. */
 export function escapeHtml(text) {
     return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;")
@@ -20,10 +20,24 @@ export function pictureSources({ name, darkTone = "light-ink", ...options }) {
     }));
     return darkTone === "none" || options.tone === "light-ink" ? sources(false) : [...sources(true), ...sources(false)];
 }
+/** @internal An HTML attribute still needs `escapeHtml` around it. */
+export function cssUrl(url) {
+    return `url("${url.replace(/["\\\n\r\f]/g, encodeURIComponent)}")`;
+}
+/** @internal The 1x mask, and an image-set() for denser screens. */
+export function maskImages({ name, ...options }) {
+    // A file that serves several densities keeps the highest, so no screen skips it for a larger file.
+    const files = new Map([1, 2, 3].map(dpr => [cssUrl(selectIllustrationVariant(name, { ...options, dpr, format: "webp" }).src), dpr]));
+    const [first] = files.keys();
+    return {
+        mask: `${first} center/100% 100% no-repeat`,
+        imageSet: files.size > 1 && `image-set(${[...files].map(([url, dpr]) => `${url} ${dpr}x`)})`,
+    };
+}
 /** Static markup with a reserved 4:3 frame. SVG use references must be same-origin. */
 export function renderIllustrationHtml(options) {
     const { name, delivery = "svg", caption, className, id, fallbackText, loading = "lazy", decoding = "async" } = options;
-    const format = delivery === "picture" || delivery === "img" ? "png" : delivery;
+    const format = delivery === "picture" || delivery === "img" ? "png" : delivery === "mask" ? "webp" : delivery;
     const variant = selectIllustrationVariant(name, { ...options, format });
     const { displayWidth: width, displayHeight: height, src, fallbackSrc } = variant;
     const { alt, decorative, attributes } = imageAlternative(options);
@@ -31,13 +45,21 @@ export function renderIllustrationHtml(options) {
     const extra = (id ? ` id="${escapeHtml(id)}"` : "") + (className ? ` class="${escapeHtml(className)}"` : "");
     const fallback = fallbackText ? ` data-fallback-text="${escapeHtml(fallbackText)}"` : "";
     const dimensions = `width="${width}" height="${height}"`;
+    const aria = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${escapeHtml(alt)}"`;
     let html;
     if (delivery === "svg" || delivery === "svg-optimized") {
         const asset = illustrationAsset(variant.name);
-        const aria = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${escapeHtml(alt)}"`;
         const color = variant.tone === "light-ink" ? ";color:#f4ecde" : "";
         html = `<svg viewBox="0 0 ${asset.width} ${asset.height}" ${dimensions} style="${frame}${color}" focusable="false" ${aria}${extra}${fallback}>`
             + `<use href="${escapeHtml(src)}#ink"/></svg>`;
+    }
+    else if (delivery === "mask") {
+        const { mask, imageSet } = maskImages(options);
+        const paint = `background-color:currentColor;forced-color-adjust:preserve-parent-color;-webkit-print-color-adjust:exact;print-color-adjust:exact`
+            + escapeHtml(`;-webkit-mask:${mask};mask:${mask}${imageSet ? `;mask-image:${imageSet}` : ""}`);
+        const color = variant.tone === "light-ink" ? ";color:#f4ecde" : "";
+        // Forced colours reach a mask only from a parent, so the frame holds any colour, also one from the host's class.
+        html = `<span style="${frame}${color}" ${aria}${extra}${fallback}><span style="display:block;aspect-ratio:4/3;${paint}"></span></span>`;
     }
     else {
         const img = `<img src="${escapeHtml(src)}" ${dimensions} ${attributes} loading="${escapeHtml(loading)}" decoding="${escapeHtml(decoding)}"`

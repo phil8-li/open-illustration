@@ -1,0 +1,6 @@
+import type { IllustrationName } from "./ink-core.js";
+import type { IllustrationGuideEntry } from "./ink-guide.js";
+export declare const illustrationContexts: readonly ["micro", "inline", "empty", "onboarding", "full-page", "loading", "success", "error", "recovery"];
+export declare const illustrationIntents: readonly ["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate", "converse", "share", "notify", "schedule", "review", "sign-in"];
+export declare const illustrationEmotions: readonly ["calm", "warm", "focused", "proud", "curious"];
+export declare const illustrationGuide: Readonly<Record<IllustrationName, IllustrationGuideEntry>>;
