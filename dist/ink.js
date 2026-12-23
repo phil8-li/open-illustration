@@ -90,7 +90,9 @@ export function Illustration(props) {
     if (delivery === "mask")
         return renderMaskElement(variant, label, props);
     if (format === "png") {
-        return _jsx(RasterIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}`);
+        // saveData shortens a picture's srcset and can leave `src` as it was. An img has only `src`.
+        const saving = delivery === "picture" && props.saveData ? ":saveData" : "";
+        return _jsx(RasterIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}${saving}`);
     }
     if (props.fallback !== undefined || props.onError !== undefined) {
         return _jsx(SvgIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${variant.tone}`);

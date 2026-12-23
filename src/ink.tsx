@@ -149,7 +149,9 @@ export function Illustration(props: IllustrationProps) {
   const variant = selectIllustrationVariant(props.name, { ...props, format })
   if (delivery === "mask") return renderMaskElement(variant, label, props)
   if (format === "png") {
-    return <RasterIllustration key={`${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}`} {...props} label={label} variant={variant} />
+    // saveData shortens a picture's srcset and can leave `src` as it was. An img has only `src`.
+    const saving = delivery === "picture" && props.saveData ? ":saveData" : ""
+    return <RasterIllustration key={`${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}${saving}`} {...props} label={label} variant={variant} />
   }
   if (props.fallback !== undefined || props.onError !== undefined) {
     return <SvgIllustration key={`${delivery}:${variant.src}:${variant.tone}`} {...props} label={label} variant={variant} />
