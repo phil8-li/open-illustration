@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-23",
+  "updatedDate": "2026-12-24",
   "name": "Open Illustration",
   "siteName": "Open Illustration",
   "packageName": "@phil8-li/open-illustration",
@@ -93,9 +93,9 @@
     "packageExports": 10,
     "inkSizeTokens": 6,
     "runtimeDependencies": 0,
-    "packedFiles": 443,
-    "packedSizeMb": "8.9 MB",
-    "unpackedSizeMb": "12.5 MB"
+    "packedFiles": 454,
+    "packedSizeMb": "9.0 MB",
+    "unpackedSizeMb": "12.7 MB"
   },
   "featureList": [
     "28 editable SVG illustrations: 23 Command Space Ink scenes, 4 archived Command Space Filled compositions, and 1 mobile interface study",
