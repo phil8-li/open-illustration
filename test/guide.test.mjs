@@ -6,7 +6,7 @@ import path from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import {
-  findIllustrations, illustrationContexts, illustrationEmotions, illustrationFormatFor, illustrationGuide, illustrationIntents,
+  findIllustrations, illustrationAliases, illustrationContexts, illustrationEmotions, illustrationFormatFor, illustrationGuide, illustrationIntents,
   illustrationNames, selectIllustrationVariant,
 } from "@phil8-li/open-illustration/catalog"
 
@@ -79,6 +79,15 @@ test("the guide build names every contradiction and refuses to write", async () 
       assert.match(stderr, message)
       assert.ok(unchanged)
     }
+    // The text that people write survives the canonical layout, also when it looks like JSON.
+    for (const alt of ['A card labeled "Notes": a pen on a notepad', 'Two cards, "a","b", and a {pen}', "A path C:\\notes"]) {
+      const { status, stderr } = await run("note-taking", { alt })
+      assert.equal(status, 0, stderr)
+      const written = await readFile(path.join(ink, "guide.json"), "utf8")
+      assert.equal(JSON.parse(written).scenes["note-taking"].alt, alt)
+      assert.ok((await readFile(path.join(copy, "src/ink-guide-data.ts"), "utf8")).includes(`"alt":${JSON.stringify(alt)},`))
+      assert.equal(spawnSync(process.execPath, ["scripts/build-guide.mjs", "--check"], { cwd: copy }).status, 0, alt)
+    }
     // Derived fields always come from the files, and --check reports a hand edit without repairing it.
     const stale = await run("welcome", { density: "low" }, "--check")
     assert.equal(stale.status, 1)
@@ -103,6 +112,13 @@ test("a question about meaning gets a fitting scene, or none", () => {
   assert.equal(findIllustrations({ context: "empty", targetWidth: 320, text: "notes" })[0].name, "note-taking")
   assert.deepEqual(findIllustrations({ context: "error" }), [])
   assert.deepEqual(findIllustrations({ context: "loading" }), [])
+})
+
+test("every scene answers to its own name and to its aliases", () => {
+  for (const [text, name] of [...illustrationNames.map(name => [name, name]), ...Object.entries(illustrationAliases)]) {
+    assert.ok(names(findIllustrations({ text }, { limit: 100 })).includes(name), text)
+  }
+  assert.deepEqual(names(findIllustrations({ text: "sign in" })), ["sign-in"])
 })
 
 test("filters remove scenes, words only rank them, and equal scores keep the catalog order", () => {
@@ -142,6 +158,8 @@ test("a wrong query says what is allowed", () => {
   ]) assert.throws(() => findIllustrations(query), message)
   for (const targetWidth of [0, -1, NaN, Infinity, "320", null]) assert.throws(() => findIllustrations({ targetWidth }), /targetWidth must be finite and positive/)
   for (const limit of [0, 101, 1.5, NaN, "5", null]) assert.throws(() => findIllustrations({}, { limit }), /limit must be an integer from 1 to 100/)
+  for (const options of [null, 5, "5", [], true]) assert.throws(() => findIllustrations({}, options), /options must be an object.*limit/)
+  assert.deepEqual(findIllustrations({}, undefined), findIllustrations({}, {}))
 })
 
 test("2,000 random queries return only legal scenes, best first, in the same order each time", () => {

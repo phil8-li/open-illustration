@@ -104,7 +104,9 @@ if (problems.length) {
 }
 
 // One line per field keeps a change to one scene readable in a diff.
-const inline = value => JSON.stringify(value).replaceAll('":', '": ').replaceAll(',"', ', "').replace(/^\{(.+)\}$/, "{ $1 }")
+const inline = value => Array.isArray(value) ? `[${value.map(inline).join(", ")}]`
+  : typeof value === "object" ? `{ ${Object.entries(value).map(([field, item]) => `"${field}": ${inline(item)}`).join(", ")} }`
+  : JSON.stringify(value)
 const guideText = `{\n  "schemaVersion": 1,\n  "scenes": {\n${Object.entries(scenes).map(([scene, entry]) =>
   `    "${scene}": {\n${Object.entries(entry).map(([field, value]) => `      "${field}": ${inline(value)}`).join(",\n")}\n    }`).join(",\n")}\n  }\n}\n`
 const list = (name, values) => `export const ${name} = ${JSON.stringify(values).replaceAll(",", ", ")} as const\n`

@@ -126,7 +126,7 @@
       "emotion": "calm",
       "contexts": ["inline", "onboarding", "recovery"],
       "avoid": [],
-      "keywords": ["login", "account", "password", "key", "lock", "unlock", "access", "security"],
+      "keywords": ["sign", "login", "account", "password", "key", "lock", "unlock", "access", "security"],
       "alt": "A hand turns a key in an open padlock on a strapped notebook",
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
