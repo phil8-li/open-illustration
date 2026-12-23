@@ -206,12 +206,16 @@ class StageOverlay {
       this.anchor?.undo();
       this.anchor = overrideStyle(slot, "position", "relative");
     }
-    writeStyle(svg, "color", this.ink());
+    const own = cssOf(art)?.color;
+    const ink = this.ink(own);
+    writeStyle(svg, "color", ink);
+    // A variable that is set on the picture itself does not reach the stage.
+    if (ink.includes("(") && cssOf(svg).color !== own) writeStyle(svg, "color", own);
     this.place();
   }
 
   /** The colour of the drawing, as a value that follows the page wherever the host's own value does. */
-  ink() {
+  ink(own) {
     const { slot, art, painted } = this;
     if (/^img$/i.test(painted.tagName)) {
       const file = (painted.currentSrc || painted.getAttribute("src") || "").replace(/[?#].*/, "");
@@ -219,10 +223,9 @@ class StageOverlay {
       if (raster) return raster[1] ? "#f4ecde" : "#262c28";
       if (file.endsWith(".svg")) return "#000";
     }
-    const own = cssOf(art)?.color;
-    if (!own || own === cssOf(slot).color) return "inherit";
     const inline = readStyle(art, "color");
-    return inline.includes("(") ? inline : own;
+    if (own && inline.includes("(")) return inline;
+    return !own || own === cssOf(slot).color ? "inherit" : own;
   }
 
   /** Cover the content box of the picture. A 100 px probe gives the origin and the scale of the slot in one read. */

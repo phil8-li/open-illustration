@@ -288,6 +288,16 @@ export class IllustrationRun {
   _tick(ts) {
     this._rafId = null;
     if (this.state !== "running" && this.state !== "reversing") return;
+    try {
+      this._advance(ts);
+    } catch (err) {
+      // A broken frame must not leave a frozen stage over the picture.
+      console.error(`[open-illustration] Playback of "${this.story.key}" failed:`, err);
+      this.cancel();
+    }
+  }
+
+  _advance(ts) {
     if (this._anchorTs === null) {
       this._anchorTs = ts;
       this._anchorTime = this.currentTime;
