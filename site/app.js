@@ -7,10 +7,11 @@ import {
   prefersReducedMotion,
   LEAVE_RATE,
 } from "../animation/engine/player.mjs";
-import { createHeroShader, createFooterShader } from "./shader.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const THEME_STORAGE_KEY = "open-illustration-theme";
+const INSTALL_COMMAND =
+  "npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a";
 const INK_BASE = "./styles/command-space-ink/";
 const INK_ARTWORK_SVG_BASE = INK_BASE + "artwork/";
 const INK_VARIANT_SVG_BASE = INK_BASE + "variants/svg/";
@@ -22,7 +23,7 @@ const STUDY_BASE = "./styles/interface-studies/";
 function detectInkDisplayBase() {
   const explicit = document.documentElement.dataset.inkSvgBase;
   if (explicit) return explicit;
-  const heroHref = document.querySelector(".hero-plate-slot use")?.getAttribute("href") || "";
+  const heroHref = document.querySelector(".hero-art-slot use, .hero-plate-slot use")?.getAttribute("href") || "";
   if (heroHref.includes("/variants/svg/")) return INK_VARIANT_SVG_BASE;
   return INK_ARTWORK_SVG_BASE;
 }
@@ -94,38 +95,14 @@ const STUDY_ITEM = {
   src: STUDY_BASE + "banner-in-context.svg",
 };
 
-// All 6 editorial press-ink presets pass WCAG AA (>= 6.1:1 accent, >= 8.0:1 text, >= 7.1:1 on-fill).
-const INK_PALETTES = {
-  forest: {
-    label: "Forest",
-    light: { accent: "#33563e", text: "#274a32", fill: "#2c5238", on: "#fdfbf6", glow: "rgb(51 86 62 / 0.16)", shaderA: "#33563e", shaderB: "#2c5238" },
-    dark: { accent: "#78b38c", text: "#8cc79c", fill: "#78b38c", on: "#111a14", glow: "rgb(120 179 140 / 0.2)", shaderA: "#78b38c", shaderB: "#8cc79c" },
-  },
-  slate: {
-    label: "Slate",
-    light: { accent: "#2f4860", text: "#253c52", fill: "#2a4258", on: "#fdfbf6", glow: "rgb(47 72 96 / 0.16)", shaderA: "#2f4860", shaderB: "#2a4258" },
-    dark: { accent: "#84a9cc", text: "#99bce0", fill: "#84a9cc", on: "#0f1720", glow: "rgb(132 169 204 / 0.2)", shaderA: "#84a9cc", shaderB: "#99bce0" },
-  },
-  indigo: {
-    label: "Indigo",
-    light: { accent: "#3b4999", text: "#2f3c87", fill: "#35428f", on: "#fdfbf6", glow: "rgb(59 73 153 / 0.16)", shaderA: "#3b4999", shaderB: "#35428f" },
-    dark: { accent: "#8fa0f0", text: "#a3b2f5", fill: "#8fa0f0", on: "#101428", glow: "rgb(143 160 240 / 0.2)", shaderA: "#8fa0f0", shaderB: "#a3b2f5" },
-  },
-  ochre: {
-    label: "Ochre",
-    light: { accent: "#7c5318", text: "#664310", fill: "#6e4914", on: "#fdfbf6", glow: "rgb(124 83 24 / 0.16)", shaderA: "#7c5318", shaderB: "#6e4914" },
-    dark: { accent: "#d4a862", text: "#e0b97a", fill: "#d4a862", on: "#1c1408", glow: "rgb(212 168 98 / 0.2)", shaderA: "#d4a862", shaderB: "#e0b97a" },
-  },
-  plum: {
-    label: "Plum",
-    light: { accent: "#6c3b5b", text: "#5a2f4b", fill: "#623452", on: "#fdfbf6", glow: "rgb(108 59 91 / 0.16)", shaderA: "#6c3b5b", shaderB: "#623452" },
-    dark: { accent: "#c991b5", text: "#d8a6c6", fill: "#c991b5", on: "#1e1019", glow: "rgb(201 145 181 / 0.2)", shaderA: "#c991b5", shaderB: "#d8a6c6" },
-  },
-  teal: {
-    label: "Teal",
-    light: { accent: "#1f5c5b", text: "#174c4b", fill: "#1b5453", on: "#fdfbf6", glow: "rgb(31 92 91 / 0.16)", shaderA: "#1f5c5b", shaderB: "#1b5453" },
-    dark: { accent: "#73b8b5", text: "#8ac9c6", fill: "#73b8b5", on: "#0d1c1b", glow: "rgb(115 184 181 / 0.2)", shaderA: "#73b8b5", shaderB: "#8ac9c6" },
-  },
+// Workspace theme color presets for the 4 archived Command Space Filled SVGs (live oklch derivation).
+const FILLED_SWATCHES = {
+  vermilion: { label: "Vermilion", light: "#e65c00", dark: "#f27a2e" },
+  forest: { label: "Forest", light: "#33563e", dark: "#78b38c" },
+  slate: { label: "Slate", light: "#2f4860", dark: "#84a9cc" },
+  indigo: { label: "Indigo", light: "#3b4999", dark: "#8fa0f0" },
+  ochre: { label: "Ochre", light: "#7c5318", dark: "#d4a862" },
+  teal: { label: "Teal", light: "#1f5c5b", dark: "#73b8b5" },
 };
 
 const FAMILY_SPECS = {
@@ -426,46 +403,30 @@ function renderSlotError(slot, { label = "Artwork unavailable", onRetry = null }
 }
 
 // ============================================================================
-// Theme (Light default + persisted toggle) & live press-ink accent system
+// Theme (Warm archival paper Light default + persisted Paper/Sumi toggle)
+// & Filled workspace theme color swatches (scoped to #filled)
 // ============================================================================
 const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
-// The single theme control lives in the sticky nav and keeps the #theme-toggle hook
-// used by scripts/verify-animations.mjs and the shared capture verifier.
-const themeToggleBtn = null;
-const themeIcon = null;
-const themeLabels = [];
-const navThemeToggleBtn = document.querySelector("#theme-toggle");
+// Single Paper/Sumi theme toggle in the gallery bar; preserves #theme-toggle hook
+// used by scripts/verify-animations.mjs, verify-browser-cdp.mjs, and capture-and-verify.mjs.
+const themeToggleBtn = document.querySelector("#theme-toggle");
+const themeIcon = document.querySelector("#theme-icon");
+const themeLabels = [...document.querySelectorAll("[data-theme-label]")];
 const filledSection = document.querySelector("#filled");
 const filledColorInput = document.querySelector("#filled-color-input");
 const filledColorHex = document.querySelector("#filled-color-hex");
 const allSwatchBtns = [...document.querySelectorAll(".swatch-btn[data-ink]")];
-const footerInkVal = document.querySelector("#footer-ink-val");
 
-let activeInkKey = "forest";
+let activeInkKey = "vermilion";
 let customFilledHex = null;
-let heroShader = null;
-let footerShader = null;
 
 function effectiveTheme() {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
-function readShaderPalette() {
-  const isDark = effectiveTheme() === "dark";
-  const preset = INK_PALETTES[activeInkKey] || INK_PALETTES.forest;
-  const set = isDark ? preset.dark : preset.light;
-  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || (isDark ? "#201e1a" : "#f7f4ed");
-  return {
-    colorA: set.shaderA,
-    colorB: set.shaderB,
-    bg,
-    isDark,
-  };
-}
-
 function syncThemeMeta() {
   const isDark = effectiveTheme() === "dark";
-  const bg = isDark ? "#201e1a" : "#f7f4ed";
+  const bg = isDark ? "#191816" : "#fbf9f5";
   let meta = document.querySelector('meta[name="theme-color"]:not([media])');
   if (!meta) {
     meta = document.createElement("meta");
@@ -475,53 +436,36 @@ function syncThemeMeta() {
   meta.content = bg;
 }
 
-function applyInkPalette(key, { announceChange = false } = {}) {
-  const preset = INK_PALETTES[key];
+function applyFilledSwatch(key, { announceChange = false } = {}) {
+  const preset = FILLED_SWATCHES[key];
   if (!preset) return;
   activeInkKey = key;
   customFilledHex = null;
-  const isDark = effectiveTheme() === "dark";
-  const set = isDark ? preset.dark : preset.light;
-  const root = document.documentElement.style;
-  root.setProperty("--accent", set.accent);
-  root.setProperty("--accent-text", set.text);
-  root.setProperty("--accent-fill", set.fill);
-  root.setProperty("--accent-on", set.on);
-  root.setProperty("--accent-glow", set.glow);
-  root.setProperty("--add", set.text);
-  root.setProperty("--workspace-theme-color", set.accent);
-
-  if (filledSection) filledSection.style.removeProperty("--workspace-theme-color");
-  if (filledColorInput) filledColorInput.value = set.accent;
-  if (filledColorHex) filledColorHex.textContent = set.accent;
-  if (footerInkVal) footerInkVal.textContent = preset.label;
+  const hex = effectiveTheme() === "dark" ? preset.dark : preset.light;
+  if (filledSection) filledSection.style.setProperty("--workspace-theme-color", hex);
+  if (filledColorInput) filledColorInput.value = hex;
+  if (filledColorHex) filledColorHex.textContent = hex;
 
   for (const btn of allSwatchBtns) {
     btn.setAttribute("aria-pressed", String(btn.dataset.ink === key));
   }
 
-  const sp = readShaderPalette();
-  heroShader?.setPalette({ ...sp, intensity: sp.isDark ? 0.38 : 0.4 });
-  footerShader?.setPalette({ ...sp, intensity: sp.isDark ? 0.56 : 0.58 });
-
-  if (announceChange) announce(`Theme ink set to ${preset.label}.`);
+  if (announceChange) announce(`Filled workspace ink set to ${preset.label}.`);
 }
 
 function applyCustomFilledHex(hex) {
   customFilledHex = hex.toLowerCase();
   if (filledSection) filledSection.style.setProperty("--workspace-theme-color", customFilledHex);
-  const footerStage = document.querySelector(".footer-centerpiece");
-  if (footerStage) footerStage.style.setProperty("--workspace-theme-color", customFilledHex);
   if (filledColorHex) filledColorHex.textContent = customFilledHex;
   for (const btn of allSwatchBtns) {
-    if (btn.closest("#filled")) btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-pressed", "false");
   }
 }
 
 function currentFilledColor() {
   if (customFilledHex) return customFilledHex;
-  const preset = INK_PALETTES[activeInkKey] || INK_PALETTES.forest;
-  return effectiveTheme() === "dark" ? preset.dark.accent : preset.light.accent;
+  const preset = FILLED_SWATCHES[activeInkKey] || FILLED_SWATCHES.vermilion;
+  return effectiveTheme() === "dark" ? preset.dark : preset.light;
 }
 
 function syncThemeControls() {
@@ -536,11 +480,6 @@ function syncThemeControls() {
   for (const span of themeLabels) {
     span.setAttribute("aria-hidden", String(span.dataset.themeLabel !== active));
   }
-  if (navThemeToggleBtn) {
-    navThemeToggleBtn.innerHTML = iconMarkup;
-    navThemeToggleBtn.setAttribute("aria-label", label);
-    navThemeToggleBtn.setAttribute("aria-pressed", String(active === "dark"));
-  }
   syncThemeMeta();
 }
 
@@ -552,9 +491,7 @@ function toggleTheme() {
     localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch {}
   syncThemeControls();
-  applyInkPalette(activeInkKey);
-  const footerStage = document.querySelector(".footer-centerpiece");
-  if (footerStage) footerStage.style.removeProperty("--workspace-theme-color");
+  if (!customFilledHex) applyFilledSwatch(activeInkKey);
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
       document.documentElement.classList.remove("theme-switching");
@@ -564,13 +501,10 @@ function toggleTheme() {
 }
 
 themeToggleBtn?.addEventListener("click", toggleTheme);
-navThemeToggleBtn?.addEventListener("click", toggleTheme);
 
 for (const btn of allSwatchBtns) {
   btn.addEventListener("click", () => {
-    const footerStage = document.querySelector(".footer-centerpiece");
-    if (footerStage) footerStage.style.removeProperty("--workspace-theme-color");
-    applyInkPalette(btn.dataset.ink, { announceChange: true });
+    applyFilledSwatch(btn.dataset.ink, { announceChange: true });
   });
 }
 
@@ -581,47 +515,10 @@ filledColorInput?.addEventListener("input", () => {
 syncThemeControls();
 
 // ============================================================================
-// Shaders (Hero immediate, Footer deferred) + Synchronized Hero Reveal
+// Floating pill brand focus helper
 // ============================================================================
-const heroEl = document.querySelector("#top");
 const footerEl = document.querySelector("#footer");
-const heroShaderHost = document.querySelector(".hero-shader");
-const footerShaderHost = document.querySelector(".footer-shader");
-
-const initPalette = readShaderPalette();
-heroShader = createHeroShader(heroShaderHost, initPalette);
-footerShader = createFooterShader(footerShaderHost, initPalette);
-
-const fontsReady = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-const heroReadyTimeout = new Promise((r) => window.setTimeout(r, 420));
-Promise.race([
-  Promise.all([fontsReady, heroShader.ready]),
-  heroReadyTimeout,
-]).then(() => {
-  document.documentElement.classList.add("hero-settled");
-});
-
-// ============================================================================
-// Post-hero sticky nav lifecycle (inert over hero and footer)
-// ============================================================================
-const stickyNav = document.querySelector("header.nav");
-const navBrandLink = document.querySelector(".nav-brand");
-let navVisible = false;
-
-function updateStickyNav() {
-  if (!stickyNav || !heroEl || !footerEl) return;
-  const heroRect = heroEl.getBoundingClientRect();
-  const footerRect = footerEl.getBoundingClientRect();
-  const pastHero = navVisible ? heroRect.bottom <= 112 : heroRect.bottom <= 96;
-  const beforeFooter = footerRect.top > 96;
-  const next = pastHero && beforeFooter;
-  if (next !== navVisible) {
-    navVisible = next;
-    stickyNav.dataset.visible = String(next);
-    stickyNav.classList.toggle("is-shown", next);
-    stickyNav.inert = !next;
-  }
-}
+const navBrandLink = document.querySelector(".pill-brand");
 
 navBrandLink?.addEventListener("click", () => {
   const h1 = document.querySelector("h1");
@@ -677,6 +574,21 @@ for (const btn of document.querySelectorAll("[data-copy-cmd]")) {
     const prevLabel = btn.getAttribute("aria-label") || "Copy command";
     btn.setAttribute("aria-label", "Copied");
     announce("Command copied to clipboard.");
+    window.setTimeout(() => {
+      delete btn.dataset.copied;
+      btn.setAttribute("aria-label", prevLabel);
+    }, 1600);
+  });
+}
+
+for (const btn of document.querySelectorAll("[data-copy-install]")) {
+  btn.addEventListener("click", async () => {
+    const ok = await copyText(INSTALL_COMMAND);
+    if (!ok) return;
+    btn.dataset.copied = "true";
+    const prevLabel = btn.getAttribute("aria-label") || "Copy pinned npm install command";
+    btn.setAttribute("aria-label", "Copied npm install command");
+    announce("Pinned npm install command copied to clipboard.");
     window.setTimeout(() => {
       delete btn.dataset.copied;
       btn.setAttribute("aria-label", prevLabel);
@@ -767,9 +679,6 @@ for (const row of familyRows) {
 }
 
 const familiesSection = document.querySelector("#families");
-const footerCenterpiece = document.querySelector(".footer-centerpiece");
-const footerTweak = document.querySelector(".tweak");
-const footerBand = document.querySelector(".footer-band");
 
 if (familiesSection && familyArt) {
   if ("IntersectionObserver" in window) {
@@ -794,7 +703,6 @@ if (familiesSection && familyArt) {
 let scrollRaf = 0;
 function onScrollFrame() {
   scrollRaf = 0;
-  updateStickyNav();
 
   // Passive scroll progression through #families (yields once hovered/clicked/focused)
   if (familiesHydrated && !familyUserPinned && familiesSection && !reducedMedia.matches) {
@@ -803,24 +711,6 @@ function onScrollFrame() {
     const p = Math.max(0, Math.min(1, (vh * 0.55 - r.top) / Math.max(1, r.height * 0.65)));
     const next = p < 0.34 ? "ink" : p < 0.7 ? "filled" : "study";
     if (next !== activeFamily) renderFamily(next);
-  }
-
-  // Gentle 3-layer scroll parallax on #footer (strictly 0px on reduced motion or <= 1120px)
-  if (footerEl && footerCenterpiece && footerTweak && footerBand) {
-    const isWide = window.innerWidth > 1120;
-    if (reducedMedia.matches || !isWide) {
-      footerCenterpiece.style.transform = "";
-      footerTweak.style.transform = "";
-      footerBand.style.transform = "";
-      return;
-    }
-    const r = footerEl.getBoundingClientRect();
-    const vh = window.innerHeight || 900;
-    const p = Math.max(0, Math.min(1, (vh - r.top) / Math.max(1, r.height)));
-    const lag = p >= 0.994 ? 0 : 1 - p;
-    footerCenterpiece.style.transform = lag === 0 ? "" : `translate3d(${(-lag * 18).toFixed(1)}px, ${(lag * 32).toFixed(1)}px, 0)`;
-    footerTweak.style.transform = lag === 0 ? "" : `translate3d(0, ${(-lag * 22).toFixed(1)}px, 0)`;
-    footerBand.style.transform = lag === 0 ? "" : `translate3d(0, ${(lag * 28).toFixed(1)}px, 0)`;
   }
 }
 
@@ -859,25 +749,126 @@ function drainPendingBinds() {
   }
 }
 
-// --- Hero 3-plate live trio ---
-for (const plate of document.querySelectorAll(".hero-plate[data-hero-fx-host]")) {
-  const key = plate.dataset.heroStoryKey;
-  const slot = plate.querySelector(".hero-plate-slot");
-  if (!key || !slot) continue;
-  ensureStoryStub(key);
-  safeBind(heroPlayer, plate, slot, key);
-  plate.addEventListener("pointerenter", (e) => {
+// --- Hero H4 interactive physics-rigged fude-ink centerpiece (manifest loads lazily) ---
+const heroStageEl = document.querySelector(".hero-stage");
+const heroArtFrame = document.querySelector("#hero-art-frame");
+const heroArtBtn = document.querySelector("#hero-art-btn");
+const heroArtSlot = document.querySelector("#hero-art-slot");
+const heroReplayBtn = document.querySelector("#hero-replay-btn");
+
+if (heroArtBtn && heroArtSlot) {
+  const heroKey = heroArtBtn.dataset.heroStoryKey || "ink/welcome";
+  ensureStoryStub(heroKey);
+  safeBind(heroPlayer, heroArtBtn, heroArtSlot, heroKey);
+  heroArtBtn.addEventListener("pointerenter", (e) => {
     if (e.pointerType !== "touch" && heroPlayer.enabled && !prefersReducedMotion()) {
       ensureManifestLoaded();
     }
   });
-  plate.addEventListener("focusin", () => {
+  heroArtBtn.addEventListener("focusin", () => {
     if (heroPlayer.enabled && !prefersReducedMotion()) ensureManifestLoaded();
   });
-  plate.addEventListener("click", () => {
+  const playHero = () => {
     if (!heroPlayer.enabled || prefersReducedMotion()) return;
     ensureManifestLoaded();
-    heroPlayer.playSlot(slot, { restart: true, releaseAfterHold: true });
+    heroPlayer.playSlot(heroArtSlot, { restart: true, releaseAfterHold: true });
+    announce("Replaying hero illustration.");
+  };
+  heroArtBtn.addEventListener("click", playHero);
+  heroReplayBtn?.addEventListener("click", playHero);
+}
+
+// Critically-damped pointer spring on the H4 foreground SVG plane (zeta ~0.93, halts cleanly at rest
+// and completely disabled under prefers-reduced-motion or Static mode — zero idle rAF loop).
+const heroSpring = {
+  x: 0, y: 0, rot: 0,
+  vx: 0, vy: 0, vrot: 0,
+  tx: 0, ty: 0, trot: 0,
+  raf: 0, last: 0,
+};
+
+function resetHeroSpring() {
+  if (heroSpring.raf) {
+    window.cancelAnimationFrame(heroSpring.raf);
+    heroSpring.raf = 0;
+  }
+  heroSpring.x = heroSpring.y = heroSpring.rot = 0;
+  heroSpring.vx = heroSpring.vy = heroSpring.vrot = 0;
+  heroSpring.tx = heroSpring.ty = heroSpring.trot = 0;
+  if (heroArtFrame) heroArtFrame.style.transform = "";
+}
+
+function stepHeroSpring(now) {
+  heroSpring.raf = 0;
+  if (!heroArtFrame || prefersReducedMotion() || !heroPlayer.enabled || document.hidden) {
+    resetHeroSpring();
+    return;
+  }
+  const dt = Math.min(0.032, Math.max(0.004, (now - (heroSpring.last || now)) / 1000));
+  heroSpring.last = now;
+  const k = 150;
+  const c = 22.8; // zeta ~= 0.93 (critically damped, zero oscillation)
+  const stepAxis = (pos, vel, target) => {
+    const acc = k * (target - pos) - c * vel;
+    const nVel = vel + acc * dt;
+    return [pos + nVel * dt, nVel];
+  };
+  [heroSpring.x, heroSpring.vx] = stepAxis(heroSpring.x, heroSpring.vx, heroSpring.tx);
+  [heroSpring.y, heroSpring.vy] = stepAxis(heroSpring.y, heroSpring.vy, heroSpring.ty);
+  [heroSpring.rot, heroSpring.vrot] = stepAxis(heroSpring.rot, heroSpring.vrot, heroSpring.trot);
+
+  const settled =
+    Math.abs(heroSpring.x - heroSpring.tx) < 0.03 &&
+    Math.abs(heroSpring.y - heroSpring.ty) < 0.03 &&
+    Math.abs(heroSpring.rot - heroSpring.trot) < 0.01 &&
+    Math.abs(heroSpring.vx) < 0.05 &&
+    Math.abs(heroSpring.vy) < 0.05 &&
+    Math.abs(heroSpring.vrot) < 0.02;
+
+  if (settled) {
+    heroSpring.x = heroSpring.tx;
+    heroSpring.y = heroSpring.ty;
+    heroSpring.rot = heroSpring.trot;
+    heroSpring.vx = heroSpring.vy = heroSpring.vrot = 0;
+    heroArtFrame.style.transform =
+      heroSpring.tx === 0 && heroSpring.ty === 0 && heroSpring.trot === 0
+        ? ""
+        : `translate3d(${heroSpring.x.toFixed(2)}px, ${heroSpring.y.toFixed(2)}px, 0) rotate(${heroSpring.rot.toFixed(2)}deg)`;
+    return;
+  }
+
+  heroArtFrame.style.transform = `translate3d(${heroSpring.x.toFixed(2)}px, ${heroSpring.y.toFixed(2)}px, 0) rotate(${heroSpring.rot.toFixed(2)}deg)`;
+  heroSpring.raf = window.requestAnimationFrame(stepHeroSpring);
+}
+
+function kickHeroSpring() {
+  if (prefersReducedMotion() || !heroPlayer.enabled || document.hidden) {
+    resetHeroSpring();
+    return;
+  }
+  if (!heroSpring.raf) {
+    heroSpring.last = performance.now();
+    heroSpring.raf = window.requestAnimationFrame(stepHeroSpring);
+  }
+}
+
+if (heroStageEl && heroArtFrame) {
+  heroStageEl.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || prefersReducedMotion() || !heroPlayer.enabled) return;
+    const r = heroStageEl.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    heroSpring.tx = nx * 8;
+    heroSpring.ty = ny * 5;
+    heroSpring.trot = nx * 1.1;
+    kickHeroSpring();
+  });
+  heroStageEl.addEventListener("pointerleave", () => {
+    heroSpring.tx = 0;
+    heroSpring.ty = 0;
+    heroSpring.trot = 0;
+    kickHeroSpring();
   });
 }
 
@@ -1016,18 +1007,15 @@ function syncMotionControls() {
   if (!canAnimate) {
     clearWaveTimers();
     stopShowcase();
+    resetHeroSpring();
   }
 
   if (playAllBtn) playAllBtn.disabled = !canAnimate;
   if (showcaseBtn) showcaseBtn.disabled = !canAnimate;
+  if (heroReplayBtn) heroReplayBtn.disabled = !canAnimate;
   if (inspectorReplay) inspectorReplay.disabled = !canAnimate;
   if (inspectorScrubber) inspectorScrubber.disabled = !canAnimate;
   syncBeatButtons(canAnimate);
-
-  const footerScrub = document.querySelector("#footer-scrub");
-  const footerReplay = document.querySelector("#footer-replay");
-  if (footerScrub) footerScrub.disabled = !canAnimate;
-  if (footerReplay) footerReplay.disabled = !canAnimate;
 
   for (const btn of speedBtns) btn.disabled = !canAnimate;
   for (const btn of motionBtns) {
@@ -1793,135 +1781,75 @@ async function loadInkCatalog() {
 const inkPromise = loadInkCatalog();
 
 // ============================================================================
-// Footer "Try it on this page" interactive playground (lazily hydrated)
+// Footer F5 closing mini-specimen (lazily hydrated, live hover/click physics)
 // ============================================================================
-const footerArtBtn = document.querySelector("#footer-art-btn");
-const footerArtSlot = document.querySelector("#footer-art-slot");
-const footerSelTag = document.querySelector("#footer-sel-tag");
-const footerSceneBtns = [...document.querySelectorAll(".tweak-scene-btn[data-footer-scene]")];
-const footerSceneVal = document.querySelector("#footer-scene-val");
-const footerScrub = document.querySelector("#footer-scrub");
-const footerScrubWrap = document.querySelector("#footer-scrub-wrap");
-const footerScrubVal = document.querySelector("#footer-scrub-val");
-const footerReplayBtn = document.querySelector("#footer-replay");
+const footerSpecimenBtn = document.querySelector("#footer-specimen-btn");
+const footerSpecimenSlot = document.querySelector("#footer-specimen-slot");
+const FOOTER_SPECIMEN_KEY = footerSpecimenBtn?.dataset.footerStoryKey || "ink/artifacts";
+const FOOTER_SPECIMEN_FILE = "artifacts-v3.svg";
 
-const FOOTER_SCENES = {
-  "ink/document-writing": { label: "Writer", style: "ink", file: "document-writing-v1.svg" },
-  "ink/collaboration": { label: "Duo", style: "ink", file: "collaboration-v3.svg" },
-  "ink/artifacts": { label: "Paperclip", style: "ink", file: "artifacts-v3.svg" },
-  "ink/welcome": { label: "Doorway", style: "ink", file: "welcome-v3.svg" },
-  "filled/welcome": { label: "Welcome", style: "filled", src: FILLED_BASE + "archive/welcome.svg" },
-  "filled/team": { label: "Team", style: "filled", src: FILLED_BASE + "archive/team.svg" },
-};
+ensureStoryStub(FOOTER_SPECIMEN_KEY);
 
-for (const key of Object.keys(FOOTER_SCENES)) ensureStoryStub(key);
-
-let activeFooterKey = "ink/document-writing";
-let unbindFooterHost = () => {};
-let footerMountToken = 0;
 let footerHydrated = false;
-let footerMountInFlight = null; // { key, token, promise }
+let footerHydratePromise = null;
 
-function setFooterScrubUi(pct, ms = 0) {
-  const clamped = Math.max(0, Math.min(100, pct));
-  if (footerScrub) footerScrub.value = String(Math.round(clamped));
-  if (footerScrubWrap) footerScrubWrap.style.setProperty("--scrub-frac", String(clamped / 100));
-  if (footerScrubVal) footerScrubVal.textContent = `${Math.round(clamped)}% · ${Math.round(ms)} ms`;
-}
-
-function attachFooterClock(run) {
-  if (!run) return;
-  run.onTime((t, dur) => {
-    if (run.story.key !== activeFooterKey) return;
-    setFooterScrubUi(dur > 0 ? (t / dur) * 100 : 0, t);
-  });
-  run.onDone(() => {
-    if (run.story.key !== activeFooterKey) return;
-    setFooterScrubUi(0, 0);
-  });
-}
-
-function mountFooterScene(key, { force = false } = {}) {
-  const cfg = FOOTER_SCENES[key];
-  if (!cfg || !footerArtSlot || !footerArtBtn) return Promise.resolve(false);
-  if (!force && footerHydrated && activeFooterKey === key && footerArtSlot.dataset.slotState === "ready") {
+function hydrateFooterSpecimen({ force = false } = {}) {
+  if (!footerSpecimenSlot || !footerSpecimenBtn) return Promise.resolve(false);
+  if (!force && footerHydrated && footerSpecimenSlot.dataset.slotState === "ready") {
     return Promise.resolve(true);
   }
-  if (!force && footerMountInFlight && footerMountInFlight.key === key) {
-    return footerMountInFlight.promise;
-  }
+  if (!force && footerHydratePromise) return footerHydratePromise;
 
-  activeFooterKey = key;
-  const token = ++footerMountToken;
-  const isSwitch = footerArtSlot._oiStoryKey !== key;
-
-  if (isSwitch || force) {
-    unbindFooterHost();
-    unbindFooterHost = () => {};
-    footerPlayer.stopSlot(footerArtSlot);
-    setFooterScrubUi(0, 0);
-  }
-
-  if (footerSelTag) footerSelTag.textContent = key;
-  if (footerSceneVal) footerSceneVal.textContent = cfg.label;
-  for (const btn of footerSceneBtns) {
-    btn.setAttribute("aria-pressed", String(btn.dataset.footerScene === key));
-  }
-
-  footerArtSlot.dataset.slotState = "loading";
-  const promise = (async () => {
+  footerSpecimenSlot.dataset.slotState = "loading";
+  const job = (async () => {
     try {
-      const txt = cfg.style === "ink" ? await fetchInkDisplaySvg(cfg.file) : await fetchSvgText(cfg.src);
-      if (token !== footerMountToken) return false;
-      const svg = parseInlineSvg(txt, { stripInkId: cfg.style === "ink" });
-      footerArtSlot.dataset.slotState = "ready";
+      const txt = await fetchInkDisplaySvg(FOOTER_SPECIMEN_FILE);
+      const svg = parseInlineSvg(txt, { stripInkId: true });
+      footerSpecimenSlot._oiStaticNode = svg;
+      footerSpecimenSlot.dataset.slotState = "ready";
       footerHydrated = true;
-      if (!footerPlayer.activeRuns.get(footerArtSlot)) {
-        footerArtSlot.replaceChildren(svg);
+      if (!footerPlayer.activeRuns.get(footerSpecimenSlot)) {
+        footerSpecimenSlot.replaceChildren(svg);
       }
-      // Guarantee the winning mount always owns a valid binding for `key` and its real static SVG.
-      if (footerArtSlot._oiStoryKey !== key || footerPlayer.getStats().boundSlots === 0) {
-        unbindFooterHost = safeBind(footerPlayer, footerArtBtn, footerArtSlot, key);
-      }
-      footerArtSlot._oiStaticNode = svg;
       return true;
     } catch {
-      if (token === footerMountToken) {
-        footerHydrated = false;
-        renderSlotError(footerArtSlot, { label: "Artwork unavailable · Click to retry" });
-      }
+      footerHydrated = false;
+      renderSlotError(footerSpecimenSlot, { label: "Artwork unavailable · Click to retry" });
       return false;
     } finally {
-      if (footerMountInFlight?.token === token) footerMountInFlight = null;
+      if (footerHydratePromise === job) footerHydratePromise = null;
     }
   })();
 
-  footerMountInFlight = { key, token, promise };
-  return promise;
+  footerHydratePromise = job;
+  return job;
 }
 
-function ensureFooterHydrated() {
-  if (footerHydrated && footerArtSlot?.dataset.slotState === "ready") return Promise.resolve(true);
-  if (footerMountInFlight && footerMountInFlight.key === activeFooterKey) {
-    return footerMountInFlight.promise;
-  }
-  return mountFooterScene(activeFooterKey);
-}
+if (footerSpecimenBtn && footerSpecimenSlot) {
+  footerSpecimenSlot.replaceChildren(makeSlotPlaceholder());
+  footerSpecimenSlot._oiHydrate = () => hydrateFooterSpecimen();
+  safeBind(footerPlayer, footerSpecimenBtn, footerSpecimenSlot, FOOTER_SPECIMEN_KEY);
 
-if (footerArtSlot && footerArtBtn) {
-  footerArtSlot.replaceChildren(makeSlotPlaceholder());
-  footerArtSlot._oiHydrate = ensureFooterHydrated;
-  unbindFooterHost = safeBind(footerPlayer, footerArtBtn, footerArtSlot, activeFooterKey);
-
-  footerArtBtn.addEventListener("pointerenter", (e) => {
-    ensureFooterHydrated();
+  footerSpecimenBtn.addEventListener("pointerenter", (e) => {
+    hydrateFooterSpecimen();
     if (e.pointerType !== "touch" && footerPlayer.enabled && !prefersReducedMotion()) {
       ensureManifestLoaded();
     }
   });
-  footerArtBtn.addEventListener("focusin", () => {
-    ensureFooterHydrated();
+  footerSpecimenBtn.addEventListener("focusin", () => {
+    hydrateFooterSpecimen();
     if (footerPlayer.enabled && !prefersReducedMotion()) ensureManifestLoaded();
+  });
+  footerSpecimenBtn.addEventListener("click", async () => {
+    if (footerSpecimenSlot.dataset.slotState === "error") {
+      const ok = await hydrateFooterSpecimen({ force: true });
+      if (!ok) return;
+    }
+    if (!footerPlayer.enabled || prefersReducedMotion()) return;
+    ensureManifestLoaded();
+    const ok = await hydrateFooterSpecimen();
+    if (!ok) return;
+    footerPlayer.playSlot(footerSpecimenSlot, { restart: true, releaseAfterHold: true });
   });
 
   if (footerEl && "IntersectionObserver" in window) {
@@ -1930,7 +1858,7 @@ if (footerArtSlot && footerArtBtn) {
         for (const ioEntry of entries) {
           if (ioEntry.isIntersecting) {
             footerIo.disconnect();
-            ensureFooterHydrated();
+            hydrateFooterSpecimen();
             break;
           }
         }
@@ -1939,54 +1867,21 @@ if (footerArtSlot && footerArtBtn) {
     );
     footerIo.observe(footerEl);
   } else {
-    ensureFooterHydrated();
+    hydrateFooterSpecimen();
   }
 }
-
-for (const btn of footerSceneBtns) {
-  btn.addEventListener("click", () => {
-    ensureManifestLoaded();
-    mountFooterScene(btn.dataset.footerScene);
-    announce(`Footer scene switched to ${FOOTER_SCENES[btn.dataset.footerScene]?.label || "scene"}.`);
-  });
-}
-
-footerScrub?.addEventListener("input", async () => {
-  if (!footerPlayer.enabled || prefersReducedMotion()) return;
-  const pct = Number(footerScrub.value);
-  await Promise.all([ensureFooterHydrated(), ensureManifestLoaded()]);
-  const dur = storiesMeta[activeFooterKey]?.duration ?? 1500;
-  const ms = Math.round((pct / 100) * dur);
-  setFooterScrubUi(pct, ms);
-  footerPlayer.seekKey(activeFooterKey, ms === 0 ? "rest" : ms);
-});
-
-async function replayFooterScene() {
-  if (!footerArtSlot) return;
-  if (footerArtSlot.dataset.slotState === "error") {
-    const ok = await mountFooterScene(activeFooterKey, { force: true });
-    if (!ok) return;
-  }
-  if (!footerPlayer.enabled || prefersReducedMotion()) return;
-  const ok = await ensureFooterHydrated();
-  if (!ok) return;
-  const run = await footerPlayer.playSlot(footerArtSlot, { restart: true, releaseAfterHold: true });
-  attachFooterClock(run);
-}
-
-footerReplayBtn?.addEventListener("click", replayFooterScene);
-footerArtBtn?.addEventListener("click", replayFooterScene);
 
 reducedMedia.addEventListener("change", () => {
   syncMotionControls();
   scheduleScrollFrame();
 });
 
-// Stop showcase and wave timers when the tab is hidden; players pause/resume their own rAF clocks.
+// Stop showcase, wave timers, and hero spring when the tab is hidden; players pause/resume their own rAF clocks.
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     clearWaveTimers();
     stopShowcase();
+    resetHeroSpring();
   }
 });
 
@@ -2020,8 +1915,8 @@ window.__oiRetry = async () => {
   if (familyArt?.dataset.slotState === "error") {
     jobs.push(renderFamily(activeFamily, { force: true }));
   }
-  if (footerArtSlot?.dataset.slotState === "error") {
-    jobs.push(mountFooterScene(activeFooterKey, { force: true }));
+  if (footerSpecimenSlot?.dataset.slotState === "error") {
+    jobs.push(hydrateFooterSpecimen({ force: true }));
   }
   await Promise.all(jobs);
   if (retryBtn) {
@@ -2032,7 +1927,7 @@ window.__oiRetry = async () => {
   announce(loadFailures.size ? "Some items still could not load." : "Gallery loaded.");
 };
 
-applyInkPalette("forest");
+applyFilledSwatch("vermilion");
 syncMotionControls();
 await inkPromise;
 window.__oiReady = true;
