@@ -289,7 +289,12 @@ function positive(value, option) {
         throw new RangeError(`${option} must be finite and positive`);
     return value;
 }
-/** Auto selects WebP. A PNG fallback and the original master URL remain available. */
+/**
+ * Auto selects WebP. A PNG fallback and the original master URL remain available.
+ * When `targetWidth` is provided, its rounded integer CSS pixel width
+ * (`Math.max(1, Math.round(targetWidth))`) is validated against micro-spot (`<= 96`)
+ * and full-scene (`> 72`) bounds; out-of-bounds values throw a `RangeError`.
+ */
 export function selectIllustrationVariant(ref, options = {}) {
     const { targetWidth, dpr = 1, format: requested = "auto", tone = "ink" } = options;
     const name = resolveIllustrationName(ref);
@@ -298,13 +303,14 @@ export function selectIllustrationVariant(ref, options = {}) {
     const size = illustrationSizeFor(name, options.size);
     if (!Object.hasOwn(illustrationWidths, size))
         throw new Error(`Unknown illustration size "${size}"`);
+    let displayWidth = illustrationWidths[size];
     if (targetWidth !== undefined) {
         positive(targetWidth, "targetWidth");
-        if (format === "micro-spot" ? targetWidth > 96 : targetWidth <= 72) {
-            throw new RangeError(`Illustration ${name} cannot use targetWidth ${targetWidth}: micro-spots require at most 96px and full scenes more than 72px`);
+        displayWidth = Math.max(1, Math.round(targetWidth));
+        if (format === "micro-spot" ? displayWidth > 96 : displayWidth <= 72) {
+            throw new RangeError(`Illustration ${name} cannot use targetWidth ${targetWidth} (rounds to ${displayWidth}px): micro-spots require rounded displayWidth <= 96px and full scenes > 72px`);
         }
     }
-    const displayWidth = Math.max(1, Math.round(targetWidth ?? illustrationWidths[size]));
     const displayHeight = Math.round(displayWidth * 0.75);
     const density = Math.min(4, Math.max(1, positive(dpr, "dpr")));
     const widths = illustrationVariantWidths[format];

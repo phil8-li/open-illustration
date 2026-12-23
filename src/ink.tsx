@@ -14,8 +14,8 @@ export type { MicroSpotAction, IllustrationName, IllustrationRef, IllustrationSi
 // or its texture helpers into the bundle.
 
 /** Shared by loaded art and account-data placeholders. Artwork never shifts the host. */
-function frameStyle(size: IllustrationSize): CSSProperties {
-  return { display: "block", width: "100%", minWidth: 0, maxWidth: illustrationWidths[size], height: "auto", aspectRatio: "4 / 3", flexShrink: 0 }
+function frameStyle(size: IllustrationSize, maxWidth: number = illustrationWidths[size]): CSSProperties {
+  return { display: "block", width: "100%", minWidth: 0, maxWidth, height: "auto", aspectRatio: "4 / 3", flexShrink: 0 }
 }
 
 export function IllustrationFrame({ size = "spot", children }: { size?: IllustrationSize; children?: ReactNode }) {
@@ -23,39 +23,96 @@ export function IllustrationFrame({ size = "spot", children }: { size?: Illustra
 }
 
 export interface IllustrationProps extends Pick<IllustrationHtmlOptions,
-  "name" | "size" | "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "loading" | "decoding"> {
+  "name" | "size" | "targetWidth" | "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "loading" | "decoding"> {
   label?: string
   fallback?: ReactNode
   onError?: () => void
 }
 
-/** Only raster frames need error state. A different source remounts this component. */
+function renderErrorFrame(variant: IllustrationVariant, label: string | undefined, fallback: ReactNode | undefined) {
+  const style = frameStyle(variant.size, variant.displayWidth)
+  return <div
+    data-illustration-frame={variant.size}
+    data-illustration={variant.name}
+    data-illustration-state="error"
+    style={{ ...style, overflow: "auto", overflowWrap: "anywhere" }}
+  >
+    {fallback ?? <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} />}
+  </div>
+}
+
+function renderSvgElement(variant: IllustrationVariant, label: string | undefined, onError?: () => void) {
+  const { name, size: resolvedSize } = variant
+  const asset = illustrationAsset(name)
+  return <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox={`0 0 ${asset.width} ${asset.height}`}
+    width="100%"
+    height="100%"
+    display="block"
+    style={{ ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }}
+    data-illustration-frame={resolvedSize}
+    data-illustration={name}
+    aria-hidden={label ? undefined : true}
+    aria-label={label}
+    role={label ? "img" : undefined}
+    focusable="false"
+  >
+    <use href={`${variant.src}#ink`} onError={onError} />
+  </svg>
+}
+
+/** Raster frames manage img error state. A different source remounts this component. */
 class RasterIllustration extends Component<IllustrationProps & { variant: IllustrationVariant }, { failed: boolean }> {
   state = { failed: false }
 
+  private handleError = () => {
+    if (this.state.failed) return
+    this.setState({ failed: true })
+    this.props.onError?.()
+  }
+
   render() {
-    const { variant, label, fallback, onError, delivery, loading = "lazy", decoding = "async" } = this.props
+    const { variant, label, fallback, delivery, loading = "lazy", decoding = "async" } = this.props
+    if (this.state.failed) {
+      return renderErrorFrame(variant, label, fallback)
+    }
     const frame = {
       "data-illustration-frame": variant.size,
       "data-illustration": variant.name,
-      style: frameStyle(variant.size),
-    }
-    if (this.state.failed) {
-      return <div {...frame} data-illustration-state="error" style={{ ...frame.style, overflow: "auto", overflowWrap: "anywhere" }}>
-        {fallback ?? <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} />}
-      </div>
+      style: frameStyle(variant.size, variant.displayWidth),
     }
     const image = <img {...frame} src={variant.src} width={variant.displayWidth} height={variant.displayHeight}
       alt={label ?? ""} role={label ? undefined : "presentation"} aria-hidden={label ? undefined : true}
-      loading={loading} decoding={decoding} onError={() => {
-        this.setState({ failed: true })
-        onError?.()
-      }} />
+      loading={loading} decoding={decoding} onError={this.handleError} />
     if (delivery === "img") return image
     return <picture style={frame.style}>
       {pictureSources(this.props).map(source => <source key={`${source.media}-${source.type}`} {...source} />)}
       {image}
     </picture>
+  }
+}
+
+/**
+ * Stateful SVG wrapper mounted only when callers supply `fallback` or `onError`.
+ * Note: browser `<use>` error events vary across engines; prefer `delivery="picture"`
+ * or `"img"` when deterministic load-error fallback is required in every browser.
+ */
+class SvgIllustration extends Component<IllustrationProps & { variant: IllustrationVariant }, { failed: boolean }> {
+  state = { failed: false }
+
+  private handleError = () => {
+    if (this.state.failed) return
+    this.setState({ failed: true })
+    this.props.onError?.()
+  }
+
+  render() {
+    const { variant, label, fallback } = this.props
+    if (this.state.failed) {
+      return renderErrorFrame(variant, label, fallback)
+    }
+    return renderSvgElement(variant, label, this.handleError)
   }
 }
 
@@ -68,27 +125,21 @@ export function Illustration(props: IllustrationProps) {
   if (format === "png") {
     return <RasterIllustration key={`${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}`} {...props} label={label} variant={variant} />
   }
-  const { name, size: resolvedSize } = variant
-  const asset = illustrationAsset(name)
-  return <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox={`0 0 ${asset.width} ${asset.height}`}
-    width="100%"
-    height="100%"
-    display="block"
-    style={{ ...frameStyle(resolvedSize), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }}
-    data-illustration-frame={resolvedSize}
-    data-illustration={name}
-    aria-hidden={label ? undefined : true}
-    aria-label={label}
-    role={label ? "img" : undefined}
-    focusable="false"
-  >
-    <use href={`${variant.src}#ink`} />
-  </svg>
+  if (props.fallback !== undefined || props.onError !== undefined) {
+    return <SvgIllustration key={`${delivery}:${variant.src}:${variant.tone}`} {...props} label={label} variant={variant} />
+  }
+  return renderSvgElement(variant, label)
 }
 
-/** Decorative card art: action is the only caller decision; text remains live UI. */
-export function MicroSpotIllustration({ action, assetBase }: { action: MicroSpotAction; assetBase?: string }) {
-  return <Illustration name={microSpotIllustrations[action]} assetBase={assetBase} />
+export interface MicroSpotIllustrationProps extends Pick<IllustrationProps,
+  "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "targetWidth" | "loading" | "decoding" | "label" | "fallback" | "onError"> {
+  action: MicroSpotAction
+}
+
+/** Decorative card art: action is the only required caller decision; text remains live UI. */
+export function MicroSpotIllustration({ action, ...rest }: MicroSpotIllustrationProps) {
+  if (typeof action !== "string" || !Object.hasOwn(microSpotIllustrations, action)) {
+    throw new Error(`Unknown micro-spot action "${String(action)}"`)
+  }
+  return <Illustration name={microSpotIllustrations[action]} {...rest} />
 }

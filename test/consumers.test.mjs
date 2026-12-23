@@ -80,17 +80,30 @@ test("compositions reject invalid frames and explicit widths across consumers", 
   assert.throws(() => illustrationSizeFor("welcome", "bogus"), /Unknown illustration size/)
   assert.equal(illustrationSizeFor("add-note"), "micro-spot")
   assert.equal(illustrationSizeFor("doorway"), "spot")
-  for (const [name, targetWidth] of [["doorway", 72], ["welcome-canvas", 64], ["add-note", 97]]) {
+  for (const [name, targetWidth] of [["doorway", 72], ["welcome", 72.1], ["welcome", 72.49], ["welcome-canvas", 64], ["add-note", 96.5], ["add-note", 96.6], ["add-note", 97]]) {
     assert.throws(() => selectIllustrationVariant(name, { targetWidth }), /targetWidth/)
     assert.throws(() => buildIllustrationSrcSet(name, { targetWidth }), /targetWidth/)
+    assert.throws(() => renderIllustrationHtml({ name, targetWidth }), /targetWidth/)
     assert.throws(() => renderEmailIllustrationHtml({ name, width: targetWidth, assetBase }), /targetWidth/)
+    assert.throws(() => Illustration({ name, targetWidth }), /targetWidth/)
   }
-  for (const value of [NaN, Infinity, -1, 0, "2", null]) {
+  for (const value of [NaN, Infinity, -Infinity, -1, 0, "2", null]) {
     assert.throws(() => selectIllustrationVariant("welcome", { dpr: value }), /dpr/)
     assert.throws(() => selectIllustrationVariant("welcome", { targetWidth: value }), /targetWidth/)
   }
-  assert.equal(selectIllustrationVariant("add-note", { targetWidth: 96, dpr: 0.5 }).dpr, 1)
-  assert.equal(selectIllustrationVariant("welcome", { targetWidth: 73, dpr: 8 }).dpr, 4)
+  // Fractional boundary rounding: displayWidth = Math.round(targetWidth) is validated against <=96 / >72
+  const w72_5 = selectIllustrationVariant("welcome", { targetWidth: 72.5 })
+  assert.deepEqual([w72_5.displayWidth, w72_5.displayHeight], [73, 55])
+  const w73 = selectIllustrationVariant("welcome", { targetWidth: 73, dpr: 8 })
+  assert.deepEqual([w73.displayWidth, w73.displayHeight, w73.dpr], [73, 55, 4])
+  const m96 = selectIllustrationVariant("add-note", { targetWidth: 96, dpr: 0.5 })
+  assert.deepEqual([m96.displayWidth, m96.displayHeight, m96.dpr], [96, 72, 1])
+  const m96_4 = selectIllustrationVariant("add-note", { targetWidth: 96.4, dpr: 2 })
+  assert.deepEqual([m96_4.displayWidth, m96_4.displayHeight, m96_4.dpr], [96, 72, 2])
+  // Full valid DPR matrix (0.5 -> 1, 1, 2, 4, 8 -> 4)
+  for (const [dprIn, dprOut] of [[0.5, 1], [1, 1], [2, 2], [4, 4], [8, 4]]) {
+    assert.equal(selectIllustrationVariant("welcome", { dpr: dprIn }).dpr, dprOut)
+  }
   assert.throws(() => selectIllustrationVariant("welcome", { size: "bogus" }), /size/)
   assert.throws(() => selectIllustrationVariant("welcome", { format: "gif" }), /format/)
   assert.throws(() => buildIllustrationSrcSet("welcome", { format: "svg" }), /webp or png/)
@@ -258,4 +271,87 @@ test("React raster errors preserve frame dimensions, use the caller fallback and
     else assert.equal(failed.props.children.props["aria-label"], "Door")
     assert.notEqual(element.key, Illustration({ ...options, name: "team" }).key)
   }
+})
+
+test("React Illustration supports targetWidth, SVG fallback/onError, and MicroSpotIllustration option forwarding", () => {
+  // targetWidth adjusts frame maxWidth on SVG and raster deliveries
+  const svgSized = Illustration({ name: "welcome", size: "hero", targetWidth: 320 })
+  assert.equal(svgSized.type, "svg")
+  assert.equal(svgSized.props.style.maxWidth, 320)
+
+  const picSized = Illustration({ name: "welcome", size: "hero", targetWidth: 320, delivery: "picture" })
+  const picInst = new picSized.type(picSized.props)
+  const picRendered = picInst.render()
+  assert.equal(picRendered.type, "picture")
+  assert.equal(picRendered.props.style.maxWidth, 320)
+  const picImg = picRendered.props.children[1]
+  assert.equal(picImg.props.width, 320)
+  assert.equal(picImg.props.height, 240)
+  assert.equal(picRendered.props.children[0][0].props.sizes, "(max-width: 320px) 100vw, 320px")
+
+  // SVG fallback/onError preserves 4:3 geometry and fires at most once
+  for (const delivery of ["svg", "svg-optimized"]) {
+    let errors = 0
+    const opts = { name: "welcome", delivery, targetWidth: 200, label: "Door", fallback: "SVG failed", onError: () => errors++ }
+    const el = Illustration(opts)
+    assert.equal(typeof el.type, "function")
+    const inst = new el.type(el.props)
+    inst.setState = patch => { inst.state = { ...inst.state, ...patch } }
+    const rendered = inst.render()
+    assert.equal(rendered.type, "svg")
+    assert.equal(rendered.props.style.maxWidth, 200)
+    const useEl = rendered.props.children
+    assert.equal(useEl.type, "use")
+    assert.equal(typeof useEl.props.onError, "function")
+    useEl.props.onError()
+    useEl.props.onError()
+    assert.equal(errors, 1)
+    const failed = inst.render()
+    assert.equal(failed.props["data-illustration-state"], "error")
+    assert.equal(failed.props.style.maxWidth, 200)
+    assert.equal(failed.props.style.aspectRatio, "4 / 3")
+    assert.equal(failed.props.children, "SVG failed")
+    assert.notEqual(el.key, Illustration({ ...opts, name: "team" }).key)
+  }
+
+  // MicroSpotIllustration keeps { action, assetBase } compatible and forwards optional delivery/tone/darkTone/dpr/variantBase/label/fallback/onError
+  const compat = MicroSpotIllustration({ action: "add-note", assetBase: "/art" })
+  assert.equal(compat.props.name, "add-note-micro")
+  assert.equal(compat.props.assetBase, "/art")
+
+  let microErrors = 0
+  const forwarded = MicroSpotIllustration({
+    action: "add-note",
+    assetBase: "/art",
+    variantBase: "/var",
+    delivery: "picture",
+    tone: "ink",
+    darkTone: "none",
+    dpr: 2,
+    targetWidth: 48,
+    label: "Add a note",
+    fallback: "Micro failed",
+    onError: () => microErrors++,
+  })
+  assert.equal(forwarded.props.delivery, "picture")
+  assert.equal(forwarded.props.tone, "ink")
+  assert.equal(forwarded.props.darkTone, "none")
+  assert.equal(forwarded.props.dpr, 2)
+  assert.equal(forwarded.props.variantBase, "/var")
+  assert.equal(forwarded.props.label, "Add a note")
+  const microEl = forwarded.type(forwarded.props)
+  const microInst = new microEl.type(microEl.props)
+  microInst.setState = patch => { microInst.state = { ...microInst.state, ...patch } }
+  const microRendered = microInst.render()
+  assert.equal(microRendered.type, "picture")
+  assert.equal(microRendered.props.style.maxWidth, 48)
+  assert.equal(microRendered.props.children[0].length, 2, "darkTone='none' emits only light webp+png sources")
+  microRendered.props.children[1].props.onError()
+  assert.equal(microErrors, 1)
+  assert.equal(microInst.render().props.children, "Micro failed")
+  assert.throws(() => {
+    const bad = MicroSpotIllustration({ action: "add-note", targetWidth: 96.5 })
+    bad.type(bad.props)
+  }, /targetWidth/)
+  assert.throws(() => MicroSpotIllustration({ action: "toString" }), /micro-spot action|Unknown illustration/i)
 })
