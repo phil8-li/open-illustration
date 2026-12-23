@@ -80,6 +80,7 @@ If a file does not load, the picture stays, one error is logged, and the next pl
 ## Limits
 
 - **A picture that is rotated or skewed**, itself or through its parents, is not supported: the stage covers its bounding box. Move and scale are fine.
+- A `transform` on the picture itself that changes during playback, for example `.card:hover img { scale: 1.05 }`, is not followed. Put it on the slot or the host: the stage then moves with the picture.
 - `object-fit` other than `fill` or `contain`, `clip-path`, `filter`, `border-radius` and `mix-blend-mode` on the picture itself are not copied. Put them on the slot.
 - A custom property that is set on the picture itself does not reach the stage. Set it on the slot or higher.
 - `position: relative` on a static slot makes it the containing block for absolutely positioned elements inside it. If that matters, give the slot a position yourself.
