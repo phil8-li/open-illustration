@@ -1,0 +1,107 @@
+# Motion
+
+A scene plays on top of the picture that your page already shows. The picture stays in your DOM the whole time, so a framework that owns it can change or remove it whenever it wants.
+
+## Play one scene
+
+```js
+import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
+
+const detach = attachIllustrationAnimation(host, slot, "ink/welcome", { baseUrl: "/assets/open-illustration" });
+// later
+detach();
+```
+
+- `slot` is the element that directly holds the picture. The picture is its first element child: an `<svg>`, `<picture>`, `<img>`, or an element with a CSS mask. A `<figure>` with a picture and a caption also works; only the picture moves.
+- `host` is the element that reacts to the pointer, for example the card. It can be the slot.
+- `baseUrl` is where you serve this package's `styles/` folder. The player fetches the master SVG and, for ink scenes, a topology file from there, so it needs the same origin or CORS.
+- If the slot has no picture, nothing is attached and `detach.player` is missing.
+
+In React, put the slot around the illustration and attach in an effect:
+
+```jsx
+useEffect(
+  () => attachIllustrationAnimation(host.current, slot.current, `ink/${name}`, { baseUrl }),
+  [name, baseUrl]
+);
+return <div ref={host}><div ref={slot}><Illustration name={name} assetBase={assetBase} /></div></div>;
+```
+
+To share one player between many scenes, use `createLazyIllustrationPlayer(options)` and `player.bindHost(host, slot, key)`. `IllustrationMotionPlayer` in `./animation/engine/player.mjs` takes stories that you already imported.
+
+## Options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `baseUrl` | `"."` | Where `styles/` is served |
+| `pauseOffscreen` | `true` | End a run when its slot leaves the screen |
+| `respectVisibility` | `true` | Pause while the tab is hidden |
+| `lowPower` | `navigator.connection?.saveData === true` | `true` or a function that returns `true`: no download and no playback |
+| `storyLoader` | dynamic `import()` | Your own way to load a story module |
+| `playbackRate` | `1` | Only `attachIllustrationAnimation`; players have `setPlaybackRate()` |
+| `clickToReplay` | `false` | Only `attachIllustrationAnimation`: a click plays the scene again |
+
+`lowPower` is asked before every play, and before any download. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
+
+## What happens to your DOM
+
+While a scene plays, the slot holds two elements: the stage (`data-fx-active="true"`, `aria-hidden="true"`) and your picture. At rest it holds only your picture.
+
+| Yours | During playback | After playback |
+| --- | --- | --- |
+| The picture | Same parent, box, name, role and events. Inline `opacity: 0`, and `transition: none` if it has a transition | Inline styles as before |
+| The slot | Inline `position: relative`, only if it was `static` | Inline styles as before |
+| Everything else | Not touched, and nothing moves | Not touched |
+
+- The stage is the first child of the slot. If a rule such as `.slot > * + *` would then move your picture, the stage becomes the last child.
+- The stage covers the content box of the picture and follows it when the slot, the picture or its class changes size.
+- The stage has the colour of the picture. It follows a theme switch when the picture inherits its colour or uses a variable. For this package's raster files the file name gives the colour.
+- If you write `opacity`, `position` or a new colour during playback, your value is used at once and stays afterwards.
+- **If you remove or replace the picture, or change its URL, the run ends in the same task.** Your new content stays. The player never puts an old node back.
+- If you replace the picture at rest, the next play uses the new one. You do not need to attach again.
+- Two players on one slot are allowed. A new run ends the run of the other player.
+
+## When it plays, and what it costs
+
+A mouse or pen that rests on the host for 50 ms starts the scene. Touch does not. A scene that holds its last pose goes back 1.4 times faster when the pointer leaves, and turns around if the pointer returns.
+
+| Moment | What loads or runs |
+| --- | --- |
+| Page load | The life cycle code only |
+| The pointer enters | The rig and the motion maths, during the 50 ms delay |
+| The first play | The story, the topology file and the master SVG |
+| Playing | One `requestAnimationFrame` loop, one `ResizeObserver` and one `MutationObserver` per run |
+| Rest, held pose, hidden tab, off screen | No frames and no timers |
+
+With `prefers-reduced-motion: reduce` nothing loads and nothing plays. A running scene ends when the setting changes.
+
+If a file does not load, the picture stays, one error is logged, and the next play tries again. If a story, a cleanup or a callback throws, the error is logged, the run ends and the picture comes back.
+
+## Limits
+
+- **A picture that is rotated or skewed**, itself or through its parents, is not supported: the stage covers its bounding box. Move and scale are fine.
+- `object-fit` other than `fill` or `contain`, `clip-path`, `filter`, `border-radius` and `mix-blend-mode` on the picture itself are not copied. Put them on the slot.
+- A custom property that is set on the picture itself does not reach the stage. Set it on the slot or higher.
+- `position: relative` on a static slot makes it the containing block for absolutely positioned elements inside it. If that matters, give the slot a position yourself.
+- An image from another package or with a renamed file has no known colour: the stage then inherits the colour of the slot.
+- `cloneNode(true)` of the picture during playback copies its inline `opacity: 0`. Remove it from the clone.
+- Edges are antialiased again when a stage appears, so thin lines can change by a fraction of a pixel in tone. The drawing does not move.
+
+## Types
+
+`./animation`, `./animation/lazy` and `./animation/engine/player.mjs` have type declarations. In your own story, `ctx` is an `IllustrationRun`:
+
+```ts
+import type { IllustrationRun, IllustrationStory } from "@phil8-li/open-illustration/animation/lazy";
+```
+
+The format of a story and the craft rules are in [the engine contract](../animation/engine/README.md).
+
+## Check it
+
+```sh
+node --test test/stage.test.mjs test/lifecycle.test.mjs   # DOM contract, faults, 2,000 random interleavings
+node scripts/verify-browser-cdp.mjs --only stage           # real Chromium: boxes, pixels, names, theme, host changes
+```
+
+The browser check needs Chrome or Chromium; set `CHROME_PATH` if it is not in a usual place. It was run in Chromium only. Safari and Firefox were not tested.

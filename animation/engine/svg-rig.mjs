@@ -173,9 +173,12 @@ class StageOverlay {
     const spot = () => JSON.stringify(painted.getBoundingClientRect?.());
     const before = spot();
     slot.insertBefore(svg, slot.firstChild);
-    // A rule such as `.slot > * + *` now styles the picture. As the last child, the stage changes no earlier sibling.
-    if (spot() !== before) slot.insertBefore(svg, null);
     this.fit();
+    // A rule such as `.slot > * + *` now styles the picture. As the last child, the stage changes no earlier sibling.
+    if (spot() !== before) {
+      slot.insertBefore(svg, null);
+      this.place();
+    }
 
     if (typeof ResizeObserver === "function") {
       this.sizes = new ResizeObserver(() => this.place());
@@ -235,11 +238,12 @@ class StageOverlay {
   /** Cover the content box of the picture. A 100 px probe gives the origin and the scale of the slot in one read. */
   place() {
     const { svg, painted } = this;
-    const box = painted.getBoundingClientRect?.();
-    if (!box || !svg.getBoundingClientRect) return;
+    if (!svg.getBoundingClientRect) return;
     const put = (...px) => ["left", "top", "width", "height"].forEach((name, i) => writeStyle(svg, name, `${px[i]}px`));
+    // Write first, then read: one layout.
     put(0, 0, 100, 100);
     const unit = svg.getBoundingClientRect();
+    const box = painted.getBoundingClientRect();
     const sx = unit.width / 100;
     const sy = unit.height / 100;
     if (!sx || !sy) return;

@@ -7,6 +7,17 @@ Every animated illustration is one self-contained ES module (`export default { .
 
 For the full Disney 12-principles choreography guide, rigging patterns, and filmstrip review rubric, read [`skills/command-space-illustration-animation/SKILL.md`](../../skills/command-space-illustration-animation/SKILL.md).
 
+## Modules
+
+| File | Loads | Holds |
+| --- | --- | --- |
+| `player.mjs` | with the page | `IllustrationMotionPlayer`, `IllustrationRun`, the clock and every start and stop rule |
+| `timeline.mjs` | with the page | easing curves and keyframe sampling |
+| `svg-rig.mjs` | when a pointer enters | builds the stage and lays it over the host's picture (`stage.layOver`) |
+| `physics.mjs` | with the rig or a story | springs, arcs and joint solvers; re-exports `timeline.mjs`, so stories need one import |
+
+The player never removes, moves or renames the host's picture. A story changes only the stage that it receives, never the slot or the picture. What a host can expect is in [docs/MOTION.md](../../docs/MOTION.md).
+
 ## Required story export schema
 
 ```js

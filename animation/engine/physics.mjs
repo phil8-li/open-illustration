@@ -1,14 +1,6 @@
 /**
- * Closed-form damped spring, Disney 12-principles choreography, and 2D kinematic primitives
- * for Open Illustration (64 px micro-spots to 520 px canvas scenes).
- *
- * Key invariants:
- * - Physical material springs (`SPRINGS` + `physicalSpring({ mass, stiffness, damping })`)
- * - Progress-coupled C1-smooth spatial arcs (`spatialArc`, `poisedArc`, `easedArc`, `arc`)
- *   with zero endpoint velocity hooks or late sideways drift
- * - Velocity-continuous stride bob (`strideBob` / `walkStride`)
- * - Shared 2D contact, IK, and hinge affine solvers (`pinPoint`, `linkTracks`, `hingeAffine`, `twoBoneIK`)
- * - Exact rest restoration and constant brush-pen ink weight
+ * Springs, arcs, contact and joint solvers for the stories. Every track returns to its exact rest value, and bows and
+ * strides share the progress of the travel, so nothing hooks or drifts at the ends.
  */
 
 import { EASES, ZERO, clamp01, smooth } from "./timeline.mjs";
