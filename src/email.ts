@@ -1,4 +1,4 @@
-import { selectIllustrationVariant, type IllustrationRef, type IllustrationSize, type IllustrationTone } from "./ink-catalog.js"
+import { selectIllustrationVariant, type IllustrationRef, type IllustrationSize, type IllustrationTone } from "./ink-core.js"
 import { escapeHtml, imageAlternative } from "./html.js"
 
 export interface EmailIllustrationOptions {
