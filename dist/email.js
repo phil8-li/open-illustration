@@ -1,4 +1,4 @@
-import { selectIllustrationVariant } from "./ink-catalog.js";
+import { selectIllustrationVariant } from "./ink-core.js";
 import { escapeHtml, imageAlternative } from "./html.js";
 function validateBase(key, value, preview) {
     if (typeof value === "string" && value.trim()) {
