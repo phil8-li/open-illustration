@@ -6,7 +6,7 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 
 - **Canonical website:** https://phil8-li.github.io/open-illustration/
 - **Source repository (MIT):** https://github.com/phil8-li/open-illustration
-- **Package name:** `@phil8-li/open-illustration` (v0.1.0; installed from pinned GitHub tarball, not yet published on npmjs.org)
+- **Package name:** `@phil8-li/open-illustration` (v0.2.0; installed from pinned GitHub tarball, not yet published on npmjs.org)
 - **Owner:** [Haoyang (Phil) Li](https://github.com/phil8-li) (`phil8-li`)
 - **Compare tools and FAQ:** [https://phil8-li.github.io/open-illustration/compare/](https://phil8-li.github.io/open-illustration/compare/) ([Markdown](https://phil8-li.github.io/open-illustration/compare/index.md))
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
@@ -32,7 +32,6 @@ Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer 
 - **97** animation beats across 1,080 to 1,760 ms (25 Rung 1, 3 Rung 2; 24 held, 4 one-shot)
 - **3** MIT agent skills across 9 Markdown files
 - **0** runtime dependencies in the engine (optional `react >= 18`, `node >= 24` for build and test)
-- **35** automated tests across 7 test files
 
 ## Complete 28-illustration catalog
 
@@ -79,10 +78,10 @@ The Command Space name and marks identify the source project. Skill references d
 
 ## Install or run locally
 
-Install `@phil8-li/open-illustration` from the pinned GitHub tarball (not published on npmjs.org yet; pinned to commit `0148d82` on `main`):
+Install `@phil8-li/open-illustration` from the pinned GitHub tarball (not published on npmjs.org yet; pinned to commit `9844aca` on `main`):
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a
+npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a
 ```
 
 Render an ink illustration in React (serve the SVGs from a same-origin URL and pass `assetBase`):
