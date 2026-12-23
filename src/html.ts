@@ -84,10 +84,9 @@ export function renderIllustrationHtml(options: IllustrationHtmlOptions) {
     const { mask, imageSet } = maskImages(options)
     const paint = `background-color:currentColor;forced-color-adjust:preserve-parent-color;-webkit-print-color-adjust:exact;print-color-adjust:exact`
       + escapeHtml(`;-webkit-mask:${mask};mask:${mask}${imageSet ? `;mask-image:${imageSet}` : ""}`)
-    // Forced colours reach a mask only from a parent, so a fixed colour needs its own element.
-    const [color, inner] = variant.tone === "light-ink"
-      ? ["color:#f4ecde", `<span style="display:block;aspect-ratio:4/3;${paint}"></span>`] : [paint, ""]
-    html = `<span style="${frame};${color}" ${aria}${extra}${fallback}>${inner}</span>`
+    const color = variant.tone === "light-ink" ? ";color:#f4ecde" : ""
+    // Forced colours reach a mask only from a parent, so the frame holds any colour, also one from the host's class.
+    html = `<span style="${frame}${color}" ${aria}${extra}${fallback}><span style="display:block;aspect-ratio:4/3;${paint}"></span></span>`
   } else {
     const img = `<img src="${escapeHtml(src)}" ${dimensions} ${attributes} loading="${escapeHtml(loading)}" decoding="${escapeHtml(decoding)}"`
       + ` style="${frame}"${delivery === "picture" ? "" : extra}${fallback}>`

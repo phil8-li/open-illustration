@@ -276,6 +276,17 @@ test("React raster errors preserve frame dimensions, use the caller fallback and
   }
 })
 
+test("React tries a failed picture again when saveData offers other files, and leaves an unchanged img alone", () => {
+  const files = element => new element.type(element.props).render().props.children[0].map(source => source.props.srcSet)
+  const options = { name: "welcome", delivery: "picture", label: "Door" }
+  const [plain, saving] = [Illustration(options), Illustration({ ...options, saveData: true })]
+  assert.equal(plain.props.variant.src, saving.props.variant.src)
+  assert.notDeepEqual(files(plain), files(saving))
+  assert.notEqual(plain.key, saving.key)
+  assert.equal(plain.key, Illustration({ ...options, saveData: false }).key)
+  assert.equal(Illustration({ ...options, delivery: "img" }).key, Illustration({ ...options, delivery: "img", saveData: true }).key)
+})
+
 test("React Illustration supports targetWidth, SVG fallback/onError, and MicroSpotIllustration option forwarding", () => {
   // targetWidth adjusts frame maxWidth on SVG and raster deliveries
   const svgSized = Illustration({ name: "welcome", size: "hero", targetWidth: 320 })
@@ -390,11 +401,13 @@ test("a mask paints one small WebP with the page's text colour and keeps the fra
   const paint = `-webkit-mask:${url(320)} center/100% 100% no-repeat;mask:${url(320)} center/100% 100% no-repeat;`
     + `mask-image:image-set(${url(320)} 1x,${url(448)} 2x,${url(800)} 3x)`
   const frame = "display:block;width:100%;max-width:min(100%,224px);height:auto;aspect-ratio:4/3;min-width:0;"
+  // A class can set the colour, and forced colours replace it only on the class's own element. So the paint is one level below.
   assert.deepEqual(parseTags(html), [
+    { name: "span", attributes: { style: frame.slice(0, -1), role: "img", "aria-label": "Open doorway", id: "one", class: "art" } },
     { name: "span", attributes: {
-      style: `${frame}background-color:currentColor;forced-color-adjust:preserve-parent-color;-webkit-print-color-adjust:exact;print-color-adjust:exact;${paint}`,
-      role: "img", "aria-label": "Open doorway", id: "one", class: "art",
+      style: `display:block;aspect-ratio:4/3;background-color:currentColor;forced-color-adjust:preserve-parent-color;-webkit-print-color-adjust:exact;print-color-adjust:exact;${paint}`,
     } },
+    { name: "/span", attributes: {} },
     { name: "/span", attributes: {} },
   ])
 
