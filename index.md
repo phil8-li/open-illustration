@@ -12,7 +12,7 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-illustration/llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
 - **Animation lab:** [https://phil8-li.github.io/open-illustration/animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
-- **Last updated:** 2026-12-23
+- **Last updated:** 2026-12-24
 
 ## Three families on one single-clock engine
 

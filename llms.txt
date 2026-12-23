@@ -19,7 +19,7 @@ Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and
 - **Masters and topology:** 23 PNG masters (1448 x 1086, SHA-256 verified) and 23 lossless topology JSON maps (3,575 subpaths, 1,064 islands).
 - **Animation engine:** 28 interactive stories (97 beats, 1080 to 1760 ms, 24 held, 4 one-shot); single-clock rAF + WAAPI; 50 ms hover intent; 1.4x reverse on leave; unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
 - **Theming:** Ink uses transparent `currentColor`; Filled derives shades/complements from `--workspace-theme-color` via CSS Color 5 `oklch`; Interface study uses fixed light `#F5F5F7`.
-- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 8.9 MB packed (12.5 MB unpacked, 443 files).
+- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 9.0 MB packed (12.7 MB unpacked, 454 files).
 - **Exports:** `./catalog`, `./html`, `./email`, `./react`, `./react/filled`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json` (no root `"."` export).
 - **Agent skills:** 3 MIT Markdown skills (9 files): `open-illustration` (v1.1.0), `command-space-illustrations`, `command-space-illustration-animation`.
 - **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, Lottie, or Rive source files; no hosted CDN or API.
