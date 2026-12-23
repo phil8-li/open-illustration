@@ -300,10 +300,11 @@ test("React Illustration supports targetWidth, SVG fallback/onError, and MicroSp
     const rendered = inst.render()
     assert.equal(rendered.type, "svg")
     assert.equal(rendered.props.style.maxWidth, 200)
+    assert.equal(typeof rendered.props.onErrorCapture, "function")
     const useEl = rendered.props.children
     assert.equal(useEl.type, "use")
     assert.equal(typeof useEl.props.onError, "function")
-    useEl.props.onError()
+    rendered.props.onErrorCapture()
     useEl.props.onError()
     assert.equal(errors, 1)
     const failed = inst.render()

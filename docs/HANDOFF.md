@@ -21,8 +21,8 @@ Verified on `feat/hardening-20261223` (base `ce7223ae2ad8fc1feeb454e12f0fc0cef59
 
 - **Hardened defects:**
   - `src/ink-catalog.ts`: validates rounded integer `displayWidth = Math.round(targetWidth)` against micro-spot (`<= 96`) and full-scene (`> 72`) bounds so fractional inputs like `72.1` cannot emit `displayWidth = 72`.
-  - `src/ink.tsx`: adds optional `targetWidth` to `IllustrationProps` (and applies `variant.displayWidth` to frame `maxWidth`), forwards optional `delivery`/`tone`/`darkTone`/`dpr`/`variantBase`/`targetWidth`/`loading`/`decoding`/`label`/`fallback`/`onError` in `MicroSpotIllustration`, and supports `fallback`/`onError` on SVG deliveries while preserving direct `<svg>` output when omitted.
-  - `animation/engine/player.mjs` & `animation/lazy.mjs`: checks hover state and clears click-hold timers across all bound hosts via `_getHostsForSlot(slot)` / `_isSlotHovered(slot)` so multi-host slots never misclassify earlier hosts.
+  - `src/ink.tsx`: adds optional `targetWidth` to `IllustrationProps` (and applies `variant.displayWidth` to frame `maxWidth`), forwards optional `delivery`/`tone`/`darkTone`/`dpr`/`variantBase`/`targetWidth`/`loading`/`decoding`/`label`/`fallback`/`onError` in `MicroSpotIllustration`, and supports `fallback`/`onError` on SVG deliveries (attaching both `onErrorCapture` on `<svg>` and `onError` on `<use>`, deduplicated per mount) while preserving direct `<svg>` output when omitted.
+  - `animation/engine/player.mjs` & `animation/lazy.mjs`: checks hover state across all bound hosts via `_getHostsForSlot(slot)` / `_isSlotHovered(slot)` and keeps click-hold release timers exclusively owned by `slot` (cleared only on true last detach, cancel/done, visibility hide, or hover).
   - `site/app.js`: guards `LazyIllustrationPlayer.playSlot` against `this._destroyed`, `document.hidden`, `!slot.isConnected`, and `this._offscreenSlots.has(slot)` before hydrating DOM or fetching manifest/story modules.
 - **Exact commands verified:**
   - `npm run build` (`tsc && tsc -p tsconfig.filled.json`) and `./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/tsc -p tsconfig.filled.json --noEmit`
@@ -32,7 +32,7 @@ Verified on `feat/hardening-20261223` (base `ce7223ae2ad8fc1feeb454e12f0fc0cef59
   - `node tools/aeo-gen.mjs --check` (8 files up to date) & `node tools/aeo-audit.mjs` (52/52 passed)
   - `node scripts/verify-browser-cdp.mjs` (Chrome 159 CDP: 200 mixed assets strict no-prefetch = 0/188 offscreen hydrated, CLS = `0.000000`, live `index.html` CLS = `0.003551`, DPR 1/2 first-paint byte reduction vs master PNGs = `96.72%`/`94.60%` WebP, `96.25%` PNG, `86.25%` optimized SVG, WebP -> PNG & broken-image fallback, JS-disabled email HTML at 320px/600px, and 50× `attachIllustrationAnimation` detach cycles with 0 leaks)
   - `npm pack` (443 files, 8.9 MB packed / 12.5 MB unpacked) installed in clean isolated external directories both without React (`./catalog`, `./html`, `./email`, `./animation/lazy`) and with React (`./react`, `./react/filled`).
-- **Unverified boundaries:** Physical email clients (Outlook Windows, Apple Mail, Gmail Android dark-mode force-inversion) were not tested outside headless Chromium with JavaScript disabled.
+- **Unverified boundaries:** Physical email clients (Outlook Windows, Apple Mail, Gmail Android dark-mode force-inversion) were not tested outside headless Chromium with JavaScript disabled; React SVG `onError`/`onErrorCapture` is unit-tested via callback invocation without `react-dom` (browser `<use>` error-event delivery varies across engines; prefer `delivery="picture"` or `"img"` when deterministic browser error fallback is required).
 
 ## Next change
 
