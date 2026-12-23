@@ -179,23 +179,15 @@ export function attachIllustrationAnimation(host, slot, storyKey, opts = {}) {
 
   const unbind = player.bindHost(host, slot, storyKey);
 
-  let clickAc = null;
-  let onClick = null;
-  if (clickToReplay) {
-    clickAc = typeof AbortController !== "undefined" ? new AbortController() : null;
-    onClick = () => {
-      if (!player.enabled || prefersReducedMotion()) return;
-      player.playSlot(slot, { restart: true, releaseAfterHold: true });
-    };
-    host.addEventListener("click", onClick, clickAc ? { signal: clickAc.signal } : undefined);
-  }
+  // `playSlot` asks for reduced motion and a stopped player itself.
+  const onClick = () => void player.playSlot(slot, { restart: true, releaseAfterHold: true });
+  if (clickToReplay) host.addEventListener("click", onClick);
 
   let detached = false;
   const detach = () => {
     if (detached) return;
     detached = true;
-    clickAc?.abort();
-    if (onClick) host.removeEventListener?.("click", onClick);
+    host.removeEventListener?.("click", onClick);
     unbind();
     player.destroy();
   };

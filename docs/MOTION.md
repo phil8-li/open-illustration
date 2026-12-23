@@ -41,7 +41,7 @@ To share one player between many scenes, use `createLazyIllustrationPlayer(optio
 | `playbackRate` | `1` | Only `attachIllustrationAnimation`; players have `setPlaybackRate()` |
 | `clickToReplay` | `false` | Only `attachIllustrationAnimation`: a click plays the scene again |
 
-`lowPower` is asked before every play, and before any download. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
+`lowPower` is asked before every play, before any download, and when a hidden tab with a paused scene comes back. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
 
 ## What happens to your DOM
 
@@ -56,10 +56,10 @@ While a scene plays, the slot holds two elements: the stage (`data-fx-active="tr
 - The stage is the first child of the slot. If a rule such as `.slot > * + *` would then move your picture, the stage becomes the last child.
 - The stage covers the content box of the picture and follows it when the slot, the picture or its class changes size.
 - The stage has the colour of the picture. It follows a theme switch when the picture inherits its colour or uses a variable. For this package's raster files the file name gives the colour.
-- If you write `opacity`, `position` or a new colour during playback, your value is used at once and stays afterwards.
+- If you write `opacity`, `position` or a new colour during playback, your value is used at once and stays afterwards. A class or another attribute that you change on the picture or on the slot counts too.
 - **If you remove or replace the picture, or change its URL, the run ends in the same task.** Your new content stays. The player never puts an old node back.
 - If you replace the picture at rest, the next play uses the new one. You do not need to attach again.
-- Two players on one slot are allowed. A new run ends the run of the other player.
+- Two players on one slot are allowed. A new run ends the run of the other player first. If a callback of that run takes the picture away or starts one more run, the new run does not start, and `playSlot` gives `null`. If it puts another picture there, the new run plays on that one.
 
 ## When it plays, and what it costs
 
@@ -75,18 +75,27 @@ A mouse or pen that rests on the host for 50 ms starts the scene. Touch does not
 
 With `prefers-reduced-motion: reduce` nothing loads and nothing plays. A running scene ends when the setting changes.
 
+A scene that a hidden tab paused goes on when the tab comes back. If reduced motion or `lowPower` was switched on in the meantime, it ends instead.
+
 If a file does not load, the picture stays, one error is logged, and the next play tries again. If a story, a cleanup or a callback throws, the error is logged, the run ends and the picture comes back.
 
 ## Limits
 
-- **A picture that is rotated or skewed**, itself or through its parents, is not supported: the stage covers its bounding box. Move and scale are fine.
+- **A picture that is rotated, skewed or mirrored**, itself or through its parents, is not supported: the stage covers its bounding box. Move and scale are fine, also on a picture with padding or a border.
+- If the picture has a `scale` of its own and does not start on a whole pixel, the drawing can shift by up to half a CSS pixel when a scene starts, because the browser rounds the two layers differently.
+- For an element with a CSS mask, use no padding: a mask covers the padding by default, and the stage covers only the content box.
+- An opacity that changes during playback because of a parent or a state, for example `.card:hover img { opacity: 0.8 }`, is not followed until the picture or the slot itself changes.
 - A `transform` on the picture itself that changes during playback, for example `.card:hover img { scale: 1.05 }`, is not followed. Put it on the slot or the host: the stage then moves with the picture.
 - `object-fit` other than `fill` or `contain`, `clip-path`, `filter`, `border-radius` and `mix-blend-mode` on the picture itself are not copied. Put them on the slot.
 - A custom property that is set on the picture itself does not reach the stage. Set it on the slot or higher.
 - `position: relative` on a static slot makes it the containing block for absolutely positioned elements inside it. If that matters, give the slot a position yourself.
 - An image from another package or with a renamed file has no known colour: the stage then inherits the colour of the slot.
 - `cloneNode(true)` of the picture during playback copies its inline `opacity: 0`. Remove it from the clone.
-- Edges are antialiased again when a stage appears, so thin lines can change by a fraction of a pixel in tone. The drawing does not move.
+- Edges are antialiased again when a stage appears, so thin lines can change a little in tone.
+
+## A stage of your own
+
+`new IllustrationRun(slot, picture, stage, story)` also takes a stage that you built yourself: `{ svg, actors, extras, reveals }`. Such a stage has no `layOver()`, and the engine does not know its size. So it takes the place of the picture in the layout while the run lasts, with the size and the colour that your page gives it. The picture stays in the slot with inline `display: none`, so its accessible name is missing for that time. A stage from `buildStage()` in `./animation/engine/svg-rig.mjs` has `layOver()` and lies over the picture as described above.
 
 ## Types
 

@@ -373,9 +373,8 @@ export function sum(...tracks) {
 }
 
 /**
- * Progress-coupled spatial arc from `(0, 0)` to `(dx, dy)` with perpendicular bow `bow`.
- * Both longitudinal travel and perpendicular bow share the exact same progress track `progress(ms)`,
- * guaranteeing zero endpoint velocity hooks and zero late sideways drift.
+ * Arc from `(0, 0)` to `(dx, dy)` with a bow to the side. Travel and bow share `progress(ms)`, so there is no hook at
+ * the ends and no late sideways drift.
  *
  * `profile: "smooth"` (default) uses `16 * q^2 * (1 - q)^2` (zero derivative at both endpoints even if a
  * spring overshoots past 1); `profile: "sine"` uses `Math.sin(Math.PI * q)`.
@@ -423,20 +422,15 @@ export function easedArc(dx, dy, { bow = -14, at = 0, dur = 680, ease = "cinemat
   });
 }
 
-/**
- * Curved natural arc from (0,0) to (dx, dy) with perpendicular bow `bow`.
- * Parameterized strictly on eased/spring progress `q = clamp01(prog(ms))` so the bow unwinds
- * cleanly with longitudinal motion (fixes the linear-clock endpoint velocity discontinuity).
- */
+/** Arc from `(0, 0)` to `(dx, dy)` whose bow follows the eased progress, not the clock. */
 export function arc(dx, dy, { bow = -26, at = 0, dur = 680, spring = null, within = null, ease = "soft", profile = "smooth" } = {}) {
   const prog = spring ? settle(1, { from: 0, at, spring, within: within ?? dur }) : go(1, { at, dur, ease });
   return spatialArc(dx, dy, { bow, progress: prog, profile });
 }
 
 /**
- * C1-smooth raised-cosine root bob and torso sway driven by eased horizontal progress `p = e(u)`.
- * Eliminates the `Math.abs(Math.sin(...))` velocity cusps and horizontal/vertical phase mismatch.
- * Note: intended for background/occluded-foot figures; visible feet require contact-locked kinematics.
+ * Steps of a walking figure: a bob and a sway that follow the eased travel, without a cusp at each step.
+ * For figures whose feet are hidden. Feet that show need `pinPoint` or `twoBoneIK`.
  */
 export function strideBob({ dx = 56, dy = 0, steps = 2, stepHeight = 14, swayDeg = 3.2, at = 0, dur = 860, ease = "soft" } = {}) {
   const e = easeOf(ease, "soft");
@@ -474,10 +468,7 @@ export function paperSettle(toDeg, { dragDeg = 4.5, at = 0, dur = 880, spring = 
   return (ms) => base(ms) + drag(ms);
 }
 
-/**
- * Realistic lightweight paper/fabric drag & settle: rotates into air resistance while moving,
- * overshoots gently on arrival, and settles smoothly with decaying flutter.
- */
+/** Light paper or cloth: turns against the air while it moves, overshoots a little and settles with a fading flutter. */
 export function paperDrag(toDeg, { dragDeg = 6, at = 0, dur = 980, spring = SPRINGS.gentle, flutterAmp = 2.2, flutterPeriod = 380 } = {}) {
   const base = settle(toDeg, { from: 0, at, spring, within: dur });
   const drag = (ms) => {
@@ -495,10 +486,7 @@ export function paperDrag(toDeg, { dragDeg = 6, at = 0, dur = 980, spring = SPRI
   return (ms) => base(ms) + drag(ms) + flutter(ms);
 }
 
-/**
- * Natural delayed follow-through response (head nod, wrist settle, secondary prop cushion)
- * that smoothly trails a driver by `lag` ms with subtle organic overshoot and calm decay.
- */
+/** A part that starts `lag` ms after its driver, with a small overshoot: a head, a wrist, a second prop. */
 export function followThrough(to, { at = 0, lag = 95, freq = 1.65, zeta = 0.62, within = 1050 } = {}) {
   return settle(to, { from: 0, at: at + lag, spring: { freq, zeta }, within });
 }

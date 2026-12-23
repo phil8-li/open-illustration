@@ -164,7 +164,16 @@ class StageOverlay {
     const art = /^(svg|img|picture)$/i.test(node.tagName) ? node : node.querySelector?.("picture, img, svg") ?? node;
     const painted = (/^picture$/i.test(art.tagName) && art.querySelector("img")) || art;
     Object.assign(this, { svg, slot, art, painted, fit: this.fit.bind(this) });
+    try {
+      this.mount(node, onReplaced);
+    } catch (err) {
+      this.remove();
+      throw err;
+    }
+  }
 
+  mount(node, onReplaced) {
+    const { svg, slot, art, painted } = this;
     // Host rules such as `.slot > svg` match the stage too.
     svg.style.cssText += (
       "position:absolute;right:auto;bottom:auto;margin:0;padding:0;border:0;box-sizing:border-box;min-width:0;min-height:0;max-width:none;" +
@@ -187,8 +196,8 @@ class StageOverlay {
     }
     if (typeof MutationObserver === "function") {
       const source = sourceOf(art);
-      this.changes = new MutationObserver(() => {
-        if (node.parentNode === slot && node.contains(painted) && sourceOf(art) === source) this.fit();
+      this.changes = new MutationObserver((changes) => {
+        if (node.parentNode === slot && node.contains(painted) && sourceOf(art) === source) this.fit(changes);
         else onReplaced();
       });
       // Not the stage itself, so playback makes no records. No filter on the picture: a filter misses `xlink:href`.
@@ -199,9 +208,10 @@ class StageOverlay {
     painted.addEventListener?.("load", this.fit);
   }
 
-  fit() {
+  fit(changes) {
     const { svg, slot, art } = this;
-    if (!this.hidden?.ours()) {
+    // A class or another attribute can change the opacity that the host wants. Our own writes are `style` records.
+    if (!this.hidden?.ours() || changes?.some?.(({ attributeName }) => attributeName !== "style")) {
       this.show();
       const css = cssOf(art);
       // A host transition would fade the picture out under the stage, and in again after it.
@@ -244,24 +254,26 @@ class StageOverlay {
     put(0, 0, 100, 100);
     const unit = svg.getBoundingClientRect();
     const box = painted.getBoundingClientRect();
-    const sx = unit.width / 100;
-    const sy = unit.height / 100;
-    if (!sx || !sy) return;
-    const css = cssOf(painted);
+    if (!unit.width || !unit.height) return;
+    const css = cssOf(painted) ?? {};
     const edge = (side) => (parseFloat(css[`padding${side}`]) || 0) + (parseFloat(css[`border${side}Width`]) || 0);
-    const [left, top] = [edge("Left"), edge("Top")];
-    put(
-      (box.left - unit.left) / sx + left,
-      (box.top - unit.top) / sy + top,
-      Math.max(0, box.width / sx - left - edge("Right")),
-      Math.max(0, box.height / sy - top - edge("Bottom"))
-    );
+    const span = (size, at, start, end) => {
+      const [a, b] = [edge(start), edge(end)];
+      const scale = unit[size] / 100;
+      // The picture can have a scale of its own, which its padding and border have too.
+      const own = box[size] / (parseFloat(css[size]) + (css.boxSizing === "border-box" ? 0 : a + b)) || scale;
+      return [(box[at] - unit[at] + a * own) / scale, Math.max(0, (box[size] - (a + b) * own) / scale)];
+    };
+    const [left, width] = span("width", "left", "Left", "Right");
+    const [top, height] = span("height", "top", "Top", "Bottom");
+    put(left, top, width, height);
   }
 
   show() {
     this.hidden?.undo();
-    // The read applies the opacity before the host's transition is back.
-    if (this.still && cssOf(this.art).opacity) this.still.undo();
+    // The read applies the opacity before the host's transition is back. It is empty when the picture left the page.
+    if (this.still) void cssOf(this.art).opacity;
+    this.still?.undo();
     this.still = null;
   }
 
