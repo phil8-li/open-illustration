@@ -1,20 +1,13 @@
 /**
- * Seam-safe SVG rigging & theme-neutral occlusion builder for Open Illustration.
+ * Builds the stage of a scene (a rigged `<svg>`) and lays it over the host's picture.
  *
- * Supports all three illustration families without duplicating static artwork:
- * - Command Space Ink (`style: "ink"`): splits the pristine static Potrace compound
- *   `<path fill-rule="evenodd">` using precomputed topological islands (`topology/<name>.json`),
- *   supports exact whole-island actors, seam-safe polygon cuts with optional stationary slot
- *   clipping, Rung-1 rest-hidden structural continuations (`attachPaths` / `rig.continuations`),
- *   progressive brush-stroke reveal clips, shared theme-neutral luminance `<mask>` occluders,
- *   and optional Rung-2 visible extra marks in `currentColor`.
- * - Command Space Filled (`style: "filled"`): wraps existing `<g data-layer="...">` groups
- *   (and optional child paths by index) with exact SVG viewBox pivot frames.
- * - Interface Studies (`style: "study"`): wraps semantic UI layers inside the phone clip.
+ * - `ink`: splits the one compound path of the master into the islands of `topology/<name>.json`, then mounts whole
+ *   islands, polygon cuts, hidden continuations and extra strokes as actors
+ * - `filled`: wraps the existing `<g data-layer="...">` groups
+ * - `study`: wraps the interface layers inside the phone clip
  *
- * Pivot architecture: every actor is nested in
- * `<g transform="translate(px,py)"><g data-mover="name"><g transform="translate(-px,-py)">`
- * so transforms always pivot at exact SVG viewBox coordinates at any rendered size.
+ * Every actor is `<g translate(px,py)><g data-mover><g translate(-px,-py)>`, so it turns around an exact viewBox point
+ * at any size. Occlusion uses luminance masks, so it works on any page colour.
  */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -125,6 +118,159 @@ function subpathApproxBBox(d) {
     if (y > maxY) maxY = y;
   }
   return [minX, minY, maxX, maxY];
+}
+
+/* -------------------------------------------------------------------------- */
+/* The stage on the page: laid over the host's picture, never instead of it   */
+/* -------------------------------------------------------------------------- */
+
+const cssOf = (node) => (typeof getComputedStyle === "function" ? getComputedStyle(node) : null);
+const readStyle = ({ style }, name) => style.getPropertyValue?.(name) ?? style[name] ?? "";
+
+function writeStyle({ style }, name, value, priority = "important") {
+  if (style.setProperty) style.setProperty(name, value, priority);
+  else style[name] = value;
+}
+
+/** Override one inline property. `ours()` is false after the host wrote it, and `undo()` keeps what the host wrote. */
+function overrideStyle(node, name, value) {
+  const priority = () => node.style.getPropertyPriority?.(name) ?? "important";
+  const bare = !node.hasAttribute("style");
+  const old = [readStyle(node, name), priority()];
+  writeStyle(node, name, value);
+  const ours = () => readStyle(node, name) === value && priority() === "important";
+  const undo = () => {
+    if (ours()) writeStyle(node, name, ...old);
+    if (bare && !node.getAttribute("style")) node.removeAttribute("style");
+  };
+  return { ours, undo };
+}
+
+/** Every URL that decides which picture `art` shows. */
+function sourceOf(art) {
+  const nodes = [art, ...(art.querySelectorAll?.("use, img, image, source") ?? [])];
+  const urls = nodes.map((node) => ["href", "xlink:href", "src", "srcset"].map((name) => node.getAttribute(name)));
+  return `${readStyle(art, "mask-image")} ${urls}`;
+}
+
+/**
+ * One stage on top of the host's picture, for one run. The picture keeps its parent, box, name and events, and gets
+ * `opacity: 0`. The stage copies its place, colour and opacity, again when the host changes them. `onReplaced` runs
+ * when the host removes the picture or gives it another URL.
+ */
+class StageOverlay {
+  constructor(svg, slot, node, onReplaced) {
+    // A caption beside the picture stays visible. The painted box of a `<picture>` is its `<img>`.
+    const art = /^(svg|img|picture)$/i.test(node.tagName) ? node : node.querySelector?.("picture, img, svg") ?? node;
+    const painted = (/^picture$/i.test(art.tagName) && art.querySelector("img")) || art;
+    Object.assign(this, { svg, slot, art, painted, fit: this.fit.bind(this) });
+
+    // Host rules such as `.slot > svg` match the stage too.
+    svg.style.cssText += (
+      "position:absolute;right:auto;bottom:auto;margin:0;padding:0;border:0;box-sizing:border-box;min-width:0;min-height:0;max-width:none;" +
+      "max-height:none;transform:none;translate:none;rotate:none;scale:none;transition:none;animation:none;pointer-events:none;"
+    ).replaceAll(";", "!important;");
+    slot.insertBefore(svg, slot.firstChild);
+    this.fit();
+
+    if (typeof ResizeObserver === "function") {
+      this.sizes = new ResizeObserver(() => this.place());
+      this.sizes.observe(slot);
+      this.sizes.observe(painted);
+    }
+    if (typeof MutationObserver === "function") {
+      const source = sourceOf(art);
+      this.changes = new MutationObserver(() => {
+        if (node.parentNode === slot && node.contains(painted) && sourceOf(art) === source) this.fit();
+        else onReplaced();
+      });
+      // Not the stage itself, so playback makes no records. No filter on the picture: a filter misses `xlink:href`.
+      this.changes.observe(slot, { childList: true, attributes: true, attributeFilter: ["class", "style"] });
+      this.changes.observe(node, { childList: true, subtree: true, attributes: true });
+    }
+    // A picture that follows the system theme loads another file without a change in the DOM.
+    painted.addEventListener?.("load", this.fit);
+  }
+
+  fit() {
+    const { svg, slot, art } = this;
+    if (!this.hidden?.ours()) {
+      this.show();
+      const css = cssOf(art);
+      // A host transition would fade the picture out under the stage, and in again after it.
+      if (/[1-9]/.test(css?.transitionDuration)) this.still = overrideStyle(art, "transition", "none");
+      writeStyle(svg, "opacity", css?.opacity ?? "1");
+      this.hidden = overrideStyle(art, "opacity", "0");
+    }
+    if (cssOf(slot)?.position === "static") {
+      this.anchor?.undo();
+      this.anchor = overrideStyle(slot, "position", "relative");
+    }
+    writeStyle(svg, "color", this.ink());
+    this.place();
+  }
+
+  /** The colour of the drawing, as a value that follows the page wherever the host's own value does. */
+  ink() {
+    const { slot, art, painted } = this;
+    if (/^img$/i.test(painted.tagName)) {
+      const file = (painted.currentSrc || painted.getAttribute("src") || "").replace(/[?#].*/, "");
+      const raster = /-\d+w(-dark)?\.(png|webp)$/.exec(file);
+      if (raster) return raster[1] ? "#f4ecde" : "#262c28";
+      if (file.endsWith(".svg")) return "#000";
+    }
+    const own = cssOf(art)?.color;
+    if (!own || own === cssOf(slot).color) return "inherit";
+    const inline = readStyle(art, "color");
+    return inline.includes("(") ? inline : own;
+  }
+
+  /** Cover the content box of the picture. A 100 px probe gives the origin and the scale of the slot in one read. */
+  place() {
+    const { svg, painted } = this;
+    const box = painted.getBoundingClientRect?.();
+    if (!box || !svg.getBoundingClientRect) return;
+    const put = (...px) => ["left", "top", "width", "height"].forEach((name, i) => writeStyle(svg, name, `${px[i]}px`));
+    put(0, 0, 100, 100);
+    const unit = svg.getBoundingClientRect();
+    const sx = unit.width / 100;
+    const sy = unit.height / 100;
+    if (!sx || !sy) return;
+    const css = cssOf(painted);
+    const edge = (side) => (parseFloat(css[`padding${side}`]) || 0) + (parseFloat(css[`border${side}Width`]) || 0);
+    const [left, top] = [edge("Left"), edge("Top")];
+    put(
+      (box.left - unit.left) / sx + left,
+      (box.top - unit.top) / sy + top,
+      Math.max(0, box.width / sx - left - edge("Right")),
+      Math.max(0, box.height / sy - top - edge("Bottom"))
+    );
+  }
+
+  show() {
+    this.hidden?.undo();
+    // The read applies the opacity before the host's transition is back.
+    if (this.still && cssOf(this.art).opacity) this.still.undo();
+    this.still = null;
+  }
+
+  remove() {
+    const { svg, painted } = this;
+    this.sizes?.disconnect();
+    this.changes?.disconnect();
+    painted.removeEventListener?.("load", this.fit);
+    const parent = svg.parentNode;
+    if (svg.remove) svg.remove();
+    else parent?.replaceChildren(...[...parent.children].filter((node) => node !== svg));
+    this.show();
+    this.anchor?.undo();
+  }
+}
+
+/** `IllustrationRun` calls `layOver`, so the code that touches the page loads with the rig. */
+function finishStage(stage) {
+  stage.layOver = (...args) => new StageOverlay(stage.svg, ...args);
+  return stage;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -347,7 +493,7 @@ export function validateRig(story, topology) {
 
 /**
  * Build a rigged stage `<svg>` for a Command Space Ink illustration.
- * Returns `{ svg, defs, uid, actors, extras, reveals, frames, layers, width, height }`.
+ * Returns `{ svg, defs, uid, actors, extras, reveals, frames, layers, width, height, layOver }`.
  */
 export async function buildInkStage(story, { baseUrl = "." } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");
@@ -617,7 +763,7 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
   }
 
   root.append(backLayer, midLayer, frontLayer);
-  return {
+  return finishStage({
     svg,
     defs,
     uid,
@@ -628,7 +774,7 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
     layers: { back: backLayer, base: midLayer, front: frontLayer },
     width: W,
     height: H,
-  };
+  });
 }
 
 /**
@@ -677,7 +823,7 @@ export async function buildFilledStage(story, { baseUrl = "." } = {}) {
     frames.set(layerName, { name: layerName, pivot, parent: null, ...wrapped, mount: wrapped.outer });
   }
 
-  return { svg, defs: svg.querySelector("defs"), uid: `filled${nextUid++}`, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 400, height: 300 };
+  return finishStage({ svg, defs: svg.querySelector("defs"), uid: `filled${nextUid++}`, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 400, height: 300 });
 }
 
 /**
@@ -718,7 +864,7 @@ export async function buildStudyStage(story, { baseUrl = "." } = {}) {
     }
   }
 
-  return { svg, defs: svg.querySelector("defs"), uid, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 1600, height: 900 };
+  return finishStage({ svg, defs: svg.querySelector("defs"), uid, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 1600, height: 900 });
 }
 
 export async function buildStage(story, opts) {
