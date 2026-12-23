@@ -907,6 +907,12 @@
       "sha256": "3df7a5bfbd9845231fa58ac55aec504c75775bdfba6135e20391606f7f5c764d",
       "type": "application/json"
     },
+    "command-space-ink/guide.json": {
+      "bytes": 13681,
+      "role": "record",
+      "sha256": "ac9e851d0f618a553da0cae6c0b488e3d799e0b64dc4c5223284adc52cb81594",
+      "type": "application/json"
+    },
     "command-space-ink/provenance.json": {
       "bytes": 18752,
       "role": "record",
