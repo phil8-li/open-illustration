@@ -577,3 +577,15 @@ test("aeo-gen --check stays green after committing on a different day than entit
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("every install command on the landing page is the pinned one", () => {
+  const { entity } = readPinnedCommit();
+  const page = fs.readFileSync(path.join(REPO_ROOT, "index.html"), "utf8");
+  const copied = [...page.matchAll(/data-copy-install(?:="([^"]*)")?/g)].map((m) => m[1]);
+  assert.ok(copied.length >= 2, "index.html must have the install pills");
+  assert.deepEqual(new Set(copied), new Set([entity.installCommand]));
+  const shas = [...page.matchAll(/tar\.gz\/([0-9a-f]{7,40})/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(shas.map((sha) => sha.slice(0, 7)))], [entity.pinnedCommitShort]);
+  const script = fs.readFileSync(path.join(REPO_ROOT, "site/app.js"), "utf8");
+  assert.doesNotMatch(script, /[0-9a-f]{40}/, "site/app.js must copy the command from the page, not hold its own pin");
+});

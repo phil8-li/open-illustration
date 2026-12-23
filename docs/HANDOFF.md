@@ -27,9 +27,9 @@ Because consumers install from a pinned GitHub commit tarball, every release end
    ```
    Commit the release tree and record its 40-character SHA `R`.
 2. **Commit P (install pin):**
-   Update `pinnedCommit`, `pinnedCommitShort`, `tarballUrl`, and `installCommand` (plus `pinnedCommitDate`) in `tools/entity.json`, and update the matching tarball URL in `README.md` to `R`. Then run:
+   `set-install-pin.mjs` sets the pin fields in `tools/entity.json` and the tarball URL in `README.md`, and generates the pages again.
    ```sh
-   node tools/aeo-gen.mjs
+   node tools/set-install-pin.mjs <R>
    node --test test/pin.test.mjs
    node tools/aeo-gen.mjs --check
    node tools/aeo-audit.mjs

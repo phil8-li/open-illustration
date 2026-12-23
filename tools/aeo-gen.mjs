@@ -343,6 +343,11 @@ function injectHomeBlocks(html, entity, scenes, dateModified) {
   if (next.includes(INSTALL_START) && next.includes(INSTALL_END)) {
     next = replaceBlock(next, INSTALL_START, INSTALL_END, buildInstallBlock(entity), "index.html");
   }
+  // The install pills show a short form and copy the full command from their attribute.
+  next = next
+    .replace(/data-copy-install(?:="[^"]*")?(?=[ >])/g, `data-copy-install="${escapeHtml(entity.installCommand)}"`)
+    .replace(/npm install …\/tar\.gz\/[0-9a-f]+/g, `npm install …/tar.gz/${entity.pinnedCommitShort}`)
+    .replace(/(<p class="footer-brand-meta">)v[^ ]+/, `$1v${entity.softwareVersion}`);
   return next;
 }
 
