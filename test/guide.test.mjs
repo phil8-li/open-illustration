@@ -225,3 +225,16 @@ test("the renderers never load the meaning data", async () => {
   }
   assert.ok((await graph("ink-catalog.js")).includes("ink-guide-data.js"))
 })
+
+test("the skills and the FAQ send a contributor to the file that holds the scenes, and to the guide", async () => {
+  const holds = file => readFile(path.join(root, file), "utf8").then(text => /"welcome": \{\s+"id": "A\d+"/.test(text))
+  const scenes = /register(ed)?\b[^\n]*provenance\.json|provenance\.json[^\n]*(before|\*\*before\*\*) analyzing topology/i
+  for (const file of ["skills/open-illustration/SKILL.md", "skills/command-space-illustrations/SKILL.md", "skills/open-illustration/references/part-a-illustration-design.md", "tools/entity.json"]) {
+    const text = await readFile(path.join(root, file), "utf8")
+    const step = text.split("\n").find(line => scenes.test(line))
+    assert.ok(step, `${file} has no step that registers a scene`)
+    const [named] = step.match(/src\/[\w-]+\.ts/)
+    assert.ok(await holds(named), `${file} names ${named}, which holds no scene`)
+    assert.match(text, /guide\.json/, `${file} does not name the guide, so the build stops for a new scene`)
+  }
+})
