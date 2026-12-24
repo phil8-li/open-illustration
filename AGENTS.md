@@ -78,5 +78,6 @@ Follow "Release" in `docs/HANDOFF.md`: a release commit, then a pin commit from 
 - `npm run build` fails for a new scene until `npm run guide` ran, and `npm run guide` needs the story.
 - The README's code blocks are compiled as strict TypeScript. An import of a story module in a block that starts with a package import fails there, because stories have no types.
 - The installed package lacks `scripts/`, `tools/` and `test/`. Do not name them in text for users of the package.
+- A link in a Markdown file of the package needs a target in the package. `docs/` is not in it: use the full GitHub address.
 - `mask` cannot report a missing file. Test it with the network panel or a screenshot, not with `onError`.
 - A timed browser check on a busy machine fails at random. Wait for an event.
