@@ -30,6 +30,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { MIME, resolvePath } from "../serve.mjs";
+import { stopProcess } from "./stop-process.mjs";
 import { illustrationNames, illustrationFormatFor } from "../dist/ink-catalog.js";
 import { renderIllustrationHtml } from "../dist/html.js";
 import { renderEmailIllustrationHtml } from "../dist/email.js";
@@ -140,6 +141,9 @@ async function launchBrowser() {
       clearTimeout(timer);
       reject(new Error(`Chrome exited early (${code}): ${stderr}`));
     });
+  }).catch(async (err) => {
+    await stopProcess(proc);
+    throw err;
   });
 
   const ws = new WebSocket(wsUrl);
@@ -154,21 +158,12 @@ async function launchBrowser() {
     try {
       ws.close();
     } catch {}
-    if (proc.exitCode === null) {
-      await new Promise((resolve) => {
-        const killTimer = setTimeout(() => {
-          try {
-            proc.kill("SIGKILL");
-          } catch {}
-        }, 3000);
-        proc.once("exit", () => {
-          clearTimeout(killTimer);
-          resolve();
-        });
-        proc.kill("SIGTERM");
-      });
+    await stopProcess(proc);
+    try {
+      fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch (err) {
+      console.error(`Chrome still writes to ${userDataDir}, so this folder stays: ${err.message}`);
     }
-    fs.rmSync(userDataDir, { recursive: true, force: true });
   }
 
   return { cdp, version, close };
