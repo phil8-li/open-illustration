@@ -14,17 +14,24 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 - **TypeScript declarations for animation entries:** `animation/index.d.mts` and `animation/engine/player.d.mts` cover `./animation` and `./animation/engine/player.mjs`.
 - **Tests and CI guards:** `npm run test:smoke`, `test:regression`, `test:integration`, `test:compatibility`, `test:performance`, `test:stress` and `test:soak`; a size limit for each entry (`test/size.test.mjs`); a stale-`dist/` check; and an asset proof on Linux, macOS and Windows in the CI file.
 - **One command for the install pin:** `node tools/set-install-pin.mjs [commit]` sets it in `tools/entity.json`, `README.md` and the generated pages.
+- **A check of the README:** `npm run test:stress` runs the quick start and the hover example with their own copy commands.
 - **Documents:** API, Motion, Troubleshooting, Compatibility, Performance, Migration and Assets, and this changelog. The steps for a new or a redrawn scene are in the order that works.
 
 ### Changed
 
 - **Cross-Node deterministic PNG encoding:** `scripts/png.mjs` compresses indexed PNG scanlines with pinned `pako` 2.1.0 (dev-only) and writes an `sRGB` chunk so PNG bytes match across Node 22, 24, and 26 regardless of linked system zlib. All 134 PNG files change bytes once with 0 changed pixels and unchanged URLs.
-- **Overlay animation stage:** the motion player overlays a hidden stage SVG over the host's static node and sets `opacity: 0` on the static node during playback instead of calling `slot.replaceChildren(...)`. Text below a scene no longer moves on hover, React no longer crashes when a scene changes during playback, and the picture keeps its box, colour and name. The stage also follows a slot that is turned, mirrored, skewed or scaled.
-- **On-demand rig loading:** `animation/engine/player.mjs` loads `svg-rig.mjs` and `physics.mjs` when a pointer enters rather than at page load: `./animation/lazy` is 11,757 bytes instead of 27,257, and page load plus first hover is 2,982 bytes more (gzipped).
+- **Overlay animation stage:** the motion player overlays a hidden stage SVG over the host's static node and sets `opacity: 0` on the static node during playback instead of calling `slot.replaceChildren(...)`. Text below a scene no longer moves on hover, React no longer crashes when a scene changes during playback, and the picture keeps its box, colour and name. The stage also follows a slot or a picture that is turned, mirrored, skewed, scaled, zoomed or in perspective.
+- **On-demand rig loading:** `animation/engine/player.mjs` loads `svg-rig.mjs` and `physics.mjs` when a pointer enters rather than at page load: `./animation/lazy` is 12,020 bytes instead of 27,257, and page load plus first hover is 2,916 bytes more (gzipped).
 - **Lighter specimen site first screen:** `tools/subset-fonts.py` subsets self-hosted `Inter` (weights 400–700, keeping `opsz`) and `Instrument Sans` from 104,740 bytes to 50,356 bytes. No text moves by more than 0.05 px. The first screen of the page is 114,529 bytes instead of 211,031, together with the redesign and the later loading of the rig.
+- **Error messages name the option and list the allowed values.** A wrong `delivery` or `darkTone` and an unknown option of `findIllustrations` now throw. The guide is frozen.
+- **A callback that throws ends only its own run.** The error is logged. Before, an error in `onTime` while the tab was hidden left other scenes running.
+- **Bounded caches:** the player keeps at most 64 SVG files, 64 topology files and 64 stories of each loader.
 
 ### Fixed
 
+- **Forced colours:** the inline SVG of `./react`, and of `./html` with a class, an id or `light-ink`, takes the text colour of the system. Before, it could disappear on a forced dark background.
+- **A run that its first frame pauses or ends** no longer asks for one more frame.
+- **The browser commands end** when a helper process of Chrome lives longer than Chrome.
 - **A late seek:** `run.renderAt(ms)` after the end of a run does nothing. Before, it kept the removed stage in memory.
 - **Light-ink PNG fallback:** `selectIllustrationVariant(..., { format: "png", tone: "light-ink" }).fallbackSrc` now points to a transparent light-ink PNG variant instead of the opaque dark-ink master PNG.
 - **`npm run trace -- --all`:** the command traces all 23 master pairs from `catalog.json` instead of guessing filenames; adds `--check`.
