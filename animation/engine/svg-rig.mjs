@@ -1,21 +1,16 @@
 /**
- * Seam-safe SVG rigging & theme-neutral occlusion builder for Open Illustration.
+ * Builds the stage of a scene (a rigged `<svg>`) and lays it over the host's picture.
  *
- * Supports all three illustration families without duplicating static artwork:
- * - Command Space Ink (`style: "ink"`): splits the pristine static Potrace compound
- *   `<path fill-rule="evenodd">` using precomputed topological islands (`topology/<name>.json`),
- *   supports exact whole-island actors, seam-safe polygon cuts with optional stationary slot
- *   clipping, Rung-1 rest-hidden structural continuations (`attachPaths` / `rig.continuations`),
- *   progressive brush-stroke reveal clips, shared theme-neutral luminance `<mask>` occluders,
- *   and optional Rung-2 visible extra marks in `currentColor`.
- * - Command Space Filled (`style: "filled"`): wraps existing `<g data-layer="...">` groups
- *   (and optional child paths by index) with exact SVG viewBox pivot frames.
- * - Interface Studies (`style: "study"`): wraps semantic UI layers inside the phone clip.
+ * - `ink`: splits the one compound path of the master into the islands of `topology/<name>.json`, then mounts whole
+ *   islands, polygon cuts, hidden continuations and extra strokes as actors
+ * - `filled`: wraps the existing `<g data-layer="...">` groups
+ * - `study`: wraps the interface layers inside the phone clip
  *
- * Pivot architecture: every actor is nested in
- * `<g transform="translate(px,py)"><g data-mover="name"><g transform="translate(-px,-py)">`
- * so transforms always pivot at exact SVG viewBox coordinates at any rendered size.
+ * Every actor is `<g translate(px,py)><g data-mover><g translate(-px,-py)>`, so it turns around an exact viewBox point
+ * at any size. Occlusion uses luminance masks, so it works on any page colour.
  */
+
+import { cached } from "./cache.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -31,47 +26,23 @@ function el(tag, attrs = {}, doc = document) {
   return node;
 }
 
-export async function fetchTextCached(url) {
-  if (!textCache.has(url)) {
-    const promise = Promise.resolve()
-      .then(() => fetch(url))
-      .then((r) => {
-        if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
-        return r.text();
-      })
-      .catch((err) => {
-        if (textCache.get(url) === promise) textCache.delete(url);
-        throw err;
-      });
-    textCache.set(url, promise);
-  }
-  return textCache.get(url);
-}
+const fetchCached = (cache, url, type) =>
+  cached(cache, url, async () => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
+    return r[type]();
+  });
 
-export async function fetchJsonCached(url) {
-  if (!jsonCache.has(url)) {
-    const promise = Promise.resolve()
-      .then(() => fetch(url))
-      .then((r) => {
-        if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
-        return r.json();
-      })
-      .catch((err) => {
-        if (jsonCache.get(url) === promise) jsonCache.delete(url);
-        throw err;
-      });
-    jsonCache.set(url, promise);
-  }
-  return jsonCache.get(url);
-}
+export const fetchTextCached = async (url) => fetchCached(textCache, url, "text");
+export const fetchJsonCached = async (url) => fetchCached(jsonCache, url, "json");
 
-/** Clear in-memory SVG text and topology JSON caches for clean teardown or testing. */
+/** Forget the loaded SVG and topology files. */
 export function clearAssetCaches() {
   textCache.clear();
   jsonCache.clear();
 }
 
-/** Wrap content nodes in an exact viewBox-coordinate pivot hierarchy. */
+/** Wrap nodes so that they turn around a viewBox point. */
 export function wrapPivot(name, pivot, contentNodes, doc = document) {
   const [px, py] = pivot ?? [0, 0];
   const outer = el(
@@ -128,10 +99,212 @@ function subpathApproxBBox(d) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* The stage on the page: laid over the host's picture, never instead of it   */
+/* -------------------------------------------------------------------------- */
+
+const cssOf = (node) => (typeof getComputedStyle === "function" ? getComputedStyle(node) : null);
+const readStyle = ({ style }, name) => style.getPropertyValue?.(name) ?? style[name] ?? "";
+
+function writeStyle({ style }, name, value, priority = "important") {
+  if (style.setProperty) style.setProperty(name, value, priority);
+  else style[name] = value;
+}
+
+/** Override one inline property. `ours()` is false after the host wrote it, and `undo()` keeps what the host wrote. */
+function overrideStyle(node, name, value) {
+  const priority = () => node.style.getPropertyPriority?.(name) ?? "important";
+  const bare = !node.hasAttribute("style");
+  const old = [readStyle(node, name), priority()];
+  writeStyle(node, name, value);
+  const ours = () => readStyle(node, name) === value && priority() === "important";
+  const undo = () => {
+    if (ours()) writeStyle(node, name, ...old);
+    if (bare && !node.getAttribute("style")) node.removeAttribute("style");
+  };
+  return { ours, undo };
+}
+
+/** Every URL that decides which picture `art` shows. The mask of this package is on a span inside its frame. */
+function sourceOf(art) {
+  const nodes = [art, ...(art.querySelectorAll?.("use, img, image, source, span") ?? [])];
+  return `${nodes.map((node) => [cssOf(node)?.maskImage, ...["href", "xlink:href", "src", "srcset"].map((name) => node.getAttribute(name))])}`;
+}
+
+/**
+ * One stage on top of the host's picture, for one run. The picture keeps its parent, box, name and events, and gets
+ * `opacity: 0`. The stage copies its place, colour and opacity, again when the host changes them. `onReplaced` runs
+ * when the host removes the picture or gives it another URL.
+ */
+class StageOverlay {
+  constructor(svg, slot, node, onReplaced) {
+    // A caption beside the picture or the mask stays visible. The painted box of a `<picture>` is its `<img>`.
+    const inside = (selector) => node.querySelector?.(selector);
+    const art = /^(svg|img|picture)$/i.test(node.tagName) ? node : inside("picture, img, svg") ?? inside("figure > :not(figcaption)") ?? node;
+    const painted = (/^picture$/i.test(art.tagName) && art.querySelector("img")) || art;
+    Object.assign(this, { svg, slot, art, painted, fit: this.fit.bind(this) });
+    try {
+      this.mount(node, onReplaced);
+    } catch (err) {
+      this.remove();
+      throw err;
+    }
+  }
+
+  mount(node, onReplaced) {
+    const { svg, slot, art, painted } = this;
+    // Host rules such as `.slot > svg` match the stage too.
+    svg.style.cssText += (
+      "position:absolute;right:auto;bottom:auto;margin:0;padding:0;border:0;box-sizing:border-box;min-width:0;min-height:0;max-width:none;" +
+      "max-height:none;transform-origin:50% 50%;zoom:1;translate:none;rotate:none;scale:none;transition:none;animation:none;pointer-events:none;"
+    ).replaceAll(";", "!important;");
+    const spot = () => JSON.stringify(painted.getBoundingClientRect?.());
+    const before = spot();
+    slot.insertBefore(svg, slot.firstChild);
+    this.fit();
+    // A rule such as `.slot > * + *` now styles the picture. As the last child, the stage changes no earlier sibling.
+    if (spot() !== before) {
+      slot.insertBefore(svg, null);
+      this.place();
+    }
+
+    if (typeof ResizeObserver === "function") {
+      this.sizes = new ResizeObserver(() => this.place());
+      this.sizes.observe(slot);
+      this.sizes.observe(painted);
+    }
+    if (typeof MutationObserver === "function") {
+      const source = sourceOf(art);
+      this.changes = new MutationObserver((changes) => {
+        if (node.parentNode === slot && node.contains(painted) && sourceOf(art) === source) this.fit(changes);
+        else onReplaced();
+      });
+      // Not the stage itself, so playback makes no records. No filter on the picture: a filter misses `xlink:href`.
+      this.changes.observe(slot, { childList: true, attributes: true, attributeFilter: ["class", "style"] });
+      this.changes.observe(node, { childList: true, subtree: true, attributes: true });
+    }
+    // A picture that follows the system theme loads another file without a change in the DOM.
+    painted.addEventListener?.("load", this.fit);
+  }
+
+  fit(changes) {
+    const { svg, slot, art } = this;
+    // A class or another attribute can change the opacity that the host wants. Our own writes are `style` records.
+    if (!this.hidden?.ours() || changes?.some?.(({ attributeName }) => attributeName !== "style")) {
+      this.show();
+      const css = cssOf(art);
+      // A host transition would fade the picture out under the stage, and in again after it.
+      if (/[1-9]/.test(css?.transitionDuration)) this.still = overrideStyle(art, "transition", "none");
+      writeStyle(svg, "opacity", css?.opacity ?? "1");
+      this.hidden = overrideStyle(art, "opacity", "0");
+    }
+    if (cssOf(slot)?.position === "static") {
+      this.anchor?.undo();
+      this.anchor = overrideStyle(slot, "position", "relative");
+    }
+    const own = cssOf(art)?.color;
+    const ink = this.ink(own);
+    writeStyle(svg, "color", ink);
+    // A variable that is set on the picture itself does not reach the stage.
+    if (ink.includes("(") && cssOf(svg).color !== own) writeStyle(svg, "color", own);
+    this.place();
+  }
+
+  /** The colour of the drawing, as a value that follows the page wherever the host's own value does. */
+  ink(own) {
+    const { slot, art, painted } = this;
+    if (/^img$/i.test(painted.tagName)) {
+      const file = (painted.currentSrc || painted.getAttribute("src") || "").replace(/[?#].*/, "");
+      const raster = /-\d+w(-dark)?\.(png|webp)$/.exec(file);
+      if (raster) return raster[1] ? "#f4ecde" : "#262c28";
+      if (file.endsWith(".svg")) return "#000";
+    }
+    const inline = readStyle(art, "color");
+    if (own && inline.includes("(")) return inline;
+    return !own || own === cssOf(slot).color ? "inherit" : own;
+  }
+
+  /** Cover the content box of the picture, also when it or its slot is turned, mirrored or in perspective. */
+  place() {
+    const { svg, slot, painted } = this;
+    if (!svg.getBoundingClientRect) return;
+    const put = (...px) => ["left", "top", "width", "height"].forEach((name, i) => writeStyle(svg, name, `${px[i]}px`));
+    const middle = (node) => {
+      const { left, top, width, height } = node.getBoundingClientRect();
+      return [left + width / 2, top + height / 2, width, height];
+    };
+    const [x, y, w, h] = middle(painted);
+    const css = cssOf(painted) ?? {};
+    const edge = (side) => (parseFloat(css[`padding${side}`]) || 0) + (parseFloat(css[`border${side}Width`]) || 0);
+    const [left, right, top, bottom] = ["Left", "Right", "Top", "Bottom"].map(edge);
+    const outer = (size, edges) => parseFloat(css[size]) + (css.boxSizing === "border-box" ? 0 : edges);
+    let wide = outer("width", left + right);
+    let high = outer("height", top + bottom);
+    // The stage takes the turn and the scale of the picture and of every node up to the slot.
+    let own = typeof DOMMatrix === "function" && wide >= 0 && new DOMMatrix();
+    for (let node = painted; own && node && node !== slot; node = node.parentNode) {
+      const { transform, rotate, scale, zoom } = cssOf(node);
+      const [p = 1, q = p] = scale?.match(/[-\d.]+/g) ?? [];
+      own = new DOMMatrix().scale(zoom || 1).rotate(parseFloat(rotate) || 0).scale(p, q).multiply(new DOMMatrix(transform)).multiply(own);
+      own.e = own.f = 0;
+    }
+    const { a = 1, b = 0, c = 0, d = 1 } = own;
+    writeStyle(svg, "transform", own ? `${own}` : "none");
+    // Move the stage until its middle is that of the picture: first as a point, then in full size. In a flat slot the first
+    // step is exact, perspective needs more. The probes go left and up, where a slot that scrolls gets no scrollbar.
+    let [cx, cy] = [0, 0];
+    for (let i = 0; i < 8; i++) {
+      const size = i ? [wide, high] : [0, 0];
+      const probe = (dx, dy) => (put(cx - dx - size[0] / 2, cy - dy - size[1] / 2, ...size), middle(svg));
+      const [ox, oy] = probe(0, 0);
+      const [dx, dy] = [x - ox, y - oy];
+      if (i && Math.hypot(dx, dy) < 0.02) break;
+      const [[ux, uy], [vx, vy]] = [probe(1, 0), probe(0, 1)].map(([x, y]) => [ox - x, oy - y]);
+      const area = ux * vy - uy * vx;
+      // Nothing to cover, or nothing to see.
+      if (!area || !(w || h)) return put(0, 0, 0, 0);
+      if (!(wide >= 0)) wide = w / Math.hypot(ux, uy);
+      if (!(high >= 0)) high = h / Math.hypot(vx, vy);
+      cx += (dx * vy - dy * vx) / area;
+      cy += (dy * ux - dx * uy) / area;
+    }
+    const [ex, ey] = [(left - right) / 2, (top - bottom) / 2];
+    wide = Math.max(0, wide - left - right);
+    high = Math.max(0, high - top - bottom);
+    put(cx + a * ex + c * ey - wide / 2, cy + b * ex + d * ey - high / 2, wide, high);
+  }
+
+  show() {
+    this.hidden?.undo();
+    // The read applies the opacity before the host's transition is back. It is empty when the picture left the page.
+    if (this.still) void cssOf(this.art).opacity;
+    this.still?.undo();
+    this.still = null;
+  }
+
+  remove() {
+    const { svg, painted } = this;
+    this.sizes?.disconnect();
+    this.changes?.disconnect();
+    painted.removeEventListener?.("load", this.fit);
+    const parent = svg.parentNode;
+    if (svg.remove) svg.remove();
+    else parent?.replaceChildren(...[...parent.children].filter((node) => node !== svg));
+    this.show();
+    this.anchor?.undo();
+  }
+}
+
+/** `IllustrationRun` calls `layOver`, so the code that touches the page loads with the rig. */
+function finishStage(stage) {
+  stage.layOver = (...args) => new StageOverlay(stage.svg, ...args);
+  return stage;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Shared theme-neutral SVG occlusion & rig helpers                           */
 /* -------------------------------------------------------------------------- */
 
-/** Create a stage-scoped `userSpaceOnUse` luminance mask (`#ffffff` reveal, `#000000` conceal). */
+/** Create a luminance mask for one stage: white shows, black hides. */
 export function createUserSpaceMask(stage, name = "occ") {
   const doc = stage.svg?.ownerDocument;
   const defs = stage.defs ?? stage.svg?.querySelector?.("defs");
@@ -156,7 +329,7 @@ export function createUserSpaceMask(stage, name = "occ") {
 }
 
 /**
- * Mount a theme-neutral static or moving occlusion mask on one or more target layers/actors.
+ * Hide a part of layers or actors behind a fixed or moving polygon.
  * Targets accept `{ layer: "base" | "back" | "front" }` or `{ actor: "<name>", scope?: "outer" | "art" }`.
  * Returns `{ id, mover, poly }` (or `null` safely in Node dry-runs).
  */
@@ -214,7 +387,7 @@ export function mountOccluder(stage, { name = "occ", targets = [], pivot = [0, 0
   return { id, mover, poly };
 }
 
-/** Mask strictly an actor's own artwork without masking its skeletal children. */
+/** Mask an actor's own artwork, not its child actors. */
 export function mountSelfArtMask(stage, actorName, { name = `${actorName}-art`, pivot = null, polygon = [] } = {}) {
   return mountOccluder(stage, {
     name,
@@ -224,7 +397,7 @@ export function mountSelfArtMask(stage, actorName, { name = `${actorName}-art`, 
   });
 }
 
-/** Attach a dynamic polygon clip wrapper around an actor's mount node. */
+/** Clip an actor with a polygon that can move. */
 export function mountDynamicClip(stage, actorName, { name = `${actorName}-clip`, polygon = [] } = {}) {
   const doc = stage.svg?.ownerDocument;
   const defs = stage.defs ?? stage.svg?.querySelector?.("defs");
@@ -245,9 +418,8 @@ export function mountDynamicClip(stage, actorName, { name = `${actorName}-clip`,
 }
 
 /**
- * Safely extract an interior even-odd hole subpath (e.g., a bell clapper) from an island path
- * into a theme-neutral moving mask in actor-local space. Never guesses a fallback subpath index
- * if the expected bounding box does not match — leaves the static shell intact instead.
+ * Move a hole of an island (for example a bell clapper) into a mask that moves with an actor.
+ * If no subpath has the expected bounding box, the island stays as it is.
  */
 export function extractIslandHole(stage, { actor, island, expectedBounds, minSize = [20, 20], pivot, name = "hole" } = {}) {
   const doc = stage.svg?.ownerDocument;
@@ -284,9 +456,8 @@ export function extractIslandHole(stage, { actor, island, expectedBounds, minSiz
 }
 
 /**
- * Preflight structural rig validator for Command Space Ink stories.
- * Returns `{ valid, errors }` checking duplicate actor names, invalid island IDs,
- * missing parents, and cyclic parent graphs.
+ * Check the rig of an Ink story: duplicate names, unknown islands, missing parents and cycles.
+ * Returns `{ valid, errors }`.
  */
 export function validateRig(story, topology) {
   const errors = [];
@@ -347,7 +518,7 @@ export function validateRig(story, topology) {
 
 /**
  * Build a rigged stage `<svg>` for a Command Space Ink illustration.
- * Returns `{ svg, defs, uid, actors, extras, reveals, frames, layers, width, height }`.
+ * Returns `{ svg, defs, uid, actors, extras, reveals, frames, layers, width, height, layOver }`.
  */
 export async function buildInkStage(story, { baseUrl = "." } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");
@@ -401,27 +572,23 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
   const extras = new Map();
   const frames = new Map();
 
-  function attachReveal(targetNode, revealSpec) {
-    if (!revealSpec) return targetNode;
-    const clipId = `${uid}-rev-${revealSpec.name}`;
-    const clip = el("clipPath", { id: clipId });
-    const [x, y, w, h] = revealSpec.rect ?? [0, 0, W, H];
-    const rect = el("rect", {
-      x,
-      y,
-      width: w,
-      height: h,
-      transform: revealSpec.angle ? `rotate(${revealSpec.angle} ${x} ${y})` : undefined,
-    });
-    clip.append(rect);
+  /** Put `node` in a group that shows only what lies inside `shape`. */
+  const clipped = (id, shape, node) => {
+    const clip = el("clipPath", { id: `${uid}-${id}` });
+    clip.append(shape);
     defs.append(clip);
-    const holder = el("g", { "clip-path": `url(#${clipId})` });
-    holder.append(targetNode);
-    reveals.set(revealSpec.name, rect);
+    const holder = el("g", { "clip-path": `url(#${uid}-${id})` });
+    holder.append(node);
     return holder;
+  };
+
+  function attachReveal(targetNode, { name, rect: [x, y, w, h] = [0, 0, W, H], angle }) {
+    const rect = el("rect", { x, y, width: w, height: h, transform: angle ? `rotate(${angle} ${x} ${y})` : undefined });
+    reveals.set(name, rect);
+    return clipped(`rev-${name}`, rect, targetNode);
   }
 
-  // 1. Residual static base layer (every unclaimed island, with carved cut polygons cleanly masked out)
+  // 1. Residual static base layer (every island that no actor has, without the cut polygons)
   const basePaths = [];
   for (const isl of topology.islands) {
     if (claimedIslands.has(isl.id)) continue;
@@ -461,81 +628,47 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
   const frontLayer = el("g", { "data-layer-order": "front" });
   midLayer.append(baseWrap.outer);
 
-  function buildAttachPaths(attachDefs) {
-    const nodes = [];
-    for (const ap of attachDefs ?? []) {
-      const node =
-        ap.tag === "rect"
-          ? el("rect", {
-              x: ap.x,
-              y: ap.y,
-              width: ap.width,
-              height: ap.height,
-              rx: ap.rx,
-              fill: ap.fill ?? "currentColor",
-              stroke: ap.stroke,
-              "stroke-width": ap.strokeWidth,
-            })
-          : el("path", {
-              d: ap.d,
-              fill: ap.fill ?? "none",
-              stroke: ap.stroke ?? "currentColor",
-              "stroke-width": ap.strokeWidth ?? 16,
-              "stroke-linecap": ap.strokeLinecap ?? "round",
-              "stroke-linejoin": ap.strokeLinejoin ?? "round",
-            });
-      nodes.push(node);
-    }
-    return nodes;
-  }
+  const strokePath = (def) =>
+    el("path", {
+      d: def.d,
+      fill: def.fill ?? "none",
+      stroke: def.stroke ?? "currentColor",
+      "stroke-width": def.strokeWidth ?? 16,
+      "stroke-linecap": def.strokeLinecap ?? "round",
+      "stroke-linejoin": def.strokeLinejoin ?? "round",
+    });
+  const shapeAttrs = (def) => ({ fill: def.fill ?? "currentColor", stroke: def.stroke, "stroke-width": def.strokeWidth });
+  const attached = (def) =>
+    (def.attachPaths ?? []).map((ap) =>
+      ap.tag === "rect" ? el("rect", { x: ap.x, y: ap.y, width: ap.width, height: ap.height, rx: ap.rx, ...shapeAttrs(ap) }) : strokePath(ap)
+    );
+  const islandPaths = (ids = []) => ids.filter((id) => byId.has(id)).map((id) => buildIslandPath(rawParts, byId.get(id)));
 
   const actorInners = new Map();
   actorInners.set("base", baseWrap.inner);
   const pendingMounts = [];
 
-  // 2. Cut actors (carved cleanly from a touching island, plus optional bundled whole islands + stationary slot clip)
-  for (const c of cutDefs) {
-    const content = [];
-    if (c.fromIsland != null && byId.has(c.fromIsland)) {
-      const clipId = `${uid}-cut-${c.name}`;
-      const clip = el("clipPath", { id: clipId });
-      clip.append(el("polygon", { points: pointsAttr(c.polygon) }));
-      defs.append(clip);
-      const cutGroup = el("g", { "clip-path": `url(#${clipId})` });
-      cutGroup.append(buildIslandPath(rawParts, byId.get(c.fromIsland)));
-      content.push(cutGroup);
-    }
-    for (const id of c.includeIslands ?? []) {
-      if (byId.has(id)) content.push(buildIslandPath(rawParts, byId.get(id)));
-    }
-    for (const n of buildAttachPaths(c.attachPaths)) content.push(n);
-    const pivot = c.pivot ?? [W / 2, H / 2];
-    const wrapped = wrapPivot(c.name, pivot, content);
-    actors.set(c.name, wrapped.mover);
-    actorInners.set(c.name, wrapped.inner);
+  const mountActor = ({ name, parent = null, layer = "front", reveal, slotClip }, pivot, content) => {
+    const wrapped = wrapPivot(name, pivot, content);
+    actors.set(name, wrapped.mover);
+    actorInners.set(name, wrapped.inner);
+    let mount = wrapped.outer;
+    if (reveal) mount = attachReveal(mount, { ...reveal, name: reveal.name ?? name });
+    if (slotClip) mount = clipped(`slot-${name}`, el("polygon", { points: pointsAttr(slotClip) }), mount);
+    frames.set(name, { name, pivot, parent, ...wrapped, mount });
+    pendingMounts.push({ mountNode: mount, parent, layer });
+  };
 
-    let mountNode = wrapped.outer;
-    if (c.reveal) mountNode = attachReveal(mountNode, { ...c.reveal, name: c.reveal.name ?? c.name });
-    if (c.slotClip) {
-      const slotId = `${uid}-slot-${c.name}`;
-      const slot = el("clipPath", { id: slotId });
-      slot.append(el("polygon", { points: pointsAttr(c.slotClip) }));
-      defs.append(slot);
-      const slotHolder = el("g", { "clip-path": `url(#${slotId})` });
-      slotHolder.append(mountNode);
-      mountNode = slotHolder;
-    }
-    frames.set(c.name, { name: c.name, pivot, parent: c.parent ?? null, ...wrapped, mount: mountNode });
-    pendingMounts.push({ mountNode, parent: c.parent ?? null, layer: c.layer ?? "front" });
+  // 2. Cut actors (a part of an island, with whole islands and a fixed clip if the story asks for them)
+  for (const c of cutDefs) {
+    const part = c.fromIsland == null ? [] : islandPaths([c.fromIsland]);
+    const content = part.map((path) => clipped(`cut-${c.name}`, el("polygon", { points: pointsAttr(c.polygon) }), path));
+    mountActor(c, c.pivot ?? [W / 2, H / 2], [...content, ...islandPaths(c.includeIslands), ...attached(c)]);
   }
 
   // 3. Whole-island actors
   for (const a of actorDefs) {
-    const content = [];
-    for (const id of a.islands ?? []) {
-      if (byId.has(id)) content.push(buildIslandPath(rawParts, byId.get(id)));
-    }
-    for (const n of buildAttachPaths(a.attachPaths)) content.push(n);
+    const content = [...islandPaths(a.islands), ...attached(a)];
     if (!content.length) continue;
     let pivot = a.pivot;
     if (!pivot) {
@@ -551,53 +684,16 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
       }
       pivot = sw > 0 ? [Math.round(sx / sw), Math.round(sy / sw)] : [W / 2, H / 2];
     }
-    const wrapped = wrapPivot(a.name, pivot, content);
-    actors.set(a.name, wrapped.mover);
-    actorInners.set(a.name, wrapped.inner);
-    let mountNode = wrapped.outer;
-    if (a.reveal) mountNode = attachReveal(mountNode, { ...a.reveal, name: a.reveal.name ?? a.name });
-    if (a.slotClip) {
-      const slotId = `${uid}-aslot-${a.name}`;
-      const slot = el("clipPath", { id: slotId });
-      slot.append(el("polygon", { points: pointsAttr(a.slotClip) }));
-      defs.append(slot);
-      const slotHolder = el("g", { "clip-path": `url(#${slotId})` });
-      slotHolder.append(mountNode);
-      mountNode = slotHolder;
-    }
-    frames.set(a.name, { name: a.name, pivot, parent: a.parent ?? null, ...wrapped, mount: mountNode });
-    pendingMounts.push({ mountNode, parent: a.parent ?? null, layer: a.layer ?? "front" });
+    mountActor(a, pivot, content);
   }
 
   // 4. Rung-1 structural continuations & optional Rung-2 visible extra marks
   const mountStrokeItem = (ex, isContinuation) => {
-    const node =
-      ex.tag === "circle"
-        ? el("circle", {
-            cx: ex.cx,
-            cy: ex.cy,
-            r: ex.r,
-            fill: ex.fill ?? "currentColor",
-            stroke: ex.stroke,
-            "stroke-width": ex.strokeWidth,
-          })
-        : el("path", {
-            d: ex.d,
-            fill: ex.fill ?? "none",
-            stroke: ex.stroke ?? "currentColor",
-            "stroke-width": ex.strokeWidth ?? 16,
-            "stroke-linecap": ex.strokeLinecap ?? "round",
-            "stroke-linejoin": ex.strokeLinejoin ?? "round",
-          });
+    const node = ex.tag === "circle" ? el("circle", { cx: ex.cx, cy: ex.cy, r: ex.r, ...shapeAttrs(ex) }) : strokePath(ex);
     if (isContinuation) node.setAttribute("data-continuation", "true");
     if (ex.initialOpacity !== undefined) node.style.opacity = String(ex.initialOpacity);
-    const pivot = ex.pivot ?? [W / 2, H / 2];
-    const wrapped = wrapPivot(ex.name, pivot, [node]);
-    actors.set(ex.name, wrapped.mover);
-    actorInners.set(ex.name, wrapped.inner);
     extras.set(ex.name, node);
-    frames.set(ex.name, { name: ex.name, pivot, parent: ex.parent ?? null, ...wrapped, mount: wrapped.outer });
-    pendingMounts.push({ mountNode: wrapped.outer, parent: ex.parent ?? null, layer: ex.layer ?? "front" });
+    mountActor({ name: ex.name, parent: ex.parent, layer: ex.layer }, ex.pivot ?? [W / 2, H / 2], [node]);
   };
 
   for (const cn of continuationDefs) mountStrokeItem(cn, true);
@@ -617,7 +713,7 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
   }
 
   root.append(backLayer, midLayer, frontLayer);
-  return {
+  return finishStage({
     svg,
     defs,
     uid,
@@ -628,13 +724,13 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
     layers: { back: backLayer, base: midLayer, front: frontLayer },
     width: W,
     height: H,
-  };
+  });
 }
 
 /**
  * Build a rigged stage `<svg>` for a Command Space Filled illustration (`archive/<name>.svg`).
  * Preserves CSS theme variables (`--workspace-theme-color`) and wraps `<g data-layer="...">`
- * (plus optional child path sub-actors) with exact pivot frames.
+ * and child paths in pivot frames.
  */
 export async function buildFilledStage(story, { baseUrl = "." } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");
@@ -677,12 +773,12 @@ export async function buildFilledStage(story, { baseUrl = "." } = {}) {
     frames.set(layerName, { name: layerName, pivot, parent: null, ...wrapped, mount: wrapped.outer });
   }
 
-  return { svg, defs: svg.querySelector("defs"), uid: `filled${nextUid++}`, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 400, height: 300 };
+  return finishStage({ svg, defs: svg.querySelector("defs"), uid: `filled${nextUid++}`, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 400, height: 300 });
 }
 
 /**
  * Build a rigged stage `<svg>` for an Interface Study (`banner-in-context.svg`).
- * Re-scopes internal clipPath IDs and groups semantic UI layers cleanly inside the phone clip.
+ * Gives its clip paths their own ids and keeps the interface layers inside the phone clip.
  */
 export async function buildStudyStage(story, { baseUrl = "." } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");
@@ -718,7 +814,7 @@ export async function buildStudyStage(story, { baseUrl = "." } = {}) {
     }
   }
 
-  return { svg, defs: svg.querySelector("defs"), uid, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 1600, height: 900 };
+  return finishStage({ svg, defs: svg.querySelector("defs"), uid, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 1600, height: 900 });
 }
 
 export async function buildStage(story, opts) {

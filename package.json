@@ -1,6 +1,6 @@
 {
   "name": "@phil8-li/open-illustration",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Open-source library of 28 editable, animated SVG illustrations: 23 transparent fude-ink scenes, 4 archived color scenes, 1 interface study, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
   "homepage": "https://phil8-li.github.io/open-illustration/",
   "keywords": [
@@ -62,13 +62,25 @@
   },
   "scripts": {
     "test": "node --test",
+    "test:smoke": "node --test test/catalog.test.mjs test/consumers.test.mjs",
+    "test:regression": "node --test",
+    "test:integration": "node --test test/integration.test.mjs test/package.test.mjs test/types.test.mjs",
+    "test:compatibility": "npm run assets:verify && node --test test/types.test.mjs test/pin.test.mjs",
+    "test:performance": "node --test test/size.test.mjs && node scripts/verify-browser-cdp.mjs --only firstPaintBytes,liveSite,stage",
+    "test:stress": "node scripts/verify-browser-cdp.mjs --only stress200,fallback,email,readme",
+    "test:soak": "node scripts/verify-browser-cdp.mjs --only soak",
     "trace": "node scripts/vectorize-ink.mjs",
     "variants": "node scripts/build-variants.mjs",
     "variants:check": "node scripts/build-variants.mjs --check",
+    "assets:verify": "node scripts/assets.mjs verify",
+    "assets:record": "node scripts/assets.mjs record",
+    "guide": "node scripts/build-guide.mjs",
+    "guide:check": "node scripts/build-guide.mjs --check",
     "check:static": "node check.mjs --only static",
-    "build": "tsc && tsc -p tsconfig.filled.json"
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc && tsc -p tsconfig.filled.json"
   },
   "devDependencies": {
+    "pako": "2.1.0",
     "potrace": "2.1.8",
     "sharp": "0.35.5",
     "typescript": "5.9.3",

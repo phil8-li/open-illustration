@@ -7,6 +7,18 @@ Every animated illustration is one self-contained ES module (`export default { .
 
 For the full Disney 12-principles choreography guide, rigging patterns, and filmstrip review rubric, read [`skills/command-space-illustration-animation/SKILL.md`](../../skills/command-space-illustration-animation/SKILL.md).
 
+## Modules
+
+| File | Loads | Holds |
+| --- | --- | --- |
+| `player.mjs` | with the page | `IllustrationMotionPlayer`, `IllustrationRun`, the clock and every start and stop rule |
+| `timeline.mjs` | with the page | easing curves and keyframe sampling |
+| `cache.mjs` | with the page | the bounded cache for files and stories |
+| `svg-rig.mjs` | when a pointer enters | builds the stage and lays it over the host's picture (`stage.layOver`; a stage without it takes the picture's place in the layout) |
+| `physics.mjs` | with the rig or a story | springs, arcs and joint solvers; re-exports `timeline.mjs`, so stories need one import |
+
+The player never removes, moves or renames the host's picture. A story changes only the stage that it receives, never the slot or the picture. What a host can expect is in [docs/MOTION.md](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md).
+
 ## Required story export schema
 
 ```js
@@ -69,5 +81,5 @@ export default {
 4. **Progress-coupled curved arcs (`spatialArc`, `poisedArc`, `easedArc`).** Human hands, lifted cards, folders, and tools travel along curved arcs whose perpendicular bow is parameterized by the same eased progress as longitudinal travel—zero endpoint velocity hooks or late sideways drift.
 5. **Hierarchical skeletal chains & overlapping action (`parent: "<actor>"`).** Nest physical joints (`torso → head / arm → forearm → hand`, `folder → ribbon`, `bell → clapper`) and stagger peaks by 55–140 ms so connected parts trail and settle organically, arriving at **intentional stillness** rather than endless idle wobble.
 6. **Material-accurate damping & contacts.** Match springs to real material weight: `SPRINGS.wood` (`ζ = 0.93`, near-critical), `SPRINGS.poised` (`ζ = 0.92`), `SPRINGS.paperCalm` (`ζ = 0.86`), `SPRINGS.wrist` (`ζ = 0.88`), `SPRINGS.critical` (`ζ = 1.0`, true critical damping), `SPRINGS.brisk` (`ζ = 0.64`), `SPRINGS.bell` (`ζ = 0.44`). Reserve *critically damped* strictly for `ζ = 1.0`.
-7. **Theme-neutral occlusion & seam-free cuts.** Use `mountOccluder` / `mountSelfArtMask` (`userSpaceOnUse` luminance masks) plus rest-hidden `attachPaths` / `continuations` behind stationary `slotClip` lips so light and dark themes stay opaque and crack-free with `0.00%` rest delta.
+7. **Theme-neutral occlusion & seam-free cuts.** Use `mountOccluder` / `mountSelfArtMask` (`userSpaceOnUse` luminance masks) plus rest-hidden `attachPaths` / `continuations` behind stationary `slotClip` lips so no gap shows in a light or a dark theme. The first frame must equal the picture at rest.
 8. **Hover state, interruption, and reduced motion.** Held states (`holds: true`) pause cleanly at arrival, reverse at `1.4×` on leave, and smoothly resume forward on re-entry; pending hover builds cancel on early leave. One-shot stories (`holds: false`) hold a supported climax breath (~220–320 ms) and arrive smoothly at exact identity before static restoration. Reduced motion (`prefers-reduced-motion: reduce`) disables and cancels all playback immediately.

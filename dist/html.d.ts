@@ -1,7 +1,11 @@
-import { type IllustrationRef, type IllustrationVariantOptions } from "./ink-catalog.js";
+import { type IllustrationRef, type IllustrationVariantOptions } from "./ink-core.js";
 export interface IllustrationHtmlOptions extends Omit<IllustrationVariantOptions, "format"> {
     name: IllustrationRef;
-    delivery?: "svg" | "svg-optimized" | "picture" | "img";
+    /**
+     * `mask` cuts one small WebP out of the page's text colour, so it needs same-origin files or CORS.
+     * It ignores `darkTone`, `loading` and `decoding`, and a file that fails draws nothing and reports nothing.
+     */
+    delivery?: "svg" | "svg-optimized" | "picture" | "img" | "mask";
     darkTone?: "light-ink" | "none";
     alt?: string;
     decorative?: boolean;
@@ -22,5 +26,5 @@ export declare function renderIllustrationHtml(options: IllustrationHtmlOptions)
     fallbackSrc: string;
     decorative: boolean;
     alt: string;
-    variant: import("./ink-catalog.js").IllustrationVariant;
+    variant: import("./ink-core.js").IllustrationVariant;
 };

@@ -10,8 +10,6 @@ import {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const THEME_STORAGE_KEY = "open-illustration-theme";
-const INSTALL_COMMAND =
-  "npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a";
 const INK_BASE = "./styles/command-space-ink/";
 const INK_ARTWORK_SVG_BASE = INK_BASE + "artwork/";
 const INK_VARIANT_SVG_BASE = INK_BASE + "variants/svg/";
@@ -583,7 +581,7 @@ for (const btn of document.querySelectorAll("[data-copy-cmd]")) {
 
 for (const btn of document.querySelectorAll("[data-copy-install]")) {
   btn.addEventListener("click", async () => {
-    const ok = await copyText(INSTALL_COMMAND);
+    const ok = await copyText(btn.dataset.copyInstall);
     if (!ok) return;
     btn.dataset.copied = "true";
     const prevLabel = btn.getAttribute("aria-label") || "Copy pinned npm install command";
@@ -1229,8 +1227,12 @@ function syncPolarityPreview(key) {
     polarityDarkSlot.replaceChildren();
     return;
   }
-  polarityLightSlot.replaceChildren(staticSvg.cloneNode(true));
-  polarityDarkSlot.replaceChildren(staticSvg.cloneNode(true));
+  const lightClone = staticSvg.cloneNode(true);
+  const darkClone = staticSvg.cloneNode(true);
+  lightClone.style?.removeProperty("opacity");
+  darkClone.style?.removeProperty("opacity");
+  polarityLightSlot.replaceChildren(lightClone);
+  polarityDarkSlot.replaceChildren(darkClone);
 }
 
 function syncInspectorClock(run, duration) {

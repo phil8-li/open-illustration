@@ -160,6 +160,6 @@ Warm archival handmade paper, deep sumi ink, and a single vermilion printmaker s
 
 ## Settled Trade-offs
 
-- **npm tarball install:** `@phil8-li/open-illustration` is not yet published on `registry.npmjs.org`, so the hero install pill, F5 upper strip, and `#start` copy the pinned GitHub tarball URL (`0148d82`) instead of a bare registry specifier.
+- **npm tarball install:** `@phil8-li/open-illustration` is not yet published on `registry.npmjs.org`, so the hero install pill, F5 upper strip, and `#start` copy the pinned GitHub tarball URL in `tools/entity.json` instead of a bare registry specifier.
 - **Lazy story loading:** Initial page load reads `animation/manifest.json` (~70 KB) and dynamically imports individual story `.mjs` modules on hover/click/seek instead of eagerly pulling all 28 stories (~589 KB).
 - **Elevation discipline:** Only the floating dark-ink pill nav (`.pill-bar`) and the floating Story Inspector (`.inspector`) carry elevation shadows (`--shadow-pill`, `--shadow-inspector`); all artwork containers remain flat on paper.

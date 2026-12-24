@@ -7,8 +7,8 @@
 - **Coding-agent setup:** https://phil8-li.github.io/open-illustration/setup.md
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
-- **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a`
-- **Last updated:** 2026-12-23
+- **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a`
+- **Last updated:** 2026-12-24
 
 ## Side-by-side comparison
 
@@ -23,12 +23,12 @@
 | Runtime dependencies | 0 dependencies (vanilla ESM + WAAPI) | None (static files) | None (static files) | None (static files) | None for CSS/SVG; player needed for Lottie | lottie-web or dotlottie-web (WASM/ThorVG) | Rive runtime package (Canvas/WebGL2 + WASM) |
 | Provenance & agent skills | SHA-256 checksums + 3 MIT Markdown skills | None | None | None | None | None | None |
 
-*Note:* Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only tracing tools (potrace, GPL-2.0; sharp, Apache-2.0) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.
+*Note:* Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.
 
 ## When Open Illustration fits your project
 
-- **You want monochrome artwork that follows light and dark themes automatically:** All 23 Command Space Ink SVGs are transparent path-only drawings using fill="currentColor" with zero opaque white patches, so they flip cleanly between paper, white, and charcoal backgrounds.
-- **You want hover and click motion with zero runtime packages:** Every scene stays an unmodified static SVG at rest with 0.00% rest delta, runs on a single-clock ES module engine using standard WAAPI, reverses at 1.4x on leave, and shuts off automatically when prefers-reduced-motion is active.
+- **You want monochrome artwork that follows light and dark themes automatically:** All 23 Command Space Ink SVGs are transparent path-only drawings using fill="currentColor" with zero opaque white patches, and delivery: "mask" applies the same currentColor rule to 4.5 KB lossless WebP variants.
+- **You want hover and click motion with zero runtime packages:** Every scene keeps the host's static node in place at rest and during playback, overlays a rigged SVG stage on hover from a single-clock ES module engine using standard WAAPI, reverses at 1.4x on leave, and shuts off automatically when prefers-reduced-motion or lowPower is active.
 - **You need a standard MIT license and verifiable provenance:** Every SVG, PNG master, story module, React renderer, and agent skill is MIT-licensed in one Git repository, with SHA-256 digests and lossless subpath topology checked by npm test.
 - **You work in plain HTML or React with TypeScript:** Mount static SVGs from any same-origin folder with zero build step, or import typed Illustration and LegacyIllustration components with optional React 18+ support and enforced micro-spot sizing.
 - **You extend the catalog with AI coding or design agents:** Three bundled MIT Markdown skills define visual grammar, optical sizes (64 x 48, 224 x 168, 520 x 390), Potrace tracing flags, spring presets, occlusion masks, and 7-frame filmstrip checks.
@@ -55,24 +55,24 @@
 
 | Subpath | Target | Runtime | Contents |
 | --- | --- | --- | --- |
-| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, selectIllustrationVariant, buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
-| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, responsive <picture> (WebP/PNG light+dark), and <img> with zero-CLS framing |
-| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output with explicit dimensions and inline styles |
-| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, picture, img, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
+| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
+| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> in a reserved 4:3 frame, with saveData |
+| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
+| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
-| `./animation` | `./animation/index.mjs` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
-| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation for single-scene on-demand playback |
-| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs, engine/physics.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
-| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP responsive variants, catalog.json, provenance.json, topology JSON, story modules |
+| `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
+| `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 
 ## Supported runtimes and integration paths
 
 | Environment | Integration | Animation | Notes |
 | --- | --- | --- | --- |
-| Plain HTML and static sites | Serve SVGs from a same-origin path and mount <svg><use href=".../file.svg#ink"/></svg> or inline SVG | Import IllustrationMotionPlayer from animation/engine/player.mjs with ES modules | Requires HTTP/HTTPS for SVG <use> and fetch() (not file://) |
-| React 18+ (Next.js, Vite, Remix) | Import Illustration from @phil8-li/open-illustration/react or LegacyIllustration from .../react/filled | Mount static SVG in a slot element and bind IllustrationMotionPlayer inside useEffect | Both entry points include "use client"; pass assetBase pointing to hosted Ink SVGs |
-| Email and static raster outputs | Use the 23 matching 1448 x 1086 PNG masters in styles/command-space-ink/artwork/ | Static raster only | Checked by SHA-256 checksums in provenance.json |
+| Plain HTML and static sites | Serve SVGs from a same-origin path and mount <svg><use href=".../file.svg#ink"/></svg> or inline SVG | Serve animation/ and styles/, and call attachIllustrationAnimation from animation/lazy.mjs | Requires HTTP/HTTPS for SVG <use> and fetch() (not file://) |
+| React 18+ (Next.js, Vite, Remix) | Import Illustration from @phil8-li/open-illustration/react or LegacyIllustration from .../react/filled | Put the scene in a slot element and call attachIllustrationAnimation inside useEffect | Both entry points include "use client"; pass assetBase pointing to hosted Ink SVGs |
+| Email and static raster outputs | Use @phil8-li/open-illustration/email for an HTML table with a transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit width and height | Static raster only | No real mail client was tested. The PNG files match the master SVGs pixel for pixel |
 | AI coding and design agents | Load Markdown skill files from skills/ (Claude Code, Cursor, Codex, Gemini CLI, Copilot, Antigravity, OpenCode) | Follow Part B of skills/open-illustration or skills/command-space-illustration-animation | No MCP server or daemon; plain MIT Markdown files bundled in the package |
 
 ## Bundled AI agent skills
@@ -103,11 +103,11 @@ The catalog contains 28 scenes across three groups: 23 active Command Space Ink 
 
 ### How do the animation engine and reduced motion work?
 
-Every card renders unmodified static SVG markup at rest with zero extra DOM. On pointer hover, the engine waits 50 ms, swaps in a rigged SVG built from the scene's topology map, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce is active, playback stops automatically and static artwork stays visible.
+Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.
 
 ### How do illustrations adapt to light mode, dark mode, and brand colors?
 
-Command Space Ink SVGs use transparent <g id="ink" fill="currentColor"> paths, so they inherit CSS text color directly (the React renderer sets color: var(--foreground)). Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7).
+Command Space Ink SVGs use transparent <g id="ink" fill="currentColor"> paths, and delivery: "mask" masks a currentColor fill with the small lossless WebP variant so both follow page text color across light and dark themes, and both take the text color of the system in forced-colors mode (the React renderer sets color: var(--foreground)). Static <picture> and <img> keep the color of their file: <picture> follows only the operating system color scheme. Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7).
 
 ### What dependencies and versions does Open Illustration require?
 
@@ -115,15 +115,15 @@ The shipped assets, animation engine, and topology maps have zero runtime depend
 
 ### How do I install Open Illustration?
 
-Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/.
+Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/.
 
 ### How do I use Open Illustration in plain HTML, React, or with AI coding agents?
 
-Serve the SVG files from a same-origin HTTP route (not file://). In plain HTML, reference a scene with <svg viewBox="0 0 1448 1086"><use href="/illustrations/welcome-v3.svg#ink"/></svg>. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md.
+Serve the artwork and variant files from a same-origin HTTP route (not file://). In plain HTML, call renderIllustrationHtml with delivery: "mask" (4.5 KB WebP, follows page color) or mount <svg viewBox="0 0 1448 1086"><use href="/illustrations/welcome-v3.svg#ink"/></svg>. In React, import Illustration from @phil8-li/open-illustration/react and pass name and assetBase, or import LegacyIllustration from @phil8-li/open-illustration/react/filled with --workspace-theme-color set on an ancestor. For AI agents, point them at skills/open-illustration/SKILL.md.
 
 ### What license covers Open Illustration and its tracing scripts?
 
-Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, animation engine, React renderers, and agent skills. Development-only tracing and inspection scripts depend on potrace (GPL-2.0) and sharp (Apache-2.0); neither is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project.
+Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and inspection scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), and pako (MIT and Zlib); none is bundled into dist/ or the published npm tarball. The Command Space name and marks identify the source project.
 
 ### How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?
 
@@ -131,4 +131,4 @@ Open Illustration is much smaller than galleries like unDraw or Storyset (28 sce
 
 ### How can I contribute a fix, scene, or animation story?
 
-Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New Ink scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), and src/ink-catalog.ts, analyzed for topology, and checked with npm test.
+Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New Ink scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), src/ink-core.ts and guide.json (what the scene means), analyzed for topology, and checked with npm test. The section Add an ink scene in CONTRIBUTING.md has the order of the steps.

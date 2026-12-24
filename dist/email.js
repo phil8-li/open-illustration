@@ -1,4 +1,4 @@
-import { selectIllustrationVariant } from "./ink-catalog.js";
+import { oneOf, selectIllustrationVariant } from "./ink-core.js";
 import { escapeHtml, imageAlternative } from "./html.js";
 function validateBase(key, value, preview) {
     if (typeof value === "string" && value.trim()) {
@@ -15,11 +15,8 @@ export function renderEmailIllustrationHtml(options) {
     validateBase("assetBase", assetBase, allowRelativeUrl === true);
     if (variantBase !== undefined)
         validateBase("variantBase", variantBase, allowRelativeUrl === true);
-    if (!["left", "center", "right"].includes(align))
-        throw new Error("Invalid email illustration alignment");
-    if (surface !== "paper-card" && surface !== "transparent") {
-        throw new Error(`Invalid email illustration surface "${surface}": expected "paper-card" or "transparent"`);
-    }
+    oneOf(align, "email illustration alignment", ["left", "center", "right"]);
+    oneOf(surface, "email illustration surface", ["paper-card", "transparent"]);
     if (typeof backgroundColor !== "string" || !/^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(backgroundColor)) {
         throw new Error("backgroundColor must be a hex color such as #fdfbf6");
     }

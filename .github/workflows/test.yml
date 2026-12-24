@@ -5,14 +5,52 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Fetch pinned install commit
+        shell: bash
+        run: |
+          PIN="$(node -p 'JSON.parse(require("node:fs").readFileSync("tools/entity.json", "utf8")).pinnedCommit')"
+          if ! git cat-file -e "${PIN}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$PIN"
+          fi
+      - run: npm ci
+      - run: npm run build
+      - run: git diff --exit-code -- dist && test -z "$(git status --porcelain -- dist)"
+      - run: npm test
+      - run: npm run variants:check
+      - run: npm run guide:check
+      - run: npm run check:static
+      - run: node scripts/verify-browser-cdp.mjs --only readme,stage,soak --cycles 500
+      - run: npm pack --dry-run
+
+  assets:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: "22"
+          - os: ubuntu-latest
+            node: "24"
+          - os: ubuntu-latest
+            node: "26"
+          - os: macos-15
+            node: "24"
+          - os: windows-latest
+            node: "24"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       - run: npm ci
-      - run: npm run build
-      - run: npm test
-      - run: npm run variants:check
-      - run: npm run check:static
-      - run: npm pack --dry-run
+      - run: npm run assets:verify

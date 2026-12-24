@@ -1,21 +1,61 @@
 # Architecture
 
-## Source of truth
+Drawings are data. Small functions turn a scene name into a URL and markup. A player, loaded apart, plays a scene over markup that already works. Nothing runs on a server of ours, and the package has no runtime dependencies.
 
-- `src/ink-catalog.ts`: Versioned `v1.1.0` catalog metadata, compatible aliases, micro-spot vs non-micro enforcement, DPR/width variant selection, and `srcset` builders (React-free, exported as `./catalog`).
-- `src/html.ts`: Plain HTML consumer (`./html`) emitting static SVG, optimized SVG, responsive `<picture>` (light + dark WebP/PNG), or `<img>` with reserved 4:3 geometry and XSS-safe escaping (React-free).
-- `src/email.ts`: Static email consumer (`./email`) emitting table-safe transparent 2x PNG HTML with explicit integer `width`/`height` attributes, inline CSS, and zero SVG/script/CSS variables (React-free).
-- `src/ink.tsx` and `styles/command-space-filled/source/`: Optional React 18+ renderers (`./react` and `./react/filled`) with backwards-compatible SVG defaults plus optional responsive raster delivery and error fallback state.
-- `scripts/build-variants.mjs` and `styles/command-space-ink/variants/`: Deterministic generator and prebuilt optimized SVG, 4-bit indexed transparent PNG, and lossless WebP variants (never mutating `styles/command-space-ink/artwork/*`).
-- `animation/engine/` and `animation/lazy.mjs`: Zero-dependency single-clock animation engine with fetch cache rejection eviction, `prefers-reduced-motion`, `visibilitychange`, `IntersectionObserver` offscreen pause, leak-free `destroy()`, and single-scene on-demand loading (`./animation/lazy`).
-- `index.html`, `site/app.js`, `site/styles.css`: Specimen sheet with above-the-fold optimized hero SVGs and `IntersectionObserver` lazy hydration for below-the-fold gallery cards, families, footer, and `animation/manifest.json`.
+## Data flow
 
-## Consumer boundary
+```text
+PNG drawing ─ trace ─► master SVG ─ build-variants ─► SVG, WebP, PNG variants ─┐
+                          │                                                    ├─► styles/integrity.json (proof)
+                          └─ analyze-ink-topology ─► shapes ─► story ──────────┘
+guide.json + master + story ─ build-guide ─► src/ink-guide-data.ts
 
-The host controls placement, asset hosting, alternate text, and version retention. Never delete a published raster URL while old mail still references it. Single-illustration consumers import only `./catalog`, `./html`, `./email`, `./react`, or `./animation/lazy` and fetch only the single requested scene asset.
+At rest:   name ─► selectIllustrationVariant ─► URL + 4:3 box ─► HTML, mail or React ─► the browser loads one file
+In motion: pointer ─► player checks reduced motion, data saving and visibility ─► rig + story + shapes + master SVG
+           ─► a stage lies over the host's picture ─► the stage goes away and the picture is as before
+```
 
-## Composition
+## Modules
 
-[Open Design System](https://github.com/phil8-li/open-design-system) — Use shared spacing roles while keeping artwork independently available.
+| Module | Job | It must not import |
+| --- | --- | --- |
+| `src/ink-core.ts` | Catalog, aliases, frame rules, choice of a file | Anything |
+| `src/ink-guide.ts`, `src/ink-guide-data.ts` | Meaning and search | React |
+| `src/ink-catalog.ts` (`./catalog`) | The two above together, and the manifest | React |
+| `src/html.ts` (`./html`) | HTML for five deliveries | Meaning data, React |
+| `src/email.ts` (`./email`) | One table with one PNG | Meaning data, React |
+| `src/ink.tsx` (`./react`) | React components | Meaning data |
+| `styles/command-space-filled/source/` (`./react/filled`) | The archived colour family | The ink modules |
+| `animation/lazy.mjs`, `engine/player.mjs`, `engine/timeline.mjs`, `engine/cache.mjs` | Life cycle: start, stop, clock, bounded caches. Loads with the page | The rig and the motion maths, statically |
+| `animation/engine/svg-rig.mjs`, `physics.mjs` | Builds the stage and moves it. Loads when a pointer enters | |
+| `scripts/` | Trace, build, proof and browser checks. Not in the package | |
+| `index.html`, `compare/`, `site/`, `tools/` | The website and its generator. Not in the package | |
 
-Treat the exported contract as the integration point. Keep optional adapters separate from the core. A breaking change needs a migration example and a way to read existing data.
+## Who owns what
+
+| The host owns | The library owns |
+| --- | --- |
+| Where the scene is, and its text alternative | The drawings, their names and what they mean |
+| Serving files, CORS headers, and old files that mail links to | Which file fits a size, density and tone |
+| The page theme and its CSS variables | The box of 4:3 and the colour of the ink |
+| Whether to save data or power | One stage element during playback, and the inline `opacity`, `transition` and `position` that it needs |
+
+## Invariants
+
+1. **Masters never change.** Files in `styles/command-space-ink/artwork/` and every published file name stay as they are. A new drawing gets a new name.
+2. **Every picture equals its master, pixel by pixel.** A build does not write changed pixels unless a person names the scene with `--approve`.
+3. **The host's picture never leaves its parent because of the player**, and nothing else on the page moves.
+4. **The host wins.** If it removes or replaces the picture during playback, the run ends in the same task and no old node comes back.
+5. **At rest nothing runs**: no frames, no timers and no observers of a run. A bound slot keeps one screen observer.
+6. **An empty search result is better than a wrong scene.** The same query gives the same order.
+7. **Old calls keep their output**, byte for byte, with the one exception in [Migration](MIGRATION.md).
+8. **Meaning data stays out of the renderers.** `test/size.test.mjs` checks it.
+
+## Decisions that look odd
+
+- `svg` is the default although it is the largest delivery. See [Performance](PERFORMANCE.md#what-a-visitor-downloads).
+- `dist/` is in Git, because people install a commit and not a registry package.
+- PNG files are packed with `pako` and not with Node's zlib, because Node builds link different zlib versions and gave different bytes.
+- The rig is loaded on `pointerenter` and not at the first play, so that the 50 ms wait hides part of the download.
+- The mask markup has two elements: forced colours reach a mask only from a parent. The player looks for the file inside the frame for the same reason.
+- `StageOverlay.place()` measures where its stage lands and corrects it, and does not compute it from styles. So any transform of the slot works, also perspective, with 7 reads of a box in a flat slot and up to 25 in a tilted one.
