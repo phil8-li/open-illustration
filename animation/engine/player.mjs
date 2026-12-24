@@ -234,9 +234,27 @@ export class IllustrationRun {
     return entry;
   }
 
+  /** Run code of a story or of the host. When it throws, the run ends: no frozen stage may stay over the picture. */
+  _guard(fn) {
+    try {
+      fn();
+    } catch (err) {
+      console.error(`[open-illustration] Playback of "${this.story.key}" failed:`, err);
+      this.cancel();
+    }
+  }
+
+  _tellTime() {
+    for (const cb of this.timeListeners) cb(this.currentTime, this.duration, this.state);
+  }
+
   /** Show the scene at story time `ms`. */
   renderAt(ms) {
-    if (this._over) return; // a time would wake the cancelled effects, and the page would keep the stage
+    // After the end, a time would wake the cancelled effects, and the page would keep the stage.
+    if (!this._over) this._guard(() => this._render(ms));
+  }
+
+  _render(ms) {
     const t = Math.max(0, Math.min(this.duration, ms)) || 0; // NaN is the start
     this.currentTime = t;
     for (const anim of this.waapis) {
@@ -249,7 +267,7 @@ export class IllustrationRun {
       const u = clamp01(local / tw.duration);
       tw.onUpdate(u, local);
     }
-    for (const cb of this.timeListeners) cb(t, this.duration, this.state);
+    this._tellTime();
   }
 
   onTime(cb) {
@@ -281,14 +299,7 @@ export class IllustrationRun {
 
   _tick(ts) {
     this._rafId = null;
-    if (this.state !== "running" && this.state !== "reversing") return;
-    try {
-      this._advance(ts);
-    } catch (err) {
-      // A broken frame must not leave a frozen stage over the picture.
-      console.error(`[open-illustration] Playback of "${this.story.key}" failed:`, err);
-      this.cancel();
-    }
+    if (this.state === "running" || this.state === "reversing") this._guard(() => this._advance(ts));
   }
 
   _advance(ts) {
@@ -304,7 +315,7 @@ export class IllustrationRun {
         if (this._over) return;
         if (this.holds) {
           this.state = "held";
-          for (const cb of this.timeListeners) cb(this.currentTime, this.duration, this.state);
+          this._tellTime();
           if (!this._over) for (const cb of this.heldCallbacks) cb();
           return;
         }
@@ -330,14 +341,14 @@ export class IllustrationRun {
     this.direction = 1;
     this.state = "running";
     this.renderAt(0);
-    this._schedule();
+    if (this.state === "running") this._schedule(); // a listener can pause or end the run
   }
 
   pause() {
     if (this.state === "running" || this.state === "reversing") {
       this._stopLoop();
       this.state = "paused";
-      for (const cb of this.timeListeners) cb(this.currentTime, this.duration, this.state);
+      this._guard(() => this._tellTime());
     }
   }
 
@@ -620,7 +631,7 @@ export class IllustrationMotionPlayer {
         if (!run) continue;
         if (run.state === "running" || run.state === "reversing") {
           run.pause();
-          this._visibilityPausedSlots.add(slot);
+          if (run.state === "paused") this._visibilityPausedSlots.add(slot);
         } else if (run.state === "held") {
           // The countdown of a click must not run on.
           if (this.clickHoldTimers.has(slot)) {

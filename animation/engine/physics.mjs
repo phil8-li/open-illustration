@@ -7,33 +7,18 @@ import { EASES, ZERO, clamp01, smooth } from "./timeline.mjs";
 
 export * from "./timeline.mjs";
 
-/**
- * Illustration-scale damped springs tuned by physical material mass & damping.
- * Note: reserve "critically damped" strictly for `zeta === 1.0` (`SPRINGS.critical`);
- * profiles with `zeta` in `0.86..0.94` are near-critical / highly damped.
- */
+/** One damped spring for each kind of material, see `rigging-and-physics.md` in `skills/`. Only `critical` never overshoots. */
 export const SPRINGS = {
-  /** Heavy wood doors, architectural frames, grounded furniture (near-critical, zero rebound). */
   wood: { freq: 1.0, zeta: 0.93 },
-  /** Calm editorial hand lifts, card/folder presentation holds (near-critical). */
   poised: { freq: 1.05, zeta: 0.92 },
-  /** Lightweight sheets, cards, brochure flaps with one soft air-cushion settle. */
   paperCalm: { freq: 1.35, zeta: 0.86 },
-  /** Heavy architectural elements, canvas figures, calm body lean. */
   soft: { freq: 1.45, zeta: 0.86 },
-  /** True critically damped response (`zeta === 1.0`, mathematically zero overshoot). */
   critical: { freq: 1.5, zeta: 1.0 },
-  /** Delayed wrist/cuff articulation, lifted nib settle. */
   wrist: { freq: 1.55, zeta: 0.88 },
-  /** Doors, folders, sheets of paper, gentle poise. */
   gentle: { freq: 1.8, zeta: 0.78 },
-  /** Near-critical return to exact rest with zero rebound. */
   home: { freq: 1.9, zeta: 0.92 },
-  /** Hands lifting cards, bookmarks, envelopes, collaborative exchange. */
   tactile: { freq: 2.25, zeta: 0.72 },
-  /** Small props, keys, locks, pencil tip, mechanical detents. */
   brisk: { freq: 2.9, zeta: 0.64 },
-  /** Hanging bells, clappers, pendulums, silk ribbons with natural ring-down. */
   bell: { freq: 3.0, zeta: 0.44 },
 };
 
@@ -94,8 +79,7 @@ export function springEnvelope(s, x0, v0, t) {
 }
 
 export function settleMs(s, x0, v0 = 0) {
-  // Handle zero-displacement impulses (`x0 === 0, v0 !== 0`) on critical/overdamped springs
-  // where `springEnvelope(..., 0)` starts at 0 and rises to a peak before decaying.
+  // A push at rest (`x0 === 0`) without rebound rises to a peak first, so the envelope starts at 0.
   const w = omegaOf(s);
   let peakE = springEnvelope(s, x0, v0, 0);
   let startMs = 0;
@@ -132,10 +116,7 @@ export function settle(to, o = {}) {
   };
 }
 
-/**
- * Move in the meaning's direction, pause briefly at climax, then settle home.
- * Default `anticipate: 0` honors meaning-first motion.
- */
+/** Move in the direction that the story means, pause there, then settle home. */
 export function lunge(to, o = {}) {
   const at = o.at ?? 0;
   const out = o.out ?? 360;
@@ -162,10 +143,7 @@ export function lunge(to, o = {}) {
   };
 }
 
-/**
- * Bounded lift-hold-descent track with cushioned landing and zero underground overshoot.
- * Ideal for supported lifts (holding a sheet aloft); for unsupported airborne jumps use `ballisticArc()`.
- */
+/** Lift, hold and put down, never below the start: for a thing that is held up. For a jump use `ballisticArc()`. */
 export function hoist(to, { at = 0, out = 420, hold = 360, back = 560, easeOut = "soft", easeBack = "inOut" } = {}) {
   const eOut = easeOf(easeOut, "soft");
   const eBack = easeOf(easeBack, "inOut");
@@ -180,10 +158,7 @@ export function hoist(to, { at = 0, out = 420, hold = 360, back = 560, easeOut =
   };
 }
 
-/**
- * Parabolic gravity flight arc with an instantaneous apex (zero floating plateau)
- * for genuinely airborne objects or short hops. Negative `height` rises in SVG y-down space.
- */
+/** A jump: a parabola that does not float at the top. A negative `height` goes up. */
 export function ballisticArc({ height = -48, at = 0, flight = 460 } = {}) {
   return (ms) => {
     const u = (ms - at) / (flight || 1);
@@ -192,10 +167,7 @@ export function ballisticArc({ height = -48, at = 0, flight = 460 } = {}) {
   };
 }
 
-/**
- * Damped pendulum oscillation starting at full velocity in the meaning's direction,
- * decaying smoothly to exact 0 (bells, clappers, hanging tags, silk ribbons).
- */
+/** A damped pendulum that starts at full speed and ends at exactly 0: bells, hanging tags, ribbons. */
 export function swing(o) {
   const period = o.period ?? 380;
   const decay = o.decay ?? 0.42;
@@ -245,7 +217,7 @@ export function keys(points, ease = "out") {
   };
 }
 
-/** Smooth enveloped wave (gentle paper flutter, ribbon breeze, soft living response). */
+/** A wave that fades in and out: paper or a ribbon in the air. */
 export function wave(o) {
   const amp = o.amp ?? 2;
   const period = o.period ?? 600;
@@ -263,7 +235,7 @@ export function wave(o) {
   };
 }
 
-/** Smooth enveloped lateral sway returning cleanly to exact 0 at both endpoints. */
+/** A sway that is exactly 0 at both ends. */
 export function curvedSway(amp, { at = 0, dur = 1000, phase = 0 } = {}) {
   return (ms) => {
     const u = clamp01((ms - at) / (dur || 1));
@@ -273,7 +245,7 @@ export function curvedSway(amp, { at = 0, dur = 1000, phase = 0 } = {}) {
   };
 }
 
-/** Single calm, friction-damped contact cushion (zero second bounce; e.g., pencil catching a door stile). */
+/** One soft contact without a second bounce, for example a pencil that catches a door. */
 export function frictionCushion({ peak = 0.75, at = 0, dur = 460 } = {}) {
   return (ms) => {
     const u = clamp01((ms - at) / (dur || 1));
@@ -315,11 +287,7 @@ export function orbit(o) {
   };
 }
 
-/**
- * Follows a polyline / waypoint curve `[[x0,y0], [x1,y1], ...]` as relative offsets
- * from a rest position `[restX, restY]`. Ideal for pencils writing ink strokes or
- * hands guiding a page along a natural arc.
- */
+/** Follow the waypoints `[[x0, y0], [x1, y1], ...]`, as offsets from `rest`: a pencil that writes, a hand that guides a page. */
 export function pathTrack(waypoints, { rest, at = 0, dur = 650, ease = "draw", hold = true, returnAt, returnDur = 280 } = {}) {
   const [rx, ry] = rest ?? waypoints[waypoints.length - 1];
   const segLens = [];

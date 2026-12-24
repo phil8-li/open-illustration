@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { clearAssetCaches } from "../animation/engine/svg-rig.mjs";
 import { IllustrationMotionPlayer, IllustrationRun, INTENT_MS } from "../animation/engine/player.mjs";
-import { attachIllustrationAnimation, clearStoryCache, createLazyIllustrationPlayer } from "../animation/lazy.mjs";
+import { attachIllustrationAnimation, clearStoryCache, createLazyIllustrationPlayer, loadIllustrationStory } from "../animation/lazy.mjs";
 
 /**
  * A small DOM with inline style priorities, inherited colour, mutation records and live counts of everything that a
@@ -134,7 +134,8 @@ function createPage({ reducedMotion = false, saveData } = {}) {
     }
     querySelectorAll(selector) {
       const tags = selector.split(",").map((part) => part.trim());
-      return this.children.flatMap((child) => [...(tags.includes(child.tagName) ? [child] : []), ...child.querySelectorAll(selector)]);
+      const fits = (node) => tags.some((tag) => (tag === "figure > :not(figcaption)" ? node.parentNode.tagName === "figure" && node.tagName !== "figcaption" : tag === node.tagName));
+      return this.children.flatMap((child) => [...(fits(child) ? [child] : []), ...child.querySelectorAll(selector)]);
     }
     querySelector(selector) {
       return this.querySelectorAll(selector)[0] ?? null;
@@ -230,6 +231,9 @@ function createPage({ reducedMotion = false, saveData } = {}) {
       },
       get position() {
         return live(node, "position", "static", false);
+      },
+      get maskImage() {
+        return live(node, "mask-image", "none", false);
       },
       get transitionDuration() {
         return node.style.getPropertyValue("transition") === "none" ? "0s" : live(node, "transition-duration", "0s", false);
@@ -328,6 +332,10 @@ function createPage({ reducedMotion = false, saveData } = {}) {
   };
   return page;
 }
+
+/** The markup of `delivery: "mask"`: a frame with the name and the colour, and a span inside it with the file. */
+const maskOf = (page, url, frame = "color: var(--foreground)") =>
+  page.el("span", { role: "img", style: frame, children: [page.el("span", { style: `background-color: currentColor; mask-image: url(${url})` })] });
 
 const NOTHING_LEFT = { frames: 0, timers: 0, listeners: 0, observers: 0 };
 const KEY = "ink/sample";
@@ -501,7 +509,9 @@ test("the stage takes the colour of the picture and keeps following the page", (
       ["inline variable that has the slot's colour today", page.el("svg", { style: "color: var(--foreground)" }), "var(--foreground)"],
       ["inline colour", page.el("svg", { style: "color: #f4ecde" }), "#f4ecde"],
       ["colour from a class", page.el("svg", { css: { color: "rgb(1, 2, 3)" } }), "rgb(1, 2, 3)"],
-      ["mask that inherits", page.el("span", { style: "mask-image: url(a.webp)" }), "inherit"],
+      ["mask that inherits", maskOf(page, "a.webp", "display: block"), "inherit"],
+      ["mask with a variable on its frame", maskOf(page, "a.webp"), "var(--foreground)"],
+      ["mask that a host made with one element", page.el("span", { style: "mask-image: url(a.webp)" }), "inherit"],
       ["dark raster", png("/v/welcome-448w-dark.webp?v=2"), "#f4ecde"],
       ["dark raster in a picture", page.el("picture", { children: [page.el("source"), png("/v/welcome-448w-dark.png")] }), "#f4ecde"],
       ["ink raster", png("/v/welcome-448w.png#a"), "#262c28"],
@@ -551,6 +561,119 @@ test("a caption beside the picture is not hidden", () =>
     assert.equal(run.state, "cancelled");
     assert.equal(art.getAttribute("style"), null);
     player.destroy();
+  }));
+
+test("a caption beside a mask is not hidden either", () =>
+  withPage({}, async (page) => {
+    const art = maskOf(page, "a.webp");
+    const caption = page.el("figcaption");
+    for (const children of [[art, caption], [caption, art]]) {
+      const figure = page.el("figure", { children });
+      const { host, slot } = page.tile(figure);
+      const player = makePlayer();
+      player.bindHost(host, slot, KEY);
+      const run = await player.playSlot(slot);
+      assert.deepEqual([figure.getAttribute("style"), caption.getAttribute("style"), art.style.getPropertyValue("opacity")], [null, null, "0"]);
+      run.cancel();
+      player.destroy();
+    }
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("another scene in a mounted mask ends the run in the same task", () =>
+  withPage({}, async (page) => {
+    const changes = {
+      "the framework replaces the inner span": (art) => art.replaceChildren(...maskOf(page, "chats.webp").children),
+      "the framework writes the style of the inner span": ({ children: [inner] }) => inner.style.setProperty("mask-image", "url(chats.webp)"),
+      "a class changes the file": ({ children: [inner] }) => {
+        inner.style.setProperty("mask-image", "");
+        inner.css["mask-image"] = "url(chats.webp)";
+        inner.setAttribute("class", "chats");
+      },
+    };
+    for (const [name, change] of Object.entries(changes)) {
+      const art = maskOf(page, "welcome.webp");
+      const { host, slot } = page.tile(art);
+      const player = makePlayer();
+      player.bindHost(host, slot, KEY);
+      const run = await player.playSlot(slot);
+      art.setAttribute("aria-label", "Another name");
+      await nextTurn();
+      assert.equal(run.state, "running", "another name is not another picture");
+      change(art);
+      await nextTurn();
+      assert.deepEqual([run.state, slot.children, art.style.getPropertyValue("opacity")], ["cancelled", [art], ""], name);
+      player.destroy();
+    }
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a time listener that throws ends only its own run, and a hidden tab still stops every other one", () =>
+  withPage({}, async (page) => {
+    const player = makePlayer();
+    const runs = [];
+    for (let i = 0; i < 3; i++) {
+      const { host, slot } = page.tile();
+      player.bindHost(host, slot, KEY);
+      runs.push(await player.playSlot(slot));
+    }
+    runs[0].onTime((_ms, _duration, state) => {
+      if (state === "paused") throw new Error("a listener of the host");
+    });
+    const errors = await errorsOf(async () => page.hide(true));
+    assert.deepEqual([runs.map((run) => run.state), page.left().frames, errors.length], [["cancelled", "paused", "paused"], 0, 1]);
+    assert.deepEqual(stagesIn(runs[0].slot), [], "no frozen stage stays over the picture");
+    page.hide(false);
+    assert.deepEqual(runs.map((run) => run.state), ["cancelled", "running", "running"]);
+
+    // The same for a frame that the host asks for.
+    runs[1].onTime(() => {
+      throw new Error("a listener of the host");
+    });
+    assert.equal((await errorsOf(async () => runs[1].seek(50))).length, 1);
+    assert.equal(runs[1].state, "cancelled");
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a run that its first frame pauses or ends asks for no frame", () =>
+  withPage({}, async (page) => {
+    for (const [act, state] of [["pause", "paused"], ["cancel", "cancelled"]]) {
+      const { host, slot } = page.tile();
+      let run;
+      const player = makePlayer(makeStory((_stage, ctx) => (run = ctx).onTime(() => ctx[act]())));
+      player.bindHost(host, slot, KEY);
+      const played = await player.playSlot(slot);
+      assert.deepEqual([played, run.state, page.left().frames], [act === "pause" ? run : null, state, 0], act);
+      player.destroy();
+    }
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a long session keeps a bounded number of files and stories, the ones that it used last", () =>
+  withPage({}, async (page) => {
+    const { fetchJsonCached, fetchTextCached } = await import("../animation/engine/svg-rig.mjs");
+    const { CACHE_LIMIT } = await import("../animation/engine/cache.mjs");
+    const asked = [];
+    const storyLoader = async (key) => (asked.push(key), makeStory());
+    const sources = [
+      [(i) => fetchTextCached(`/a-${i}.svg`), page.requests],
+      [(i) => fetchJsonCached(`/a-${i}.json`), page.requests],
+      [(i) => loadIllustrationStory(`ink/scene-${i}`, { loader: storyLoader }), asked],
+    ];
+    for (const [load, log] of sources) {
+      const loads = async (i) => {
+        const before = log.length;
+        await load(i);
+        return log.length > before;
+      };
+      for (let i = 0; i < CACHE_LIMIT; i++) assert.equal(await loads(i), true);
+      assert.equal(await loads(0), false, "0 is in the cache, and is now the newest");
+      assert.equal(await loads(CACHE_LIMIT), true);
+      assert.deepEqual([await loads(0), await loads(2), await loads(1)], [false, false, true], "only the oldest left");
+      for (let i = 0; i < 1000; i++) await load(`x${i}`);
+      assert.deepEqual([await loads("x999"), await loads("x0")], [false, true]);
+    }
   }));
 
 test("two players on one slot show one stage, and one can leave without breaking the other", () =>
@@ -955,11 +1078,12 @@ test("2,000 random interleavings of the host, the pointer, the network and the p
       svg: (url) => page.el("svg", { children: [page.el("use", { href: url })] }),
       img: (url) => page.el("img", { src: url, style: "opacity: 0.8" }),
       picture: (url) => page.el("picture", { children: [page.el("source", { srcset: url }), page.el("img", { src: url })] }),
+      mask: (url) => maskOf(page, url),
     };
     const errors = await errorsOf(async () => {
       for (let seed = 1; seed <= 2000; seed++) {
         const pick = randomFrom(seed);
-        const newArt = () => makeArt[["svg", "img", "picture"][pick(3)]](`/art-${pick(1000)}.svg`);
+        const newArt = () => makeArt[["svg", "img", "picture", "mask"][pick(4)]](`/art-${pick(1000)}.svg`);
         const tile = page.tile(newArt());
         const { host, slot } = tile;
         let art = tile.art;
@@ -990,7 +1114,11 @@ test("2,000 random interleavings of the host, the pointer, the network and the p
           buildFails: () => page.deliver(false),
           hostRemoves: () => place(null),
           hostReplaces: () => place(newArt()),
-          hostChangesUrl: () => art && (art.querySelector("use, img") ?? art).setAttribute(art.tagName === "svg" ? "href" : "src", `/new-${pick(1000)}`),
+          hostChangesUrl: () => {
+            const url = `/new-${pick(1000)}`;
+            if (art?.tagName === "span") art.children[0].style.setProperty("mask-image", `url(${url})`);
+            else if (art) (art.querySelector("use, img") ?? art).setAttribute(art.tagName === "svg" ? "href" : "src", url);
+          },
           offscreen: () => page.intersect(slot, false),
           onscreen: () => page.intersect(slot, true),
           hides: () => page.hide(true),

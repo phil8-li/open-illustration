@@ -3,6 +3,7 @@
  * stories or `animation/manifest.json`, and never with reduced motion or low power.
  */
 
+import { cached } from "./engine/cache.mjs";
 import { IllustrationMotionPlayer, prefersReducedMotion } from "./engine/player.mjs";
 
 const STYLE_STORY_DIRS = {
@@ -18,12 +19,8 @@ const customLoaderCaches = new WeakMap();
 
 function getCacheForLoader(loader) {
   if (!loader) return defaultStoryCache;
-  let cache = customLoaderCaches.get(loader);
-  if (!cache) {
-    cache = new Map();
-    customLoaderCaches.set(loader, cache);
-  }
-  return cache;
+  if (!customLoaderCaches.has(loader)) customLoaderCaches.set(loader, new Map());
+  return customLoaderCaches.get(loader);
 }
 
 /**
@@ -40,40 +37,24 @@ export function storyModuleRelativePath(storyKey) {
   return `${STYLE_STORY_DIRS[style]}/${name}.mjs`;
 }
 
-/**
- * Dynamically import ONLY the requested story module, cache successful loads,
- * evict failures so retry recovers cleanly, and validate `story.animate`.
- */
-export async function loadIllustrationStory(storyKey, { loader } = {}) {
+function checkedPath(storyKey) {
   const relPath = storyModuleRelativePath(storyKey);
-  if (!relPath) {
-    throw new Error(`Invalid illustration story key: "${String(storyKey)}"`);
-  }
+  if (relPath) return relPath;
+  throw new Error(`Invalid illustration story key: "${String(storyKey)}". Use a style and a scene, for example "ink/welcome", "filled/team" or "study/banner-in-context"`);
+}
 
-  const cache = getCacheForLoader(loader);
-  if (!cache.has(storyKey)) {
-    const promise = Promise.resolve()
-      .then(() => {
-        if (typeof loader === "function") {
-          return loader(storyKey, relPath);
-        }
-        return import(new URL(relPath, import.meta.url).href);
-      })
-      .then((mod) => {
-        const story = mod?.default ?? mod;
-        if (!story || typeof story.animate !== "function") {
-          throw new Error(`Illustration story "${storyKey}" must export an animate(stage, ctx) function`);
-        }
-        return story;
-      })
-      .catch((err) => {
-        if (cache.get(storyKey) === promise) cache.delete(storyKey);
-        throw err;
-      });
-    cache.set(storyKey, promise);
-  }
+/** Import only this story, once. It must have `animate(stage, ctx)`. */
+export async function loadIllustrationStory(storyKey, { loader } = {}) {
+  const relPath = checkedPath(storyKey);
 
-  return cache.get(storyKey);
+  return cached(getCacheForLoader(loader), storyKey, async () => {
+    const mod = await (typeof loader === "function" ? loader(storyKey, relPath) : import(new URL(relPath, import.meta.url).href));
+    const story = mod?.default ?? mod;
+    if (typeof story?.animate !== "function") {
+      throw new Error(`Illustration story "${storyKey}" must export an animate(stage, ctx) function`);
+    }
+    return story;
+  });
 }
 
 /** Clear cached lazy story modules (default cache, or a specific custom loader's cache). */
@@ -157,15 +138,9 @@ export function createLazyIllustrationPlayer(options) {
   return new LazyIllustrationPlayer(options);
 }
 
-/**
- * One-call convenience helper for single-illustration consumers.
- * Binds one host/slot with a dedicated lazy player and returns an idempotent `detach()`
- * function that unbinds the host and destroys the player (leaving zero listeners or runs).
- */
+/** Bind one scene with a player of its own. `detach()` removes the binding and destroys the player, and can run twice. */
 export function attachIllustrationAnimation(host, slot, storyKey, opts = {}) {
-  if (!storyModuleRelativePath(storyKey)) {
-    throw new Error(`Invalid illustration story key: "${String(storyKey)}"`);
-  }
+  checkedPath(storyKey);
   if (!host || !slot || !slot.firstElementChild) {
     return () => {};
   }
