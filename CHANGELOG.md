@@ -32,6 +32,7 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 - **Forced colours:** the inline SVG of `./react`, and of `./html` with a class, an id or `light-ink`, takes the text colour of the system. Before, it could disappear on a forced dark background.
 - **A run that its first frame pauses or ends** no longer asks for one more frame.
 - **The browser commands end** when a helper process of Chrome lives longer than Chrome.
+- **After a failed load,** the documents say which browsers need a new page load before a scene can play. The browser suite measures it.
 - **A late seek:** `run.renderAt(ms)` after the end of a run does nothing. Before, it kept the removed stage in memory.
 - **Light-ink PNG fallback:** `selectIllustrationVariant(..., { format: "png", tone: "light-ink" }).fallbackSrc` now points to a transparent light-ink PNG variant instead of the opaque dark-ink master PNG.
 - **`npm run trace -- --all`:** the command traces all 23 master pairs from `catalog.json` instead of guessing filenames; adds `--check`.
