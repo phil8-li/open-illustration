@@ -104,15 +104,25 @@ const mail = renderEmailIllustrationHtml({
 
 ## Play a scene on hover
 
-The player loads files when a pointer arrives, so serve the whole `styles/` folder too:
+The player loads files when a pointer arrives, so serve the folders `styles/` and `animation/` too:
 
 ```sh
 mkdir -p public/open-illustration
-cp -R node_modules/@phil8-li/open-illustration/styles public/open-illustration/
+cp -R node_modules/@phil8-li/open-illustration/styles node_modules/@phil8-li/open-illustration/animation public/open-illustration/
 ```
 
+In the `welcome.mjs` of the quick start, replace the last line. The page then has a host and a slot around the picture:
+
 ```js
-import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
+console.log(`<!doctype html><title>Welcome</title>
+<div data-fx-host style="width: 300px"><div data-fx-slot>${html}</div></div>
+<script type="module" src="hover.mjs"></script>`);
+```
+
+Save this as `public/hover.mjs`, make the page again and move the pointer over the picture:
+
+```js
+import { attachIllustrationAnimation } from "/open-illustration/animation/lazy.mjs";
 
 const host = document.querySelector("[data-fx-host]"); // the card that reacts to the pointer
 const slot = document.querySelector("[data-fx-slot]"); // the element that directly holds the picture
@@ -124,13 +134,16 @@ if (host && slot) {
 }
 ```
 
-**With a bundler such as Vite or esbuild, add this option.** Without it the browser asks for a story file that the bundler did not copy, and nothing plays:
+**With a bundler such as Vite or esbuild, change two things.** You do not need to copy `animation/`:
 
-```js
-storyLoader: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs"),
-```
+1. Import from `"@phil8-li/open-illustration/animation/lazy"`. A browser cannot read such a name without a bundler.
+2. Add the option `storyLoader`. Without it the browser asks for a story file that the bundler did not copy, and nothing plays:
 
-Your picture stays in the page, and the animation lies on top of it. Touch does not start it. Nothing loads or plays with `prefers-reduced-motion: reduce` or when the browser asks to save data. [Motion](docs/MOTION.md) has the rules, the options and React code.
+   ```js
+   storyLoader: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs"),
+   ```
+
+Your picture stays in the page, and the animation lies on top of it. Touch does not start it. Nothing loads or plays with `prefers-reduced-motion: reduce` or when the browser asks to save data. [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) has the rules, the options and React code.
 
 ## The ideas
 
@@ -151,23 +164,23 @@ The other two families, [Command Space Filled](styles/command-space-filled/READM
 
 - Pictures stop at 192 px (micro), 800 px (compact) and 1,040 px (canvas). When width × density is more, they are scaled up. Use `svg-optimized` there.
 - SVG and `mask` need `http://` or `https://`. They do not work from `file://`.
-- Checked in Chromium, and the motion stage also in a macOS web view. Firefox, the Safari app, phones, mail clients and screen readers were not tested. See [Compatibility](docs/COMPATIBILITY.md).
+- Checked in Chromium, and the motion stage also in a macOS web view. Firefox, the Safari app, phones, mail clients and screen readers were not tested. See [Compatibility](https://github.com/phil8-li/open-illustration/blob/main/docs/COMPATIBILITY.md).
 
 ## Documentation
 
 | Read this | To |
 | --- | --- |
-| [API](docs/API.md) | See every export and option of `./catalog`, `./html`, `./email`, `./react` and `./react/filled` |
-| [Motion](docs/MOTION.md) | Play scenes, with every export of `./animation` and `./animation/lazy` |
-| [Troubleshooting](docs/TROUBLESHOOTING.md) | Find an error message or a symptom, and what to do |
-| [Migration](docs/MIGRATION.md) | Go from 0.1 to 0.2, or back |
-| [Compatibility](docs/COMPATIBILITY.md) and [Performance](docs/PERFORMANCE.md) | See what was tested and measured, and what was not |
-| [Architecture](docs/ARCHITECTURE.md) and [Assets](docs/ASSETS.md) | Understand the code and the picture build |
-| [Contributing](CONTRIBUTING.md), [Testing](docs/TESTING.md) and [Handoff](docs/HANDOFF.md) | Change, check and release it |
-| [Changelog](CHANGELOG.md), [Requirements](docs/REQUIREMENTS.md) and [Roadmap](docs/ROADMAP.md) | See what changed and what is open |
+| [API](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md) | See every export and option of `./catalog`, `./html`, `./email`, `./react` and `./react/filled` |
+| [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) | Play scenes, with every export of `./animation` and `./animation/lazy` |
+| [Troubleshooting](https://github.com/phil8-li/open-illustration/blob/main/docs/TROUBLESHOOTING.md) | Find an error message or a symptom, and what to do |
+| [Migration](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md) | Go from 0.1 to 0.2, or back |
+| [Compatibility](https://github.com/phil8-li/open-illustration/blob/main/docs/COMPATIBILITY.md) and [Performance](https://github.com/phil8-li/open-illustration/blob/main/docs/PERFORMANCE.md) | See what was tested and measured, and what was not |
+| [Architecture](https://github.com/phil8-li/open-illustration/blob/main/docs/ARCHITECTURE.md) and [Assets](https://github.com/phil8-li/open-illustration/blob/main/docs/ASSETS.md) | Understand the code and the picture build |
+| [Contributing](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md), [Testing](https://github.com/phil8-li/open-illustration/blob/main/docs/TESTING.md) and [Handoff](https://github.com/phil8-li/open-illustration/blob/main/docs/HANDOFF.md) | Change, check and release it |
+| [Changelog](https://github.com/phil8-li/open-illustration/blob/main/CHANGELOG.md), [Requirements](https://github.com/phil8-li/open-illustration/blob/main/docs/REQUIREMENTS.md) and [Roadmap](https://github.com/phil8-li/open-illustration/blob/main/docs/ROADMAP.md) | See what changed and what is open |
 
 Three Markdown skills in [`skills/`](skills/open-illustration/SKILL.md) teach a coding agent to draw, trace and animate a matching scene.
 
 ## License
 
-[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The Command Space name and marks identify the source project. The asset scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0) and `pako` (MIT and Zlib) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Inter under the [SIL Open Font License 1.1](site/fonts/LICENSE-OFL.txt).
+[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The Command Space name and marks identify the source project. The asset scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0) and `pako` (MIT and Zlib) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Inter under the [SIL Open Font License 1.1](https://github.com/phil8-li/open-illustration/blob/main/site/fonts/LICENSE-OFL.txt).

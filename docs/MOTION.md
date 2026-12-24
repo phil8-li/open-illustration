@@ -6,7 +6,7 @@ A scene plays on top of the picture that your page already shows. The picture st
 
 The [README](../README.md#play-a-scene-on-hover) has the short version and the files to copy.
 
-- `slot` is the element that directly holds the picture. The picture is its first element child: an `<svg>`, `<picture>`, `<img>`, or an element with a CSS mask. A `<figure>` with a picture and a caption also works; only the picture moves.
+- `slot` is the element that directly holds the picture. The picture is its first element child: an `<svg>`, `<picture>`, `<img>`, or an element with a CSS mask. A `<figure>` with one of these and a caption also works; only the drawing moves.
 - `host` is the element that reacts to the pointer, for example the card. It can be the slot.
 - `baseUrl` is where you serve this package's `styles/` folder. The player fetches the master SVG and, for ink scenes, a topology file from there, so it needs the same origin or CORS.
 - If the slot has no picture, nothing is attached and `detach.player` is missing.
@@ -18,18 +18,24 @@ import { useEffect, useRef } from "react";
 import { Illustration } from "@phil8-li/open-illustration/react";
 import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
 
-const storyLoader = () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs");
+// A bundler needs one written-out import for each scene that the card can show.
+const stories = {
+  welcome: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs"),
+  chats: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/chats.mjs"),
+};
 
-export function WelcomeCard() {
+export function SceneCard({ name }) {
   const host = useRef(null);
   const slot = useRef(null);
   useEffect(
-    () => attachIllustrationAnimation(host.current, slot.current, "ink/welcome", { baseUrl: "/open-illustration", storyLoader }),
-    []
+    () => attachIllustrationAnimation(host.current, slot.current, `ink/${name}`, { baseUrl: "/open-illustration", storyLoader: stories[name] }),
+    [name]
   );
-  return <div ref={host}><div ref={slot}><Illustration name="welcome" delivery="mask" /></div></div>;
+  return <div ref={host}><div ref={slot}><Illustration name={name} delivery="mask" /></div></div>;
 }
 ```
+
+**Keep `name` in the list of the effect.** The binding belongs to one scene. If only the picture changes, the next hover plays the old scene over the new drawing.
 
 With TypeScript, add `declare module "@phil8-li/open-illustration/styles/*";` to a `.d.ts` file, because the story modules have no types.
 
@@ -47,7 +53,7 @@ To share one player between many scenes, use `createLazyIllustrationPlayer(optio
 | `playbackRate` | `1` | Only `attachIllustrationAnimation`; players have `setPlaybackRate()` |
 | `clickToReplay` | `false` | Only `attachIllustrationAnimation`: a click plays the scene again |
 
-`lowPower` is asked before every play, before any download, and when a hidden tab with a paused scene comes back. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
+`lowPower` is asked before every play, before any download, and when a hidden tab with a paused scene comes back. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. Reduced motion is stricter, see [below](#when-it-plays-and-what-it-costs). A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
 
 ## What happens to your DOM
 
@@ -64,7 +70,8 @@ While a scene plays, the slot holds two elements: the stage (`data-fx-active="tr
 - The stage has the colour of the picture. It follows a theme switch when the picture inherits its colour or uses a variable. For this package's raster files the file name gives the colour.
 - If you write `opacity`, `position` or a new colour during playback, your value is used at once and stays afterwards. A class or another attribute that you change on the picture or on the slot counts too.
 - **If you remove or replace the picture, or change its URL, the run ends in the same task.** Your new content stays. The player never puts an old node back.
-- If you replace the picture at rest, the next play uses the new one. You do not need to attach again.
+- If you replace the picture at rest with another file of **the same scene**, for example another size or tone, the next play lies over the new one. You do not need to attach again.
+- **If the picture shows another scene, detach and attach again with the new key.** The player cannot see which scene a picture shows, so it plays the story of the key that you gave.
 - Two players on one slot are allowed. A new run ends the run of the other player first. If a callback of that run takes the picture away or starts one more run, the new run does not start, and `playSlot` gives `null`. If it puts another picture there, the new run plays on that one.
 
 ## When it plays, and what it costs
@@ -79,19 +86,21 @@ A mouse or pen that rests on the host for 50 ms starts the scene. Touch does not
 | Playing | One `requestAnimationFrame` loop, one `ResizeObserver` and one `MutationObserver` per run |
 | Rest, held pose, hidden tab, off screen | No frames and no timers |
 
-With `prefers-reduced-motion: reduce` nothing loads and nothing plays. A running scene ends when the setting changes.
+With `prefers-reduced-motion: reduce` nothing loads and nothing plays. A running scene ends when the setting changes. An explicit seek depends on the player: `seekKey(key, ms)` of `LazyIllustrationPlayer`, so also of `attachIllustrationAnimation`, gives `null` and shows no frame. `seekKey(key, ms)` of `IllustrationMotionPlayer` still shows the frame that you ask for, without motion.
 
 A scene that a hidden tab paused goes on when the tab comes back. If reduced motion or `lowPower` was switched on in the meantime, it ends instead.
 
-If a file does not load, the picture stays, one error is logged, and the next play tries again. If a story, a cleanup or a callback throws, the error is logged, the run ends and the picture comes back.
+If a file does not load, the picture stays, one error is logged, and the next play tries again. If a story, a cleanup or a callback of `onTime`, `onHeld` or `onDone` throws, the error is logged, that run ends and its picture comes back. The other scenes go on.
+
+The player keeps at most 64 loaded SVG files, 64 topology files and 64 stories of each `storyLoader`, and drops the one that it used longest ago.
 
 ## Limits
 
-- **A picture that is rotated, skewed or mirrored by its own style** is not supported: the stage lies on its middle, but is not turned. On the slot or a parent each of these works, for example a card that leans towards the pointer. Move and scale work on the picture too, also with padding or a border.
-- If the picture has a `scale` of its own and does not start on a whole pixel, the drawing can shift by about half a CSS pixel when a scene starts, because the browser rounds the two layers differently.
+- The stage follows every 2D transform, `zoom` and perspective of the slot and its parents, and also a transform of the picture itself, for example a card that leans towards the pointer. Three things on the picture itself are not followed: `offset-path`, a `rotate` around another axis than z (write `transform: rotateY(…)` instead), and a `perspective()` together with a `transform-origin` that is not the middle.
+- While a slot is seen exactly from its side (`rotateY(90deg)`), a scene that starts there has no size until the slot, the picture or its class changes.
 - For an element with a CSS mask, use no padding: a mask covers the padding by default, and the stage covers only the content box.
 - An opacity that changes during playback because of a parent or a state, for example `.card:hover img { opacity: 0.8 }`, is not followed until the picture or the slot itself changes.
-- A `transform` on the picture itself that changes during playback, for example `.card:hover img { scale: 1.05 }`, is not followed. Put it on the slot or the host: the stage then moves with the picture.
+- A `transform` on the picture itself that **changes during playback**, for example `.card:hover img { scale: 1.05 }`, is not followed. Put it on the slot or the host: the stage then moves with the picture.
 - `object-fit` other than `fill` or `contain`, `clip-path`, `filter`, `border-radius` and `mix-blend-mode` on the picture itself are not copied. Put them on the slot.
 - A custom property that is set on the picture itself does not reach the stage. Set it on the slot or higher.
 - `position: relative` on a static slot makes it the containing block for absolutely positioned elements inside it. If that matters, give the slot a position yourself.

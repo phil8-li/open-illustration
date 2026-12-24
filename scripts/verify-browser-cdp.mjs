@@ -22,7 +22,7 @@
  *   node scripts/verify-browser-cdp.mjs --only soak --cycles 10000
  */
 
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -1598,6 +1598,68 @@ async function runStageSuite(cdp, origin) {
   }
 }
 
+/** Follow the README and the setup page as a reader without a bundler: run their copy commands and their code, then hover. */
+async function runReadmeSuite(cdp) {
+  const blocks = (text) => [...text.matchAll(/```(\w+)\n([\s\S]*?)```/g)].map(([, lang, code]) => ({ lang, code }));
+  const copies = (list) => list.filter(({ lang }) => lang === "sh").flatMap(({ code }) => code.split("\n").filter((line) => /^(mkdir|cp) /.test(line)));
+  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  const setup = fs.readFileSync(path.join(ROOT, "setup.md"), "utf8");
+  const code = (text, part) => blocks(text).find((block) => block.lang === "js" && block.code.includes(part)).code;
+  const quickStart = code(readme, "renderIllustrationHtml(");
+  // The hover section replaces the last statement of the quick start.
+  const program = quickStart.slice(0, quickStart.indexOf("console.log(")) + code(readme, "data-fx-slot>");
+  const pages = {
+    "README.md": [copies(blocks(readme)), code(readme, 'from "/open-illustration/animation/lazy.mjs"')],
+    "setup.md": [[...copies(blocks(readme)).slice(0, 2), ...copies(blocks(setup.split("### Hover animation")[1]))], code(setup, 'from "/open-illustration/animation/lazy.mjs"')],
+  };
+  const result = {};
+  for (const [name, [commands, hover]] of Object.entries(pages)) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oi-readme-"));
+    const site = path.join(dir, "public");
+    let server;
+    try {
+      fs.mkdirSync(path.join(dir, "node_modules/@phil8-li"), { recursive: true });
+      fs.symlinkSync(REAL_ROOT, path.join(dir, "node_modules/@phil8-li/open-illustration"), "dir");
+      for (const command of commands) execFileSync("sh", ["-c", command], { cwd: dir });
+      fs.writeFileSync(path.join(dir, "welcome.mjs"), program);
+      fs.writeFileSync(path.join(site, "hover.mjs"), hover);
+      fs.writeFileSync(path.join(site, "welcome.html"), execFileSync(process.execPath, ["welcome.mjs"], { cwd: dir }));
+      server = http.createServer((req, res) => {
+        const pathname = new URL(req.url, "http://127.0.0.1").pathname;
+        const file = pathname === "/favicon.ico" ? path.join(ROOT, "site/favicon.svg") : resolvePath(fs.realpathSync(site), pathname);
+        const found = file && fs.statSync(file, { throwIfNoEntry: false })?.isFile();
+        res.writeHead(found ? 200 : 404, { "Content-Type": (found && MIME[path.extname(file)]) || "text/plain" });
+        res.end(found ? fs.readFileSync(file) : "not found");
+      });
+      await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+      const page = await openPage(cdp, { width: 800, height: 600 });
+      try {
+        await page.goto(`http://127.0.0.1:${server.address().port}/welcome.html`);
+        const move = (x, y) => cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, page.sessionId);
+        const story = `document.querySelector("[data-fx-slot] > [data-fx-active]")?.dataset.rigStory ?? null`;
+        const until = async (value) => {
+          for (let i = 0; i < 200 && (await page.evaluate(story)) !== value; i++) await sleep(50);
+          return page.evaluate(story);
+        };
+        await sleep(300);
+        await move(60, 60);
+        const plays = await until("welcome");
+        await move(700, 500);
+        const atRest = await until(null);
+        const errors = [...page.network.failed, ...page.network.consoleErrors, ...page.network.pageErrors];
+        result[name] = { pass: plays === "welcome" && atRest === null && !errors.length, commands: commands.length, plays, atRest, errors };
+      } finally {
+        await page.close();
+      }
+    } finally {
+      server?.closeAllConnections();
+      server?.close();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  return { pass: Object.values(result).every((r) => r.pass), ...result };
+}
+
 async function runSoakSuite(cdp, origin) {
   const page = await openPage(cdp, { width: 1000, height: 800 });
   const at = process.argv.indexOf("--cycles");
@@ -1665,6 +1727,7 @@ const SUITES = {
   email: runEmailSuite,
   liveSite: runLiveSiteSuite,
   stage: runStageSuite,
+  readme: runReadmeSuite,
 };
 /** Runs only when `--only` names it. */
 const LONG_SUITES = { soak: runSoakSuite };

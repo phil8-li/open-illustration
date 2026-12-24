@@ -67,7 +67,7 @@
     "test:integration": "node --test test/integration.test.mjs test/package.test.mjs test/types.test.mjs",
     "test:compatibility": "npm run assets:verify && node --test test/types.test.mjs test/pin.test.mjs",
     "test:performance": "node --test test/size.test.mjs && node scripts/verify-browser-cdp.mjs --only firstPaintBytes,liveSite,stage",
-    "test:stress": "node scripts/verify-browser-cdp.mjs --only stress200,fallback,email",
+    "test:stress": "node scripts/verify-browser-cdp.mjs --only stress200,fallback,email,readme",
     "test:soak": "node scripts/verify-browser-cdp.mjs --only soak",
     "trace": "node scripts/vectorize-ink.mjs",
     "variants": "node scripts/build-variants.mjs",
