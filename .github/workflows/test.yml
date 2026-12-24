@@ -27,7 +27,7 @@ jobs:
       - run: npm run variants:check
       - run: npm run guide:check
       - run: npm run check:static
-      - run: node scripts/verify-browser-cdp.mjs --only stage,soak --cycles 500
+      - run: node scripts/verify-browser-cdp.mjs --only readme,stage,soak --cycles 500
       - run: npm pack --dry-run
 
   assets:
