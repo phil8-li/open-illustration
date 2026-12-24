@@ -721,6 +721,13 @@ const STAGE_SLOTS = {
   // A card that leans towards the pointer, and one that lies at an angle.
   tilted: "transform:rotate(1.1deg)",
   turned: "display:grid;place-items:center;rotate:-35deg;scale:0.7 0.6",
+  // The slot is turned, and the picture has a scale of its own that is not the same in both directions.
+  quarter: "rotate:90deg;scale:0.8",
+  oblique: "transform:rotate(45deg) scale(0.6)",
+  askew: "padding:30px 60px",
+  // Cards in perspective: a mild and a strong one.
+  card: "transform:perspective(800px) rotateY(10deg) rotateX(6deg)",
+  deep: "padding:10px 30px;transform:perspective(600px) rotateY(25deg) scale(0.8)",
 };
 const STAGE_KINDS = ["svg", "picture", "img", "mask"];
 
@@ -733,17 +740,19 @@ function buildStageHtml() {
     svg: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", alt }).html,
     picture: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", delivery: "picture", alt }).html,
     img: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", delivery: "img", alt }).html,
-    mask: (alt) => {
-      const url = `url(${variantBase}/webp/welcome-448w.webp) center / 100% 100% no-repeat`;
-      return `<span role="img" aria-label="${alt}" style="display:block;width:100%;max-width:224px;aspect-ratio:4/3;background:currentColor;-webkit-mask:${url};mask:${url}"></span>`;
-    },
+    mask: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", delivery: "mask", alt }).html,
   };
   const cases = Object.entries(STAGE_SLOTS).flatMap(([slot, css]) =>
     STAGE_KINDS.map(
       (kind) => `<section data-case="${slot}-${kind}"><div class="host"><div class="slot ${slot}" style="${css}">${art[kind](`${slot} ${kind}`)}</div></div><p>Text below</p></section>`
     )
   );
-  const captioned = renderIllustrationHtml({ ...base, alt: "captioned", caption: "A caption that stays" }).html;
+  const captioned = STAGE_KINDS.map((kind) => {
+    const { html } = renderIllustrationHtml({ ...base, delivery: kind, alt: `captioned ${kind}`, caption: "A caption that stays" });
+    return `<section data-case="captioned-${kind}"><div class="host"><div class="slot">${html}</div></div><p>Text below</p></section>`;
+  });
+  // What a framework writes when the scene of a mounted mask changes: new attributes outside, a new span inside.
+  const nextMask = renderIllustrationHtml({ ...base, name: "chats", delivery: "mask", alt: "block mask" }).html;
 
   return `<!doctype html>
 <html lang="en">
@@ -765,14 +774,19 @@ function buildStageHtml() {
   .shrunk > * { display: block; scale: 0.5; transform-origin: 20px 12px; }
   .shrunk > svg, .shrunk img { padding: 20px 12px 8px 24px; border: 4px solid transparent; box-sizing: border-box; }
   .shrunk > img { box-sizing: content-box; }
+  .quarter > *, .oblique > * { transform: scale(1.5, 0.9); }
+  /* The picture itself is turned, skewed and mirrored, about a corner. */
+  .askew > * { rotate: 20deg; scale: -0.8 0.6; transform: skewX(12deg); transform-origin: 30px 10px; }
   .faded { opacity: 0.4; transition: opacity 300ms; }
+  .other-mask { mask-image: url(${variantBase}/webp/chats-448w.webp) !important; }
   .red { color: rgb(1, 2, 3); }
   .blue { color: rgb(4, 5, 6); }
 </style>
 </head>
 <body>
   ${cases.join("\n  ")}
-  <section data-case="captioned"><div class="host"><div class="slot">${captioned}</div></div><p>Text below</p></section>
+  ${captioned.join("\n  ")}
+  <template id="next-mask">${nextMask}</template>
   <script type="module">
     import { attachIllustrationAnimation } from "/animation/lazy.mjs";
 
@@ -792,6 +806,7 @@ function buildStageHtml() {
       const node = [...slot.children].find((el) => el.dataset.fxActive !== "true");
       return { root, slot, node, host: root.querySelector(".host"), text: root.querySelector("p"), painted: node.querySelector?.("img") ?? node, stage: slot.querySelector("[data-fx-active]") };
     };
+    const scrollSize = (slot) => [slot.scrollWidth, slot.scrollHeight];
     const layout = (key) => { const { slot, node, text } = parts(key); return [box(slot), box(node), box(text)]; };
 
     // The test itself resizes a slot and removes pictures. Only a shift while playback starts, runs or ends counts.
@@ -808,8 +823,9 @@ function buildStageHtml() {
         for (const el of slot.parentNode.querySelectorAll("[style]")) el.style.cssText += "";
         const markup = slot.outerHTML;
         const rest = layout(key);
+        const scroll = scrollSize(slot);
         const detach = attachIllustrationAnimation(host, slot, "ink/welcome", { baseUrl: "", ...opts });
-        return (window.__case = { key, markup, rest, slot, player: detach.player, detach });
+        return (window.__case = { key, markup, rest, scroll, slot, player: detach.player, detach });
       },
       seek: async (ms) => { await window.__case.player.playSlot(window.__case.slot, { seekMs: ms }); await frame(); },
       /** What a reader sees while a stage is up, compared with the page at rest. */
@@ -817,7 +833,9 @@ function buildStageHtml() {
         const { key, rest } = window.__case;
         const { stage, painted, node, slot } = parts(key);
         const moved = layout(key).flat().reduce((max, v, i) => Math.max(max, Math.abs(v - rest.flat()[i])), 0);
-        return { moved, covers: Boolean(stage) && near(box(stage), inner(painted)), stage: stage && box(stage), painted: inner(painted), ink: stage && getComputedStyle(stage).color, inPlace: node.parentNode === slot };
+        // A stage that is put too far away gives a slot that scrolls something to scroll.
+        const scroll = scrollSize(slot).some((size, i) => size !== window.__case.scroll[i]);
+        return { moved, scroll, covers: Boolean(stage) && near(box(stage), inner(painted)), stage: stage && box(stage), painted: inner(painted), ink: stage && getComputedStyle(stage).color, inPlace: node.parentNode === slot };
       },
       async resize(px) { parts(window.__case.key).host.style.width = px; await frame(); await frame(); },
       close() {
@@ -1429,6 +1447,7 @@ async function runStageSuite(cdp, origin) {
       names.push(await namedImages(name));
 
       expect(start.moved <= 0.01 && held.moved <= 0.01 && wide.moved <= 0.01, `${key}: the page moved by ${Math.max(start.moved, held.moved, wide.moved)} px`);
+      expect(!start.scroll && !held.scroll && !wide.scroll, `${key}: the stage changes what the slot can scroll`);
       for (const [when, state] of Object.entries({ start, held, narrow, wide })) {
         expect(state.covers, `${key}: the stage misses the picture at "${when}": ${state.stage} against ${state.painted}`);
         expect(state.inPlace, `${key}: the picture left its slot at "${when}"`);
@@ -1441,17 +1460,37 @@ async function runStageSuite(cdp, origin) {
     }
 
     // A caption is not part of the drawing: it stays visible and in place.
-    await evaluate(`window.__stageApi.parts("captioned").root.scrollIntoView({ block: "center" })`);
-    const caption = await evaluate(`(async () => {
-      const api = window.__stageApi;
-      api.open("captioned");
+    const caption = {};
+    for (const kind of STAGE_KINDS) {
+      const key = JSON.stringify(`captioned-${kind}`);
+      await evaluate(`window.__stageApi.parts(${key}).root.scrollIntoView({ block: "center" })`);
+      const seen = (caption[kind] = await evaluate(`(async () => {
+        const api = window.__stageApi;
+        api.open(${key});
+        await api.seek(0);
+        const { slot, stage, node } = api.parts(${key});
+        const art = node.firstElementChild;
+        const out = { figure: getComputedStyle(node).opacity, art: getComputedStyle(art).opacity, same: JSON.stringify(stage.getBoundingClientRect()) === JSON.stringify(art.getBoundingClientRect()), moved: api.check().moved };
+        return { ...out, ...api.close(), slotClean: !slot.querySelector("[data-fx-active]") };
+      })()`));
+      expect(seen.figure === "1" && seen.art === "0" && seen.same && seen.moved === 0 && seen.sameMarkup && seen.slotClean, `captioned ${kind}: ${JSON.stringify(seen)}`);
+    }
+
+    // A picture that is not shown has no box, so its stage has none either.
+    const absent = await evaluate(`(async () => {
+      const api = window.__stageApi, { node, slot } = api.parts("block-svg"), display = node.style.display;
+      node.style.display = "none";
+      api.open("block-svg");
       await api.seek(0);
-      const { slot, stage, node } = api.parts("captioned");
-      const art = node.querySelector("svg");
-      const out = { figure: getComputedStyle(node).opacity, art: getComputedStyle(art).opacity, same: JSON.stringify(stage.getBoundingClientRect()) === JSON.stringify(art.getBoundingClientRect()), moved: api.check().moved };
-      return { ...out, ...api.close(), slotClean: !slot.querySelector("[data-fx-active]") };
+      const { width, height } = api.parts("block-svg").stage.getBoundingClientRect();
+      const out = [width, height, slot.scrollWidth - slot.clientWidth, slot.scrollHeight - slot.clientHeight];
+      node.style.display = display;
+      await api.frame();
+      out.push(api.check().covers);
+      api.close();
+      return out;
     })()`);
-    expect(caption.figure === "1" && caption.art === "0" && caption.same && caption.moved === 0 && caption.sameMarkup && caption.slotClean, `captioned: ${JSON.stringify(caption)}`);
+    expect(absent.join() === "0,0,0,0,true", `picture with display: none, then shown: ${absent}`);
 
     // The colour follows a theme switch during a held pose, when the picture inherits it and when it uses a variable.
     const theme = await evaluate(`(async () => {
@@ -1508,10 +1547,14 @@ async function runStageSuite(cdp, origin) {
         replace: ({ node }) => node.replaceWith(Object.assign(document.createElement("b"), { textContent: "new" })),
         clear: ({ slot }) => slot.replaceChildren(),
         url: ({ node }) => node.querySelector("use").setAttribute("href", "/styles/command-space-ink/artwork/chats-v3.svg#ink"),
+        // The scene of a mounted mask changes. A framework can keep the frame and replace the inner span, or keep both.
+        maskSpan: ({ node }) => node.replaceChildren(...document.querySelector("#next-mask").content.firstElementChild.cloneNode(true).children),
+        maskStyle: ({ node }) => (node.firstElementChild.style.cssText = document.querySelector("#next-mask").content.firstElementChild.firstElementChild.style.cssText),
+        maskClass: ({ node }) => node.firstElementChild.classList.add("other-mask"),
         xlink: ({ node }) => node.querySelector("use").setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#x"),
       };
       for (const [how, act] of Object.entries(change)) {
-        const key = how === "removeStyled" ? "styled-svg" : "block-svg";
+        const key = how === "removeStyled" ? "styled-svg" : how.startsWith("mask") ? "block-mask" : "block-svg";
         const { slot, node } = api.parts(key), copy = node.cloneNode(true);
         const { player, detach } = api.open(key);
         const inline = node.getAttribute("style");

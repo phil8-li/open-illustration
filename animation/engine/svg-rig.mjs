@@ -10,6 +10,8 @@
  * at any size. Occlusion uses luminance masks, so it works on any page colour.
  */
 
+import { cached } from "./cache.mjs";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 let nextUid = 1;
@@ -24,39 +26,15 @@ function el(tag, attrs = {}, doc = document) {
   return node;
 }
 
-export async function fetchTextCached(url) {
-  if (!textCache.has(url)) {
-    const promise = Promise.resolve()
-      .then(() => fetch(url))
-      .then((r) => {
-        if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
-        return r.text();
-      })
-      .catch((err) => {
-        if (textCache.get(url) === promise) textCache.delete(url);
-        throw err;
-      });
-    textCache.set(url, promise);
-  }
-  return textCache.get(url);
-}
+const fetchCached = (cache, url, type) =>
+  cached(cache, url, async () => {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
+    return r[type]();
+  });
 
-export async function fetchJsonCached(url) {
-  if (!jsonCache.has(url)) {
-    const promise = Promise.resolve()
-      .then(() => fetch(url))
-      .then((r) => {
-        if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
-        return r.json();
-      })
-      .catch((err) => {
-        if (jsonCache.get(url) === promise) jsonCache.delete(url);
-        throw err;
-      });
-    jsonCache.set(url, promise);
-  }
-  return jsonCache.get(url);
-}
+export const fetchTextCached = async (url) => fetchCached(textCache, url, "text");
+export const fetchJsonCached = async (url) => fetchCached(jsonCache, url, "json");
 
 /** Forget the loaded SVG and topology files. */
 export function clearAssetCaches() {
@@ -146,11 +124,10 @@ function overrideStyle(node, name, value) {
   return { ours, undo };
 }
 
-/** Every URL that decides which picture `art` shows. */
+/** Every URL that decides which picture `art` shows. The mask of this package is on a span inside its frame. */
 function sourceOf(art) {
-  const nodes = [art, ...(art.querySelectorAll?.("use, img, image, source") ?? [])];
-  const urls = nodes.map((node) => ["href", "xlink:href", "src", "srcset"].map((name) => node.getAttribute(name)));
-  return `${readStyle(art, "mask-image")} ${urls}`;
+  const nodes = [art, ...(art.querySelectorAll?.("use, img, image, source, span") ?? [])];
+  return `${nodes.map((node) => [cssOf(node)?.maskImage, ...["href", "xlink:href", "src", "srcset"].map((name) => node.getAttribute(name))])}`;
 }
 
 /**
@@ -160,8 +137,9 @@ function sourceOf(art) {
  */
 class StageOverlay {
   constructor(svg, slot, node, onReplaced) {
-    // A caption beside the picture stays visible. The painted box of a `<picture>` is its `<img>`.
-    const art = /^(svg|img|picture)$/i.test(node.tagName) ? node : node.querySelector?.("picture, img, svg") ?? node;
+    // A caption beside the picture or the mask stays visible. The painted box of a `<picture>` is its `<img>`.
+    const inside = (selector) => node.querySelector?.(selector);
+    const art = /^(svg|img|picture)$/i.test(node.tagName) ? node : inside("picture, img, svg") ?? inside("figure > :not(figcaption)") ?? node;
     const painted = (/^picture$/i.test(art.tagName) && art.querySelector("img")) || art;
     Object.assign(this, { svg, slot, art, painted, fit: this.fit.bind(this) });
     try {
@@ -177,7 +155,7 @@ class StageOverlay {
     // Host rules such as `.slot > svg` match the stage too.
     svg.style.cssText += (
       "position:absolute;right:auto;bottom:auto;margin:0;padding:0;border:0;box-sizing:border-box;min-width:0;min-height:0;max-width:none;" +
-      "max-height:none;transform:none;translate:none;rotate:none;scale:none;transition:none;animation:none;pointer-events:none;"
+      "max-height:none;transform-origin:50% 50%;translate:none;rotate:none;scale:none;transition:none;animation:none;pointer-events:none;"
     ).replaceAll(";", "!important;");
     const spot = () => JSON.stringify(painted.getBoundingClientRect?.());
     const before = spot();
@@ -245,34 +223,54 @@ class StageOverlay {
     return !own || own === cssOf(slot).color ? "inherit" : own;
   }
 
-  /** Cover the content box of the picture. Three probes give the origin and the axes of the slot, also of a turned one. */
+  /** Cover the content box of the picture, also when it or its slot is turned, mirrored or in perspective. */
   place() {
-    const { svg, painted } = this;
+    const { svg, slot, painted } = this;
     if (!svg.getBoundingClientRect) return;
     const put = (...px) => ["left", "top", "width", "height"].forEach((name, i) => writeStyle(svg, name, `${px[i]}px`));
     const middle = (node) => {
       const { left, top, width, height } = node.getBoundingClientRect();
       return [left + width / 2, top + height / 2, width, height];
     };
-    const probe = (left, top) => (put(left, top, 0, 0), middle(svg));
-    const [ox, oy] = probe(0, 0);
     const [x, y, w, h] = middle(painted);
-    // To the left and up, where a probe gives a slot that scrolls no scrollbar.
-    const [[ux, uy], [vx, vy]] = [probe(-1e3, 0), probe(0, -1e3)].map(([x, y]) => [(ox - x) / 1e3, (oy - y) / 1e3]);
-    const area = ux * vy - uy * vx;
-    if (!area) return;
     const css = cssOf(painted) ?? {};
     const edge = (side) => (parseFloat(css[`padding${side}`]) || 0) + (parseFloat(css[`border${side}Width`]) || 0);
     const [left, right, top, bottom] = ["Left", "Right", "Top", "Bottom"].map(edge);
-    const outer = (size, edges, seen) => parseFloat(css[size]) + (css.boxSizing === "border-box" ? 0 : edges) || seen;
-    const wide = outer("width", left + right, w / ux);
-    const high = outer("height", top + bottom, h / vy);
-    // The picture can have a scale of its own, which its padding and border have too.
-    const sx = w / (Math.abs(ux) * wide + Math.abs(vx) * high);
-    const sy = h / (Math.abs(uy) * wide + Math.abs(vy) * high);
-    const [dx, dy] = [x - ox, y - oy];
-    const place = [(dx * vy - dy * vx) / area + (left - wide / 2) * sx, (dy * ux - dx * uy) / area + (top - high / 2) * sy];
-    put(...place, Math.max(0, (wide - left - right) * sx), Math.max(0, (high - top - bottom) * sy));
+    const outer = (size, edges) => parseFloat(css[size]) + (css.boxSizing === "border-box" ? 0 : edges);
+    let wide = outer("width", left + right);
+    let high = outer("height", top + bottom);
+    // The stage takes the turn and the scale of the picture and of every node up to the slot.
+    let own = typeof DOMMatrix === "function" && wide >= 0 && new DOMMatrix();
+    for (let node = painted; own && node && node !== slot; node = node.parentNode) {
+      const { transform, rotate, scale, zoom } = cssOf(node);
+      const [p = 1, q = p] = scale?.match(/[-\d.]+/g) ?? [];
+      own = new DOMMatrix().scale(zoom || 1).rotate(parseFloat(rotate) || 0).scale(p, q).multiply(new DOMMatrix(transform)).multiply(own);
+      own.e = own.f = 0;
+    }
+    const { a = 1, b = 0, c = 0, d = 1 } = own;
+    writeStyle(svg, "transform", own ? `${own}` : "none");
+    // Move the stage until its middle is that of the picture: first as a point, then in full size. In a flat slot the first
+    // step is exact, perspective needs more. The probes go left and up, where a slot that scrolls gets no scrollbar.
+    let [cx, cy] = [0, 0];
+    for (let i = 0; i < 8; i++) {
+      const size = i ? [wide, high] : [0, 0];
+      const probe = (dx, dy) => (put(cx - dx - size[0] / 2, cy - dy - size[1] / 2, ...size), middle(svg));
+      const [ox, oy] = probe(0, 0);
+      const [dx, dy] = [x - ox, y - oy];
+      if (i && Math.hypot(dx, dy) < 0.02) break;
+      const [[ux, uy], [vx, vy]] = [probe(1, 0), probe(0, 1)].map(([x, y]) => [ox - x, oy - y]);
+      const area = ux * vy - uy * vx;
+      // Nothing to cover, or nothing to see.
+      if (!area || !(w || h)) return put(0, 0, 0, 0);
+      if (!(wide >= 0)) wide = w / Math.hypot(ux, uy);
+      if (!(high >= 0)) high = h / Math.hypot(vx, vy);
+      cx += (dx * vy - dy * vx) / area;
+      cy += (dy * ux - dx * uy) / area;
+    }
+    const [ex, ey] = [(left - right) / 2, (top - bottom) / 2];
+    wide = Math.max(0, wide - left - right);
+    high = Math.max(0, high - top - bottom);
+    put(cx + a * ex + c * ey - wide / 2, cy + b * ex + d * ey - high / 2, wide, high);
   }
 
   show() {
@@ -574,24 +572,20 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
   const extras = new Map();
   const frames = new Map();
 
-  function attachReveal(targetNode, revealSpec) {
-    if (!revealSpec) return targetNode;
-    const clipId = `${uid}-rev-${revealSpec.name}`;
-    const clip = el("clipPath", { id: clipId });
-    const [x, y, w, h] = revealSpec.rect ?? [0, 0, W, H];
-    const rect = el("rect", {
-      x,
-      y,
-      width: w,
-      height: h,
-      transform: revealSpec.angle ? `rotate(${revealSpec.angle} ${x} ${y})` : undefined,
-    });
-    clip.append(rect);
+  /** Put `node` in a group that shows only what lies inside `shape`. */
+  const clipped = (id, shape, node) => {
+    const clip = el("clipPath", { id: `${uid}-${id}` });
+    clip.append(shape);
     defs.append(clip);
-    const holder = el("g", { "clip-path": `url(#${clipId})` });
-    holder.append(targetNode);
-    reveals.set(revealSpec.name, rect);
+    const holder = el("g", { "clip-path": `url(#${uid}-${id})` });
+    holder.append(node);
     return holder;
+  };
+
+  function attachReveal(targetNode, { name, rect: [x, y, w, h] = [0, 0, W, H], angle }) {
+    const rect = el("rect", { x, y, width: w, height: h, transform: angle ? `rotate(${angle} ${x} ${y})` : undefined });
+    reveals.set(name, rect);
+    return clipped(`rev-${name}`, rect, targetNode);
   }
 
   // 1. Residual static base layer (every island that no actor has, without the cut polygons)
@@ -634,81 +628,47 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
   const frontLayer = el("g", { "data-layer-order": "front" });
   midLayer.append(baseWrap.outer);
 
-  function buildAttachPaths(attachDefs) {
-    const nodes = [];
-    for (const ap of attachDefs ?? []) {
-      const node =
-        ap.tag === "rect"
-          ? el("rect", {
-              x: ap.x,
-              y: ap.y,
-              width: ap.width,
-              height: ap.height,
-              rx: ap.rx,
-              fill: ap.fill ?? "currentColor",
-              stroke: ap.stroke,
-              "stroke-width": ap.strokeWidth,
-            })
-          : el("path", {
-              d: ap.d,
-              fill: ap.fill ?? "none",
-              stroke: ap.stroke ?? "currentColor",
-              "stroke-width": ap.strokeWidth ?? 16,
-              "stroke-linecap": ap.strokeLinecap ?? "round",
-              "stroke-linejoin": ap.strokeLinejoin ?? "round",
-            });
-      nodes.push(node);
-    }
-    return nodes;
-  }
+  const strokePath = (def) =>
+    el("path", {
+      d: def.d,
+      fill: def.fill ?? "none",
+      stroke: def.stroke ?? "currentColor",
+      "stroke-width": def.strokeWidth ?? 16,
+      "stroke-linecap": def.strokeLinecap ?? "round",
+      "stroke-linejoin": def.strokeLinejoin ?? "round",
+    });
+  const shapeAttrs = (def) => ({ fill: def.fill ?? "currentColor", stroke: def.stroke, "stroke-width": def.strokeWidth });
+  const attached = (def) =>
+    (def.attachPaths ?? []).map((ap) =>
+      ap.tag === "rect" ? el("rect", { x: ap.x, y: ap.y, width: ap.width, height: ap.height, rx: ap.rx, ...shapeAttrs(ap) }) : strokePath(ap)
+    );
+  const islandPaths = (ids = []) => ids.filter((id) => byId.has(id)).map((id) => buildIslandPath(rawParts, byId.get(id)));
 
   const actorInners = new Map();
   actorInners.set("base", baseWrap.inner);
   const pendingMounts = [];
 
+  const mountActor = ({ name, parent = null, layer = "front", reveal, slotClip }, pivot, content) => {
+    const wrapped = wrapPivot(name, pivot, content);
+    actors.set(name, wrapped.mover);
+    actorInners.set(name, wrapped.inner);
+    let mount = wrapped.outer;
+    if (reveal) mount = attachReveal(mount, { ...reveal, name: reveal.name ?? name });
+    if (slotClip) mount = clipped(`slot-${name}`, el("polygon", { points: pointsAttr(slotClip) }), mount);
+    frames.set(name, { name, pivot, parent, ...wrapped, mount });
+    pendingMounts.push({ mountNode: mount, parent, layer });
+  };
+
   // 2. Cut actors (a part of an island, with whole islands and a fixed clip if the story asks for them)
   for (const c of cutDefs) {
-    const content = [];
-    if (c.fromIsland != null && byId.has(c.fromIsland)) {
-      const clipId = `${uid}-cut-${c.name}`;
-      const clip = el("clipPath", { id: clipId });
-      clip.append(el("polygon", { points: pointsAttr(c.polygon) }));
-      defs.append(clip);
-      const cutGroup = el("g", { "clip-path": `url(#${clipId})` });
-      cutGroup.append(buildIslandPath(rawParts, byId.get(c.fromIsland)));
-      content.push(cutGroup);
-    }
-    for (const id of c.includeIslands ?? []) {
-      if (byId.has(id)) content.push(buildIslandPath(rawParts, byId.get(id)));
-    }
-    for (const n of buildAttachPaths(c.attachPaths)) content.push(n);
-    const pivot = c.pivot ?? [W / 2, H / 2];
-    const wrapped = wrapPivot(c.name, pivot, content);
-    actors.set(c.name, wrapped.mover);
-    actorInners.set(c.name, wrapped.inner);
-
-    let mountNode = wrapped.outer;
-    if (c.reveal) mountNode = attachReveal(mountNode, { ...c.reveal, name: c.reveal.name ?? c.name });
-    if (c.slotClip) {
-      const slotId = `${uid}-slot-${c.name}`;
-      const slot = el("clipPath", { id: slotId });
-      slot.append(el("polygon", { points: pointsAttr(c.slotClip) }));
-      defs.append(slot);
-      const slotHolder = el("g", { "clip-path": `url(#${slotId})` });
-      slotHolder.append(mountNode);
-      mountNode = slotHolder;
-    }
-    frames.set(c.name, { name: c.name, pivot, parent: c.parent ?? null, ...wrapped, mount: mountNode });
-    pendingMounts.push({ mountNode, parent: c.parent ?? null, layer: c.layer ?? "front" });
+    const part = c.fromIsland == null ? [] : islandPaths([c.fromIsland]);
+    const content = part.map((path) => clipped(`cut-${c.name}`, el("polygon", { points: pointsAttr(c.polygon) }), path));
+    mountActor(c, c.pivot ?? [W / 2, H / 2], [...content, ...islandPaths(c.includeIslands), ...attached(c)]);
   }
 
   // 3. Whole-island actors
   for (const a of actorDefs) {
-    const content = [];
-    for (const id of a.islands ?? []) {
-      if (byId.has(id)) content.push(buildIslandPath(rawParts, byId.get(id)));
-    }
-    for (const n of buildAttachPaths(a.attachPaths)) content.push(n);
+    const content = [...islandPaths(a.islands), ...attached(a)];
     if (!content.length) continue;
     let pivot = a.pivot;
     if (!pivot) {
@@ -724,53 +684,16 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
       }
       pivot = sw > 0 ? [Math.round(sx / sw), Math.round(sy / sw)] : [W / 2, H / 2];
     }
-    const wrapped = wrapPivot(a.name, pivot, content);
-    actors.set(a.name, wrapped.mover);
-    actorInners.set(a.name, wrapped.inner);
-    let mountNode = wrapped.outer;
-    if (a.reveal) mountNode = attachReveal(mountNode, { ...a.reveal, name: a.reveal.name ?? a.name });
-    if (a.slotClip) {
-      const slotId = `${uid}-aslot-${a.name}`;
-      const slot = el("clipPath", { id: slotId });
-      slot.append(el("polygon", { points: pointsAttr(a.slotClip) }));
-      defs.append(slot);
-      const slotHolder = el("g", { "clip-path": `url(#${slotId})` });
-      slotHolder.append(mountNode);
-      mountNode = slotHolder;
-    }
-    frames.set(a.name, { name: a.name, pivot, parent: a.parent ?? null, ...wrapped, mount: mountNode });
-    pendingMounts.push({ mountNode, parent: a.parent ?? null, layer: a.layer ?? "front" });
+    mountActor(a, pivot, content);
   }
 
   // 4. Rung-1 structural continuations & optional Rung-2 visible extra marks
   const mountStrokeItem = (ex, isContinuation) => {
-    const node =
-      ex.tag === "circle"
-        ? el("circle", {
-            cx: ex.cx,
-            cy: ex.cy,
-            r: ex.r,
-            fill: ex.fill ?? "currentColor",
-            stroke: ex.stroke,
-            "stroke-width": ex.strokeWidth,
-          })
-        : el("path", {
-            d: ex.d,
-            fill: ex.fill ?? "none",
-            stroke: ex.stroke ?? "currentColor",
-            "stroke-width": ex.strokeWidth ?? 16,
-            "stroke-linecap": ex.strokeLinecap ?? "round",
-            "stroke-linejoin": ex.strokeLinejoin ?? "round",
-          });
+    const node = ex.tag === "circle" ? el("circle", { cx: ex.cx, cy: ex.cy, r: ex.r, ...shapeAttrs(ex) }) : strokePath(ex);
     if (isContinuation) node.setAttribute("data-continuation", "true");
     if (ex.initialOpacity !== undefined) node.style.opacity = String(ex.initialOpacity);
-    const pivot = ex.pivot ?? [W / 2, H / 2];
-    const wrapped = wrapPivot(ex.name, pivot, [node]);
-    actors.set(ex.name, wrapped.mover);
-    actorInners.set(ex.name, wrapped.inner);
     extras.set(ex.name, node);
-    frames.set(ex.name, { name: ex.name, pivot, parent: ex.parent ?? null, ...wrapped, mount: wrapped.outer });
-    pendingMounts.push({ mountNode: wrapped.outer, parent: ex.parent ?? null, layer: ex.layer ?? "front" });
+    mountActor({ name: ex.name, parent: ex.parent, layer: ex.layer }, ex.pivot ?? [W / 2, H / 2], [node]);
   };
 
   for (const cn of continuationDefs) mountStrokeItem(cn, true);
