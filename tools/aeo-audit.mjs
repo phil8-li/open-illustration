@@ -576,6 +576,7 @@ function auditGeneratedTextArtifacts() {
     `${SITE_ORIGIN}compare/index.md`,
     `${SITE_ORIGIN}setup.md`,
     `${SITE_ORIGIN}llms.txt`,
+    `${SITE_ORIGIN}llms-full.txt`,
     `${SITE_ORIGIN}animation/lab.html`,
   ];
   const missingLocs = expectedLocs.filter((u) => !locs.includes(u));
@@ -595,7 +596,7 @@ function auditGeneratedTextArtifacts() {
     missingLocs.length ? `missing: ${missingLocs.join(", ")}` : `${locs.length} URL(s)`
   );
 
-  for (const rel of ["llms.txt", "index.md", "compare/index.md", "setup.md"]) {
+  for (const rel of ["llms.txt", "llms-full.txt", "index.md", "compare/index.md", "setup.md"]) {
     const abs = path.join(ROOT, rel);
     const text = existsFile(abs) ? fs.readFileSync(abs, "utf8") : "";
     const hasCore =
@@ -619,10 +620,11 @@ function auditGeneratedTextArtifacts() {
 
   const llmsTxt = fs.readFileSync(path.join(ROOT, "llms.txt"), "utf8");
   check(
-    "llms.txt links setup.md, index.md, compare/index.md, and states positioning",
+    "llms.txt links setup.md, index.md, compare/index.md, llms-full.txt, and states positioning",
     llmsTxt.includes(`${SITE_ORIGIN}setup.md`) &&
       llmsTxt.includes(`${SITE_ORIGIN}index.md`) &&
       llmsTxt.includes(`${SITE_ORIGIN}compare/index.md`) &&
+      llmsTxt.includes(`${SITE_ORIGIN}llms-full.txt`) &&
       llmsTxt.includes(ENTITY.codeRepository)
   );
 
@@ -641,9 +643,11 @@ function auditGeneratedTextArtifacts() {
   const workflow = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
   const requiredIncludes = [
     "/index.html",
+    "/favicon.ico",
     "/index.md",
     "/setup.md",
     "/llms.txt",
+    "/llms-full.txt",
     "/robots.txt",
     "/sitemap.xml",
     "/compare/",
@@ -677,6 +681,7 @@ function auditForbiddenStrings() {
     "index.md",
     "setup.md",
     "llms.txt",
+    "llms-full.txt",
     "robots.txt",
     "sitemap.xml",
     "compare/index.html",
@@ -742,6 +747,9 @@ async function auditHttp(baseUrl) {
     ["/robots.txt", "text/plain"],
     ["/sitemap.xml", "application/xml"],
     ["/llms.txt", "text/plain"],
+    ["/llms-full.txt", "text/plain"],
+    ["/favicon.ico", "image/x-icon"],
+    ["/site/track.js", "text/javascript"],
     ["/index.md", "text/markdown"],
     ["/compare/index.md", "text/markdown"],
     ["/setup.md", "text/markdown"],
