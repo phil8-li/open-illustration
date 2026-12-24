@@ -11,7 +11,7 @@
 | `npm run test:smoke` | Quick check of `./catalog`, `./html`, `./email`, and `./react` core contracts | Node 22, 24, 26 |
 | `npm run test:integration` | End-to-end integration tests, unpacked `npm pack` tarball check (with and without React), and strict `NodeNext` type checks | Node 24+ |
 | `npm run test:compatibility` | Pixel-exact asset proof plus `0.1` / `0.2` TypeScript consumer compatibility and README install-pin verification | Node 24+ (Git history needed for pin test) |
-| `npm run test:performance` | Size limits of each entry (the released size plus 3%), then Chromium: first paint bytes, the landing page (layout shift, hover, reduced motion) and the playback stage | Chrome or Chromium |
+| `npm run test:performance` | Size limits of each entry (at most 3% above the released size), then Chromium: first paint bytes, the landing page (layout shift, hover, reduced motion) and the playback stage | Chrome or Chromium |
 | `npm run test:stress` | Chromium: 200 pictures on one page with fast scrolling, rotation and theme changes; missing files; email without JavaScript; the quick start and the hover example of the README and the setup page, with their own copy commands | Chrome or Chromium |
 | `npm run test:soak` | Chromium: 2,000 times attach, play and detach. No node or listener stays and the heap grows by less than 1 MB. `node scripts/verify-browser-cdp.mjs --only soak --cycles 10000` runs longer | Chrome or Chromium |
 | `npm run assets:verify` | Read-only pixel-for-pixel proof of all 291 published variants against master SVGs, plus `styles/integrity.json` ledger completeness | Node 22, 24, 26 |
