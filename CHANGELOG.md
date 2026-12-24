@@ -14,7 +14,7 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 - **TypeScript declarations for animation entries:** `animation/index.d.mts` and `animation/engine/player.d.mts` cover `./animation` and `./animation/engine/player.mjs`.
 - **Tests and CI guards:** `npm run test:smoke`, `test:regression`, `test:integration`, `test:compatibility`, `test:performance`, `test:stress` and `test:soak`; a size limit for each entry (`test/size.test.mjs`); a stale-`dist/` check; and an asset proof on Linux, macOS and Windows in the CI file.
 - **One command for the install pin:** `node tools/set-install-pin.mjs [commit]` sets it in `tools/entity.json`, `README.md` and the generated pages.
-- **Documents:** API, Motion, Troubleshooting, Compatibility, Performance, Migration and Assets, and this changelog.
+- **Documents:** API, Motion, Troubleshooting, Compatibility, Performance, Migration and Assets, and this changelog. The steps for a new or a redrawn scene are in the order that works.
 
 ### Changed
 
