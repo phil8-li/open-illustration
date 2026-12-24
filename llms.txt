@@ -44,6 +44,12 @@ Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and
 - [Command Space Ink guide](https://github.com/phil8-li/open-illustration/blob/main/styles/command-space-ink/README.md)
 - [Command Space Filled guide](https://github.com/phil8-li/open-illustration/blob/main/styles/command-space-filled/README.md)
 - [Interface studies guide](https://github.com/phil8-li/open-illustration/blob/main/styles/interface-studies/README.md)
+- [API reference](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md)
+- [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md)
+- [Troubleshooting](https://github.com/phil8-li/open-illustration/blob/main/docs/TROUBLESHOOTING.md)
+- [Compatibility: what was tested and what was not](https://github.com/phil8-li/open-illustration/blob/main/docs/COMPATIBILITY.md)
+- [Performance](https://github.com/phil8-li/open-illustration/blob/main/docs/PERFORMANCE.md)
+- [Migration from 0.1](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md)
 - [Contributing guide](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md)
 - [MIT License](https://phil8-li.github.io/open-illustration/LICENSE)
 

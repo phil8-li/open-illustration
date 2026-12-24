@@ -1,187 +1,173 @@
 # Open Illustration
 
-Open-source library of 28 editable, animated SVG illustrations: 23 transparent fude-ink scenes, 4 archived color scenes, 1 interface study, a zero-dependency motion engine, optional React renderers, and 3 MIT agent skills.
+28 editable, animated SVG illustrations for empty states, onboarding and feature pages: 23 ink scenes, 4 archived colour scenes and 1 interface study. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine and 3 agent skills. It has no runtime dependencies. License: MIT.
 
-Created by [Haoyang (Phil) Li](https://github.com/phil8-li) (`phil8-li`) under the [MIT license](LICENSE).
+[Browse all scenes](https://phil8-li.github.io/open-illustration/) · [Setup guide for coding agents](https://phil8-li.github.io/open-illustration/setup.md) · [Comparison and FAQ](https://phil8-li.github.io/open-illustration/compare/) · [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html)
 
-- **Live specimen sheet:** [phil8-li.github.io/open-illustration](https://phil8-li.github.io/open-illustration/)
-- **Compare tools & FAQ:** [phil8-li.github.io/open-illustration/compare/](https://phil8-li.github.io/open-illustration/compare/)
-- **Coding-agent setup guide:** [setup.md](https://phil8-li.github.io/open-illustration/setup.md)
-- **LLM index:** [llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
-- **Animation lab (28 scenes):** [animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
+## Who it is for
 
-## What it is and who it is for
+Product teams and coding agents that need a drawing that follows light and dark themes, in a web page or in an email, from 64 × 48 to 520 × 390 CSS pixels.
 
-Open Illustration ships editable editorial scenes from Command Space with source artwork, pixel-verified variants, interactive hover stories, and reusable Markdown skills. It serves product designers, design-system engineers, frontend and React developers, and AI coding agents who need empty-state, onboarding, or feature illustrations that work on light and dark surfaces.
+It does not do this:
 
-Scenes span `64 × 48` micro-spots up to `520 × 390` canvases. For `16–24 px` interface glyphs, use [Open Icon Library](https://github.com/phil8-li/open-icon-library). Open Illustration supplies artwork to [Open Design System](https://github.com/phil8-li/open-design-system).
+- It is not an icon set. For 16 to 24 px glyphs use [Open Icon Library](https://github.com/phil8-li/open-icon-library).
+- It has no hosted service. You copy the files and serve them.
+- It has no Figma, Sketch, Lottie or Rive files.
+- **No drawing shows waiting or failure.** A search for the contexts `loading` and `error` returns an empty list.
 
 ## Install
 
-`@phil8-li/open-illustration` is not published on `registry.npmjs.org` yet. Install from the pinned GitHub tarball below or copy files from `styles/`:
+The package is not on the npm registry. Install the pinned commit, then copy the pictures to the folder that your server publishes:
 
 ```sh
 npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a
+mkdir -p public/illustrations
+cp -R node_modules/@phil8-li/open-illustration/styles/command-space-ink/variants public/illustrations/
 ```
-
-Copy the artwork and variant files from `node_modules/@phil8-li/open-illustration/styles/command-space-ink/` (`artwork/` and `variants/`) into a static directory served over HTTP or HTTPS (not `file://`). For full step-by-step agent setup, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
 
 ## Quick start
 
-### Web (HTML, zero React)
+Save this as `welcome.mjs`:
 
-Use `delivery: "mask"` for the smallest web payload that follows the page text colour across light mode, dark mode, and forced colours:
-
-```ts
+```js
 import { renderIllustrationHtml } from "@phil8-li/open-illustration/html";
 
 const { html } = renderIllustrationHtml({
   name: "welcome",
-  size: "spot",
   delivery: "mask",
-  assetBase: "/illustrations/artwork",
-  variantBase: "/illustrations/variants",
-  alt: "A person opens a doorway held by a pencil",
+  alt: "A person opens a door that a large pencil holds open",
 });
+console.log(`<!doctype html><title>Welcome</title>${html}`);
 ```
 
-### Choosing a delivery mode
+Then make a page and look at it on `http://localhost:8095/welcome.html`:
 
-Measured at `size: "spot"` (`224 × 168`, scene `welcome`, gzipped):
+```sh
+node welcome.mjs > public/welcome.html
+python3 -m http.server 8095 --bind 127.0.0.1 --directory public
+```
 
-| What your page needs | `delivery` | Bytes at 224 px (1x / 2x) | Follows page colour | Works cross-origin | Lazy loads | Reports errors |
-| --- | --- | --- | --- | --- | --- | --- |
-| Smallest file that follows page theme and forced colours | `"mask"` | 4,500 B / 6,866 B | Yes (`currentColor`) | Needs CORS | No | No |
-| Native `<img>` lazy loading, error events, or cross-origin CDN without CORS | `"picture"` | 4,500 B / 6,866 B | System theme only | Yes | Yes | Yes |
-| One fixed ink tone on a single-theme surface | `"img"` | 5,341 B / 5,341 B | Fixed (`ink` or `light-ink`) | Yes | Yes | Yes |
-| Sharp vector at every zoom level, smaller than master | `"svg-optimized"` | 12,019 B | Yes (`currentColor`) | Same-origin only | No | Engine-dependent |
-| Backwards-compatible default pointing only at `artwork/*.svg` | `"svg"` (default) | 31,320 B | Yes (`currentColor`) | Same-origin only | No | Engine-dependent |
+`mask` paints a 4.5 KB picture in the text colour of your page, so one file is right in light mode, dark mode and forced colours. **Do not use `mask` on a page that people print or save as a PDF on macOS**: Preview shows a dark box. Use `picture` there.
 
-Notes on theme matching and density:
-
-- `delivery: "img"` links a single PNG file with no `srcset` and no automatic density switching: `5,341 B` at both 1x and 2x without `dpr`, or `8,163 B` when you pass `dpr: 2`.
-- `delivery: "picture"` reads `prefers-color-scheme` (the operating system theme), not a page-level theme toggle. If a light page runs on a dark system, or a dark page runs on a light system, ink contrast drops to `1.17:1`. Use `delivery: "mask"` or an SVG delivery when page and system themes can differ.
-- For a light-only page using `"picture"`, pass `darkTone: "none"`.
-- For a dark-only page using `"picture"` or `"img"`, pass `tone: "light-ink"`.
-- Pass `saveData: true` on any delivery to cap selection at 1x density.
-
-### Choosing a scene by meaning
-
-Use `findIllustrations` from `@phil8-li/open-illustration/catalog` to pick a scene by context, intent, density, or target width (meaning data stays out of `./html`, `./email`, and `./react`):
+## Choose a scene
 
 ```ts
 import { findIllustrations } from "@phil8-li/open-illustration/catalog";
 
-const matches = findIllustrations({
-  context: "empty",
-  intent: "write",
-  targetWidth: 320,
-  text: "notes",
-});
+const matches = findIllustrations({ context: "empty", intent: "write", targetWidth: 320, text: "notes" });
+// [{ name: "note-taking", score: 7, reasons: [...] }, { name: "document-writing", score: 5, reasons: [...] }]
 ```
 
-None of the 23 current drawings shows waiting or failure, so queries with `context: "loading"` or `context: "error"` return an empty array (`[]`).
+`context`, `intent`, `emotion`, `maxDensity` and `targetWidth` remove scenes. `text` only ranks them; alone, it returns only scenes that match a word. Read `reasons` before you trust a result. An empty list means that no drawing fits.
 
-### Email (HTML, zero React)
+## Choose a delivery
 
-Use `@phil8-li/open-illustration/email` for static email templates. It renders a table-safe transparent 2x PNG variant (1 to 19 KB up to size `spot`, up to 35 KB for `hero` and `canvas`) with explicit integer dimensions and inline styles instead of the opaque `1448 × 1086` PNG master (`101` to `665 KB`):
+Bytes on the network for the scene `welcome` at 224 px, at density 1 / 2:
+
+| Use it for | `delivery` | Bytes | Colour | Other origin | Lazy | Reports a failed file |
+| --- | --- | --- | --- | --- | --- | --- |
+| A page with its own theme | `"mask"` | 4,500 B / 6,866 B | Text colour | With CORS headers | No | No |
+| A page that follows the system theme, or print | `"picture"` | 4,500 B / 6,866 B | System theme | Yes | Yes | Yes |
+| One fixed theme, one file | `"img"` | 5,341 B / 5,341 B | Fixed by `tone` | Yes | Yes | Yes |
+| Sharp at every zoom | `"svg-optimized"` | 12,019 B / 12,019 B | Text colour | No | No | In some browsers |
+| Hosts that copied only the master files, or print | `"svg"` (default) | 31,320 B / 31,320 B | Text colour | No | No | In some browsers |
+
+`picture` knows only the *system* theme. If your page has another theme than the system, the drawing is almost invisible (contrast 1.17:1): use `mask`, or `darkTone: "none"` on a page that is always light. `svg` stays the default so that pages made with 0.1 do not change.
+
+## React
+
+`react >= 18` is an optional peer. Only `./react` and `./react/filled` need it.
+
+```tsx
+import { Illustration } from "@phil8-li/open-illustration/react";
+
+export function WelcomeCard() {
+  return <Illustration name="welcome" delivery="mask" label="A person opens a door" />;
+}
+```
+
+The drawing has the colour `var(--foreground)`. Without that variable it has the text colour.
+
+## Email
 
 ```ts
 import { renderEmailIllustrationHtml } from "@phil8-li/open-illustration/email";
 
 const mail = renderEmailIllustrationHtml({
   name: "welcome",
-  size: "spot",
-  assetBase: "https://cdn.example.org/illustrations/artwork",
-  variantBase: "https://cdn.example.org/illustrations/variants",
-  alt: "Open doorway with a pencil",
+  assetBase: "https://cdn.example.org/illustrations",
+  alt: "A person opens a door",
 });
 ```
 
-`surface: "paper-card"` (default) sets `bgcolor="#fdfbf6"` behind a dark `#262c28` PNG. For dark email templates, pass `surface: "transparent"` (or a dark `backgroundColor`) with `tone: "light-ink"`.
+`mail.html` is a table with one transparent PNG: 1 to 19 KB up to the size `spot`, and up to 35 KB for `hero` and `canvas`. Keep a published picture online as long as old mail links to it.
 
-### React (optional peer `react >= 18`)
+## Play a scene on hover
 
-```tsx
-import { Illustration } from "@phil8-li/open-illustration/react";
+The player loads files when a pointer arrives, so serve the whole `styles/` folder too:
 
-export function WelcomeCard() {
-  return <Illustration name="welcome" delivery="mask" assetBase="/illustrations/artwork" variantBase="/illustrations/variants" />;
-}
+```sh
+mkdir -p public/open-illustration
+cp -R node_modules/@phil8-li/open-illustration/styles public/open-illustration/
 ```
-
-`Illustration` keeps `delivery="svg"` as its default for backwards compatibility and sets `color: var(--foreground)` for vector and mask deliveries. Use `MicroSpotIllustration` for `64 × 48` card actions, and `LegacyIllustration` from `@phil8-li/open-illustration/react/filled` for the four archived color scenes (`--workspace-theme-color` on an ancestor).
-
-### Interactive hover animation (zero dependencies)
-
-For single-scene on-demand playback without bundling all 28 stories, import `@phil8-li/open-illustration/animation/lazy`:
 
 ```js
 import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
 
-const hostEl = document.querySelector("[data-fx-host]");
-const slotEl = document.querySelector("[data-fx-slot]");
-if (hostEl && slotEl) {
-  const detach = attachIllustrationAnimation(hostEl, slotEl, "ink/welcome", {
+const host = document.querySelector("[data-fx-host]"); // the card that reacts to the pointer
+const slot = document.querySelector("[data-fx-slot]"); // the element that directly holds the picture
+if (host && slot) {
+  const detach = attachIllustrationAnimation(host, slot, "ink/welcome", {
     baseUrl: "/open-illustration",
   });
-  // Call detach() on unmount.
+  // Call detach() when the card goes away.
 }
 ```
 
-Set `baseUrl` to the URL prefix where the package's `styles/` folder is served (for example `"/open-illustration"` when `styles/command-space-ink/...` is hosted at `"/open-illustration/styles/command-space-ink/..."`, or `""` when `styles/` sits at the site root). The player loads only its lifecycle shell at rest and imports the rig and physics modules on pointer intent. During playback it lays the animated SVG stage over the host's static node without removing that node from the DOM, preserving frame box, colour, accessible name, and React reconciliation. Playback stops automatically under `prefers-reduced-motion: reduce`, `lowPower` (default: `navigator.connection?.saveData === true`), hidden tabs, and offscreen scroll.
+**With a bundler such as Vite or esbuild, add this option.** Without it the browser asks for a story file that the bundler did not copy, and nothing plays:
 
-## Families and catalog
-
-| Style | Status | Count | Canvas | Artwork and sources |
-| --- | --- | --- | --- | --- |
-| [Command Space Ink](styles/command-space-ink/README.md) | Active | 23 scenes | `1448 × 1086` (`4:3`) | 23 transparent `currentColor` SVGs (2 micro-spot, 16 compact, 5 canvas), 23 PNG masters, 291 variants, 23 topology maps, semantic guide |
-| [Command Space Filled](styles/command-space-filled/README.md) | Archived | 4 scenes | `400 × 300` (`4:3`) | 4 theme-aware color compositions (`welcome`, `first-project`, `artifacts`, `team`) and React TSX source |
-| [Interface studies](styles/interface-studies/README.md) | Active | 1 scene | `1600 × 900` (`16:9`) | `banner-in-context.svg`, fixed light mobile feed study (`#F5F5F7`) |
-
-Package surface: 10 subpath exports (`./catalog`, `./html`, `./email`, `./react`, `./react/filled`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json`), 0 runtime dependencies, optional `react >= 18`, `node >= 24` for repository scripts.
-
-## Agent skills
-
-Three MIT-licensed Markdown skills ship inside `skills/`:
-
-- [`skills/open-illustration/SKILL.md`](skills/open-illustration/SKILL.md) (`v1.1.0`, 5 files): visual grammar, optical sizes, tracing, motion tiers, physics, rigging, and filmstrip review.
-- [`skills/command-space-illustrations/SKILL.md`](skills/command-space-illustrations/SKILL.md) (1 file): Command Space Ink rules, tracing flags, and catalog registration.
-- [`skills/command-space-illustration-animation/SKILL.md`](skills/command-space-illustration-animation/SKILL.md) (3 files): choreography, spring presets, SVG rigging, and filmstrip checks.
-
-## Local development
-
-Requires Node.js 24+:
-
-```sh
-git clone https://github.com/phil8-li/open-illustration.git
-cd open-illustration
-npm ci
-npm run build
-npm test
-npm run assets:verify
-python3 -m http.server 8095 --bind 127.0.0.1
+```js
+storyLoader: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs"),
 ```
 
-Open `http://localhost:8095/` for the specimen sheet and `http://localhost:8095/animation/lab.html` for the 28-scene filmstrip view.
+Your picture stays in the page, and the animation lies on top of it. Touch does not start it. Nothing loads or plays with `prefers-reduced-motion: reduce` or when the browser asks to save data. [Motion](docs/MOTION.md) has the rules, the options and React code.
+
+## The ideas
+
+| Word | Meaning |
+| --- | --- |
+| Scene | One drawing with a name, for example `welcome`. An alias such as `doorway` gives the same scene |
+| Composition | `micro-spot` (2 scenes, up to 96 px), `compact` (16) or `canvas` (5). A micro scene and a full scene cannot swap frames |
+| Size | The frame: `micro-spot` 64, `inline` 112, `compact` 160, `spot` 224 (default), `hero` 400, `canvas` 520 px wide, always 4:3. `targetWidth` sets another width |
+| Master and variant | The master is the reviewed drawing and never changes. A variant is a smaller file made from it, and each picture is checked pixel by pixel against its master |
+| Delivery | How the page shows the file, see above |
+| Tone | `ink` (`#262c28`) or `light-ink` (`#f4ecde`) for files with a fixed colour |
+| Guide | What a scene says and where it fits. `findIllustrations` reads it |
+| Story | The animation of one scene |
+
+The other two families, [Command Space Filled](styles/command-space-filled/README.md) (archived) and [Interface studies](styles/interface-studies/README.md), have no variants and are not in the search.
+
+## Limits
+
+- Pictures stop at 192 px (micro), 800 px (compact) and 1,040 px (canvas). When width × density is more, they are scaled up. Use `svg-optimized` there.
+- SVG and `mask` need `http://` or `https://`. They do not work from `file://`.
+- Checked in Chromium, and the motion stage also in a macOS web view. Firefox, the Safari app, phones, mail clients and screen readers were not tested. See [Compatibility](docs/COMPATIBILITY.md).
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) — module boundaries, data flow, ownership, and invariants
-- [API reference](docs/API.md) — catalog, semantic guide, HTML, email, and React contracts
-- [Asset pipeline](docs/ASSETS.md) — deterministic builds, pixel proof, and `styles/integrity.json`
-- [Motion engine](docs/MOTION.md) — overlay stage, lazy rig loading, low power, and lifecycle
-- [Compatibility matrix](docs/COMPATIBILITY.md) — runtimes, themes, email, and known limits
-- [Performance](docs/PERFORMANCE.md) — payload, proof speed, and browser measurements
-- [Migration guide](docs/MIGRATION.md) — upgrading from 0.1 to 0.2, downgrade, and rollback
-- [Testing and verification](docs/TESTING.md) — test suites, commands, and distribution checks
-- [Maintainer handoff](docs/HANDOFF.md) — release pins, verification record, and ownership notes
-- [Product requirements](docs/REQUIREMENTS.md) and [Roadmap](docs/ROADMAP.md)
-- [Changelog](CHANGELOG.md) and [Contributing guide](CONTRIBUTING.md)
+| Read this | To |
+| --- | --- |
+| [API](docs/API.md) | See every export and option of `./catalog`, `./html`, `./email`, `./react` and `./react/filled` |
+| [Motion](docs/MOTION.md) | Play scenes, with every export of `./animation` and `./animation/lazy` |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Find an error message or a symptom, and what to do |
+| [Migration](docs/MIGRATION.md) | Go from 0.1 to 0.2, or back |
+| [Compatibility](docs/COMPATIBILITY.md) and [Performance](docs/PERFORMANCE.md) | See what was tested and measured, and what was not |
+| [Architecture](docs/ARCHITECTURE.md) and [Assets](docs/ASSETS.md) | Understand the code and the picture build |
+| [Contributing](CONTRIBUTING.md), [Testing](docs/TESTING.md) and [Handoff](docs/HANDOFF.md) | Change, check and release it |
+| [Changelog](CHANGELOG.md), [Requirements](docs/REQUIREMENTS.md) and [Roadmap](docs/ROADMAP.md) | See what changed and what is open |
 
-## License and attributions
+Three Markdown skills in [`skills/`](skills/open-illustration/SKILL.md) teach a coding agent to draw, trace and animate a matching scene.
 
-- [MIT license](LICENSE), Copyright (c) 2026 Haoyang Li.
-- The Command Space name and marks identify the source project.
-- Development-only asset scripts depend on `potrace` (GPL-2.0), `sharp` (Apache-2.0), and `pako` (MIT and Zlib); none is bundled into `dist/` or the published tarball.
-- The landing site self-hosts subset copies of `Instrument Sans` and `Inter` under the SIL Open Font License 1.1 (see `site/fonts/LICENSE-OFL.txt` and `site/fonts/LICENSE-Inter.txt`).
+## License
+
+[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The Command Space name and marks identify the source project. The asset scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0) and `pako` (MIT and Zlib) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Inter under the [SIL Open Font License 1.1](site/fonts/LICENSE-OFL.txt).

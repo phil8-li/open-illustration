@@ -56,8 +56,8 @@
 | Subpath | Target | Runtime | Contents |
 | --- | --- | --- | --- |
 | `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
-| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> with zero-CLS framing and saveData |
-| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
+| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> in a reserved 4:3 frame, with saveData |
+| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
@@ -70,9 +70,9 @@
 
 | Environment | Integration | Animation | Notes |
 | --- | --- | --- | --- |
-| Plain HTML and static sites | Serve SVGs from a same-origin path and mount <svg><use href=".../file.svg#ink"/></svg> or inline SVG | Import IllustrationMotionPlayer from animation/engine/player.mjs with ES modules | Requires HTTP/HTTPS for SVG <use> and fetch() (not file://) |
-| React 18+ (Next.js, Vite, Remix) | Import Illustration from @phil8-li/open-illustration/react or LegacyIllustration from .../react/filled | Mount static SVG in a slot element and bind IllustrationMotionPlayer inside useEffect | Both entry points include "use client"; pass assetBase pointing to hosted Ink SVGs |
-| Email and static raster outputs | Use @phil8-li/open-illustration/email for table-safe transparent 2x PNGs (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit width and height | Static raster only | Verified pixel-for-pixel against master SVGs in styles/integrity.json |
+| Plain HTML and static sites | Serve SVGs from a same-origin path and mount <svg><use href=".../file.svg#ink"/></svg> or inline SVG | Call attachIllustrationAnimation from animation/lazy.mjs | Requires HTTP/HTTPS for SVG <use> and fetch() (not file://) |
+| React 18+ (Next.js, Vite, Remix) | Import Illustration from @phil8-li/open-illustration/react or LegacyIllustration from .../react/filled | Put the scene in a slot element and call attachIllustrationAnimation inside useEffect | Both entry points include "use client"; pass assetBase pointing to hosted Ink SVGs |
+| Email and static raster outputs | Use @phil8-li/open-illustration/email for an HTML table with a transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit width and height | Static raster only | No real mail client was tested. The PNG files match the master SVGs pixel for pixel |
 | AI coding and design agents | Load Markdown skill files from skills/ (Claude Code, Cursor, Codex, Gemini CLI, Copilot, Antigravity, OpenCode) | Follow Part B of skills/open-illustration or skills/command-space-illustration-animation | No MCP server or daemon; plain MIT Markdown files bundled in the package |
 
 ## Bundled AI agent skills

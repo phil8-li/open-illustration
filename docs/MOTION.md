@@ -4,13 +4,7 @@ A scene plays on top of the picture that your page already shows. The picture st
 
 ## Play one scene
 
-```js
-import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
-
-const detach = attachIllustrationAnimation(host, slot, "ink/welcome", { baseUrl: "/assets/open-illustration" });
-// later
-detach();
-```
+The [README](../README.md#play-a-scene-on-hover) has the short version and the files to copy.
 
 - `slot` is the element that directly holds the picture. The picture is its first element child: an `<svg>`, `<picture>`, `<img>`, or an element with a CSS mask. A `<figure>` with a picture and a caption also works; only the picture moves.
 - `host` is the element that reacts to the pointer, for example the card. It can be the slot.
@@ -20,12 +14,24 @@ detach();
 In React, put the slot around the illustration and attach in an effect:
 
 ```jsx
-useEffect(
-  () => attachIllustrationAnimation(host.current, slot.current, `ink/${name}`, { baseUrl }),
-  [name, baseUrl]
-);
-return <div ref={host}><div ref={slot}><Illustration name={name} assetBase={assetBase} /></div></div>;
+import { useEffect, useRef } from "react";
+import { Illustration } from "@phil8-li/open-illustration/react";
+import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
+
+const storyLoader = () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs");
+
+export function WelcomeCard() {
+  const host = useRef(null);
+  const slot = useRef(null);
+  useEffect(
+    () => attachIllustrationAnimation(host.current, slot.current, "ink/welcome", { baseUrl: "/open-illustration", storyLoader }),
+    []
+  );
+  return <div ref={host}><div ref={slot}><Illustration name="welcome" delivery="mask" /></div></div>;
+}
 ```
+
+With TypeScript, add `declare module "@phil8-li/open-illustration/styles/*";` to a `.d.ts` file, because the story modules have no types.
 
 To share one player between many scenes, use `createLazyIllustrationPlayer(options)` and `player.bindHost(host, slot, key)`. `IllustrationMotionPlayer` in `./animation/engine/player.mjs` takes stories that you already imported.
 
@@ -37,7 +43,7 @@ To share one player between many scenes, use `createLazyIllustrationPlayer(optio
 | `pauseOffscreen` | `true` | End a run when its slot leaves the screen |
 | `respectVisibility` | `true` | Pause while the tab is hidden |
 | `lowPower` | `navigator.connection?.saveData === true` | `true` or a function that returns `true`: no download and no playback |
-| `storyLoader` | dynamic `import()` | Your own way to load a story module |
+| `storyLoader` | dynamic `import()` of a file in this package | `(key, path) => module`. A bundler needs it: it cannot see a path that is computed at run time |
 | `playbackRate` | `1` | Only `attachIllustrationAnimation`; players have `setPlaybackRate()` |
 | `clickToReplay` | `false` | Only `attachIllustrationAnimation`: a click plays the scene again |
 
@@ -97,21 +103,33 @@ If a file does not load, the picture stays, one error is logged, and the next pl
 
 `new IllustrationRun(slot, picture, stage, story)` also takes a stage that you built yourself: `{ svg, actors, extras, reveals }`. Such a stage has no `layOver()`, and the engine does not know its size. So it takes the place of the picture in the layout while the run lasts, with the size and the colour that your page gives it. The picture stays in the slot with inline `display: none`, so its accessible name is missing for that time. A stage from `buildStage()` in `./animation/engine/svg-rig.mjs` has `layOver()` and lies over the picture as described above.
 
-## Types
+## Every name
 
-`./animation`, `./animation/lazy` and `./animation/engine/player.mjs` have type declarations. In your own story, `ctx` is an `IllustrationRun`:
+| Entry | Names |
+| --- | --- |
+| `./animation/lazy` | `attachIllustrationAnimation`, `createLazyIllustrationPlayer`, `LazyIllustrationPlayer`, `loadIllustrationStory(key, { loader })`, `clearStoryCache(loader?)`, `storyModuleRelativePath(key)` |
+| `./animation/engine/player.mjs` | `IllustrationMotionPlayer`, `IllustrationRun`, `prefersReducedMotion()`, `INTENT_MS` (50), `LEAVE_RATE` (1.4) |
+| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 28 stories, 191 KB gzipped, so use it for tools and not on a page |
 
-```ts
-import type { IllustrationRun, IllustrationStory } from "@phil8-li/open-illustration/animation/lazy";
-```
+| Method of a player | What it does |
+| --- | --- |
+| `bindHost(host, slot, key)` | Plays the scene on hover. Returns a function that removes the binding |
+| `playSlot(slot, options)` | Plays now. Gives the run, or `null` when nothing plays. Options: `restart`, `releaseAfterHold`, `seekMs`, `intent` |
+| `seekKey(key, ms)` | Shows one frame, for tools. `"rest"` or `null` shows the picture again |
+| `stopSlot(slot)`, `stopAll()` | End runs now |
+| `setEnabled(flag)`, `setPlaybackRate(rate)` | For all scenes of this player |
+| `getStats()` | `activeRuns`, `pendingBuilds`, `boundSlots`, `destroyed` |
+| `destroy()`, `dispose()` | Ends everything and removes every listener. Both do the same |
 
-The format of a story and the craft rules are in [the engine contract](../animation/engine/README.md).
+`LazyIllustrationPlayer` adds `ensureStoryLoaded(key)`. In your own story, `ctx` is an `IllustrationRun`; its members are in `animation/engine/player.d.mts` with a comment each. Types of `./animation/lazy`: `IllustrationRun`, `IllustrationStory`, `PlayerOptions`, `PlaySlotOptions`, `PlayerStats`, `LazyPlayerOptions`, `AttachAnimationOptions`, `DetachAnimation`, `StoryLoader`.
+
+`./animation/engine/svg-rig.mjs`, `physics.mjs` and `timeline.mjs` are tools for people who write a story. They have no type declarations. [The engine contract](../animation/engine/README.md) has the format of a story and the craft rules.
 
 ## Check it
 
 ```sh
 node --test test/stage.test.mjs test/lifecycle.test.mjs   # DOM contract, faults, 2,000 random interleavings
-node scripts/verify-browser-cdp.mjs --only stage           # real Chromium: boxes, pixels, names, theme, host changes
+node scripts/verify-browser-cdp.mjs --only stage           # Chromium: boxes, pixels, names, theme, host changes
 ```
 
-The browser check needs Chrome or Chromium; set `CHROME_PATH` if it is not in a usual place. The script runs in Chromium only. The same page was also checked by hand in WebKit, in a macOS web view: boxes, colours and host changes. The Safari app, Firefox and real touch devices were not tested.
+The browser check needs Chrome or Chromium; set `CHROME_PATH` if it is not in a usual place. [Compatibility](COMPATIBILITY.md) says where the stage was tested.

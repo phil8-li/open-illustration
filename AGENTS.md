@@ -2,44 +2,81 @@
 
 ## Purpose
 
-Static and animated editorial SVG illustration library (`@phil8-li/open-illustration`, MIT, 0 runtime dependencies, optional `react >= 18`).
+An illustration library in SVG for product pages and mail, with an optional player. Package `@phil8-li/open-illustration`, MIT, no runtime dependencies, React is an optional peer. People install a Git commit, so `dist/` is in Git.
 
-## Module borders
+To *use* the package in an app, read `README.md` and `setup.md`, not this file.
 
-- `src/ink-core.ts` — core catalog, aliases, frame bounds, variant selection (no guide data, no React).
-- `src/ink-catalog.ts` (`./catalog`) — re-exports `src/ink-core.ts` and `src/ink-guide.ts` (uses `src/ink-guide-data.ts` for `findIllustrations`, `illustrationGuide`).
-- `src/html.ts` (`./html`), `src/email.ts` (`./email`), `src/ink.tsx` (`./react`) — import `./ink-core.js` only; never import guide data.
-- `styles/command-space-filled/source/` (`./react/filled`) — archived color scenes.
-- `animation/` — single-clock ESM player (`engine/player.mjs`, `engine/timeline.mjs`, lazy `svg-rig.mjs` + `physics.mjs`), `./animation/lazy`, 28 stories.
-- `styles/` — immutable masters (`artwork/`), variants (`variants/`), guide (`guide.json`), flat ledger (`styles/integrity.json`).
-- `scripts/` — `assets.mjs`, `build-variants.mjs`, `png.mjs`, `build-guide.mjs`, `vectorize-ink.mjs`, browser checks.
-- `site/`, `tools/`, `index.html`, `compare/` — specimen site and generator (`tools/aeo-gen.mjs`, `tools/entity.json`).
+## Map
 
-## Invariants
+| Path | What it is | Edit it? |
+| --- | --- | --- |
+| `src/ink-core.ts` | Catalog, frame rules, choice of a file | Yes |
+| `src/ink-guide.ts`, `src/ink-catalog.ts` | Search by meaning, `./catalog` | Yes |
+| `src/html.ts`, `src/email.ts`, `src/ink.tsx` | The three renderers | Yes |
+| `src/ink-guide-data.ts` | Made from `styles/command-space-ink/guide.json` | No: `npm run guide` |
+| `dist/` | Made from `src/` | No: `npm run build` |
+| `animation/engine/`, `animation/lazy.mjs` | The player | Yes |
+| `animation/index.mjs`, `animation/manifest.json`, `styles/*/animation/index.mjs` | Made from the stories | No: `node scripts/build-animation-manifests.mjs` |
+| `styles/*/artwork/` | Masters | **Never** |
+| `styles/command-space-ink/variants/` | Made from the masters | No: `npm run variants` |
+| `styles/integrity.json` | Digest of every file in `styles/` | No: `npm run assets:record` |
+| `tools/entity.json` | Facts and texts of the website | Yes, then `node tools/aeo-gen.mjs` |
+| `index.md`, `setup.md`, `llms.txt`, `compare/`, `robots.txt`, `sitemap.xml`, marked blocks in `index.html` | Made by `tools/aeo-gen.mjs` | No |
+| `docs/` | One subject for each file; the README has the list | Yes |
 
-1. Masters in `styles/command-space-ink/artwork/` never change; existing file names, variant URLs, and manifest shapes stay stable.
-2. Published rasters match their master SVG pixel for pixel. Never overwrite changed pixels without `--approve <scene>`.
-3. The player never removes the host's DOM node; it overlays a hidden stage while keeping box, colour, and accessible name.
-4. If the host mutates the slot during playback, the run ends immediately and never restores an old node.
-5. Zero frames, timers, or per-run observers run at rest, while held, or when hidden.
-6. `findIllustrations` returns `[]` rather than a wrong scene; ordering is deterministic.
-7. Existing default outputs stay byte-equal to 0.1 (except `light-ink` PNG `fallbackSrc`, now a transparent light-ink PNG).
-8. Semantic guide data never enters `./html`, `./email`, or `./react`.
+## Must not change
 
-## Build and test commands (Node 24+)
+1. Masters, published file names, and the shape of `manifest.json`, `catalog.json` and `provenance.json`.
+2. The output of a call that worked in 0.1. `test/integration.test.mjs` compares it.
+3. The pixels of a published picture, unless a person names the scene: `npm run variants -- --approve <scene>`.
+4. The host's picture stays in its parent during playback. If the host changes it, the run ends in the same task.
+5. No frames, timers or observers of a run at rest, held or hidden.
+6. `findIllustrations` returns `[]` and not a wrong scene.
+7. `./html`, `./email` and `./react` do not import the meaning data.
 
-```sh
-npm run build && git diff --exit-code -- dist && test -z "$(git status --porcelain -- dist)"
-npm test && npm run assets:verify && npm run variants:check && npm run guide:check
-npm run check:static && node tools/aeo-gen.mjs --check && node tools/aeo-audit.mjs
-```
+The reasons are in `docs/ARCHITECTURE.md`.
+
+## Commands
+
+| When | Run |
+| --- | --- |
+| After an edit in `src/` | `npm run build && npm run test:smoke` |
+| After an edit in the player | `node --test test/stage.test.mjs test/lifecycle.test.mjs`, then `node scripts/verify-browser-cdp.mjs --only stage,soak` |
+| After an edit in `styles/` | `npm run assets:record && npm run assets:verify` |
+| After an edit in the README, `docs/` or `tools/entity.json` | `node tools/aeo-gen.mjs && node tools/aeo-audit.mjs && npm run check:static && node --test test/types.test.mjs test/pin.test.mjs` |
+| Before a commit | The list in `CONTRIBUTING.md` |
 
 ## Budgets
 
-- `assets:verify` CPU `<= 6 s`; deterministic PNGs across Node 22/24/26 via `pako` 2.1.0.
-- Gzipped imports: `./html <= 6.5 KB`, `./email <= 7.7 KB`, `./react <= 8.6 KB`, `./catalog <= 9.0 KB`, `./animation/lazy <= 14 KB`.
-- `delivery: "mask"` at 224 px: `<= 4.6 KB` (1x) / `<= 7.0 KB` (2x); contrast `>= 14:1` across all 4 page/system theme pairs.
-- Specimen site first screen: `<= 147.7 KB` desktop and phone; `CLS <= 0.01`; fonts `<= 52 KB`.
-- Keep 10 exports and `package.json#files = ["animation", "styles", "skills", "dist"]`.
+| What | Limit |
+| --- | --- |
+| `./html`, `./email`, `./react`, `./catalog`, `./animation/lazy`, gzipped | 6.5, 7.7, 8.6, 9.0, 14.0 KB; `test/size.test.mjs` is stricter |
+| Page load plus first hover | 78,574 bytes. 18 are left |
+| `npm run assets:verify` | 6 CPU seconds |
+| First screen of the website; its fonts | 147,721 bytes; 52,000 bytes |
+| Layout shift when a picture loads or a scene plays | 0 |
+| Package | 10 exports, and `files` is `animation`, `styles`, `skills`, `dist` |
 
-Read `docs/HANDOFF.md` (including the two-commit install-pin rule) and `docs/TESTING.md` before releasing.
+## Add a feature
+
+1. Write the test first, next to the tests of the same module.
+2. Make it optional. Without the new option the old output must stay the same.
+3. Change `src/` or `animation/`, then run the command of the table above.
+4. For a player change, measure the first hover. For a renderer change, look at the output in HTML and in React.
+5. Add the name to `docs/API.md` or `docs/MOTION.md`, a new error to `docs/TROUBLESHOOTING.md`, and a line to `CHANGELOG.md`.
+
+For a new scene, follow "Add an ink scene" in `CONTRIBUTING.md`. The order matters.
+
+## Release
+
+Follow "Release" in `docs/HANDOFF.md`: a release commit, then a pin commit from `node tools/set-install-pin.mjs`. Never squash the two.
+
+## Traps
+
+- `test/pin.test.mjs` is red between the two release commits, and in a clone without the full history.
+- `npm run variants` refuses to finish when the shape file of a scene is older than its SVG. Run `node scripts/analyze-ink-topology.mjs <scene>` first.
+- `npm run build` fails for a new scene until `npm run guide` ran, and `npm run guide` needs the story.
+- The README's code blocks are compiled as strict TypeScript. An import of a story module in a block that starts with a package import fails there, because stories have no types.
+- The installed package lacks `scripts/`, `tools/` and `test/`. Do not name them in text for users of the package.
+- `mask` cannot report a missing file. Test it with the network panel or a screenshot, not with `onError`.
+- A timed browser check on a busy machine fails at random. Wait for an event.
