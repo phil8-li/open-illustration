@@ -725,6 +725,7 @@ const STAGE_SLOTS = {
   quarter: "rotate:90deg;scale:0.8",
   oblique: "transform:rotate(45deg) scale(0.6)",
   askew: "padding:30px 60px",
+  zoomed: "padding:10px",
   // Cards in perspective: a mild and a strong one.
   card: "transform:perspective(800px) rotateY(10deg) rotateX(6deg)",
   deep: "padding:10px 30px;transform:perspective(600px) rotateY(25deg) scale(0.8)",
@@ -777,6 +778,7 @@ function buildStageHtml() {
   .quarter > *, .oblique > * { transform: scale(1.5, 0.9); }
   /* The picture itself is turned, skewed and mirrored, about a corner. */
   .askew > * { rotate: 20deg; scale: -0.8 0.6; transform: skewX(12deg); transform-origin: 30px 10px; }
+  .zoomed > * { zoom: 1.25; }
   .faded { opacity: 0.4; transition: opacity 300ms; }
   .other-mask { mask-image: url(${variantBase}/webp/chats-448w.webp) !important; }
   .red { color: rgb(1, 2, 3); }
