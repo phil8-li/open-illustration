@@ -121,7 +121,7 @@ If a file does not load, the picture stays, one error is logged, and the next pl
 | `getStats()` | `activeRuns`, `pendingBuilds`, `boundSlots`, `destroyed` |
 | `destroy()`, `dispose()` | Ends everything and removes every listener. Both do the same |
 
-`LazyIllustrationPlayer` adds `ensureStoryLoaded(key)`. In your own story, `ctx` is an `IllustrationRun`; its members are in `animation/engine/player.d.mts` with a comment each. Types of `./animation/lazy`: `IllustrationRun`, `IllustrationStory`, `PlayerOptions`, `PlaySlotOptions`, `PlayerStats`, `LazyPlayerOptions`, `AttachAnimationOptions`, `DetachAnimation`, `StoryLoader`.
+`LazyIllustrationPlayer` adds `ensureStoryLoaded(key)`. In your own story, `ctx` is an `IllustrationRun`; its members and the types `RunStage`, `RunState`, `RunEase` and `RunTracks` are in `animation/engine/player.d.mts`. Types of `./animation/lazy`: `IllustrationRun`, `IllustrationStory`, `PlayerOptions`, `PlaySlotOptions`, `PlayerStats`, `LazyPlayerOptions`, `AttachAnimationOptions`, `DetachAnimation`, `StoryLoader`.
 
 `./animation/engine/svg-rig.mjs`, `physics.mjs` and `timeline.mjs` are tools for people who write a story. They have no type declarations. [The engine contract](../animation/engine/README.md) has the format of a story and the craft rules.
 

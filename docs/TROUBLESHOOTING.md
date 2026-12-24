@@ -30,7 +30,9 @@ After each of these the picture is visible again, and the next hover tries again
 | Line starts with | Cause | What to do |
 | --- | --- | --- |
 | `Failed to load story` | The story file is not on the server. Most often a bundler made the page | Pass `storyLoader`, see the [README](../README.md#play-a-scene-on-hover) |
-| `Failed to build stage` | The master SVG or the topology file did not load. The line has the URL and the status | Serve the package's `styles/` folder at `baseUrl`. From another origin, send CORS headers |
+| `Failed to build stage` | The master SVG or the topology file did not load. The line has the URL and the status, `Failed to fetch … 404` | Serve the package's `styles/` folder at `baseUrl`. From another origin, send CORS headers |
+| `Failed to load story` with `must export an animate(stage, ctx) function` | Your `storyLoader` returned another module | Return the story module of the key that it receives |
+| `Failed to build stage` with `Invalid ink SVG` or `Unknown story style` | An edited SVG, or a story of your own with a wrong `style` | Use the published SVG. `style` is `ink`, `filled` or `study` |
 | `Failed to animate`, `Playback of … failed`, `A playback callback failed` | A story, or one of your callbacks, threw | Correct the code in the stack trace |
 
 ## Symptoms without an error
