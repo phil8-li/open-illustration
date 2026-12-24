@@ -48,7 +48,21 @@ To change only the meaning of a scene, do step 5 without `npm run variants`, and
 
 ## Change a drawing that is already published
 
-Do not edit it. Save the new drawing as the next version, for example `welcome-v3`, and change the paths in the three files of step 2. `npm run variants` then stops, because the pictures of the scene changed. Read its list, and accept it with `npm run variants -- --approve welcome`.
+Do not edit the master. Two things happen to hosts, so decide first if a new scene name is better:
+
+- The PNG and WebP names have no version, so old pages and old mail show the new drawing when you publish it.
+- The optimized SVG has a version in its name. The build removes the old one, for example `variants/svg/legal-work-v1.svg`. A host that replaces its folder then breaks old pages that link to it.
+
+1. Save the new drawing as the next version, for example `legal-work-v2.png`, and trace it. Keep the old files.
+2. Change the paths in `catalog.json`, `provenance.json` (with both SHA-256 values), `src/ink-core.ts` and the `src` of the story.
+3. Run `node scripts/analyze-ink-topology.mjs legal-work`. The numbers of the shapes can change, so correct the `rig` of the story.
+4. Run `node scripts/build-animation-manifests.mjs`, `npm run guide` and `npm run build`.
+5. Run `npm run variants`. It stops and lists every picture that changed. Read the list, look at the drawing, and accept it by name:
+
+   ```sh
+   npm run variants -- --approve legal-work
+   npm run assets:verify
+   ```
 
 ## A new style
 
