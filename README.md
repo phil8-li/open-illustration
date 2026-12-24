@@ -6,7 +6,7 @@
 
 ## Who it is for
 
-Product teams and coding agents that need a drawing that follows light and dark themes, in a web page or in an email, from 64 × 48 to 520 × 390 CSS pixels.
+Product teams and coding agents that need the same drawing on a web page, where it follows light and dark themes, and in an email. Frames go from 64 × 48 to 520 × 390 CSS pixels.
 
 It does not do this:
 
