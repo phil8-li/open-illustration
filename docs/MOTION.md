@@ -90,7 +90,7 @@ With `prefers-reduced-motion: reduce` nothing loads and nothing plays. A running
 
 A scene that a hidden tab paused goes on when the tab comes back. If reduced motion or `lowPower` was switched on in the meantime, it ends instead.
 
-If a file does not load, the picture stays, one error is logged, and the next play tries again. If a story, a cleanup or a callback of `onTime`, `onHeld` or `onDone` throws, the error is logged, that run ends and its picture comes back. The other scenes go on.
+If a file does not load, the picture stays, one error is logged, and the next play tries again. A browser can remember a JavaScript file that failed until the page loads again (seen in Chromium 153, not in Chrome 159 and 160). There the picture stays until that load. If a story, a cleanup or a callback of `onTime`, `onHeld` or `onDone` throws, the error is logged, that run ends and its picture comes back. The other scenes go on.
 
 The player keeps at most 64 loaded SVG files, 64 topology files and 64 stories of each `storyLoader`, and drops the one that it used longest ago.
 

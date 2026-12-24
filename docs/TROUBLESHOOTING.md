@@ -25,7 +25,7 @@ These are mistakes in the call, so a retry does not help. Correct the value. Whe
 
 ## Errors that the player logs
 
-After each of these the picture is visible again, and the next hover tries again.
+After each of these the picture is visible again, and the next hover tries again. If that does not help after a JavaScript file failed, load the page again: some browsers remember the failure (seen in Chromium 153).
 
 | Line starts with | Cause | What to do |
 | --- | --- | --- |

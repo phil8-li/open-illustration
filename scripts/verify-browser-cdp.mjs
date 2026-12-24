@@ -1584,7 +1584,8 @@ async function runStageSuite(cdp, origin) {
     expect(cls === 0, `layout shift score of playback: ${cls}`);
     expect(page.network.failed.length + page.network.consoleErrors.length + page.network.pageErrors.length === 0, `errors: ${[...page.network.failed, ...page.network.consoleErrors, ...page.network.pageErrors]}`);
 
-    // The rig cannot load, then can. The picture stays, one error is logged, and the next play works.
+    // The rig cannot load, then can. The picture stays, one error is logged, and the next play works where the browser asks for a failed module again.
+    // Chromium 153 remembers the failure until the page loads again, Chrome 159 does not. A second address of the same file shows which kind this is.
     const retry = await openPage(cdp, { width: 1000, height: 800 });
     let recovery;
     try {
@@ -1595,12 +1596,14 @@ async function runStageSuite(cdp, origin) {
       await retry.evaluate(`void window.__stageApi.open("block-svg")`);
       const blocked = await retry.evaluate(play);
       const logged = retry.network.consoleErrors.length;
+      const probe = `import("/animation/engine/svg-rig.mjs?probe").then(() => true, () => false)`;
+      await retry.evaluate(probe);
       await cdp.send("Network.setBlockedURLs", { urls: [] }, retry.sessionId);
-      recovery = { blocked, logged, after: await retry.evaluate(play) };
+      recovery = { blocked, logged, browserAsksAgain: await retry.evaluate(probe), after: await retry.evaluate(play) };
     } finally {
       await retry.close();
     }
-    expect(!recovery.blocked.played && recovery.blocked.opacity === "1" && recovery.logged === 1 && recovery.after.played, `rig that fails once: ${JSON.stringify(recovery)}`);
+    expect(!recovery.blocked.played && recovery.blocked.opacity === "1" && recovery.logged === 1 && recovery.after.played === recovery.browserAsksAgain && recovery.after.opacity === (recovery.after.played ? "0" : "1"), `rig that fails once: ${JSON.stringify(recovery)}`);
 
     return { pass: failures.length === 0, failures, cases: Object.keys(rows).length, rows, caption, theme, faded, replaced, recovery, cls };
   } finally {
