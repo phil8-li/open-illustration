@@ -18,7 +18,7 @@ function graph(file, seen = new Set()) {
 }
 const total = (...files) => [...files.reduce((seen, file) => graph(file, seen), new Set())].reduce((sum, file) => sum + gzip(file), 0);
 
-/** What a host downloads, in gzipped bytes as shipped. Each limit is the size at the last release plus 3%. */
+/** What a host downloads, in gzipped bytes as shipped. Each limit is at most 3% above the size at the last release. */
 const LIMITS = {
   "./html": 6460,
   "./email": 7855,
