@@ -1,13 +1,19 @@
-# Product Requirements
+# Product requirements
 
 ## User outcome
 
-A product message shows an illustration in a web view and an email. Both use the same catalog version and remain legible when the web client switches light and dark themes independently of the operating system.
+One message shows the same drawing on a web page and in a mail. The drawing stays clear when the page changes between light and dark without the system.
 
 ## Acceptance criteria
 
-- **Asset integrity:** Every published file under `styles/` has an entry in `styles/integrity.json`. Every published raster matches its master SVG pixel for pixel across Node 22, 24, and 26, and variant builds refuse unapproved pixel changes.
-- **Responsive selection and meaning:** Reject a full-size scene in a micro frame and the reverse. Provide deterministic semantic selection (`findIllustrations`) and bandwidth hints (`saveData`) without adding guide data to renderer bundles.
-- **Theme, motion, and failure safety:** Keep `>= 14:1` contrast across all four page/system theme pairs (`delivery: "mask"` or SVG), keep `CLS = 0` during both image loading and hover playback, preserve the host's DOM node during playback, and keep zero idle work at rest, while held, or when hidden.
-- **Independent distribution:** Keep zero runtime dependencies (optional `react >= 18`), verify unpacked `npm pack` archives with and without React, compile strict TypeScript `0.1` and `0.2` consumers, and guard the README install pin against missing exports.
-- **Host ownership:** The host controls placement, asset hosting, alternate text, and version retention. Never delete a published raster URL while old mail still references it.
+| Requirement | Checked by |
+| --- | --- |
+| Every published picture equals its master, on Node 22, 24 and 26, and no build changes a picture without a named approval | `npm run assets:verify`, `test/assets.test.mjs` |
+| A micro scene never fills a large frame, and a full scene never fills a micro frame | `test/catalog.test.mjs` |
+| A question about meaning gives a fixed order, or an empty list when nothing fits | `test/guide.test.mjs` |
+| Contrast of at least 14:1 with `mask` for every pair of page and system theme | Measured, see [Compatibility](COMPATIBILITY.md#themes) |
+| Nothing on the page moves when a picture loads or a scene plays | `npm run test:performance` |
+| The page works without the player, and the player leaves the host's picture alone | `test/stage.test.mjs`, `test/lifecycle.test.mjs` |
+| No runtime dependency, and React only for the React entries | `test/package.test.mjs` |
+
+The host owns placement, file hosting, text alternatives and old files; [Architecture](ARCHITECTURE.md#who-owns-what) has the full list.

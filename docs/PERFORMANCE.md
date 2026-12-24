@@ -1,35 +1,68 @@
-# Performance and Budgets
+# Performance: what was measured, and the budgets
 
-All numbers below are development-machine measurements unless marked otherwise. Baseline measurements were recorded at commit `9844aca3d18df6f3b0fd629c55b59c9b1e354e3a` on an Apple M5 Pro (15 cores, 48 GB RAM), macOS 27.2, Node.js 24.24.0, sharp 0.35.5, and headless Chromium. Post-merge serial benchmark values are filled at release commit time.
+**These are numbers from one development machine, not a promise for a device or a network.** Before: commit `9844aca`. After: commit `aec3ad0`. Machine: Apple M5 Pro, 15 cores, 48 GB, macOS 27.2.1, Node.js 24.24.0, headless Chromium (shell 1243). The machine was busy (load average 42 to 189), so read the times as rough and the bytes and counts as exact. Bytes are gzipped for text files and as stored for pictures.
 
-## Targets and baseline measurements
+## What a visitor downloads
 
-| Metric | Scope | Baseline (`9844aca`) | Target (`0.2.0`) | Measurement command |
+| Input | Before | After | Budget |
+| --- | --- | --- | --- |
+| One scene (`welcome`, 224 px), default `svg` | 31,320 | 31,320 | Same |
+| … `svg-optimized` | 12,019 | 12,019 | Same |
+| … `picture`, 1x / 2x | 4,500 / 6,866 | 4,500 / 6,866 | Same |
+| … `mask`, 1x / 2x | Not there | 4,500 / 6,866 | 4,600 / 7,000 |
+| … `mask` in React with the package code, without React | Not there | 13,012 | 13,200 |
+| `./animation/lazy` on page load | 27,257 | 11,757 | 14,000 |
+| First hover, `ink/welcome` | 48,317 | 66,799 | 67,000 |
+| Page load and first hover together | 75,574 | 78,556 | Before + 3,000 |
+| Website, first screen, desktop and phone | 211,031 | 114,529 | 147,721 |
+
+n = 1 for each, because a byte count does not vary. The default stays `svg`: a smaller default points to files that hosts of 0.1 may not have copied. The rig moved from page load to the first hover, so a page where nobody hovers loads 15,500 bytes less, and a page with a hover loads 2,982 bytes more. Of the website's gain, 26,912 bytes come from its redesign and 69,590 from smaller fonts and later loading.
+
+## What an import costs
+
+| Entry | Before | After | Budget | Minified alone, after |
 | --- | --- | --- | --- | --- |
-| Asset proof CPU time (`pixel-proof-cpu-s`) | algorithm | 243 CPU s (full re-encode) | `<= 6 CPU s` | `npm run assets:verify` |
-| Wrong picture detection (`wrong-picture-caught`) | library | 0 of 1 in `npm test` | 291 of 291 in `npm test` | `npm test` |
-| Cross-Node PNG byte diffs (`build-byte-diff-node26`) | library | 135 files on Homebrew Node 26 | 0 | `npm run variants:check` |
-| Cross-Node pixel diffs (Node 22, Node 26) | library | 0 | 0 | `npm run assets:verify` |
-| Repeat build outputs / CPU time (`build-cpu-s`) | library | 1 distinct / 243 CPU s | 1 distinct / `<= 255 CPU s` | `npm run variants:check` |
-| Integrity ledger coverage (images / motion) | library | 98.5% / 0% | 100% / 100% | `npm run assets:verify` |
-| Hover layout shift (`shift-hover-px` / `cls-hover`) | browser | 286 px / 0.0154 | 0 px / 0 | `node scripts/verify-browser-cdp.mjs --only stage` |
-| Lazy player initial import (`import-animation-lazy-bytes`) | library | 27,257 B (gzip) | `<= 14,000 B` | External payload harness (not in this repository) |
-| First hover extra transfer (`motion-first-hover-bytes`) | browser | 48,317 B | `<= 67,000 B` (load + hover delta `<= +3,000 B`) | External browser harness (not in this repository) |
-| Idle frames (at rest, held, offscreen, hidden, removed) | browser | 0 frames / 2 s | 0 frames / 2 s | External browser harness (not in this repository; lifecycle teardown tested by `node --test test/lifecycle.test.mjs`) |
-| Mask contrast across 4 page/OS theme pairs (`theme-contrast-min-mask`) | browser | n/a (`picture`: 1.17:1) | `>= 14:1` | External browser harness (not in this repository) |
-| One 224 px scene, `delivery: "mask"` (1x / 2x) | browser | n/a (default SVG: 31,320 B) | `<= 4,600 B` / `<= 7,000 B` | External browser harness (not in this repository) |
-| Semantic metadata coverage (`metadata-coverage`) | library | 0% | 100% | `npm run guide:check` |
-| Subpath import sizes (`./html`, `./email`, `./react`, `./catalog`) | library | 5,664 / 7,021 / 7,568 / 4,171 B | `<= 6,500 / 7,700 / 8,600 / 9,000 B` | External payload harness (not in this repository) |
-| Specimen first screen, desktop & phone (gzip) | browser | 211,031 B | `<= 147,721 B` (`-30%`) | External browser harness (not in this repository) |
-| Specimen font bytes (`Inter` + `Instrument Sans`) | browser | 104,740 B | `<= 52,000 B` (measured: `50,040 B`) | `ls -l site/fonts/*.woff2` |
-| Specimen first-screen CLS (desktop / phone) | browser | 0 / 0 | `<= 0.01` | External browser harness (not in this repository; live-site CLS checked by `node scripts/verify-browser-cdp.mjs`) |
+| `./html` | 5,664 | 6,272 | 6,500 | 4,271 |
+| `./email` | 7,021 | 7,627 | 7,700 | 3,931 |
+| `./react`, without React | 7,568 | 8,512 | 8,600 | 4,393 |
+| `./catalog` | 4,171 | 8,693 | 9,000 | 6,320, or 3,008 for `selectIllustrationVariant` only |
+| `./animation/lazy` | 27,257 | 11,757 | 14,000 | 6,708 |
 
-Rows marked "External ... harness (not in this repository)" were measured with a separate benchmark harness that is not shipped inside this repository and cannot be reproduced by running a single repository script alone. Repository scripts (`npm run assets:verify`, `npm test`, `npm run variants:check`, `npm run guide:check`, `node scripts/verify-browser-cdp.mjs`, and `ls -l site/fonts/*.woff2`) verify the contracts and measurements for every other row.
+`test/size.test.mjs` fails when an entry grows more than 3%. Run it with `node --test test/size.test.mjs`. The last column is esbuild 0.25.12 with one import.
 
-## Trade-offs and targets intentionally left unchanged
+## What happens in the page
 
-- **Default `delivery: "svg"` stays at 31,320 B:** Changing the default URL from `artwork/*.svg` to `variants/svg/*.svg` would return 404 for existing hosts that copied only `artwork/*.svg`. Use `delivery: "mask"` (`4,500 B` at 1x, `-86%`) or `delivery: "svg-optimized"` (`12,019 B`, `-62%`) to cut payload.
-- **Hero artwork on the specimen site stays `svg-optimized` (30,819 B):** The three hero plates render at `302` to `368 px` (`2x` needs `800w` WebP files totaling `39,980 B`), so WebP would increase hero bytes. The `-30%` first-screen reduction comes from font subsetting (`-54,700 B`) and lazy rig loading (`~-17 KB`).
-- **`motion-first-hover-bytes` rises by ~17 KB:** Moving `svg-rig.mjs` and `physics.mjs` off initial page load shifts those bytes to the first pointer hover. Total bytes across initial load plus first hover stay within `+3,000 B` of `75,574 B`.
-- **Software raster frame interval at 100 simultaneous scenes (`33.3 ms` median):** Script time is `0.7 ms` per frame; the remaining cost is software SVG rasterization of 14,750 DOM nodes in headless Chromium without a GPU.
-- **Hero decorative shader (`120 frames / 2 s` on desktop):** Runs only on desktop while the hero is visible with motion enabled; drops to `0` frames on phone, offscreen scroll, hidden tabs, and `prefers-reduced-motion: reduce`.
+| Metric | Input, n | Before | After | Budget |
+| --- | --- | --- | --- | --- |
+| Text below the card moves on hover | 224 px scene in a 600 px card, 1 | 286 px | 0 px | 0 |
+| Layout shift score on hover | Same, 1 | 0.0154 | 0 | 0 |
+| Frames at rest, held, off screen, hidden or removed | 2 s each, 1 | 0 | 0 | 0 |
+| Script time per frame, 100 scenes at once | 60 frames, median | 0.7 ms | 0.6 ms | 0.9 ms |
+| Time between frames, 100 scenes at once | 79 frames, median | 33.3 ms | 66.7 ms | None |
+| After 10,000 times attach, play and detach | 1 | Not run | 0 nodes, 0 listeners, heap +166 KB | 0, 0, 1 MB |
+
+The time between frames did not improve. It is software painting in a browser without a graphics card, and the load average was 189 after and 42 before, so the two values do not compare. Nobody measured it on a quiet machine or on a phone.
+
+## What a maintainer waits for
+
+| Metric | n | Before | After | Budget |
+| --- | --- | --- | --- | --- |
+| Proof of all 291 pictures, CPU time | 1 before, 5 after, median | 247.51 s | 3.18 s | 6 s |
+| Full build of all pictures, CPU time | 3, median | 243.13 s | 207.62 s | 255 s |
+| Swapped pictures that the tests catch | 1 before, 291 after | 0 | 291 | 291 |
+| Files that differ on Homebrew Node 26 | 292 files | 135 | 0 | 0 |
+
+Before, a full build was the only proof.
+
+## Measure again
+
+These commands are in the repository and need no other tool. The browser commands need Chrome or Chromium.
+
+```sh
+node --test test/size.test.mjs                                           # imports
+node scripts/verify-browser-cdp.mjs --only firstPaintBytes,liveSite,stage # one scene, the website, layout on hover
+node scripts/verify-browser-cdp.mjs --only soak --cycles 10000           # nodes, listeners, heap
+/usr/bin/time -p npm run assets:verify                                   # proof: add user and sys
+```
+
+The first hover, the frame times and the website's first screen come from a separate benchmark program that is not in this repository, so you cannot repeat those three rows with one command here.

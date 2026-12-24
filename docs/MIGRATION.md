@@ -1,37 +1,34 @@
-# Migration Guide (0.1 to 0.2 and Back)
+# Migration between 0.1 and 0.2
 
-## Upgrading from 0.1.0 to 0.2.0
+## Upgrade
 
-All API changes in `0.2.0` are additive. Existing callers written for `0.1.0` compile and run without code changes.
+1. Run the install command of the [README](../README.md#install).
+2. Copy `styles/command-space-ink/variants/` to your server again. All 134 PNG files have new bytes, with the same names and the same pixels. If you serve `styles/` for the player, copy the whole folder.
+3. Look at the three points below. Other calls of 0.1 give the same output, byte for byte.
 
-### What changes automatically
+| Changed by itself | Who must act |
+| --- | --- |
+| **The fallback of a light PNG.** `fallbackSrc` for `format: "png"` with `tone: "light-ink"` (also from `./email`) is now a transparent light PNG. Before, it was a dark drawing on white paper | Hosts that compare the URL. `masterRasterSrc` still has the old file |
+| **The playing scene lies over your picture.** Before, your picture left the page while the scene played | Hosts with CSS or code for the slot's children during playback. The stage has `data-fx-active="true"`. A clone of the picture that you make during playback needs `clone.style.removeProperty("opacity")` |
+| **New digests** for the PNG files, now with an sRGB mark. They are 0.23% larger in total | Hosts that keep their own checksums |
 
-1. **PNG variant bytes (134 files, 0 changed pixels):**
-   - `styles/command-space-ink/variants/png/*.png` are now compressed with `pako` 2.1.0 and include an `sRGB` chunk (`0`).
-   - All 134 PNG files have new SHA-256 digests and +0.23% total size, with **0 changed pixels** and **unchanged filenames and URLs**.
-   - Hosts that mirror `styles/command-space-ink/variants/` should sync the updated directory alongside `styles/integrity.json`. Sent email referencing existing URLs keeps working without changes.
-2. **Dark-page PNG `fallbackSrc`:**
-   - `selectIllustrationVariant(ref, { format: "png", tone: "light-ink" }).fallbackSrc` (also returned by `renderEmailIllustrationHtml` with `tone: "light-ink"`) now points to the next larger (or next smaller at the widest step) transparent light-ink PNG variant instead of the opaque white-paper dark-ink master PNG.
-   - `tone: "ink"` keeps the master PNG as `fallbackSrc`, and `masterRasterSrc` is unchanged for all calls.
-3. **Overlay animation stage:**
-   - The motion player no longer removes the static node from the slot during playback; instead it inserts the animated `<svg data-fx-active="true" aria-hidden="true">` as the first child and sets inline `opacity: 0` on the static node.
-   - If host code clones `slot._oiStaticNode` while an animation is playing (for example, a preview drawer), call `clone.style.removeProperty("opacity")` on the clone.
+Then use what is new, if you want it: `delivery: "mask"`, `saveData`, `lowPower` and `findIllustrations`. The [changelog](../CHANGELOG.md) has the full list.
 
-### Opt-in improvements to adopt
+## Go back to 0.1
 
-- **Theme-safe small web delivery:** switch from `delivery: "picture"` to `delivery: "mask"` (requires serving `variants/webp/` same-origin or with CORS) to follow page-level light/dark toggles and forced colours at `4.5 KB` (1x) / `6.9 KB` (2x).
-- **Data-saver and low-power hints:** pass `saveData: true` to `selectIllustrationVariant` / `renderIllustrationHtml` / `<Illustration>`, and `lowPower` to `attachIllustrationAnimation` / `createLazyIllustrationPlayer` / `IllustrationMotionPlayer`.
-- **Semantic scene selection:** import `findIllustrations`, `illustrationGuide`, `illustrationContexts`, `illustrationIntents`, and `illustrationEmotions` from `@phil8-li/open-illustration/catalog`.
-- **TypeScript animation imports:** `@phil8-li/open-illustration/animation` and `@phil8-li/open-illustration/animation/engine/player.mjs` now ship `.d.mts` declarations automatically.
-- **Asset verification:** run `npm run assets:verify` in CI or local scripts to prove every published raster against its master SVG in a few CPU seconds.
+1. Remove the new names from your code: `delivery: "mask"`, `saveData`, `lowPower`, `findIllustrations`, `illustrationGuide`, `illustrationContexts`, `illustrationIntents`, `illustrationEmotions`, and types that you import from `./animation`.
+2. Install the last commit of 0.1:
 
-## Downgrading from 0.2.0 to 0.1.0
+   ```sh
+   npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a
+   ```
 
-1. Remove calls to new `0.2.0` options and exports (`delivery: "mask"`, `saveData`, `lowPower`, `findIllustrations`, `illustrationGuide`, `illustrationContexts`, `illustrationIntents`, `illustrationEmotions`).
-2. Reinstall the `0.1.0` commit tarball.
-3. HTML already rendered with `delivery: "mask"` points to `variants/webp/*.webp` URLs that already exist in `0.1.0`, so cached markup continues to render.
-4. `0.1.0` ignores `styles/integrity.json` and `styles/command-space-ink/guide.json`.
+3. Keep the files on your server, or copy those of 0.1 again. Both work.
 
-## Rollback
+Pages and mail that you already made with 0.2 keep their pictures, also with `mask`: every file name of 0.2 exists in 0.1. This was checked with 4,320 renders.
 
-There is no stored user data or database schema. To roll back a release commit, revert the merge commit and reinstall the prior pinned tarball. Under Node 24, running the `0.1.0` variant build script reproduces the prior `0.1.0` PNG bytes.
+## Undo a release as a maintainer
+
+The package stores no user data, so there is nothing to convert. Revert the merge commit, run `node tools/set-install-pin.mjs <last good commit>`, and commit. Do not delete the bad commit: people who installed it still need it.
+
+The build of 0.1 makes the same bytes again only with Node 22 or 24. With Homebrew Node 26, its PNG files differ in bytes and not in pixels.

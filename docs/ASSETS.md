@@ -1,6 +1,6 @@
 # Asset Pipeline and Integrity Verification
 
-Every illustration published under `styles/` has a recorded SHA-256 digest in `styles/integrity.json`, and every published picture is proved directly against its master SVG.
+This page is for maintainers: how the pictures are made, and how the proof works. To add a scene, follow [Contributing](../CONTRIBUTING.md#add-an-ink-scene).
 
 ## Layout
 

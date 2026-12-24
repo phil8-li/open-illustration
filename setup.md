@@ -52,14 +52,15 @@ Then open `http://localhost:8095/` (all 28 scenes) or `http://localhost:8095/ani
 
 ## 3. Serve static SVG files from a same-origin path (Option A)
 
-Copy the Ink SVGs from `node_modules` into your app's public static directory (replace `public/illustrations` with your framework's static folder):
+Copy the Ink SVGs and their smaller variants from `node_modules` into your app's public static directory (replace `public` with your framework's static folder):
 
 ```sh
 mkdir -p public/illustrations
 cp node_modules/@phil8-li/open-illustration/styles/command-space-ink/artwork/*.svg public/illustrations/
+cp -R node_modules/@phil8-li/open-illustration/styles/command-space-ink/variants public/illustrations/
 ```
 
-For responsive rasters, `delivery: "mask"`, or email templates, copy `styles/command-space-ink/variants/` alongside `artwork/` (transparent 2x PNGs for email are 1 to 19 KB up to size spot, and up to 35 KB for hero and canvas; the 1448 x 1086 PNG masters in `artwork/` are opaque and up to 665 KB). If you use the interactive animation engine (`IllustrationMotionPlayer` or `attachIllustrationAnimation`), also serve `styles/command-space-ink/animation/topology/*.json` (and `styles/command-space-filled/archive/*.svg` or `styles/interface-studies/banner-in-context.svg` if animating those families) under the matching `baseUrl` structure.
+`delivery: "mask"`, `"picture"`, `"img"`, `"svg-optimized"` and email read the `variants` folder. The default `"svg"` reads the SVG files. Do not serve the 1448 x 1086 PNG masters in `artwork/` by default: they are opaque and up to 665 KB.
 
 ## 4. Render an illustration
 
@@ -81,14 +82,14 @@ import { Illustration, MicroSpotIllustration } from "@phil8-li/open-illustration
 export function EmptyState() {
   return (
     <>
-      <Illustration name="welcome" size="spot" assetBase="/illustrations" />
-      <MicroSpotIllustration action="add-note" assetBase="/illustrations" />
+      <Illustration name="welcome" size="spot" delivery="mask" assetBase="/illustrations" />
+      <MicroSpotIllustration action="add-note" delivery="mask" assetBase="/illustrations" />
     </>
   );
 }
 ```
 
-Valid Ink `size` tokens: `micro-spot` (64 px, micro-spot assets only), `inline` (112 px), `compact` (160 px), `spot` (224 px default), `hero` (400 px), `canvas` (520 px). `Illustration` applies `color: var(--foreground)` automatically.
+Valid Ink `size` tokens: `micro-spot` (64 px, micro-spot assets only), `inline` (112 px), `compact` (160 px), `spot` (224 px default), `hero` (400 px), `canvas` (520 px). `Illustration` applies `color: var(--foreground)` automatically. `mask` downloads 4.5 KB for this scene instead of 31 KB. Leave it out on pages that people print or save as a PDF on macOS.
 
 ### React (archived Command Space Filled)
 
@@ -106,19 +107,29 @@ export function LegacyWelcome() {
 
 Archived Filled names: `welcome`, `first-project`, `artifacts`, `team`. Valid sizes: `compact` (160 px), `spot` (224 px), `hero` (400 px). Note that standalone SVGs in `styles/command-space-filled/archive/*.svg` require `--workspace-theme-color` or `--sem-background-inverse` to be defined on a parent because they omit a fallback hex color.
 
-### Interactive hover animation (vanilla ES modules)
+### Hover animation
 
-```js
-import { storiesByKey } from "./animation/index.mjs";
-import { IllustrationMotionPlayer } from "./animation/engine/player.mjs";
+The player loads files when a pointer arrives, so serve the whole `styles/` folder:
 
-const player = new IllustrationMotionPlayer(storiesByKey, { baseUrl: "." });
-const host = document.querySelector("[data-fx-host]");
-const slot = document.querySelector("[data-fx-slot]");
-const unbind = player.bindHost(host, slot, "ink/welcome");
+```sh
+mkdir -p public/open-illustration
+cp -R node_modules/@phil8-li/open-illustration/styles public/open-illustration/
 ```
 
-The player waits 50 ms on pointer hover (never hover-triggered on touch), reverses held stories at 1.4x on leave, restores unmodified static SVG at rest, and pauses automatically under `prefers-reduced-motion: reduce`.
+```js
+import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
+
+// host reacts to the pointer; slot is the element that directly holds the picture
+const host = document.querySelector("[data-fx-host]");
+const slot = document.querySelector("[data-fx-slot]");
+const detach = attachIllustrationAnimation(host, slot, "ink/welcome", {
+  baseUrl: "/open-illustration",
+  // A bundler such as Vite or esbuild needs this line, because it cannot see a computed path.
+  storyLoader: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs"),
+});
+```
+
+Call `detach()` when the element goes away. The scene starts after the pointer rests for 50 ms. Touch does not start it. A scene that holds its last pose goes back at 1.4x speed when the pointer leaves. Nothing loads or plays with `prefers-reduced-motion: reduce`.
 
 ## 5. Optional: load the bundled AI agent skills
 
@@ -151,8 +162,8 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | Export subpath | Target | Runtime | Contents |
 | --- | --- | --- | --- |
 | `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
-| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> with zero-CLS framing and saveData |
-| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
+| `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> in a reserved 4:3 frame, with saveData |
+| `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |

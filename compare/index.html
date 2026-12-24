@@ -975,13 +975,13 @@
               <th scope="row"><code>./html</code></th>
               <td><code>./dist/html.js (+ .d.ts)</code></td>
               <td>Any JS runtime, no React</td>
-              <td>renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive &lt;picture&gt;, and &lt;img&gt; with zero-CLS framing and saveData</td>
+              <td>renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive &lt;picture&gt;, and &lt;img&gt; in a reserved 4:3 frame, with saveData</td>
             </tr>
             <tr>
               <th scope="row"><code>./email</code></th>
               <td><code>./dist/email.js (+ .d.ts)</code></td>
               <td>Any JS runtime, no React</td>
-              <td>renderEmailIllustrationHtml for table/img email-safe transparent 2x PNG output (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles</td>
+              <td>renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles</td>
             </tr>
             <tr>
               <th scope="row"><code>./react</code></th>
@@ -1045,20 +1045,20 @@
             <tr>
               <th scope="row">Plain HTML and static sites</th>
               <td>Serve SVGs from a same-origin path and mount &lt;svg&gt;&lt;use href=&quot;.../file.svg#ink&quot;/&gt;&lt;/svg&gt; or inline SVG</td>
-              <td>Import IllustrationMotionPlayer from animation/engine/player.mjs with ES modules</td>
+              <td>Call attachIllustrationAnimation from animation/lazy.mjs</td>
               <td>Requires HTTP/HTTPS for SVG &lt;use&gt; and fetch() (not file://)</td>
             </tr>
             <tr>
               <th scope="row">React 18+ (Next.js, Vite, Remix)</th>
               <td>Import Illustration from @phil8-li/open-illustration/react or LegacyIllustration from .../react/filled</td>
-              <td>Mount static SVG in a slot element and bind IllustrationMotionPlayer inside useEffect</td>
+              <td>Put the scene in a slot element and call attachIllustrationAnimation inside useEffect</td>
               <td>Both entry points include &quot;use client&quot;; pass assetBase pointing to hosted Ink SVGs</td>
             </tr>
             <tr>
               <th scope="row">Email and static raster outputs</th>
-              <td>Use @phil8-li/open-illustration/email for table-safe transparent 2x PNGs (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit width and height</td>
+              <td>Use @phil8-li/open-illustration/email for an HTML table with a transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit width and height</td>
               <td>Static raster only</td>
-              <td>Verified pixel-for-pixel against master SVGs in styles/integrity.json</td>
+              <td>No real mail client was tested. The PNG files match the master SVGs pixel for pixel</td>
             </tr>
             <tr>
               <th scope="row">AI coding and design agents</th>

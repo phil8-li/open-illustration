@@ -1,6 +1,6 @@
 # API: choose a scene and show it
 
-This page covers `./catalog`, `./html`, `./email` and `./react`. Each entry has full types in `dist/`. `./catalog`, `./html` and `./email` need no React.
+This page has every public name of `./catalog`, `./html`, `./email`, `./react` and `./react/filled`. The animation entries are in [Motion](MOTION.md). All types are in `dist/*.d.ts`. `./catalog`, `./html` and `./email` need no React.
 
 ## Find a scene by meaning
 
@@ -27,12 +27,12 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 - `text` ranks. It removes scenes only when the query has no `context`, `intent` or `emotion`: a search for a word that no scene knows then returns `[]`.
 - `reasons` also names the words that did not match. Read it before you trust a result: `{ context: "empty", text: "inbox" }` returns empty-state scenes, and each one says `does not match the word "inbox"`.
 - Matching is by whole word. Case, common words such as "the" and one final "s" do not count. There are no synonyms and no other languages.
-- A wrong word, type, field name, `limit` or options value throws an error that lists what is allowed. `illustrationContexts`, `illustrationIntents` and `illustrationEmotions` hold the same lists for tools.
+- A wrong word, type, field name, `limit` or options value throws an error that lists what is allowed.
 - An empty list means that no drawing fits. **No drawing shows waiting or failure, so `loading` and `error` always return `[]`.** Show text, not a scene with another meaning.
 
 ### What the catalog knows about a scene
 
-`illustrationGuide[name]` has the fields below, and `getCatalogManifest().assets` has the same fields next to the title, format and sizes. The JSON source is `styles/command-space-ink/guide.json`.
+`illustrationGuide[name]` has these fields. `getCatalogManifest().assets` has them too, next to the title, format and sizes.
 
 | Field | Meaning | Origin |
 | --- | --- | --- |
@@ -46,11 +46,54 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 
 The library never uses `alt` by itself. A scene beside text that says the same thing is decoration, so the host decides.
 
-To change a meaning, edit `guide.json`. Keep every word of the scene's name in its keywords or title, so that a search for the name finds it. Then run `node scripts/build-guide.mjs` and `npm run build`. `node scripts/build-guide.mjs --check` fails when the generated module is out of date.
+## Pick a file yourself
 
-`./html`, `./email` and `./react` do not load the meaning data.
+The renderers below call `selectIllustrationVariant` for you. Call it when you write your own markup.
 
-## Show a scene
+```js
+import { selectIllustrationVariant, buildIllustrationSrcSet } from "@phil8-li/open-illustration/catalog"
+
+selectIllustrationVariant("doorway", { dpr: 2 }).src // "/illustrations/variants/webp/welcome-448w.webp"
+buildIllustrationSrcSet("welcome").sizes // "(max-width: 224px) 100vw, 224px"
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `size` | `micro-spot` for a micro scene, else `spot` | The frame. A micro scene takes only `micro-spot`, and a full scene never does |
+| `targetWidth` | The width of `size` | CSS pixels, rounded to a whole number. Micro scenes: up to 96. Full scenes: from 73. Another width throws |
+| `dpr` | `1` | Screen density, kept between 1 and 4 |
+| `saveData` | `false` | Density 1, and no larger file is offered |
+| `format` | `"auto"` (WebP) | `svg`, `svg-optimized`, `webp` or `png` |
+| `tone` | `"ink"` | `ink` or `light-ink` |
+| `assetBase` | `"/illustrations"` | Where you serve the files of `styles/command-space-ink/artwork/` |
+| `variantBase` | `assetBase` + `/variants` | Where you serve the files of `styles/command-space-ink/variants/` |
+
+The result has `src`, `fallbackSrc`, `masterRasterSrc`, `displayWidth`, `displayHeight`, `naturalWidth`, `naturalHeight`, `dpr`, `mediaFormat`, `tone`, `size`, `format`, `name`, `id`, `resolvedFromAlias`, `license` and `catalogVersion`.
+
+| Selected file | `fallbackSrc` |
+| --- | --- |
+| SVG or WebP | The transparent PNG with the same tone and width |
+| PNG, `tone: "ink"` | The PNG master: dark ink on opaque paper, 101 to 665 KB |
+| PNG, `tone: "light-ink"` | The next larger transparent light PNG, or the next smaller one for the largest width |
+
+`buildIllustrationSrcSet(ref, options)` returns `{ srcSet, sizes }` for `webp` (default) or `png`.
+
+The other names of `./catalog`:
+
+| Name | What it is |
+| --- | --- |
+| `illustrationCatalog`, `illustrationNames`, `illustrationAsset(ref)` | The 23 ink scenes, their names, and one entry |
+| `illustrationAliases`, `resolveIllustrationName(text)` | Other names for a scene; the function checks untyped input and throws for an unknown name |
+| `illustrationWidths`, `illustrationSizeFor(ref, size?)` | Frame widths; the function gives the size or throws when the composition does not allow it |
+| `illustrationVariantWidths`, `illustrationFormatFor(ref)` | Raster widths for each composition; the composition of a scene |
+| `microSpotIllustrations`, `isMicroSpotIllustration(ref)` | The two card actions and their scenes |
+| `illustrationContexts`, `illustrationIntents`, `illustrationEmotions` | The allowed words, for menus and tools |
+| `getCatalogManifest()` | All of the above as one object that you can write as JSON |
+| `CATALOG_VERSION`, `CATALOG_SCHEMA_VERSION`, `CATALOG_LICENSE` | `"1.1.0"`, `1`, `"MIT"` |
+
+Types: `IllustrationName`, `IllustrationAlias`, `IllustrationRef`, `IllustrationSize`, `IllustrationFormat`, `IllustrationMediaFormat`, `IllustrationTone`, `IllustrationVariant`, `IllustrationVariantOptions`, `IllustrationManifestAsset`, `MicroSpotAction`, `IllustrationContext`, `IllustrationIntent`, `IllustrationEmotion`, `IllustrationDensity`, `IllustrationGuideEntry`, `IllustrationQuery`, `IllustrationMatch`. A name that JavaScript exports without a type, such as `widthFits`, is internal.
+
+## Show a scene in HTML
 
 ```js
 import { renderIllustrationHtml } from "@phil8-li/open-illustration/html"
@@ -61,58 +104,89 @@ const { html } = renderIllustrationHtml({
 })
 ```
 
-```jsx
-import { Illustration } from "@phil8-li/open-illustration/react"
+`renderIllustrationHtml` takes the options of `selectIllustrationVariant` without `format`, and these (type `IllustrationHtmlOptions`):
 
-export const EmptyNotes = () => <Illustration name="note-taking" delivery="mask" label="A pen on a notepad" />
-```
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `name` | required | A scene or an alias |
+| `delivery` | `"svg"` | `mask`, `picture`, `img`, `svg-optimized` or `svg`. The [README](../README.md#choose-a-delivery) says which one to use |
+| `darkTone` | `"light-ink"` | `picture` only. `"none"` removes the files for a dark system |
+| `alt`, `decorative` | none, `false` | Without `alt`, or with `decorative: true`, the scene is hidden from assistive technology |
+| `loading`, `decoding` | `"lazy"`, `"async"` | `picture` and `img` only |
+| `caption` | none | Puts the scene in a `<figure>` |
+| `fallbackText` | none | Written as `data-fallback-text`. No script is written |
+| `className`, `id` | none | On the outer element |
 
-Copy `styles/command-space-ink/artwork/` to `assetBase` and `styles/command-space-ink/variants/` to `variantBase`.
+It returns `html`, `width`, `height`, `src`, `fallbackSrc`, `decorative`, `alt` and `variant`. Text and URLs are escaped.
 
-| `delivery` | Bytes for "welcome" at 224 px, 1x / 2x | Colour | Other origin | Lazy | Reports a failed file |
-| --- | --- | --- | --- | --- | --- |
-| `svg` (default) | 31,320 | Text colour | No | No | React only, in some browsers |
-| `svg-optimized` | 12,019 | Text colour | No | No | React only, in some browsers |
-| `mask` | 4,500 / 6,866 | Text colour | With CORS headers | No | No |
-| `picture` | 4,500 / 6,866 | System theme | Yes | Yes | Yes |
-| `img` | 5,319 at 1x and at 2x without `dpr` | Fixed by `tone` | Yes | Yes | Yes |
-
-"Text colour" is the inherited `color` in HTML and `var(--foreground)` in React. SVG sizes are gzipped.
-
-### `mask`
-
-The WebP file is a CSS mask over `currentColor`. The drawing has the page's text colour, whatever the system theme is, and it follows forced colours (checked in Chromium).
+### Rules for `mask`
 
 - Serve the files from the same origin, or send `Access-Control-Allow-Origin`. Without it the browser draws nothing.
-- CSS masks have no error event. If the file is missing, the frame stays empty and keeps its size. `fallback`, `onError`, `loading`, `decoding` and `darkTone` do nothing. `fallbackText` is still written as `data-fallback-text`.
+- CSS masks have no error event. If the file is missing, the frame stays empty and keeps its size. `loading`, `decoding` and `darkTone` do nothing.
 - The HTML needs its inline styles. If a content security policy blocks them, the scene has no size and draws nothing.
-- The markup is a frame and one `<span>` inside it that holds the paint. `className` and `id` go on the frame, so a class can set the colour. Forced colours still replace that colour.
-- `tone: "light-ink"` paints `#f4ecde`, as `svg` does. Without a `tone` the text colour is used.
-- Do not use it on a page that people print or save as a PDF on macOS. Chrome writes a correct PDF, but Preview and other macOS tools draw it as a dark box, and a PDF that WebKit exports has the same box. Use `svg` or `picture` there: both print correctly.
-- The animation entries work with it. They load the master SVG as well when the scene first plays.
+- `className` and `id` go on the frame, so a class can set the colour. Forced colours still replace that colour.
+- Without a `tone` the text colour is used. `tone: "light-ink"` paints `#f4ecde`, as `svg` does.
+- Chrome writes a correct PDF, but Preview and other macOS tools draw it as a dark box, and a PDF that WebKit exports has the same box. `svg` and `picture` print correctly.
 
-### `picture` and the page theme
+### The page theme and `picture`
 
-`picture` can only ask for the *system* theme. When the page has its own theme and the two differ, the contrast is 1.17:1 and the drawing is almost invisible. Use `mask`, or `darkTone: "none"` on a page that is always light, or `tone: "light-ink"` on a page that is always dark.
+`picture` can only ask for the *system* theme. The [contrast table](COMPATIBILITY.md#themes) shows what happens when the page has another theme.
 
 ### `saveData`
 
-`saveData: true` uses density 1 and offers no larger file, in every delivery. In React, a `picture` that failed tries again when `saveData` turns on. The library does not read the network state. Pass it from the `Save-Data` request header on a server, or from the browser:
+The library does not read the network state. Pass it from the `Save-Data` request header on a server, or from the browser:
 
 ```js
 const saveData = navigator.connection?.saveData === true
 ```
 
-### Fallback files
+## Show a scene in React
 
-Every result has `src`, `fallbackSrc` and, on the variant, `masterRasterSrc`.
+```jsx
+import { Illustration, MicroSpotIllustration } from "@phil8-li/open-illustration/react"
 
-| Selected file | `fallbackSrc` |
+export const EmptyNotes = () => <Illustration name="note-taking" delivery="mask" label="A pen on a notepad" />
+export const AddNote = () => <button><MicroSpotIllustration action="add-note" /> Add a note</button>
+```
+
+| Name | What it does |
 | --- | --- |
-| SVG or WebP | The transparent PNG with the same tone and width |
-| PNG, `tone: "ink"` | The PNG master: dark ink on opaque paper, 101 to 665 KB |
-| PNG, `tone: "light-ink"` | The next larger transparent light PNG, or the next smaller one for the largest width |
+| `Illustration` | One scene. Takes `name`, `size`, `targetWidth`, `assetBase`, `variantBase`, `delivery`, `tone`, `darkTone`, `dpr`, `saveData`, `loading`, `decoding` as above |
+| `MicroSpotIllustration` | The same, with `action` (`create-project` or `add-note`) in place of `name` and `size` |
+| `IllustrationFrame` | An empty 4:3 frame with the same size, for a loading state. Props `size`, `children` |
 
-## Widths
+The entry also exports `illustrationNames`, `illustrationCatalog`, `illustrationAsset`, `illustrationSizeFor`, `microSpotIllustrations`, and the types `IllustrationProps`, `MicroSpotIllustrationProps`, `MicroSpotAction`, `IllustrationName`, `IllustrationRef` and `IllustrationSize`.
 
-`targetWidth` is rounded to a whole CSS pixel. A micro scene is legal up to 96 px and a full scene from 73 px. Another width throws a `RangeError` that names the query for scenes that fit. The alias `empty-notes` is a micro scene; for a 320 px card use `findIllustrations({ context: "empty", targetWidth: 320, text: "notes" })`.
+`label` is the accessible name; without it the scene is decoration. `fallback` is shown and `onError` is called once when a file fails. `mask` uses neither, and for the two SVG deliveries it depends on the browser.
+
+In React the text colour is `var(--foreground)`. A `picture` that failed tries again when `saveData` turns on.
+
+### The filled archive
+
+```jsx
+import { LegacyIllustration } from "@phil8-li/open-illustration/react/filled"
+
+export const Team = () => <LegacyIllustration name="team" size="hero" label="Three people at one table" />
+```
+
+`LegacyIllustration` takes `name` (`welcome`, `first-project`, `artifacts`, `team`), `size` (`compact`, `spot`, `hero`), `label` and `texture`. The drawing is inline SVG in the colour `--workspace-theme-color`, then `--sem-background-inverse`, then `#22303F`. The entry also exports `IllustrationFrame`, `illustrationNames` and the types `IllustrationName` and `IllustrationSize`.
+
+## Write a scene for email
+
+`renderEmailIllustrationHtml` writes one table with one PNG (type `EmailIllustrationOptions`):
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `name`, `assetBase` | required | `assetBase` must be an absolute `http://` or `https://` URL |
+| `variantBase` | `assetBase` + `/variants` | Absolute too |
+| `size`, `width` | As above | `width` has the meaning of `targetWidth` |
+| `dpr` | `2` | Density of the PNG |
+| `tone` | `"ink"` | Use `light-ink` with a dark `backgroundColor` |
+| `surface` | `"paper-card"` | `paper-card` paints `backgroundColor`; `transparent` paints nothing |
+| `backgroundColor` | `"#fdfbf6"` | `#` and 3 or 6 hexadecimal digits |
+| `padding`, `borderRadius` | `0`, `0` | Pixels, not negative |
+| `align` | `"center"` | `left`, `center` or `right` |
+| `alt`, `decorative`, `caption` | none | As in HTML |
+| `allowRelativeUrl` | `false` | `true` allows a relative base, for a local preview |
+
+It returns the fields of `renderIllustrationHtml`, and `naturalWidth` and `naturalHeight`.

@@ -1,45 +1,60 @@
 # Architecture
 
-Open Illustration separates static artwork, variant generation, semantic discovery, HTML/email/React renderers, and interactive browser animation into independent modules with zero runtime dependencies.
-
-## Modules
-
-- **`src/ink-core.ts`**: Versioned `v1.1.0` Ink catalog, compatible aliases, micro-spot vs non-micro frame enforcement, DPR/width variant selection (`saveData` support), and `srcset` builders. Pure TypeScript, no I/O, no React, no guide data.
-- **`src/ink-catalog.ts` (`./catalog`)** and **`src/ink-guide.ts`**: `src/ink-catalog.ts` re-exports `src/ink-core.ts` and `src/ink-guide.ts`, and attaches semantic guide fields to `getCatalogManifest()`. `src/ink-guide.ts` loads `src/ink-guide-data.ts` and implements `illustrationGuide`, `illustrationContexts`, `illustrationIntents`, `illustrationEmotions`, and `findIllustrations`. See [API reference](API.md).
-- **`src/html.ts` (`./html`)**: React-free HTML renderer (`renderIllustrationHtml`) supporting `delivery: "svg" | "svg-optimized" | "picture" | "img" | "mask"` with reserved 4:3 geometry and escaped URLs/attributes. Imports `./ink-core.js` only.
-- **`src/email.ts` (`./email`)**: React-free static email renderer (`renderEmailIllustrationHtml`) emitting table-safe transparent 2x PNG markup (1 to 19 KB up to size `spot`, up to 35 KB for `hero` and `canvas`) with explicit integer `width` and `height` and inline styles. Imports `./ink-core.js` only.
-- **`src/ink.tsx` (`./react`)** and **`styles/command-space-filled/source/` (`./react/filled`)**: Optional React 18+ renderers. `src/ink.tsx` imports `./ink-core.js` only.
-- **`animation/` (`./animation`, `./animation/lazy`, `./animation/*`)**: Browser ES module motion engine. `engine/player.mjs` and `engine/timeline.mjs` hold the small lifecycle shell; `engine/svg-rig.mjs` and `engine/physics.mjs` load on pointer intent. See [Motion engine](MOTION.md).
-- **`scripts/`**: Build and proof tooling — `assets.mjs` (pixel proof and `styles/integrity.json`), `build-variants.mjs` and `png.mjs` (`pako` 2.1.0 deterministic indexed PNG + lossless WebP + optimized SVG), `build-guide.mjs` (`guide.json` -> `src/ink-guide-data.ts`), `vectorize-ink.mjs` (Potrace master trace), and browser CDP checks. See [Asset pipeline](ASSETS.md).
-- **`styles/`**: Immutable masters (`styles/command-space-ink/artwork/*`), generated variants (`variants/`), topology maps (`animation/topology/`), 28 story modules, semantic guide (`guide.json`), and the flat ledger (`styles/integrity.json`).
-- **`site/`, `tools/`, `index.html`, `compare/`**: Specimen sheet and static AEO page generator (`tools/aeo-gen.mjs`, `tools/entity.json`, `tools/subset-fonts.py`).
+Drawings are data. Small functions turn a scene name into a URL and markup. A player, loaded apart, plays a scene over markup that already works. Nothing runs on a server of ours, and the package has no runtime dependencies.
 
 ## Data flow
 
-### At rest
+```text
+PNG drawing ─ trace ─► master SVG ─ build-variants ─► SVG, WebP, PNG variants ─┐
+                          │                                                    ├─► styles/integrity.json (proof)
+                          └─ analyze-ink-topology ─► shapes ─► story ──────────┘
+guide.json + master + story ─ build-guide ─► src/ink-guide-data.ts
 
-`name` (or alias) -> `selectIllustrationVariant` (`src/ink-core.ts`) -> URL + 4:3 dimensions -> static HTML, email, or React markup -> browser renders one file with zero JavaScript required after markup exists.
+At rest:   name ─► selectIllustrationVariant ─► URL + 4:3 box ─► HTML, mail or React ─► the browser loads one file
+In motion: pointer ─► player checks reduced motion, data saving and visibility ─► rig + story + shapes + master SVG
+           ─► a stage lies over the host's picture ─► the stage goes away and the picture is as before
+```
 
-### In motion
+## Modules
 
-Pointer enters host -> player checks `prefers-reduced-motion`, `lowPower`, visibility, and offscreen state -> dynamically imports `svg-rig.mjs`, `physics.mjs`, and the single story module during the 50 ms hover intent window -> fetches master SVG and topology JSON -> overlays a hidden rigged `<svg data-fx-active="true" aria-hidden="true">` as the first child of the slot while setting inline `opacity: 0` on the host's static node -> runs WAAPI transforms, clips, and masks on one `requestAnimationFrame` clock -> removes the stage and restores inline `opacity` and `position` on exit.
+| Module | Job | It must not import |
+| --- | --- | --- |
+| `src/ink-core.ts` | Catalog, aliases, frame rules, choice of a file | Anything |
+| `src/ink-guide.ts`, `src/ink-guide-data.ts` | Meaning and search | React |
+| `src/ink-catalog.ts` (`./catalog`) | The two above together, and the manifest | React |
+| `src/html.ts` (`./html`) | HTML for five deliveries | Meaning data, React |
+| `src/email.ts` (`./email`) | One table with one PNG | Meaning data, React |
+| `src/ink.tsx` (`./react`) | React components | Meaning data |
+| `styles/command-space-filled/source/` (`./react/filled`) | The archived colour family | The ink modules |
+| `animation/lazy.mjs`, `engine/player.mjs`, `engine/timeline.mjs` | Life cycle: start, stop, clock. Loads with the page | The rig and the motion maths, statically |
+| `animation/engine/svg-rig.mjs`, `physics.mjs` | Builds the stage and moves it. Loads when a pointer enters | |
+| `scripts/` | Trace, build, proof and browser checks. Not in the package | |
+| `index.html`, `compare/`, `site/`, `tools/` | The website and its generator. Not in the package | |
 
 ## Who owns what
 
-- **The host owns**: DOM placement, static asset hosting and CORS headers, alternative text (`alt` / `label`), page theme and CSS variables, network/power hints (`saveData`, `lowPower`), and retention of previously published raster URLs referenced by sent email.
-- **The library owns**: source artwork, naming and aliases, micro-spot vs full-scene frame rules, pixel-verified variants, semantic guide vocabulary, overlay playback, and clean teardown.
+| The host owns | The library owns |
+| --- | --- |
+| Where the scene is, and its text alternative | The drawings, their names and what they mean |
+| Serving files, CORS headers, and old files that mail links to | Which file fits a size, density and tone |
+| The page theme and its CSS variables | The box of 4:3 and the colour of the ink |
+| Whether to save data or power | One stage element during playback, and the inline `opacity`, `transition` and `position` that it needs |
 
 ## Invariants
 
-1. **Immutable masters and stable URLs**: Masters under `styles/command-space-ink/artwork/` never change. `manifest.json`, `catalog.json`, and `provenance.json` keep their shape. Published file names and variant URLs keep their meaning.
-2. **Pixel proof and approval gate**: Every published raster equals its master SVG at that width, pixel for pixel. A variant build never writes changed pixels without `--approve <scene>`.
-3. **Host DOM ownership during playback**: The host's static node never leaves its parent because of the player. Nothing else on the page shifts during playback, and the static node keeps its box, colour, role, accessible name, and events.
-4. **Immediate yield on host mutation**: If the host removes, replaces, or changes the URL of the static node during playback, the run ends in the same task and the host's new content stays. The player never reinserts an old node.
-5. **Zero idle work**: No animation frames, timers, or per-run observers exist at rest, while held, or when hidden.
-6. **Conservative semantic matching**: `findIllustrations` returns an empty list rather than an unrelated scene. The same query always returns the same order.
-7. **Byte-compatible defaults**: Default output of every existing 0.1 call stays byte for byte identical, except `fallbackSrc` for `format: "png"` with `tone: "light-ink"` (which now points to a transparent light-ink PNG instead of the opaque dark-ink master).
-8. **Zero guide bleed into renderers**: Semantic guide data (`ink-guide-data`) never enters the module graph of `./html`, `./email`, or `./react`.
+1. **Masters never change.** Files in `styles/command-space-ink/artwork/` and every published file name stay as they are. A new drawing gets a new name.
+2. **Every picture equals its master, pixel by pixel.** A build does not write changed pixels unless a person names the scene with `--approve`.
+3. **The host's picture never leaves its parent because of the player**, and nothing else on the page moves.
+4. **The host wins.** If it removes or replaces the picture during playback, the run ends in the same task and no old node comes back.
+5. **At rest nothing runs**: no frames, no timers and no observers of a run. A bound slot keeps one screen observer.
+6. **An empty search result is better than a wrong scene.** The same query gives the same order.
+7. **Old calls keep their output**, byte for byte, with the one exception in [Migration](MIGRATION.md).
+8. **Meaning data stays out of the renderers.** `test/size.test.mjs` checks it.
 
-## Composition
+## Decisions that look odd
 
-[Open Design System](https://github.com/phil8-li/open-design-system) uses Open Illustration artwork while keeping spacing tokens and components independent. Keep optional framework adapters separate from the React-free core.
+- `svg` is the default although it is the largest delivery. See [Performance](PERFORMANCE.md#what-a-visitor-downloads).
+- `dist/` is in Git, because people install a commit and not a registry package.
+- PNG files are packed with `pako` and not with Node's zlib, because Node builds link different zlib versions and gave different bytes.
+- The rig is loaded on `pointerenter` and not at the first play, so that the 50 ms wait hides part of the download.
+- The mask markup has two elements: forced colours reach a mask only from a parent.
