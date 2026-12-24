@@ -9,16 +9,16 @@ These are mistakes in the call, so a retry does not help. Correct the value. Whe
 | Message starts with | Thrown by | What to do |
 | --- | --- | --- |
 | `Unknown illustration "…"` | Every function that takes a name | Use a name from `illustrationNames` or `illustrationAliases` |
-| `Unknown illustration size`, `tone` or `Unknown media format` | Renderers, `selectIllustrationVariant` | Use a value from the [API](API.md). A wrong `delivery` gives the media format message |
+| `Unknown illustration size`, `Unknown illustration tone`, `Unknown media format`, `Unknown delivery` or `Unknown darkTone` | Renderers, `selectIllustrationVariant` | The message lists the allowed values. `webp` and `png` are formats of `selectIllustrationVariant`, not deliveries: use `img` or `picture` |
 | `Illustration … cannot use micro-spot` or another size | The same | A micro scene takes only `micro-spot`, a full scene every other size. Leave `size` out, or choose another scene |
 | `Illustration … cannot use targetWidth …` (`RangeError`) | The same | Run the `findIllustrations({ targetWidth })` call that the message names |
 | `targetWidth` or `dpr must be finite and positive` (`RangeError`) | The same | Measure the element after it has a width |
 | `Use an HTTP(S) URL or a relative path …` | The same | Remove `data:`, `file:` or `javascript:` from `assetBase` and `variantBase` |
 | `A srcset requires webp or png` | `buildIllustrationSrcSet` | Use one of the two |
-| `Unknown context`, `intent`, `emotion`, `maxDensity` or `query field` | `findIllustrations` | The message lists the allowed words |
+| `Unknown context`, `intent`, `emotion`, `maxDensity`, `query field` or `option` | `findIllustrations` | The message lists the allowed words |
 | `intent is empty`, `text must be …`, `A query must be …`, `options must be …`, `limit must be …` | `findIllustrations` | Correct the type. `limit` is a whole number from 1 to 100 |
 | `assetBase` or `variantBase must be an absolute …` | `renderEmailIllustrationHtml` | Mail needs a full URL. `allowRelativeUrl: true` is for a local preview only |
-| `Invalid email illustration alignment` or `surface`, `backgroundColor must be …`, `padding and borderRadius must be …` | `renderEmailIllustrationHtml` | Use the values in the API table |
+| `Unknown email illustration alignment` or `surface`, `backgroundColor must be …`, `padding and borderRadius must be …` | `renderEmailIllustrationHtml` | Use the values in the API table |
 | `Unknown micro-spot action` | `MicroSpotIllustration` | Use `create-project` or `add-note` |
 | `Invalid illustration story key` | `attachIllustrationAnimation`, `loadIllustrationStory` | Use `ink/<name>`, `filled/<name>` or `study/<name>` |
 | `Cannot find package 'react'` (`ERR_MODULE_NOT_FOUND`) | `./react`, `./react/filled` | Run `npm install react`, or use `./html` |
@@ -47,11 +47,13 @@ After each of these the picture is visible again, and the next hover tries again
 | A soft drawing on a large screen | The width × density is above the largest raster | Use `svg-optimized` |
 | `findIllustrations` returns `[]` | No drawing fits. This is always so for `loading` and `error` | Show text, or ask with fewer filters |
 | `findIllustrations` returns scenes that do not fit the words | `text` only ranks when another filter is there | Read `reasons`; skip a result with `does not match the word` |
+| The old scene plays over a new drawing | The page changed the scene and kept the old binding | Detach and attach with the new key. In React, put `name` in the list of the effect, see [Motion](MOTION.md#play-one-scene) |
+| `Failed to resolve module specifier "@phil8-li/…"` in the console | A page without a bundler cannot import a package name | Copy `animation/` and import `/open-illustration/animation/lazy.mjs`, see the [README](../README.md#play-a-scene-on-hover) |
 | Nothing plays, nothing is logged | Touch, `prefers-reduced-motion`, data saving, the pointer stayed less than 50 ms, or the slot does not directly hold the picture | Check them in this order. `detach.player` is missing when the slot had no picture |
 | Only a filled SVG file has no colour | The files in `styles/command-space-filled/archive/` need a CSS variable | Set `--workspace-theme-color` on a parent of the inline SVG |
 | TypeScript: `TS7016` for a story import | Story modules have no types | Add `declare module "@phil8-li/open-illustration/styles/*";` |
 
-Special layouts of the player, such as a picture that is itself rotated, are under [Limits](MOTION.md#limits).
+Special layouts of the player are under [Limits](MOTION.md#limits).
 
 ## Host failures the package cannot handle for you
 

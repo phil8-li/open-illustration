@@ -38,9 +38,11 @@ The contrast of the drawing with the page, measured in Chromium for the scene `w
 | Delivery | Page and system have the same theme | They differ | Forced colours |
 | --- | --- | --- | --- |
 | `mask` | At least 14.18:1 | At least 14.18:1 | 21:1 |
-| `svg`, `svg-optimized` | Text colour of the page | Text colour of the page | Text colour of the page |
-| `picture` | 14.2:1 | **1.17:1, almost invisible** | The file keeps its colour |
-| `picture` with `darkTone: "none"`, `img` | The chosen `tone`, always | The same | The file keeps its colour |
+| `svg`, `svg-optimized` | Text colour of the page | Text colour of the page | 21:1 |
+| `picture` | 14.2:1 | **1.17:1, almost invisible** | The file keeps its colour: 17.9:1 on a dark and 14.3:1 on a light palette |
+| `picture` with `darkTone: "none"`, `img` | The chosen `tone`, always | The same | The file keeps its colour: **1.47:1 for `ink` on a dark palette, 1.17:1 for `light-ink` on a light one** |
+
+Forced colours were measured with a dark and a light palette, for HTML with and without a class that sets a colour, for React, for both tones, at rest and while a scene plays. If your own CSS sets a colour on the `<svg>` of an HTML call without `className` and `id`, add `forced-color-adjust: auto` there.
 
 So use `picture` only when the page follows the system, or with `darkTone: "none"` on a page that is always light, or with `tone: "light-ink"` on a page that is always dark. These numbers describe a drawing. They are not an accessibility certificate for your page.
 

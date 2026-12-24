@@ -142,7 +142,18 @@ test("filters remove scenes, words only rank them, and equal scores keep the cat
   assert.equal(findIllustrations({ text: "DOORS, door & Door!" })[0].score, 2)
 })
 
+test("no host can change the data that every search reads", () => {
+  const before = JSON.stringify(findIllustrations({ intent: "write" }))
+  const { welcome } = illustrationGuide
+  for (const change of [
+    () => { welcome.emotion = "calm" }, () => { welcome.intent.push("write") }, () => { welcome.motion.holds = false },
+    () => { welcome.colors.ink = "red" }, () => { delete illustrationGuide.welcome }, () => { illustrationIntents.length = 0 },
+  ]) assert.throws(change, TypeError)
+  assert.equal(JSON.stringify(findIllustrations({ intent: "write" })), before)
+})
+
 test("a wrong query says what is allowed", () => {
+  assert.throws(() => findIllustrations({}, { limit: 3, offset: 2 }), /^Error: Unknown option "offset"\. Use one of: limit$/)
   for (const [query, message] of [
     [{ context: "empty-state" }, /Unknown context "empty-state".*micro, inline, empty/],
     [{ context: "constructor" }, /Unknown context/],

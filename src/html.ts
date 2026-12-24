@@ -1,5 +1,5 @@
 import {
-  buildIllustrationSrcSet, illustrationAsset, selectIllustrationVariant,
+  buildIllustrationSrcSet, illustrationAsset, oneOf, selectIllustrationVariant,
   type IllustrationRef, type IllustrationVariantOptions,
 } from "./ink-core.js"
 
@@ -36,6 +36,13 @@ export function imageAlternative(options: { alt?: string; decorative?: boolean }
   return { alt, decorative, attributes }
 }
 
+/** @internal The file format of a delivery. */
+export function formatOf({ delivery = "svg", darkTone }: IllustrationHtmlOptions) {
+  oneOf(delivery, "delivery", ["svg", "svg-optimized", "picture", "img", "mask"])
+  oneOf(darkTone ?? "none", "darkTone", ["light-ink", "none"])
+  return delivery === "picture" || delivery === "img" ? "png" : delivery === "mask" ? "webp" : delivery
+}
+
 /** @internal The first matching type and media query wins in both HTML and React. */
 export function pictureSources({ name, darkTone = "light-ink", ...options }: IllustrationHtmlOptions) {
   const sources = (dark: boolean) => (["webp", "png"] as const).map(format => ({
@@ -65,8 +72,7 @@ export function maskImages({ name, ...options }: IllustrationHtmlOptions) {
 /** Static markup with a reserved 4:3 frame. SVG use references must be same-origin. */
 export function renderIllustrationHtml(options: IllustrationHtmlOptions) {
   const { name, delivery = "svg", caption, className, id, fallbackText, loading = "lazy", decoding = "async" } = options
-  const format = delivery === "picture" || delivery === "img" ? "png" : delivery === "mask" ? "webp" : delivery
-  const variant = selectIllustrationVariant(name, { ...options, format })
+  const variant = selectIllustrationVariant(name, { ...options, format: formatOf(options) })
   const { displayWidth: width, displayHeight: height, src, fallbackSrc } = variant
   const { alt, decorative, attributes } = imageAlternative(options)
   const frame = `display:block;width:100%;max-width:min(100%,${width}px);height:auto;aspect-ratio:4/3;min-width:0`
@@ -78,7 +84,9 @@ export function renderIllustrationHtml(options: IllustrationHtmlOptions) {
   if (delivery === "svg" || delivery === "svg-optimized") {
     const asset = illustrationAsset(variant.name)
     const color = variant.tone === "light-ink" ? ";color:#f4ecde" : ""
-    html = `<svg viewBox="0 0 ${asset.width} ${asset.height}" ${dimensions} style="${frame}${color}" focusable="false" ${aria}${extra}${fallback}>`
+    // Browsers keep a colour that is set on the <svg> itself, also from the host's class, when they force all others.
+    const forced = color || extra ? ";forced-color-adjust:auto" : ""
+    html = `<svg viewBox="0 0 ${asset.width} ${asset.height}" ${dimensions} style="${frame}${color}${forced}" focusable="false" ${aria}${extra}${fallback}>`
       + `<use href="${escapeHtml(src)}#ink"/></svg>`
   } else if (delivery === "mask") {
     const { mask, imageSet } = maskImages(options)

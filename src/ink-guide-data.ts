@@ -2,13 +2,19 @@
 import type { IllustrationName } from "./ink-core.js"
 import type { IllustrationGuideEntry } from "./ink-guide.js"
 
-export const illustrationContexts = ["micro", "inline", "empty", "onboarding", "full-page", "loading", "success", "error", "recovery"] as const
-export const illustrationIntents = ["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate", "converse", "share", "notify", "schedule", "review", "sign-in"] as const
-export const illustrationEmotions = ["calm", "warm", "focused", "proud", "curious"] as const
+/** Every search reads this data, so no host may change it. */
+function frozen<T extends object>(value: T): T {
+  for (const item of Object.values(value)) if (typeof item === "object") frozen(item)
+  return Object.freeze(value)
+}
+
+export const illustrationContexts = /* @__PURE__ */ frozen(["micro", "inline", "empty", "onboarding", "full-page", "loading", "success", "error", "recovery"] as const)
+export const illustrationIntents = /* @__PURE__ */ frozen(["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate", "converse", "share", "notify", "schedule", "review", "sign-in"] as const)
+export const illustrationEmotions = /* @__PURE__ */ frozen(["calm", "warm", "focused", "proud", "curious"] as const)
 
 const colors = {"vector":"currentColor","ink":"#262c28","light-ink":"#f4ecde"} as const
 
-export const illustrationGuide: Readonly<Record<IllustrationName, IllustrationGuideEntry>> = {
+export const illustrationGuide: Readonly<Record<IllustrationName, IllustrationGuideEntry>> = /* @__PURE__ */ frozen({
   "add-note-micro": {"intent":["create","write"],"emotion":"calm","contexts":["micro","empty"],"avoid":[],"keywords":["note","page","paper","pencil","write","draft","new","blank"],"alt":"A pencil draws a first line on a blank page","density":"low","recommendedSizes":["micro-spot"],"motion":{"story":"ink/add-note-micro","durationMs":1220,"holds":true,"fallback":"static"},"colors":colors},
   "first-project-micro": {"intent":["create","organize"],"emotion":"calm","contexts":["micro","empty"],"avoid":[],"keywords":["project","folder","file","page","new","hand"],"alt":"A hand puts a page into a folder","density":"medium","recommendedSizes":["micro-spot"],"motion":{"story":"ink/first-project-micro","durationMs":1080,"holds":true,"fallback":"static"},"colors":colors},
   "artifacts": {"intent":["create","share"],"emotion":"proud","contexts":["inline","empty","onboarding"],"avoid":[],"keywords":["artifact","output","result","file","sheet","design","paperclip"],"alt":"A paperclip character holds up a sheet with shapes and lines of text","density":"low","recommendedSizes":["inline","compact","spot","hero"],"motion":{"story":"ink/artifacts","durationMs":1160,"holds":true,"fallback":"static"},"colors":colors},
@@ -32,4 +38,4 @@ export const illustrationGuide: Readonly<Record<IllustrationName, IllustrationGu
   "notifications-canvas": {"intent":["notify","review"],"emotion":"focused","contexts":["full-page","onboarding"],"avoid":["empty"],"keywords":["notification","update","review","bell","report","binder"],"alt":"A person with a note points at an open binder on a desk with a bell","density":"medium","recommendedSizes":["canvas","hero"],"motion":{"story":"ink/notifications-canvas","durationMs":1640,"holds":true,"fallback":"static"},"colors":colors},
   "recents-canvas": {"intent":["resume"],"emotion":"calm","contexts":["full-page","onboarding","recovery"],"avoid":["empty"],"keywords":["recent","project","folder","desk","history","continue","return"],"alt":"A person at a desk opens a bookmarked folder among working pages","density":"medium","recommendedSizes":["canvas","hero"],"motion":{"story":"ink/recents-canvas","durationMs":1720,"holds":true,"fallback":"static"},"colors":colors},
   "automations-canvas": {"intent":["schedule"],"emotion":"calm","contexts":["full-page","onboarding"],"avoid":[],"keywords":["automation","schedule","calendar","clock","plan","task","recurring"],"alt":"A person puts a checked note on a wall calendar beside a desk clock","density":"high","recommendedSizes":["canvas","hero"],"motion":{"story":"ink/automations-canvas","durationMs":1700,"holds":true,"fallback":"static"},"colors":colors},
-}
+})

@@ -467,12 +467,7 @@ export interface IllustrationVariant {
     license: typeof CATALOG_LICENSE;
     catalogVersion: typeof CATALOG_VERSION;
 }
-/**
- * Auto selects WebP. A PNG fallback and the original master URL remain available.
- * When `targetWidth` is provided, its rounded integer CSS pixel width
- * (`Math.max(1, Math.round(targetWidth))`) is validated against micro-spot (`<= 96`)
- * and full-scene (`> 72`) bounds; out-of-bounds values throw a `RangeError`.
- */
+/** Auto selects WebP. A PNG fallback and the original master URL remain available. A wrong option throws. */
 export declare function selectIllustrationVariant(ref: IllustrationRef, options?: IllustrationVariantOptions): IllustrationVariant;
 /** Width descriptors let the browser choose its own density, even for a capped frame. */
 export declare function buildIllustrationSrcSet(ref: IllustrationRef, options?: Omit<IllustrationVariantOptions, "format"> & {

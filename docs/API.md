@@ -27,7 +27,8 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 - `text` ranks. It removes scenes only when the query has no `context`, `intent` or `emotion`: a search for a word that no scene knows then returns `[]`.
 - `reasons` also names the words that did not match. Read it before you trust a result: `{ context: "empty", text: "inbox" }` returns empty-state scenes, and each one says `does not match the word "inbox"`.
 - Matching is by whole word. Case, common words such as "the" and one final "s" do not count. There are no synonyms and no other languages.
-- A wrong word, type, field name, `limit` or options value throws an error that lists what is allowed.
+- A wrong word, type, field name, option or `limit` throws an error that says what is allowed.
+- Without `targetWidth` the list can have micro scenes, which only fit a frame of up to 96 px. Pass the width of your frame.
 - An empty list means that no drawing fits. **No drawing shows waiting or failure, so `loading` and `error` always return `[]`.** Show text, not a scene with another meaning.
 
 ### What the catalog knows about a scene
@@ -44,7 +45,7 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 | `colors` | `currentColor` for SVG and mask, `#262c28` and `#f4ecde` for the raster tones | Constant |
 | `motion` | Story key, length, whether the last pose holds, and `fallback: "static"` | From the story module |
 
-The library never uses `alt` by itself. A scene beside text that says the same thing is decoration, so the host decides.
+The guide is frozen: a host can read it and cannot change it. The library never uses `alt` by itself. A scene beside text that says the same thing is decoration, so the host decides.
 
 ## Pick a file yourself
 
@@ -110,7 +111,7 @@ const { html } = renderIllustrationHtml({
 | --- | --- | --- |
 | `name` | required | A scene or an alias |
 | `delivery` | `"svg"` | `mask`, `picture`, `img`, `svg-optimized` or `svg`. The [README](../README.md#choose-a-delivery) says which one to use |
-| `darkTone` | `"light-ink"` | `picture` only. `"none"` removes the files for a dark system |
+| `darkTone` | `"light-ink"` | `light-ink` or `none`, for `picture` only. `"none"` removes the files for a dark system |
 | `alt`, `decorative` | none, `false` | Without `alt`, or with `decorative: true`, the scene is hidden from assistive technology |
 | `loading`, `decoding` | `"lazy"`, `"async"` | `picture` and `img` only |
 | `caption` | none | Puts the scene in a `<figure>` |

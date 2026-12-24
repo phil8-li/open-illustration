@@ -4,12 +4,15 @@
 
 1. Run the install command of the [README](../README.md#install).
 2. Copy `styles/command-space-ink/variants/` to your server again. All 134 PNG files have new bytes, with the same names and the same pixels. If you serve `styles/` for the player, copy the whole folder.
-3. Look at the three points below. Other calls of 0.1 give the same output, byte for byte.
+3. Look at the points below. Other calls of 0.1 give the same output, byte for byte.
 
 | Changed by itself | Who must act |
 | --- | --- |
 | **The fallback of a light PNG.** `fallbackSrc` for `format: "png"` with `tone: "light-ink"` (also from `./email`) is now a transparent light PNG. Before, it was a dark drawing on white paper | Hosts that compare the URL. `masterRasterSrc` still has the old file |
 | **The playing scene lies over your picture.** Before, your picture left the page while the scene played | Hosts with CSS or code for the slot's children during playback. The stage has `data-fx-active="true"`. A clone of the picture that you make during playback needs `clone.style.removeProperty("opacity")` |
+| **The SVG in forced colours.** The React `svg` and `svg-optimized` have `forced-color-adjust: auto` in their inline style. The HTML ones have it only with `className`, `id` or `tone: "light-ink"`. Before, the drawing kept its own colour and could disappear on a forced dark background (contrast 1.32:1) | Hosts with snapshots of the markup. To keep the old colours, set `forced-color-adjust: none !important` in your CSS |
+| **A wrong `delivery` or `darkTone` throws.** TypeScript refused these values before too. In JavaScript, `delivery: "webp"`, `"png"` and `"auto"` gave an `<img>` in HTML and an empty drawing in React, and an unknown `darkTone` worked like the default | JavaScript hosts with such a value: use `img` or `picture`, and `light-ink` or `none` |
+| **A callback that throws ends its run.** An error in `onTime` is logged and does not reach your call of `run.pause()`, `run.seek()` or `run.renderAt()` | Hosts that catch it there |
 | **New digests** for the PNG files, now with an sRGB mark. They are 0.23% larger in total | Hosts that keep their own checksums |
 
 Then use what is new, if you want it: `delivery: "mask"`, `saveData`, `lowPower` and `findIllustrations`. The [changelog](../CHANGELOG.md) has the full list.
