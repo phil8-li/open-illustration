@@ -769,6 +769,8 @@ function buildStageHtml() {
 <link rel="icon" type="image/svg+xml" href="/site/favicon.svg">
 <title>Playback stage</title>
 <style>
+  /* Scrollbars that take space, as on Windows and Linux. macOS hides them, so a fault with them would not show there. */
+  ::-webkit-scrollbar { width: 15px; height: 15px; }
   :root { --foreground: rgb(244, 236, 222); }
   body { margin: 0; background: #201e1a; color: rgb(244, 236, 222); font: 16px/24px system-ui, sans-serif; }
   section { height: 380px; overflow: hidden; }
@@ -1399,7 +1401,7 @@ async function runStageSuite(cdp, origin) {
   };
   const shoot = async (key) => {
     const clip = await evaluate(`(() => { const r = window.__stageApi.parts(${JSON.stringify(key)}).root.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: 640, height: r.height, scale: 1 }; })()`);
-    return (await cdp.send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: true }, page.sessionId)).data;
+    return (await cdp.send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: false }, page.sessionId)).data;
   };
   /** Mean ink difference of two screenshots, as a share of the ink in the first. Edges differ by about 0.1, a wrong place or colour by more than 0.5. */
   const inkDelta = (a, b) =>
