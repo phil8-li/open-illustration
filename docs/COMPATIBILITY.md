@@ -1,6 +1,6 @@
 # Compatibility: what was tested and what was not
 
-Tested means that a person or a script ran it on the code of commit `f884c77`, on one Mac (macOS 27.2, Apple silicon). Nothing else is claimed.
+Tested means that a person or a script ran it on the code of commit `f884c77`, on one Mac (macOS 27.2, Apple silicon). A row that names CI ran on GitHub. Nothing else is claimed.
 
 ## Runtimes and frameworks
 
@@ -15,7 +15,7 @@ Tested means that a person or a script ran it on the code of commit `f884c77`, o
 | TypeScript 5.9.3, strict, `NodeNext` | Tested | A consumer written for 0.1, one for 0.2, and the README examples |
 | Vite 7.0.6, esbuild 0.28.1 | Tested once by hand | The hover example with `storyLoader` and the React example of [Motion](MOTION.md#play-one-scene) play from the built files |
 | Other bundlers, Next.js, Vue, Svelte, CommonJS `require` | **Not tested** | |
-| Linux x64, Windows x64 | The CI file runs the asset proof there. **That CI run was not seen for this version** | |
+| Linux x64, Windows x64, macOS 15 on Apple silicon | Tested in CI for 0.2.0 | The asset proof on all three, with Node.js 22, 24 and 26 on Linux. All tests, the browser checks and the dry run of the package on Linux only |
 
 ## Browsers and clients
 
