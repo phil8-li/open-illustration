@@ -54,7 +54,7 @@ Resolve legacy 3-way drift by enforcing **one** canon across all scenes:
 - **Zero branding, text, or chrome:** Zero logos, `⌘`, readable letterforms, UI frames, or recycled `O + △` placeholder boxes.
 - **Whitespace, tangencies & ticks:** Target ~60–70% open ground, 10–15% outer margin, directional motion clearance, and zero accidental tangencies (unmistakable contact OR ≥18–24 source-unit air channel). **Emphasis ticks are opt-in (default zero)** — max 1 quiet cluster of 2–3 marks only for invisible kinetic cues in casual scenes; never in formal/editorial domains.
 - **Polarity check:** Inspect side-by-side on light (`#262c28` on `#fdfbf6`) and dark (`#f4ecde` on `#292620`) grounds.
-- **3 optical families × 6 tokens (`src/ink-catalog.ts`):** `illustrationSizeFor()` enforces **micro-spot vs. non-micro** in TypeScript (defaulting non-micro to `"spot"`), while **`compact` vs. `canvas` sizing is enforced by author/review QA**:
+- **3 optical families × 6 tokens (`src/ink-core.ts`):** `illustrationSizeFor()` enforces **micro-spot vs. non-micro** in TypeScript (defaulting non-micro to `"spot"`), while **`compact` vs. `canvas` sizing is enforced by author/review QA**:
   - **Micro-spot** (`micro-spot` `64 × 48`): 3–8 bold strokes (~29–45 source units), one primitive object relationship, zero figures/texture/Tertiary lines. Never downscale Compact/Canvas masters.
   - **Compact** (`inline` `112×84`, `compact` `160×120`, `spot` `224×168` default, `hero` `400×300`): Primary review at `160×120` & `224×168`.
   - **Canvas** (`canvas` `520×390`, responsive `hero` `400×300`): Dominant action inside varied room context (never default to a 4-legged desk).
@@ -72,9 +72,10 @@ Follow this exact order (`analyze-ink-topology.mjs` enumerates `catalog.json`):
    ```sh
    npm run trace -- styles/<style>/artwork/<name>-v<N>.png styles/<style>/artwork/<name>-v<N>.svg
    ```
-2. Register in `styles/<style>/catalog.json`, `styles/<style>/provenance.json` (SHA-256 digests + **scene-specific** review notes — zero boilerplate), and `src/ink-catalog.ts` (`npm run build`).
-3. Run `node scripts/analyze-ink-topology.mjs` to emit `animation/topology/<name>.json` and `.local/rig-maps/<name>-map.png`.
-4. `test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected counts dynamically from `catalog.json` + archive folders; keep human-facing totals in `index.html` and `README.md` in sync (pass `--allow-partial` only for intermediate Part A builds before Part B stories exist).
+2. Register in `styles/<style>/catalog.json`, `styles/<style>/provenance.json` (SHA-256 digests + **scene-specific** review notes — zero boilerplate), and, for an ink scene, `illustrationCatalog` in `src/ink-core.ts`. Do not run `npm run build` yet: it needs step 4.
+3. Run `node scripts/analyze-ink-topology.mjs <name>` to emit `animation/topology/<name>.json` and `.local/rig-maps/<name>-map.png`.
+4. For an ink scene, write the story (Part B), run `node scripts/build-animation-manifests.mjs`, and add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/command-space-ink/guide.json`. Then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify` in this order. Without the guide entry the build stops with `TS2741` in `src/ink-guide-data.ts`. The repository's [CONTRIBUTING.md](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) has the full list.
+5. `test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected counts dynamically from `catalog.json` + archive folders; keep human-facing totals in `index.html` and `README.md` in sync (pass `--allow-partial` only for intermediate Part A builds before Part B stories exist).
 
 ---
 

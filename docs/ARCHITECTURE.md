@@ -26,7 +26,7 @@ In motion: pointer ─► player checks reduced motion, data saving and visibili
 | `src/email.ts` (`./email`) | One table with one PNG | Meaning data, React |
 | `src/ink.tsx` (`./react`) | React components | Meaning data |
 | `styles/command-space-filled/source/` (`./react/filled`) | The archived colour family | The ink modules |
-| `animation/lazy.mjs`, `engine/player.mjs`, `engine/timeline.mjs` | Life cycle: start, stop, clock. Loads with the page | The rig and the motion maths, statically |
+| `animation/lazy.mjs`, `engine/player.mjs`, `engine/timeline.mjs`, `engine/cache.mjs` | Life cycle: start, stop, clock, bounded caches. Loads with the page | The rig and the motion maths, statically |
 | `animation/engine/svg-rig.mjs`, `physics.mjs` | Builds the stage and moves it. Loads when a pointer enters | |
 | `scripts/` | Trace, build, proof and browser checks. Not in the package | |
 | `index.html`, `compare/`, `site/`, `tools/` | The website and its generator. Not in the package | |
@@ -57,4 +57,5 @@ In motion: pointer ─► player checks reduced motion, data saving and visibili
 - `dist/` is in Git, because people install a commit and not a registry package.
 - PNG files are packed with `pako` and not with Node's zlib, because Node builds link different zlib versions and gave different bytes.
 - The rig is loaded on `pointerenter` and not at the first play, so that the 50 ms wait hides part of the download.
-- The mask markup has two elements: forced colours reach a mask only from a parent.
+- The mask markup has two elements: forced colours reach a mask only from a parent. The player looks for the file inside the frame for the same reason.
+- `StageOverlay.place()` measures where its stage lands and corrects it, and does not compute it from styles. So any transform of the slot works, also perspective, with 7 reads of a box in a flat slot and up to 25 in a tilted one.

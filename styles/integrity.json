@@ -108,9 +108,9 @@
       "type": "text/typescript"
     },
     "command-space-ink/README.md": {
-      "bytes": 2151,
+      "bytes": 2180,
       "role": "doc",
-      "sha256": "e7b72806fbf21ccc482722b20a1648ce4f04b819dfc60a215b19bd194c166212",
+      "sha256": "7b5c9ef8d4aad0c0be7f9371b7421fda977cc5c3ce6bf7dc262442c3c1752cab",
       "type": "text/markdown"
     },
     "command-space-ink/animation/index.mjs": {

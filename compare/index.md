@@ -62,7 +62,7 @@
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
 | `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback |
-| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 
@@ -70,7 +70,7 @@
 
 | Environment | Integration | Animation | Notes |
 | --- | --- | --- | --- |
-| Plain HTML and static sites | Serve SVGs from a same-origin path and mount <svg><use href=".../file.svg#ink"/></svg> or inline SVG | Call attachIllustrationAnimation from animation/lazy.mjs | Requires HTTP/HTTPS for SVG <use> and fetch() (not file://) |
+| Plain HTML and static sites | Serve SVGs from a same-origin path and mount <svg><use href=".../file.svg#ink"/></svg> or inline SVG | Serve animation/ and styles/, and call attachIllustrationAnimation from animation/lazy.mjs | Requires HTTP/HTTPS for SVG <use> and fetch() (not file://) |
 | React 18+ (Next.js, Vite, Remix) | Import Illustration from @phil8-li/open-illustration/react or LegacyIllustration from .../react/filled | Put the scene in a slot element and call attachIllustrationAnimation inside useEffect | Both entry points include "use client"; pass assetBase pointing to hosted Ink SVGs |
 | Email and static raster outputs | Use @phil8-li/open-illustration/email for an HTML table with a transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit width and height | Static raster only | No real mail client was tested. The PNG files match the master SVGs pixel for pixel |
 | AI coding and design agents | Load Markdown skill files from skills/ (Claude Code, Cursor, Codex, Gemini CLI, Copilot, Antigravity, OpenCode) | Follow Part B of skills/open-illustration or skills/command-space-illustration-animation | No MCP server or daemon; plain MIT Markdown files bundled in the package |
@@ -107,7 +107,7 @@ Every slot keeps the host's static node in place at rest with zero extra DOM. On
 
 ### How do illustrations adapt to light mode, dark mode, and brand colors?
 
-Command Space Ink SVGs use transparent <g id="ink" fill="currentColor"> paths, and delivery: "mask" masks a currentColor fill with the small lossless WebP variant so both follow page text color across light, dark, and forced-colors themes (the React renderer sets color: var(--foreground)). Static <picture> follows only the operating system color scheme. Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7).
+Command Space Ink SVGs use transparent <g id="ink" fill="currentColor"> paths, and delivery: "mask" masks a currentColor fill with the small lossless WebP variant so both follow page text color across light and dark themes, and both take the text color of the system in forced-colors mode (the React renderer sets color: var(--foreground)). Static <picture> and <img> keep the color of their file: <picture> follows only the operating system color scheme. Command Space Filled derives edge strokes, shades, tints, and complementary hues from --workspace-theme-color using CSS Color 5 relative oklch and oklab color mixing. The single interface study (banner-in-context.svg) uses a fixed light surface (#F5F5F7).
 
 ### What dependencies and versions does Open Illustration require?
 
@@ -131,4 +131,4 @@ Open Illustration is much smaller than galleries like unDraw or Storyset (28 sce
 
 ### How can I contribute a fix, scene, or animation story?
 
-Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New Ink scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), and src/ink-catalog.ts, analyzed for topology, and checked with npm test.
+Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New Ink scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), src/ink-core.ts and guide.json (what the scene means), analyzed for topology, and checked with npm test. The section Add an ink scene in CONTRIBUTING.md has the order of the steps.

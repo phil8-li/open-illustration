@@ -168,6 +168,20 @@ test("npm pack archive matches entity.json, resolves every export and relative i
     }
     assert.ok(relativeImportsChecked > 0, "Expected relative imports inside dist/ or animation/");
 
+    // 3b. An agent reads the documents in node_modules, so every relative link in them has a target there.
+    const dead = [];
+    let links = 0;
+    for (const file of walkFiles(pkgDir).filter((f) => f.endsWith(".md"))) {
+      const text = fs.readFileSync(file, "utf8").replace(/^```[\s\S]*?^```/gm, "");
+      for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+        if (/^([a-z][a-z\d+.-]*:|#)/i.test(target)) continue;
+        links += 1;
+        if (!fs.existsSync(path.resolve(path.dirname(file), decodeURI(target.split("#")[0])))) dead.push(`${path.relative(pkgDir, file)}: ${target}`);
+      }
+    }
+    assert.ok(links > 10, `Expected the documents in the archive, found ${links} relative links`);
+    assert.deepEqual(dead, [], "links to files that are not in the archive; use a full GitHub address for them");
+
     // 4. Import all React-free entries in a clean directory without React installed.
     const noReactDir = path.join(tmpRoot, "consumer-no-react");
     const noReactPkg = path.join(noReactDir, "node_modules", "@phil8-li", "open-illustration");
