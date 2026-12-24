@@ -730,7 +730,8 @@ const STAGE_SLOTS = {
   card: "transform:perspective(800px) rotateY(10deg) rotateX(6deg)",
   deep: "padding:10px 30px;transform:perspective(600px) rotateY(25deg) scale(0.8)",
 };
-const STAGE_KINDS = ["svg", "picture", "img", "mask"];
+// `span` is a mask that a host wrote by itself, with one element.
+const STAGE_KINDS = ["svg", "picture", "img", "mask", "span"];
 
 /** Every slot layout with every kind of picture. Each picture has its own name, so a test can find it by that name. */
 function buildStageHtml() {
@@ -742,6 +743,10 @@ function buildStageHtml() {
     picture: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", delivery: "picture", alt }).html,
     img: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", delivery: "img", alt }).html,
     mask: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", delivery: "mask", alt }).html,
+    span: (alt) => {
+      const url = `url(${variantBase}/webp/welcome-448w.webp) center / 100% 100% no-repeat`;
+      return `<span role="img" aria-label="${alt}" style="display:block;width:100%;max-width:224px;aspect-ratio:4/3;background:currentColor;-webkit-mask:${url};mask:${url}"></span>`;
+    },
   };
   const cases = Object.entries(STAGE_SLOTS).flatMap(([slot, css]) =>
     STAGE_KINDS.map(
@@ -749,7 +754,8 @@ function buildStageHtml() {
     )
   );
   const captioned = STAGE_KINDS.map((kind) => {
-    const { html } = renderIllustrationHtml({ ...base, delivery: kind, alt: `captioned ${kind}`, caption: "A caption that stays" });
+    const alt = `captioned ${kind}`, caption = "A caption that stays";
+    const html = kind === "span" ? `<figure>${art.span(alt)}<figcaption>${caption}</figcaption></figure>` : renderIllustrationHtml({ ...base, delivery: kind, alt, caption }).html;
     return `<section data-case="captioned-${kind}"><div class="host"><div class="slot">${html}</div></div><p>Text below</p></section>`;
   });
   // What a framework writes when the scene of a mounted mask changes: new attributes outside, a new span inside.
