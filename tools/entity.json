@@ -19,11 +19,11 @@
   "softwareRequirements": "Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)",
   "softwareVersion": "0.2.0",
   "skillVersion": "1.1.0",
-  "pinnedCommit": "9844aca3d18df6f3b0fd629c55b59c9b1e354e3a",
-  "pinnedCommitShort": "9844aca",
-  "pinnedCommitDate": "2026-12-23",
-  "tarballUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a",
-  "installCommand": "npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a",
+  "pinnedCommit": "3ae2d56418d1cb18940a6e5e345baa75c9c731ab",
+  "pinnedCommitShort": "3ae2d56",
+  "pinnedCommitDate": "2026-12-24",
+  "tarballUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab",
+  "installCommand": "npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab",
   "publishedOnNpm": false,
   "license": "https://opensource.org/licenses/MIT",
   "licenseName": "MIT",
@@ -491,7 +491,7 @@
     },
     {
       "q": "How do I install Open Illustration?",
-      "a": "Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/."
+      "a": "Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/."
     },
     {
       "q": "How do I use Open Illustration in plain HTML, React, or with AI coding agents?",

@@ -78,10 +78,10 @@ The Command Space name and marks identify the source project. Skill references d
 
 ## Install or run locally
 
-Install `@phil8-li/open-illustration` from the pinned GitHub tarball (not published on npmjs.org yet; pinned to commit `9844aca` on `main`):
+Install `@phil8-li/open-illustration` from the pinned GitHub tarball (not published on npmjs.org yet; pinned to commit `3ae2d56` on `main`):
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a
+npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab
 ```
 
 Render an ink illustration in React (serve the SVGs from a same-origin URL and pass `assetBase`):

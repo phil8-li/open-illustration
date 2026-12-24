@@ -7,7 +7,7 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Website: https://phil8-li.github.io/open-illustration/
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: Haoyang (Phil) Li (`phil8-li`)
-- Pinned commit: `9844aca3d18df6f3b0fd629c55b59c9b1e354e3a` (2026-12-23)
+- Pinned commit: `3ae2d56418d1cb18940a6e5e345baa75c9c731ab` (2026-12-24)
 - Runtime dependencies: 0 (packed tarball: 9.0 MB, 12.7 MB unpacked, 455 files)
 - Last updated: 2026-12-24
 
@@ -30,7 +30,7 @@ Pick **one** option below.
 ### Option A: Install into an existing JavaScript or React project
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a
+npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab
 ```
 
 ### Option B: Clone locally to inspect, test, or contribute
@@ -183,7 +183,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 ## 8. If a step fails
 
-- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a` URL instead.
+- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab` URL instead.
 - **Blank SVG when opening an HTML file directly:** `<use href="...#ink"/>` is blocked over `file://` due to browser origin rules. Serve over `http://127.0.0.1` or `http://localhost`.
 - **Ink SVG appears invisible or wrong color in React:** `Illustration` sets `color: var(--foreground)`. Define `--foreground` on `:root` or a parent element.
 - **Standalone Filled archive SVG looks missing or transparent:** Define `--workspace-theme-color` (or `--sem-background-inverse`) on a parent element; archive SVGs use CSS Color 5 `oklch(from ...)` with no fallback hex.

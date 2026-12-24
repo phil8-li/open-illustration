@@ -14,7 +14,7 @@ Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and
 
 ## Core verified facts
 
-- **Package:** `@phil8-li/open-illustration` v0.2.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a`).
+- **Package:** `@phil8-li/open-illustration` v0.2.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab`).
 - **Catalog:** 28 editable SVG scenes — 23 Command Space Ink (2 micro-spot, 16 compact, 5 canvas), 4 archived Command Space Filled, 1 Interface study.
 - **Masters and topology:** 23 PNG masters (1448 x 1086, SHA-256 verified) and 23 lossless topology JSON maps (3,575 subpaths, 1,064 islands).
 - **Animation engine:** 28 interactive stories (97 beats, 1080 to 1760 ms, 24 held, 4 one-shot); single-clock rAF + WAAPI; 50 ms hover intent; 1.4x reverse on leave; unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
