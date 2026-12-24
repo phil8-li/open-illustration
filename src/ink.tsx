@@ -2,16 +2,14 @@
 
 import { Component, type CSSProperties, type ReactNode } from "react"
 import {
-  illustrationAsset, illustrationWidths, microSpotIllustrations, selectIllustrationVariant,
+  illustrationAsset, illustrationWidths, microSpotIllustrations, oneOf, selectIllustrationVariant,
   type IllustrationSize, type IllustrationVariant, type MicroSpotAction,
 } from "./ink-core.js"
-import { maskImages, pictureSources, type IllustrationHtmlOptions } from "./html.js"
+import { formatOf, maskImages, pictureSources, type IllustrationHtmlOptions } from "./html.js"
 
 export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-core.js"
 export type { MicroSpotAction, IllustrationName, IllustrationRef, IllustrationSize } from "./ink-core.js"
-// `LegacyIllustration` stays on `@phil8-li/open-illustration/react/filled` so
-// importing monochrome ink illustrations does not pull archived filled artwork
-// or its texture helpers into the bundle.
+// `LegacyIllustration` stays on ./react/filled, so an ink scene does not load the archived artwork.
 
 /** Shared by loaded art and account-data placeholders. Artwork never shifts the host. */
 function frameStyle(size: IllustrationSize, maxWidth: number = illustrationWidths[size]): CSSProperties {
@@ -45,13 +43,14 @@ function renderErrorFrame(variant: IllustrationVariant, label: string | undefine
 function renderSvgElement(variant: IllustrationVariant, label: string | undefined, onError?: () => void) {
   const { name, size: resolvedSize } = variant
   const asset = illustrationAsset(name)
+  // The colour is on the <svg> itself, where browsers do not force it by default.
   return <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox={`0 0 ${asset.width} ${asset.height}`}
     width="100%"
     height="100%"
     display="block"
-    style={{ ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }}
+    style={{ ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)", forcedColorAdjust: "auto" }}
     data-illustration-frame={resolvedSize}
     data-illustration={name}
     aria-hidden={label ? undefined : true}
@@ -145,7 +144,7 @@ class SvgIllustration extends Component<IllustrationProps & { variant: Illustrat
 export function Illustration(props: IllustrationProps) {
   const { delivery = "svg" } = props
   const label = props.label?.trim() || undefined
-  const format = delivery === "picture" || delivery === "img" ? "png" : delivery === "mask" ? "webp" : delivery
+  const format = formatOf(props)
   const variant = selectIllustrationVariant(props.name, { ...props, format })
   if (delivery === "mask") return renderMaskElement(variant, label, props)
   if (format === "png") {
@@ -166,8 +165,6 @@ export interface MicroSpotIllustrationProps extends Pick<IllustrationProps,
 
 /** Decorative card art: action is the only required caller decision; text remains live UI. */
 export function MicroSpotIllustration({ action, ...rest }: MicroSpotIllustrationProps) {
-  if (typeof action !== "string" || !Object.hasOwn(microSpotIllustrations, action)) {
-    throw new Error(`Unknown micro-spot action "${String(action)}"`)
-  }
+  oneOf(action, "micro-spot action", Object.keys(microSpotIllustrations))
   return <Illustration name={microSpotIllustrations[action]} {...rest} />
 }

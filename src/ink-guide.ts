@@ -1,5 +1,5 @@
 import {
-  illustrationCatalog, illustrationFormatFor, illustrationNames, illustrationWidths, roundTargetWidth, widthFits,
+  illustrationCatalog, illustrationFormatFor, illustrationNames, illustrationWidths, oneOf, roundTargetWidth, widthFits,
   type IllustrationName, type IllustrationSize,
 } from "./ink-core.js"
 import { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents } from "./ink-guide-data.js"
@@ -48,11 +48,6 @@ const queryFields = ["context", "intent", "emotion", "maxDensity", "targetWidth"
 // Titles are sentences. Without this list "the user has no notes" would match every title with "the" in it.
 const fillerWords = new Set("a an and are at for from has have i in is it my no not of off on or that the there this to up we what when where with you your".split(" "))
 
-function oneOf<T extends string>(value: unknown, field: string, allowed: readonly T[]): T {
-  if (typeof value === "string" && (allowed as readonly string[]).includes(value)) return value as T
-  throw new Error(`Unknown ${field} "${String(value)}". Use one of: ${allowed.join(", ")}`)
-}
-
 function wordsOf(text: string) {
   const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(word => word && !fillerWords.has(word))
   return new Set(words.map(word => word.length > 1 ? word.replace(/s$/, "") : word))
@@ -68,6 +63,7 @@ export function findIllustrations(query: IllustrationQuery = {}, options: { limi
   }
   for (const field of Object.keys(query)) oneOf(field, "query field", queryFields)
   if (typeof options !== "object" || options === null || Array.isArray(options)) throw new Error("options must be an object, for example { limit: 5 }")
+  for (const field of Object.keys(options)) oneOf(field, "option", ["limit"])
   const { limit = 5 } = options
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new RangeError("limit must be an integer from 1 to 100")
 

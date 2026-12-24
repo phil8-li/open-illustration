@@ -529,3 +529,32 @@ test("a light PNG falls back to a light PNG of another width, and an ink PNG kee
   const mail = renderEmailIllustrationHtml({ name: "welcome", assetBase, tone: "light-ink" })
   assert.equal(mail.fallbackSrc, `${assetBase}variants/png/welcome-800w-dark.png`)
 })
+
+test("a wrong option names itself and every allowed value, in every renderer", () => {
+  const mail = { name: "welcome", assetBase }
+  const deliveries = "svg, svg-optimized, picture, img, mask"
+  for (const [call, message] of [
+    [() => selectIllustrationVariant("welcome", { size: "big" }), 'Unknown illustration size "big". Use one of: micro-spot, inline, compact, spot, hero, canvas'],
+    [() => selectIllustrationVariant("welcome", { tone: "dark" }), 'Unknown illustration tone "dark". Use one of: ink, light-ink'],
+    [() => selectIllustrationVariant("welcome", { format: "gif" }), 'Unknown media format "gif". Use one of: auto, svg, svg-optimized, webp, png'],
+    ...["webp", "png", "auto", "webp2", null].flatMap(delivery => [
+      [() => renderIllustrationHtml({ name: "welcome", delivery }), `Unknown delivery "${delivery}". Use one of: ${deliveries}`],
+      [() => Illustration({ name: "welcome", delivery }), `Unknown delivery "${delivery}". Use one of: ${deliveries}`],
+    ]),
+    [() => renderIllustrationHtml({ name: "welcome", delivery: "picture", darkTone: "dark" }), 'Unknown darkTone "dark". Use one of: light-ink, none'],
+    [() => Illustration({ name: "welcome", delivery: "picture", darkTone: "dark" }), 'Unknown darkTone "dark". Use one of: light-ink, none'],
+    [() => renderEmailIllustrationHtml({ ...mail, align: "top" }), 'Unknown email illustration alignment "top". Use one of: left, center, right'],
+    [() => renderEmailIllustrationHtml({ ...mail, surface: "card" }), 'Unknown email illustration surface "card". Use one of: paper-card, transparent'],
+    [() => MicroSpotIllustration({ action: "x" }), 'Unknown micro-spot action "x". Use one of: create-project, add-note'],
+  ]) assert.throws(call, { name: "Error", message })
+  // A value that is missing, or an empty `darkTone` from a condition in JavaScript, means the default.
+  for (const darkTone of [undefined, null]) assert.match(renderIllustrationHtml({ name: "welcome", delivery: "picture", darkTone }).html, /prefers-color-scheme/)
+})
+
+test("an SVG that sets its own colour lets the browser force it, and other SVG markup stays as it was", () => {
+  const forced = options => renderIllustrationHtml({ name: "welcome", ...options }).html.includes(";forced-color-adjust:auto\"")
+  for (const delivery of ["svg", "svg-optimized"]) {
+    assert.deepEqual([{}, { alt: "A door" }, { className: "brand" }, { id: "art" }, { tone: "light-ink" }].map(options => forced({ delivery, ...options })), [false, false, true, true, true])
+    for (const tone of ["ink", "light-ink"]) assert.equal(Illustration({ name: "welcome", delivery, tone }).props.style.forcedColorAdjust, "auto")
+  }
+})

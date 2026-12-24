@@ -212,8 +212,7 @@ export const illustrationCatalog = {
 export type IllustrationName = keyof typeof illustrationCatalog
 export const illustrationNames = Object.keys(illustrationCatalog) as IllustrationName[]
 export type IllustrationSize = "micro-spot" | "inline" | "compact" | "spot" | "hero" | "canvas"
-// Canvas art needs a larger ink footprint than a dialog or a bounded section.
-// The shared renderer fits this ceiling to the available width on small screens.
+// Canvas art needs more room than a dialog has. The renderers fit each width to the space that is there.
 export const illustrationWidths: Record<IllustrationSize, number> = { "micro-spot": 64, inline: 112, compact: 160, spot: 224, hero: 400, canvas: 520 }
 
 /** Card actions select their dedicated small composition here, never at a call site. */
@@ -222,6 +221,12 @@ export const microSpotIllustrations = {
   "add-note": "add-note-micro",
 } as const satisfies Record<string, IllustrationName>
 export type MicroSpotAction = keyof typeof microSpotIllustrations
+
+/** @internal The value, or an error that names every allowed one. */
+export function oneOf<T extends string>(value: unknown, field: string, allowed: readonly T[]): T {
+  if ((allowed as readonly unknown[]).includes(value)) return value as T
+  throw new Error(`Unknown ${field} "${String(value)}". Use one of: ${allowed.join(", ")}`)
+}
 
 export function isMicroSpotIllustration(name: IllustrationRef): boolean {
   const canonical = resolveIllustrationName(name)
@@ -232,10 +237,7 @@ export function isMicroSpotIllustration(name: IllustrationRef): boolean {
 export function illustrationSizeFor(name: IllustrationRef, requested?: IllustrationSize): IllustrationSize {
   const canonical = resolveIllustrationName(name)
   const micro = isMicroSpotIllustration(canonical)
-  const size = requested ?? (micro ? "micro-spot" : "spot")
-  if (!Object.hasOwn(illustrationWidths, size)) {
-    throw new Error(`Unknown illustration size "${size}"`)
-  }
+  const size = oneOf(requested ?? (micro ? "micro-spot" : "spot"), "illustration size", Object.keys(illustrationWidths) as IllustrationSize[])
   if (micro !== (size === "micro-spot")) {
     throw new Error(`Illustration ${canonical} cannot use ${size}: micro-spots require a dedicated micro master and frame`)
   }
@@ -357,19 +359,13 @@ export interface IllustrationVariant {
   catalogVersion: typeof CATALOG_VERSION
 }
 
-/**
- * Auto selects WebP. A PNG fallback and the original master URL remain available.
- * When `targetWidth` is provided, its rounded integer CSS pixel width
- * (`Math.max(1, Math.round(targetWidth))`) is validated against micro-spot (`<= 96`)
- * and full-scene (`> 72`) bounds; out-of-bounds values throw a `RangeError`.
- */
+/** Auto selects WebP. A PNG fallback and the original master URL remain available. A wrong option throws. */
 export function selectIllustrationVariant(ref: IllustrationRef, options: IllustrationVariantOptions = {}): IllustrationVariant {
   const { targetWidth, dpr = 1, format: requested = "auto", tone = "ink" } = options
   const name = resolveIllustrationName(ref)
   const asset = illustrationAsset(name)
   const format = illustrationFormatFor(name)
   const size = illustrationSizeFor(name, options.size)
-  if (!Object.hasOwn(illustrationWidths, size)) throw new Error(`Unknown illustration size "${size}"`)
   let displayWidth = illustrationWidths[size]
   if (targetWidth !== undefined) {
     displayWidth = roundTargetWidth(targetWidth)
@@ -381,9 +377,9 @@ export function selectIllustrationVariant(ref: IllustrationRef, options: Illustr
   const density = Math.min(options.saveData ? 1 : 4, Math.max(1, positive(dpr, "dpr")))
   const widths = illustrationVariantWidths[format]
   const width = widths.find(w => w >= displayWidth * density) ?? widths[widths.length - 1]
+  oneOf(requested, "media format", ["auto", "svg", "svg-optimized", "webp", "png"])
   const mediaFormat = requested === "auto" ? "webp" : requested
-  if (!["svg", "svg-optimized", "webp", "png"].includes(mediaFormat)) throw new Error(`Unknown media format "${requested}"`)
-  if (tone !== "ink" && tone !== "light-ink") throw new Error(`Unknown illustration tone "${tone}"`)
+  oneOf(tone, "illustration tone", ["ink", "light-ink"])
 
   const { base, variants } = assetDirectories(options)
   const masterRasterSrc = `${base}/${asset.rasterSrc.split("/").at(-1)}`

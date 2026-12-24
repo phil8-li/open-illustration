@@ -155,11 +155,24 @@ const withReleasedFallback = result => {
   const fallbackSrc = result.variant.masterRasterSrc
   return { ...result, fallbackSrc, variant: { ...result.variant, fallbackSrc } }
 }
+/** The second intended change: a colour that is set on the <svg> itself no longer hides the drawing in forced colours. */
+const withReleasedStyle = result => {
+  if (typeof result === "string" || !/^<(figure[^>]*><)?svg /.test(result.html)) return result
+  const { html, variant } = result
+  const added = html.split(";forced-color-adjust:auto").length - 1
+  assert.ok(!added || (added === 1 && (variant.tone === "light-ink" || / (class|id)="/.test(html))), html)
+  return { ...result, html: html.replace(";forced-color-adjust:auto", "") }
+}
 /** The host elements that React gets. A wrapper component counts by its key, because the key decides what remounts. */
 const tree = node => {
   if (Array.isArray(node)) return node.map(tree)
   if (typeof node !== "object" || node === null) return node ?? null
   const { type, key, props: { children, ...props } } = node
+  if (type === "svg" && props.style.forcedColorAdjust) {
+    const { forcedColorAdjust, ...style } = props.style
+    assert.equal(forcedColorAdjust, "auto")
+    props.style = style
+  }
   if (typeof type === "function") return [key, tree(new type(node.props).render())]
   return [type, key, JSON.stringify(props, (_, value) => typeof value === "function" ? "function" : value), tree(children)]
 }
@@ -179,7 +192,7 @@ test("every call that the previous release accepted gives the same HTML, mail an
       const named = dpr % 2 ? { alt: "Open \"door\"", caption: "A < B", className: "art", id: "one", fallbackText: "Not loaded" } : {}
       for (const delivery of ["svg", "svg-optimized", "picture", "img"]) for (const darkTone of ["light-ink", "none"]) {
         const options = { name, size, tone, dpr, delivery, darkTone }
-        add(`html ${delivery}`, { ...options, ...named }, o => withReleasedFallback(renderIllustrationHtml(o)))
+        add(`html ${delivery}`, { ...options, ...named }, o => withReleasedStyle(withReleasedFallback(renderIllustrationHtml(o))))
         add(`react ${delivery}`, { ...options, assetBase: "/art", label: named.alt, fallback: named.fallbackText }, o => tree(Illustration(o)))
       }
       add("email", { name, size, tone, dpr, assetBase: "https://example.org/art/", alt: named.alt, caption: named.caption },
