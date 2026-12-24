@@ -8,7 +8,7 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: Haoyang (Phil) Li (`phil8-li`)
 - Pinned commit: `9844aca3d18df6f3b0fd629c55b59c9b1e354e3a` (2026-12-23)
-- Runtime dependencies: 0 (packed tarball: 9.0 MB, 12.7 MB unpacked, 454 files)
+- Runtime dependencies: 0 (packed tarball: 9.0 MB, 12.7 MB unpacked, 455 files)
 - Last updated: 2026-12-24
 
 ## 1. Check prerequisites
@@ -109,24 +109,33 @@ Archived Filled names: `welcome`, `first-project`, `artifacts`, `team`. Valid si
 
 ### Hover animation
 
-The player loads files when a pointer arrives, so serve the whole `styles/` folder:
+The player loads files when a pointer arrives, so serve the folders `styles/` and `animation/`:
 
 ```sh
 mkdir -p public/open-illustration
-cp -R node_modules/@phil8-li/open-illustration/styles public/open-illustration/
+cp -R node_modules/@phil8-li/open-illustration/styles node_modules/@phil8-li/open-illustration/animation public/open-illustration/
 ```
 
+On a page without a bundler, put this in a `<script type="module">`:
+
 ```js
-import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
+import { attachIllustrationAnimation } from "/open-illustration/animation/lazy.mjs";
 
 // host reacts to the pointer; slot is the element that directly holds the picture
 const host = document.querySelector("[data-fx-host]");
 const slot = document.querySelector("[data-fx-slot]");
 const detach = attachIllustrationAnimation(host, slot, "ink/welcome", {
   baseUrl: "/open-illustration",
-  // A bundler such as Vite or esbuild needs this line, because it cannot see a computed path.
-  storyLoader: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs"),
 });
+```
+
+With a bundler such as Vite or esbuild, copy only `styles/`, import from the package, and add `storyLoader`, because a bundler cannot see a computed path:
+
+```js
+import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";
+
+const storyLoader = () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs");
+attachIllustrationAnimation(host, slot, "ink/welcome", { baseUrl: "/open-illustration", storyLoader });
 ```
 
 Call `detach()` when the element goes away. The scene starts after the pointer rests for 50 ms. Touch does not start it. A scene that holds its last pose goes back at 1.4x speed when the pointer leaves. Nothing loads or plays with `prefers-reduced-motion: reduce`.
@@ -168,7 +177,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
 | `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback |
-| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, manifest.json, lab.html |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 

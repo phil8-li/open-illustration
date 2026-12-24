@@ -12,7 +12,7 @@
 | `npm run test:integration` | End-to-end integration tests, unpacked `npm pack` tarball check (with and without React), and strict `NodeNext` type checks | Node 24+ |
 | `npm run test:compatibility` | Pixel-exact asset proof plus `0.1` / `0.2` TypeScript consumer compatibility and README install-pin verification | Node 24+ (Git history needed for pin test) |
 | `npm run test:performance` | Size limits of each entry (the released size plus 3%), then Chromium: first paint bytes, the landing page (layout shift, hover, reduced motion) and the playback stage | Chrome or Chromium |
-| `npm run test:stress` | Chromium: 200 pictures on one page with fast scrolling, rotation and theme changes; missing files; email without JavaScript | Chrome or Chromium |
+| `npm run test:stress` | Chromium: 200 pictures on one page with fast scrolling, rotation and theme changes; missing files; email without JavaScript; the quick start and the hover example of the README and the setup page, with their own copy commands | Chrome or Chromium |
 | `npm run test:soak` | Chromium: 2,000 times attach, play and detach. No node or listener stays and the heap grows by less than 1 MB. `node scripts/verify-browser-cdp.mjs --only soak --cycles 10000` runs longer | Chrome or Chromium |
 | `npm run assets:verify` | Read-only pixel-for-pixel proof of all 291 published variants against master SVGs, plus `styles/integrity.json` ledger completeness | Node 22, 24, 26 |
 | `npm run assets:record` | Regenerates `styles/integrity.json` after verifying pixels and provenance | Node 24+ |
@@ -22,11 +22,12 @@
 | `node tools/aeo-gen.mjs --check` | Generated pages (`index.html` blocks, `index.md`, `setup.md`, `llms.txt`, `compare/*`, `robots.txt`, `sitemap.xml`) match `tools/entity.json` | Node 24+ |
 | `node tools/aeo-audit.mjs` | SEO/AEO metadata, JSON-LD, FAQ parity, install command sync, and public hygiene audit | Node 24+ |
 
-The browser commands find Chrome in the usual places. Set `CHROME_PATH` for another one. You can run one part with `node scripts/verify-browser-cdp.mjs --only <name>`; the names are `stress200`, `firstPaintBytes`, `fallback`, `email`, `liveSite`, `stage` and `soak`.
+The browser commands find Chrome in the usual places. Set `CHROME_PATH` for another one. You can run one part with `node scripts/verify-browser-cdp.mjs --only <name>`; the names are `stress200`, `firstPaintBytes`, `fallback`, `email`, `liveSite`, `stage`, `readme` and `soak`.
 
 ## What some tests need
 
 - `test/package.test.mjs` packs the archive, compares its file count and size with `tools/entity.json` (within 2%), and imports every entry in an empty project, with and without React.
+- `test/package.test.mjs` also follows every relative link of the Markdown files in the archive.
 - `test/types.test.mjs` compiles a consumer of 0.1, a consumer of 0.2 and every code block of the README under strict `NodeNext`.
 - `test/pin.test.mjs` reads the commit of the install command with `git show` and looks for every name that the documents import. In CI a missing commit fails the test; on your machine it is skipped with a message. It also fails between a release commit and its pin commit, see [Handoff](HANDOFF.md#release).
 - `node scripts/verify-animations.mjs --mode pilot` draws seven frames of every scene. It needs `playwright-core`; set `PLAYWRIGHT_CORE_PATH` to its folder.
