@@ -1,45 +1,24 @@
 /**
- * Closed-form damped spring, Disney 12-principles choreography, and 2D kinematic primitives
- * for Open Illustration (64 px micro-spots to 520 px canvas scenes).
- *
- * Key invariants:
- * - Physical material springs (`SPRINGS` + `physicalSpring({ mass, stiffness, damping })`)
- * - Progress-coupled C1-smooth spatial arcs (`spatialArc`, `poisedArc`, `easedArc`, `arc`)
- *   with zero endpoint velocity hooks or late sideways drift
- * - Velocity-continuous stride bob (`strideBob` / `walkStride`)
- * - Shared 2D contact, IK, and hinge affine solvers (`pinPoint`, `linkTracks`, `hingeAffine`, `twoBoneIK`)
- * - Exact rest restoration and constant brush-pen ink weight
+ * Springs, arcs, contact and joint solvers for the stories. Every track returns to its exact rest value, and bows and
+ * strides share the progress of the travel, so nothing hooks or drifts at the ends.
  */
 
-export const PHYSICS_STEP_MS = 12;
+import { EASES, ZERO, clamp01, smooth } from "./timeline.mjs";
 
-/**
- * Illustration-scale damped springs tuned by physical material mass & damping.
- * Note: reserve "critically damped" strictly for `zeta === 1.0` (`SPRINGS.critical`);
- * profiles with `zeta` in `0.86..0.94` are near-critical / highly damped.
- */
+export * from "./timeline.mjs";
+
+/** One damped spring for each kind of material, see `rigging-and-physics.md` in `skills/`. Only `critical` never overshoots. */
 export const SPRINGS = {
-  /** Heavy wood doors, architectural frames, grounded furniture (near-critical, zero rebound). */
   wood: { freq: 1.0, zeta: 0.93 },
-  /** Calm editorial hand lifts, card/folder presentation holds (near-critical). */
   poised: { freq: 1.05, zeta: 0.92 },
-  /** Lightweight sheets, cards, brochure flaps with one soft air-cushion settle. */
   paperCalm: { freq: 1.35, zeta: 0.86 },
-  /** Heavy architectural elements, canvas figures, calm body lean. */
   soft: { freq: 1.45, zeta: 0.86 },
-  /** True critically damped response (`zeta === 1.0`, mathematically zero overshoot). */
   critical: { freq: 1.5, zeta: 1.0 },
-  /** Delayed wrist/cuff articulation, lifted nib settle. */
   wrist: { freq: 1.55, zeta: 0.88 },
-  /** Doors, folders, sheets of paper, gentle poise. */
   gentle: { freq: 1.8, zeta: 0.78 },
-  /** Near-critical return to exact rest with zero rebound. */
   home: { freq: 1.9, zeta: 0.92 },
-  /** Hands lifting cards, bookmarks, envelopes, collaborative exchange. */
   tactile: { freq: 2.25, zeta: 0.72 },
-  /** Small props, keys, locks, pencil tip, mechanical detents. */
   brisk: { freq: 2.9, zeta: 0.64 },
-  /** Hanging bells, clappers, pendulums, silk ribbons with natural ring-down. */
   bell: { freq: 3.0, zeta: 0.44 },
 };
 
@@ -53,40 +32,6 @@ export function physicalSpring({ mass = 1, stiffness = 120, damping = 18 } = {})
     zeta: c / (2 * Math.sqrt(k * m)),
   };
 }
-
-export const clamp01 = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u);
-
-export const smooth = (u) => {
-  const v = clamp01(u);
-  return v * v * (3 - 2 * v);
-};
-
-export const smoother = (u) => {
-  const v = clamp01(u);
-  return v * v * v * (v * (v * 6 - 15) + 10);
-};
-
-export const EASES = {
-  linear: clamp01,
-  /** Custom cubic ease-out matching portable-motion-design (0.23, 1, 0.32, 1) feel. */
-  out: (u) => 1 - (1 - clamp01(u)) ** 3.2,
-  /** Gentle ease-out for long cinematic drifts. */
-  outSoft: (u) => 1 - (1 - clamp01(u)) ** 2.4,
-  /** Symmetric sinusoidal ease-in-out for physical travel. */
-  inOut: (u) => (1 - Math.cos(Math.PI * clamp01(u))) / 2,
-  /** Blended tactile curve: crisp launch, calm landing. */
-  soft: (u) => {
-    const v = clamp01(u);
-    return 0.45 * ((1 - Math.cos(Math.PI * v)) / 2) + 0.55 * (1 - (1 - v) ** 2.6);
-  },
-  /** Drawing stroke progression: steady hand speed slowing softly at end of stroke. */
-  draw: (u) => {
-    const v = clamp01(u);
-    return 0.35 * v + 0.65 * (1 - (1 - v) ** 2.2);
-  },
-  /** Smoothstep quintic (C2 zero-velocity & zero-acceleration endpoints). */
-  cinematic: smoother,
-};
 
 const easeOf = (e, fallback = "out") =>
   typeof e === "function" ? (u) => e(clamp01(u)) : EASES[e ?? fallback] ?? EASES.out;
@@ -134,8 +79,7 @@ export function springEnvelope(s, x0, v0, t) {
 }
 
 export function settleMs(s, x0, v0 = 0) {
-  // Handle zero-displacement impulses (`x0 === 0, v0 !== 0`) on critical/overdamped springs
-  // where `springEnvelope(..., 0)` starts at 0 and rises to a peak before decaying.
+  // A push at rest (`x0 === 0`) without rebound rises to a peak first, so the envelope starts at 0.
   const w = omegaOf(s);
   let peakE = springEnvelope(s, x0, v0, 0);
   let startMs = 0;
@@ -172,10 +116,7 @@ export function settle(to, o = {}) {
   };
 }
 
-/**
- * Move in the meaning's direction, pause briefly at climax, then settle home.
- * Default `anticipate: 0` honors meaning-first motion.
- */
+/** Move in the direction that the story means, pause there, then settle home. */
 export function lunge(to, o = {}) {
   const at = o.at ?? 0;
   const out = o.out ?? 360;
@@ -202,10 +143,7 @@ export function lunge(to, o = {}) {
   };
 }
 
-/**
- * Bounded lift-hold-descent track with cushioned landing and zero underground overshoot.
- * Ideal for supported lifts (holding a sheet aloft); for unsupported airborne jumps use `ballisticArc()`.
- */
+/** Lift, hold and put down, never below the start: for a thing that is held up. For a jump use `ballisticArc()`. */
 export function hoist(to, { at = 0, out = 420, hold = 360, back = 560, easeOut = "soft", easeBack = "inOut" } = {}) {
   const eOut = easeOf(easeOut, "soft");
   const eBack = easeOf(easeBack, "inOut");
@@ -220,10 +158,7 @@ export function hoist(to, { at = 0, out = 420, hold = 360, back = 560, easeOut =
   };
 }
 
-/**
- * Parabolic gravity flight arc with an instantaneous apex (zero floating plateau)
- * for genuinely airborne objects or short hops. Negative `height` rises in SVG y-down space.
- */
+/** A jump: a parabola that does not float at the top. A negative `height` goes up. */
 export function ballisticArc({ height = -48, at = 0, flight = 460 } = {}) {
   return (ms) => {
     const u = (ms - at) / (flight || 1);
@@ -232,10 +167,7 @@ export function ballisticArc({ height = -48, at = 0, flight = 460 } = {}) {
   };
 }
 
-/**
- * Damped pendulum oscillation starting at full velocity in the meaning's direction,
- * decaying smoothly to exact 0 (bells, clappers, hanging tags, silk ribbons).
- */
+/** A damped pendulum that starts at full speed and ends at exactly 0: bells, hanging tags, ribbons. */
 export function swing(o) {
   const period = o.period ?? 380;
   const decay = o.decay ?? 0.42;
@@ -285,7 +217,7 @@ export function keys(points, ease = "out") {
   };
 }
 
-/** Smooth enveloped wave (gentle paper flutter, ribbon breeze, soft living response). */
+/** A wave that fades in and out: paper or a ribbon in the air. */
 export function wave(o) {
   const amp = o.amp ?? 2;
   const period = o.period ?? 600;
@@ -303,7 +235,7 @@ export function wave(o) {
   };
 }
 
-/** Smooth enveloped lateral sway returning cleanly to exact 0 at both endpoints. */
+/** A sway that is exactly 0 at both ends. */
 export function curvedSway(amp, { at = 0, dur = 1000, phase = 0 } = {}) {
   return (ms) => {
     const u = clamp01((ms - at) / (dur || 1));
@@ -313,7 +245,7 @@ export function curvedSway(amp, { at = 0, dur = 1000, phase = 0 } = {}) {
   };
 }
 
-/** Single calm, friction-damped contact cushion (zero second bounce; e.g., pencil catching a door stile). */
+/** One soft contact without a second bounce, for example a pencil that catches a door. */
 export function frictionCushion({ peak = 0.75, at = 0, dur = 460 } = {}) {
   return (ms) => {
     const u = clamp01((ms - at) / (dur || 1));
@@ -355,11 +287,7 @@ export function orbit(o) {
   };
 }
 
-/**
- * Follows a polyline / waypoint curve `[[x0,y0], [x1,y1], ...]` as relative offsets
- * from a rest position `[restX, restY]`. Ideal for pencils writing ink strokes or
- * hands guiding a page along a natural arc.
- */
+/** Follow the waypoints `[[x0, y0], [x1, y1], ...]`, as offsets from `rest`: a pencil that writes, a hand that guides a page. */
 export function pathTrack(waypoints, { rest, at = 0, dur = 650, ease = "draw", hold = true, returnAt, returnDur = 280 } = {}) {
   const [rx, ry] = rest ?? waypoints[waypoints.length - 1];
   const segLens = [];
@@ -413,9 +341,8 @@ export function sum(...tracks) {
 }
 
 /**
- * Progress-coupled spatial arc from `(0, 0)` to `(dx, dy)` with perpendicular bow `bow`.
- * Both longitudinal travel and perpendicular bow share the exact same progress track `progress(ms)`,
- * guaranteeing zero endpoint velocity hooks and zero late sideways drift.
+ * Arc from `(0, 0)` to `(dx, dy)` with a bow to the side. Travel and bow share `progress(ms)`, so there is no hook at
+ * the ends and no late sideways drift.
  *
  * `profile: "smooth"` (default) uses `16 * q^2 * (1 - q)^2` (zero derivative at both endpoints even if a
  * spring overshoots past 1); `profile: "sine"` uses `Math.sin(Math.PI * q)`.
@@ -463,20 +390,15 @@ export function easedArc(dx, dy, { bow = -14, at = 0, dur = 680, ease = "cinemat
   });
 }
 
-/**
- * Curved natural arc from (0,0) to (dx, dy) with perpendicular bow `bow`.
- * Parameterized strictly on eased/spring progress `q = clamp01(prog(ms))` so the bow unwinds
- * cleanly with longitudinal motion (fixes the linear-clock endpoint velocity discontinuity).
- */
+/** Arc from `(0, 0)` to `(dx, dy)` whose bow follows the eased progress, not the clock. */
 export function arc(dx, dy, { bow = -26, at = 0, dur = 680, spring = null, within = null, ease = "soft", profile = "smooth" } = {}) {
   const prog = spring ? settle(1, { from: 0, at, spring, within: within ?? dur }) : go(1, { at, dur, ease });
   return spatialArc(dx, dy, { bow, progress: prog, profile });
 }
 
 /**
- * C1-smooth raised-cosine root bob and torso sway driven by eased horizontal progress `p = e(u)`.
- * Eliminates the `Math.abs(Math.sin(...))` velocity cusps and horizontal/vertical phase mismatch.
- * Note: intended for background/occluded-foot figures; visible feet require contact-locked kinematics.
+ * Steps of a walking figure: a bob and a sway that follow the eased travel, without a cusp at each step.
+ * For figures whose feet are hidden. Feet that show need `pinPoint` or `twoBoneIK`.
  */
 export function strideBob({ dx = 56, dy = 0, steps = 2, stepHeight = 14, swayDeg = 3.2, at = 0, dur = 860, ease = "soft" } = {}) {
   const e = easeOf(ease, "soft");
@@ -514,10 +436,7 @@ export function paperSettle(toDeg, { dragDeg = 4.5, at = 0, dur = 880, spring = 
   return (ms) => base(ms) + drag(ms);
 }
 
-/**
- * Realistic lightweight paper/fabric drag & settle: rotates into air resistance while moving,
- * overshoots gently on arrival, and settles smoothly with decaying flutter.
- */
+/** Light paper or cloth: turns against the air while it moves, overshoots a little and settles with a fading flutter. */
 export function paperDrag(toDeg, { dragDeg = 6, at = 0, dur = 980, spring = SPRINGS.gentle, flutterAmp = 2.2, flutterPeriod = 380 } = {}) {
   const base = settle(toDeg, { from: 0, at, spring, within: dur });
   const drag = (ms) => {
@@ -535,10 +454,7 @@ export function paperDrag(toDeg, { dragDeg = 6, at = 0, dur = 980, spring = SPRI
   return (ms) => base(ms) + drag(ms) + flutter(ms);
 }
 
-/**
- * Natural delayed follow-through response (head nod, wrist settle, secondary prop cushion)
- * that smoothly trails a driver by `lag` ms with subtle organic overshoot and calm decay.
- */
+/** A part that starts `lag` ms after its driver, with a small overshoot: a head, a wrist, a second prop. */
 export function followThrough(to, { at = 0, lag = 95, freq = 1.65, zeta = 0.62, within = 1050 } = {}) {
   return settle(to, { from: 0, at: at + lag, spring: { freq, zeta }, within });
 }
@@ -749,67 +665,4 @@ export function twoBoneIK({ root, target, upperLen, lowerLen, bend = 1 }) {
     end,
     reachError: Math.max(0, rawDist - maxD),
   };
-}
-
-export const ZERO = () => 0;
-export const ONE = () => 1;
-
-export const cssNum = (v) => {
-  const r = Math.round(v * 1000) / 1000;
-  return r === 0 ? "0" : String(r);
-};
-
-export function transformStr(x, y, deg, sx = 1, sy = 1, skewX = 0) {
-  let s = `translate(${cssNum(x)}px, ${cssNum(y)}px) rotate(${cssNum(deg)}deg)`;
-  if (Math.abs(skewX) > 1e-3) s += ` skewX(${cssNum(skewX)}deg)`;
-  if (Math.abs(sx - 1) > 1e-4 || Math.abs(sy - 1) > 1e-4) {
-    s += ` scale(${cssNum(sx)}, ${cssNum(sy)})`;
-  }
-  return s;
-}
-
-/**
- * Samples `{ x, y, rotate, scaleX, scaleY, skewX, opacity }` tracks into WAAPI keyframes.
- * Note: keep scaleX/scaleY at 1 for ink contours; reserve restrained scaleX (0.84-1.0)
- * strictly for authentic 3D door/page/lid hinge foreshortening.
- */
-export function sampleKeyframes(tracks, durationMs, { holds = false } = {}) {
-  const fx = tracks.x ?? ZERO;
-  const fy = tracks.y ?? ZERO;
-  const fr = tracks.rotate ?? ZERO;
-  const fsx = tracks.scaleX ?? ONE;
-  const fsy = tracks.scaleY ?? ONE;
-  const fsk = tracks.skewX ?? ZERO;
-  const fo = tracks.opacity ?? null;
-  const steps = Math.max(4, Math.round(durationMs / PHYSICS_STEP_MS));
-  const frames = [];
-  const holdFrom = holds ? durationMs + 1 : Math.max(0, durationMs - 24);
-
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * durationMs;
-    const isTail = !holds && t >= holdFrom;
-    const sampleT = isTail ? durationMs : t;
-    const x = fx(sampleT);
-    const y = fy(sampleT);
-    const r = fr(sampleT);
-    const sx = fsx(sampleT);
-    const sy = fsy(sampleT);
-    const sk = fsk(sampleT);
-    const kf = {
-      offset: i / steps,
-      transform: transformStr(
-        Math.abs(x) < 1e-3 ? 0 : x,
-        Math.abs(y) < 1e-3 ? 0 : y,
-        Math.abs(r) < 1e-3 ? 0 : r,
-        Math.abs(sx - 1) < 1e-4 ? 1 : sx,
-        Math.abs(sy - 1) < 1e-4 ? 1 : sy,
-        Math.abs(sk) < 1e-3 ? 0 : sk
-      ),
-    };
-    if (fo) {
-      kf.opacity = Number(clamp01(fo(sampleT)).toFixed(4));
-    }
-    frames.push(kf);
-  }
-  return frames;
 }

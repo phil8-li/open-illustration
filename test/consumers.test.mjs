@@ -276,6 +276,17 @@ test("React raster errors preserve frame dimensions, use the caller fallback and
   }
 })
 
+test("React tries a failed picture again when saveData offers other files, and leaves an unchanged img alone", () => {
+  const files = element => new element.type(element.props).render().props.children[0].map(source => source.props.srcSet)
+  const options = { name: "welcome", delivery: "picture", label: "Door" }
+  const [plain, saving] = [Illustration(options), Illustration({ ...options, saveData: true })]
+  assert.equal(plain.props.variant.src, saving.props.variant.src)
+  assert.notDeepEqual(files(plain), files(saving))
+  assert.notEqual(plain.key, saving.key)
+  assert.equal(plain.key, Illustration({ ...options, saveData: false }).key)
+  assert.equal(Illustration({ ...options, delivery: "img" }).key, Illustration({ ...options, delivery: "img", saveData: true }).key)
+})
+
 test("React Illustration supports targetWidth, SVG fallback/onError, and MicroSpotIllustration option forwarding", () => {
   // targetWidth adjusts frame maxWidth on SVG and raster deliveries
   const svgSized = Illustration({ name: "welcome", size: "hero", targetWidth: 320 })
@@ -362,4 +373,188 @@ test("React Illustration supports targetWidth, SVG fallback/onError, and MicroSp
     bad.type(bad.props)
   }, /targetWidth/)
   assert.throws(() => MicroSpotIllustration({ action: "toString" }), /micro-spot action|Unknown illustration/i)
+})
+
+/** Every tag with its decoded attributes. Text outside a tag, a stray quote or a repeated attribute fails the parse. */
+function parseTags(html) {
+  const tags = []
+  const decode = text => text.replace(/&(quot|#39|lt|gt|amp);/g, (_, name) => ({ quot: '"', "#39": "'", lt: "<", gt: ">", amp: "&" })[name])
+  const tag = /<(\/?[a-z]+)((?: [a-z-]+="[^"<>]*")*)>/y
+  while (tag.lastIndex < html.length) {
+    const start = tag.lastIndex
+    const match = tag.exec(html)
+    assert.ok(match, `unexpected markup at ${start}: ${html.slice(start, start + 80)}`)
+    const pairs = [...match[2].matchAll(/ ([a-z-]+)="([^"]*)"/g)].map(([, name, value]) => [name, decode(value)])
+    const attributes = Object.fromEntries(pairs)
+    assert.equal(Object.keys(attributes).length, pairs.length)
+    tags.push({ name: match[1], attributes })
+  }
+  return tags
+}
+
+test("a mask paints one small WebP with the page's text colour and keeps the frame and the name", () => {
+  const { html, src, fallbackSrc, variant } = renderIllustrationHtml({ name: "welcome", delivery: "mask", alt: "Open doorway", id: "one", className: "art" })
+  assert.equal(src, "/illustrations/variants/webp/welcome-320w.webp")
+  assert.equal(fallbackSrc, "/illustrations/variants/png/welcome-320w.png")
+  assert.equal(variant.mediaFormat, "webp")
+  const url = width => `url("/illustrations/variants/webp/welcome-${width}w.webp")`
+  const paint = `-webkit-mask:${url(320)} center/100% 100% no-repeat;mask:${url(320)} center/100% 100% no-repeat;`
+    + `mask-image:image-set(${url(320)} 1x,${url(448)} 2x,${url(800)} 3x)`
+  const frame = "display:block;width:100%;max-width:min(100%,224px);height:auto;aspect-ratio:4/3;min-width:0;"
+  // A class can set the colour, and forced colours replace it only on the class's own element. So the paint is one level below.
+  assert.deepEqual(parseTags(html), [
+    { name: "span", attributes: { style: frame.slice(0, -1), role: "img", "aria-label": "Open doorway", id: "one", class: "art" } },
+    { name: "span", attributes: {
+      style: `display:block;aspect-ratio:4/3;background-color:currentColor;forced-color-adjust:preserve-parent-color;-webkit-print-color-adjust:exact;print-color-adjust:exact;${paint}`,
+    } },
+    { name: "/span", attributes: {} },
+    { name: "/span", attributes: {} },
+  ])
+
+  const [light, inner] = parseTags(renderIllustrationHtml({ name: "welcome", delivery: "mask", tone: "light-ink" }).html)
+  assert.equal(light.attributes.style, `${frame}color:#f4ecde`)
+  assert.equal(light.attributes["aria-hidden"], "true")
+  assert.match(inner.attributes.style, /^display:block;aspect-ratio:4\/3;background-color:currentColor/)
+  assert.match(inner.attributes.style, /welcome-320w-dark\.webp/)
+
+  const captioned = renderIllustrationHtml({ name: "welcome", delivery: "mask", caption: "A door" }).html
+  assert.match(captioned, /^<figure [^>]+><span .*<\/span><figcaption>A door<\/figcaption><\/figure>$/)
+})
+
+test("a mask names each file once, at the highest density that it serves", () => {
+  const densities = options => [...renderIllustrationHtml({ delivery: "mask", ...options }).html.matchAll(/(\d+)w\.webp&quot;\) (\d)x/g)].map(m => `${m[1]}@${m[2]}`)
+  assert.deepEqual(densities({ name: "welcome" }), ["320@1", "448@2", "800@3"])
+  assert.deepEqual(densities({ name: "welcome", size: "inline" }), ["320@2", "448@3"])
+  assert.deepEqual(densities({ name: "welcome", targetWidth: 320 }), ["320@1", "800@3"])
+  assert.deepEqual(densities({ name: "add-note" }), ["128@2", "192@3"])
+  // 400 px at 3x needs more than the largest file has, so the last file serves every denser screen.
+  assert.deepEqual(densities({ name: "welcome", size: "hero" }), ["448@1", "800@3"])
+  assert.deepEqual(densities({ name: "add-note", targetWidth: 24 }), [])
+  assert.doesNotMatch(renderIllustrationHtml({ name: "add-note", targetWidth: 24, delivery: "mask" }).html, /image-set/)
+})
+
+test("React paints the mask from a frame that holds the colour, and remounts it for another file", () => {
+  const options = { name: "welcome", delivery: "mask", label: "Door", assetBase: "/art", onError: () => assert.fail("a mask has no error event") }
+  const frame = Illustration(options)
+  assert.equal(frame.type, "span")
+  assert.deepEqual([frame.props.role, frame.props["aria-label"], frame.props["aria-hidden"]], ["img", "Door", undefined])
+  assert.equal(frame.props.style.color, "var(--foreground)")
+  assert.equal(frame.props.style.maxWidth, 224)
+  assert.equal(frame.props["data-illustration"], "welcome")
+  const paint = frame.props.children
+  assert.equal(paint.props.style.backgroundColor, "currentColor")
+  assert.equal(paint.props.style.mask, 'url("/art/variants/webp/welcome-320w.webp") center/100% 100% no-repeat')
+  assert.match(paint.props.style.maskImage, /^image-set\(url\("[^"]+320w\.webp"\) 1x,url\("[^"]+448w\.webp"\) 2x,url\("[^"]+800w\.webp"\) 3x\)$/)
+  const small = Illustration({ ...options, saveData: true }).props.children
+  assert.ok(!("maskImage" in small.props.style))
+  assert.notEqual(small.key, paint.key)
+  assert.equal(Illustration({ ...options, label: " ", tone: "light-ink" }).props.style.color, "#f4ecde")
+  assert.equal(Illustration({ ...options, label: " " }).props["aria-hidden"], true)
+  const micro = MicroSpotIllustration({ action: "add-note", delivery: "mask", saveData: true })
+  assert.match(micro.type(micro.props).props.children.props.style.mask, /add-note-micro-128w\.webp/)
+})
+
+test("1,000 hostile base URLs never leave the CSS string or the attribute", () => {
+  let state = 11
+  const random = () => { // mulberry32
+    state = (state + 0x6d2b79f5) | 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32
+  }
+  const parts = ['"', "'", ")", "(", "\\", "\\22 ", "\n", "\r", "\f", "\u2028", "\0", " ", ",", ";", "{", "}", "<", ">", "&", "&quot;", "%22", "</style>", "/*", "*/",
+    'url("', '") 1x', "<script>", '" onload="x', "é", "插画", "🖋", "\ud800", "/", "a", "9", "..", "#", "?", "https://cdn.example.org/"]
+  const hostile = () => Array.from({ length: 1 + Math.floor(random() * 8) }, () => parts[Math.floor(random() * parts.length)]).join("")
+  const shape = css => css.replace(/url\("[^"\\\n\r\f]*"\)/g, "URL")
+  const plain = {}
+  for (const tone of ["ink", "light-ink"]) {
+    plain[tone] = parseTags(renderIllustrationHtml({ name: "welcome", delivery: "mask", tone }).html).map(({ attributes, ...rest }) => ({ ...rest, ...attributes, style: shape(attributes.style ?? "") }))
+  }
+  let rendered = 0
+  for (let round = 0; round < 1000; round++) {
+    const options = { name: "welcome", delivery: "mask", tone: random() < 0.5 ? "ink" : "light-ink", assetBase: hostile(), ...(random() < 0.5 ? { variantBase: hostile() } : {}) }
+    let html
+    try {
+      html = renderIllustrationHtml(options).html
+    } catch (error) {
+      assert.match(error.message, /HTTP\(S\)/)
+      continue
+    }
+    rendered++
+    const tags = parseTags(html)
+    assert.deepEqual(tags.map(({ attributes, ...rest }) => ({ ...rest, ...attributes, style: shape(attributes.style ?? "") })), plain[options.tone], JSON.stringify(options))
+    const { mask, maskImage } = Illustration(options).props.children.props.style
+    assert.equal(shape(mask), "URL center/100% 100% no-repeat", JSON.stringify(options))
+    assert.equal(shape(maskImage), "image-set(URL 1x,URL 2x,URL 3x)", JSON.stringify(options))
+  }
+  assert.ok(rendered > 900, `only ${rendered} of 1,000 bases reached the markup`)
+})
+
+test("saveData asks for density 1 and offers no larger file in every delivery", () => {
+  const saving = { name: "welcome", dpr: 3, saveData: true }
+  assert.equal(selectIllustrationVariant("welcome", saving).src, "/illustrations/variants/webp/welcome-320w.webp")
+  assert.equal(selectIllustrationVariant("welcome", saving).dpr, 1)
+  assert.throws(() => selectIllustrationVariant("welcome", { dpr: NaN, saveData: true }), /dpr/)
+  assert.equal(buildIllustrationSrcSet("welcome", saving).srcSet, "/illustrations/variants/webp/welcome-320w.webp 320w")
+  assert.equal(buildIllustrationSrcSet("welcome", { ...saving, size: "hero", format: "png" }).srcSet,
+    "/illustrations/variants/png/welcome-320w.png 320w, /illustrations/variants/png/welcome-448w.png 448w")
+  for (const delivery of ["svg", "svg-optimized", "picture", "img", "mask"]) {
+    const result = renderIllustrationHtml({ ...saving, delivery })
+    assert.equal(result.variant.dpr, 1)
+    assert.deepEqual([...new Set(result.html.match(/\d+w(?:-dark)?\.(?:webp|png)/g) ?? [])].filter(file => !file.startsWith("320w")), [], delivery)
+    assert.deepEqual(renderIllustrationHtml({ ...saving, saveData: false, delivery }), renderIllustrationHtml({ name: "welcome", dpr: 3, delivery }))
+  }
+})
+
+test("a light PNG falls back to a light PNG of another width, and an ink PNG keeps the master", () => {
+  const expected = { "micro-spot": { 128: 192, 192: 128 }, compact: { 320: 448, 448: 800, 800: 448 }, canvas: { 320: 640, 640: 1040, 1040: 640 } }
+  let changed = 0
+  for (const name of illustrationNames) {
+    const next = expected[illustrationFormatFor(name)]
+    const seen = new Set()
+    for (const size of Object.keys(illustrationWidths)) for (const dpr of [1, 2, 3, 4]) {
+      const options = { size, dpr, format: "png", assetBase: "/art" }
+      let light
+      try { light = selectIllustrationVariant(name, { ...options, tone: "light-ink" }) } catch { continue }
+      seen.add(light.naturalWidth)
+      assert.equal(light.fallbackSrc, `/art/variants/png/${name}-${next[light.naturalWidth]}w-dark.png`)
+      const ink = selectIllustrationVariant(name, options)
+      assert.equal(ink.fallbackSrc, ink.masterRasterSrc)
+      assert.equal(light.masterRasterSrc, ink.masterRasterSrc)
+      changed++
+    }
+    assert.ok(seen.size >= 2)
+  }
+  assert.equal(changed, 21 * 5 * 4 + 2 * 4)
+  const mail = renderEmailIllustrationHtml({ name: "welcome", assetBase, tone: "light-ink" })
+  assert.equal(mail.fallbackSrc, `${assetBase}variants/png/welcome-800w-dark.png`)
+})
+
+test("a wrong option names itself and every allowed value, in every renderer", () => {
+  const mail = { name: "welcome", assetBase }
+  const deliveries = "svg, svg-optimized, picture, img, mask"
+  for (const [call, message] of [
+    [() => selectIllustrationVariant("welcome", { size: "big" }), 'Unknown illustration size "big". Use one of: micro-spot, inline, compact, spot, hero, canvas'],
+    [() => selectIllustrationVariant("welcome", { tone: "dark" }), 'Unknown illustration tone "dark". Use one of: ink, light-ink'],
+    [() => selectIllustrationVariant("welcome", { format: "gif" }), 'Unknown media format "gif". Use one of: auto, svg, svg-optimized, webp, png'],
+    ...["webp", "png", "auto", "webp2", null].flatMap(delivery => [
+      [() => renderIllustrationHtml({ name: "welcome", delivery }), `Unknown delivery "${delivery}". Use one of: ${deliveries}`],
+      [() => Illustration({ name: "welcome", delivery }), `Unknown delivery "${delivery}". Use one of: ${deliveries}`],
+    ]),
+    [() => renderIllustrationHtml({ name: "welcome", delivery: "picture", darkTone: "dark" }), 'Unknown darkTone "dark". Use one of: light-ink, none'],
+    [() => Illustration({ name: "welcome", delivery: "picture", darkTone: "dark" }), 'Unknown darkTone "dark". Use one of: light-ink, none'],
+    [() => renderEmailIllustrationHtml({ ...mail, align: "top" }), 'Unknown email illustration alignment "top". Use one of: left, center, right'],
+    [() => renderEmailIllustrationHtml({ ...mail, surface: "card" }), 'Unknown email illustration surface "card". Use one of: paper-card, transparent'],
+    [() => MicroSpotIllustration({ action: "x" }), 'Unknown micro-spot action "x". Use one of: create-project, add-note'],
+  ]) assert.throws(call, { name: "Error", message })
+  // A value that is missing, or an empty `darkTone` from a condition in JavaScript, means the default.
+  for (const darkTone of [undefined, null]) assert.match(renderIllustrationHtml({ name: "welcome", delivery: "picture", darkTone }).html, /prefers-color-scheme/)
+})
+
+test("an SVG that sets its own colour lets the browser force it, and other SVG markup stays as it was", () => {
+  const forced = options => renderIllustrationHtml({ name: "welcome", ...options }).html.includes(";forced-color-adjust:auto\"")
+  for (const delivery of ["svg", "svg-optimized"]) {
+    assert.deepEqual([{}, { alt: "A door" }, { className: "brand" }, { id: "art" }, { tone: "light-ink" }].map(options => forced({ delivery, ...options })), [false, false, true, true, true])
+    for (const tone of ["ink", "light-ink"]) assert.equal(Illustration({ name: "welcome", delivery, tone }).props.style.forcedColorAdjust, "auto")
+  }
 })

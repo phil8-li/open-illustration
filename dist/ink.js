@@ -1,12 +1,10 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Component } from "react";
-import { illustrationAsset, illustrationWidths, microSpotIllustrations, selectIllustrationVariant, } from "./ink-catalog.js";
-import { pictureSources } from "./html.js";
-export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-catalog.js";
-// `LegacyIllustration` stays on `@phil8-li/open-illustration/react/filled` so
-// importing monochrome ink illustrations does not pull archived filled artwork
-// or its texture helpers into the bundle.
+import { illustrationAsset, illustrationWidths, microSpotIllustrations, oneOf, selectIllustrationVariant, } from "./ink-core.js";
+import { formatOf, maskImages, pictureSources } from "./html.js";
+export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-core.js";
+// `LegacyIllustration` stays on ./react/filled, so an ink scene does not load the archived artwork.
 /** Shared by loaded art and account-data placeholders. Artwork never shifts the host. */
 function frameStyle(size, maxWidth = illustrationWidths[size]) {
     return { display: "block", width: "100%", minWidth: 0, maxWidth, height: "auto", aspectRatio: "4 / 3", flexShrink: 0 };
@@ -21,7 +19,16 @@ function renderErrorFrame(variant, label, fallback) {
 function renderSvgElement(variant, label, onError) {
     const { name, size: resolvedSize } = variant;
     const asset = illustrationAsset(name);
-    return _jsx("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: `0 0 ${asset.width} ${asset.height}`, width: "100%", height: "100%", display: "block", style: { ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }, "data-illustration-frame": resolvedSize, "data-illustration": name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, focusable: "false", onErrorCapture: onError, children: _jsx("use", { href: `${variant.src}#ink`, onError: onError }) });
+    // The colour is on the <svg> itself, where browsers do not force it by default.
+    return _jsx("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: `0 0 ${asset.width} ${asset.height}`, width: "100%", height: "100%", display: "block", style: { ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)", forcedColorAdjust: "auto" }, "data-illustration-frame": resolvedSize, "data-illustration": name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, focusable: "false", onErrorCapture: onError, children: _jsx("use", { href: `${variant.src}#ink`, onError: onError }) });
+}
+/** The frame holds the colour and the inner span paints with it: forced colours reach a mask only from a parent. */
+function renderMaskElement(variant, label, props) {
+    const { mask, imageSet } = maskImages(props);
+    return _jsx("span", { style: { ...frameStyle(variant.size, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }, "data-illustration-frame": variant.size, "data-illustration": variant.name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, children: _jsx("span", { style: {
+                display: "block", aspectRatio: "4 / 3", backgroundColor: "currentColor", forcedColorAdjust: "preserve-parent-color",
+                WebkitPrintColorAdjust: "exact", printColorAdjust: "exact", WebkitMask: mask, mask, ...(imageSet ? { maskImage: imageSet } : undefined),
+            } }, imageSet || mask) });
 }
 /** Raster frames manage img error state. A different source remounts this component. */
 class RasterIllustration extends Component {
@@ -73,14 +80,18 @@ class SvgIllustration extends Component {
         return renderSvgElement(variant, label, this.handleError);
     }
 }
-/** Render transparent vector ink by default. Opt in to raster or optimized delivery. */
+/** Render transparent vector ink by default. Opt in to raster, mask or optimized delivery. */
 export function Illustration(props) {
     const { delivery = "svg" } = props;
     const label = props.label?.trim() || undefined;
-    const format = delivery === "picture" || delivery === "img" ? "png" : delivery;
+    const format = formatOf(props);
     const variant = selectIllustrationVariant(props.name, { ...props, format });
+    if (delivery === "mask")
+        return renderMaskElement(variant, label, props);
     if (format === "png") {
-        return _jsx(RasterIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}`);
+        // saveData shortens a picture's srcset and can leave `src` as it was. An img has only `src`.
+        const saving = delivery === "picture" && props.saveData ? ":saveData" : "";
+        return _jsx(RasterIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}${saving}`);
     }
     if (props.fallback !== undefined || props.onError !== undefined) {
         return _jsx(SvgIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${variant.tone}`);
@@ -89,8 +100,6 @@ export function Illustration(props) {
 }
 /** Decorative card art: action is the only required caller decision; text remains live UI. */
 export function MicroSpotIllustration({ action, ...rest }) {
-    if (typeof action !== "string" || !Object.hasOwn(microSpotIllustrations, action)) {
-        throw new Error(`Unknown micro-spot action "${String(action)}"`);
-    }
+    oneOf(action, "micro-spot action", Object.keys(microSpotIllustrations));
     return _jsx(Illustration, { name: microSpotIllustrations[action], ...rest });
 }

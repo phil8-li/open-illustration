@@ -1,4 +1,4 @@
-import { type IllustrationRef, type IllustrationSize, type IllustrationTone } from "./ink-catalog.js";
+import { type IllustrationRef, type IllustrationSize, type IllustrationTone } from "./ink-core.js";
 export interface EmailIllustrationOptions {
     name: IllustrationRef;
     size?: IllustrationSize;
@@ -29,5 +29,5 @@ export declare function renderEmailIllustrationHtml(options: EmailIllustrationOp
     naturalHeight: number;
     decorative: boolean;
     alt: string;
-    variant: import("./ink-catalog.js").IllustrationVariant;
+    variant: import("./ink-core.js").IllustrationVariant;
 };

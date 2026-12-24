@@ -99,7 +99,7 @@ Every scene must reduce cleanly to:
 
 ## 6. Three Optical Composition Families × Six Display Tokens
 
-Authoring resolution is always `1448 × 1086`, with optical density matched to three composition families mapped across six display tokens (`src/ink-catalog.ts`). TypeScript (`illustrationSizeFor()`) enforces the **micro-spot vs. non-micro** boundary (defaulting non-micro scenes to `"spot"`), while **`compact` vs. `canvas` sizing fidelity is enforced via author/review QA**. **Functional UI icons (`16–24 px`) stay crisp geometric icons outside this system** (e.g., Open Icon Library); never use fude ink for navigation chrome.
+Authoring resolution is always `1448 × 1086`, with optical density matched to three composition families mapped across six display tokens (`src/ink-core.ts`). TypeScript (`illustrationSizeFor()`) enforces the **micro-spot vs. non-micro** boundary (defaulting non-micro scenes to `"spot"`), while **`compact` vs. `canvas` sizing fidelity is enforced via author/review QA**. **Functional UI icons (`16–24 px`) stay crisp geometric icons outside this system** (e.g., Open Icon Library); never use fude ink for navigation chrome.
 
 | Family | Display Tokens (max px) | Primary Review Size | Stroke & Primitive Budget | Composition Rules |
 | --- | --- | --- | --- | --- |
@@ -201,8 +201,9 @@ Follow this exact order (topology generation enumerates `catalog.json`):
    npm run trace -- styles/<style>/artwork/<name>-v<N>.png styles/<style>/artwork/<name>-v<N>.svg
    ```
 3. Inspect the traced SVG at **actual delivery size** in **Light** (`#262c28` on `#fdfbf6`) and **Dark** (`#f4ecde` on `#292620`) polarity (`index.html` → **Actual size** + **Compare polarity**).
-4. **Register metadata BEFORE analyzing topology:** Update `styles/<style>/catalog.json`, `styles/<style>/provenance.json` (with SHA-256 digests and **scene-specific** review notes covering blind read, polarity, and scale — never copy-pasted boilerplate), and `src/ink-catalog.ts` (plus `microSpotIllustrations` if adding a micro-spot), then run `npm run build`.
+4. **Register metadata BEFORE analyzing topology:** Update `styles/<style>/catalog.json`, `styles/<style>/provenance.json` (with SHA-256 digests and **scene-specific** review notes covering blind read, polarity, and scale — never copy-pasted boilerplate), and, for an ink scene, `illustrationCatalog` in `src/ink-core.ts` (plus `microSpotIllustrations` if adding a micro-spot). Do not build yet: `npm run build` stops with `TS2741` until the guide has the scene.
 5. **Generate lossless topology:** Run `node scripts/analyze-ink-topology.mjs` (reads every entry in `catalog.json`, writes `animation/topology/<name>.json` and `.local/rig-maps/<name>-map.png`).
 6. **Author story & keep specimen/doc counts in sync when expanding the catalog:**
    - Author `styles/<style>/animation/stories/<name>.mjs` and rebuild manifests via `node scripts/build-animation-manifests.mjs` (or pass `--allow-partial` during intermediate Part A checkpoints before Part B stories exist).
+   - For an ink scene, add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/command-space-ink/guide.json`, then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify` in this order.
    - **Dynamic inventory verification:** `test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected total and per-style counts dynamically from `catalog.json` and archive folders — no hardcoded count edits are needed in tests. Keep human-facing gallery/documentation totals in `index.html` and `README.md` updated when adding new scenes, then verify `npm test` passes cleanly.

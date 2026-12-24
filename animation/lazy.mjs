@@ -1,11 +1,9 @@
 /**
- * Standalone on-demand single-illustration animation loader for Open Illustration.
- *
- * Allows an app embedding one illustration to load ONLY that single story module
- * on first interaction — never importing all 28 stories or `animation/manifest.json`
- * and never fetching story code at all when `prefers-reduced-motion: reduce` is active.
+ * Animation for one scene at a time: the story and the code that plays it load on the first play, never the other
+ * stories or `animation/manifest.json`, and never with reduced motion or low power.
  */
 
+import { cached } from "./engine/cache.mjs";
 import { IllustrationMotionPlayer, prefersReducedMotion } from "./engine/player.mjs";
 
 const STYLE_STORY_DIRS = {
@@ -19,18 +17,10 @@ const VALID_STORY_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const defaultStoryCache = new Map();
 const customLoaderCaches = new WeakMap();
 
-function isDocumentHidden() {
-  return Boolean(typeof document !== "undefined" && document.hidden);
-}
-
 function getCacheForLoader(loader) {
   if (!loader) return defaultStoryCache;
-  let cache = customLoaderCaches.get(loader);
-  if (!cache) {
-    cache = new Map();
-    customLoaderCaches.set(loader, cache);
-  }
-  return cache;
+  if (!customLoaderCaches.has(loader)) customLoaderCaches.set(loader, new Map());
+  return customLoaderCaches.get(loader);
 }
 
 /**
@@ -47,40 +37,24 @@ export function storyModuleRelativePath(storyKey) {
   return `${STYLE_STORY_DIRS[style]}/${name}.mjs`;
 }
 
-/**
- * Dynamically import ONLY the requested story module, cache successful loads,
- * evict failures so retry recovers cleanly, and validate `story.animate`.
- */
-export async function loadIllustrationStory(storyKey, { loader } = {}) {
+function checkedPath(storyKey) {
   const relPath = storyModuleRelativePath(storyKey);
-  if (!relPath) {
-    throw new Error(`Invalid illustration story key: "${String(storyKey)}"`);
-  }
+  if (relPath) return relPath;
+  throw new Error(`Invalid illustration story key: "${String(storyKey)}". Use a style and a scene, for example "ink/welcome", "filled/team" or "study/banner-in-context"`);
+}
 
-  const cache = getCacheForLoader(loader);
-  if (!cache.has(storyKey)) {
-    const promise = Promise.resolve()
-      .then(() => {
-        if (typeof loader === "function") {
-          return loader(storyKey, relPath);
-        }
-        return import(new URL(relPath, import.meta.url).href);
-      })
-      .then((mod) => {
-        const story = mod?.default ?? mod;
-        if (!story || typeof story.animate !== "function") {
-          throw new Error(`Illustration story "${storyKey}" must export an animate(stage, ctx) function`);
-        }
-        return story;
-      })
-      .catch((err) => {
-        if (cache.get(storyKey) === promise) cache.delete(storyKey);
-        throw err;
-      });
-    cache.set(storyKey, promise);
-  }
+/** Import only this story, once. It must have `animate(stage, ctx)`. */
+export async function loadIllustrationStory(storyKey, { loader } = {}) {
+  const relPath = checkedPath(storyKey);
 
-  return cache.get(storyKey);
+  return cached(getCacheForLoader(loader), storyKey, async () => {
+    const mod = await (typeof loader === "function" ? loader(storyKey, relPath) : import(new URL(relPath, import.meta.url).href));
+    const story = mod?.default ?? mod;
+    if (typeof story?.animate !== "function") {
+      throw new Error(`Illustration story "${storyKey}" must export an animate(stage, ctx) function`);
+    }
+    return story;
+  });
 }
 
 /** Clear cached lazy story modules (default cache, or a specific custom loader's cache). */
@@ -92,20 +66,10 @@ export function clearStoryCache(loader = null) {
   defaultStoryCache.clear();
 }
 
-/**
- * `IllustrationMotionPlayer` subclass that loads each story module strictly on demand
- * on first interaction, skipping module loads entirely under `prefers-reduced-motion: reduce`
- * or when disabled.
- */
+/** An `IllustrationMotionPlayer` that loads each story on the first play. */
 export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
-  constructor({
-    baseUrl = ".",
-    pauseOffscreen = true,
-    respectVisibility = true,
-    storyLoader = null,
-    stories = {},
-  } = {}) {
-    super({ ...stories }, { baseUrl, pauseOffscreen, respectVisibility });
+  constructor({ storyLoader = null, stories = {}, ...options } = {}) {
+    super({ ...stories }, options);
     this._storyLoader = typeof storyLoader === "function" ? storyLoader : null;
   }
 
@@ -129,19 +93,18 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
   }
 
   async playSlot(slot, opts = {}) {
-    if (this._destroyed || !this.enabled || prefersReducedMotion()) return null;
     const seekMs = opts.seekMs ?? null;
-    if (seekMs === null && this.respectVisibility && isDocumentHidden()) return null;
-    if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
+    if (prefersReducedMotion() || !this._mayPlay(slot, seekMs !== null)) return null;
 
-    const storyKey = slot?._oiStoryKey;
-    if (!storyKey || !slot?._oiStaticNode || !slot.isConnected) return null;
+    const storyKey = this._storyKeyOf(slot);
+    if (!storyKey || !this._pictureOf(slot)) return null;
 
     if (typeof this.stories[storyKey]?.animate !== "function") {
       const token = Symbol("lazy-story");
       const effectiveIntent = seekMs !== null ? "seek" : opts.intent ?? "programmatic";
       this._setPendingBuild(slot, { token, intent: effectiveIntent });
 
+      this._warm();
       let story;
       try {
         story = await this.ensureStoryLoaded(storyKey);
@@ -157,9 +120,7 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
       if (!pending || pending.token !== token) return null;
       this._deletePendingBuild(slot);
 
-      if (this._destroyed || !this.enabled || prefersReducedMotion() || !slot.isConnected) return null;
-      if (seekMs === null && this.respectVisibility && isDocumentHidden()) return null;
-      if (seekMs === null && this.pauseOffscreen && this._offscreenSlots.has(slot)) return null;
+      if (prefersReducedMotion() || !this._mayPlay(slot, seekMs !== null)) return null;
       if (effectiveIntent === "hover" && !this._isSlotHovered(slot)) {
         return null;
       }
@@ -173,48 +134,19 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
 /**
  * Create an on-demand lazy illustration player.
  */
-export function createLazyIllustrationPlayer({
-  baseUrl = ".",
-  pauseOffscreen = true,
-  respectVisibility = true,
-  storyLoader,
-} = {}) {
-  return new LazyIllustrationPlayer({
-    baseUrl,
-    pauseOffscreen,
-    respectVisibility,
-    storyLoader,
-  });
+export function createLazyIllustrationPlayer(options) {
+  return new LazyIllustrationPlayer(options);
 }
 
-/**
- * One-call convenience helper for single-illustration consumers.
- * Binds one host/slot with a dedicated lazy player and returns an idempotent `detach()`
- * function that unbinds the host and destroys the player (leaving zero listeners or runs).
- */
+/** Bind one scene with a player of its own. `detach()` removes the binding and destroys the player, and can run twice. */
 export function attachIllustrationAnimation(host, slot, storyKey, opts = {}) {
-  if (!storyModuleRelativePath(storyKey)) {
-    throw new Error(`Invalid illustration story key: "${String(storyKey)}"`);
-  }
+  checkedPath(storyKey);
   if (!host || !slot || !slot.firstElementChild) {
     return () => {};
   }
 
-  const {
-    baseUrl = ".",
-    pauseOffscreen = true,
-    respectVisibility = true,
-    storyLoader,
-    playbackRate = 1,
-    clickToReplay = false,
-  } = opts;
-
-  const player = createLazyIllustrationPlayer({
-    baseUrl,
-    pauseOffscreen,
-    respectVisibility,
-    storyLoader,
-  });
+  const { playbackRate = 1, clickToReplay = false } = opts;
+  const player = createLazyIllustrationPlayer(opts);
 
   if (playbackRate !== 1) {
     player.setPlaybackRate(playbackRate);
@@ -222,23 +154,15 @@ export function attachIllustrationAnimation(host, slot, storyKey, opts = {}) {
 
   const unbind = player.bindHost(host, slot, storyKey);
 
-  let clickAc = null;
-  let onClick = null;
-  if (clickToReplay) {
-    clickAc = typeof AbortController !== "undefined" ? new AbortController() : null;
-    onClick = () => {
-      if (!player.enabled || prefersReducedMotion()) return;
-      player.playSlot(slot, { restart: true, releaseAfterHold: true });
-    };
-    host.addEventListener("click", onClick, clickAc ? { signal: clickAc.signal } : undefined);
-  }
+  // `playSlot` asks for reduced motion and a stopped player itself.
+  const onClick = () => void player.playSlot(slot, { restart: true, releaseAfterHold: true });
+  if (clickToReplay) host.addEventListener("click", onClick);
 
   let detached = false;
   const detach = () => {
     if (detached) return;
     detached = true;
-    clickAc?.abort();
-    if (onClick) host.removeEventListener?.("click", onClick);
+    host.removeEventListener?.("click", onClick);
     unbind();
     player.destroy();
   };

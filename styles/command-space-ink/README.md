@@ -12,7 +12,7 @@ All 23 transparent path-only SVGs share a `1448 × 1086` source canvas and inher
 
 Every scene also pairs with an interactive Disney 12-principles story under [`animation/stories/`](animation/stories/) built on lossless subpath topology maps (`animation/topology/`). See the [illustration design skill](../../skills/command-space-illustrations/SKILL.md) and [illustration animation skill](../../skills/command-space-illustration-animation/SKILL.md) before drawing or revising artwork so actors, contacts, joints, and hidden edges stay animation-ready.
 
-Reference previews (inspect at actual delivery sizes on the [specimen sheet](../../index.html)):
+Reference previews (inspect at actual delivery sizes on the [specimen sheet](https://phil8-li.github.io/open-illustration/)):
 
 | Micro-spot (`64 × 48`) | Compact (`224 × 168`) | Canvas (`520 × 390`) |
 | --- | --- | --- |

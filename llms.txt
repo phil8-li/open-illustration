@@ -14,19 +14,21 @@ Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and
 
 ## Core verified facts
 
-- **Package:** `@phil8-li/open-illustration` v0.1.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0148d82ca2eb418e8dff98b464300d04a886742a`).
+- **Package:** `@phil8-li/open-illustration` v0.2.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a`).
 - **Catalog:** 28 editable SVG scenes — 23 Command Space Ink (2 micro-spot, 16 compact, 5 canvas), 4 archived Command Space Filled, 1 Interface study.
 - **Masters and topology:** 23 PNG masters (1448 x 1086, SHA-256 verified) and 23 lossless topology JSON maps (3,575 subpaths, 1,064 islands).
 - **Animation engine:** 28 interactive stories (97 beats, 1080 to 1760 ms, 24 held, 4 one-shot); single-clock rAF + WAAPI; 50 ms hover intent; 1.4x reverse on leave; unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
 - **Theming:** Ink uses transparent `currentColor`; Filled derives shades/complements from `--workspace-theme-color` via CSS Color 5 `oklch`; Interface study uses fixed light `#F5F5F7`.
-- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 8.9 MB packed (12.5 MB unpacked, 443 files).
+- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 9.0 MB packed (12.7 MB unpacked, 455 files).
 - **Exports:** `./catalog`, `./html`, `./email`, `./react`, `./react/filled`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json` (no root `"."` export).
 - **Agent skills:** 3 MIT Markdown skills (9 files): `open-illustration` (v1.1.0), `command-space-illustrations`, `command-space-illustration-animation`.
 - **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, Lottie, or Rive source files; no hosted CDN or API.
 
 ## Machine-readable site files
 
+- [Asset integrity ledger JSON](https://phil8-li.github.io/open-illustration/styles/integrity.json)
 - [Ink catalog JSON](https://phil8-li.github.io/open-illustration/styles/command-space-ink/catalog.json)
+- [Ink semantic guide JSON](https://phil8-li.github.io/open-illustration/styles/command-space-ink/guide.json)
 - [Ink provenance JSON (SHA-256)](https://phil8-li.github.io/open-illustration/styles/command-space-ink/provenance.json)
 - [Animation manifest JSON](https://phil8-li.github.io/open-illustration/animation/manifest.json)
 - [Sitemap](https://phil8-li.github.io/open-illustration/sitemap.xml)
@@ -42,6 +44,12 @@ Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and
 - [Command Space Ink guide](https://github.com/phil8-li/open-illustration/blob/main/styles/command-space-ink/README.md)
 - [Command Space Filled guide](https://github.com/phil8-li/open-illustration/blob/main/styles/command-space-filled/README.md)
 - [Interface studies guide](https://github.com/phil8-li/open-illustration/blob/main/styles/interface-studies/README.md)
+- [API reference](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md)
+- [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md)
+- [Troubleshooting](https://github.com/phil8-li/open-illustration/blob/main/docs/TROUBLESHOOTING.md)
+- [Compatibility: what was tested and what was not](https://github.com/phil8-li/open-illustration/blob/main/docs/COMPATIBILITY.md)
+- [Performance](https://github.com/phil8-li/open-illustration/blob/main/docs/PERFORMANCE.md)
+- [Migration from 0.1](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md)
 - [Contributing guide](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md)
 - [MIT License](https://phil8-li.github.io/open-illustration/LICENSE)
 
