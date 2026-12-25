@@ -2,9 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link rel="icon" href="data:,">
-  <title>Open Illustration · Animation Lab</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f4ed" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#201e1a" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <title>Animation Lab · Open Illustration</title>
+  <meta name="description" content="Interactive 28-scene animation lab for Open Illustration: inspect hover stories, spring physics, and light or dark themes across Command Space Ink, Filled, and Interface studies.">
+  <link rel="canonical" href="https://phil8-li.github.io/open-illustration/animation/lab.html">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../site/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Illustration">
+  <meta property="og:title" content="Animation Lab · Open Illustration">
+  <meta property="og:description" content="Interactive 28-scene animation lab for Open Illustration: inspect hover stories, spring physics, and light or dark themes across Command Space Ink, Filled, and Interface studies.">
+  <meta property="og:url" content="https://phil8-li.github.io/open-illustration/animation/lab.html">
+  <meta property="og:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Animation Lab · Open Illustration">
+  <meta name="twitter:description" content="Interactive 28-scene animation lab for Open Illustration: inspect hover stories, spring physics, and light or dark themes across Command Space Ink, Filled, and Interface studies.">
+  <meta name="twitter:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
+  <meta name="twitter:image:alt" content="Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-illustration/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-illustration/#website","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"}},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-illustration/animation/lab.html#webpage","url":"https://phil8-li.github.io/open-illustration/animation/lab.html","name":"Animation Lab · Open Illustration","description":"Interactive 28-scene animation lab for Open Illustration: inspect hover stories, spring physics, and light or dark themes across Command Space Ink, Filled, and Interface studies.","isPartOf":{"@id":"https://phil8-li.github.io/open-illustration/#website"},"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"inLanguage":"en","dateModified":"2026-12-25"},{"@type":"BreadcrumbList","@id":"https://phil8-li.github.io/open-illustration/animation/lab.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Open Illustration","item":"https://phil8-li.github.io/open-illustration/"},{"@type":"ListItem","position":2,"name":"Animation Lab","item":"https://phil8-li.github.io/open-illustration/animation/lab.html"}]}]}</script>
   <style>
     :root {
       --paper: #f7f4ed;
@@ -26,6 +48,11 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 24px; background: var(--paper); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+    .lab-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .lab-header h1 { margin: 0; font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.02em; }
+    .lab-header p { margin: 4px 0 0; color: var(--muted); }
+    .lab-nav { display: flex; gap: 14px; font-size: 13px; }
+    .lab-nav a { color: var(--ink); text-underline-offset: 3px; }
     .stage-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
     .lab-card {
       width: 320px;
@@ -50,7 +77,20 @@
   </style>
 </head>
 <body>
-  <div id="stage-grid" class="stage-grid"></div>
+  <main id="main" tabindex="-1">
+    <header class="lab-header">
+      <div>
+        <h1>Open Illustration Animation Lab</h1>
+        <p>Hover any of the 28 scenes to inspect single-clock WAAPI motion stories across Ink, Filled, and Interface studies.</p>
+      </div>
+      <nav class="lab-nav" aria-label="Lab navigation">
+        <a href="../">Home</a>
+        <a href="../compare/">Compare</a>
+        <a href="../llms.txt">llms.txt</a>
+      </nav>
+    </header>
+    <div id="stage-grid" class="stage-grid"></div>
+  </main>
   <script type="module">
     import { storyList, storiesByKey } from "./index.mjs";
     import { IllustrationMotionPlayer } from "./engine/player.mjs";

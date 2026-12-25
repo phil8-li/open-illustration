@@ -7,12 +7,12 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 - **Canonical website:** https://phil8-li.github.io/open-illustration/
 - **Source repository (MIT):** https://github.com/phil8-li/open-illustration
 - **Package name:** `@phil8-li/open-illustration` (v0.2.0; installed from pinned GitHub tarball, not yet published on npmjs.org)
-- **Owner:** [Haoyang (Phil) Li](https://github.com/phil8-li) (`phil8-li`)
+- **Owner:** [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - **Compare tools and FAQ:** [https://phil8-li.github.io/open-illustration/compare/](https://phil8-li.github.io/open-illustration/compare/) ([Markdown](https://phil8-li.github.io/open-illustration/compare/index.md))
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-illustration/llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
 - **Animation lab:** [https://phil8-li.github.io/open-illustration/animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## Three families on one single-clock engine
 
@@ -118,9 +118,9 @@ Open `http://localhost:8095/` for the interactive specimen sheet and `/animation
 
 ## Related repositories and links
 
-- [Open Design System](https://github.com/phil8-li/open-design-system): Consumes artwork from Open Illustration for design-system surfaces
-- [Open Icon Library](https://github.com/phil8-li/open-icon-library): Sibling repository for 16 to 24 px interface glyphs
-- [Open Note Editor](https://github.com/phil8-li/open-note-editor): Sibling repository for calm exact-text rich-text note editing
+- [Open Design System](https://phil8-li.github.io/open-design-system/): Consumes artwork from Open Illustration for design-system surfaces
+- [Open Icon Library](https://phil8-li.github.io/open-icon-library/): Sibling repository for 16 to 24 px interface glyphs
+- [Open Note Editor](https://phil8-li.github.io/open-note-editor/): Sibling repository for calm exact-text rich-text note editing
 - [Compare Open Illustration with peer tools](https://phil8-li.github.io/open-illustration/compare/)
 - [Coding-agent setup guide (setup.md)](https://phil8-li.github.io/open-illustration/setup.md)
 - [LLM index (llms.txt)](https://phil8-li.github.io/open-illustration/llms.txt)

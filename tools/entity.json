@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-24",
+  "updatedDate": "2026-12-25",
   "name": "Open Illustration",
   "siteName": "Open Illustration",
   "packageName": "@phil8-li/open-illustration",
@@ -18,6 +18,11 @@
   "operatingSystem": "Cross-platform (web browsers, macOS, Linux, Windows)",
   "softwareRequirements": "Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)",
   "softwareVersion": "0.2.0",
+  "programmingLanguage": [
+    "TypeScript",
+    "JavaScript",
+    "SVG"
+  ],
   "skillVersion": "1.1.0",
   "pinnedCommit": "3ae2d56418d1cb18940a6e5e345baa75c9c731ab",
   "pinnedCommitShort": "3ae2d56",
@@ -34,30 +39,33 @@
   "contributingUrl": "https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md",
   "owner": {
     "type": "Person",
-    "name": "Haoyang (Phil) Li",
-    "alternateName": "phil8-li",
-    "url": "https://github.com/phil8-li",
+    "name": "Phil Li",
+    "alternateName": "Haoyang Li",
+    "handle": "phil8-li",
+    "url": "https://www.haoyangli.com",
     "sameAs": [
-      "https://github.com/phil8-li"
+      "https://github.com/phil8-li",
+      "https://www.linkedin.com/in/haoyang-li/"
     ]
   },
   "sameAs": [
-    "https://github.com/phil8-li/open-illustration"
+    "https://github.com/phil8-li/open-illustration",
+    "https://phil8-li.github.io/open-illustration/"
   ],
   "siblings": [
     {
       "name": "Open Design System",
-      "url": "https://github.com/phil8-li/open-design-system",
+      "url": "https://phil8-li.github.io/open-design-system/",
       "role": "Consumes artwork from Open Illustration for design-system surfaces"
     },
     {
       "name": "Open Icon Library",
-      "url": "https://github.com/phil8-li/open-icon-library",
+      "url": "https://phil8-li.github.io/open-icon-library/",
       "role": "Sibling repository for 16 to 24 px interface glyphs"
     },
     {
       "name": "Open Note Editor",
-      "url": "https://github.com/phil8-li/open-note-editor",
+      "url": "https://phil8-li.github.io/open-note-editor/",
       "role": "Sibling repository for calm exact-text rich-text note editing"
     }
   ],

@@ -6,10 +6,10 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 
 - Website: https://phil8-li.github.io/open-illustration/
 - Repository (MIT): https://github.com/phil8-li/open-illustration
-- Owner: Haoyang (Phil) Li (`phil8-li`)
+- Owner: [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - Pinned commit: `3ae2d56418d1cb18940a6e5e345baa75c9c731ab` (2026-12-24)
 - Runtime dependencies: 0 (packed tarball: 9.0 MB, 12.7 MB unpacked, 455 files)
-- Last updated: 2026-12-24
+- Last updated: 2026-12-25
 
 ## 1. Check prerequisites
 

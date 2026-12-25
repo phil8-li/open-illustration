@@ -2,7 +2,7 @@
 
 > Open Illustration by Haoyang (Phil) Li: 28 MIT-licensed editable SVG scenes, 23 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
 
-Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and marks identify the source project.
+Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`). MIT License. The Command Space name and marks identify the source project.
 
 ## Start here
 
@@ -56,6 +56,6 @@ Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and
 
 ## Sibling repositories
 
-- [Open Design System](https://github.com/phil8-li/open-design-system): Consumes artwork from Open Illustration for design-system surfaces
-- [Open Icon Library](https://github.com/phil8-li/open-icon-library): Sibling repository for 16 to 24 px interface glyphs
-- [Open Note Editor](https://github.com/phil8-li/open-note-editor): Sibling repository for calm exact-text rich-text note editing
+- [Open Design System](https://phil8-li.github.io/open-design-system/): Consumes artwork from Open Illustration for design-system surfaces
+- [Open Icon Library](https://phil8-li.github.io/open-icon-library/): Sibling repository for 16 to 24 px interface glyphs
+- [Open Note Editor](https://phil8-li.github.io/open-note-editor/): Sibling repository for calm exact-text rich-text note editing

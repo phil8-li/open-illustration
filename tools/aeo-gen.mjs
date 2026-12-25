@@ -195,12 +195,14 @@ function buildCoreGraphNodes(entity, dateModified) {
   const authorId = `${base}#author`;
   const siteId = `${base}#website`;
   const appId = `${base}#open-illustration`;
+  const sourceId = `${base}#source-code`;
 
   return {
     base,
     authorId,
     siteId,
     appId,
+    sourceId,
     author: {
       "@type": entity.owner.type,
       "@id": authorId,
@@ -240,6 +242,21 @@ function buildCoreGraphNodes(entity, dateModified) {
       sameAs: entity.sameAs,
       dateModified,
     },
+    sourceCode: {
+      "@type": "SoftwareSourceCode",
+      "@id": sourceId,
+      name: entity.name,
+      description: entity.description,
+      codeRepository: entity.codeRepository,
+      programmingLanguage: entity.programmingLanguage,
+      license: entity.license,
+      version: entity.softwareVersion,
+      runtimePlatform: entity.softwareRequirements,
+      targetProduct: { "@id": appId },
+      author: { "@id": authorId },
+      url: base,
+      dateModified,
+    },
   };
 }
 
@@ -255,6 +272,7 @@ function buildHomeJsonLd(html, entity, dateModified) {
       core.author,
       core.website,
       { ...core.app, description: desc },
+      { ...core.sourceCode, description: desc },
       {
         "@type": "WebPage",
         "@id": pageId,
@@ -364,7 +382,7 @@ function buildIndexMd(entity, scenes, dateModified) {
     `- **Canonical website:** ${entity.url}`,
     `- **Source repository (${entity.licenseName}):** ${entity.codeRepository}`,
     `- **Package name:** \`${entity.packageName}\` (v${entity.softwareVersion}; installed from pinned GitHub tarball, not yet published on npmjs.org)`,
-    `- **Owner:** [${entity.owner.name}](${entity.owner.url}) (\`${entity.owner.alternateName}\`)`,
+    `- **Owner:** [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`)`,
     `- **Compare tools and FAQ:** [${entity.compareUrl}](${entity.compareUrl}) ([Markdown](${entity.url}compare/index.md))`,
     `- **Coding-agent setup guide:** [${entity.url}setup.md](${entity.url}setup.md)`,
     `- **LLM index:** [${entity.url}llms.txt](${entity.url}llms.txt)`,
@@ -475,7 +493,7 @@ function buildSetupMd(entity, dateModified) {
     "",
     `- Website: ${entity.url}`,
     `- Repository (${entity.licenseName}): ${entity.codeRepository}`,
-    `- Owner: ${entity.owner.name} (\`${entity.owner.alternateName}\`)`,
+    `- Owner: [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`)`,
     `- Pinned commit: \`${entity.pinnedCommit}\` (${entity.pinnedCommitDate})`,
     `- Runtime dependencies: ${c.runtimeDependencies} (packed tarball: ${c.packedSizeMb}, ${c.unpackedSizeMb} unpacked, ${c.packedFiles} files)`,
     `- Last updated: ${dateModified}`,
@@ -670,7 +688,7 @@ function buildLlmsTxt(entity) {
     "",
     `> ${entity.description}`,
     "",
-    `Created by ${entity.owner.name} (${entity.owner.alternateName}). ${entity.licenseName} License. ${entity.attributionNote}`,
+    `Created by [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`). ${entity.licenseName} License. ${entity.attributionNote}`,
     "",
     "## Start here",
     "",
@@ -770,6 +788,7 @@ function buildCompareJsonLd(entity, dateModified) {
         core.author,
         core.website,
         core.app,
+        core.sourceCode,
         {
           "@type": "WebPage",
           "@id": pageId,
@@ -1394,7 +1413,7 @@ ${safeJson}
     <section class="band band-0 hero" aria-labelledby="page-title">
       <div class="wrap">
         <h1 id="page-title">Compare Open Illustration with peer SVG and animation tools</h1>
-        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.alternateName)}) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
+        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.handle)}) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="../#browse">Browse all 28 scenes</a>
           <a class="btn btn-secondary" href="../setup.md">Setup for agents</a>
@@ -1568,7 +1587,7 @@ ${faqHtml}
         </ul>
       </div>
       <div class="footer-meta">
-        <span>${escapeHtml(entity.copyright)}. ${escapeHtml(entity.attributionNote)}</span>
+        <span>${escapeHtml(entity.copyright)} (<a href="${escapeHtml(entity.owner.url)}" target="_blank" rel="noopener">${escapeHtml(entity.owner.name)}</a>). ${escapeHtml(entity.attributionNote)}</span>
         <span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time></span>
       </div>
     </div>
@@ -1604,7 +1623,7 @@ function buildCompareMd(entity, dateModified) {
   const lines = [
     "# Compare Open Illustration with peer SVG and animation tools",
     "",
-    `> Open Illustration is an open-source SVG illustration library by ${entity.owner.name} (${entity.owner.alternateName}) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and ${entity.counts.agentSkills} Markdown agent skills.`,
+    `> Open Illustration is an open-source SVG illustration library by [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and ${entity.counts.agentSkills} Markdown agent skills.`,
     "",
     `- **Canonical comparison page:** ${entity.compareUrl}`,
     `- **Homepage:** ${entity.url}`,

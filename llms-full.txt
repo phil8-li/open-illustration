@@ -5,7 +5,7 @@
 - **Canonical website:** https://phil8-li.github.io/open-illustration/
 - **Source repository:** https://github.com/phil8-li/open-illustration
 - **Concise index:** https://phil8-li.github.io/open-illustration/llms.txt
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ---
 
@@ -18,12 +18,12 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 - **Canonical website:** https://phil8-li.github.io/open-illustration/
 - **Source repository (MIT):** https://github.com/phil8-li/open-illustration
 - **Package name:** `@phil8-li/open-illustration` (v0.2.0; installed from pinned GitHub tarball, not yet published on npmjs.org)
-- **Owner:** [Haoyang (Phil) Li](https://github.com/phil8-li) (`phil8-li`)
+- **Owner:** [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - **Compare tools and FAQ:** [https://phil8-li.github.io/open-illustration/compare/](https://phil8-li.github.io/open-illustration/compare/) ([Markdown](https://phil8-li.github.io/open-illustration/compare/index.md))
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-illustration/llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
 - **Animation lab:** [https://phil8-li.github.io/open-illustration/animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## Three families on one single-clock engine
 
@@ -129,9 +129,9 @@ Open `http://localhost:8095/` for the interactive specimen sheet and `/animation
 
 ## Related repositories and links
 
-- [Open Design System](https://github.com/phil8-li/open-design-system): Consumes artwork from Open Illustration for design-system surfaces
-- [Open Icon Library](https://github.com/phil8-li/open-icon-library): Sibling repository for 16 to 24 px interface glyphs
-- [Open Note Editor](https://github.com/phil8-li/open-note-editor): Sibling repository for calm exact-text rich-text note editing
+- [Open Design System](https://phil8-li.github.io/open-design-system/): Consumes artwork from Open Illustration for design-system surfaces
+- [Open Icon Library](https://phil8-li.github.io/open-icon-library/): Sibling repository for 16 to 24 px interface glyphs
+- [Open Note Editor](https://phil8-li.github.io/open-note-editor/): Sibling repository for calm exact-text rich-text note editing
 - [Compare Open Illustration with peer tools](https://phil8-li.github.io/open-illustration/compare/)
 - [Coding-agent setup guide (setup.md)](https://phil8-li.github.io/open-illustration/setup.md)
 - [LLM index (llms.txt)](https://phil8-li.github.io/open-illustration/llms.txt)
@@ -149,10 +149,10 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 
 - Website: https://phil8-li.github.io/open-illustration/
 - Repository (MIT): https://github.com/phil8-li/open-illustration
-- Owner: Haoyang (Phil) Li (`phil8-li`)
+- Owner: [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - Pinned commit: `3ae2d56418d1cb18940a6e5e345baa75c9c731ab` (2026-12-24)
 - Runtime dependencies: 0 (packed tarball: 9.0 MB, 12.7 MB unpacked, 455 files)
-- Last updated: 2026-12-24
+- Last updated: 2026-12-25
 
 ## 1. Check prerequisites
 
@@ -346,7 +346,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 # Compare Open Illustration with peer SVG and animation tools
 
-> Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.
+> Open Illustration is an open-source SVG illustration library by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.
 
 - **Canonical comparison page:** https://phil8-li.github.io/open-illustration/compare/
 - **Homepage:** https://phil8-li.github.io/open-illustration/
@@ -354,7 +354,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab`
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## Side-by-side comparison
 
