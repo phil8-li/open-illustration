@@ -9,6 +9,7 @@ Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and
 - [Coding-agent setup guide (setup.md)](https://phil8-li.github.io/open-illustration/setup.md): Step-by-step install (pinned GitHub tarball), static SVG hosting, plain HTML / React / animation engine usage, verification, and troubleshooting.
 - [Homepage mirror (index.md)](https://phil8-li.github.io/open-illustration/index.md): Flattened Markdown copy of the landing page, verified counts, complete 28-illustration catalog, skills, and install commands.
 - [Compare tools and FAQ (compare/index.md)](https://phil8-li.github.io/open-illustration/compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.
+- [Full single-file docs (llms-full.txt)](https://phil8-li.github.io/open-illustration/llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.
 - [Interactive specimen sheet](https://phil8-li.github.io/open-illustration/): Live 28-scene browser with hover playback, Story Inspector, theme toggle, and Filled swatch picker.
 - [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html): Deterministic 28-scene playback harness (?keys=...&theme=light|dark).
 
