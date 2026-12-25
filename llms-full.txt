@@ -11,9 +11,9 @@
 
 # Open Illustration
 
-> Open Illustration by Haoyang (Phil) Li: 28 MIT-licensed editable SVG scenes, 23 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
+> Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
 
-Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 28 editable SVG scenes across Command Space Ink (23 transparent currentColor fude-ink scenes with 23 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.
+Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 35 editable SVG scenes across Command Space Ink (30 transparent currentColor fude-ink scenes with 30 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.
 
 - **Canonical website:** https://phil8-li.github.io/open-illustration/
 - **Source repository (MIT):** https://github.com/phil8-li/open-illustration
@@ -31,25 +31,28 @@ Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer 
 
 | Family | Status | Count | Formats | Canvas | Color model |
 | --- | --- | --- | --- | --- | --- |
-| Command Space Ink | Active | 23 scenes | 2 micro-spot, 16 compact, 5 canvas | 1448 x 1086 (4:3) | Transparent <g id="ink" fill="currentColor"> |
+| Command Space Ink | Active | 30 scenes | 5 micro-spot, 20 compact, 5 canvas | 1448 x 1086 (4:3) | Transparent <g id="ink" fill="currentColor"> |
 | Command Space Filled | Archived | 4 scenes | welcome, first-project, artifacts, team | 400 x 300 (4:3) | CSS Color 5 oklch derived from --workspace-theme-color |
 | Interface studies | Active | 1 scene | banner-in-context | 1600 x 900 (16:9) | Fixed light mobile surface (#F5F5F7), no embedded text |
 
 ## Verified repository counts
 
-- **28** editable scenes with animated stories (23 Ink, 4 Filled archive, 1 Interface study)
-- **23** matching 1448 x 1086 PNG masters with SHA-256 provenance
-- **23** lossless ink topology maps (3,575 subpaths, 1,064 islands)
-- **97** animation beats across 1,080 to 1,760 ms (25 Rung 1, 3 Rung 2; 24 held, 4 one-shot)
+- **35** editable scenes with animated stories (30 Ink, 4 Filled archive, 1 Interface study)
+- **30** matching 1448 x 1086 PNG masters with SHA-256 provenance
+- **30** lossless ink topology maps (3,858 subpaths, 1,186 islands)
+- **118** animation beats across 1,080 to 1,760 ms (32 Rung 1, 3 Rung 2; 24 held, 11 one-shot)
 - **3** MIT agent skills across 9 Markdown files
 - **0** runtime dependencies in the engine (optional `react >= 18`, `node >= 24` for build and test)
 
-## Complete 28-illustration catalog
+## Complete 35-illustration catalog
 
 | ID | Key | Format | Title | Description | Rung | Holds | Duration | Beats |
 | --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |
 | A20 | `ink/add-note-micro` | micro-spot | Make the first mark | A short pencil makes the first stroke on a note page. | R1 | Yes | 1220 ms | 3 |
 | A19 | `ink/first-project-micro` | micro-spot | A home for the first page | A hand places the first page into a project folder. | R1 | Yes | 1080 ms | 4 |
+| A28 | `ink/loading-micro` | micro-spot | A moment to wait | A simple sand timer with a falling sand drop above a small mound. | R1 | No | 1080 ms | 3 |
+| A29 | `ink/load-error-micro` | micro-spot | One wheel off | A small tilted cart rests on one wheel beside an exposed axle and a loose wheel. | R1 | No | 1120 ms | 3 |
+| A30 | `ink/offline-micro` | micro-spot | A loose line | Two small tin cans face across a snapped line with open space in the middle. | R1 | No | 1120 ms | 3 |
 | A01 | `ink/artifacts` | compact | Give an idea a shape | A helpful paperclip holds project work steady. | R1 | Yes | 1160 ms | 4 |
 | A02 | `ink/memory` | compact | Keep what matters | A person deliberately marks a useful place in a notebook. | R1 | Yes | 1140 ms | 4 |
 | A03 | `ink/team` | compact | Invite someone to join | Two people exchange a project invitation. | R1 | Yes | 1280 ms | 4 |
@@ -66,6 +69,10 @@ Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer 
 | A21 | `ink/note-taking` | compact | Catch the thought | A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs. | R1 | No | 1260 ms | 4 |
 | A22 | `ink/document-writing` | compact | Shape the draft | A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page. | R2 | Yes | 1520 ms | 3 |
 | A23 | `ink/legal-work` | compact | Weigh the terms | A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume. | R1 | No | 1640 ms | 3 |
+| A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R1 | No | 1240 ms | 3 |
+| A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R1 | No | 1480 ms | 3 |
+| A26 | `ink/offline` | compact | The line came loose | A string has slipped off one of two tin-can telephones and rests slack between them. | R1 | No | 1560 ms | 3 |
+| A27 | `ink/empty` | compact | Room for the first thing | An open hamper stands empty with its lid resting against the side. | R1 | No | 1240 ms | 3 |
 | A14 | `ink/welcome-canvas` | canvas | Room for your work | A person opens a workroom with project pages, references and conversations ready to continue. | R1 | Yes | 1760 ms | 3 |
 | A15 | `ink/chats-canvas` | canvas | Talk through the work | People discuss a project with references and shared conversation in view. | R1 | Yes | 1660 ms | 3 |
 | A16 | `ink/notifications-canvas` | canvas | From update to understanding | A person reviews a project update alongside the work it refers to. | R1 | Yes | 1640 ms | 4 |
@@ -119,7 +126,7 @@ cd open-illustration && npm ci && npm test
 python3 -m http.server 8095 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8095/` for the interactive specimen sheet and `/animation/lab.html` for the 28-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
+Open `http://localhost:8095/` for the interactive specimen sheet and `/animation/lab.html` for the 35-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
 
 ## Contribute
 
@@ -151,7 +158,7 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: Haoyang (Phil) Li (`phil8-li`)
 - Pinned commit: `3ae2d56418d1cb18940a6e5e345baa75c9c731ab` (2026-12-24)
-- Runtime dependencies: 0 (packed tarball: 9.0 MB, 12.7 MB unpacked, 455 files)
+- Runtime dependencies: 0 (packed tarball: 10.0 MB, 14.3 MB unpacked, 564 files)
 - Last updated: 2026-12-24
 
 ## 1. Check prerequisites
@@ -191,7 +198,7 @@ Start the local preview server from the repository root:
 python3 -m http.server 8095 --bind 127.0.0.1
 ```
 
-Then open `http://localhost:8095/` (all 28 scenes) or `http://localhost:8095/animation/lab.html` (filmstrip harness).
+Then open `http://localhost:8095/` (all 35 scenes) or `http://localhost:8095/animation/lab.html` (filmstrip harness).
 
 ## 3. Serve static SVG files from a same-origin path (Option A)
 
@@ -305,7 +312,7 @@ For an installed package (Option A):
 node -e 'const fs=require("node:fs"); const c=JSON.parse(fs.readFileSync("node_modules/@phil8-li/open-illustration/styles/command-space-ink/catalog.json","utf8")); const m=JSON.parse(fs.readFileSync("node_modules/@phil8-li/open-illustration/animation/manifest.json","utf8")); console.log({ink:Object.keys(c).length,stories:m.count,reactDist:fs.existsSync("node_modules/@phil8-li/open-illustration/dist/ink.js")});'
 ```
 
-Expected output: `{ ink: 23, stories: 28, reactDist: true }`. Also confirm `public/illustrations/welcome-v3.svg` exists if you copied static assets.
+Expected output: `{ ink: 30, stories: 35, reactDist: true }`. Also confirm `public/illustrations/welcome-v3.svg` exists if you copied static assets.
 
 For a cloned repository (Option B): confirm `npm test` exits with code 0 and reports 0 failures.
 
@@ -318,7 +325,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
-| `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 35 animation stories |
 | `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback |
 | `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
@@ -346,7 +353,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 # Compare Open Illustration with peer SVG and animation tools
 
-> Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.
+> Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 35 editable scenes, 30 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.
 
 - **Canonical comparison page:** https://phil8-li.github.io/open-illustration/compare/
 - **Homepage:** https://phil8-li.github.io/open-illustration/
@@ -361,7 +368,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | Dimension | Open Illustration | unDraw | Open Peeps | Open Doodles | Storyset | Lottie (dotLottie) | Rive |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Primary category | Editorial SVG library + motion engine + agent skills | General-purpose web illustration gallery | Mix-and-match hand-drawn character kit | Sketchy hand-drawn scene gallery | Customizable, animatable illustration gallery | Vector animation format and player runtimes | Interactive graphics editor and runtime |
-| Catalog vs format | 28 fixed scenes + skills to author more | Large hosted gallery of standalone scenes | Modular body, pose, and expression parts | Static scene gallery and Blush integration | Large multi-style gallery (5 styles) | Format/runtime; assets come from authors or marketplace | Editor/runtime; assets authored in Rive Editor |
+| Catalog vs format | 35 fixed scenes + skills to author more | Large hosted gallery of standalone scenes | Modular body, pose, and expression parts | Static scene gallery and Blush integration | Large multi-style gallery (5 styles) | Format/runtime; assets come from authors or marketplace | Editor/runtime; assets authored in Rive Editor |
 | License | MIT (code, SVGs, PNGs, skills) | Custom free license (no attribution; no packs or AI training) | CC0 1.0 Public Domain | CC0 1.0 Public Domain | Freepik license (free requires attribution; paid removes it) | Runtimes MIT; individual asset licenses vary | Runtimes MIT; Rive Editor governed by separate plan terms |
 | Asset formats | SVG, PNG masters, React TSX, ESM stories | SVG, PNG | Figma, Sketch, XD, Studio, SVG, PNG | SVG, PNG, animated GIF | SVG, PNG, HTML/CSS, GIF, MP4, Lottie JSON | Lottie JSON (.json), dotLottie (.lottie) | Compiled binary (.riv) |
 | Dark mode & theming | Native currentColor (Ink) and oklch CSS var (Filled) | Pick 1 accent color before download | Recolor manually in SVG or design tool | Recolor manually in SVG or editor | Pick palette before download in web editor | Runtime themes in dotLottie or manual color swap | Data binding / state inputs inside .riv file |
@@ -373,7 +380,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 ## When Open Illustration fits your project
 
-- **You want monochrome artwork that follows light and dark themes automatically:** All 23 Command Space Ink SVGs are transparent path-only drawings using fill="currentColor" with zero opaque white patches, and delivery: "mask" applies the same currentColor rule to 4.5 KB lossless WebP variants.
+- **You want monochrome artwork that follows light and dark themes automatically:** All 30 Command Space Ink SVGs are transparent path-only drawings using fill="currentColor" with zero opaque white patches, and delivery: "mask" applies the same currentColor rule to 4.5 KB lossless WebP variants.
 - **You want hover and click motion with zero runtime packages:** Every scene keeps the host's static node in place at rest and during playback, overlays a rigged SVG stage on hover from a single-clock ES module engine using standard WAAPI, reverses at 1.4x on leave, and shuts off automatically when prefers-reduced-motion or lowPower is active.
 - **You need a standard MIT license and verifiable provenance:** Every SVG, PNG master, story module, React renderer, and agent skill is MIT-licensed in one Git repository, with SHA-256 digests and lossless subpath topology checked by npm test.
 - **You work in plain HTML or React with TypeScript:** Mount static SVGs from any same-origin folder with zero build step, or import typed Illustration and LegacyIllustration components with optional React 18+ support and enforced micro-spot sizing.
@@ -393,7 +400,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 | Family | Status | Count | Canvas | Color model | Stories |
 | --- | --- | --- | --- | --- | --- |
-| Command Space Ink | Active | 23 scenes | 1448 x 1086 (4:3) | Transparent <g id="ink" fill="currentColor"> | 23 stories (20 Rung 1, 3 Rung 2) |
+| Command Space Ink | Active | 30 scenes | 1448 x 1086 (4:3) | Transparent <g id="ink" fill="currentColor"> | 30 stories (27 Rung 1, 3 Rung 2) |
 | Command Space Filled | Archived | 4 scenes | 400 x 300 (4:3) | CSS Color 5 oklch derived from --workspace-theme-color | 4 stories (4 Rung 1, semantic data-layer groups) |
 | Interface studies | Active | 1 scene | 1600 x 900 (16:9) | Fixed light mobile surface (#F5F5F7), no embedded text | 1 story (Rung 1, banner dismiss and feed reflow) |
 
@@ -406,7 +413,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
-| `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 35 animation stories |
 | `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback |
 | `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
@@ -433,7 +440,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 ### What is Open Illustration?
 
-Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 28 editable SVG scenes, 23 matching PNG masters, 23 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.
+Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 35 editable SVG scenes, 30 matching PNG masters, 30 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.
 
 ### What problems does Open Illustration solve?
 
@@ -445,7 +452,7 @@ It is built for product designers, design-system engineers, frontend and React d
 
 ### What artwork and capabilities are included?
 
-The catalog contains 28 scenes across three groups: 23 active Command Space Ink monochrome fude-ink scenes (2 micro-spot, 16 compact, 5 canvas) with 23 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story.
+The catalog contains 35 scenes across three groups: 30 active Command Space Ink monochrome fude-ink scenes (5 micro-spot, 20 compact, 5 canvas) with 30 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story.
 
 ### How do the animation engine and reduced motion work?
 
@@ -473,7 +480,7 @@ Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang 
 
 ### How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?
 
-Open Illustration is much smaller than galleries like unDraw or Storyset (28 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library.
+Open Illustration is much smaller than galleries like unDraw or Storyset (35 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library.
 
 ### How can I contribute a fix, scene, or animation story?
 

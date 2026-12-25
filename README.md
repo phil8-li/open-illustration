@@ -1,6 +1,6 @@
 # Open Illustration
 
-28 editable, animated SVG illustrations for empty states, onboarding and feature pages: 23 ink scenes, 4 archived colour scenes and 1 interface study. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine and 3 agent skills. It has no runtime dependencies. License: MIT.
+35 editable, animated SVG illustrations for loading, empty, offline and error states, onboarding and feature pages: 30 ink scenes, 4 archived colour scenes and 1 interface study. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine and 3 agent skills. It has no runtime dependencies. License: MIT.
 
 [Browse all scenes](https://phil8-li.github.io/open-illustration/) · [Setup guide for coding agents](https://phil8-li.github.io/open-illustration/setup.md) · [Comparison and FAQ](https://phil8-li.github.io/open-illustration/compare/) · [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html)
 
@@ -13,7 +13,7 @@ It does not do this:
 - It is not an icon set. For 16 to 24 px glyphs use [Open Icon Library](https://github.com/phil8-li/open-icon-library).
 - It has no hosted service. You copy the files and serve them.
 - It has no Figma, Sketch, Lottie or Rive files.
-- **No drawing shows waiting or failure.** A search for the contexts `loading` and `error` returns an empty list.
+- It does not infer network or request state. Pass the state to `resolveStateIllustration` from `./catalog`. For example, `"loading"` selects a sand timer, `"error"` a cart with a loose wheel, and `"offline"` tin-can telephones with a loose line (each with compact and micro-spot art). A `null` name means show text instead.
 
 ## Install
 
@@ -150,7 +150,7 @@ Your picture stays in the page, and the animation lies on top of it. Touch does 
 | Word | Meaning |
 | --- | --- |
 | Scene | One drawing with a name, for example `welcome`. An alias such as `doorway` gives the same scene |
-| Composition | `micro-spot` (2 scenes, up to 96 px), `compact` (16) or `canvas` (5). A micro scene and a full scene cannot swap frames |
+| Composition | `micro-spot` (5 scenes, up to 96 px), `compact` (20) or `canvas` (5). A micro scene and a full scene cannot swap frames |
 | Size | The frame: `micro-spot` 64, `inline` 112, `compact` 160, `spot` 224 (default), `hero` 400, `canvas` 520 px wide, always 4:3. `targetWidth` sets another width |
 | Master and variant | The master is the reviewed drawing and never changes. A variant is a smaller file made from it, and each picture is checked pixel by pixel against its master |
 | Delivery | How the page shows the file, see above |

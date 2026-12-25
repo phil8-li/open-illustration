@@ -20,7 +20,7 @@ if (args.some(arg => arg !== "--check")) {
 // The one list of allowed words. The generated module exports it, and the public types come from there.
 const contexts = ["micro", "inline", "empty", "onboarding", "full-page", "loading", "success", "error", "recovery"]
 const intents = ["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate",
-  "converse", "share", "notify", "schedule", "review", "sign-in"]
+  "converse", "share", "notify", "schedule", "review", "sign-in", "wait", "retry", "reconnect"]
 const emotions = ["calm", "warm", "focused", "proud", "curious"]
 
 const colors = { vector: "currentColor", ink: "#262c28", "light-ink": "#f4ecde" }

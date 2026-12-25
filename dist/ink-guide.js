@@ -3,16 +3,13 @@ import { illustrationContexts, illustrationEmotions, illustrationGuide, illustra
 export { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents };
 const densities = ["low", "medium", "high"];
 const queryFields = ["context", "intent", "emotion", "maxDensity", "targetWidth", "text"];
-// Titles are sentences. Without this list "the user has no notes" would match every title with "the" in it.
+// Ignore common words in titles such as "the".
 const fillerWords = new Set("a an and are at for from has have i in is it my no not of off on or that the there this to up we what when where with you your".split(" "));
 function wordsOf(text) {
     const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(word => word && !fillerWords.has(word));
     return new Set(words.map(word => word.length > 1 ? word.replace(/s$/, "") : word));
 }
-/**
- * Rank the scenes that fit a question about meaning, best first. The same query always gives the same order.
- * An empty list means that no drawing fits. `reasons` explains each result and names the words that did not match.
- */
+/** Best match first, catalog order for ties. No match returns []. */
 export function findIllustrations(query = {}, options = {}) {
     if (typeof query !== "object" || query === null || Array.isArray(query)) {
         throw new Error(`A query must be an object with any of: ${queryFields.join(", ")}`);
@@ -41,7 +38,7 @@ export function findIllustrations(query = {}, options = {}) {
     const onlyWords = text.trim() !== "" && !context && !emotion && !intents.length;
     const matches = [];
     for (const name of illustrationNames) {
-        // A host can add a scene in memory, and its name can be one that every object inherits.
+        // Hosts can add names such as "constructor".
         if (!Object.hasOwn(illustrationGuide, name))
             continue;
         const guide = illustrationGuide[name];
@@ -78,6 +75,5 @@ export function findIllustrations(query = {}, options = {}) {
         }
         matches.push({ name, score, reasons });
     }
-    // Array sort is stable, so equal scores keep the catalog order.
     return matches.sort((a, b) => b.score - a.score).slice(0, limit);
 }

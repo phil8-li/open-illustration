@@ -12,10 +12,12 @@ export interface IllustrationProps extends Pick<IllustrationHtmlOptions, "name" 
     /** `delivery="mask"` has no error event, so it uses neither `fallback` nor `onError`. */
     fallback?: ReactNode;
     onError?: () => void;
+    /** Change to remount the art and retry the same URL. */
+    retryKey?: string | number;
 }
 /** Render transparent vector ink by default. Opt in to raster, mask or optimized delivery. */
 export declare function Illustration(props: IllustrationProps): import("react").JSX.Element;
-export interface MicroSpotIllustrationProps extends Pick<IllustrationProps, "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "saveData" | "targetWidth" | "loading" | "decoding" | "label" | "fallback" | "onError"> {
+export interface MicroSpotIllustrationProps extends Pick<IllustrationProps, "assetBase" | "variantBase" | "delivery" | "tone" | "darkTone" | "dpr" | "saveData" | "targetWidth" | "loading" | "decoding" | "label" | "fallback" | "onError" | "retryKey"> {
     action: MicroSpotAction;
 }
 /** Decorative card art: action is the only required caller decision; text remains live UI. */

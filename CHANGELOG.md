@@ -2,6 +2,16 @@
 
 All notable changes to `@phil8-li/open-illustration` are documented in this file.
 
+## Unreleased
+
+### Added
+
+- **Explicit UI state resolver (`./catalog`):** `illustrationStates` and `resolveStateIllustration(state, { targetWidth })` map explicit host states (`loading`, `empty`, `offline`, `error`, or `unknown`) to dedicated scenes and a `retry` hint without reading network state or falling back failures to empty states (kept out of `./html`, `./email`, and `./react`).
+- **Seven state illustrations (A24–A30):** compact scenes `loading`, `load-error`, `offline`, and `empty`, plus dedicated micro-spot drawings `loading-micro`, `load-error-micro`, and `offline-micro` (with `MicroSpotIllustration` actions `wait`, `retry`, and `reconnect`), each with Rung-1 `holds: false` returning motion and verified SHA-256 provenance.
+- **Guide intents `wait`, `retry`, and `reconnect`:** `findIllustrations({ context: "loading" | "error" })` now returns deterministic compact and micro-spot matches aligned with `resolveStateIllustration`.
+- **Opt-in React retry and pre-hydration error check (`./react`):** optional `retryKey?: string | number` on `Illustration` and `MicroSpotIllustration` remounts failed art without altering URLs and detects raster images that failed before hydration (`img.complete && img.naturalWidth === 0`), while preserving byte-identical output when omitted.
+- **State matrix & regression tests (`test/state.test.mjs`):** seeded characterization and verification across all 45 width × keyword × state combinations plus strict NodeNext type checks (`test/fixtures/consumer-state.tsx`).
+
 ## 0.2.0 — 2026-12-24
 
 ### Added
