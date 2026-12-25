@@ -206,6 +206,24 @@ export declare const illustrationCatalog: {
         readonly width: 1448;
         readonly height: 1086;
     };
+    readonly loading: {
+        readonly id: "A24";
+        readonly title: "Give it a moment";
+        readonly description: "Sand falls through the neck of a wooden timer onto a small mound.";
+        readonly src: "/illustrations/loading-v1.svg";
+        readonly rasterSrc: "/illustrations/loading-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "load-error": {
+        readonly id: "A25";
+        readonly title: "A wheel came loose";
+        readonly description: "A loose wheel stands beside a handcart with an exposed axle.";
+        readonly src: "/illustrations/load-error-v1.svg";
+        readonly rasterSrc: "/illustrations/load-error-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
 };
 export type IllustrationName = keyof typeof illustrationCatalog;
 export declare const illustrationNames: IllustrationName[];
@@ -402,6 +420,22 @@ export declare function illustrationAsset(name: IllustrationRef): {
     readonly description: "A person arranges recurring work around a calendar and its results.";
     readonly src: "/illustrations/automations-canvas-v2.svg";
     readonly rasterSrc: "/illustrations/automations-canvas-v2.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A24";
+    readonly title: "Give it a moment";
+    readonly description: "Sand falls through the neck of a wooden timer onto a small mound.";
+    readonly src: "/illustrations/loading-v1.svg";
+    readonly rasterSrc: "/illustrations/loading-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A25";
+    readonly title: "A wheel came loose";
+    readonly description: "A loose wheel stands beside a handcart with an exposed axle.";
+    readonly src: "/illustrations/load-error-v1.svg";
+    readonly rasterSrc: "/illustrations/load-error-v1.png";
     readonly width: 1448;
     readonly height: 1086;
 };

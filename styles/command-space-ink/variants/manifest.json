@@ -412,6 +412,76 @@
         "visualDiffPct": 0.2089
       }
     },
+    "load-error": {
+      "format": "compact",
+      "id": "A25",
+      "raster": {
+        "png": [
+          {"bytes": 6385, "height": 240, "path": "variants/png/load-error-320w.png", "savingVsMasterPngPct": 95.16, "sha256": "e33be0757072305921aaf17793afc8d472ddbc33c5923b58170f24b77d00c4fc", "tone": "ink", "transparentPct": 88.29, "visualDiffPct": 0.4675, "width": 320},
+          {"bytes": 6385, "height": 240, "path": "variants/png/load-error-320w-dark.png", "savingVsMasterPngPct": 95.16, "sha256": "6af6c4c292877f8e7cdc777aa26257152629e11c0ead9df74ff2972219a2f350", "tone": "light-ink", "transparentPct": 88.29, "visualDiffPct": 0.4738, "width": 320},
+          {"bytes": 9808, "height": 336, "path": "variants/png/load-error-448w.png", "savingVsMasterPngPct": 92.57, "sha256": "08b2191bdc921351fc692f80a311398de8c9b7522840246f09d2f7c3e663cdc3", "tone": "ink", "transparentPct": 89.44, "visualDiffPct": 0.4004, "width": 448},
+          {"bytes": 9808, "height": 336, "path": "variants/png/load-error-448w-dark.png", "savingVsMasterPngPct": 92.57, "sha256": "08d795802059ac12a489c283a9e17d6229081ef8f7e69c87ffb055bc20483022", "tone": "light-ink", "transparentPct": 89.44, "visualDiffPct": 0.4058, "width": 448},
+          {"bytes": 20206, "height": 600, "path": "variants/png/load-error-800w.png", "savingVsMasterPngPct": 84.69, "sha256": "57c95a1de6eff0e7fd465b9a0f385da3a8868f7eb774a9265d4fc0fe37ac554f", "tone": "ink", "transparentPct": 90.67, "visualDiffPct": 0.3004, "width": 800},
+          {"bytes": 20206, "height": 600, "path": "variants/png/load-error-800w-dark.png", "savingVsMasterPngPct": 84.69, "sha256": "1bd3985e78e1571c95bfac2b19be9ff305a8d8d52cc19f27a4317199c90708a2", "tone": "light-ink", "transparentPct": 90.67, "visualDiffPct": 0.3044, "width": 800}
+        ],
+        "webp": [
+          {"bytes": 6014, "height": 240, "path": "variants/webp/load-error-320w.webp", "savingVsMasterPngPct": 95.44, "sha256": "00e4939e1fceeeb8aa58ec28c483dfddeb047731673313f5b0119a668dfe116c", "tone": "ink", "transparentPct": 88.29, "visualDiffPct": 0.4675, "width": 320},
+          {"bytes": 6014, "height": 240, "path": "variants/webp/load-error-320w-dark.webp", "savingVsMasterPngPct": 95.44, "sha256": "cf7e899dc43e50f85dedcc78c3714793daf7cfd966f4c5b3ff24db3804e93ec4", "tone": "light-ink", "transparentPct": 88.29, "visualDiffPct": 0.4738, "width": 320},
+          {"bytes": 9226, "height": 336, "path": "variants/webp/load-error-448w.webp", "savingVsMasterPngPct": 93.01, "sha256": "78fe9c3eb81ed4d1e0f4d20974006e9cb49fec556242b93d384375f3aa3719fd", "tone": "ink", "transparentPct": 89.44, "visualDiffPct": 0.4004, "width": 448},
+          {"bytes": 9220, "height": 336, "path": "variants/webp/load-error-448w-dark.webp", "savingVsMasterPngPct": 93.02, "sha256": "6d96729035fd561123acda697efa70b639f162cd8df2543f4cd79a267e6b71e1", "tone": "light-ink", "transparentPct": 89.44, "visualDiffPct": 0.4058, "width": 448},
+          {"bytes": 18106, "height": 600, "path": "variants/webp/load-error-800w.webp", "savingVsMasterPngPct": 86.29, "sha256": "bb21817ee17c3ace683812e2c4a4e9a24fa7b4c1dab762928a230bdc2ccb862f", "tone": "ink", "transparentPct": 90.67, "visualDiffPct": 0.3004, "width": 800},
+          {"bytes": 18064, "height": 600, "path": "variants/webp/load-error-800w-dark.webp", "savingVsMasterPngPct": 86.32, "sha256": "dbee25131794a044fab284067f1b623fed2983c17a339c0384413dfaa6c4fe2b", "tone": "light-ink", "transparentPct": 90.67, "visualDiffPct": 0.3044, "width": 800}
+        ]
+      },
+      "sourcePng": "artwork/load-error-v1.png",
+      "sourcePngBytes": 132021,
+      "sourcePngSha256": "e3f43c382a8440139728a93f7b7c4fd3a54a91c0d851867660600122345b0e7d",
+      "sourceSvg": "artwork/load-error-v1.svg",
+      "sourceSvgBytes": 57272,
+      "sourceSvgSha256": "a3144e737e22cb56fa0e946b1eb79de556009bd4047f293e7aad5ef0d921b5f1",
+      "svg": {
+        "bytes": 25295,
+        "path": "variants/svg/load-error-v1.svg",
+        "savingPct": 55.83,
+        "sha256": "d6c28c690a57138110603ff687d14a8ee9498df51eb1d75439c2bdccd04404e5",
+        "visualDiffPct": 0.1776
+      }
+    },
+    "loading": {
+      "format": "compact",
+      "id": "A24",
+      "raster": {
+        "png": [
+          {"bytes": 4721, "height": 240, "path": "variants/png/loading-320w.png", "savingVsMasterPngPct": 96.12, "sha256": "7550bd9612ac1702b44d6bdf4ed7fa44eb7a4325a83dc5233519275a8e9329c2", "tone": "ink", "transparentPct": 88.07, "visualDiffPct": 0.368, "width": 320},
+          {"bytes": 4721, "height": 240, "path": "variants/png/loading-320w-dark.png", "savingVsMasterPngPct": 96.12, "sha256": "11eebb9492eb0b7625742f7c0bc6714936940f4943c847129032b3d3612dae54", "tone": "light-ink", "transparentPct": 88.07, "visualDiffPct": 0.3729, "width": 320},
+          {"bytes": 7165, "height": 336, "path": "variants/png/loading-448w.png", "savingVsMasterPngPct": 94.1, "sha256": "a9c8085540868ea154bc7098e8bc687da03c96f63b514cd2ddde1be93900a144", "tone": "ink", "transparentPct": 88.81, "visualDiffPct": 0.3173, "width": 448},
+          {"bytes": 7165, "height": 336, "path": "variants/png/loading-448w-dark.png", "savingVsMasterPngPct": 94.1, "sha256": "8dbfdd37f52b18afe2d9f6b50e9eb774901a468b353a6dd73eae460823519bd0", "tone": "light-ink", "transparentPct": 88.81, "visualDiffPct": 0.3215, "width": 448},
+          {"bytes": 14647, "height": 600, "path": "variants/png/loading-800w.png", "savingVsMasterPngPct": 87.95, "sha256": "f30a5ef21ab269406debf26d1ef21679613488d4f4bc54dc12f3fd0385707b19", "tone": "ink", "transparentPct": 89.73, "visualDiffPct": 0.2367, "width": 800},
+          {"bytes": 14647, "height": 600, "path": "variants/png/loading-800w-dark.png", "savingVsMasterPngPct": 87.95, "sha256": "3c6561e91001307743c587b19e2cca3b1835a01967f1bcc24e4f510d0d08dc22", "tone": "light-ink", "transparentPct": 89.73, "visualDiffPct": 0.2399, "width": 800}
+        ],
+        "webp": [
+          {"bytes": 4124, "height": 240, "path": "variants/webp/loading-320w.webp", "savingVsMasterPngPct": 96.61, "sha256": "043cd78ad5807d29f2bc8df109711ffacc1e744714475e3699bb81c93de3a1c9", "tone": "ink", "transparentPct": 88.07, "visualDiffPct": 0.368, "width": 320},
+          {"bytes": 4124, "height": 240, "path": "variants/webp/loading-320w-dark.webp", "savingVsMasterPngPct": 96.61, "sha256": "4a5fb2d14d99acba8d2a51048583e047305312a897dd761a9b59f570854de58f", "tone": "light-ink", "transparentPct": 88.07, "visualDiffPct": 0.3729, "width": 320},
+          {"bytes": 6294, "height": 336, "path": "variants/webp/loading-448w.webp", "savingVsMasterPngPct": 94.82, "sha256": "df70a1b04cec677c99fca7a16a773b580a96f480f273d0cea08c5d87669958de", "tone": "ink", "transparentPct": 88.81, "visualDiffPct": 0.3173, "width": 448},
+          {"bytes": 6294, "height": 336, "path": "variants/webp/loading-448w-dark.webp", "savingVsMasterPngPct": 94.82, "sha256": "c884ea12127cba6de888f12f77188e720e0346824109f0c6363b0d6416855e55", "tone": "light-ink", "transparentPct": 88.81, "visualDiffPct": 0.3215, "width": 448},
+          {"bytes": 12198, "height": 600, "path": "variants/webp/loading-800w.webp", "savingVsMasterPngPct": 89.96, "sha256": "1161f144e542789e053c2043020c751620c452ca95b7f9db9e6f1f6042772bbe", "tone": "ink", "transparentPct": 89.73, "visualDiffPct": 0.2367, "width": 800},
+          {"bytes": 12198, "height": 600, "path": "variants/webp/loading-800w-dark.webp", "savingVsMasterPngPct": 89.96, "sha256": "e8b38443edffbbc031d5bcfb7edff2f2116da509eb073ce637899e15fe3a4c93", "tone": "light-ink", "transparentPct": 89.73, "visualDiffPct": 0.2399, "width": 800}
+        ]
+      },
+      "sourcePng": "artwork/loading-v1.png",
+      "sourcePngBytes": 121519,
+      "sourcePngSha256": "1bb73bd3fa3d8ab1476f3673d4b2de57e551f01c87d8c6e33b7db7ea88a56c1f",
+      "sourceSvg": "artwork/loading-v1.svg",
+      "sourceSvgBytes": 57751,
+      "sourceSvgSha256": "f6f34137f1875e9ab801edfaf4fb22941950bb00e1e4193f8d35820145e31f34",
+      "svg": {
+        "bytes": 24788,
+        "path": "variants/svg/loading-v1.svg",
+        "savingPct": 57.08,
+        "sha256": "082d52c22a6d33cf9b0ec672f73340ddc2deff8c07ce845f7f1ad5f484638cff",
+        "visualDiffPct": 0.1472
+      }
+    },
     "memory": {
       "format": "compact",
       "id": "A02",

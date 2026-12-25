@@ -17,7 +17,7 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 | Query field | Values | Effect |
 | --- | --- | --- |
 | `context` | `micro`, `inline`, `empty`, `onboarding`, `full-page`, `loading`, `success`, `error`, `recovery` | Keeps scenes that fit this place |
-| `intent` | One word or a list: `welcome`, `start`, `create`, `write`, `organize`, `remember`, `resume`, `invite`, `collaborate`, `converse`, `share`, `notify`, `schedule`, `review`, `sign-in` | Keeps scenes with at least one of them. 4 points each |
+| `intent` | One word or a list: `welcome`, `start`, `create`, `write`, `organize`, `remember`, `resume`, `invite`, `collaborate`, `converse`, `share`, `notify`, `schedule`, `review`, `sign-in`, `wait`, `retry`, `reconnect` | Keeps scenes with at least one of them. 4 points each |
 | `emotion` | `calm`, `warm`, `focused`, `proud`, `curious` | Keeps scenes with this emotion |
 | `maxDensity` | `low`, `medium`, `high` | Removes busier drawings |
 | `targetWidth` | CSS pixels | Keeps scenes that are legal at that width. 1 point when a recommended size is at least that wide |
@@ -29,7 +29,7 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 - Matching is by whole word. Case, common words such as "the" and one final "s" do not count. There are no synonyms and no other languages.
 - A wrong word, type, field name, option or `limit` throws an error that says what is allowed.
 - Without `targetWidth` the list can have micro scenes, which only fit a frame of up to 96 px. Pass the width of your frame.
-- An empty list means that no drawing fits. **No drawing shows waiting or failure, so `loading` and `error` always return `[]`.** Show text, not a scene with another meaning.
+- An empty list means that no drawing fits. For example, `loading` and `error` have compact scenes but no micro drawings. Show text rather than a different state.
 
 ### What the catalog knows about a scene
 
@@ -83,7 +83,7 @@ The other names of `./catalog`:
 
 | Name | What it is |
 | --- | --- |
-| `illustrationCatalog`, `illustrationNames`, `illustrationAsset(ref)` | The 23 ink scenes, their names, and one entry |
+| `illustrationCatalog`, `illustrationNames`, `illustrationAsset(ref)` | The ink scenes, their names, and one entry |
 | `illustrationAliases`, `resolveIllustrationName(text)` | Other names for a scene; the function checks untyped input and throws for an unknown name |
 | `illustrationWidths`, `illustrationSizeFor(ref, size?)` | Frame widths; the function gives the size or throws when the composition does not allow it |
 | `illustrationVariantWidths`, `illustrationFormatFor(ref)` | Raster widths for each composition; the composition of a scene |

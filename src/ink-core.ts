@@ -205,6 +205,24 @@ export const illustrationCatalog = {
     "rasterSrc": "/illustrations/automations-canvas-v2.png",
     "width": 1448,
     "height": 1086
+  },
+  "loading": {
+    "id": "A24",
+    "title": "Give it a moment",
+    "description": "Sand falls through the neck of a wooden timer onto a small mound.",
+    "src": "/illustrations/loading-v1.svg",
+    "rasterSrc": "/illustrations/loading-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "load-error": {
+    "id": "A25",
+    "title": "A wheel came loose",
+    "description": "A loose wheel stands beside a handcart with an exposed axle.",
+    "src": "/illustrations/load-error-v1.svg",
+    "rasterSrc": "/illustrations/load-error-v1.png",
+    "width": 1448,
+    "height": 1086
   }
 } as const
 

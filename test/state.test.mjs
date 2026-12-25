@@ -31,15 +31,26 @@ function shuffled(rows, seed = 20261225) {
   return result
 }
 
-test("state matrix: capability_gap vs existing_convention (seed 20261225)", () => {
+test("state matrix: compact artwork closes 12 of the 18 baseline gaps (seed 20261225)", () => {
   assert.equal(matrix.length, 45)
   assert.equal(matrix.filter(row => row.classification === "capability_gap").length, 18)
+  let closed = 0
   for (const { query, outcome } of shuffled(matrix)) {
     const { context, targetWidth, text } = query
     if (outcome === "unknown context") {
       assert.throws(() => findIllustrations(query), new RegExp(`Unknown context "${context}"`))
     } else if (outcome === "no scenes") {
-      assert.deepEqual(findIllustrations(query), [], JSON.stringify(query))
+      const matches = findIllustrations(query)
+      const expected = context === "error" ? "load-error" : "loading"
+      if (targetWidth === 64) {
+        assert.deepEqual(matches, [])
+      } else {
+        closed++
+        const hit = context === "error" && text === "retry"
+        assert.deepEqual(matches.map(m => [m.name, m.score]), [[expected, Number(targetWidth === 320) + (hit ? 2 : 0)]])
+        if (text) assert.ok(matches[0].reasons.includes(`${hit ? "matches" : "does not match"} the word "${text}"`))
+      }
+      assert.equal(resolveStateIllustration(context, { targetWidth }).name, matches[0]?.name ?? null)
     } else {
       const matches = findIllustrations(query)
       assert.deepEqual(matches.map(m => m.name), targetWidth === 64
@@ -51,6 +62,7 @@ test("state matrix: capability_gap vs existing_convention (seed 20261225)", () =
       }
     }
   }
+  assert.equal(closed, 12)
 })
 
 test("confirmed_defect: a failed raster can retry the same URL after a transient error", () => {
@@ -74,7 +86,9 @@ test("state names and retry policy do not depend on keywords or missing artwork"
   for (const { query: { context, targetWidth } } of shuffled(matrix)) {
     const result = resolveStateIllustration(context, { targetWidth })
     assert.deepEqual(result, {
-      state: context, name: null, retry: !["loading", "empty"].includes(context),
+      state: context,
+      name: targetWidth === 64 ? null : ({ loading: "loading", error: "load-error" }[context] ?? null),
+      retry: !["loading", "empty"].includes(context),
     })
     if (context !== "empty") assert.notEqual(result.name, "empty")
   }

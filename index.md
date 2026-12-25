@@ -1,8 +1,8 @@
 # Open Illustration
 
-> Open Illustration by Haoyang (Phil) Li: 28 MIT-licensed editable SVG scenes, 23 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
+> Open Illustration by Haoyang (Phil) Li: 30 MIT-licensed editable SVG scenes, 25 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
 
-Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 28 editable SVG scenes across Command Space Ink (23 transparent currentColor fude-ink scenes with 23 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.
+Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 30 editable SVG scenes across Command Space Ink (25 transparent currentColor fude-ink scenes with 25 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.
 
 - **Canonical website:** https://phil8-li.github.io/open-illustration/
 - **Source repository (MIT):** https://github.com/phil8-li/open-illustration
@@ -20,20 +20,20 @@ Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer 
 
 | Family | Status | Count | Formats | Canvas | Color model |
 | --- | --- | --- | --- | --- | --- |
-| Command Space Ink | Active | 23 scenes | 2 micro-spot, 16 compact, 5 canvas | 1448 x 1086 (4:3) | Transparent <g id="ink" fill="currentColor"> |
+| Command Space Ink | Active | 25 scenes | 2 micro-spot, 18 compact, 5 canvas | 1448 x 1086 (4:3) | Transparent <g id="ink" fill="currentColor"> |
 | Command Space Filled | Archived | 4 scenes | welcome, first-project, artifacts, team | 400 x 300 (4:3) | CSS Color 5 oklch derived from --workspace-theme-color |
 | Interface studies | Active | 1 scene | banner-in-context | 1600 x 900 (16:9) | Fixed light mobile surface (#F5F5F7), no embedded text |
 
 ## Verified repository counts
 
-- **28** editable scenes with animated stories (23 Ink, 4 Filled archive, 1 Interface study)
-- **23** matching 1448 x 1086 PNG masters with SHA-256 provenance
-- **23** lossless ink topology maps (3,575 subpaths, 1,064 islands)
-- **97** animation beats across 1,080 to 1,760 ms (25 Rung 1, 3 Rung 2; 24 held, 4 one-shot)
+- **30** editable scenes with animated stories (25 Ink, 4 Filled archive, 1 Interface study)
+- **25** matching 1448 x 1086 PNG masters with SHA-256 provenance
+- **25** lossless ink topology maps (3,756 subpaths, 1,128 islands)
+- **103** animation beats across 1,080 to 1,760 ms (27 Rung 1, 3 Rung 2; 24 held, 6 one-shot)
 - **3** MIT agent skills across 9 Markdown files
 - **0** runtime dependencies in the engine (optional `react >= 18`, `node >= 24` for build and test)
 
-## Complete 28-illustration catalog
+## Complete 30-illustration catalog
 
 | ID | Key | Format | Title | Description | Rung | Holds | Duration | Beats |
 | --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |
@@ -55,6 +55,8 @@ Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer 
 | A21 | `ink/note-taking` | compact | Catch the thought | A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs. | R1 | No | 1260 ms | 4 |
 | A22 | `ink/document-writing` | compact | Shape the draft | A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page. | R2 | Yes | 1520 ms | 3 |
 | A23 | `ink/legal-work` | compact | Weigh the terms | A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume. | R1 | No | 1640 ms | 3 |
+| A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R1 | No | 1240 ms | 3 |
+| A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R1 | No | 1480 ms | 3 |
 | A14 | `ink/welcome-canvas` | canvas | Room for your work | A person opens a workroom with project pages, references and conversations ready to continue. | R1 | Yes | 1760 ms | 3 |
 | A15 | `ink/chats-canvas` | canvas | Talk through the work | People discuss a project with references and shared conversation in view. | R1 | Yes | 1660 ms | 3 |
 | A16 | `ink/notifications-canvas` | canvas | From update to understanding | A person reviews a project update alongside the work it refers to. | R1 | Yes | 1640 ms | 4 |
@@ -108,7 +110,7 @@ cd open-illustration && npm ci && npm test
 python3 -m http.server 8095 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8095/` for the interactive specimen sheet and `/animation/lab.html` for the 28-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
+Open `http://localhost:8095/` for the interactive specimen sheet and `/animation/lab.html` for the 30-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
 
 ## Contribute
 

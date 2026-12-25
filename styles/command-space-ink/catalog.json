@@ -205,5 +205,23 @@
     "rasterSrc": "artwork/automations-canvas-v2.png",
     "width": 1448,
     "height": 1086
+  },
+  "loading": {
+    "id": "A24",
+    "title": "Give it a moment",
+    "description": "Sand falls through the neck of a wooden timer onto a small mound.",
+    "src": "artwork/loading-v1.svg",
+    "rasterSrc": "artwork/loading-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "load-error": {
+    "id": "A25",
+    "title": "A wheel came loose",
+    "description": "A loose wheel stands beside a handcart with an exposed axle.",
+    "src": "artwork/load-error-v1.svg",
+    "rasterSrc": "artwork/load-error-v1.png",
+    "width": 1448,
+    "height": 1086
   }
 }
