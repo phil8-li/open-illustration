@@ -9,10 +9,10 @@
   "labUrl": "https://phil8-li.github.io/open-illustration/animation/lab.html",
   "ogImage": "https://phil8-li.github.io/open-illustration/site/assets/og.jpg",
   "ogImageAlt": "Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.",
-  "title": "Open Illustration: 28 open-source editable, animated SVG scenes",
-  "description": "Open Illustration by Haoyang (Phil) Li: 28 MIT-licensed editable SVG scenes, 23 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
-  "githubDescription": "Open-source library of 28 editable, animated SVG illustrations: 23 transparent fude-ink scenes, 4 archived color scenes, 1 interface study, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
-  "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 28 editable SVG scenes across Command Space Ink (23 transparent currentColor fude-ink scenes with 23 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.",
+  "title": "Open Illustration: 35 open-source editable, animated SVG scenes",
+  "description": "Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
+  "githubDescription": "Open-source library of 35 editable, animated SVG illustrations: 30 transparent fude-ink scenes, 4 archived color scenes, 1 interface study, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
+  "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 35 editable SVG scenes across Command Space Ink (30 transparent currentColor fude-ink scenes with 30 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.",
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "Open-source SVG illustration library",
   "operatingSystem": "Cross-platform (web browsers, macOS, Linux, Windows)",
@@ -70,48 +70,48 @@
     }
   ],
   "counts": {
-    "totalScenes": 28,
-    "inkScenes": 23,
-    "inkMicroSpot": 2,
-    "inkCompact": 16,
+    "totalScenes": 35,
+    "inkScenes": 30,
+    "inkMicroSpot": 5,
+    "inkCompact": 20,
     "inkCanvas": 5,
-    "inkPngMasters": 23,
+    "inkPngMasters": 30,
     "filledScenes": 4,
     "studyScenes": 1,
-    "animatedStories": 28,
-    "rung1Stories": 25,
+    "animatedStories": 35,
+    "rung1Stories": 32,
     "rung2Stories": 3,
     "rung3Stories": 0,
     "heldStories": 24,
-    "oneShotStories": 4,
-    "timelineBeats": 97,
+    "oneShotStories": 11,
+    "timelineBeats": 118,
     "minDurationMs": 1080,
-    "medianDurationMs": 1560,
+    "medianDurationMs": 1520,
     "maxDurationMs": 1760,
-    "topologyMaps": 23,
-    "totalSubpaths": 3575,
-    "totalIslands": 1064,
+    "topologyMaps": 30,
+    "totalSubpaths": 3858,
+    "totalIslands": 1186,
     "physicsExports": 50,
     "springPresets": 11,
     "easingCurves": 7,
-    "svgRigExports": 13,
+    "svgRigExports": 15,
     "playerExports": 5,
     "agentSkills": 3,
     "skillFiles": 9,
     "packageExports": 10,
     "inkSizeTokens": 6,
     "runtimeDependencies": 0,
-    "packedFiles": 455,
-    "packedSizeMb": "9.0 MB",
-    "unpackedSizeMb": "12.7 MB"
+    "packedFiles": 564,
+    "packedSizeMb": "10.0 MB",
+    "unpackedSizeMb": "14.1 MB"
   },
   "featureList": [
-    "28 editable SVG illustrations: 23 Command Space Ink scenes, 4 archived Command Space Filled compositions, and 1 mobile interface study",
+    "35 editable SVG illustrations: 30 Command Space Ink scenes, 4 archived Command Space Filled compositions, and 1 mobile interface study",
     "Transparent currentColor fude-ink SVGs (1448 x 1086, 4:3, evenodd paths) that adapt automatically to light and dark surfaces",
-    "23 matching PNG masters with SHA-256 checksum provenance verified by npm test",
-    "23 lossless ink topology JSON maps preserving 3,575 subpaths across 1,064 atomic islands",
+    "30 matching PNG masters with SHA-256 checksum provenance verified by npm test",
+    "30 lossless ink topology JSON maps preserving 3,858 subpaths across 1,186 atomic islands",
     "Zero-dependency single-clock SVG animation engine (player.mjs, physics.mjs, svg-rig.mjs) driving WAAPI transforms, reveal clips, and luminance masks in lockstep",
-    "28 interactive hover and click animation stories (97 beats, 1,080 to 1,760 ms) with 50 ms hover intent, 1.4x reverse on leave, and unmodified static SVG rest state",
+    "35 interactive hover and click animation stories (118 beats, 1,080 to 1,760 ms) with 50 ms hover intent, 1.4x reverse on leave, and unmodified static SVG rest state",
     "Automatic prefers-reduced-motion shutdown plus explicit static mode support",
     "4 archived theme-aware filled color compositions driven by --workspace-theme-color with CSS Color 5 relative oklch and oklab mixing",
     "React-free ./catalog, ./html, and ./email entries plus optional React 18+ subpath exports (./react, ./react/filled) and ./animation/lazy with TypeScript declarations and enforced micro-spot vs non-micro sizing",
@@ -122,12 +122,12 @@
       "id": "ink",
       "name": "Command Space Ink",
       "status": "Active",
-      "count": "23 scenes",
-      "formats": "2 micro-spot, 16 compact, 5 canvas",
+      "count": "30 scenes",
+      "formats": "5 micro-spot, 20 compact, 5 canvas",
       "canvas": "1448 x 1086 (4:3)",
       "colorModel": "Transparent <g id=\"ink\" fill=\"currentColor\">",
-      "sources": "23 path-only SVGs, 23 PNG masters, 23 topology JSON maps",
-      "stories": "23 stories (20 Rung 1, 3 Rung 2)"
+      "sources": "30 path-only SVGs, 30 PNG masters, 30 topology JSON maps",
+      "stories": "30 stories (27 Rung 1, 3 Rung 2)"
     },
     {
       "id": "filled",
@@ -194,7 +194,7 @@
       "subpath": "./catalog",
       "target": "./dist/ink-catalog.js (+ .d.ts)",
       "runtime": "Any JS runtime, no React",
-      "contents": "Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor"
+      "contents": "Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), explicit state resolver (illustrationStates, resolveStateIllustration), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor"
     },
     {
       "subpath": "./html",
@@ -212,7 +212,7 @@
       "subpath": "./react",
       "target": "./dist/ink.js (+ .d.ts)",
       "runtime": "React 18+ (optional peer)",
-      "contents": "Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers"
+      "contents": "Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers"
     },
     {
       "subpath": "./react/filled",
@@ -224,7 +224,7 @@
       "subpath": "./animation",
       "target": "./animation/index.mjs (+ .d.mts)",
       "runtime": "Browser ES modules, zero deps",
-      "contents": "storyList and storiesByKey barrel for all 28 animation stories"
+      "contents": "storyList and storiesByKey barrel for all 35 animation stories"
     },
     {
       "subpath": "./animation/lazy",
@@ -345,7 +345,7 @@
       },
       {
         "label": "Catalog vs format",
-        "oi": "28 fixed scenes + skills to author more",
+        "oi": "35 fixed scenes + skills to author more",
         "undraw": "Large hosted gallery of standalone scenes",
         "openpeeps": "Modular body, pose, and expression parts",
         "opendoodles": "Static scene gallery and Blush integration",
@@ -419,7 +419,7 @@
   "whenItFits": [
     {
       "title": "You want monochrome artwork that follows light and dark themes automatically",
-      "body": "All 23 Command Space Ink SVGs are transparent path-only drawings using fill=\"currentColor\" with zero opaque white patches, and delivery: \"mask\" applies the same currentColor rule to 4.5 KB lossless WebP variants."
+      "body": "All 30 Command Space Ink SVGs are transparent path-only drawings using fill=\"currentColor\" with zero opaque white patches, and delivery: \"mask\" applies the same currentColor rule to 4.5 KB lossless WebP variants."
     },
     {
       "title": "You want hover and click motion with zero runtime packages",
@@ -471,7 +471,7 @@
   "faq": [
     {
       "q": "What is Open Illustration?",
-      "a": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 28 editable SVG scenes, 23 matching PNG masters, 23 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills."
+      "a": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 35 editable SVG scenes, 30 matching PNG masters, 30 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills."
     },
     {
       "q": "What problems does Open Illustration solve?",
@@ -483,11 +483,11 @@
     },
     {
       "q": "What artwork and capabilities are included?",
-      "a": "The catalog contains 28 scenes across three groups: 23 active Command Space Ink monochrome fude-ink scenes (2 micro-spot, 16 compact, 5 canvas) with 23 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story."
+      "a": "The catalog contains 35 scenes across three groups: 30 active Command Space Ink monochrome fude-ink scenes (5 micro-spot, 20 compact, 5 canvas) with 30 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story."
     },
     {
       "q": "How do the animation engine and reduced motion work?",
-      "a": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
+      "a": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (11) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
     },
     {
       "q": "How do illustrations adapt to light mode, dark mode, and brand colors?",
@@ -511,7 +511,7 @@
     },
     {
       "q": "How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?",
-      "a": "Open Illustration is much smaller than galleries like unDraw or Storyset (28 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
+      "a": "Open Illustration is much smaller than galleries like unDraw or Storyset (35 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
     },
     {
       "q": "How can I contribute a fix, scene, or animation story?",

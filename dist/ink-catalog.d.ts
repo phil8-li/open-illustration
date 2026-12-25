@@ -2,6 +2,7 @@ import { illustrationAsset, type IllustrationFormat, type IllustrationName, type
 import { type IllustrationGuideEntry } from "./ink-guide.js";
 export * from "./ink-core.js";
 export * from "./ink-guide.js";
+export * from "./ink-state.js";
 export type IllustrationManifestAsset = ReturnType<typeof illustrationAsset> & {
     name: IllustrationName;
     format: IllustrationFormat;
@@ -18,6 +19,9 @@ export declare function getCatalogManifest(): {
         readonly doorway: "welcome";
         readonly "create-project": "first-project-micro";
         readonly "add-note": "add-note-micro";
+        readonly wait: "loading-micro";
+        readonly retry: "load-error-micro";
+        readonly reconnect: "offline-micro";
     };
     readonly widths: Record<IllustrationSize, number>;
     readonly variantWidths: {

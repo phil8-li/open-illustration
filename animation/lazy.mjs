@@ -94,7 +94,7 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
 
   async playSlot(slot, opts = {}) {
     const seekMs = opts.seekMs ?? null;
-    if (prefersReducedMotion() || !this._mayPlay(slot, seekMs !== null)) return null;
+    if (prefersReducedMotion() || !this._mayPlay(slot, seekMs !== null, opts.intent)) return null;
 
     const storyKey = this._storyKeyOf(slot);
     if (!storyKey || !this._pictureOf(slot)) return null;
@@ -103,28 +103,24 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
       const token = Symbol("lazy-story");
       const effectiveIntent = seekMs !== null ? "seek" : opts.intent ?? "programmatic";
       this._setPendingBuild(slot, { token, intent: effectiveIntent });
+      const isCurrent = () => this.pendingBuilds.get(slot)?.token === token;
 
       this._warm();
       let story;
       try {
         story = await this.ensureStoryLoaded(storyKey);
       } catch (err) {
-        if (this.pendingBuilds.get(slot)?.token === token) {
-          this._deletePendingBuild(slot);
-        }
+        if (!isCurrent()) return null;
+        this._deletePendingBuild(slot);
         console.error(`[open-illustration] Failed to load story "${storyKey}":`, err);
         return null;
       }
 
-      const pending = this.pendingBuilds.get(slot);
-      if (!pending || pending.token !== token) return null;
+      if (!isCurrent()) return null;
       this._deletePendingBuild(slot);
 
-      if (prefersReducedMotion() || !this._mayPlay(slot, seekMs !== null)) return null;
-      if (effectiveIntent === "hover" && !this._isSlotHovered(slot)) {
-        return null;
-      }
-      if (!story) return null;
+      // `super.playSlot` asks `_mayPlay` again.
+      if (!story || this._storyKeyOf(slot) !== storyKey || prefersReducedMotion() || (effectiveIntent === "hover" && !this._isSlotHovered(slot))) return null;
     }
 
     return super.playSlot(slot, opts);

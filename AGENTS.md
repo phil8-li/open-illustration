@@ -11,7 +11,7 @@ To *use* the package in an app, read `README.md` and `setup.md`, not this file.
 | Path | What it is | Edit it? |
 | --- | --- | --- |
 | `src/ink-core.ts` | Catalog, frame rules, choice of a file | Yes |
-| `src/ink-guide.ts`, `src/ink-catalog.ts` | Search by meaning, `./catalog` | Yes |
+| `src/ink-guide.ts`, `src/ink-state.ts`, `src/ink-catalog.ts` | Search by meaning, explicit state resolver, `./catalog` | Yes |
 | `src/html.ts`, `src/email.ts`, `src/ink.tsx` | The three renderers | Yes |
 | `src/ink-guide-data.ts` | Made from `styles/command-space-ink/guide.json` | No: `npm run guide` |
 | `dist/` | Made from `src/` | No: `npm run build` |
@@ -41,7 +41,7 @@ The reasons are in `docs/ARCHITECTURE.md`.
 | When | Run |
 | --- | --- |
 | After an edit in `src/` | `npm run build && npm run test:smoke` |
-| After an edit in the player | `node --test test/stage.test.mjs test/lifecycle.test.mjs`, then `node scripts/verify-browser-cdp.mjs --only stage,soak` |
+| After an edit in the player | `node --test test/stage.test.mjs test/lifecycle.test.mjs test/reuse.test.mjs test/state.test.mjs`, then `node scripts/verify-browser-cdp.mjs --only stage,stateTransitions,soak` |
 | After an edit in `styles/` | `npm run assets:record && npm run assets:verify` |
 | After an edit in the README, `docs/` or `tools/entity.json` | `node tools/aeo-gen.mjs && node tools/aeo-audit.mjs && npm run check:static && node --test test/types.test.mjs test/pin.test.mjs` |
 | Before a commit | The list in `CONTRIBUTING.md` |
@@ -50,8 +50,8 @@ The reasons are in `docs/ARCHITECTURE.md`.
 
 | What | Limit |
 | --- | --- |
-| `./html`, `./email`, `./react`, `./catalog`, `./animation/lazy`, gzipped | 6.5, 7.7, 8.6, 9.0, 14.0 KB; `test/size.test.mjs` is stricter |
-| Page load plus first hover | 78,574 bytes. 84 are left |
+| `./html`, `./email`, `./react`, `./catalog`, `./animation/lazy`, gzipped | 6.7, 7.9, 9.1, 10.0, 14.0 KB; `test/size.test.mjs` is stricter |
+| Page load plus first hover | 78,574 bytes. Check `docs/PERFORMANCE.md` for current headroom |
 | `npm run assets:verify` | 6 CPU seconds |
 | First screen of the website; its fonts | 147,721 bytes; 52,000 bytes |
 | Layout shift when a picture loads or a scene plays | 0 |

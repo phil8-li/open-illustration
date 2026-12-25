@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { readFile, readdir } from "node:fs/promises"
 import test from "node:test"
 
+import { markOf } from "../animation/engine/svg-rig.mjs"
+
 const root = new URL("../", import.meta.url)
 const readUtf8 = (rel) => readFile(new URL(rel, root), "utf8")
 
@@ -94,6 +96,7 @@ test("every Ink topology JSON preserves 100% of static SVG subpaths and every st
 
     const topology = JSON.parse(await readUtf8(`styles/command-space-ink/animation/topology/${name}.json`))
     assert.equal(topology.name, name)
+    assert.equal(topology.mark, markOf(dMatch[1]), `${name}: topology mark must match SVG`)
     assert.equal(topology.src, asset.src)
     assert.equal(topology.width, asset.width)
     assert.equal(topology.height, asset.height)

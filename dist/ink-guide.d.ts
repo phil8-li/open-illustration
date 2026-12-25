@@ -41,12 +41,10 @@ export interface IllustrationQuery {
 export interface IllustrationMatch {
     name: IllustrationName;
     score: number;
+    /** Explains the score and lists unmatched words. */
     reasons: readonly string[];
 }
-/**
- * Rank the scenes that fit a question about meaning, best first. The same query always gives the same order.
- * An empty list means that no drawing fits. `reasons` explains each result and names the words that did not match.
- */
+/** Best match first, catalog order for ties. No match returns []. */
 export declare function findIllustrations(query?: IllustrationQuery, options?: {
     limit?: number;
 }): IllustrationMatch[];

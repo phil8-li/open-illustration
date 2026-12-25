@@ -7,22 +7,22 @@
 | Command | What it proves | Needs |
 | --- | --- | --- |
 | `npm run build && git diff --exit-code -- dist && test -z "$(git status --porcelain -- dist)"` | Committed `dist/` matches `src/` TypeScript sources with no untracked or orphaned files | Node 24+ |
-| `npm test` / `npm run test:regression` | Full Node test suite: catalog, consumers, variants, asset proof, stage lifecycle, guide, package tarball, TypeScript consumer types, and README install pin | Node 22, 24, 26 |
+| `npm test` / `npm run test:regression` | Full Node test suite: catalog, state matrix, consumers, variants, asset proof, stage lifecycle, inline SVG reuse, guide, package tarball, TypeScript consumer types, and README install pin | Node 22, 24, 26 |
 | `npm run test:smoke` | Quick check of `./catalog`, `./html`, `./email`, and `./react` core contracts | Node 22, 24, 26 |
 | `npm run test:integration` | End-to-end integration tests, unpacked `npm pack` tarball check (with and without React), and strict `NodeNext` type checks | Node 24+ |
 | `npm run test:compatibility` | Pixel-exact asset proof plus `0.1` / `0.2` TypeScript consumer compatibility and README install-pin verification | Node 24+ (Git history needed for pin test) |
 | `npm run test:performance` | Size limits of each entry (at most 3% above the released size), then Chromium: first paint bytes, the landing page (layout shift, hover, reduced motion) and the playback stage | Chrome or Chromium |
 | `npm run test:stress` | Chromium: 200 pictures on one page with fast scrolling, rotation and theme changes; missing files; email without JavaScript; the quick start and the hover example of the README and the setup page, with their own copy commands | Chrome or Chromium |
 | `npm run test:soak` | Chromium: 2,000 times attach, play and detach. No node or listener stays and the heap grows by less than 1 MB. `node scripts/verify-browser-cdp.mjs --only soak --cycles 10000` runs longer | Chrome or Chromium |
-| `npm run assets:verify` | Read-only pixel-for-pixel proof of all 291 published variants against master SVGs, plus `styles/integrity.json` ledger completeness | Node 22, 24, 26 |
+| `npm run assets:verify` | Read-only pixel-for-pixel proof of all 370 published variants against master SVGs, plus `styles/integrity.json` ledger completeness | Node 22, 24, 26 |
 | `npm run assets:record` | Regenerates `styles/integrity.json` after verifying pixels and provenance | Node 24+ |
-| `npm run variants:check` | Full re-encode byte-for-byte check of all 291 variants (uses `pako` 2.1.0 for cross-Node PNG bytes) | Node 22, 24, 26 |
+| `npm run variants:check` | Full re-encode byte-for-byte check of all 370 variants (uses `pako` 2.1.0 for cross-Node PNG bytes) | Node 22, 24, 26 |
 | `npm run guide:check` | Checks `styles/command-space-ink/guide.json` and `src/ink-guide-data.ts` are canonical and up to date | Node 24+ |
 | `npm run check:static` | Landing page metadata, heading order, `DESIGN.md` token parity, and local refs | Node 24+ |
 | `node tools/aeo-gen.mjs --check` | Generated pages (`index.html` blocks, `index.md`, `setup.md`, `llms.txt`, `compare/*`, `robots.txt`, `sitemap.xml`) match `tools/entity.json` | Node 24+ |
 | `node tools/aeo-audit.mjs` | SEO/AEO metadata, JSON-LD, FAQ parity, install command sync, and public hygiene audit | Node 24+ |
 
-The browser commands find Chrome in the usual places. Set `CHROME_PATH` for another one. You can run one part with `node scripts/verify-browser-cdp.mjs --only <name>`; the names are `stress200`, `firstPaintBytes`, `fallback`, `email`, `liveSite`, `stage`, `readme` and `soak`.
+The browser commands find Chrome in the usual places. Set `CHROME_PATH` for another one. You can run one part with `node scripts/verify-browser-cdp.mjs --only <name>`; the names are `stress200`, `firstPaintBytes`, `fallback`, `email`, `liveSite`, `stage`, `stateTransitions`, `readme` and `soak`.
 
 ## What some tests need
 
