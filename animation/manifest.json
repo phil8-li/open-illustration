@@ -1,5 +1,5 @@
 {
-  "count": 28,
+  "count": 30,
   "stories": [
     {
       "key": "ink/add-note-micro",
@@ -763,6 +763,68 @@
         {
           "at": 895,
           "label": "Complete grounded closure: body weight shifts back upright as the articulated right arm draws inward with a natural elbow bend clear of the inbox tray, lowers smoothly beside the hip with soft elbow flexion, plants the back heel flat, settles the clipboard, and finishes with a quiet confirming nod"
+        }
+      ]
+    },
+    {
+      "key": "ink/loading",
+      "style": "ink",
+      "name": "loading",
+      "id": "A24",
+      "title": "Give it a moment",
+      "src": "artwork/loading-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "The thread and heap are separate marks inside the stationary glass.",
+      "means": "The timer is still running.",
+      "says": "Sand falls onto the mound, settles and starts to trickle again.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1240,
+      "reducedMotion": "The still timer shows sand in mid-fall.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The thread falls from the neck of the glass"
+        },
+        {
+          "at": 240,
+          "label": "The first grains reach the mound"
+        },
+        {
+          "at": 800,
+          "label": "The trickle resumes as the mound settles"
+        }
+      ]
+    },
+    {
+      "key": "ink/load-error",
+      "style": "ink",
+      "name": "load-error",
+      "id": "A25",
+      "title": "A wheel came loose",
+      "src": "artwork/load-error-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "The wheel, its hub and the cart are already separate contours.",
+      "means": "The cart cannot roll with one wheel off its axle.",
+      "says": "The loose wheel rolls toward the axle, nudges the cart and rolls back.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1480,
+      "reducedMotion": "The bare axle and detached wheel remain visible at rest.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The loose wheel rolls toward the exposed axle"
+        },
+        {
+          "at": 440,
+          "label": "The rim nudges the cart onto its mounted wheel"
+        },
+        {
+          "at": 840,
+          "label": "The cart settles and the wheel rolls clear"
         }
       ]
     },

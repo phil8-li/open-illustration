@@ -276,6 +276,30 @@
       "recommendedSizes": ["canvas", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
       "motion": { "story": "ink/automations-canvas", "durationMs": 1700, "holds": true, "fallback": "static" }
+    },
+    "loading": {
+      "intent": ["wait"],
+      "emotion": "calm",
+      "contexts": ["loading"],
+      "avoid": ["empty", "error", "success"],
+      "keywords": ["loading", "wait", "waiting", "progress", "sand", "timer"],
+      "alt": "Sand runs through a wooden sand timer",
+      "density": "medium",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/loading", "durationMs": 1240, "holds": false, "fallback": "static" }
+    },
+    "load-error": {
+      "intent": ["retry"],
+      "emotion": "calm",
+      "contexts": ["error", "recovery"],
+      "avoid": ["empty", "loading", "success"],
+      "keywords": ["load", "error", "failed", "retry", "again", "problem", "cart", "wheel", "repair"],
+      "alt": "A small cart rests on its axle beside the wheel that came off",
+      "density": "low",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/load-error", "durationMs": 1480, "holds": false, "fallback": "static" }
     }
   }
 }

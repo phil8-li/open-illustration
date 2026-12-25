@@ -23,7 +23,7 @@ const LIMITS = {
   "./html": 6460,
   "./email": 7855,
   "./react, without React": 8767,
-  "./catalog": 8953,
+  "./catalog": 9120,
   "./animation/lazy": 12109,
   "the rig, loaded when a pointer enters": 19036,
 };

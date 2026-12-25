@@ -317,6 +317,26 @@
       "rasterSha256": "b2624a60eb7b762a6b3e38695bc95342f496f6841d895ee43345dcf0e6f73c5a",
       "review": "2026-12-20: Authored under Open Illustration Part A (Sculptural Symbolic Instrument, solemn gravitas register). Independent blind visual review recognized 'balanced scales holding documents beside a closed book \u2014 fairness, impartial evaluation, established rules' on first pass (brand 8.1, composition 8.7, clarity 8.5, polarity/scale 9.0, animation-readiness 8.6); 108 Potrace contours keep wide-open triangular suspension windows and carved plinth dry-brush highlights balanced in light and dark mode.",
       "svg": "artwork/legal-work-v1.svg"
+    },
+    "loading": {
+      "version": 1,
+      "sha256": "f6f34137f1875e9ab801edfaf4fb22941950bb00e1e4193f8d35820145e31f34",
+      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [],
+      "rasterSource": "artwork/loading-v1.png",
+      "rasterSha256": "1bb73bd3fa3d8ab1476f3673d4b2de57e551f01c87d8c6e33b7db7ea88a56c1f",
+      "review": "2026-12-25: The open neck and falling stream separate the two banks of sand. The wooden frame stays still around 111 traced contours.",
+      "svg": "artwork/loading-v1.svg"
+    },
+    "load-error": {
+      "version": 1,
+      "sha256": "a3144e737e22cb56fa0e946b1eb79de556009bd4047f293e7aad5ef0d921b5f1",
+      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [],
+      "rasterSource": "artwork/load-error-v1.png",
+      "rasterSha256": "e3f43c382a8440139728a93f7b7c4fd3a54a91c0d851867660600122345b0e7d",
+      "review": "2026-12-25: The loose wheel and the bare axle read separately, with open space between them. The cart and wheel use 70 traced contours.",
+      "svg": "artwork/load-error-v1.svg"
     }
   }
 }

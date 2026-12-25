@@ -15,7 +15,7 @@ const guideFile = JSON.parse(await readFile(path.join(root, "styles/command-spac
 const names = matches => matches.map(match => match.name)
 
 test("the guide file, the generated module and the build agree", () => {
-  assert.match(execFileSync(process.execPath, ["scripts/build-guide.mjs", "--check"], { cwd: root, encoding: "utf8" }), /23 scenes/)
+  assert.match(execFileSync(process.execPath, ["scripts/build-guide.mjs", "--check"], { cwd: root, encoding: "utf8" }), /25 scenes/)
   assert.equal(guideFile.schemaVersion, 1)
   assert.deepEqual(guideFile.scenes, illustrationGuide)
   assert.deepEqual(Object.keys(guideFile.scenes), illustrationNames)
@@ -44,7 +44,7 @@ test("every scene has legal words, a unique short alt text, and facts that match
     const { default: story } = await import(path.join(root, `styles/command-space-ink/animation/stories/${name}.mjs`))
     assert.deepEqual(motion, { story: story.key, durationMs: story.duration, holds: story.holds === true, fallback: "static" })
   }
-  assert.equal(alts.size, 23)
+  assert.equal(alts.size, 25)
 })
 
 test("the guide build names every contradiction and refuses to write", async () => {
@@ -110,8 +110,11 @@ test("a question about meaning gets a fitting scene, or none", () => {
   assert.equal(notes.name, "note-taking")
   assert.deepEqual(notes, { name: "note-taking", score: 3, reasons: ['matches the word "note"', "is recommended up to 400 px"] })
   assert.equal(findIllustrations({ context: "empty", targetWidth: 320, text: "notes" })[0].name, "note-taking")
-  assert.deepEqual(findIllustrations({ context: "error" }), [])
-  assert.deepEqual(findIllustrations({ context: "loading" }), [])
+  assert.deepEqual(names(findIllustrations({ context: "error" })), ["load-error"])
+  assert.deepEqual(names(findIllustrations({ context: "loading" })), ["loading"])
+  assert.deepEqual(findIllustrations({ context: "empty", intent: "retry" }), [])
+  assert.deepEqual(findIllustrations({ context: "error", intent: "wait" }), [])
+  assert.deepEqual(findIllustrations({ context: "error", intent: "reconnect" }), [])
 })
 
 test("every scene answers to its own name and to its aliases", () => {

@@ -45,7 +45,7 @@ After each of these the picture is visible again, and the next hover tries again
 | The drawing is almost invisible | `picture` follows the system theme and your page has the other one | Use `mask`, see [Themes](COMPATIBILITY.md#themes) |
 | A dark box in a PDF on macOS | `mask` in Preview or a PDF from WebKit | Use `svg` or `picture` on pages that people print |
 | A soft drawing on a large screen | The width × density is above the largest raster | Use `svg-optimized` |
-| `findIllustrations` returns `[]` | No drawing fits. This is always so for `loading` and `error` | Show text, or ask with fewer filters |
+| `findIllustrations` returns `[]` | No drawing matches the filters at the requested width | Show text, or ask with fewer filters |
 | `findIllustrations` returns scenes that do not fit the words | `text` only ranks when another filter is there | Read `reasons`; skip a result with `does not match the word` |
 | The old scene plays over a new drawing | The page changed the scene and kept the old binding | Detach and attach with the new key. In React, put `name` in the list of the effect, see [Motion](MOTION.md#play-one-scene) |
 | `Failed to resolve module specifier "@phil8-li/…"` in the console | A page without a bundler cannot import a package name | Copy `animation/` and import `/open-illustration/animation/lazy.mjs`, see the [README](../README.md#play-a-scene-on-hover) |

@@ -50,9 +50,9 @@ function hexToRgb(hex) {
   ];
 }
 
-test("all 23 original artwork files match provenance.json SHA-256 untouched", async () => {
+test("all 25 original artwork files match provenance.json SHA-256 untouched", async () => {
   const names = Object.keys(catalog).sort();
-  assert.equal(names.length, 23);
+  assert.equal(names.length, 25);
   assert.deepEqual(Object.keys(provenance.assets).sort(), names);
 
   for (const name of names) {
@@ -70,7 +70,7 @@ test("all 23 original artwork files match provenance.json SHA-256 untouched", as
   }
 });
 
-test("variants/manifest.json covers all 23 scenes with exact dimensions, hashes, transparency, and fidelity", async () => {
+test("variants/manifest.json covers all 25 scenes with exact dimensions, hashes, transparency, and fidelity", async () => {
   assert.equal(manifest.schemaVersion, SCHEMA_VERSION);
   assert.equal(manifest.catalogVersion, CATALOG_VERSION);
   assert.equal(manifest.license, LICENSE);
@@ -153,15 +153,15 @@ test("variants/manifest.json covers all 23 scenes with exact dimensions, hashes,
     }
   }
 
-  // Verify no extraneous/stale files exist under variants/ and total footprint stays compact (<= 3.5 MiB)
+  // Verify no extraneous/stale files exist under variants/ and total footprint stays compact (<= 3.7 MiB)
   const diskFiles = await listVariantFiles(
     fileURLToPath(new URL("variants/", styleUrl)),
     fileURLToPath(styleUrl)
   );
   assert.deepEqual(diskFiles, [...referenced].sort());
   assert.ok(
-    totalBytes <= 3.5 * 1024 * 1024,
-    `variants/ unpacked footprint exceeded 3.5 MiB: ${totalBytes} bytes`
+    totalBytes <= 3.7 * 1024 * 1024,
+    `variants/ unpacked footprint exceeded 3.7 MiB: ${totalBytes} bytes`
   );
 });
 

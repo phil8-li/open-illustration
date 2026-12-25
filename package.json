@@ -1,7 +1,7 @@
 {
   "name": "@phil8-li/open-illustration",
   "version": "0.2.0",
-  "description": "Open-source library of 28 editable, animated SVG illustrations: 23 transparent fude-ink scenes, 4 archived color scenes, 1 interface study, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
+  "description": "Open-source library of 30 editable, animated SVG illustrations: 25 transparent fude-ink scenes, 4 archived color scenes, 1 interface study, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
   "homepage": "https://phil8-li.github.io/open-illustration/",
   "keywords": [
     "open-illustration",
