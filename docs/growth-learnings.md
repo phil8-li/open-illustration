@@ -35,18 +35,18 @@ Base landing URL: `https://phil8-li.github.io/open-illustration/`
 Conventions:
 - `utm_source`: `x`, `linkedin`, `hn`, `reddit`, `ruanyifeng`, `github_readme`, `directory`
 - `utm_medium`: `social`, `community`, `newsletter`, `referral`
-- `utm_campaign`: `open-illustration-launch-v1` (increment per major release or campaign)
+- `utm_campaign`: `oi-launch-v1` (<= 24 chars; increment per major release or campaign)
 - `utm_content`: `<post-id>` or `<hook-variant>` (e.g. `fude-ink-hero`, `zero-dep-motion`, `28-scenes`)
 
 | Channel | Medium | Ready-to-Use URL |
 | --- | --- | --- |
-| X / Twitter | `social` | `https://phil8-li.github.io/open-illustration/?utm_source=x&utm_medium=social&utm_campaign=open-illustration-launch-v1&utm_content=hook-variant` |
-| LinkedIn | `social` | `https://phil8-li.github.io/open-illustration/?utm_source=linkedin&utm_medium=social&utm_campaign=open-illustration-launch-v1&utm_content=hook-variant` |
-| Hacker News | `community` | `https://phil8-li.github.io/open-illustration/?utm_source=hn&utm_medium=community&utm_campaign=open-illustration-launch-v1&utm_content=show-hn` |
-| Reddit | `community` | `https://phil8-li.github.io/open-illustration/?utm_source=reddit&utm_medium=community&utm_campaign=open-illustration-launch-v1&utm_content=post-id` |
-| Ruanyifeng Weekly | `newsletter` | `https://phil8-li.github.io/open-illustration/?utm_source=ruanyifeng&utm_medium=newsletter&utm_campaign=open-illustration-launch-v1&utm_content=issue-id` |
-| GitHub README | `referral` | `https://phil8-li.github.io/open-illustration/?utm_source=github_readme&utm_medium=referral&utm_campaign=open-illustration-launch-v1&utm_content=hero-link` |
-| OSS Directories | `referral` | `https://phil8-li.github.io/open-illustration/?utm_source=directory&utm_medium=referral&utm_campaign=open-illustration-launch-v1&utm_content=listing-name` |
+| X / Twitter | `social` | `https://phil8-li.github.io/open-illustration/?utm_source=x&utm_medium=social&utm_campaign=oi-launch-v1&utm_content=hook-variant` |
+| LinkedIn | `social` | `https://phil8-li.github.io/open-illustration/?utm_source=linkedin&utm_medium=social&utm_campaign=oi-launch-v1&utm_content=hook-variant` |
+| Hacker News | `community` | `https://phil8-li.github.io/open-illustration/?utm_source=hn&utm_medium=community&utm_campaign=oi-launch-v1&utm_content=show-hn` |
+| Reddit | `community` | `https://phil8-li.github.io/open-illustration/?utm_source=reddit&utm_medium=community&utm_campaign=oi-launch-v1&utm_content=post-id` |
+| Ruanyifeng Weekly | `newsletter` | `https://phil8-li.github.io/open-illustration/?utm_source=ruanyifeng&utm_medium=newsletter&utm_campaign=oi-launch-v1&utm_content=issue-id` |
+| GitHub README | `referral` | `https://phil8-li.github.io/open-illustration/?utm_source=github_readme&utm_medium=referral&utm_campaign=oi-launch-v1&utm_content=hero-link` |
+| OSS Directories | `referral` | `https://phil8-li.github.io/open-illustration/?utm_source=directory&utm_medium=referral&utm_campaign=oi-launch-v1&utm_content=listing-name` |
 
 Note: `window.goatcounter.path` keeps only `utm_source`, `utm_medium`, `utm_campaign`, and `utm_content` in recorded paths. GoatCounter's **"ignore query strings"** setting must remain **OFF** so UTM parameters are preserved.
 
@@ -113,6 +113,6 @@ Scores use 1-10 for Impact (I), Confidence (C), and Ease (E); `ICE = I * C * E`.
 7. **Output a numbers-first brief:** Report exact weekly funnel metrics, verdict updates, #1 leak diagnosis, and the drafted PR link.
 
 ### Manual Owner Setup Checklist
-- [ ] **Enable GoatCounter:** Create a GoatCounter site, set `export const GOATCOUNTER_SITE_CODE = "<your-site-code>"` in [`site/track.js`](../site/track.js), and ensure GoatCounter's **"ignore query strings"** setting is turned **OFF** so `?utm_source`, `?utm_medium`, `?utm_campaign`, and `?utm_content` are recorded. Note: public GoatCounter `count.js` also reads `location.search`, `document.referrer`, `screen.width`, and `localStorage.skipgc`; avoid passing sensitive query parameters and review provider behavior before enabling. While `GOATCOUNTER_SITE_CODE` is `""`, zero network requests and zero browser storage accesses occur.
+- [ ] **Enable GoatCounter:** Create a GoatCounter site, set `export const GOATCOUNTER_SITE_CODE = "<your-site-code>"` in [`site/track.js`](../site/track.js), and ensure GoatCounter's **"ignore query strings"** setting is turned **OFF** so `?utm_source`, `?utm_medium`, `?utm_campaign`, and `?utm_content` are recorded. Privacy note: first-party `track.js` sets zero cookies, reads/writes zero Web Storage, and stays 100% network-, storage-, listener-, and global-free while `GOATCOUNTER_SITE_CODE === ""`; once enabled, upstream `gc.zgo.at/count.js` sends standard GoatCounter cookieless telemetry (including referrer, screen width, query string, and checks `localStorage.skipgc` for owner opt-out) — strictly marketing-site only, never the product runtime.
 - [ ] **Upload GitHub Social Preview:** In GitHub repository `Settings -> General -> Social preview`, upload [`site/assets/og.jpg`](../site/assets/og.jpg) (1200x630).
 - [ ] **Connect Google Search Console:** Verify `https://phil8-li.github.io/open-illustration/` with your `google-site-verification` token and submit `https://phil8-li.github.io/open-illustration/sitemap.xml` (generated at [`sitemap.xml`](../sitemap.xml)).
