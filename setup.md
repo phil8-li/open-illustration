@@ -170,10 +170,10 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 | Export subpath | Target | Runtime | Contents |
 | --- | --- | --- | --- |
-| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
+| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), explicit state resolver (illustrationStates, resolveStateIllustration), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
 | `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> in a reserved 4:3 frame, with saveData |
 | `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
-| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
+| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 35 animation stories |
 | `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback |

@@ -86,7 +86,7 @@
     "physicsExports": 50,
     "springPresets": 11,
     "easingCurves": 7,
-    "svgRigExports": 13,
+    "svgRigExports": 15,
     "playerExports": 5,
     "agentSkills": 3,
     "skillFiles": 9,
@@ -186,7 +186,7 @@
       "subpath": "./catalog",
       "target": "./dist/ink-catalog.js (+ .d.ts)",
       "runtime": "Any JS runtime, no React",
-      "contents": "Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor"
+      "contents": "Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), explicit state resolver (illustrationStates, resolveStateIllustration), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor"
     },
     {
       "subpath": "./html",
@@ -204,7 +204,7 @@
       "subpath": "./react",
       "target": "./dist/ink.js (+ .d.ts)",
       "runtime": "React 18+ (optional peer)",
-      "contents": "Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers"
+      "contents": "Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers"
     },
     {
       "subpath": "./react/filled",
@@ -479,7 +479,7 @@
     },
     {
       "q": "How do the animation engine and reduced motion work?",
-      "a": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
+      "a": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (11) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
     },
     {
       "q": "How do illustrations adapt to light mode, dark mode, and brand colors?",

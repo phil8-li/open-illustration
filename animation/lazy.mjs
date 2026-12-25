@@ -120,7 +120,7 @@ export class LazyIllustrationPlayer extends IllustrationMotionPlayer {
       this._deletePendingBuild(slot);
 
       // `super.playSlot` asks `_mayPlay` again.
-      if (!story || prefersReducedMotion() || (effectiveIntent === "hover" && !this._isSlotHovered(slot))) return null;
+      if (!story || this._storyKeyOf(slot) !== storyKey || prefersReducedMotion() || (effectiveIntent === "hover" && !this._isSlotHovered(slot))) return null;
     }
 
     return super.playSlot(slot, opts);

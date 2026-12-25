@@ -32,14 +32,16 @@ const INK_DISPLAY_SVG_BASE = detectInkDisplayBase();
 const svgTextCache = new Map();
 async function fetchSvgText(url) {
   if (!svgTextCache.has(url)) {
-    const promise = fetch(url)
+    const promise = fetch(url, { signal: AbortSignal.timeout?.(30000) })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();
       })
       .then((text) => {
         // A server can answer a missing file with a page and status 200. That page must not stay in the cache.
-        if (!/^\s*<svg/i.test(text)) throw new Error(`Not an SVG: ${url}`);
+        if (!/^\uFEFF?(?:\s|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>)*<svg\b[\s\S]*(?:\/>|<\/svg>\s*$)/i.test(text)) {
+          throw new Error(`Not an SVG: ${url}`);
+        }
         return text;
       })
       .catch((err) => {
@@ -117,7 +119,7 @@ const FAMILY_SPECS = {
     specs: [
       ["Canvas", "1448 × 1086 (4:3)"],
       ["Color model", "<g id=\"ink\" fill=\"currentColor\">"],
-      ["Topology", "3,575 subpaths → 1,064 islands"],
+      ["Topology", "3,858 subpaths → 1,186 islands"],
       ["Rest identity", "0.00% delta, zero extra DOM"],
     ],
   },
@@ -413,7 +415,8 @@ function renderSlotError(slot, { label = "Artwork unavailable", title = "", onRe
     if (title) btn.setAttribute("aria-label", `Retry ${title}`);
     btn.addEventListener("click", async (e) => {
       e.stopPropagation();
-      announce((await onRetry()) ? "Artwork loaded." : "Artwork still could not load.");
+      const ok = await onRetry();
+      if (ok !== null) announce(ok ? "Artwork loaded." : "Artwork still could not load.");
     });
     box.append(btn);
   }
@@ -681,7 +684,7 @@ async function renderFamily(key, { fromUser = false, force = false } = {}) {
 
   try {
     const txt = spec.kind === "ink" ? await fetchInkDisplaySvg(spec.file) : await fetchSvgText(spec.src);
-    if (token !== familyRenderToken) return false;
+    if (token !== familyRenderToken) return null;
     const svg = parseInlineSvg(txt, {
       scopeIdPrefix: spec.kind === "study" ? `family-${key}` : null,
       stripInkId: spec.kind === "ink",
@@ -690,13 +693,12 @@ async function renderFamily(key, { fromUser = false, force = false } = {}) {
     showArtwork(familyArt, svg, familyRows.find((row) => row.dataset.familySelect === key));
     return true;
   } catch {
-    if (token === familyRenderToken) {
-      renderSlotError(familyArt, {
-        label: "Preview unavailable",
-        title: "preview",
-        onRetry: () => renderFamily(key, { fromUser: true, force: true }),
-      });
-    }
+    if (token !== familyRenderToken) return null;
+    renderSlotError(familyArt, {
+      label: "Preview unavailable",
+      title: "preview",
+      onRetry: () => renderFamily(key, { fromUser: true, force: true }),
+    });
     return false;
   }
 }

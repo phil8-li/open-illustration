@@ -1,14 +1,4 @@
-/**
- * Builds the stage of a scene (a rigged `<svg>`) and lays it over the host's picture.
- *
- * - `ink`: splits the one compound path of the master into the islands of `topology/<name>.json`, then mounts whole
- *   islands, polygon cuts, hidden continuations and extra strokes as actors
- * - `filled`: wraps the existing `<g data-layer="...">` groups
- * - `study`: wraps the interface layers inside the phone clip
- *
- * Every actor is `<g translate(px,py)><g data-mover><g translate(-px,-py)>`, so it turns around an exact viewBox point
- * at any size. Occlusion uses luminance masks, so it works on any page colour.
- */
+/** Builds a rigged `<svg>` stage and lays it over the host's picture. Contract: docs/MOTION.md */
 
 import { cached } from "./cache.mjs";
 
@@ -31,8 +21,7 @@ const fetchCached = (cache, url, type) =>
     const r = await fetch(url, { signal: AbortSignal.timeout?.(30000) });
     if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
     const body = await r[type]();
-    // A page with status 200 must not stay in the cache.
-    if (type === "text" && !/^\s*<svg/i.test(body)) throw new Error(`Not an SVG: ${url}`);
+    if (type === "text" && !/^\uFEFF?(?:\s|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>)*<svg\b[\s\S]*(?:\/>|<\/svg>\s*$)/i.test(body)) throw new Error(`Not an SVG: ${url}`);
     return body;
   });
 
@@ -142,7 +131,7 @@ function overrideStyle(node, name, value) {
 /** Every URL and path that decides which picture `art` shows. The mask of this package is on a span inside its frame. */
 function sourceOf(art) {
   const nodes = [art, ...(art.querySelectorAll?.("use, img, image, source, span, path") ?? [])];
-  return `${nodes.map((node) => [cssOf(node)?.maskImage, ...["href", "xlink:href", "src", "srcset", "d", "data-illustration"].map((name) => node.getAttribute(name))])}`;
+  return `${nodes.map((node) => [cssOf(node)?.maskImage, ...["href", "xlink:href", "src", "srcset", "d", "data-illustration", "data-illustration-state", "data-rig-story"].map((name) => node.getAttribute(name))])}`;
 }
 
 /**
@@ -535,8 +524,8 @@ export function validateRig(story, topology) {
 function inlineInk(picture, name) {
   const svg = /^svg$/i.test(picture?.tagName) ? picture : picture?.querySelector?.("svg");
   const [path, other] = svg?.querySelectorAll("path, use") ?? [];
-  const d = path?.getAttribute("d");
-  const ours = [picture, svg].every((node) => [name, undefined].includes(node?.dataset.illustration ?? node?.dataset.rigStory));
+  const d = /^path$/i.test(path?.tagName) ? path.getAttribute("d") : "";
+  const ours = [picture, svg].every((node) => [name, undefined].includes(node?.dataset?.illustration ?? node?.dataset?.rigStory));
   return !other && ours && /^M /.test(d) && { d, box: svg.getAttribute("viewBox") };
 }
 
@@ -546,12 +535,17 @@ function inlineInk(picture, name) {
  */
 export async function buildInkStage(story, { baseUrl = ".", picture } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");
+  const topoUrl = `${cleanBase}/styles/command-space-ink/animation/topology/${story.name}.json`;
   const fetchMaster = () => fetchTextCached(`${cleanBase}/styles/command-space-ink/${story.src}`);
   const own = inlineInk(picture, story.name);
   const [topology, svgText] = await Promise.all([
-    fetchJsonCached(`${cleanBase}/styles/command-space-ink/animation/topology/${story.name}.json`),
+    fetchJsonCached(topoUrl),
     own || fetchMaster(),
   ]);
+  if (!Array.isArray(topology?.islands)) {
+    jsonCache.delete(topoUrl);
+    throw new Error(`Invalid topology for ${story.name}`);
+  }
   const W = topology.width;
   const H = topology.height;
   const same = own && own.box === `0 0 ${W} ${H}` && markOf(own.d) === topology.mark;

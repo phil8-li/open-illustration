@@ -585,10 +585,12 @@ test("a page that a server sends instead of an SVG, with status 200, does not st
     const answers = {
       "<!doctype html><title>Not here</title>": false,
       '<html><body><svg viewBox="0 0 9 9"></svg></body></html>': false,
+      "<svg viewBox=\"0 0 9 9\"><path d=\"M 0 0\">": false,
       '{"error":"not found"}': false,
       "": false,
       "<svg/>": true,
       '\n  <svg viewBox="0 0 9 9"></svg>': true,
+      '<?xml version="1.0" encoding="UTF-8"?><!-- ok --><svg xmlns="http://www.w3.org/2000/svg"></svg>': true,
       "<SVG></SVG>": true,
     };
     let attempts = 0;

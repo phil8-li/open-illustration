@@ -20,8 +20,8 @@ In motion: pointer ─► player checks reduced motion, data saving and visibili
 | Module | Job | It must not import |
 | --- | --- | --- |
 | `src/ink-core.ts` | Catalog, aliases, frame rules, choice of a file | Anything |
-| `src/ink-guide.ts`, `src/ink-guide-data.ts` | Meaning and search | React |
-| `src/ink-catalog.ts` (`./catalog`) | The two above together, and the manifest | React |
+| `src/ink-guide.ts`, `src/ink-guide-data.ts`, `src/ink-state.ts` | Meaning, search, and explicit host-state lookup | React |
+| `src/ink-catalog.ts` (`./catalog`) | The modules above together, and the manifest | React |
 | `src/html.ts` (`./html`) | HTML for five deliveries | Meaning data, React |
 | `src/email.ts` (`./email`) | One table with one PNG | Meaning data, React |
 | `src/ink.tsx` (`./react`) | React components | Meaning data |

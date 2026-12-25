@@ -125,12 +125,12 @@ The other names of `./catalog`:
 | `illustrationAliases`, `resolveIllustrationName(text)` | Other names for a scene; the function checks untyped input and throws for an unknown name |
 | `illustrationWidths`, `illustrationSizeFor(ref, size?)` | Frame widths; the function gives the size or throws when the composition does not allow it |
 | `illustrationVariantWidths`, `illustrationFormatFor(ref)` | Raster widths for each composition; the composition of a scene |
-| `microSpotIllustrations`, `isMicroSpotIllustration(ref)` | The two card actions and their scenes |
+| `microSpotIllustrations`, `isMicroSpotIllustration(ref)` | The five micro-spot actions (`create-project`, `add-note`, `wait`, `retry`, `reconnect`) and their scenes |
 | `illustrationContexts`, `illustrationIntents`, `illustrationEmotions` | The allowed words, for menus and tools |
 | `getCatalogManifest()` | All of the above as one object that you can write as JSON |
 | `CATALOG_VERSION`, `CATALOG_SCHEMA_VERSION`, `CATALOG_LICENSE` | `"1.1.0"`, `1`, `"MIT"` |
 
-Types: `IllustrationName`, `IllustrationAlias`, `IllustrationRef`, `IllustrationSize`, `IllustrationFormat`, `IllustrationMediaFormat`, `IllustrationTone`, `IllustrationVariant`, `IllustrationVariantOptions`, `IllustrationManifestAsset`, `MicroSpotAction`, `IllustrationContext`, `IllustrationIntent`, `IllustrationEmotion`, `IllustrationDensity`, `IllustrationGuideEntry`, `IllustrationQuery`, `IllustrationMatch`. A name that JavaScript exports without a type, such as `widthFits`, is internal.
+Types: `IllustrationName`, `IllustrationAlias`, `IllustrationRef`, `IllustrationSize`, `IllustrationFormat`, `IllustrationMediaFormat`, `IllustrationTone`, `IllustrationVariant`, `IllustrationVariantOptions`, `IllustrationManifestAsset`, `MicroSpotAction`, `IllustrationContext`, `IllustrationIntent`, `IllustrationEmotion`, `IllustrationDensity`, `IllustrationGuideEntry`, `IllustrationQuery`, `IllustrationMatch`, `IllustrationState`, `StateIllustrationOptions`, `StateIllustrationResolution`. A name that JavaScript exports without a type, such as `widthFits`, is internal.
 
 ## Show a scene in HTML
 

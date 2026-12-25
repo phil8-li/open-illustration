@@ -66,7 +66,7 @@ export default {
     ctx.track("lid", { rotate: tip });
     const occ = mountOccluder(stage, {
       name: "lid-occ",
-      targets: ["hamper-wall"],
+      targets: [{ actor: "hamper-wall" }],
       pivot: LID_PIVOT,
       polygon: LID_OCCLUDER,
     });

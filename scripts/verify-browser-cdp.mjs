@@ -867,7 +867,7 @@ function buildStageHtml() {
 }
 
 /** The scene of each state in the test page. `error` can also be the frame that a renderer shows for a file that failed. */
-const STATE_SCENES = { loading: "recents", error: "notifications", offline: "chats", empty: "artifacts", success: "welcome" };
+const STATE_SCENES = { loading: "loading", error: "load-error", offline: "offline", empty: "empty", success: "welcome" };
 const STATE_KINDS = ["inline", "picture", "mask", "use", "optimized", "img"];
 
 /** One picture in each form that a host can have in its page. `inline` is the master itself, the next three only look like it. */
