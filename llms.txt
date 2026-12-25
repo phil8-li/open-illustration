@@ -1,26 +1,26 @@
 # Open Illustration
 
-> Open Illustration by Haoyang (Phil) Li: 30 MIT-licensed editable SVG scenes, 25 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
+> Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
 
 Created by Haoyang (Phil) Li (phil8-li). MIT License. The Command Space name and marks identify the source project.
 
 ## Start here
 
 - [Coding-agent setup guide (setup.md)](https://phil8-li.github.io/open-illustration/setup.md): Step-by-step install (pinned GitHub tarball), static SVG hosting, plain HTML / React / animation engine usage, verification, and troubleshooting.
-- [Homepage mirror (index.md)](https://phil8-li.github.io/open-illustration/index.md): Flattened Markdown copy of the landing page, verified counts, complete 30-illustration catalog, skills, and install commands.
+- [Homepage mirror (index.md)](https://phil8-li.github.io/open-illustration/index.md): Flattened Markdown copy of the landing page, verified counts, complete 35-illustration catalog, skills, and install commands.
 - [Compare tools and FAQ (compare/index.md)](https://phil8-li.github.io/open-illustration/compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.
 - [Full single-file docs (llms-full.txt)](https://phil8-li.github.io/open-illustration/llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.
-- [Interactive specimen sheet](https://phil8-li.github.io/open-illustration/): Live 30-scene browser with hover playback, Story Inspector, theme toggle, and Filled swatch picker.
-- [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html): Deterministic 30-scene playback harness (?keys=...&theme=light|dark).
+- [Interactive specimen sheet](https://phil8-li.github.io/open-illustration/): Live 35-scene browser with hover playback, Story Inspector, theme toggle, and Filled swatch picker.
+- [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html): Deterministic 35-scene playback harness (?keys=...&theme=light|dark).
 
 ## Core verified facts
 
 - **Package:** `@phil8-li/open-illustration` v0.2.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab`).
-- **Catalog:** 30 editable SVG scenes — 25 Command Space Ink (2 micro-spot, 18 compact, 5 canvas), 4 archived Command Space Filled, 1 Interface study.
-- **Masters and topology:** 25 PNG masters (1448 x 1086, SHA-256 verified) and 25 lossless topology JSON maps (3,756 subpaths, 1,128 islands).
-- **Animation engine:** 30 interactive stories (103 beats, 1080 to 1760 ms, 24 held, 6 one-shot); single-clock rAF + WAAPI; 50 ms hover intent; 1.4x reverse on leave; unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
+- **Catalog:** 35 editable SVG scenes — 30 Command Space Ink (5 micro-spot, 20 compact, 5 canvas), 4 archived Command Space Filled, 1 Interface study.
+- **Masters and topology:** 30 PNG masters (1448 x 1086, SHA-256 verified) and 30 lossless topology JSON maps (3,858 subpaths, 1,186 islands).
+- **Animation engine:** 35 interactive stories (118 beats, 1080 to 1760 ms, 24 held, 11 one-shot); single-clock rAF + WAAPI; 50 ms hover intent; 1.4x reverse on leave; unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
 - **Theming:** Ink uses transparent `currentColor`; Filled derives shades/complements from `--workspace-theme-color` via CSS Color 5 `oklch`; Interface study uses fixed light `#F5F5F7`.
-- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 9.4 MB packed (13.4 MB unpacked, 491 files).
+- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 10.0 MB packed (14.3 MB unpacked, 564 files).
 - **Exports:** `./catalog`, `./html`, `./email`, `./react`, `./react/filled`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json` (no root `"."` export).
 - **Agent skills:** 3 MIT Markdown skills (9 files): `open-illustration` (v1.1.0), `command-space-illustrations`, `command-space-illustration-animation`.
 - **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, Lottie, or Rive source files; no hosted CDN or API.

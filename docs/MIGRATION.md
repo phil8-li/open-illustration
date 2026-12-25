@@ -17,6 +17,14 @@
 
 Then use what is new, if you want it: `delivery: "mask"`, `saveData`, `lowPower` and `findIllustrations`. The [changelog](../CHANGELOG.md) has the full list.
 
+## Upgrade from 0.2 (state matrix and retry support)
+
+All state-matrix additions are strictly additive; existing 0.1 and 0.2 renderer calls produce byte-identical output when `retryKey` is omitted.
+
+1. Copy the updated `styles/command-space-ink/variants/` (and `styles/` if using the player) to publish the 7 new state scenes (`loading`, `load-error`, `offline`, `empty`, `loading-micro`, `load-error-micro`, `offline-micro`). Existing published variant pixels and filenames are unchanged.
+2. Optionally adopt `resolveStateIllustration(state, { targetWidth })` from `@phil8-li/open-illustration/catalog` for explicit `loading`, `empty`, `offline`, `error`, and `unknown` host states, and `retryKey` on React `Illustration` / `MicroSpotIllustration` to recover failed raster renders without changing URLs.
+3. Note that `MicroSpotIllustration` now accepts `wait`, `retry`, and `reconnect` in addition to `create-project` and `add-note`, and `findIllustrations({ context: "loading" | "error" })` now returns matching scenes instead of `[]`.
+
 ## Go back to 0.1
 
 1. Remove the new names from your code: `delivery: "mask"`, `saveData`, `lowPower`, `findIllustrations`, `illustrationGuide`, `illustrationContexts`, `illustrationIntents`, `illustrationEmotions`, and types that you import from `./animation`.

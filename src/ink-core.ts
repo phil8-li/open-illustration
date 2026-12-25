@@ -223,6 +223,51 @@ export const illustrationCatalog = {
     "rasterSrc": "/illustrations/load-error-v1.png",
     "width": 1448,
     "height": 1086
+  },
+  "offline": {
+    "id": "A26",
+    "title": "The line came loose",
+    "description": "A string has slipped off one of two tin-can telephones and rests slack between them.",
+    "src": "/illustrations/offline-v1.svg",
+    "rasterSrc": "/illustrations/offline-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "empty": {
+    "id": "A27",
+    "title": "Room for the first thing",
+    "description": "An open hamper stands empty with its lid resting against the side.",
+    "src": "/illustrations/empty-v1.svg",
+    "rasterSrc": "/illustrations/empty-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "loading-micro": {
+    "id": "A28",
+    "title": "A moment to wait",
+    "description": "A simple sand timer with a falling sand drop above a small mound.",
+    "src": "/illustrations/loading-micro-v1.svg",
+    "rasterSrc": "/illustrations/loading-micro-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "load-error-micro": {
+    "id": "A29",
+    "title": "One wheel off",
+    "description": "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.",
+    "src": "/illustrations/load-error-micro-v1.svg",
+    "rasterSrc": "/illustrations/load-error-micro-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "offline-micro": {
+    "id": "A30",
+    "title": "A loose line",
+    "description": "Two small tin cans face across a snapped line with open space in the middle.",
+    "src": "/illustrations/offline-micro-v1.svg",
+    "rasterSrc": "/illustrations/offline-micro-v1.png",
+    "width": 1448,
+    "height": 1086
   }
 } as const
 
@@ -234,6 +279,9 @@ export const illustrationWidths: Record<IllustrationSize, number> = { "micro-spo
 export const microSpotIllustrations = {
   "create-project": "first-project-micro",
   "add-note": "add-note-micro",
+  wait: "loading-micro",
+  retry: "load-error-micro",
+  reconnect: "offline-micro",
 } as const satisfies Record<string, IllustrationName>
 /** A card action selects its own dedicated micro composition. */
 export type MicroSpotAction = keyof typeof microSpotIllustrations

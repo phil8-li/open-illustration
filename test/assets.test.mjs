@@ -177,7 +177,7 @@ async function copyStylesToTemp() {
   return dir;
 }
 
-test("committed tree proves all 317 pictures with 0 findings and a canonical up-to-date ledger", async () => {
+test("committed tree proves all 370 pictures with 0 findings and a canonical up-to-date ledger", async () => {
   assert.equal(ledgerRaw, serializeCanonicalJson(ledger), "styles/integrity.json must be canonical");
   assert.equal(ledger.schemaVersion, 1);
   assert.equal(ledger.license, "MIT");
@@ -196,14 +196,14 @@ test("committed tree proves all 317 pictures with 0 findings and a canonical up-
   const report = await verifyAssets({ root: REPO_ROOT });
   assert.equal(report.ok, true, `Expected 0 errors, got: ${JSON.stringify(report.findings, null, 2)}`);
   assert.deepEqual(report.findings, []);
-  assert.equal(report.checked.pictures, 317);
+  assert.equal(report.checked.pictures, 370);
   assert.equal(report.checked.files, Object.keys(ledger.files).length);
 
   const checkRec = await recordAssets({ root: REPO_ROOT, check: true });
   assert.deepEqual(checkRec.changed, [], "styles/integrity.json must be up to date");
 });
 
-test("all 317 swapped pictures (146 PNG, 146 WebP, 25 SVG) are caught as PIXELS_CHANGED", async () => {
+test("all 370 swapped pictures (170 PNG, 170 WebP, 30 SVG) are caught as PIXELS_CHANGED", async () => {
   const rng = createPrng(1);
 
   // Group raster paths by (ext, width, tone) so every swap uses the exact same dimensions, format, and tone.
@@ -298,9 +298,9 @@ test("all 317 swapped pictures (146 PNG, 146 WebP, 25 SVG) are caught as PIXELS_
     caughtSvgs += 1;
   }
 
-  assert.equal(caughtRasters, 292);
-  assert.equal(caughtSvgs, 25);
-  assert.equal(caughtRasters + caughtSvgs, 317);
+  assert.equal(caughtRasters, 340);
+  assert.equal(caughtSvgs, 30);
+  assert.equal(caughtRasters + caughtSvgs, 370);
 });
 
 test("fault injection produces the specific finding code for every failure mode", async () => {
@@ -542,14 +542,14 @@ test("cross-renderer policy distinguishes small librsvg shifts from real errors"
   assert.ok(sameRes.findings.some((f) => f.code === "PIXELS_CHANGED" && f.severity === "error"));
 });
 
-test("PNG encoder matches legacy zlib oracle across all 146 committed PNGs and 200 random images", async () => {
-  // 1. Verify chunk contracts and RGBA parity against legacy zlib encoder across all 146 committed PNGs
+test("PNG encoder matches legacy zlib oracle across all 170 committed PNGs and 200 random images", async () => {
+  // 1. Verify chunk contracts and RGBA parity against legacy zlib encoder across all 170 committed PNGs
   const pngDir = join(STYLE_DIR, "variants/png");
   const webpDir = join(STYLE_DIR, "variants/webp");
   const pngFiles = (await readdir(pngDir)).filter((f) => f.endsWith(".png")).sort();
   const webpFiles = (await readdir(webpDir)).filter((f) => f.endsWith(".webp")).sort();
-  assert.equal(pngFiles.length, 146);
-  assert.equal(webpFiles.length, 146);
+  assert.equal(pngFiles.length, 170);
+  assert.equal(webpFiles.length, 170);
 
   for (const file of webpFiles) {
     const chunks = webpChunks(await readFile(join(webpDir, file)));
@@ -561,7 +561,7 @@ test("PNG encoder matches legacy zlib oracle across all 146 committed PNGs and 2
   }
 
   const lightPngFiles = pngFiles.filter((f) => !f.includes("-dark.png"));
-  assert.equal(lightPngFiles.length, 73);
+  assert.equal(lightPngFiles.length, 85);
 
   let cursor = 0;
   await Promise.all(
