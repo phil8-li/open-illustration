@@ -1,14 +1,4 @@
-/**
- * Builds the stage of a scene (a rigged `<svg>`) and lays it over the host's picture.
- *
- * - `ink`: splits the one compound path of the master into the islands of `topology/<name>.json`, then mounts whole
- *   islands, polygon cuts, hidden continuations and extra strokes as actors
- * - `filled`: wraps the existing `<g data-layer="...">` groups
- * - `study`: wraps the interface layers inside the phone clip
- *
- * Every actor is `<g translate(px,py)><g data-mover><g translate(-px,-py)>`, so it turns around an exact viewBox point
- * at any size. Occlusion uses luminance masks, so it works on any page colour.
- */
+/** Builds a rigged `<svg>` stage and lays it over the host's picture. Contract: docs/MOTION.md */
 
 import { cached } from "./cache.mjs";
 
@@ -28,13 +18,27 @@ function el(tag, attrs = {}, doc = document) {
 
 const fetchCached = (cache, url, type) =>
   cached(cache, url, async () => {
-    const r = await fetch(url);
+    const r = await fetch(url, { signal: AbortSignal.timeout?.(30000) });
     if (!r.ok) throw new Error(`Failed to fetch ${url}: ${r.status}`);
-    return r[type]();
+    const body = await r[type]();
+    if (type === "text" && !/^\uFEFF?(?:\s|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>)*<svg\b[\s\S]*(?:\/>|<\/svg>\s*$)/i.test(body)) throw new Error(`Not an SVG: ${url}`);
+    return body;
   });
 
 export const fetchTextCached = async (url) => fetchCached(textCache, url, "text");
 export const fetchJsonCached = async (url) => fetchCached(jsonCache, url, "json");
+
+/** Length and two hashes of a path. The topology file has the mark of its master. */
+export function markOf(d) {
+  let a = 5381;
+  let b = 0x811c9dc5;
+  for (let i = 0; i < d.length; i++) {
+    const code = d.charCodeAt(i);
+    a = Math.imul(a, 33) ^ code;
+    b = Math.imul(b ^ code, 16777619);
+  }
+  return `${d.length}.${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`;
+}
 
 /** Forget the loaded SVG and topology files. */
 export function clearAssetCaches() {
@@ -124,16 +128,16 @@ function overrideStyle(node, name, value) {
   return { ours, undo };
 }
 
-/** Every URL that decides which picture `art` shows. The mask of this package is on a span inside its frame. */
+/** Every URL and path that decides which picture `art` shows. The mask of this package is on a span inside its frame. */
 function sourceOf(art) {
-  const nodes = [art, ...(art.querySelectorAll?.("use, img, image, source, span") ?? [])];
-  return `${nodes.map((node) => [cssOf(node)?.maskImage, ...["href", "xlink:href", "src", "srcset"].map((name) => node.getAttribute(name))])}`;
+  const nodes = [art, ...(art.querySelectorAll?.("use, img, image, source, span, path") ?? [])];
+  return `${nodes.map((node) => [cssOf(node)?.maskImage, ...["href", "xlink:href", "src", "srcset", "d", "data-illustration", "data-illustration-state", "data-rig-story"].map((name) => node.getAttribute(name))])}`;
 }
 
 /**
  * One stage on top of the host's picture, for one run. The picture keeps its parent, box, name and events, and gets
  * `opacity: 0`. The stage copies its place, colour and opacity, again when the host changes them. `onReplaced` runs
- * when the host removes the picture or gives it another URL.
+ * when the host removes the picture or gives it another URL or path.
  */
 class StageOverlay {
   constructor(svg, slot, node, onReplaced) {
@@ -516,25 +520,41 @@ export function validateRig(story, topology) {
   return { valid: errors.length === 0, errors };
 }
 
+/** The path and the box of an inline `<svg>` that can be the master. An optimized file starts with "M1" and not "M 1". */
+function inlineInk(picture, name) {
+  const svg = /^svg$/i.test(picture?.tagName) ? picture : picture?.querySelector?.("svg");
+  const [path, other] = svg?.querySelectorAll("path, use") ?? [];
+  const d = /^path$/i.test(path?.tagName) ? path.getAttribute("d") : "";
+  const ours = [picture, svg].every((node) => [name, undefined].includes(node?.dataset?.illustration ?? node?.dataset?.rigStory));
+  return !other && ours && /^M /.test(d) && { d, box: svg.getAttribute("viewBox") };
+}
+
 /**
- * Build a rigged stage `<svg>` for a Command Space Ink illustration.
+ * Build a rigged stage `<svg>` for a Command Space Ink illustration, without a request for a master that `picture` holds.
  * Returns `{ svg, defs, uid, actors, extras, reveals, frames, layers, width, height, layOver }`.
  */
-export async function buildInkStage(story, { baseUrl = "." } = {}) {
+export async function buildInkStage(story, { baseUrl = ".", picture } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");
-  const [svgText, topology] = await Promise.all([
-    fetchTextCached(`${cleanBase}/styles/command-space-ink/${story.src}`),
-    fetchJsonCached(`${cleanBase}/styles/command-space-ink/animation/topology/${story.name}.json`),
+  const topoUrl = `${cleanBase}/styles/command-space-ink/animation/topology/${story.name}.json`;
+  const fetchMaster = () => fetchTextCached(`${cleanBase}/styles/command-space-ink/${story.src}`);
+  const own = inlineInk(picture, story.name);
+  const [topology, svgText] = await Promise.all([
+    fetchJsonCached(topoUrl),
+    own || fetchMaster(),
   ]);
-
-  const dMatch = svgText.match(/\bd="([^"]+)"/);
-  if (!dMatch) throw new Error(`Invalid ink SVG for ${story.name}`);
-  const rawParts = dMatch[1].trim().split(/(?=M\s)/).map((s) => s.trim()).filter(Boolean);
+  if (!Array.isArray(topology?.islands)) {
+    jsonCache.delete(topoUrl);
+    throw new Error(`Invalid topology for ${story.name}`);
+  }
+  const W = topology.width;
+  const H = topology.height;
+  const same = own && own.box === `0 0 ${W} ${H}` && markOf(own.d) === topology.mark;
+  const d = same ? own.d : (own ? await fetchMaster() : svgText).match(/\bd="([^"]+)"/)?.[1];
+  if (!d) throw new Error(`Invalid ink SVG for ${story.name}`);
+  const rawParts = d.trim().split(/(?=M\s)/).map((s) => s.trim()).filter(Boolean);
   const byId = new Map(topology.islands.map((isl) => [isl.id, isl]));
 
   const uid = `rig${nextUid++}`;
-  const W = topology.width;
-  const H = topology.height;
   const svg = el("svg", {
     xmlns: SVG_NS,
     viewBox: `0 0 ${W} ${H}`,
@@ -594,21 +614,11 @@ export async function buildInkStage(story, { baseUrl = "." } = {}) {
     if (claimedIslands.has(isl.id)) continue;
     const p = buildIslandPath(rawParts, isl);
     if (maskedIslands.has(isl.id)) {
-      const maskId = `${uid}-mask-isl-${isl.id}`;
-      const mask = el("mask", {
-        id: maskId,
-        maskUnits: "userSpaceOnUse",
-        x: 0,
-        y: 0,
-        width: W,
-        height: H,
-      });
-      mask.append(el("rect", { x: 0, y: 0, width: W, height: H, fill: "#ffffff" }));
+      const { id, mask } = createUserSpaceMask({ svg, defs, uid, width: W, height: H }, `isl-${isl.id}`);
       for (const poly of maskedIslands.get(isl.id)) {
         mask.append(el("polygon", { points: pointsAttr(poly), fill: "#000000" }));
       }
-      defs.append(mask);
-      p.setAttribute("mask", `url(#${maskId})`);
+      p.setAttribute("mask", `url(#${id})`);
     }
     basePaths.push(p);
   }
@@ -737,8 +747,7 @@ export async function buildFilledStage(story, { baseUrl = "." } = {}) {
   const svgText = await fetchTextCached(`${cleanBase}/styles/command-space-filled/${story.src}`);
   const parser = new DOMParser();
   const doc = parser.parseFromString(svgText, "image/svg+xml");
-  const parsed = doc.documentElement;
-  const svg = document.importNode(parsed, true);
+  const svg = document.importNode(doc.documentElement, true);
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("data-rig-story", story.name);
 

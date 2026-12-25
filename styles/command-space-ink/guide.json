@@ -276,6 +276,90 @@
       "recommendedSizes": ["canvas", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
       "motion": { "story": "ink/automations-canvas", "durationMs": 1700, "holds": true, "fallback": "static" }
+    },
+    "loading": {
+      "intent": ["wait"],
+      "emotion": "calm",
+      "contexts": ["loading"],
+      "avoid": ["empty", "error", "success"],
+      "keywords": ["loading", "wait", "waiting", "progress", "sand", "timer"],
+      "alt": "Sand runs through a wooden sand timer",
+      "density": "medium",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/loading", "durationMs": 1240, "holds": false, "fallback": "static" }
+    },
+    "load-error": {
+      "intent": ["retry"],
+      "emotion": "calm",
+      "contexts": ["error", "recovery"],
+      "avoid": ["empty", "loading", "success"],
+      "keywords": ["load", "error", "failed", "retry", "again", "problem", "cart", "wheel", "repair"],
+      "alt": "A small cart rests on its axle beside the wheel that came off",
+      "density": "low",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/load-error", "durationMs": 1480, "holds": false, "fallback": "static" }
+    },
+    "offline": {
+      "intent": ["reconnect"],
+      "emotion": "calm",
+      "contexts": ["error", "recovery"],
+      "avoid": ["empty", "loading", "success"],
+      "keywords": ["offline", "disconnected", "connection", "network", "reconnect", "string", "can"],
+      "alt": "A string has slipped off one of two tin-can telephones",
+      "density": "low",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/offline", "durationMs": 1560, "holds": false, "fallback": "static" }
+    },
+    "empty": {
+      "intent": ["start"],
+      "emotion": "calm",
+      "contexts": ["empty"],
+      "avoid": ["error", "loading"],
+      "keywords": ["empty", "nothing", "none", "hamper", "basket", "open"],
+      "alt": "An open hamper stands empty with its lid against the side",
+      "density": "low",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/empty", "durationMs": 1240, "holds": false, "fallback": "static" }
+    },
+    "loading-micro": {
+      "intent": ["wait"],
+      "emotion": "calm",
+      "contexts": ["micro", "loading"],
+      "avoid": ["empty", "error", "success"],
+      "keywords": ["loading", "wait", "waiting", "progress", "sand", "timer", "micro"],
+      "alt": "A simple sand timer with falling sand",
+      "density": "low",
+      "recommendedSizes": ["micro-spot"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/loading-micro", "durationMs": 1080, "holds": false, "fallback": "static" }
+    },
+    "load-error-micro": {
+      "intent": ["retry"],
+      "emotion": "calm",
+      "contexts": ["micro", "error", "recovery"],
+      "avoid": ["empty", "loading", "success"],
+      "keywords": ["load", "error", "failed", "retry", "again", "cart", "wheel", "micro"],
+      "alt": "A small tilted cart beside a detached wheel",
+      "density": "low",
+      "recommendedSizes": ["micro-spot"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/load-error-micro", "durationMs": 1120, "holds": false, "fallback": "static" }
+    },
+    "offline-micro": {
+      "intent": ["reconnect"],
+      "emotion": "calm",
+      "contexts": ["micro", "error", "recovery"],
+      "avoid": ["empty", "loading", "success"],
+      "keywords": ["offline", "disconnected", "connection", "network", "reconnect", "can", "line", "micro"],
+      "alt": "Two small tin cans with a broken line between them",
+      "density": "low",
+      "recommendedSizes": ["micro-spot"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/offline-micro", "durationMs": 1120, "holds": false, "fallback": "static" }
     }
   }
 }

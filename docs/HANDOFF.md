@@ -43,7 +43,7 @@ People install a commit, and a commit cannot contain its own name. So a release 
 
 ## Known debt
 
-- Page load plus first hover is 84 bytes under its budget. The next feature in the player needs a saving first.
+- Page load plus first hover is close to its 78,574-byte budget (see `docs/PERFORMANCE.md`). The next feature in the player needs a saving first.
 - `picture` is almost invisible when page and system have different themes, and this stays so: a static `<picture>` cannot know the page theme.
 - `slot._oiStaticNode` is used by old hosts. Do not remove it without a new major version.
 - The number of scenes is written in tests and in the page generator, so a new scene touches them.

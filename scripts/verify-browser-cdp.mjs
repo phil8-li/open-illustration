@@ -15,11 +15,14 @@
  * 7. The playback stage over the host's picture, in eleven slot layouts and four kinds of picture: nothing moves, the
  *    drawing keeps its place and colour, the accessible name stays, and the host can change the picture at any time.
  * 8. Only by name: attach, play and detach 2,000 times (or --cycles <n>). No node or listener stays, and the heap levels off.
+ * 9. Only by name: 100 changes between loading, error, offline, empty and success in a fixed order and 100 in a seeded random
+ *    order, with late, missing and wrong files, real mouse, keyboard and touch input, and the same faults on the website.
  *
  * Usage:
  *   node scripts/verify-browser-cdp.mjs
  *   node scripts/verify-browser-cdp.mjs --only stage        one or more suites, separated by commas
  *   node scripts/verify-browser-cdp.mjs --only soak --cycles 10000
+ *   node scripts/verify-browser-cdp.mjs --only stateTransitions --seed 7
  */
 
 import { execFileSync, spawn } from "node:child_process";
@@ -28,15 +31,18 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 import { MIME, resolvePath } from "../serve.mjs";
 import { stopProcess } from "./stop-process.mjs";
-import { illustrationNames, illustrationFormatFor } from "../dist/ink-catalog.js";
+import { illustrationCatalog, illustrationNames, illustrationFormatFor } from "../dist/ink-catalog.js";
 import { renderIllustrationHtml } from "../dist/html.js";
 import { renderEmailIllustrationHtml } from "../dist/email.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REAL_ROOT = fs.realpathSync(ROOT);
+/** The ink scenes, the archived colour scenes and the study: one card each on the website. */
+const SCENE_COUNT = JSON.parse(fs.readFileSync(path.join(ROOT, "animation/manifest.json"), "utf8")).stories.length;
 
 function findChrome() {
   const candidates = [
@@ -860,13 +866,233 @@ function buildStageHtml() {
 </html>`;
 }
 
+/** The scene of each state in the test page. `error` can also be the frame that a renderer shows for a file that failed. */
+const STATE_SCENES = { loading: "loading", error: "load-error", offline: "offline", empty: "empty", success: "welcome" };
+const STATE_KINDS = ["inline", "picture", "mask", "use", "optimized", "img"];
+
+/** One picture in each form that a host can have in its page. `inline` is the master itself, the next three only look like it. */
+function stateArt(name, kind) {
+  const assetBase = "/styles/command-space-ink/artwork";
+  const variantBase = "/styles/command-space-ink/variants";
+  const file = (scene, folder) => fs.readFileSync(path.join(ROOT, `styles/command-space-ink/${folder}/${path.basename(illustrationCatalog[scene].src)}`), "utf8");
+  const asInline = (svg) => svg.trim().replace(/<svg[^>]*>/, (tag) => tag.replace(/ (width|height)="[^"]*"/g, "").replace("<svg", '<svg aria-hidden="true"')).replace(' id="ink"', "");
+  if (kind === "inline") return asInline(file(name, "artwork"));
+  if (kind === "optimized") return asInline(file(name, "variants/svg"));
+  if (kind === "edited") return asInline(file(name, "artwork").replace(/\d(?=\D*"\/>)/, (digit) => String((Number(digit) + 1) % 10)));
+  if (kind === "otherScene") return asInline(file(name === "chats" ? "welcome" : "chats", "artwork"));
+  return renderIllustrationHtml({ name, size: "spot", delivery: kind === "use" ? "svg" : kind, assetBase, variantBase, loading: "eager" }).html;
+}
+
+/**
+ * A gallery that a server rendered, with one card for each kind, and the state container that the documentation asks for:
+ * one live region, Retry as a permanent button beside the picture, and a counter that drops answers that come too late.
+ */
+function buildStatesHtml(kinds = STATE_KINDS) {
+  const art = Object.fromEntries(Object.entries(STATE_SCENES).map(([state, name]) => [state, Object.fromEntries(STATE_KINDS.map((kind) => [kind, stateArt(name, kind)]))]));
+  const cards = kinds.map(
+    (kind, i) => `<article class="card" data-kind="${kind}"><button type="button" class="title">Scene ${i + 1}</button><div class="slot">${stateArt("welcome", kind)}</div><p class="text">Ready.</p><button type="button" class="retry" hidden>Retry</button></article>`
+  );
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/site/favicon.svg">
+<title>State changes</title>
+<style>
+  :root { color-scheme: light dark; --foreground: #222623; }
+  @media (prefers-color-scheme: dark) { :root { --foreground: #f4ecde; } }
+  body { margin: 0; padding: 16px; background: Canvas; color: var(--foreground); font: 16px/24px system-ui, sans-serif; }
+  main { display: grid; grid-template-columns: repeat(3, 260px); gap: 16px; align-items: start; }
+  .card { padding: 16px; border: 1px solid; }
+  .slot { width: 224px; aspect-ratio: 4 / 3; }
+  .slot > svg { display: block; width: 100%; height: 100%; }
+  .frame { display: grid; place-content: center; box-sizing: border-box; width: 100%; height: 100%; border: 1px dashed; }
+  p { margin: 0; }
+  #below { height: 4000px; }
+</style>
+</head>
+<body>
+  <main>${cards.join("\n")}</main>
+  <p id="live" role="status"></p>
+  <div id="below"></div>
+  <script>window.__served = [...document.querySelectorAll(".slot")].map((slot) => slot.firstElementChild);</script>
+  <script type="module">
+    import { attachIllustrationAnimation } from "/animation/lazy.mjs";
+
+    const ART = ${JSON.stringify(art).replaceAll("</", "<\\/")};
+    const SCENES = ${JSON.stringify(STATE_SCENES)};
+    const TEXT = {
+      loading: "Loading.",
+      empty: "Nothing here yet. Add the first scene and it shows up in this place.",
+      offline: "You are offline. The list loads again when the connection is back, or when you press Retry.",
+      error: "The list could not load. Try again.",
+      success: "Ready.",
+    };
+    const live = document.querySelector("#live");
+    const spoken = [];
+    new MutationObserver((records) => {
+      for (const { target } of records) {
+        const region = (target.closest ? target : target.parentNode)?.closest("[role=status], [role=alert], [aria-live]");
+        if (region?.textContent) spoken.push(region.textContent);
+      }
+    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+
+    // A shift comes from an illustration when something in a slot changed its size, or a slot itself did at that moment.
+    // Longer text only moves the cards below it, so those entries are counted apart. Shifts after an input count too.
+    const entries = [];
+    const slotResizes = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const resized = entry.sources.some(({ node, previousRect: a, currentRect: b }) => {
+          const el = node?.closest ? node : node?.parentElement;
+          return el?.closest(".slot") && (Math.abs(a.width - b.width) > 0.5 || Math.abs(a.height - b.height) > 0.5);
+        });
+        entries.push({ resized, value: entry.value, at: entry.startTime });
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+    const shifts = () => {
+      const out = { art: 0, text: 0, slotResizes: slotResizes.length };
+      for (const { resized, value, at } of entries) out[resized || slotResizes.some((time) => Math.abs(time - at) < 100) ? "art" : "text"] += value;
+      return out;
+    };
+    const sizes = new Map();
+    const watchSize = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        const size = contentRect.width + "x" + contentRect.height;
+        if (sizes.has(target) && sizes.get(target) !== size) slotResizes.push(performance.now());
+        sizes.set(target, size);
+      }
+    });
+
+    const cards = [...document.querySelectorAll(".card")].map((el) => {
+      const [title, slot, text, retry] = el.children;
+      const card = { el, title, slot, text, retry, state: "success", scene: "welcome", kind: el.dataset.kind, generation: 0, next: null };
+      watchSize.observe(slot);
+      retry.addEventListener("click", () => void load(card));
+      return card;
+    });
+    const attach = (card, token) => {
+      card.detach = attachIllustrationAnimation(card.el, card.slot, "ink/" + card.scene, { baseUrl: token ? "/__t/" + token : "" });
+      card.player = card.detach.player;
+    };
+    // The browser writes a changed style attribute in its own format ("a: b;"), so compare in that format.
+    const remember = (card) => {
+      for (const el of card.slot.querySelectorAll("[style]")) el.style.cssText += "";
+      card.markup = card.slot.innerHTML;
+    };
+    for (const card of cards) {
+      remember(card);
+      attach(card);
+    }
+
+    function show(card, state) {
+      const { token, kind = "picture", frame = false } = card.next ?? {};
+      const hadFocus = document.activeElement !== card.title && card.el.contains(document.activeElement);
+      const framed = state === "error" && frame;
+      card.detach();
+      Object.assign(card, { state, scene: SCENES[state], kind: framed ? "frame" : state === "success" ? kind : "picture" });
+      card.slot.innerHTML = framed ? '<div class="frame" data-illustration-state="error"><span>No picture</span><button type="button" class="retry">Retry</button></div>' : ART[state][card.kind];
+      remember(card);
+      card.slot.querySelector(".retry")?.addEventListener("click", () => void load(card));
+      card.text.textContent = TEXT[state];
+      // Retry stays while the next answer is on its way, so that the focus has a place.
+      const canRetry = (state === "error" && !framed) || state === "offline";
+      if (state !== "loading" || !hadFocus) card.retry.hidden = !canRetry;
+      if (hadFocus) (card.slot.querySelector(".retry") ?? (card.retry.hidden ? card.title : card.retry)).focus({ preventScroll: true });
+      live.textContent = card.title.textContent + ": " + TEXT[state];
+      attach(card, token);
+    }
+
+    async function load(card, token = card.next.token) {
+      const generation = ++card.generation;
+      show(card, "loading");
+      let state;
+      try {
+        const answer = await fetch("/__t/" + token + "/__data");
+        if (!answer.ok) throw new Error(String(answer.status));
+        state = (await answer.json()).items.length ? "success" : "empty";
+      } catch {
+        state = navigator.onLine ? "error" : "offline";
+      }
+      if (generation !== card.generation) return "late";
+      show(card, state);
+      return state;
+    }
+    window.addEventListener("online", () => {
+      for (const card of cards) if (card.state === "offline") void load(card);
+    });
+
+    const stageOf = (card) => card.slot.querySelector("[data-fx-active]");
+    const middle = (el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return [x + width / 2, y + height / 2];
+    };
+    window.__states = {
+      cards, spoken, shifts, middle, stageOf, load,
+      retryOf: (card) => card.slot.querySelector(".retry") ?? card.retry,
+      /** What has to be true at every moment, whatever came before. */
+      problems(card) {
+        const out = [];
+        const retry = this.retryOf(card);
+        const stages = document.querySelectorAll("[data-fx-active]").length;
+        if (stages) out.push(stages + " stages without a hover");
+        if (card.slot.innerHTML !== card.markup) out.push("the slot does not hold what the host put there");
+        if (document.querySelector("button button")) out.push("a button inside a button");
+        if (document.querySelectorAll("[role=status], [role=alert], [aria-live]").length !== 1) out.push("more than one live region");
+        if (/error|offline/.test(card.state)) {
+          if (retry.hidden || !retry.getClientRects().length) out.push("no Retry");
+          else if (document.elementFromPoint(...middle(retry)) !== retry) out.push("something covers Retry");
+        } else if (!card.retry.hidden) out.push("Retry in the state " + card.state);
+        return out;
+      },
+      /** The check must see a shift that a picture without a reserved box makes. */
+      async shiftControl() {
+        const box = document.createElement("article");
+        box.innerHTML = '<div class="slot" style="aspect-ratio:auto"><img alt="" style="display:block"></div><p>Text below</p>';
+        document.querySelector("main").prepend(box);
+        watchSize.observe(box.firstChild);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const img = box.querySelector("img");
+        img.src = "/styles/command-space-ink/variants/png/welcome-320w.png";
+        await img.decode();
+        await new Promise((r) => setTimeout(r, 100));
+        const seen = shifts().art;
+        box.remove();
+        return seen;
+      },
+    };
+    window.__statesReady = true;
+  </script>
+</body>
+</html>`;
+}
+
 function startHarnessServer() {
   const requestLog = [];
+  /** Faults by path or by token: `{ delay: ms, answer: "404" | "html" | "empty" }`. `/__t/<token>/<path>` is <path> with the rule of the token. */
+  const rules = new Map();
   let origin = "";
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
-    const pathname = decodeURIComponent(url.pathname);
+    const [, token, inner] = /^\/__t\/([^/]+)(\/.*)$/.exec(decodeURIComponent(url.pathname)) ?? [];
+    const pathname = inner ?? decodeURIComponent(url.pathname);
+    const rule = rules.get(token ?? pathname) ?? {};
+    if (token) requestLog.push({ token, pathname });
+    if (rule.delay) setTimeout(() => answer(req, res, url, pathname, rule), rule.delay);
+    else answer(req, res, url, pathname, rule);
+  });
+
+  function answer(req, res, url, pathname, rule) {
+    const send = (status, type, body) => {
+      res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "Content-Length": String(Buffer.byteLength(body)) });
+      res.end(body);
+    };
+    if (rule.answer === "404") return send(404, "text/plain; charset=utf-8", "not found");
+    // What a server with a catch-all route sends for a missing file.
+    if (rule.answer === "html") return send(200, "text/html; charset=utf-8", "<!doctype html><title>Not here</title><p>Not here</p>");
+    if (pathname === "/__data") return send(200, "application/json", JSON.stringify({ items: rule.answer === "empty" ? [] : [1] }));
 
     if (pathname.startsWith("/__harness/")) {
       let body = null;
@@ -878,6 +1104,7 @@ function startHarnessServer() {
       else if (pathname === "/__harness/fallback.html") body = buildFallbackHtml();
       else if (pathname === "/__harness/email.html") body = buildEmailHtml(origin);
       else if (pathname === "/__harness/stage.html") body = buildStageHtml();
+      else if (pathname === "/__harness/states.html") body = buildStatesHtml(url.searchParams.get("kinds")?.split(","));
 
       if (body !== null) {
         const buf = Buffer.from(body, "utf8");
@@ -917,7 +1144,7 @@ function startHarnessServer() {
       "Content-Length": String(info.size),
     });
     fs.createReadStream(file).pipe(res);
-  });
+  }
 
   return new Promise((resolve, reject) => {
     server.once("error", reject);
@@ -927,6 +1154,7 @@ function startHarnessServer() {
       resolve({
         origin,
         requestLog,
+        rules,
         clearLog: () => {
           requestLog.length = 0;
         },
@@ -1348,7 +1576,7 @@ async function runLiveSiteSuite(cdp, origin) {
     return {
       pass:
         initial.oiReady &&
-        initial.totalCards === 28 &&
+        initial.totalCards === SCENE_COUNT &&
         initial.pendingCards > 0 &&
         !initial.overflow &&
         initialManifestRequests === 0 &&
@@ -1733,6 +1961,599 @@ async function runSoakSuite(cdp, origin) {
   }
 }
 
+const STATE_SEED = 20251225;
+const STATE_CYCLES = 100;
+
+/** Numbers from 0 to n - 1 that are the same for the same seed. */
+function randomFrom(seed) {
+  let state = seed >>> 0;
+  return (n) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return Math.floor((state / 2 ** 32) * n);
+  };
+}
+
+/** One change of state is loading, then `fault`, then Retry by `input`, then loading, then `outcome`. An offline outcome recovers when the connection is back. */
+const STATE_STEPS = {
+  card: [0, 1, 2, 3, 4, 5],
+  fault: ["404", "html", "offline", "frame"],
+  input: ["mouse", "keyboard", "touch"],
+  outcome: ["success", "empty", "offline"],
+  kind: STATE_KINDS,
+  late: ["scene", "offscreen", "answer", "none"], // what arrives after its time is over
+  engine: ["ok", "404", "html"], // the first answer for the files of the scene
+  media: ["light", "dark", "forced", "reduced", "light"],
+};
+const pickSteps = (choose) => Object.fromEntries(Object.entries(STATE_STEPS).map(([name, values], i) => [name, values[choose(values.length, i)]]));
+/** Counts with another stride for each name, so that the combinations differ although every value comes in turn. */
+const fixedSteps = () => Array.from({ length: STATE_CYCLES }, (_, i) => pickSteps((n, at) => (i + Math.floor(i / n) * at) % n));
+const randomSteps = (seed) => {
+  const random = randomFrom(seed);
+  return Array.from({ length: STATE_CYCLES }, () => pickSteps((n) => random(n)));
+};
+
+/** Wait for something in the page. A busy machine needs more than a fixed pause. */
+async function untilTrue(page, expression, ms = 10000) {
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(10)) if (await page.evaluate(`Boolean(${expression})`)) return true;
+  return false;
+}
+
+function inputOf(cdp, page) {
+  const send = (method, params) => cdp.send(method, params, page.sessionId);
+  const key = async (name, code, extra = {}) => {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: name, code: name, windowsVirtualKeyCode: code, ...extra });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: name, code: name, windowsVirtualKeyCode: code });
+  };
+  const move = (x, y) => send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+  return {
+    move,
+    async click(x, y) {
+      await move(x, y);
+      for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+    },
+    async tap(x, y) {
+      await send("Emulation.setTouchEmulationEnabled", { enabled: true });
+      await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+    },
+    tab: (back = false) => key("Tab", 9, { modifiers: back ? 8 : 0 }),
+    enter: () => key("Enter", 13, { text: "\r" }),
+    offline: (offline) => send("Network.emulateNetworkConditions", { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }),
+    media: (name) =>
+      page.setMedia([
+        { name: "prefers-color-scheme", value: name === "dark" || name === "forced" ? "dark" : "light" },
+        { name: "forced-colors", value: name === "forced" ? "active" : "none" },
+        { name: "prefers-reduced-motion", value: name === "reduced" ? "reduce" : "no-preference" },
+      ]),
+  };
+}
+
+async function openStatesPage(cdp, origin, kinds) {
+  const page = await openPage(cdp, { width: 900, height: 900 });
+  await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }, page.sessionId);
+  await page.goto(`${origin}/__harness/states.html${kinds ? `?kinds=${kinds}` : ""}`);
+  if (!(await untilTrue(page, "window.__statesReady"))) throw new Error("The page with the states did not start");
+  // Every picture that the server put in the page is there before the first change.
+  await page.evaluate(`Promise.all([...document.images].map((img) => img.decode()))`);
+  return page;
+}
+
+/** Runs the steps in a new page and stops at the first one that breaks a rule. */
+async function runStateSteps(cdp, origin, server, steps, label) {
+  const page = await openStatesPage(cdp, origin);
+  const { evaluate } = page;
+  const input = inputOf(cdp, page);
+  const seen = { cycles: 0, transitions: 0, announcements: 0, lateBuildsDropped: 0, lateAnswersDropped: 0, plays: 0, reusedMasters: 0, fetchedMasters: 0, engineRecoveries: 0, retries: { mouse: 0, keyboard: 0, touch: 0 }, expectedLogs: 0 };
+  const enginePaths = (token) => server.requestLog.filter((entry) => entry.token === token && entry.pathname.startsWith("/styles/")).map((entry) => entry.pathname);
+  const failure = { cycle: null, problems: [] };
+
+  async function cycle(step, i) {
+    const problems = [];
+    const expect = (ok, text) => ok || problems.push(text);
+    const id = `${label}-${i}`;
+    const card = `window.__states.cards[${step.card}]`;
+    const playing = step.media !== "reduced";
+    const settled = async (when) => problems.push(...(await evaluate(`window.__states.problems(${card})`)).map((text) => `${when}: ${text}`));
+    const rule = (name, value) => (server.rules.set(`${id}-${name}`, value), `${id}-${name}`);
+    /** Set what the next load of the card gets, then wait for the state that it leads to. */
+    const next = (token, extra = {}) => evaluate(`void (${card}.next = ${JSON.stringify({ token, ...extra })})`);
+    const reaches = async (state) => expect(await untilTrue(page, `${card}.state === ${JSON.stringify(state)}`), `the card did not reach "${state}" but ${await evaluate(`${card}.state`)}`);
+
+    await input.media(step.media);
+    await input.move(890, 890);
+    await evaluate(`scrollTo(0, 0)`);
+    const spokenBefore = await evaluate(`window.__states.spoken.length`);
+    let changes = 0;
+
+    // Files that arrive when their picture is gone from the page or from the screen.
+    if (playing && (step.late === "scene" || step.late === "offscreen")) {
+      const slow = rule("slow", { delay: 60 });
+      await evaluate(`void (${card}.player.baseUrl = "/__t/${slow}", ${card}.build = ${card}.player.playSlot(${card}.slot))`);
+      expect(await untilTrue(page, `${card}.player.getStats().pendingBuilds === 1`), "the late build did not start");
+      if (step.late === "offscreen") {
+        await evaluate(`scrollTo(0, 3000)`);
+        expect((await evaluate(`${card}.build.then(Boolean)`)) === false, "a scene that left the screen during its build plays");
+        await settled("off screen");
+        await evaluate(`scrollTo(0, 0)`);
+        // The screen observer has to see the slot again before it may play.
+        await evaluate(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+        seen.lateBuildsDropped += 1;
+      }
+    }
+    // An older request that ends in an error long after the newer one ended well.
+    if (step.late === "answer") {
+      const old = rule("old", { delay: 250, answer: "404" });
+      await evaluate(`void (${card}.old = window.__states.load(${card}, "${old}"))`);
+      changes += 1;
+    }
+
+    // The failure. The connection breaks while the request is on its way.
+    const first = rule("first", { answer: step.fault === "html" ? "html" : "404", delay: step.fault === "offline" ? 1000 : 0 });
+    await next(first, { frame: step.fault === "frame" });
+    await evaluate(`void window.__states.load(${card})`);
+    if (step.fault === "offline") await input.offline(true);
+    await reaches(step.fault === "offline" ? "offline" : "error");
+    changes += 2;
+    if (playing && step.late === "scene") {
+      expect((await evaluate(`${card}.build.then(Boolean)`)) === false, "a late build put its stage over a newer picture");
+      seen.lateBuildsDropped += 1;
+    }
+    await settled("after the failure");
+
+    // A pointer that rests on the text of a failed picture starts nothing over it.
+    if (step.fault === "frame") {
+      await input.move(...(await evaluate(`window.__states.middle(${card}.slot.querySelector("span"))`)));
+      await sleep(80);
+      await settled("a pointer on the error");
+      expect(enginePaths(first).length === 0, "a pointer on the error loads files");
+    }
+
+    // Retry, with the input that a person uses.
+    const second = rule("second", { answer: step.outcome === "empty" ? "empty" : "" });
+    if (step.fault === "offline") await evaluate(`void window.addEventListener("online", (e) => e.stopImmediatePropagation(), { capture: true, once: true })`);
+    await next(second, { kind: step.kind });
+    if (step.fault === "offline" && step.outcome !== "offline") {
+      // Only Retry may load again here, so the page does not hear that the connection is back.
+      await evaluate(`void (${card}.state = "waits")`);
+      await input.offline(false);
+      await untilTrue(page, "navigator.onLine");
+      await evaluate(`void (${card}.state = "offline")`);
+    }
+    if (step.outcome === "offline" && step.fault !== "offline") await input.offline(true);
+    const at = await evaluate(`window.__states.middle(window.__states.retryOf(${card}))`);
+    const before = await evaluate(`${card}.generation`);
+    if (step.input === "mouse") await input.click(...at);
+    if (step.input === "touch") {
+      await input.tap(...at);
+      expect(await untilTrue(page, `${card}.generation > ${before}`), "a tap did not press Retry");
+    }
+    if (step.input === "keyboard") {
+      await evaluate(`${card}.title.focus()`);
+      await input.tab();
+      expect(await evaluate(`document.activeElement === window.__states.retryOf(${card})`), "Tab does not lead from the title to Retry");
+      await evaluate(`void (${card}.focused = document.activeElement)`);
+      await sleep(20);
+      expect(await evaluate(`document.activeElement === ${card}.focused && ${card}.focused.isConnected`), "Retry lost the focus before it was pressed");
+      await input.enter();
+    }
+    expect(await untilTrue(page, `${card}.generation > ${before}`), `${step.input} did not press Retry`);
+    await reaches(step.outcome);
+    changes += 2;
+    seen.retries[step.input] += 1;
+    await settled("after Retry");
+    expect(await evaluate(`${card}.el.contains(document.activeElement)`), "the focus left the card");
+    if (step.input === "touch") {
+      await sleep(80);
+      await settled("after a tap");
+      expect(enginePaths(second).length === 0, "a tap loads the files of a scene");
+    }
+    if (step.outcome === "offline") {
+      await input.offline(false);
+      await reaches("success");
+      changes += 2;
+      await settled("after the connection is back");
+    }
+
+    // The scene of the newest state plays, once its files can be read. The first answer for them can be wrong.
+    const state = await evaluate(`${card}.state`);
+    const kind = await evaluate(`${card}.kind`);
+    const files = `${id}-second`;
+    const [x, y] = await evaluate(`window.__states.middle(${card}.slot)`);
+    await input.move(890, 890);
+    if (!playing) {
+      await input.move(x, y);
+      await sleep(80);
+      await settled("reduced motion");
+      expect((await evaluate(`${card}.player.playSlot(${card}.slot).then(Boolean)`)) === false, "a scene plays with reduced motion");
+      expect(enginePaths(files).length === 0, "reduced motion loads the files of a scene");
+    } else {
+      if (step.engine !== "ok") {
+        server.rules.set(files, { answer: step.engine });
+        expect((await evaluate(`${card}.player.playSlot(${card}.slot).then(Boolean)`)) === false, "a scene plays without its files");
+        await settled("without the files of the scene");
+        seen.expectedLogs += 1;
+        seen.engineRecoveries += 1;
+      }
+      server.rules.set(files, {});
+      const asked = enginePaths(files).length;
+      await input.move(x, y);
+      expect(await untilTrue(page, `window.__states.stageOf(${card})`), `the scene does not play (${kind})`);
+      const stage = await evaluate(`(() => {
+        const card = ${card}, stage = window.__states.stageOf(card);
+        const art = card.slot.querySelector("svg:not([data-fx-active])");
+        return { story: stage?.dataset.rigStory, scene: card.scene, stages: document.querySelectorAll("[data-fx-active]").length, ink: stage && getComputedStyle(stage).color, own: art && getComputedStyle(art).color, page: getComputedStyle(document.body).backgroundColor, forced: matchMedia("(forced-colors: active)").matches };
+      })()`);
+      expect(stage.story === stage.scene && stage.stages === 1, `the stage shows ${stage.story} in the state ${state}`);
+      expect(!stage.own || stage.ink === stage.own, `the stage has the colour ${stage.ink} and the picture ${stage.own}`);
+      expect(!stage.own || stage.ink !== stage.page, `the drawing has the colour of the page: ${stage.ink}`);
+      expect(stage.forced === (step.media === "forced"), "forced colours are not what the step asks for");
+      const loaded = enginePaths(files).slice(asked);
+      const masters = loaded.filter((file) => file.includes("/artwork/")).length;
+      expect(loaded.length === 1 + masters && masters === (kind === "inline" ? 0 : 1), `${kind}: the first hover loads ${loaded}`);
+      seen.plays += 1;
+      seen[kind === "inline" ? "reusedMasters" : "fetchedMasters"] += 1;
+      await input.move(890, 890);
+      if (i % 10) await evaluate(`${card}.player.stopSlot(${card}.slot)`);
+      expect(await untilTrue(page, `!window.__states.stageOf(${card})`), "the scene does not go back to rest");
+    }
+    if (step.late === "answer") {
+      expect((await evaluate(`${card}.old`)) === "late", "the older answer was used");
+      expect((await evaluate(`${card}.state`)) === state, "an older answer replaced a newer state");
+      seen.lateAnswersDropped += 1;
+    }
+    await settled("at the end");
+
+    const spoken = (await evaluate(`window.__states.spoken.length`)) - spokenBefore;
+    expect(spoken === changes, `${changes} changes were announced ${spoken} times`);
+    expect(page.network.consoleErrors.length === seen.expectedLogs, `${page.network.consoleErrors.length} logs instead of ${seen.expectedLogs}: ${page.network.consoleErrors.at(-1)}`);
+    expect(page.network.pageErrors.length === 0, `errors in the page: ${page.network.pageErrors}`);
+    seen.transitions += changes;
+    seen.announcements += spoken;
+    seen.cycles += 1;
+    return problems;
+  }
+
+  try {
+    for (const [i, step] of steps.entries()) {
+      let problems;
+      try {
+        problems = await cycle(step, i);
+      } catch (err) {
+        problems = [`the step stopped: ${err.message}`];
+      }
+      if (problems.length) {
+        Object.assign(failure, { cycle: i, problems });
+        break;
+      }
+    }
+    const shifts = await evaluate(`window.__states.shifts()`);
+    if (failure.cycle === null && (shifts.art !== 0 || shifts.slotResizes !== 0)) Object.assign(failure, { cycle: steps.length - 1, problems: [`illustrations moved the page: ${JSON.stringify(shifts)}`] });
+    return { failure, seen, shifts, shiftControl: failure.cycle === null ? await evaluate(`window.__states.shiftControl()`) : null };
+  } finally {
+    await page.close();
+  }
+}
+
+/** The shortest end of the steps up to a failure that still fails in a new page. */
+async function shortestFailure(cdp, origin, server, steps, label, { problems }) {
+  for (let length = 1; length < steps.length; length *= 2) {
+    const tail = steps.slice(-length);
+    const { failure } = await runStateSteps(cdp, origin, server, tail, `${label}-last${length}`);
+    if (failure.cycle !== null) return { steps: tail.slice(0, failure.cycle + 1), problems: failure.problems };
+  }
+  return { steps, problems };
+}
+
+/** What a page asks for: at rest, on the first hover, and on the second one. */
+async function countStateRequests(cdp, origin) {
+  const gzipped = (pathname) => gzipSync(fs.readFileSync(path.join(ROOT, pathname))).length;
+  const rows = {};
+  for (const kind of ["mask", "picture", "use", "inline", "optimized", "edited", "otherScene"]) {
+    const page = await openStatesPage(cdp, origin, kind);
+    const input = inputOf(cdp, page);
+    try {
+      await input.media("light");
+      const taken = () => page.network.requests.splice(0).map((r) => r.pathname);
+      await sleep(100);
+      const rest = taken();
+      const [x, y] = await page.evaluate(`window.__states.middle(window.__states.cards[0].slot)`);
+      const hover = async () => {
+        await input.move(x, y);
+        const plays = await untilTrue(page, `window.__states.stageOf(window.__states.cards[0])`);
+        await input.move(890, 890);
+        await page.evaluate(`window.__states.cards[0].player.stopSlot(window.__states.cards[0].slot)`);
+        return { plays, files: taken() };
+      };
+      const first = await hover();
+      const second = await hover();
+      const count = (part) => first.files.filter((file) => file.includes(part)).length;
+      rows[kind] = {
+        atRest: rest.filter((file) => file.startsWith("/styles/")).length,
+        storyOrTopologyAtRest: rest.filter((file) => file.includes("/animation/stories/") || file.includes("/topology/") || file.includes("svg-rig")).length,
+        plays: first.plays && second.plays,
+        master: count("/artwork/"),
+        topology: count("/topology/"),
+        story: count("/stories/"),
+        engine: count("/animation/engine/"),
+        firstHover: first.files.length,
+        firstHoverGzipBytes: first.files.reduce((sum, file) => sum + gzipped(file), 0),
+        secondHover: second.files.length,
+      };
+    } finally {
+      await page.close();
+    }
+  }
+  return rows;
+}
+
+/** A page that a server rendered: the script adopts the nodes that are there, and without a script all of it stays readable. */
+async function checkServedPage(cdp, origin) {
+  const drawings = (page) => page.network.requests.map((r) => r.pathname).filter((file) => file.startsWith("/styles/")).sort();
+  const page = await openStatesPage(cdp, origin);
+  let adopted;
+  try {
+    adopted = await page.evaluate(`({
+      sameNodes: window.__states.cards.every((card, i) => card.slot.firstElementChild === window.__served[i] && card.slot.children.length === 1),
+      bound: window.__states.cards.every((card) => card.player.getStats().boundSlots === 1),
+      shifts: window.__states.shifts(),
+      cls: window.__oiCls.total,
+    })`);
+    adopted.files = drawings(page);
+  } finally {
+    await page.close();
+  }
+
+  const plain = await openPage(cdp, { width: 900, height: 900 });
+  let withoutScript;
+  try {
+    await cdp.send("Emulation.setScriptExecutionDisabled", { value: true }, plain.sessionId);
+    await plain.goto(`${origin}/__harness/states.html`);
+    await cdp.send("Emulation.setScriptExecutionDisabled", { value: false }, plain.sessionId);
+    withoutScript = await plain.evaluate(`({
+      ran: Boolean(window.__statesReady),
+      images: document.images.length,
+      loaded: [...document.images].every((img) => img.complete && img.naturalWidth > 0),
+      drawn: [...document.querySelectorAll(".slot")].filter((slot) => slot.firstElementChild.getBoundingClientRect().height > 100).length,
+    })`);
+    withoutScript.files = drawings(plain);
+  } finally {
+    await plain.close();
+  }
+  const pass =
+    adopted.sameNodes && adopted.bound && adopted.cls === 0 && adopted.shifts.art === 0 && adopted.shifts.slotResizes === 0 && `${adopted.files}` === `${withoutScript.files}` &&
+    !withoutScript.ran && withoutScript.loaded && withoutScript.images > 0 && withoutScript.drawn === STATE_KINDS.length;
+  return { pass, adopted, withoutScript };
+}
+
+/** The website with files that are late, missing or wrong. */
+async function checkSiteFailures(cdp, origin, server) {
+  const failures = [];
+  const expect = (ok, text) => ok || failures.push(text);
+  const page = await openPage(cdp, { width: 1440, height: 900 });
+  const { evaluate } = page;
+  const input = inputOf(cdp, page);
+  const files = JSON.parse(fs.readFileSync(path.join(ROOT, "styles/command-space-ink/catalog.json"), "utf8"));
+  const urls = (name) => ["variants/svg/", "artwork/"].map((folder) => `/styles/command-space-ink/${folder}${path.basename(files[name].src)}`);
+  const breakScene = (name, answer) => urls(name).forEach((url) => server.rules.set(url, { answer }));
+  const asked = (name) => page.network.requests.filter((r) => urls(name).includes(r.pathname)).length;
+  const names = Object.keys(files);
+  const [first, second, third] = names.filter((name) => !/micro|canvas/.test(name));
+  const slot = (name) => `document.querySelector('[data-fx-slot="ink/${name}"]')`;
+  const state = (name) => `${slot(name)}.dataset.slotState`;
+  const retry = (name) => `${slot(name)}.querySelector(".slot-retry-btn")`;
+  const show = async (name) => {
+    await evaluate(`${slot(name)}.scrollIntoView({ block: "center", behavior: "instant" })`);
+    await evaluate(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
+  };
+  const middle = (target) => evaluate(`(() => { const r = ${target}.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  const spoken = async () => evaluate(`window.__spoken.splice(0)`);
+  try {
+    await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }, page.sessionId);
+    await cdp.send(
+      "Page.addScriptToEvaluateOnNewDocument",
+      {
+        source: `window.__spoken = [];
+          document.addEventListener("DOMContentLoaded", () => {
+            new MutationObserver((records) => {
+              const regions = new Set();
+              for (const { target, type } of records) {
+                const region = (target.closest ? target : target.parentNode)?.closest("[role=status], [role=alert], [aria-live]");
+                if (region && !region.hidden) regions.add(region);
+              }
+              for (const region of regions) if (region.textContent.trim()) window.__spoken.push((region.id || region.className) + ": " + region.textContent.trim().replace(/\\s+/g, " "));
+            }).observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+          });`,
+      },
+      page.sessionId
+    );
+    // Every drawing is missing. That is the case in which each slot used to speak for itself.
+    for (const name of names) breakScene(name, "404");
+    await page.goto(`${origin}/`);
+    expect(await untilTrue(page, "window.__oiReady"), "the website did not start");
+    await spoken();
+    await show(first);
+    expect(await untilTrue(page, `${state(first)} === "error" && ${state(second)} === "error"`), "the missing files give no error");
+    await evaluate(`document.querySelector("#footer").scrollIntoView({ behavior: "instant" })`);
+    expect(await untilTrue(page, `document.querySelector("#footer-specimen-slot").dataset.slotState === "error"`), "the footer gives no error");
+    await sleep(200);
+    const flood = await spoken();
+    expect(flood.length === 0, `failed drawings were announced one by one: ${flood}`);
+    const errors = await evaluate(`(() => {
+      const slots = [...document.querySelectorAll('[data-slot-state="error"]')];
+      return {
+        count: slots.length,
+        regions: slots.filter((slot) => slot.querySelector("[role=status], [role=alert], [aria-live]")).length,
+        nested: document.querySelectorAll("button button").length,
+        silent: slots.filter((slot) => !slot.closest("button") && !slot.querySelector(".slot-retry-btn")).length,
+        footer: document.querySelector("#footer-specimen-btn").getAttribute("aria-label"),
+      };
+    })()`);
+    expect(errors.count > 5 && !errors.regions && !errors.nested && !errors.silent && /retry/i.test(errors.footer), `errors on the page: ${JSON.stringify(errors)}`);
+
+    // Every Retry can be pressed.
+    let pressable = 0;
+    const failed = await evaluate(`[...document.querySelectorAll(".slot-retry-btn")].length`);
+    for (let i = 0; i < failed; i++) {
+      pressable += await evaluate(`(async () => {
+        const button = document.querySelectorAll(".slot-retry-btn")[${i}];
+        button.scrollIntoView({ block: "center", behavior: "instant" });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const r = button.getBoundingClientRect();
+        return Number(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === button);
+      })()`);
+    }
+    expect(failed > 0 && pressable === failed, `${pressable} of ${failed} Retry buttons can be pressed`);
+
+    // A pointer and Tab pass over an error: nothing loads, and the button keeps the focus.
+    await show(first);
+    await sleep(100);
+    const quiet = asked(first);
+    await input.move(...(await middle(slot(first))));
+    await evaluate(`${slot(first)}.closest(".card").querySelector(".card-title-btn").focus({ preventScroll: true })`);
+    await input.tab(true);
+    await evaluate(`void (window.__retry = document.activeElement)`);
+    expect(await evaluate(`window.__retry === ${retry(first)}`), "Tab does not reach Retry");
+    await sleep(200);
+    expect((await evaluate(`document.activeElement === window.__retry && window.__retry.isConnected`)) && asked(first) === quiet, "the focus or the pointer loads a failed drawing again");
+    await input.move(2, 2);
+
+    // Retry fails twice, the second time with a page and status 200, then works. One announcement each, and the focus has a place.
+    await spoken();
+    for (const [answer, message] of [["404", "Artwork still could not load."], ["html", "Artwork still could not load."], ["", "Artwork loaded."]]) {
+      breakScene(first, answer);
+      await input.enter();
+      expect(await untilTrue(page, `window.__spoken.length`), `Retry with the answer "${answer}" says nothing`);
+      await sleep(100);
+      const said = await spoken();
+      expect(said.length === 1 && said[0] === `live-status: ${message}`, `Retry with the answer "${answer}" says ${JSON.stringify(said)}`);
+      const focus = await evaluate(`document.activeElement === ${answer ? retry(first) : `${slot(first)}.closest(".card").querySelector(".card-title-btn")`}`);
+      expect(focus, `Retry with the answer "${answer}" loses the focus`);
+    }
+    expect((await evaluate(state(first))) === "ready", "Retry did not bring the drawing");
+
+    // An older load, which fails late, ends after a newer one that worked.
+    await show(second);
+    const [variant, master] = urls(second);
+    server.rules.set(variant, { answer: "404" });
+    server.rules.set(master, { answer: "404", delay: 400 });
+    const masterBefore = page.network.requests.filter((r) => r.pathname === master).length;
+    await input.click(...(await middle(retry(second))));
+    for (let i = 0; i < 100 && page.network.requests.filter((r) => r.pathname === master).length === masterBefore; i++) await sleep(10);
+    server.rules.set(variant, {});
+    await input.click(...(await middle(retry(second))));
+    expect(await untilTrue(page, `${state(second)} === "ready"`), "the second Retry did not bring the drawing");
+    await sleep(600);
+    expect(await evaluate(`${state(second)} === "ready" && Boolean(${slot(second)}.querySelector("svg"))`), "an older failure replaced a newer drawing");
+
+    // Retry for the whole page says that all is well only when it is.
+    await show(third);
+    await spoken();
+    for (const name of names) if (name !== third) breakScene(name, "");
+    await evaluate(`window.__oiRetry()`);
+    await sleep(100);
+    const partly = await spoken();
+    expect(partly.length === 1 && /Some items/.test(partly[0]) && (await evaluate(state(third))) === "error", `with one drawing missing the page says ${JSON.stringify(partly)}`);
+    breakScene(third, "");
+    await evaluate(`window.__oiRetry()`);
+    await sleep(100);
+    const whole = await spoken();
+    expect(whole.length === 1 && /Gallery loaded/.test(whole[0]), `with every drawing there the page says ${JSON.stringify(whole)}`);
+    expect((await evaluate(`document.querySelectorAll('[data-slot-state="error"]').length`)) === 0, "an error stays after the recovery");
+    expect(!/retry/i.test(await evaluate(`document.querySelector("#footer-specimen-btn").getAttribute("aria-label")`)), "the footer still says that it failed");
+
+    // The connection comes back: what failed loads again, and a page without a failure asks for nothing.
+    const offline = await openPage(cdp, { width: 1440, height: 900 });
+    try {
+      const outside = inputOf(cdp, offline);
+      await offline.goto(`${origin}/`);
+      expect(await untilTrue(offline, "window.__oiReady"), "the website did not start again");
+      await outside.offline(true);
+      await offline.evaluate(`${slot(first)}.scrollIntoView({ block: "center", behavior: "instant" })`);
+      expect(await untilTrue(offline, `${state(first)} === "error" && !document.querySelector("#browse-error").hidden`), "no error without a connection");
+      await offline.evaluate(`document.querySelector("#browse-retry").focus({ preventScroll: true })`);
+      await outside.offline(false);
+      expect(await untilTrue(offline, `!document.querySelector('[data-slot-state="error"], [data-slot-state="loading"]') && document.querySelector("#browse-error").hidden`), "the page does not recover with the connection");
+      expect((await offline.evaluate(`document.activeElement.id`)) === "browse-heading", `the focus went to ${await offline.evaluate(`document.activeElement.outerHTML.slice(0, 80)`)}`);
+      await sleep(200);
+      const before = offline.network.requests.length;
+      await offline.evaluate(`void window.dispatchEvent(new Event("online"))`);
+      await sleep(200);
+      expect(offline.network.requests.length === before, "a page without a failure loads again when the connection is back");
+    } finally {
+      await offline.close();
+    }
+
+    // The loop of all scenes stops and starts again while its first step still waits for a file. One loop goes on, not two.
+    const loop = await openPage(cdp, { width: 1440, height: 900 });
+    let loops;
+    try {
+      server.rules.set("/animation/manifest.json", { delay: 600 });
+      await loop.goto(`${origin}/`);
+      expect(await untilTrue(loop, "window.__oiReady"), "the website did not start for the loop");
+      loops = await loop.evaluate(`(async () => {
+        const started = [];
+        new MutationObserver((records) => {
+          for (const { target, addedNodes } of records) for (const node of addedNodes) if (node.dataset?.fxActive) started.push([performance.now(), target.dataset.fxSlot]);
+        }).observe(document.querySelector("#browse"), { childList: true, subtree: true });
+        document.querySelector("#browse").scrollIntoView({ behavior: "instant" });
+        const button = document.querySelector("#showcase-btn");
+        for (let i = 0; i < 3; i++) button.click();
+        while (!started.length) await new Promise((r) => setTimeout(r, 20));
+        await new Promise((r) => setTimeout(r, 500)); // shorter than every scene
+        button.click();
+        return new Set(started.map(([, scene]) => scene)).size;
+      })()`);
+      expect(loops === 1, `${loops} loops play at the same time`);
+    } finally {
+      await loop.close();
+    }
+
+    const cls = await evaluate(`window.__oiCls.total`);
+    // The pointer rests on a scene whose master is missing, so the player may say so.
+    const errorsLeft = [...page.network.pageErrors, ...page.network.consoleErrors.filter((text) => !text.includes(`Failed to build stage for "ink/${second}"`))];
+    expect(errorsLeft.length === 0, `errors: ${errorsLeft}`);
+    return { pass: failures.length === 0, failures, retryButtons: failed, pressable, announcementsForFailedDrawings: flood.length, nestedButtons: errors.nested, showcaseLoops: loops, cls: Number(cls.toFixed(6)) };
+  } finally {
+    server.rules.clear();
+    await page.close();
+  }
+}
+
+async function runStateTransitionsSuite(cdp, origin, server) {
+  const at = process.argv.indexOf("--seed");
+  const seed = at < 0 ? STATE_SEED : Number(process.argv[at + 1]);
+  if (!Number.isInteger(seed)) throw new Error("--seed needs a whole number");
+  const orders = {};
+  for (const [order, steps] of Object.entries({ fixed: fixedSteps(), random: randomSteps(seed) })) {
+    const started = Date.now();
+    const { failure, seen, shifts, shiftControl } = await runStateSteps(cdp, origin, server, steps, order);
+    const failed = failure.cycle !== null;
+    orders[order] = {
+      pass: !failed && shiftControl > 0,
+      ...(order === "random" && { seed }),
+      seconds: Math.round((Date.now() - started) / 1000),
+      ...seen,
+      illustrationCls: shifts.art,
+      slotResizes: shifts.slotResizes,
+      textCls: Number(shifts.text.toFixed(4)),
+      shiftControl,
+      ...(failed && { failure, shortest: await shortestFailure(cdp, origin, server, steps.slice(0, failure.cycle + 1), order, failure) }),
+    };
+  }
+  server.rules.clear();
+
+  const requests = await countStateRequests(cdp, origin);
+  const requestsPass = Object.entries(requests).every(
+    ([kind, row]) => row.plays && row.storyOrTopologyAtRest === 0 && row.topology === 1 && row.story === 1 && row.master === (kind === "inline" ? 0 : 1) && row.secondHover === 0
+  );
+  const served = await checkServedPage(cdp, origin);
+  const email = await runEmailSuite(cdp, origin);
+  const site = await checkSiteFailures(cdp, origin, server);
+  const pass = Object.values(orders).every((order) => order.pass) && requestsPass && served.pass && email.pass && site.pass;
+  return { pass, orders, requests: { pass: requestsPass, ...requests }, served, email: { pass: email.pass }, site };
+}
+
 const SUITES = {
   stress200: runStress200Suite,
   firstPaintBytes: runFirstPaintBytesSuite,
@@ -1743,7 +2564,7 @@ const SUITES = {
   readme: runReadmeSuite,
 };
 /** Runs only when `--only` names it. */
-const LONG_SUITES = { soak: runSoakSuite };
+const LONG_SUITES = { soak: runSoakSuite, stateTransitions: runStateTransitionsSuite };
 
 function selectedSuites(argv) {
   const at = argv.indexOf("--only");
@@ -1761,7 +2582,7 @@ async function main() {
   const browser = await launchBrowser();
   try {
     const results = {};
-    for (const name of names) results[name] = await { ...SUITES, ...LONG_SUITES }[name](browser.cdp, server.origin);
+    for (const name of names) results[name] = await { ...SUITES, ...LONG_SUITES }[name](browser.cdp, server.origin, server);
     const summary = { ok: Object.values(results).every((r) => r.pass), browser: browser.version.product, ...results };
     console.log(JSON.stringify(summary, null, 2));
     if (!summary.ok) process.exitCode = 1;

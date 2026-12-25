@@ -5,9 +5,9 @@ import {
 } from "./ink-core.js"
 import { illustrationGuide, type IllustrationGuideEntry } from "./ink-guide.js"
 
-// The renderers import ./ink-core.js instead, so the meaning data loads only for a host that asks for the catalog.
 export * from "./ink-core.js"
 export * from "./ink-guide.js"
+export * from "./ink-state.js"
 
 export type IllustrationManifestAsset = ReturnType<typeof illustrationAsset> & {
   name: IllustrationName

@@ -8,7 +8,7 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: Haoyang (Phil) Li (`phil8-li`)
 - Pinned commit: `3ae2d56418d1cb18940a6e5e345baa75c9c731ab` (2026-12-24)
-- Runtime dependencies: 0 (packed tarball: 9.0 MB, 12.7 MB unpacked, 455 files)
+- Runtime dependencies: 0 (packed tarball: 10.0 MB, 14.1 MB unpacked, 564 files)
 - Last updated: 2026-12-24
 
 ## 1. Check prerequisites
@@ -48,7 +48,7 @@ Start the local preview server from the repository root:
 python3 -m http.server 8095 --bind 127.0.0.1
 ```
 
-Then open `http://localhost:8095/` (all 28 scenes) or `http://localhost:8095/animation/lab.html` (filmstrip harness).
+Then open `http://localhost:8095/` (all 35 scenes) or `http://localhost:8095/animation/lab.html` (filmstrip harness).
 
 ## 3. Serve static SVG files from a same-origin path (Option A)
 
@@ -162,7 +162,7 @@ For an installed package (Option A):
 node -e 'const fs=require("node:fs"); const c=JSON.parse(fs.readFileSync("node_modules/@phil8-li/open-illustration/styles/command-space-ink/catalog.json","utf8")); const m=JSON.parse(fs.readFileSync("node_modules/@phil8-li/open-illustration/animation/manifest.json","utf8")); console.log({ink:Object.keys(c).length,stories:m.count,reactDist:fs.existsSync("node_modules/@phil8-li/open-illustration/dist/ink.js")});'
 ```
 
-Expected output: `{ ink: 23, stories: 28, reactDist: true }`. Also confirm `public/illustrations/welcome-v3.svg` exists if you copied static assets.
+Expected output: `{ ink: 30, stories: 35, reactDist: true }`. Also confirm `public/illustrations/welcome-v3.svg` exists if you copied static assets.
 
 For a cloned repository (Option B): confirm `npm test` exits with code 0 and reports 0 failures.
 
@@ -170,12 +170,12 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 | Export subpath | Target | Runtime | Contents |
 | --- | --- | --- | --- |
-| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
+| `./catalog` | `./dist/ink-catalog.js (+ .d.ts)` | Any JS runtime, no React | Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), explicit state resolver (illustrationStates, resolveStateIllustration), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor |
 | `./html` | `./dist/html.js (+ .d.ts)` | Any JS runtime, no React | renderIllustrationHtml for static SVG, optimized SVG, CSS mask (currentColor WebP), responsive <picture>, and <img> in a reserved 4:3 frame, with saveData |
 | `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
-| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
+| `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./react/filled` | `./dist/filled/filled.js (+ .d.ts)` | React 18+ (optional peer) | LegacyIllustration, IllustrationFrame, illustrationNames (supports optional texture prop) |
-| `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 28 animation stories |
+| `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 35 animation stories |
 | `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation with lowPower mode for single-scene on-demand playback |
 | `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
