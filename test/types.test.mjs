@@ -103,6 +103,12 @@ test("strict NodeNext compile: test/fixtures/consumer-0.2.ts (0.2.0 API)", () =>
   assert.ok(res.ok, `consumer-0.2.ts failed strict NodeNext compile:\n${res.output}`);
 });
 
+test("strict NodeNext compile: state selection and React retry keys", () => {
+  const source = fs.readFileSync(path.join(FIXTURES_DIR, "consumer-state.tsx"), "utf8");
+  const res = compileFile(workspace, "consumer-state.tsx", source);
+  assert.ok(res.ok, `consumer-state.tsx failed strict NodeNext compile:\n${res.output}`);
+});
+
 const readmeBlocks = extractReadmeCodeBlocks(fs.readFileSync(README_PATH, "utf8"));
 
 test("README.md contains typed package code blocks to verify", () => {

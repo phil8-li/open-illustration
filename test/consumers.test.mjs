@@ -276,6 +276,61 @@ test("React raster errors preserve frame dimensions, use the caller fallback and
   }
 })
 
+test("opt-in raster retries catch pre-hydration errors once, not pending or successful images", () => {
+  for (const delivery of ["img", "picture"]) {
+    const image = node => delivery === "picture" ? node.props.children[1] : node
+    const options = { name: "welcome", delivery }
+    const plain = Illustration(options)
+    assert.ok(!("ref" in image(new plain.type(plain.props).render()).props))
+    for (const [complete, naturalWidth, failed] of [[true, 0, true], [false, 0, false], [true, 320, false]]) {
+      let errors = 0
+      const attempt = Illustration({ ...options, retryKey: 0, onError: () => errors++ })
+      assert.equal(attempt.key, `${plain.key}:retry=0`)
+      const instance = new attempt.type(attempt.props)
+      instance.setState = patch => Object.assign(instance.state, patch)
+      const img = image(instance.render())
+      img.props.ref.current = { complete, naturalWidth }
+      instance.componentDidMount()
+      assert.equal(errors, Number(failed))
+      assert.equal(instance.render().props["data-illustration-state"] === "error", failed)
+      if (failed) {
+        img.props.onError()
+        assert.equal(errors, 1)
+      }
+    }
+  }
+})
+
+test("retryKey remounts SVG and mask art, including micro-spots, without changing URLs", () => {
+  for (const delivery of ["svg", "svg-optimized", "mask"]) {
+    const render = retryKey => {
+      const micro = MicroSpotIllustration({ action: "add-note", retryKey, delivery })
+      return micro.type(micro.props)
+    }
+    const plain = render(undefined)
+    const first = render(0)
+    const next = render("again")
+    if (delivery === "mask") {
+      const paint = node => node.props.children
+      assert.equal(paint(first).key, `${paint(plain).key}:retry=0`)
+      assert.equal(paint(next).key, `${paint(plain).key}:retry=again`)
+      assert.deepEqual(paint(next).props.style, paint(plain).props.style)
+    } else {
+      assert.equal(plain.type, "svg")
+      assert.equal(typeof first.type, "function")
+      assert.equal(next.key, first.key.replace(/:retry=0$/, ":retry=again"))
+      assert.notEqual(next.key, first.key)
+      const instance = new first.type(first.props)
+      instance.setState = patch => Object.assign(instance.state, patch)
+      instance.render().props.children.props.onError()
+      assert.equal(instance.render().props["data-illustration-state"], "error")
+      const svg = new next.type(next.props).render()
+      assert.equal(svg.props.children.props.href, plain.props.children.props.href)
+      // unverified: whether a browser refetches a failed external <use> on remount.
+    }
+  }
+})
+
 test("React tries a failed picture again when saveData offers other files, and leaves an unchanged img alone", () => {
   const files = element => new element.type(element.props).render().props.children[0].map(source => source.props.srcSet)
   const options = { name: "welcome", delivery: "picture", label: "Door" }

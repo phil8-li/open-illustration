@@ -1,4 +1,3 @@
-/** One asset and story catalog for the app, review gallery and email. */
 export const illustrationCatalog = {
   "add-note-micro": {
     "id": "A20",
@@ -212,17 +211,16 @@ export const illustrationCatalog = {
 export type IllustrationName = keyof typeof illustrationCatalog
 export const illustrationNames = Object.keys(illustrationCatalog) as IllustrationName[]
 export type IllustrationSize = "micro-spot" | "inline" | "compact" | "spot" | "hero" | "canvas"
-// Canvas art needs more room than a dialog has. The renderers fit each width to the space that is there.
 export const illustrationWidths: Record<IllustrationSize, number> = { "micro-spot": 64, inline: 112, compact: 160, spot: 224, hero: 400, canvas: 520 }
 
-/** Card actions select their dedicated small composition here, never at a call site. */
 export const microSpotIllustrations = {
   "create-project": "first-project-micro",
   "add-note": "add-note-micro",
 } as const satisfies Record<string, IllustrationName>
+/** A card action selects its own dedicated micro composition. */
 export type MicroSpotAction = keyof typeof microSpotIllustrations
 
-/** @internal The value, or an error that names every allowed one. */
+/** @internal */
 export function oneOf<T extends string>(value: unknown, field: string, allowed: readonly T[]): T {
   if ((allowed as readonly unknown[]).includes(value)) return value as T
   throw new Error(`Unknown ${field} "${String(value)}". Use one of: ${allowed.join(", ")}`)
@@ -233,7 +231,7 @@ export function isMicroSpotIllustration(name: IllustrationRef): boolean {
   return Object.values(microSpotIllustrations).some((master) => master === canonical)
 }
 
-/** Micro compositions and larger stories cannot silently trade display sizes. */
+/** Micro and full sizes cannot mix. */
 export function illustrationSizeFor(name: IllustrationRef, requested?: IllustrationSize): IllustrationSize {
   const canonical = resolveIllustrationName(name)
   const micro = isMicroSpotIllustration(canonical)
@@ -268,7 +266,7 @@ export const illustrationAliases = {
 export type IllustrationAlias = keyof typeof illustrationAliases
 export type IllustrationRef = IllustrationName | IllustrationAlias
 
-/** Accept untyped input at the boundary, without looking up prototype properties. */
+/** Resolve own names and aliases only. */
 export function resolveIllustrationName(input: string): IllustrationName {
   if (typeof input === "string") {
     if (Object.hasOwn(illustrationCatalog, input)) return input as IllustrationName
@@ -277,7 +275,7 @@ export function resolveIllustrationName(input: string): IllustrationName {
   throw new Error(`Unknown illustration "${input}". Try "welcome", "add-note" or "chats-canvas".`)
 }
 
-/** Composition, unlike frame size, is an intrinsic property of the artwork. */
+/** Composition is independent of size. */
 export function illustrationFormatFor(ref: IllustrationRef): IllustrationFormat {
   const name = resolveIllustrationName(ref)
   if (isMicroSpotIllustration(name)) return "micro-spot"
@@ -353,13 +351,14 @@ export interface IllustrationVariant {
   mediaFormat: IllustrationMediaFormat
   tone: IllustrationTone
   src: string
+  /** A light PNG falls back to another light width, never the opaque dark master. */
   fallbackSrc: string
   masterRasterSrc: string
   license: typeof CATALOG_LICENSE
   catalogVersion: typeof CATALOG_VERSION
 }
 
-/** Auto selects WebP. A PNG fallback and the original master URL remain available. A wrong option throws. */
+/** Auto selects WebP with a PNG fallback. */
 export function selectIllustrationVariant(ref: IllustrationRef, options: IllustrationVariantOptions = {}): IllustrationVariant {
   const { targetWidth, dpr = 1, format: requested = "auto", tone = "ink" } = options
   const name = resolveIllustrationName(ref)
@@ -384,7 +383,6 @@ export function selectIllustrationVariant(ref: IllustrationRef, options: Illustr
   const { base, variants } = assetDirectories(options)
   const masterRasterSrc = `${base}/${asset.rasterSrc.split("/").at(-1)}`
   const png = rasterPath(variants, name, width, "png", tone)
-  // The master is dark ink on opaque paper, so a light PNG falls back to the next larger light PNG, or the next smaller.
   const spare = widths.find(w => w > width) ?? widths[widths.length - 2]
   const vector = mediaFormat === "svg" || mediaFormat === "svg-optimized"
   const svgBase = mediaFormat === "svg" ? base : `${variants}/svg`
