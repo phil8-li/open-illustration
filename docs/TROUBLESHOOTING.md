@@ -19,7 +19,8 @@ These are mistakes in the call, so a retry does not help. Correct the value. Whe
 | `intent is empty`, `text must be …`, `A query must be …`, `options must be …`, `limit must be …` | `findIllustrations` | Correct the type. `limit` is a whole number from 1 to 100 |
 | `assetBase` or `variantBase must be an absolute …` | `renderEmailIllustrationHtml` | Mail needs a full URL. `allowRelativeUrl: true` is for a local preview only |
 | `Unknown email illustration alignment` or `surface`, `backgroundColor must be …`, `padding and borderRadius must be …` | `renderEmailIllustrationHtml` | Use the values in the API table |
-| `Unknown micro-spot action` | `MicroSpotIllustration` | Use `create-project` or `add-note` |
+| `Unknown option "…"` or `options must be an object` | `findIllustrations`, `resolveStateIllustration` | Pass a plain object with only the allowed options (`limit` or `targetWidth`) |
+| `Unknown micro-spot action` | `MicroSpotIllustration` | Use `create-project`, `add-note`, `wait`, `retry` or `reconnect` |
 | `Invalid illustration story key` | `attachIllustrationAnimation`, `loadIllustrationStory` | Use `ink/<name>`, `filled/<name>` or `study/<name>` |
 | `Cannot find package 'react'` (`ERR_MODULE_NOT_FOUND`) | `./react`, `./react/filled` | Run `npm install react`, or use `./html` |
 
@@ -45,7 +46,8 @@ After each of these the picture is visible again, and the next hover tries again
 | The drawing is almost invisible | `picture` follows the system theme and your page has the other one | Use `mask`, see [Themes](COMPATIBILITY.md#themes) |
 | A dark box in a PDF on macOS | `mask` in Preview or a PDF from WebKit | Use `svg` or `picture` on pages that people print |
 | A soft drawing on a large screen | The width × density is above the largest raster | Use `svg-optimized` |
-| `findIllustrations` returns `[]` | No drawing fits. This is always so for `loading` and `error` | Show text, or ask with fewer filters |
+| React image stays in its error state after recovery | Without `retryKey`, the same URL keeps the failed instance mounted, or an SSR 404 finished before hydration | Pass `retryKey` and increment it (up to a bounded limit) when retrying; prefer `delivery="picture"` or `"img"`, and preload failure art before a request fails |
+| `findIllustrations` returns `[]` | No drawing matches the filters at the requested width | Show text, or ask with fewer filters |
 | `findIllustrations` returns scenes that do not fit the words | `text` only ranks when another filter is there | Read `reasons`; skip a result with `does not match the word` |
 | The old scene plays over a new drawing | The page changed the scene and kept the old binding | Detach and attach with the new key. In React, put `name` in the list of the effect, see [Motion](MOTION.md#play-one-scene) |
 | `Failed to resolve module specifier "@phil8-li/…"` in the console | A page without a bundler cannot import a package name | Copy `animation/` and import `/open-illustration/animation/lazy.mjs`, see the [README](../README.md#play-a-scene-on-hover) |

@@ -5,7 +5,7 @@
  * Reads tools/entity.json, animation/manifest.json,
  * styles/command-space-ink/catalog.json, and index.html, and generates:
  *   - index.html JSON-LD @graph between <!-- AEO:JSONLD:START --> and <!-- AEO:JSONLD:END -->
- *   - index.html static no-JS 28-scene catalog between <!-- AEO:NOSCRIPT:START --> and <!-- AEO:NOSCRIPT:END -->
+ *   - index.html static no-JS catalog between <!-- AEO:NOSCRIPT:START --> and <!-- AEO:NOSCRIPT:END -->
  *   - index.md
  *   - setup.md
  *   - llms.txt
@@ -288,13 +288,13 @@ function buildHomeJsonLd(html, entity, dateModified) {
   };
 }
 
-function buildNoscriptCatalog(scenes) {
+function buildNoscriptCatalog(scenes, c) {
   const groups = [
-    { label: "Micro-spot", meta: "2 · 64 × 48", items: scenes.ink.filter((x) => x.format === "micro-spot") },
-    { label: "Compact", meta: "16 · 4:3", items: scenes.ink.filter((x) => x.format === "compact") },
-    { label: "Canvas", meta: "5 · 520 × 390", items: scenes.ink.filter((x) => x.format === "canvas") },
-    { label: "Command Space Filled archive", meta: "4 · 400 × 300", items: scenes.filled },
-    { label: "Interface studies", meta: "1 · 1600 × 900", items: [scenes.study] },
+    { label: "Micro-spot", items: scenes.ink.filter((x) => x.format === "micro-spot") },
+    { label: "Compact", items: scenes.ink.filter((x) => x.format === "compact") },
+    { label: "Canvas", items: scenes.ink.filter((x) => x.format === "canvas") },
+    { label: "Command Space Filled archive", items: scenes.filled },
+    { label: "Interface studies", items: [scenes.study] },
   ];
 
   const rows = [];
@@ -313,7 +313,7 @@ function buildNoscriptCatalog(scenes) {
     NOSCRIPT_START,
     `        <noscript>`,
     `          <p class="browse-status">`,
-    `            JavaScript is turned off. All 28 illustrations are listed below with direct static file links (or read the`,
+    `            JavaScript is turned off. All ${c.totalScenes} illustrations are listed below with direct static file links (or read the`,
     `            <a href="./index.md">Markdown mirror</a>,`,
     `            <a href="./styles/command-space-ink/catalog.json">Ink catalog JSON</a>,`,
     `            <a href="./animation/manifest.json">animation manifest JSON</a>,`,
@@ -322,7 +322,7 @@ function buildNoscriptCatalog(scenes) {
     `          </p>`,
     `          <div>`,
     `            <table>`,
-    `              <caption>Complete 28-scene Open Illustration catalog (Micro-spot 2, Compact 16, Canvas 5, Filled archive 4, Interface study 1)</caption>`,
+    `              <caption>Complete ${c.totalScenes}-scene Open Illustration catalog (Micro-spot ${c.inkMicroSpot}, Compact ${c.inkCompact}, Canvas ${c.inkCanvas}, Filled archive ${c.filledScenes}, Interface study ${c.studyScenes})</caption>`,
     `              <thead>`,
     `                <tr><th scope="col">ID</th><th scope="col">Group</th><th scope="col">Title</th><th scope="col">Description</th><th scope="col">Format</th><th scope="col">Duration</th><th scope="col">Files</th></tr>`,
     `              </thead>`,
@@ -346,7 +346,7 @@ function buildInstallBlock(entity) {
     `                <svg class="ico ico-check" viewBox="0 0 16 16" aria-hidden="true"><use href="#icon-check"/></svg>`,
     `              </button>`,
     `            </div>`,
-    `            <p class="path-meta">Pinned to commit ${escapeHtml(entity.pinnedCommitShort)} on main (includes all ${entity.counts.animatedStories} animated stories, ${entity.counts.agentSkills} skills, and the React-free ./catalog, ./html, and ./email entries).</p>`,
+    `            <p class="path-meta">Pinned to commit ${escapeHtml(entity.pinnedCommitShort)} on main. See the source at that commit for the included scenes and entry points.</p>`,
     `            ${INSTALL_END}`,
   ].join("\n");
 }
@@ -357,7 +357,7 @@ function injectHomeBlocks(html, entity, scenes, dateModified) {
   const jsonldBlock = `${JSONLD_START}\n  <script type="application/ld+json">${safeJson}</script>\n  ${JSONLD_END}`;
   let next = replaceBlock(html, JSONLD_START, JSONLD_END, jsonldBlock, "index.html");
   if (next.includes(NOSCRIPT_START) && next.includes(NOSCRIPT_END)) {
-    next = replaceBlock(next, NOSCRIPT_START, NOSCRIPT_END, buildNoscriptCatalog(scenes), "index.html");
+    next = replaceBlock(next, NOSCRIPT_START, NOSCRIPT_END, buildNoscriptCatalog(scenes, entity.counts), "index.html");
   }
   if (next.includes(INSTALL_START) && next.includes(INSTALL_END)) {
     next = replaceBlock(next, INSTALL_START, INSTALL_END, buildInstallBlock(entity), "index.html");
@@ -408,7 +408,7 @@ function buildIndexMd(entity, scenes, dateModified) {
     `- **${c.agentSkills}** MIT agent skills across ${c.skillFiles} Markdown files`,
     `- **${c.runtimeDependencies}** runtime dependencies in the engine (optional \`react >= 18\`, \`node >= 24\` for build and test)`,
     "",
-    "## Complete 28-illustration catalog",
+    `## Complete ${c.totalScenes}-illustration catalog`,
     "",
     "| ID | Key | Format | Title | Description | Rung | Holds | Duration | Beats |",
     "| --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |",
@@ -460,7 +460,7 @@ function buildIndexMd(entity, scenes, dateModified) {
     "python3 -m http.server 8095 --bind 127.0.0.1",
     "```",
     "",
-    `Open \`http://localhost:8095/\` for the interactive specimen sheet and \`/animation/lab.html\` for the 28-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](${entity.url}setup.md).`,
+    `Open \`http://localhost:8095/\` for the interactive specimen sheet and \`/animation/lab.html\` for the ${c.totalScenes}-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](${entity.url}setup.md).`,
     "",
     "## Contribute",
     "",
@@ -535,7 +535,7 @@ function buildSetupMd(entity, dateModified) {
     "python3 -m http.server 8095 --bind 127.0.0.1",
     "```",
     "",
-    "Then open `http://localhost:8095/` (all 28 scenes) or `http://localhost:8095/animation/lab.html` (filmstrip harness).",
+    `Then open \`http://localhost:8095/\` (all ${c.totalScenes} scenes) or \`http://localhost:8095/animation/lab.html\` (filmstrip harness).`,
     "",
     "## 3. Serve static SVG files from a same-origin path (Option A)",
     "",
@@ -693,11 +693,11 @@ function buildLlmsTxt(entity) {
     "## Start here",
     "",
     `- [Coding-agent setup guide (setup.md)](${entity.url}setup.md): Step-by-step install (pinned GitHub tarball), static SVG hosting, plain HTML / React / animation engine usage, verification, and troubleshooting.`,
-    `- [Homepage mirror (index.md)](${entity.url}index.md): Flattened Markdown copy of the landing page, verified counts, complete 28-illustration catalog, skills, and install commands.`,
+    `- [Homepage mirror (index.md)](${entity.url}index.md): Flattened Markdown copy of the landing page, verified counts, complete ${c.totalScenes}-illustration catalog, skills, and install commands.`,
     `- [Compare tools and FAQ (compare/index.md)](${entity.url}compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.`,
     `- [Full single-file docs (llms-full.txt)](${entity.url}llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.`,
-    `- [Interactive specimen sheet](${entity.url}): Live 28-scene browser with hover playback, Story Inspector, theme toggle, and Filled swatch picker.`,
-    `- [Animation lab](${entity.labUrl}): Deterministic 28-scene playback harness (?keys=...&theme=light|dark).`,
+    `- [Interactive specimen sheet](${entity.url}): Live ${c.totalScenes}-scene browser with hover playback, Story Inspector, theme toggle, and Filled swatch picker.`,
+    `- [Animation lab](${entity.labUrl}): Deterministic ${c.totalScenes}-scene playback harness (?keys=...&theme=light|dark).`,
     "",
     "## Core verified facts",
     "",
@@ -1404,7 +1404,7 @@ ${safeJson}
         <a href="#faq">FAQ</a>
         <a href="../setup.md">Setup for agents</a>
         <button type="button" class="theme-btn" id="compare-theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
-        <a class="btn btn-primary btn-sm" href="../#browse">Browse 28</a>
+        <a class="btn btn-primary btn-sm" href="../#browse">Browse ${entity.counts.totalScenes}</a>
       </nav>
     </div>
   </header>
@@ -1413,9 +1413,9 @@ ${safeJson}
     <section class="band band-0 hero" aria-labelledby="page-title">
       <div class="wrap">
         <h1 id="page-title">Compare Open Illustration with peer SVG and animation tools</h1>
-        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.handle)}) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
+        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.handle)}) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="../#browse">Browse all 28 scenes</a>
+          <a class="btn btn-primary" href="../#browse">Browse all ${entity.counts.totalScenes} scenes</a>
           <a class="btn btn-secondary" href="../setup.md">Setup for agents</a>
           <a class="btn btn-secondary" href="${escapeHtml(entity.codeRepository)}" target="_blank" rel="noopener">View on GitHub</a>
         </div>

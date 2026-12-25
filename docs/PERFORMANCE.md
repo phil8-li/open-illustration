@@ -28,15 +28,27 @@
 
 n = 1 for each, because a byte count does not vary. The default stays `svg`: a smaller default points to files that hosts of 0.1 may not have copied. The rig moved from page load to the first hover, so a page where nobody hovers loads 15,237 bytes less, and a page with a hover loads 2,916 bytes more. Of the website's gain, 26,912 bytes come from its redesign and 69,524 from smaller fonts and later loading.
 
+### With the master already in the page
+
+Measured after the table above, with Node.js 24.23.0 and Chrome 159.0.8154.112 on Linux, one new page for each row. The scene is `ink/welcome` at 224 px. Bytes are the gzipped size of each file that the first hover asks for. The second hover asks for nothing.
+
+| Picture in the slot | Requests for the master | Requests on the first hover | Bytes on the first hover |
+| --- | --- | --- | --- |
+| `mask`, `picture`, `svg` (`<use>`) | 1 | 5 | 66,440 |
+| The master, inline | 0 | 4 | 35,120 |
+| Inline, but optimized, with one digit changed, or of another scene | 1 | 5 | 66,440 |
+
+`./animation/lazy` is 11,951 bytes, so page load and first hover together are 78,391 bytes — 99 bytes below 0.2.0 and 183 bytes under the 78,574-byte budget. Compact topology JSON offsets the inline-master verification and race-guard logic. [Motion](MOTION.md#when-the-master-is-already-in-the-page) says when an inline picture counts as the master.
+
 ## What an import costs
 
-| Entry | Before | After | Budget | Minified alone, after |
-| --- | --- | --- | --- | --- |
-| `./html` | 5,664 | 6,359 | 6,500 | 4,363 |
-| `./email` | 7,021 | 7,682 | 7,700 | 3,929 |
-| `./react`, without React | 7,568 | 8,544 | 8,600 | 4,479 |
-| `./catalog` | 4,171 | 8,747 | 9,000 | 6,364, or 3,037 for `selectIllustrationVariant` only |
-| `./animation/lazy` | 27,257 | 12,020 | 14,000 | 6,925 |
+| Entry | 0.1 | Current (30 ink scenes) | Budget (`test/size.test.mjs`) |
+| --- | --- | --- | --- |
+| `./html` | 5,664 | 6,480 | 6,675 |
+| `./email` | 7,021 | 7,803 | 7,855 |
+| `./react`, without React | 7,568 | 8,843 | 9,108 |
+| `./catalog` | 4,171 | 9,649 | 9,940 |
+| `./animation/lazy` | 27,257 | 11,951 | 12,109 |
 
 `test/size.test.mjs` fails when an entry is more than 3% larger, and most limits are lower. Run it with `node --test test/size.test.mjs`. The last column is esbuild with one import and code splitting.
 
@@ -61,6 +73,16 @@ Times, before and after in turns, three times each, so that the load hits both s
 
 The player did not get faster or slower. 100 scenes at once miss 60 frames a second before and after: it is software painting in a browser without a graphics card. The script time misses its budget of 0.9 ms on both sides in these runs, at a load average of 126 to 165. At a load average of 42 before and 189 after it was 0.7 and 0.6 ms, one run each. Nobody measured it on a quiet machine or on a phone.
 
+Changes of state, from `--only stateTransitions`: 100 in a fixed order and 100 in a random order with a fixed seed. Each one goes through loading, a failure, Retry and an outcome, with late, missing and wrong files.
+
+| Metric | Result | Budget |
+| --- | --- | --- |
+| Layout shift score that illustrations cause | 0 | 0 |
+| Late scenes that cover a newer picture | 0 | 0 |
+| Announcements for each change of state | 1 | 1 |
+
+Longer and shorter text moves the cards below it, and the suite counts those shifts apart.
+
 ## What a maintainer waits for
 
 | Metric | n | Before, median | After, median (largest) | Budget |
@@ -80,6 +102,7 @@ These commands are in the repository and need no other tool. The browser command
 node --test test/size.test.mjs                                           # imports
 node scripts/verify-browser-cdp.mjs --only firstPaintBytes,liveSite,stage # one scene, the website, layout on hover
 node scripts/verify-browser-cdp.mjs --only soak --cycles 10000           # nodes, listeners, heap
+node scripts/verify-browser-cdp.mjs --only stateTransitions              # requests on the first hover, changes of state
 /usr/bin/time -p npm run assets:verify                                   # proof: add user and sys
 ```
 

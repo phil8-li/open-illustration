@@ -59,8 +59,8 @@
       "@type": "SoftwareApplication",
       "@id": "https://phil8-li.github.io/open-illustration/#open-illustration",
       "name": "Open Illustration",
-      "description": "Open Illustration by Haoyang (Phil) Li: 28 MIT-licensed editable SVG scenes, 23 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
-      "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 28 editable SVG scenes across Command Space Ink (23 transparent currentColor fude-ink scenes with 23 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.",
+      "description": "Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
+      "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 35 editable SVG scenes across Command Space Ink (30 transparent currentColor fude-ink scenes with 30 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Open-source SVG illustration library",
       "operatingSystem": "Cross-platform (web browsers, macOS, Linux, Windows)",
@@ -77,12 +77,12 @@
       "downloadUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab",
       "codeRepository": "https://github.com/phil8-li/open-illustration",
       "featureList": [
-        "28 editable SVG illustrations: 23 Command Space Ink scenes, 4 archived Command Space Filled compositions, and 1 mobile interface study",
+        "35 editable SVG illustrations: 30 Command Space Ink scenes, 4 archived Command Space Filled compositions, and 1 mobile interface study",
         "Transparent currentColor fude-ink SVGs (1448 x 1086, 4:3, evenodd paths) that adapt automatically to light and dark surfaces",
-        "23 matching PNG masters with SHA-256 checksum provenance verified by npm test",
-        "23 lossless ink topology JSON maps preserving 3,575 subpaths across 1,064 atomic islands",
+        "30 matching PNG masters with SHA-256 checksum provenance verified by npm test",
+        "30 lossless ink topology JSON maps preserving 3,858 subpaths across 1,186 atomic islands",
         "Zero-dependency single-clock SVG animation engine (player.mjs, physics.mjs, svg-rig.mjs) driving WAAPI transforms, reveal clips, and luminance masks in lockstep",
-        "28 interactive hover and click animation stories (97 beats, 1,080 to 1,760 ms) with 50 ms hover intent, 1.4x reverse on leave, and unmodified static SVG rest state",
+        "35 interactive hover and click animation stories (118 beats, 1,080 to 1,760 ms) with 50 ms hover intent, 1.4x reverse on leave, and unmodified static SVG rest state",
         "Automatic prefers-reduced-motion shutdown plus explicit static mode support",
         "4 archived theme-aware filled color compositions driven by --workspace-theme-color with CSS Color 5 relative oklch and oklab mixing",
         "React-free ./catalog, ./html, and ./email entries plus optional React 18+ subpath exports (./react, ./react/filled) and ./animation/lazy with TypeScript declarations and enforced micro-spot vs non-micro sizing",
@@ -104,7 +104,7 @@
       "@type": "SoftwareSourceCode",
       "@id": "https://phil8-li.github.io/open-illustration/#source-code",
       "name": "Open Illustration",
-      "description": "Open Illustration by Haoyang (Phil) Li: 28 MIT-licensed editable SVG scenes, 23 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
+      "description": "Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
       "codeRepository": "https://github.com/phil8-li/open-illustration",
       "programmingLanguage": [
         "TypeScript",
@@ -168,7 +168,7 @@
           "name": "What is Open Illustration?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 28 editable SVG scenes, 23 matching PNG masters, 23 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills."
+            "text": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 35 editable SVG scenes, 30 matching PNG masters, 30 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills."
           }
         },
         {
@@ -192,7 +192,7 @@
           "name": "What artwork and capabilities are included?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The catalog contains 28 scenes across three groups: 23 active Command Space Ink monochrome fude-ink scenes (2 micro-spot, 16 compact, 5 canvas) with 23 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story."
+            "text": "The catalog contains 35 scenes across three groups: 30 active Command Space Ink monochrome fude-ink scenes (5 micro-spot, 20 compact, 5 canvas) with 30 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story."
           }
         },
         {
@@ -200,7 +200,7 @@
           "name": "How do the animation engine and reduced motion work?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
+            "text": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (11) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
           }
         },
         {
@@ -248,7 +248,7 @@
           "name": "How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open Illustration is much smaller than galleries like unDraw or Storyset (28 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
+            "text": "Open Illustration is much smaller than galleries like unDraw or Storyset (35 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
           }
         },
         {
@@ -728,7 +728,7 @@
         <a href="#faq">FAQ</a>
         <a href="../setup.md">Setup for agents</a>
         <button type="button" class="theme-btn" id="compare-theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
-        <a class="btn btn-primary btn-sm" href="../#browse">Browse 28</a>
+        <a class="btn btn-primary btn-sm" href="../#browse">Browse 35</a>
       </nav>
     </div>
   </header>
@@ -737,9 +737,9 @@
     <section class="band band-0 hero" aria-labelledby="page-title">
       <div class="wrap">
         <h1 id="page-title">Compare Open Illustration with peer SVG and animation tools</h1>
-        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
+        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 35 editable scenes, 30 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="../#browse">Browse all 28 scenes</a>
+          <a class="btn btn-primary" href="../#browse">Browse all 35 scenes</a>
           <a class="btn btn-secondary" href="../setup.md">Setup for agents</a>
           <a class="btn btn-secondary" href="https://github.com/phil8-li/open-illustration" target="_blank" rel="noopener">View on GitHub</a>
         </div>
@@ -787,7 +787,7 @@
             </tr>
             <tr>
               <th scope="row">Catalog vs format</th>
-              <td class="col-oi">28 fixed scenes + skills to author more</td>
+              <td class="col-oi">35 fixed scenes + skills to author more</td>
               <td>Large hosted gallery of standalone scenes</td>
               <td>Modular body, pose, and expression parts</td>
               <td>Static scene gallery and Blush integration</td>
@@ -871,7 +871,7 @@
         <div class="fit-grid">
         <article class="fit-cell">
           <h3>You want monochrome artwork that follows light and dark themes automatically</h3>
-          <p>All 23 Command Space Ink SVGs are transparent path-only drawings using fill=&quot;currentColor&quot; with zero opaque white patches, and delivery: &quot;mask&quot; applies the same currentColor rule to 4.5 KB lossless WebP variants.</p>
+          <p>All 30 Command Space Ink SVGs are transparent path-only drawings using fill=&quot;currentColor&quot; with zero opaque white patches, and delivery: &quot;mask&quot; applies the same currentColor rule to 4.5 KB lossless WebP variants.</p>
         </article>
         <article class="fit-cell">
           <h3>You want hover and click motion with zero runtime packages</h3>
@@ -953,10 +953,10 @@
             <tr>
               <th scope="row">Command Space Ink</th>
               <td>Active</td>
-              <td>23 scenes</td>
+              <td>30 scenes</td>
               <td>1448 x 1086 (4:3)</td>
               <td>Transparent &lt;g id=&quot;ink&quot; fill=&quot;currentColor&quot;&gt;</td>
-              <td>23 stories (20 Rung 1, 3 Rung 2)</td>
+              <td>30 stories (27 Rung 1, 3 Rung 2)</td>
             </tr>
             <tr>
               <th scope="row">Command Space Filled</th>
@@ -995,7 +995,7 @@
               <th scope="row"><code>./catalog</code></th>
               <td><code>./dist/ink-catalog.js (+ .d.ts)</code></td>
               <td>Any JS runtime, no React</td>
-              <td>Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor</td>
+              <td>Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), explicit state resolver (illustrationStates, resolveStateIllustration), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor</td>
             </tr>
             <tr>
               <th scope="row"><code>./html</code></th>
@@ -1013,7 +1013,7 @@
               <th scope="row"><code>./react</code></th>
               <td><code>./dist/ink.js (+ .d.ts)</code></td>
               <td>React 18+ (optional peer)</td>
-              <td>Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers</td>
+              <td>Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers</td>
             </tr>
             <tr>
               <th scope="row"><code>./react/filled</code></th>
@@ -1025,7 +1025,7 @@
               <th scope="row"><code>./animation</code></th>
               <td><code>./animation/index.mjs (+ .d.mts)</code></td>
               <td>Browser ES modules, zero deps</td>
-              <td>storyList and storiesByKey barrel for all 28 animation stories</td>
+              <td>storyList and storiesByKey barrel for all 35 animation stories</td>
             </tr>
             <tr>
               <th scope="row"><code>./animation/lazy</code></th>
@@ -1142,7 +1142,7 @@
         <div class="qa-list">
         <article class="qa-item">
           <h3>What is Open Illustration?</h3>
-          <p class="qa-a">Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 28 editable SVG scenes, 23 matching PNG masters, 23 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.</p>
+          <p class="qa-a">Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 35 editable SVG scenes, 30 matching PNG masters, 30 lossless topology JSON maps, a zero-dependency interactive hover animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.</p>
         </article>
         <article class="qa-item">
           <h3>What problems does Open Illustration solve?</h3>
@@ -1154,11 +1154,11 @@
         </article>
         <article class="qa-item">
           <h3>What artwork and capabilities are included?</h3>
-          <p class="qa-a">The catalog contains 28 scenes across three groups: 23 active Command Space Ink monochrome fude-ink scenes (2 micro-spot, 16 compact, 5 canvas) with 23 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story.</p>
+          <p class="qa-a">The catalog contains 35 scenes across three groups: 30 active Command Space Ink monochrome fude-ink scenes (5 micro-spot, 20 compact, 5 canvas) with 30 PNG masters, 4 archived Command Space Filled color compositions with editable React TSX source, and 1 fixed light-mode mobile interface study. Every scene includes an interactive animation story.</p>
         </article>
         <article class="qa-item">
           <h3>How do the animation engine and reduced motion work?</h3>
-          <p class="qa-a">Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.</p>
+          <p class="qa-a">Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (11) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.</p>
         </article>
         <article class="qa-item">
           <h3>How do illustrations adapt to light mode, dark mode, and brand colors?</h3>
@@ -1182,7 +1182,7 @@
         </article>
         <article class="qa-item">
           <h3>How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?</h3>
-          <p class="qa-a">Open Illustration is much smaller than galleries like unDraw or Storyset (28 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library.</p>
+          <p class="qa-a">Open Illustration is much smaller than galleries like unDraw or Storyset (35 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library.</p>
         </article>
         <article class="qa-item">
           <h3>How can I contribute a fix, scene, or animation story?</h3>

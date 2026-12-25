@@ -1,7 +1,7 @@
 # Open Illustration Animation Engine Contract
 
 Every animated illustration is one self-contained ES module (`export default { ... }`) stored beside its style under `animation/stories/<name>.mjs`:
-- Ink (23): `styles/command-space-ink/animation/stories/<name>.mjs`
+- Ink (30): `styles/command-space-ink/animation/stories/<name>.mjs`
 - Filled (4): `styles/command-space-filled/animation/stories/<name>.mjs`
 - Interface study (1): `styles/interface-studies/animation/stories/<name>.mjs`
 
@@ -14,7 +14,7 @@ For the full Disney 12-principles choreography guide, rigging patterns, and film
 | `player.mjs` | with the page | `IllustrationMotionPlayer`, `IllustrationRun`, the clock and every start and stop rule |
 | `timeline.mjs` | with the page | easing curves and keyframe sampling |
 | `cache.mjs` | with the page | the bounded cache for files and stories |
-| `svg-rig.mjs` | when a pointer enters | builds the stage and lays it over the host's picture (`stage.layOver`; a stage without it takes the picture's place in the layout) |
+| `svg-rig.mjs` | when a pointer enters | builds the stage and lays it over the host's picture (`stage.layOver`; a stage without it takes the picture's place in the layout). `buildStage(story, { baseUrl, picture })` takes the path of an ink scene from `picture` if that is the unchanged master, else it loads the file |
 | `physics.mjs` | with the rig or a story | springs, arcs and joint solvers; re-exports `timeline.mjs`, so stories need one import |
 
 The player never removes, moves or renames the host's picture. A story changes only the stage that it receives, never the slot or the picture. What a host can expect is in [docs/MOTION.md](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md).

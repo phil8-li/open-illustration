@@ -7,7 +7,6 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 
 import {
-  illustrationAliases,
   illustrationNames,
   illustrationFormatFor,
   illustrationVariantWidths,
@@ -180,7 +179,7 @@ const tree = node => {
 test("every call that the previous release accepted gives the same HTML, mail and React output", () => {
   const actual = {}
   let calls = 0
-  for (const name of [...illustrationNames, ...Object.keys(illustrationAliases)]) {
+  for (const name of Object.keys(RELEASED)) {
     const digests = {}
     const add = (group, options, render) => {
       digests[group] ??= createHash("sha256")
