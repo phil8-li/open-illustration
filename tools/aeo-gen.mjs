@@ -9,6 +9,7 @@
  *   - index.md
  *   - setup.md
  *   - llms.txt
+ *   - llms-full.txt
  *   - compare/index.html
  *   - compare/index.md
  *   - robots.txt
@@ -676,6 +677,7 @@ function buildLlmsTxt(entity) {
     `- [Coding-agent setup guide (setup.md)](${entity.url}setup.md): Step-by-step install (pinned GitHub tarball), static SVG hosting, plain HTML / React / animation engine usage, verification, and troubleshooting.`,
     `- [Homepage mirror (index.md)](${entity.url}index.md): Flattened Markdown copy of the landing page, verified counts, complete 28-illustration catalog, skills, and install commands.`,
     `- [Compare tools and FAQ (compare/index.md)](${entity.url}compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.`,
+    `- [Full single-file docs (llms-full.txt)](${entity.url}llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.`,
     `- [Interactive specimen sheet](${entity.url}): Live 28-scene browser with hover playback, Story Inspector, theme toggle, and Filled swatch picker.`,
     `- [Animation lab](${entity.labUrl}): Deterministic 28-scene playback harness (?keys=...&theme=light|dark).`,
     "",
@@ -721,6 +723,32 @@ function buildLlmsTxt(entity) {
     "## Sibling repositories",
     "",
     ...entity.siblings.map((sb) => `- [${sb.name}](${sb.url}): ${sb.role}`),
+    "",
+  ].join("\n");
+}
+
+function buildLlmsFullTxt(entity, dateModified, indexMd, setupMd, compareMd) {
+  return [
+    `# ${entity.name} — Complete Documentation`,
+    "",
+    `> Single-file AI reference combining index.md, setup.md, and compare/index.md for ${entity.name} (${entity.packageName}, v${entity.softwareVersion}, ${entity.licenseName} License).`,
+    "",
+    `- **Canonical website:** ${entity.url}`,
+    `- **Source repository:** ${entity.codeRepository}`,
+    `- **Concise index:** ${entity.url}llms.txt`,
+    `- **Last updated:** ${dateModified}`,
+    "",
+    "---",
+    "",
+    indexMd.trimEnd(),
+    "",
+    "---",
+    "",
+    setupMd.trimEnd(),
+    "",
+    "---",
+    "",
+    compareMd.trimEnd(),
     "",
   ].join("\n");
 }
@@ -886,6 +914,7 @@ function buildCompareHtml(entity, dateModified) {
   <meta name="twitter:description" content="${escapeHtml(desc)}">
   <meta name="twitter:image" content="${escapeHtml(entity.ogImage)}">
   <meta name="twitter:image:alt" content="${escapeHtml(entity.ogImageAlt)}">
+  <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" href="../site/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../site/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../site/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -1564,6 +1593,7 @@ ${faqHtml}
       sync();
     })();
   </script>
+  <script type="module">const t=()=>import("../site/track.js").then(m=>m.initTracking?.()).catch(()=>{});document.readyState==="complete"?t():addEventListener("load",t,{once:true});</script>
 </body>
 </html>
 `;
@@ -1686,6 +1716,7 @@ function buildSitemapXml(entity, fallbackDate) {
     { loc: `${entity.url}compare/index.md`, lastmod },
     { loc: `${entity.url}setup.md`, lastmod },
     { loc: `${entity.url}llms.txt`, lastmod },
+    { loc: `${entity.url}llms-full.txt`, lastmod },
     { loc: entity.labUrl, lastmod },
   ];
 
@@ -1732,13 +1763,17 @@ function run() {
   }
 
   const nextIndex = injectHomeBlocks(rawIndex, entity, scenes, dateModified);
+  const indexMd = buildIndexMd(entity, scenes, dateModified);
+  const setupMd = buildSetupMd(entity, dateModified);
+  const compareMd = buildCompareMd(entity, dateModified);
   const outputs = [
     [INDEX_PATH, nextIndex],
-    [path.join(ROOT, "index.md"), buildIndexMd(entity, scenes, dateModified)],
-    [path.join(ROOT, "setup.md"), buildSetupMd(entity, dateModified)],
+    [path.join(ROOT, "index.md"), indexMd],
+    [path.join(ROOT, "setup.md"), setupMd],
     [path.join(ROOT, "llms.txt"), buildLlmsTxt(entity)],
+    [path.join(ROOT, "llms-full.txt"), buildLlmsFullTxt(entity, dateModified, indexMd, setupMd, compareMd)],
     [path.join(ROOT, "compare", "index.html"), buildCompareHtml(entity, dateModified)],
-    [path.join(ROOT, "compare", "index.md"), buildCompareMd(entity, dateModified)],
+    [path.join(ROOT, "compare", "index.md"), compareMd],
     [path.join(ROOT, "robots.txt"), buildRobotsTxt(entity)],
     [path.join(ROOT, "sitemap.xml"), buildSitemapXml(entity, dateModified)],
   ];

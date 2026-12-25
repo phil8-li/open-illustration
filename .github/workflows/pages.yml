@@ -48,9 +48,11 @@ jobs:
           mkdir -p "$STAGE"
           rsync -a \
             --include '/index.html' \
+            --include '/favicon.ico' \
             --include '/index.md' \
             --include '/setup.md' \
             --include '/llms.txt' \
+            --include '/llms-full.txt' \
             --include '/robots.txt' \
             --include '/sitemap.xml' \
             --include '/LICENSE' \
@@ -86,6 +88,7 @@ jobs:
             --exclude '/dist/**' \
             --exclude '/scripts/**' \
             --exclude '/tools/**' \
+            --exclude '/docs/**' \
             --exclude '/test/**' \
             --exclude '/node_modules/**' \
             --exclude '/.local/**' \
