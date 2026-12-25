@@ -258,187 +258,187 @@
       "type": "text/javascript"
     },
     "command-space-ink/animation/topology/add-note-micro.json": {
-      "bytes": 2689,
+      "bytes": 1242,
       "from": "command-space-ink/artwork/add-note-micro-v2.svg",
       "fromSha256": "f200206d33fb42f85850dc0880b4cb1223f82d5e6f407ece43577226d407c03f",
       "role": "topology",
-      "sha256": "98eaf85ff3e4cf800f516b9722ae1f19dea2103920389aa89268b3993ae3ecc7",
+      "sha256": "e8f6a59b49b68fc86f803be92a6113e87bbeeb162a7873efea3897dfc994e0df",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/artifacts.json": {
-      "bytes": 8745,
+      "bytes": 3904,
       "from": "command-space-ink/artwork/artifacts-v3.svg",
       "fromSha256": "aff152cd6d3b2cec47bdc2cae66b7a3a2c5e2667b1f8f91ddaf63628a1143815",
       "role": "topology",
-      "sha256": "77825dc78fb0bb22b469d85ed0db34d9a2667f90b03b35f8335a2e2e1e25fbbd",
+      "sha256": "8b8064fc193791c4f064e7dbcabb600be2fcbec5dac531e84962cdf4284fc55c",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/automations-canvas.json": {
-      "bytes": 14674,
+      "bytes": 6516,
       "from": "command-space-ink/artwork/automations-canvas-v2.svg",
       "fromSha256": "472e8f98dd88ae8ab8f2e0c3cc5f0c8d0e514e6a01dece7dc71bea27445131f4",
       "role": "topology",
-      "sha256": "3cfebdc51bd8d5df6cbafed8fceadff35641fe0a4c297dfe8c997063f1b5a898",
+      "sha256": "82ecfbe40e346b15cffd4ecc75a4334964f58cc6be64234699516ed670066fd6",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/automations.json": {
-      "bytes": 30343,
+      "bytes": 13681,
       "from": "command-space-ink/artwork/automations-v3.svg",
       "fromSha256": "846355274878ee35dc0f3302952034aefabbd0885ff38fedc0da87d1c79e2906",
       "role": "topology",
-      "sha256": "1fc3241193aee94155cb8adab4de52c0bd5eb672b8985e21bbc609e40a2140f8",
+      "sha256": "f7f44c7db28bee242bc2b452d47712dba828f1f78019a0439ae43b7a65ab1f7f",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/chats-canvas.json": {
-      "bytes": 22258,
+      "bytes": 9961,
       "from": "command-space-ink/artwork/chats-canvas-v2.svg",
       "fromSha256": "2a6b079ec3d3faa69d65775e701c5121276f87ed3fb5057ed7cd7b4cf0d194e1",
       "role": "topology",
-      "sha256": "3dd7c7343402a7a9f46fab5fe7b354bc0b310e0e1ce834c558aff44e8be519ab",
+      "sha256": "25f51200eb05976b0853c2caa12d1a275046e2d81aaa3d57a0e71d7d099008f4",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/chats.json": {
-      "bytes": 7028,
+      "bytes": 3014,
       "from": "command-space-ink/artwork/chats-v3.svg",
       "fromSha256": "82a75a377cc7e02e0ff903799fbff97f2cefe4195506375947eef5416d4313af",
       "role": "topology",
-      "sha256": "2a060b5581d0173a123e5250dc992217297bb7440ed1ed8a376d57977ba394bc",
+      "sha256": "04f5a93f3ee86eba59a1169a7a49e3b33fc3c6f7475cd90f20f54403ab7b2f47",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/collaboration.json": {
-      "bytes": 8801,
+      "bytes": 3870,
       "from": "command-space-ink/artwork/collaboration-v3.svg",
       "fromSha256": "b10fac63e776d3c07500db8e324edabf1d134074b3a9fb44641d3121d134fbee",
       "role": "topology",
-      "sha256": "ebd714a491784876f1196a776b3822b7056d6a3885a4b65be3cb92464eab087c",
+      "sha256": "204b4a77a2afca2c27e15ddcde04e433098b4a4bf07718935483610e3f50c3f8",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/context.json": {
-      "bytes": 16560,
+      "bytes": 7394,
       "from": "command-space-ink/artwork/context-v3.svg",
       "fromSha256": "9a6adc6676d49df4f282568e87308c04f7de08bb8961c90e00440733f0b2364a",
       "role": "topology",
-      "sha256": "6f9dac6bf437a740e7cfdd3a2fe0ac796937097ae6f20dbac64a97d5b4ac4072",
+      "sha256": "dc5f747c5ad00e7bd522c5caa31b63aab536bec138fc6dcb75c22280c28a3dd6",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/document-writing.json": {
-      "bytes": 9525,
+      "bytes": 4263,
       "from": "command-space-ink/artwork/document-writing-v1.svg",
       "fromSha256": "37a6f6413d9fa1a4f24d4dcc417bc21e454c25247a4ae9123c6f63c6cf521c57",
       "role": "topology",
-      "sha256": "b353aba77d6dbf464ef7ac910a741f762dcaee5f67b62d3421bd1d856d741696",
+      "sha256": "a20898bc3a6bbae06aed285f64723fcccec13cd34fd2002d214833d9156740bc",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/first-project-micro.json": {
-      "bytes": 5701,
+      "bytes": 2476,
       "from": "command-space-ink/artwork/first-project-micro-v2.svg",
       "fromSha256": "9c95501a787fd2cc959b9e356ecbcf591f2a1a3a546d716e139bbb6da1d99662",
       "role": "topology",
-      "sha256": "af3988e8f20041d48fba8650e243f81e03013d66a9e2680cfc76c456e8c1230e",
+      "sha256": "6c7ee03ab9c7bd4ddec8ca01575c9ad3e1ef79b945d9137ce8910dbc39ec214d",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/first-project.json": {
-      "bytes": 9711,
+      "bytes": 4292,
       "from": "command-space-ink/artwork/first-project-v3.svg",
       "fromSha256": "ec2f7ce2e74bd5a3dabfdbbc7ee254478c205c0a6d693e9dd33a25a24a0787c9",
       "role": "topology",
-      "sha256": "987d0b7d866962c7517735cefb0523b3f2c57f2b7097c850f37470629de1b314",
+      "sha256": "d94c09b528df690f4af4a92938b0f4cf27cf3a06897cbbd8d8ea83b1bbffa9a6",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/legal-work.json": {
-      "bytes": 10502,
+      "bytes": 4749,
       "from": "command-space-ink/artwork/legal-work-v1.svg",
       "fromSha256": "6fb64fbcb114f8ea6012f0e78330f3f505bb892c3c3b307ed42360b33a478a4e",
       "role": "topology",
-      "sha256": "05e67a91575d8a637cc77484cb9265864ff6ca554db656fbd51304a961e4d406",
+      "sha256": "21ed2e17a4b501ed3a968304874885e4c9511821a4901551d32d11ce69b6ed2b",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/memory.json": {
-      "bytes": 22534,
+      "bytes": 10024,
       "from": "command-space-ink/artwork/memory-v3.svg",
       "fromSha256": "a3ff16d91ce7b9734420c107000fc841f023c1508c8fe0b48392cf359d8adc93",
       "role": "topology",
-      "sha256": "26c1d57767dd39b48f8c38d02072c32b9b770cf59092579ccb16e905a60966e3",
+      "sha256": "d698eac8e2c675a5e839af0af2e58b982ce05e3038d92fecb689f1cd86a69a63",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/note-taking.json": {
-      "bytes": 7336,
+      "bytes": 3351,
       "from": "command-space-ink/artwork/note-taking-v1.svg",
       "fromSha256": "05dcba1867033285233098d777a29b133da89b8676ccff6b6940a43e983b4a26",
       "role": "topology",
-      "sha256": "1fbdcd0f477dfa322ebc11433d4ae4ace60ab24d9dce3fb3e7765b6d5f7d8125",
+      "sha256": "48b54309d37fd44e0d1a4ccce6fb5050f5d356554b201e6fc5a4eb2d56623ba0",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/notifications-canvas.json": {
-      "bytes": 21874,
+      "bytes": 9854,
       "from": "command-space-ink/artwork/notifications-canvas-v2.svg",
       "fromSha256": "4e70cbe9b25d1e855268611396b11bfe08a4a4d0069b09b4ed8920f3b6bfd57c",
       "role": "topology",
-      "sha256": "91fadad77d655ca774ea1e4af99e4cfb8001867216131908582fda9ec7963496",
+      "sha256": "dd9c20581692d22168e5fba73adcef265b8cfa1eedb7d3c1f28ce8ba5878e017",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/notifications.json": {
-      "bytes": 11099,
+      "bytes": 5050,
       "from": "command-space-ink/artwork/notifications-v3.svg",
       "fromSha256": "456d3210f4cfb1b5c3a9f3bd4586891269da3d0251912487a1a62cc8b655e91d",
       "role": "topology",
-      "sha256": "7a8747dc0affe7ce30cd3121dcac91779aef88b934c250932881863a048dbfb4",
+      "sha256": "1142a114c5f7f8a2df90dae01acdc28148cf10156668b3e79dd667cbf9619969",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/recents-canvas.json": {
-      "bytes": 24634,
+      "bytes": 11153,
       "from": "command-space-ink/artwork/recents-canvas-v2.svg",
       "fromSha256": "7172b607506b1ec5bfe54140faf0741872d0be5ad20cd526073b54cbce8b3aec",
       "role": "topology",
-      "sha256": "574bfb841b918e7a8e1d4f5fad4fdd9685967a9143d41ff84c50ce86acad4614",
+      "sha256": "97ee3aad68171cf39535469f83041de1d8dcde10c905aa4fba81ae0a4639d619",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/recents.json": {
-      "bytes": 13250,
+      "bytes": 5823,
       "from": "command-space-ink/artwork/recents-v3.svg",
       "fromSha256": "1a3c95bdd7cf0f2bcff488921814eaac951049d9be3973d6e656d9c8cba1b676",
       "role": "topology",
-      "sha256": "befcdaf4258a9a3da3afeda8756f29a2a5525501d95b0d603e8887fce9d6a047",
+      "sha256": "e85e21d5a3f1d28e243f0d6b1aae2c925c7e05b4c9fc199f8a55e3a2837846b8",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/share.json": {
-      "bytes": 15564,
+      "bytes": 6873,
       "from": "command-space-ink/artwork/share-v3.svg",
       "fromSha256": "0239d54d8a73bfb49434d2e294a1bd06f54ffadc5267f27b33c407925aa03e94",
       "role": "topology",
-      "sha256": "f54843f111b132ee4144f2add08731e5e2ddb31a5d20eee77fe9d7615ef67124",
+      "sha256": "ed027551988d099379c79acfdf467fefffd225768f7b23db326c2d73d19c9e19",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/sign-in.json": {
-      "bytes": 5683,
+      "bytes": 2498,
       "from": "command-space-ink/artwork/sign-in-v3.svg",
       "fromSha256": "a81e44d5cb18540698488c07ad164c2b32487bcf39f0befc158d58bf95b057eb",
       "role": "topology",
-      "sha256": "9eb0fe33b46db7c79492f973298b16442c66b24a71b170e1a994a62621c9ce49",
+      "sha256": "6b997a563f12e06425650526beedc1c2fa1d842f472c69c215d4c9aeb5b13141",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/team.json": {
-      "bytes": 10778,
+      "bytes": 4764,
       "from": "command-space-ink/artwork/team-v3.svg",
       "fromSha256": "9e65751ed7761c6573d46d3aa386b1b8758234f12ee2c1a444ef29a17a4389a6",
       "role": "topology",
-      "sha256": "dd76b7975540b9d5139dd224a73b91c57dd8d0fd3b2f07a289e3e498a3755639",
+      "sha256": "de139da2a66cab29f6554041b6f00dfea522d08d4fa27bcbb4a4092783154631",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/welcome-canvas.json": {
-      "bytes": 44852,
+      "bytes": 20277,
       "from": "command-space-ink/artwork/welcome-canvas-v2.svg",
       "fromSha256": "2e8107becd5c2ea165b43a11d4879a9683f33e064ea82ed30d6e4ee46b50479c",
       "role": "topology",
-      "sha256": "9fb8b02a168beeb8cba88959afaea3ac321616f903a80177b88492c650391ca9",
+      "sha256": "814044b25041ec2805e6a672747385266bcc77070eaeceab43929d2172d6447e",
       "type": "application/json"
     },
     "command-space-ink/animation/topology/welcome.json": {
-      "bytes": 21450,
+      "bytes": 9536,
       "from": "command-space-ink/artwork/welcome-v3.svg",
       "fromSha256": "d9377253770506b5e9c0077327a53b28294e106e438214c4ad01265b020f463c",
       "role": "topology",
-      "sha256": "7bc2e57ba147b439dbb06bec12e81d8728ea8787bf73a309af4191333179b064",
+      "sha256": "5f0bcb2a4efded385bdc6de542800fdd7d105401aa23de46f2e4ffaaa7ed07dc",
       "type": "application/json"
     },
     "command-space-ink/artwork/add-note-micro-v2.png": {

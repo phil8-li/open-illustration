@@ -1,4 +1,4 @@
-// Open Illustration landing page & 28-scene interactive browser.
+// Open Illustration landing page & interactive scene browser.
 // Zero dependencies, strictly relative paths for GitHub Pages subpath safety.
 // Reuses ../animation/engine/player.mjs directly with lazy per-story ESM loading.
 
@@ -37,6 +37,11 @@ async function fetchSvgText(url) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.text();
       })
+      .then((text) => {
+        // A server can answer a missing file with a page and status 200. That page must not stay in the cache.
+        if (!/^\s*<svg/i.test(text)) throw new Error(`Not an SVG: ${url}`);
+        return text;
+      })
       .catch((err) => {
         svgTextCache.delete(url);
         throw err;
@@ -73,9 +78,9 @@ const FORMAT_LABELS = {
 };
 
 const INK_GROUPS = [
-  { format: "micro-spot", title: "Micro-spot", meta: "2 · 64 × 48", gridClass: "gallery" },
-  { format: "compact", title: "Compact", meta: "16 · 4:3", gridClass: "gallery" },
-  { format: "canvas", title: "Canvas", meta: "5 · 520 × 390", gridClass: "gallery gallery--canvas" },
+  { format: "micro-spot", title: "Micro-spot", meta: "64 × 48", gridClass: "gallery" },
+  { format: "compact", title: "Compact", meta: "4:3", gridClass: "gallery" },
+  { format: "canvas", title: "Canvas", meta: "520 × 390", gridClass: "gallery gallery--canvas" },
 ];
 
 const FILLED_ITEMS = [
@@ -216,11 +221,21 @@ function renderLoadFailures() {
   const msg = document.querySelector("#browse-error-msg");
   if (!panel || !msg) return;
   if (loadFailures.size === 0) {
+    const hadFocus = panel.contains(document.activeElement);
     panel.hidden = true;
+    if (hadFocus) focusHeading(document.querySelector("#browse-heading"));
     return;
   }
-  msg.textContent = [...loadFailures.values()].join(" ");
-  panel.hidden = false;
+  // The panel is an alert: writing the same text again would read it out again.
+  const text = [...loadFailures.values()].join(" ");
+  if (msg.textContent !== text) msg.textContent = text;
+  if (panel.hidden) panel.hidden = false;
+}
+
+function focusHeading(heading) {
+  if (!heading) return;
+  heading.setAttribute("tabindex", "-1");
+  heading.focus({ preventScroll: true });
 }
 
 function reportFailure(id, message) {
@@ -372,32 +387,46 @@ function makeSlotPlaceholder() {
   return ph;
 }
 
-function renderSlotError(slot, { label = "Artwork unavailable", onRetry = null } = {}) {
+/**
+ * Show an error in a slot. It is no live region: many slots can fail at once, and `#live-status` speaks for all of them.
+ * `onRetry` is the only way to load again, and gives true when the artwork is there. It never sits inside another button.
+ */
+function renderSlotError(slot, { label = "Artwork unavailable", title = "", onRetry = null } = {}) {
   if (!slot) return;
+  const hadFocus = slot.contains(document.activeElement);
   slot.dataset.slotState = "error";
   const inButton = Boolean(slot.closest?.("button"));
   const box = document.createElement(inButton ? "span" : "div");
   box.className = "slot-fallback";
-  box.setAttribute("role", "status");
 
   const msg = document.createElement("span");
   msg.className = "slot-fallback-msg";
   msg.textContent = label;
   box.append(msg);
 
-  if (typeof onRetry === "function") {
-    const btn = document.createElement("button");
+  let btn = null;
+  if (typeof onRetry === "function" && !inButton) {
+    btn = document.createElement("button");
     btn.type = "button";
     btn.className = "slot-retry-btn";
     btn.textContent = "Retry";
-    btn.addEventListener("click", (e) => {
+    if (title) btn.setAttribute("aria-label", `Retry ${title}`);
+    btn.addEventListener("click", async (e) => {
       e.stopPropagation();
-      onRetry();
+      announce((await onRetry()) ? "Artwork loaded." : "Artwork still could not load.");
     });
     box.append(btn);
   }
 
   slot.replaceChildren(box);
+  if (hadFocus) btn?.focus({ preventScroll: true });
+}
+
+/** Put artwork in a slot. If its Retry button had the focus, `next` gets it, because the button goes away. */
+function showArtwork(slot, svg, next) {
+  const hadFocus = slot.contains(document.activeElement);
+  slot.replaceChildren(svg);
+  if (hadFocus) next?.focus({ preventScroll: true });
 }
 
 // ============================================================================
@@ -621,10 +650,11 @@ let familiesHydrated = false;
 
 async function renderFamily(key, { fromUser = false, force = false } = {}) {
   const spec = FAMILY_SPECS[key];
-  if (!spec || !familyArt || !familySpecsEl) return;
+  if (!spec || !familyArt || !familySpecsEl) return false;
   if (fromUser) familyUserPinned = true;
-  if (!force && activeFamily === key && familyArt.dataset.rendered === key && familyArt.dataset.slotState === "ready") {
-    return;
+  // An error stays until Retry: a pointer or a focus that passes must not load again.
+  if (!force && activeFamily === key && familyArt.dataset.rendered === key && /^(ready|error)$/.test(familyArt.dataset.slotState)) {
+    return familyArt.dataset.slotState === "ready";
   }
   familiesHydrated = true;
   activeFamily = key;
@@ -651,20 +681,23 @@ async function renderFamily(key, { fromUser = false, force = false } = {}) {
 
   try {
     const txt = spec.kind === "ink" ? await fetchInkDisplaySvg(spec.file) : await fetchSvgText(spec.src);
-    if (token !== familyRenderToken) return;
+    if (token !== familyRenderToken) return false;
     const svg = parseInlineSvg(txt, {
       scopeIdPrefix: spec.kind === "study" ? `family-${key}` : null,
       stripInkId: spec.kind === "ink",
     });
     familyArt.dataset.slotState = "ready";
-    familyArt.replaceChildren(svg);
+    showArtwork(familyArt, svg, familyRows.find((row) => row.dataset.familySelect === key));
+    return true;
   } catch {
     if (token === familyRenderToken) {
       renderSlotError(familyArt, {
         label: "Preview unavailable",
+        title: "preview",
         onRetry: () => renderFamily(key, { fromUser: true, force: true }),
       });
     }
+    return false;
   }
 }
 
@@ -721,7 +754,7 @@ window.addEventListener("resize", scheduleScrollFrame, { passive: true });
 onScrollFrame();
 
 // ============================================================================
-// Wire Hero, Browser (28 scenes), and Footer players (manifest loads lazily)
+// Wire Hero, Browser, and Footer players (manifest loads lazily)
 // ============================================================================
 const heroPlayer = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
 const player = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
@@ -871,7 +904,7 @@ if (heroStageEl && heroArtFrame) {
 }
 
 // ============================================================================
-// 28-Illustration Interactive Browser + Story Inspector
+// Interactive Browser + Story Inspector
 // ============================================================================
 const cardsByKey = new Map();
 const orderedCards = [];
@@ -885,6 +918,7 @@ let waveTimers = [];
 let showcaseActive = false;
 let showcaseTimer = null;
 let showcaseIndex = 0;
+let showcaseGeneration = 0; // a step that waited while the loop stopped or started again ends
 let inspectedKey = null;
 
 const playAllBtn = document.querySelector("#play-all-btn");
@@ -968,6 +1002,7 @@ function clearWaveTimers() {
 
 function stopShowcase() {
   showcaseActive = false;
+  showcaseGeneration += 1;
   if (showcaseTimer !== null) {
     window.clearTimeout(showcaseTimer);
     showcaseTimer = null;
@@ -1041,7 +1076,8 @@ playAllBtn?.addEventListener("click", () => {
   });
 });
 
-async function stepShowcase() {
+async function stepShowcase(generation) {
+  if (generation !== showcaseGeneration) return;
   if (!showcaseActive || !player.enabled || prefersReducedMotion() || document.hidden) {
     stopShowcase();
     return;
@@ -1055,6 +1091,7 @@ async function stepShowcase() {
   showcaseIndex = (showcaseIndex + 1) % list.length;
 
   await Promise.all([ensureManifestLoaded(), hydrateCard(entry)]);
+  if (generation !== showcaseGeneration) return;
   if (!showcaseActive || !player.enabled || prefersReducedMotion() || document.hidden) {
     stopShowcase();
     return;
@@ -1065,7 +1102,7 @@ async function stepShowcase() {
 
   const playMs = Math.round((story?.duration ?? 1400) / player.playbackRate);
   const settleMs = story?.holds ? 700 + Math.round(playMs / LEAVE_RATE) : 0;
-  showcaseTimer = window.setTimeout(stepShowcase, playMs + settleMs + 360);
+  showcaseTimer = window.setTimeout(() => stepShowcase(generation), playMs + settleMs + 360);
 }
 
 showcaseBtn?.addEventListener("click", () => {
@@ -1080,7 +1117,7 @@ showcaseBtn?.addEventListener("click", () => {
   showcaseBtn.setAttribute("aria-pressed", "true");
   showcaseBtn.textContent = "Pause showcase";
   announce("Showcase loop started.");
-  stepShowcase();
+  stepShowcase(showcaseGeneration);
 });
 
 for (const btn of speedBtns) {
@@ -1119,6 +1156,8 @@ reviewToggleBtn?.addEventListener("click", () => {
 });
 
 // --- Filter & search ---
+// The page is written with the full count, so a gallery that lacks a part still says how many there are.
+const publishedTotal = Number(/ of (\d+)/.exec(browseCount?.textContent ?? "")?.[1] ?? 0);
 const pluralScene = new Intl.PluralRules("en-US");
 function formatShownCount(shown, total) {
   const form = pluralScene.select(shown);
@@ -1152,7 +1191,7 @@ function applyFilters({ hydrateInView = false } = {}) {
     col.hidden = !matchFam || !hasVisible;
   }
 
-  if (browseCount) browseCount.textContent = formatShownCount(visibleTotal, 28);
+  if (browseCount) browseCount.textContent = formatShownCount(visibleTotal, Math.max(publishedTotal, orderedCards.length));
   if (browseEmpty) browseEmpty.hidden = visibleTotal > 0 || orderedCards.length === 0;
   if (searchClear) searchClear.hidden = searchQuery.length === 0;
 
@@ -1235,8 +1274,9 @@ function syncPolarityPreview(key) {
   polarityDarkSlot.replaceChildren(darkClone);
 }
 
-function syncInspectorClock(run, duration) {
-  if (!run) return;
+function syncInspectorClock(run, duration, key) {
+  // Another scene can be open by the time this one plays.
+  if (!run || inspectedKey !== key) return;
   run.onTime((t, dur) => {
     if (inspectedKey !== run.story.key) return;
     const ms = Math.round(t);
@@ -1421,13 +1461,14 @@ inspectorClose?.addEventListener("click", () => closeInspector({ returnFocus: tr
 
 inspectorReplay?.addEventListener("click", async () => {
   if (!inspectedKey || !player.enabled || prefersReducedMotion()) return;
-  const entry = cardsByKey.get(inspectedKey);
-  const story = storiesMeta[inspectedKey];
+  const key = inspectedKey;
+  const entry = cardsByKey.get(key);
+  const story = storiesMeta[key];
   if (!entry || !story) return;
   stopShowcase();
   entry.host.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
   const run = await player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
-  syncInspectorClock(run, story.duration);
+  syncInspectorClock(run, story.duration, key);
 });
 
 document.addEventListener("keydown", (e) => {
@@ -1440,11 +1481,21 @@ document.addEventListener("keydown", (e) => {
 // --- Lazy card hydration + Card builder ---
 const cardsByElement = new WeakMap();
 
+/**
+ * Load the artwork of a card. Only `force`, from a Retry, loads again after an error: a pointer or a focus that passes
+ * would replace the button that has the focus. An older load that ends after a newer one changes nothing.
+ */
 async function hydrateCard(entry, { force = false } = {}) {
   if (!entry) return false;
-  if (entry.hydrated && !force) return true;
-  if (entry.hydratePromise && !force) return entry.hydratePromise;
+  if (!force) {
+    if (entry.hydrated) return true;
+    if (entry.hydratePromise) return entry.hydratePromise;
+    if (entry.slot.dataset.slotState === "error") return false;
+  }
 
+  const generation = ++entry.generation;
+  const isCurrent = () => entry.generation === generation;
+  const newest = () => entry.hydratePromise ?? entry.hydrated;
   entry.slot.dataset.slotState = "loading";
   const job = (async () => {
     try {
@@ -1452,6 +1503,7 @@ async function hydrateCard(entry, { force = false } = {}) {
         entry.style === "ink"
           ? await fetchInkDisplaySvg(entry.svgBasename)
           : await fetchSvgText(entry.svgHref);
+      if (!isCurrent()) return newest();
       const svg = parseInlineSvg(txt, {
         scopeIdPrefix: entry.style === "study" ? "rest-study" : null,
         stripInkId: entry.style === "ink",
@@ -1460,22 +1512,23 @@ async function hydrateCard(entry, { force = false } = {}) {
       entry.slot.dataset.slotState = "ready";
       entry.hydrated = true;
       if (!player.activeRuns.get(entry.slot)) {
-        entry.slot.replaceChildren(svg);
+        showArtwork(entry.slot, svg, entry.titleBtn);
       }
       if (inspectedKey === entry.key && !inspectorPolarity.hidden) {
         syncPolarityPreview(entry.key);
       }
       return true;
     } catch (err) {
+      if (!isCurrent()) return newest();
       entry.hydrated = false;
       console.warn(`[open-illustration] Artwork "${entry.key}" could not load:`, err);
       renderSlotError(entry.slot, {
-        label: "Artwork unavailable",
+        title: entry.title,
         onRetry: () => hydrateCard(entry, { force: true }),
       });
       return false;
     } finally {
-      if (entry.hydratePromise === job) entry.hydratePromise = null;
+      if (isCurrent()) entry.hydratePromise = null;
     }
   })();
 
@@ -1554,6 +1607,7 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
     titleBtn,
     hydrated: false,
     hydratePromise: null,
+    generation: 0,
     searchText: `${title} ${name} ${id} ${style} ${format} ${description || ""}`.toLowerCase(),
   };
 
@@ -1636,14 +1690,14 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
     if (opened && player.enabled && !prefersReducedMotion()) {
       const run = await player.playSlot(slot, { restart: true, releaseAfterHold: true });
       const story = storiesMeta[key];
-      if (story) syncInspectorClock(run, story.duration);
+      if (story) syncInspectorClock(run, story.duration, key);
     }
   });
 
   return entry;
 }
 
-// --- Mount Ink (23), Filled (4), and Study (1) shells lazily ---
+// --- Mount Ink, Filled, and Study shells lazily ---
 const statusEl = document.querySelector("#status");
 const inkSection = document.querySelector("#ink");
 const inkSubgroups = document.querySelector("#ink-subgroups");
@@ -1702,7 +1756,7 @@ const studyEntry = createCard({
 });
 studyGallery?.append(studyEntry.host);
 
-const CATALOG_FAILURE = "The Ink catalog could not load, so the 23 Ink scenes are missing.";
+const CATALOG_FAILURE = "The Ink catalog could not load, so the Ink scenes are missing.";
 async function loadInkCatalog() {
   try {
     const response = await fetch(INK_BASE + "catalog.json", { cache: "no-cache" });
@@ -1731,7 +1785,7 @@ async function loadInkCatalog() {
       heading.textContent = group.title;
       const meta = document.createElement("span");
       meta.className = "subgroup-meta";
-      meta.textContent = group.meta;
+      meta.textContent = `${assets.length} · ${group.meta}`;
       heading.append(" ", meta);
 
       const grid = document.createElement("div");
@@ -1764,7 +1818,7 @@ async function loadInkCatalog() {
       inkSubgroups?.append(wrapper);
     }
 
-    // Keep document order: Ink (23) -> Filled (4) -> Study (1)
+    // Keep document order: Ink -> Filled -> Study
     orderedCards.length = 0;
     orderedCards.push(...inkEntries, ...filledEntries, studyEntry);
 
@@ -1792,34 +1846,46 @@ const FOOTER_SPECIMEN_FILE = "artifacts-v3.svg";
 
 ensureStoryStub(FOOTER_SPECIMEN_KEY);
 
+const FOOTER_LABEL = footerSpecimenBtn?.getAttribute("aria-label") ?? "";
+
 let footerHydrated = false;
 let footerHydratePromise = null;
+let footerGeneration = 0;
 
+/** As `hydrateCard`. The whole specimen is one button, so it is its own Retry and its name says so. */
 function hydrateFooterSpecimen({ force = false } = {}) {
   if (!footerSpecimenSlot || !footerSpecimenBtn) return Promise.resolve(false);
-  if (!force && footerHydrated && footerSpecimenSlot.dataset.slotState === "ready") {
-    return Promise.resolve(true);
+  if (!force) {
+    if (footerHydrated && footerSpecimenSlot.dataset.slotState === "ready") return Promise.resolve(true);
+    if (footerHydratePromise) return footerHydratePromise;
+    if (footerSpecimenSlot.dataset.slotState === "error") return Promise.resolve(false);
   }
-  if (!force && footerHydratePromise) return footerHydratePromise;
 
+  const generation = ++footerGeneration;
+  const isCurrent = () => generation === footerGeneration;
+  const newest = () => footerHydratePromise ?? footerHydrated;
   footerSpecimenSlot.dataset.slotState = "loading";
   const job = (async () => {
     try {
       const txt = await fetchInkDisplaySvg(FOOTER_SPECIMEN_FILE);
+      if (!isCurrent()) return newest();
       const svg = parseInlineSvg(txt, { stripInkId: true });
       footerSpecimenSlot._oiStaticNode = svg;
       footerSpecimenSlot.dataset.slotState = "ready";
+      footerSpecimenBtn.setAttribute("aria-label", FOOTER_LABEL);
       footerHydrated = true;
       if (!footerPlayer.activeRuns.get(footerSpecimenSlot)) {
         footerSpecimenSlot.replaceChildren(svg);
       }
       return true;
     } catch {
+      if (!isCurrent()) return newest();
       footerHydrated = false;
       renderSlotError(footerSpecimenSlot, { label: "Artwork unavailable · Click to retry" });
+      footerSpecimenBtn.setAttribute("aria-label", "Artwork unavailable. Click to retry");
       return false;
     } finally {
-      if (footerHydratePromise === job) footerHydratePromise = null;
+      if (isCurrent()) footerHydratePromise = null;
     }
   })();
 
@@ -1845,6 +1911,7 @@ if (footerSpecimenBtn && footerSpecimenSlot) {
   footerSpecimenBtn.addEventListener("click", async () => {
     if (footerSpecimenSlot.dataset.slotState === "error") {
       const ok = await hydrateFooterSpecimen({ force: true });
+      announce(ok ? "Artwork loaded." : "Artwork still could not load.");
       if (!ok) return;
     }
     if (!footerPlayer.enabled || prefersReducedMotion()) return;
@@ -1888,46 +1955,47 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // Inline Retry for every recorded failure (the page-level watchdog reloads if this module never ran).
+const hasFailures = () => loadFailures.size > 0 || Boolean(document.querySelector('[data-slot-state="error"]'));
 let retrying = false;
 window.__oiRetry = async () => {
   if (retrying) return;
   retrying = true;
   const retryBtn = document.querySelector("#browse-retry");
+  const alertText = () => document.querySelector("#browse-error-msg")?.textContent;
+  const alertBefore = alertText();
   if (retryBtn) {
     retryBtn.setAttribute("aria-disabled", "true");
     retryBtn.textContent = "Retrying\u2026";
   }
-  const jobs = [];
-  if (loadFailures.has("manifest")) {
-    jobs.push(
-      ensureManifestLoaded().then(() => {
-        syncMotionControls();
-      })
-    );
-  }
-  if (loadFailures.has("catalog")) jobs.push(loadInkCatalog());
-  for (const id of [...loadFailures.keys()]) {
-    if (id.startsWith("story:")) jobs.push(ensureStoryLoaded(id.slice(6)));
-  }
-  for (const entry of orderedCards) {
-    if (entry.slot.dataset.slotState === "error") {
-      jobs.push(hydrateCard(entry, { force: true }));
+  try {
+    const jobs = [];
+    if (loadFailures.has("manifest")) jobs.push(ensureManifestLoaded().then(syncMotionControls));
+    if (loadFailures.has("catalog")) jobs.push(loadInkCatalog());
+    for (const id of [...loadFailures.keys()]) {
+      if (id.startsWith("story:")) jobs.push(ensureStoryLoaded(id.slice(6)));
+    }
+    for (const entry of orderedCards) {
+      if (entry.slot.dataset.slotState === "error") jobs.push(hydrateCard(entry, { force: true }));
+    }
+    if (familyArt?.dataset.slotState === "error") jobs.push(renderFamily(activeFamily, { force: true }));
+    if (footerSpecimenSlot?.dataset.slotState === "error") jobs.push(hydrateFooterSpecimen({ force: true }));
+    await Promise.allSettled(jobs);
+  } finally {
+    retrying = false;
+    if (retryBtn) {
+      retryBtn.removeAttribute("aria-disabled");
+      retryBtn.textContent = "Retry";
     }
   }
-  if (familyArt?.dataset.slotState === "error") {
-    jobs.push(renderFamily(activeFamily, { force: true }));
-  }
-  if (footerSpecimenSlot?.dataset.slotState === "error") {
-    jobs.push(hydrateFooterSpecimen({ force: true }));
-  }
-  await Promise.all(jobs);
-  if (retryBtn) {
-    retryBtn.removeAttribute("aria-disabled");
-    retryBtn.textContent = "Retry";
-  }
-  retrying = false;
-  announce(loadFailures.size ? "Some items still could not load." : "Gallery loaded.");
+  if (!hasFailures()) announce("Gallery loaded.");
+  // The alert has already said a text that changed.
+  else if (alertText() === alertBefore) announce("Some items still could not load.");
 };
+
+// One listener for the life of the page: the connection is back, so try what failed, and nothing else.
+window.addEventListener("online", () => {
+  if (hasFailures()) window.__oiRetry();
+});
 
 applyFilledSwatch("vermilion");
 syncMotionControls();
