@@ -19,6 +19,9 @@ export declare function getCatalogManifest(): {
         readonly doorway: "welcome";
         readonly "create-project": "first-project-micro";
         readonly "add-note": "add-note-micro";
+        readonly wait: "loading-micro";
+        readonly retry: "load-error-micro";
+        readonly reconnect: "offline-micro";
     };
     readonly widths: Record<IllustrationSize, number>;
     readonly variantWidths: {

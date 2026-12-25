@@ -29,7 +29,45 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 - Matching is by whole word. Case, common words such as "the" and one final "s" do not count. There are no synonyms and no other languages.
 - A wrong word, type, field name, option or `limit` throws an error that says what is allowed.
 - Without `targetWidth` the list can have micro scenes, which only fit a frame of up to 96 px. Pass the width of your frame.
-- An empty list means that no drawing fits. For example, `loading` and `error` have compact scenes but no micro drawings. Show text rather than a different state.
+- An empty list means that no drawing fits. Show text rather than a drawing from another state.
+
+## Choose a scene for a UI state
+
+```js
+import { illustrationStates, resolveStateIllustration } from "@phil8-li/open-illustration/catalog"
+
+resolveStateIllustration("loading", { targetWidth: 320 })
+// { state: "loading", name: "loading", retry: false }
+resolveStateIllustration("offline", { targetWidth: 64 })
+// { state: "offline", name: "offline-micro", retry: true }
+resolveStateIllustration("timeout")
+// { state: "unknown", name: null, retry: true }
+```
+
+`resolveStateIllustration(state, { targetWidth })` maps an explicit host state to a fixed scene and retry hint without reading network state or user data:
+
+| `state` | Compact (`targetWidth > 72` or omitted) | Micro (`targetWidth <= 72`) | `retry` |
+| --- | --- | --- | --- |
+| `"loading"` | `"loading"` | `"loading-micro"` | `false` |
+| `"empty"` | `"empty"` | `null` | `false` |
+| `"offline"` | `"offline"` | `"offline-micro"` | `true` |
+| `"error"` | `"load-error"` | `"load-error-micro"` | `true` |
+| Any other value | `null` (`state: "unknown"`) | `null` (`state: "unknown"`) | `true` |
+
+- Unknown states (including `null`, `undefined` or arbitrary strings) never throw and never fall back to an empty-state scene; they return `{ state: "unknown", name: null, retry: true }`.
+- Malformed `options` or an invalid `targetWidth` throw the same `Error` / `RangeError` as `selectIllustrationVariant`.
+- For subject-specific empty states (such as empty notes or an empty folder), use `findIllustrations({ context: "empty", text, targetWidth })`.
+- Preload `load-error` and `offline` art with the same delivery before a request fails; if the art itself fails to load, keep the current UI state and show text.
+- Renderers (`./html`, `./email`, `./react`) take `name`, never `state`. Email cannot retry, so link to the web view.
+
+### Accessible state container pattern
+
+Keep one permanent live region and one permanent sibling Retry button so focus and announcements remain stable across state transitions:
+
+- Mount one `<p role="status">` and update only its text content (do not add `role="alert"` as well).
+- Render the state illustration as decorative art (omit `label` and `alt`) because the status text already states the condition.
+- Place the Retry `<button>` outside the live region and never inside another button. Use `aria-disabled="true"` while retrying instead of removing the button.
+- Guard async refreshes with an incrementing request counter so stale responses never overwrite newer state.
 
 ### What the catalog knows about a scene
 
@@ -152,13 +190,15 @@ export const AddNote = () => <button><MicroSpotIllustration action="add-note" />
 
 | Name | What it does |
 | --- | --- |
-| `Illustration` | One scene. Takes `name`, `size`, `targetWidth`, `assetBase`, `variantBase`, `delivery`, `tone`, `darkTone`, `dpr`, `saveData`, `loading`, `decoding` as above |
-| `MicroSpotIllustration` | The same, with `action` (`create-project` or `add-note`) in place of `name` and `size` |
+| `Illustration` | One scene. Takes `name`, `size`, `targetWidth`, `assetBase`, `variantBase`, `delivery`, `tone`, `darkTone`, `dpr`, `saveData`, `loading`, `decoding` as above, plus optional `label`, `fallback`, `onError` and `retryKey` |
+| `MicroSpotIllustration` | The same, with `action` (`create-project`, `add-note`, `wait`, `retry` or `reconnect`) in place of `name` and `size` |
 | `IllustrationFrame` | An empty 4:3 frame with the same size, for a loading state. Props `size`, `children` |
 
 The entry also exports `illustrationNames`, `illustrationCatalog`, `illustrationAsset`, `illustrationSizeFor`, `microSpotIllustrations`, and the types `IllustrationProps`, `MicroSpotIllustrationProps`, `MicroSpotAction`, `IllustrationName`, `IllustrationRef` and `IllustrationSize`.
 
-`label` is the accessible name; without it the scene is decoration. `fallback` is shown and `onError` is called once when a file fails. `mask` uses neither, and for the two SVG deliveries it depends on the browser.
+`label` is the accessible name; without it the scene is decoration. `fallback` is shown and `onError` is called once per attempt when a file fails. `mask` uses neither, and for the two SVG deliveries it depends on the browser. Fallbacks rendered inside a `<button>` must be text only.
+
+Pass `retryKey` (a string or number) and change it to remount the art and retry the same URL after a transient error. When `retryKey` is defined on `picture` or `img`, `componentDidMount` also checks `img.complete && img.naturalWidth === 0` to catch images that failed before hydration. Do not increment `retryKey` unconditionally from `onError` without a retry limit. Prefer `delivery="picture"` or `"img"` when deterministic load-error retry is required; external `<use href>` refetch on remount varies across browsers. Inline SVG reuse in the motion engine applies only to hosts that inline the master SVG, not cross-file `<use href>` or `variants/svg`.
 
 In React the text colour is `var(--foreground)`. A `picture` that failed tries again when `saveData` turns on.
 

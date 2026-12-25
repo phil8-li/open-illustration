@@ -50,7 +50,7 @@ The reasons are in `docs/ARCHITECTURE.md`.
 
 | What | Limit |
 | --- | --- |
-| `./html`, `./email`, `./react`, `./catalog`, `./animation/lazy`, gzipped | 6.5, 7.7, 8.6, 9.0, 14.0 KB; `test/size.test.mjs` is stricter |
+| `./html`, `./email`, `./react`, `./catalog`, `./animation/lazy`, gzipped | 6.7, 7.9, 9.1, 10.0, 14.0 KB; `test/size.test.mjs` is stricter |
 | Page load plus first hover | 78,574 bytes. 84 are left |
 | `npm run assets:verify` | 6 CPU seconds |
 | First screen of the website; its fonts | 147,721 bytes; 52,000 bytes |

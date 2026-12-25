@@ -224,6 +224,51 @@ export declare const illustrationCatalog: {
         readonly width: 1448;
         readonly height: 1086;
     };
+    readonly offline: {
+        readonly id: "A26";
+        readonly title: "The line came loose";
+        readonly description: "A string has slipped off one of two tin-can telephones and rests slack between them.";
+        readonly src: "/illustrations/offline-v1.svg";
+        readonly rasterSrc: "/illustrations/offline-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly empty: {
+        readonly id: "A27";
+        readonly title: "Room for the first thing";
+        readonly description: "An open hamper stands empty with its lid resting against the side.";
+        readonly src: "/illustrations/empty-v1.svg";
+        readonly rasterSrc: "/illustrations/empty-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "loading-micro": {
+        readonly id: "A28";
+        readonly title: "A moment to wait";
+        readonly description: "A simple sand timer with a falling sand drop above a small mound.";
+        readonly src: "/illustrations/loading-micro-v1.svg";
+        readonly rasterSrc: "/illustrations/loading-micro-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "load-error-micro": {
+        readonly id: "A29";
+        readonly title: "One wheel off";
+        readonly description: "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.";
+        readonly src: "/illustrations/load-error-micro-v1.svg";
+        readonly rasterSrc: "/illustrations/load-error-micro-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
+    readonly "offline-micro": {
+        readonly id: "A30";
+        readonly title: "A loose line";
+        readonly description: "Two small tin cans face across a snapped line with open space in the middle.";
+        readonly src: "/illustrations/offline-micro-v1.svg";
+        readonly rasterSrc: "/illustrations/offline-micro-v1.png";
+        readonly width: 1448;
+        readonly height: 1086;
+    };
 };
 export type IllustrationName = keyof typeof illustrationCatalog;
 export declare const illustrationNames: IllustrationName[];
@@ -232,6 +277,9 @@ export declare const illustrationWidths: Record<IllustrationSize, number>;
 export declare const microSpotIllustrations: {
     readonly "create-project": "first-project-micro";
     readonly "add-note": "add-note-micro";
+    readonly wait: "loading-micro";
+    readonly retry: "load-error-micro";
+    readonly reconnect: "offline-micro";
 };
 /** A card action selects its own dedicated micro composition. */
 export type MicroSpotAction = keyof typeof microSpotIllustrations;
@@ -438,6 +486,46 @@ export declare function illustrationAsset(name: IllustrationRef): {
     readonly rasterSrc: "/illustrations/load-error-v1.png";
     readonly width: 1448;
     readonly height: 1086;
+} | {
+    readonly id: "A26";
+    readonly title: "The line came loose";
+    readonly description: "A string has slipped off one of two tin-can telephones and rests slack between them.";
+    readonly src: "/illustrations/offline-v1.svg";
+    readonly rasterSrc: "/illustrations/offline-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A27";
+    readonly title: "Room for the first thing";
+    readonly description: "An open hamper stands empty with its lid resting against the side.";
+    readonly src: "/illustrations/empty-v1.svg";
+    readonly rasterSrc: "/illustrations/empty-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A28";
+    readonly title: "A moment to wait";
+    readonly description: "A simple sand timer with a falling sand drop above a small mound.";
+    readonly src: "/illustrations/loading-micro-v1.svg";
+    readonly rasterSrc: "/illustrations/loading-micro-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A29";
+    readonly title: "One wheel off";
+    readonly description: "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.";
+    readonly src: "/illustrations/load-error-micro-v1.svg";
+    readonly rasterSrc: "/illustrations/load-error-micro-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A30";
+    readonly title: "A loose line";
+    readonly description: "Two small tin cans face across a snapped line with open space in the middle.";
+    readonly src: "/illustrations/offline-micro-v1.svg";
+    readonly rasterSrc: "/illustrations/offline-micro-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
 };
 export declare const CATALOG_SCHEMA_VERSION = 1;
 export declare const CATALOG_VERSION = "1.1.0";
@@ -454,6 +542,9 @@ export declare const illustrationAliases: {
     readonly doorway: "welcome";
     readonly "create-project": "first-project-micro";
     readonly "add-note": "add-note-micro";
+    readonly wait: "loading-micro";
+    readonly retry: "load-error-micro";
+    readonly reconnect: "offline-micro";
 };
 export type IllustrationAlias = keyof typeof illustrationAliases;
 export type IllustrationRef = IllustrationName | IllustrationAlias;
