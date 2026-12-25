@@ -40,12 +40,13 @@ export interface IllustrationQuery {
 export interface IllustrationMatch {
   name: IllustrationName
   score: number
+  /** Explains the score and lists unmatched words. */
   reasons: readonly string[]
 }
 
 const densities = ["low", "medium", "high"] as const
 const queryFields = ["context", "intent", "emotion", "maxDensity", "targetWidth", "text"]
-// Titles are sentences. Without this list "the user has no notes" would match every title with "the" in it.
+// Ignore common words in titles such as "the".
 const fillerWords = new Set("a an and are at for from has have i in is it my no not of off on or that the there this to up we what when where with you your".split(" "))
 
 function wordsOf(text: string) {
@@ -53,10 +54,7 @@ function wordsOf(text: string) {
   return new Set(words.map(word => word.length > 1 ? word.replace(/s$/, "") : word))
 }
 
-/**
- * Rank the scenes that fit a question about meaning, best first. The same query always gives the same order.
- * An empty list means that no drawing fits. `reasons` explains each result and names the words that did not match.
- */
+/** Best match first, catalog order for ties. No match returns []. */
 export function findIllustrations(query: IllustrationQuery = {}, options: { limit?: number } = {}): IllustrationMatch[] {
   if (typeof query !== "object" || query === null || Array.isArray(query)) {
     throw new Error(`A query must be an object with any of: ${queryFields.join(", ")}`)
@@ -81,7 +79,7 @@ export function findIllustrations(query: IllustrationQuery = {}, options: { limi
 
   const matches: IllustrationMatch[] = []
   for (const name of illustrationNames) {
-    // A host can add a scene in memory, and its name can be one that every object inherits.
+    // Hosts can add names such as "constructor".
     if (!Object.hasOwn(illustrationGuide, name)) continue
     const guide = illustrationGuide[name]
     if (context && !guide.contexts.includes(context)) continue
@@ -108,6 +106,5 @@ export function findIllustrations(query: IllustrationQuery = {}, options: { limi
     }
     matches.push({ name, score, reasons })
   }
-  // Array sort is stable, so equal scores keep the catalog order.
   return matches.sort((a, b) => b.score - a.score).slice(0, limit)
 }

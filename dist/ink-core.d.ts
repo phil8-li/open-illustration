@@ -1,4 +1,3 @@
-/** One asset and story catalog for the app, review gallery and email. */
 export declare const illustrationCatalog: {
     readonly "add-note-micro": {
         readonly id: "A20";
@@ -212,14 +211,14 @@ export type IllustrationName = keyof typeof illustrationCatalog;
 export declare const illustrationNames: IllustrationName[];
 export type IllustrationSize = "micro-spot" | "inline" | "compact" | "spot" | "hero" | "canvas";
 export declare const illustrationWidths: Record<IllustrationSize, number>;
-/** Card actions select their dedicated small composition here, never at a call site. */
 export declare const microSpotIllustrations: {
     readonly "create-project": "first-project-micro";
     readonly "add-note": "add-note-micro";
 };
+/** A card action selects its own dedicated micro composition. */
 export type MicroSpotAction = keyof typeof microSpotIllustrations;
 export declare function isMicroSpotIllustration(name: IllustrationRef): boolean;
-/** Micro compositions and larger stories cannot silently trade display sizes. */
+/** Micro and full sizes cannot mix. */
 export declare function illustrationSizeFor(name: IllustrationRef, requested?: IllustrationSize): IllustrationSize;
 export declare function illustrationAsset(name: IllustrationRef): {
     readonly id: "A20";
@@ -424,9 +423,9 @@ export declare const illustrationAliases: {
 };
 export type IllustrationAlias = keyof typeof illustrationAliases;
 export type IllustrationRef = IllustrationName | IllustrationAlias;
-/** Accept untyped input at the boundary, without looking up prototype properties. */
+/** Resolve own names and aliases only. */
 export declare function resolveIllustrationName(input: string): IllustrationName;
-/** Composition, unlike frame size, is an intrinsic property of the artwork. */
+/** Composition is independent of size. */
 export declare function illustrationFormatFor(ref: IllustrationRef): IllustrationFormat;
 export type IllustrationTone = "ink" | "light-ink";
 export type IllustrationMediaFormat = "svg" | "svg-optimized" | "webp" | "png";
@@ -462,12 +461,13 @@ export interface IllustrationVariant {
     mediaFormat: IllustrationMediaFormat;
     tone: IllustrationTone;
     src: string;
+    /** A light PNG falls back to another light width, never the opaque dark master. */
     fallbackSrc: string;
     masterRasterSrc: string;
     license: typeof CATALOG_LICENSE;
     catalogVersion: typeof CATALOG_VERSION;
 }
-/** Auto selects WebP. A PNG fallback and the original master URL remain available. A wrong option throws. */
+/** Auto selects WebP with a PNG fallback. */
 export declare function selectIllustrationVariant(ref: IllustrationRef, options?: IllustrationVariantOptions): IllustrationVariant;
 /** Width descriptors let the browser choose its own density, even for a capped frame. */
 export declare function buildIllustrationSrcSet(ref: IllustrationRef, options?: Omit<IllustrationVariantOptions, "format"> & {

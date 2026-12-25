@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import test from "node:test"
-import { findIllustrations, illustrationGuide } from "@phil8-li/open-illustration/catalog"
+import {
+  findIllustrations, illustrationCatalog, illustrationGuide, illustrationStates, resolveStateIllustration,
+} from "@phil8-li/open-illustration/catalog"
 import { renderEmailIllustrationHtml } from "@phil8-li/open-illustration/email"
 import { renderIllustrationHtml } from "@phil8-li/open-illustration/html"
 import { Illustration } from "@phil8-li/open-illustration/react"
@@ -65,7 +67,59 @@ test("confirmed_defect: a failed raster can retry the same URL after a transient
   const fresh = new retry.type(retry.props).render()
   assert.equal(fresh.type, "img")
   assert.equal(fresh.props.src, image.props.src)
-  // unverified: whether the browser refetches a failed external SVG on remount.
+})
+
+test("state names and retry policy do not depend on keywords or missing artwork", () => {
+  assert.deepEqual(illustrationStates, ["loading", "empty", "offline", "error"])
+  for (const { query: { context, targetWidth } } of shuffled(matrix)) {
+    const result = resolveStateIllustration(context, { targetWidth })
+    assert.deepEqual(result, {
+      state: context, name: null, retry: !["loading", "empty"].includes(context),
+    })
+    if (context !== "empty") assert.notEqual(result.name, "empty")
+  }
+})
+
+test("only registered art for the exact state and rounded width tier can be selected", () => {
+  // Stand in for the two size tiers before their drawings ship. Always restore the catalog.
+  const added = []
+  try {
+    for (const [state, compact, micro] of [
+      ["empty", "empty", null], ["loading", "loading", "loading-micro"],
+      ["error", "load-error", "load-error-micro"], ["offline", "offline", "offline-micro"],
+    ]) {
+      for (const name of [compact, micro]) {
+        if (name && !Object.hasOwn(illustrationCatalog, name)) {
+          illustrationCatalog[name] = illustrationCatalog.welcome
+          added.push(name)
+        }
+      }
+      for (const targetWidth of shuffled([0.2, 64, 72, 72.49, 72.5, 96, 320, 640, undefined])) {
+        const expected = targetWidth < 72.5 ? micro : compact
+        assert.deepEqual(resolveStateIllustration(state, { targetWidth }), {
+          state, name: expected, retry: state === "error" || state === "offline",
+        })
+      }
+      assert.equal(resolveStateIllustration("unknown").name, null)
+    }
+  } finally {
+    for (const name of added) delete illustrationCatalog[name]
+  }
+})
+
+test("unknown states require no coercion; malformed options are errors even for unknown states", () => {
+  for (const state of shuffled([null, undefined, "", "constructor", "toString", "__proto__", "Loading",
+    "load-error", "welcome", 0, true, Symbol(), ["empty"], Object.create(null), { state: "offline" }])) {
+    assert.deepEqual(resolveStateIllustration(state), { state: "unknown", name: null, retry: true })
+  }
+  for (const options of [null, 1, true, [], "offline"]) {
+    assert.throws(() => resolveStateIllustration("error", options), /options must be an object/)
+  }
+  assert.throws(() => resolveStateIllustration("loading", { text: "retry" }), /Unknown option "text"/)
+  assert.throws(() => resolveStateIllustration("offline", { [Symbol()]: true }), /Unknown option/)
+  for (const targetWidth of [0, -1, NaN, Infinity, -Infinity, "64", null, false, {}]) {
+    assert.throws(() => resolveStateIllustration("unknown", { targetWidth }), RangeError)
+  }
 })
 
 test("existing_protection: unknown names throw; empty never selects an excluded scene", () => {

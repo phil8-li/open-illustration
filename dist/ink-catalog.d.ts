@@ -2,6 +2,7 @@ import { illustrationAsset, type IllustrationFormat, type IllustrationName, type
 import { type IllustrationGuideEntry } from "./ink-guide.js";
 export * from "./ink-core.js";
 export * from "./ink-guide.js";
+export * from "./ink-state.js";
 export type IllustrationManifestAsset = ReturnType<typeof illustrationAsset> & {
     name: IllustrationName;
     format: IllustrationFormat;
