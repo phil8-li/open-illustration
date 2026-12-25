@@ -1,4 +1,3 @@
-/** One asset and story catalog for the app, review gallery and email. */
 export const illustrationCatalog = {
     "add-note-micro": {
         "id": "A20",
@@ -206,17 +205,81 @@ export const illustrationCatalog = {
         "rasterSrc": "/illustrations/automations-canvas-v2.png",
         "width": 1448,
         "height": 1086
+    },
+    "loading": {
+        "id": "A24",
+        "title": "Give it a moment",
+        "description": "Sand falls through the neck of a wooden timer onto a small mound.",
+        "src": "/illustrations/loading-v1.svg",
+        "rasterSrc": "/illustrations/loading-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "load-error": {
+        "id": "A25",
+        "title": "A wheel came loose",
+        "description": "A loose wheel stands beside a handcart with an exposed axle.",
+        "src": "/illustrations/load-error-v1.svg",
+        "rasterSrc": "/illustrations/load-error-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "offline": {
+        "id": "A26",
+        "title": "The line came loose",
+        "description": "A string has slipped off one of two tin-can telephones and rests slack between them.",
+        "src": "/illustrations/offline-v1.svg",
+        "rasterSrc": "/illustrations/offline-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "empty": {
+        "id": "A27",
+        "title": "Room for the first thing",
+        "description": "An open hamper stands empty with its lid resting against the side.",
+        "src": "/illustrations/empty-v1.svg",
+        "rasterSrc": "/illustrations/empty-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "loading-micro": {
+        "id": "A28",
+        "title": "A moment to wait",
+        "description": "A simple sand timer with a falling sand drop above a small mound.",
+        "src": "/illustrations/loading-micro-v1.svg",
+        "rasterSrc": "/illustrations/loading-micro-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "load-error-micro": {
+        "id": "A29",
+        "title": "One wheel off",
+        "description": "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.",
+        "src": "/illustrations/load-error-micro-v1.svg",
+        "rasterSrc": "/illustrations/load-error-micro-v1.png",
+        "width": 1448,
+        "height": 1086
+    },
+    "offline-micro": {
+        "id": "A30",
+        "title": "A loose line",
+        "description": "Two small tin cans face across a snapped line with open space in the middle.",
+        "src": "/illustrations/offline-micro-v1.svg",
+        "rasterSrc": "/illustrations/offline-micro-v1.png",
+        "width": 1448,
+        "height": 1086
     }
 };
 export const illustrationNames = Object.keys(illustrationCatalog);
-// Canvas art needs more room than a dialog has. The renderers fit each width to the space that is there.
 export const illustrationWidths = { "micro-spot": 64, inline: 112, compact: 160, spot: 224, hero: 400, canvas: 520 };
-/** Card actions select their dedicated small composition here, never at a call site. */
 export const microSpotIllustrations = {
     "create-project": "first-project-micro",
     "add-note": "add-note-micro",
+    wait: "loading-micro",
+    retry: "load-error-micro",
+    reconnect: "offline-micro",
 };
-/** @internal The value, or an error that names every allowed one. */
+/** @internal */
 export function oneOf(value, field, allowed) {
     if (allowed.includes(value))
         return value;
@@ -226,7 +289,7 @@ export function isMicroSpotIllustration(name) {
     const canonical = resolveIllustrationName(name);
     return Object.values(microSpotIllustrations).some((master) => master === canonical);
 }
-/** Micro compositions and larger stories cannot silently trade display sizes. */
+/** Micro and full sizes cannot mix. */
 export function illustrationSizeFor(name, requested) {
     const canonical = resolveIllustrationName(name);
     const micro = isMicroSpotIllustration(canonical);
@@ -253,7 +316,7 @@ export const illustrationAliases = {
     "empty-project": "first-project",
     doorway: "welcome",
 };
-/** Accept untyped input at the boundary, without looking up prototype properties. */
+/** Resolve own names and aliases only. */
 export function resolveIllustrationName(input) {
     if (typeof input === "string") {
         if (Object.hasOwn(illustrationCatalog, input))
@@ -263,7 +326,7 @@ export function resolveIllustrationName(input) {
     }
     throw new Error(`Unknown illustration "${input}". Try "welcome", "add-note" or "chats-canvas".`);
 }
-/** Composition, unlike frame size, is an intrinsic property of the artwork. */
+/** Composition is independent of size. */
 export function illustrationFormatFor(ref) {
     const name = resolveIllustrationName(ref);
     if (isMicroSpotIllustration(name))
@@ -299,7 +362,7 @@ export function roundTargetWidth(targetWidth) {
 export function widthFits(format, displayWidth) {
     return format === "micro-spot" ? displayWidth <= 96 : displayWidth > 72;
 }
-/** Auto selects WebP. A PNG fallback and the original master URL remain available. A wrong option throws. */
+/** Auto selects WebP with a PNG fallback. */
 export function selectIllustrationVariant(ref, options = {}) {
     const { targetWidth, dpr = 1, format: requested = "auto", tone = "ink" } = options;
     const name = resolveIllustrationName(ref);
@@ -323,7 +386,6 @@ export function selectIllustrationVariant(ref, options = {}) {
     const { base, variants } = assetDirectories(options);
     const masterRasterSrc = `${base}/${asset.rasterSrc.split("/").at(-1)}`;
     const png = rasterPath(variants, name, width, "png", tone);
-    // The master is dark ink on opaque paper, so a light PNG falls back to the next larger light PNG, or the next smaller.
     const spare = widths.find(w => w > width) ?? widths[widths.length - 2];
     const vector = mediaFormat === "svg" || mediaFormat === "svg-optimized";
     const svgBase = mediaFormat === "svg" ? base : `${variants}/svg`;

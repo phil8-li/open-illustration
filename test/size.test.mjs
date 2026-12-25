@@ -20,10 +20,10 @@ const total = (...files) => [...files.reduce((seen, file) => graph(file, seen), 
 
 /** What a host downloads, in gzipped bytes as shipped. Each limit is at most 3% above the size at the last release. */
 const LIMITS = {
-  "./html": 6460,
+  "./html": 6675,
   "./email": 7855,
-  "./react, without React": 8767,
-  "./catalog": 8953,
+  "./react, without React": 9108,
+  "./catalog": 9940,
   "./animation/lazy": 12109,
   "the rig, loaded when a pointer enters": 19036,
 };

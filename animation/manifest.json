@@ -1,5 +1,5 @@
 {
-  "count": 28,
+  "count": 35,
   "stories": [
     {
       "key": "ink/add-note-micro",
@@ -763,6 +763,223 @@
         {
           "at": 895,
           "label": "Complete grounded closure: body weight shifts back upright as the articulated right arm draws inward with a natural elbow bend clear of the inbox tray, lowers smoothly beside the hip with soft elbow flexion, plants the back heel flat, settles the clipboard, and finishes with a quiet confirming nod"
+        }
+      ]
+    },
+    {
+      "key": "ink/loading",
+      "style": "ink",
+      "name": "loading",
+      "id": "A24",
+      "title": "Give it a moment",
+      "src": "artwork/loading-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "The thread and heap are separate marks inside the stationary glass.",
+      "means": "The timer is still running.",
+      "says": "Sand falls onto the mound, settles and starts to trickle again.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1240,
+      "reducedMotion": "The still timer shows sand in mid-fall.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The thread falls from the neck of the glass"
+        },
+        {
+          "at": 240,
+          "label": "The first grains reach the mound"
+        },
+        {
+          "at": 800,
+          "label": "The trickle resumes as the mound settles"
+        }
+      ]
+    },
+    {
+      "key": "ink/load-error",
+      "style": "ink",
+      "name": "load-error",
+      "id": "A25",
+      "title": "A wheel came loose",
+      "src": "artwork/load-error-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "The wheel, its hub and the cart are already separate contours.",
+      "means": "The cart cannot roll with one wheel off its axle.",
+      "says": "The loose wheel rolls toward the axle, nudges the cart and rolls back.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1480,
+      "reducedMotion": "The bare axle and detached wheel remain visible at rest.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The loose wheel rolls toward the exposed axle"
+        },
+        {
+          "at": 440,
+          "label": "The rim nudges the cart onto its mounted wheel"
+        },
+        {
+          "at": 840,
+          "label": "The cart settles and the wheel rolls clear"
+        }
+      ]
+    },
+    {
+      "key": "ink/offline",
+      "style": "ink",
+      "name": "offline",
+      "id": "A26",
+      "title": "The line came loose",
+      "src": "artwork/offline-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "The slack tail cuts cleanly from the left can at its lowest resting point.",
+      "means": "The two cans are no longer linked.",
+      "says": "The knotted string lifts toward the opposite eyelet, falls short, and settles back.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1560,
+      "reducedMotion": "The slipped knot remains clearly apart from the right eyelet at rest.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The loose end lifts off the surface toward the right can"
+        },
+        {
+          "at": 560,
+          "label": "The knot pauses short of the eyelet"
+        },
+        {
+          "at": 760,
+          "label": "The slack line falls back and settles with one quiet cushion"
+        }
+      ]
+    },
+    {
+      "key": "ink/empty",
+      "style": "ink",
+      "name": "empty",
+      "id": "A27",
+      "title": "Room for the first thing",
+      "src": "artwork/empty-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "The lid tilts outward cleanly while a rest-hidden wall segment preserves the hamper flank.",
+      "means": "The hamper stands open and ready for the first item.",
+      "says": "The leaning lid tips slightly outward on its base and settles back to rest.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1240,
+      "reducedMotion": "The open hamper and resting lid stay still.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The leaning lid tips gently outward from the hamper rim"
+        },
+        {
+          "at": 460,
+          "label": "The lid holds briefly at its poise angle"
+        },
+        {
+          "at": 680,
+          "label": "The lid settles calmly back against the side"
+        }
+      ]
+    },
+    {
+      "key": "ink/loading-micro",
+      "style": "ink",
+      "name": "loading-micro",
+      "id": "A28",
+      "title": "A moment to wait",
+      "src": "artwork/loading-micro-v1.svg",
+      "format": "micro-spot",
+      "rung": 1,
+      "rungWhy": "The frame, sand drop, and lower mound are already three separate islands.",
+      "means": "Work is still in progress.",
+      "says": "A drop of sand falls onto the small mound, settles it, and reappears at the waist.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1080,
+      "reducedMotion": "The sand drop stays suspended above the mound.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The sand drop glides downward toward the mound"
+        },
+        {
+          "at": 260,
+          "label": "The lower mound takes the weight and settles"
+        },
+        {
+          "at": 620,
+          "label": "The next drop enters cleanly from the waist"
+        }
+      ]
+    },
+    {
+      "key": "ink/load-error-micro",
+      "style": "ink",
+      "name": "load-error-micro",
+      "id": "A29",
+      "title": "One wheel off",
+      "src": "artwork/load-error-micro-v1.svg",
+      "format": "micro-spot",
+      "rung": 1,
+      "rungWhy": "The tilted cart and detached wheel are separate islands with clean ground contacts.",
+      "means": "Something failed to load and needs a retry.",
+      "says": "The detached wheel rolls toward the axle stub, pauses short, and rolls back as the cart settles.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1120,
+      "reducedMotion": "The tilted cart and detached wheel remain clear at rest.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The loose wheel rolls toward the exposed axle"
+        },
+        {
+          "at": 320,
+          "label": "The tilted cart rocks gently on its mounted wheel"
+        },
+        {
+          "at": 620,
+          "label": "The wheel rolls back and the cart settles to rest"
+        }
+      ]
+    },
+    {
+      "key": "ink/offline-micro",
+      "style": "ink",
+      "name": "offline-micro",
+      "id": "A30",
+      "title": "A loose line",
+      "src": "artwork/offline-micro-v1.svg",
+      "format": "micro-spot",
+      "rung": 1,
+      "rungWhy": "Each tin can and its broken cord half form an independent island pair.",
+      "means": "The connection between the two ends is broken.",
+      "says": "Both cans lean gently toward the snapped gap, fall short, and settle back.",
+      "trigger": "hover",
+      "holds": false,
+      "duration": 1120,
+      "reducedMotion": "The two cans keep a clear gap between the broken cord ends.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The left can leans gently toward the break"
+        },
+        {
+          "at": 45,
+          "label": "The right can answers, still short of the gap"
+        },
+        {
+          "at": 600,
+          "label": "Both cans settle calmly back to rest"
         }
       ]
     },
