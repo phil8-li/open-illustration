@@ -1,8 +1,8 @@
 # Open Illustration
 
-28 editable, animated SVG illustrations for empty states, onboarding and feature pages: 23 ink scenes, 4 archived colour scenes and 1 interface study. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine and 3 agent skills. It has no runtime dependencies. License: MIT.
+28 editable, animated SVG illustrations for empty states, onboarding and feature pages: 23 ink scenes, 4 archived colour scenes and 1 interface study. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine and 3 agent skills. It has no runtime dependencies. MIT license, v0.2.0, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
 
-[Browse all scenes](https://phil8-li.github.io/open-illustration/) · [Setup guide for coding agents](https://phil8-li.github.io/open-illustration/setup.md) · [Comparison and FAQ](https://phil8-li.github.io/open-illustration/compare/) · [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html)
+[Browse all scenes](https://phil8-li.github.io/open-illustration/) · [Setup guide for coding agents](https://phil8-li.github.io/open-illustration/setup.md) · [llms.txt](https://phil8-li.github.io/open-illustration/llms.txt) · [Comparison and FAQ](https://phil8-li.github.io/open-illustration/compare/) · [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html)
 
 ## Who it is for
 
@@ -10,7 +10,7 @@ Product teams and coding agents that need the same drawing on a web page, where 
 
 It does not do this:
 
-- It is not an icon set. For 16 to 24 px glyphs use [Open Icon Library](https://github.com/phil8-li/open-icon-library).
+- It is not an icon set. For 16 to 24 px glyphs use [Open Icon Library](https://phil8-li.github.io/open-icon-library/).
 - It has no hosted service. You copy the files and serve them.
 - It has no Figma, Sketch, Lottie or Rive files.
 - **No drawing shows waiting or failure.** A search for the contexts `loading` and `error` returns an empty list.

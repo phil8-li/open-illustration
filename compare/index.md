@@ -1,6 +1,6 @@
 # Compare Open Illustration with peer SVG and animation tools
 
-> Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.
+> Open Illustration is an open-source SVG illustration library by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`) under the MIT License. It ships 28 editable scenes, 23 PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.
 
 - **Canonical comparison page:** https://phil8-li.github.io/open-illustration/compare/
 - **Homepage:** https://phil8-li.github.io/open-illustration/
@@ -8,7 +8,7 @@
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab`
-- **Last updated:** 2026-12-24
+- **Last updated:** 2026-12-25
 
 ## Side-by-side comparison
 
