@@ -4,8 +4,8 @@ This page is for maintainers: how the pictures are made, and how the proof works
 
 ## Layout
 
-- **Masters**: `styles/command-space-ink/artwork/` holds the 23 reviewed PNG drawings and 23 traced master SVGs. `styles/command-space-filled/archive/` holds 4 color SVGs, and `styles/interface-studies/banner-in-context.svg` holds 1 interface study. Masters never change during a variant build.
-- **Variants**: `styles/command-space-ink/variants/` holds 23 optimized delivery SVGs, 134 transparent PNGs, 134 lossless transparent WebPs, and `variants/manifest.json`.
+- **Masters**: `styles/command-space-ink/artwork/` holds the 30 reviewed PNG drawings and 30 traced master SVGs. `styles/command-space-filled/archive/` holds 4 color SVGs, and `styles/interface-studies/banner-in-context.svg` holds 1 interface study. Masters never change during a variant build.
+- **Variants**: `styles/command-space-ink/variants/` holds 30 optimized delivery SVGs, 170 transparent PNGs, 170 lossless transparent WebPs, and `variants/manifest.json`.
 - **Ledger**: `styles/integrity.json` records every file under `styles/` except itself, sorted in canonical key order with LF line endings.
 
 ## Verification
@@ -66,7 +66,7 @@ node scripts/build-variants.mjs --check
 
 ## Tracing masters
 
-Trace all 23 PNG masters from `catalog.json` or verify that committed SVGs match fresh Potrace traces without writing:
+Trace all 30 PNG masters from `catalog.json` or verify that committed SVGs match fresh Potrace traces without writing:
 
 ```sh
 node scripts/vectorize-ink.mjs --all
@@ -77,5 +77,5 @@ node scripts/vectorize-ink.mjs input.png output.svg
 ## Line endings and limits
 
 - `.gitattributes` enforces LF line endings for all text assets (`* text=auto eol=lf`) and marks `.png`, `.webp`, `.woff2`, and `.jpg` as binary so Windows checkouts preserve exact SHA-256 digests.
-- `pako` is pinned to `2.1.0`. Upgrading `pako` can change compressed PNG bytes while leaving decoded pixels unchanged; compare decoded RGBA across all 134 PNG files before bumping the pin.
+- `pako` is pinned to `2.1.0`. Upgrading `pako` can change compressed PNG bytes while leaving decoded pixels unchanged; compare decoded RGBA across all 170 PNG files before bumping the pin.
 - WebP variants use lossless `VP8L` at effort `6` via `sharp`. A full rebuild runs in memory and takes roughly 200 to 250 CPU seconds on a development machine; use `node scripts/assets.mjs verify` for routine verification (a few CPU seconds).

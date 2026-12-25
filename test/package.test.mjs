@@ -205,10 +205,12 @@ import pkgJson from "@phil8-li/open-illustration/package.json" with { type: "jso
 
 assert.equal(pkgJson.name, "@phil8-li/open-illustration");
 assert.equal(catalog.selectIllustrationVariant("welcome").name, "welcome");
-assert.equal(catalog.getCatalogManifest().count, 23);
+assert.equal(catalog.getCatalogManifest().count, 30);
 assert.ok(html.renderIllustrationHtml({ name: "welcome", assetBase: "/a" }).html.includes("welcome-v3.svg"));
 assert.ok(email.renderEmailIllustrationHtml({ name: "welcome", assetBase: "https://cdn.example.org/a" }).html.includes("<table"));
-assert.equal(anim.storyList.length, 28);
+assert.equal(anim.storyList.length, 35);
+assert.deepEqual(catalog.resolveStateIllustration("error"), { state: "error", name: "load-error", retry: true });
+assert.deepEqual(catalog.resolveStateIllustration("offline", { targetWidth: 64 }), { state: "offline", name: "offline-micro", retry: true });
 assert.ok(anim.storiesByKey["ink/welcome"]);
 assert.equal(typeof lazy.attachIllustrationAnimation, "function");
 assert.equal(typeof lazy.createLazyIllustrationPlayer, "function");

@@ -2,6 +2,23 @@
 
 All notable changes to `@phil8-li/open-illustration` are documented in this file.
 
+## Unreleased
+
+### Added
+
+- **Explicit UI state resolver (`./catalog`):** `illustrationStates` and `resolveStateIllustration(state, { targetWidth })` map explicit host states (`loading`, `empty`, `offline`, `error`, or `unknown`) to dedicated scenes and a `retry` hint without reading network state or falling back failures to empty states (kept out of `./html`, `./email`, and `./react`).
+- **Seven state illustrations (A24–A30):** compact scenes `loading`, `load-error`, `offline`, and `empty`, plus dedicated micro-spot drawings `loading-micro`, `load-error-micro`, and `offline-micro` (with `MicroSpotIllustration` actions `wait`, `retry`, and `reconnect`), each with Rung-1 `holds: false` returning motion and verified SHA-256 provenance.
+- **Guide intents `wait`, `retry`, and `reconnect`:** `findIllustrations({ context: "loading" | "error" })` now returns deterministic compact and micro-spot matches aligned with `resolveStateIllustration`.
+- **Opt-in React retry and pre-hydration error check (`./react`):** optional `retryKey?: string | number` on `Illustration` and `MicroSpotIllustration` remounts failed art without altering URLs and detects raster images that failed before hydration (`img.complete && img.naturalWidth === 0`), while preserving byte-identical output when omitted.
+- **State matrix & regression tests (`test/state.test.mjs`):** seeded characterization and verification across all 45 width × keyword × state combinations plus strict NodeNext type checks (`test/fixtures/consumer-state.tsx`).
+- **Verified inline master SVG reuse (`./animation/lazy`, `animation/engine/svg-rig.mjs`):** `scripts/analyze-ink-topology.mjs` writes compact topology JSON with a dual-hash content `mark` (`<d.length>.<djb2>.<fnv1a>`). `buildInkStage` verifies single-`<path>`, no `<use>`, `viewBox`, optional identity attributes, and `mark`, achieving 0 extra master SVG requests when a matching library inline master is already in the slot while strictly falling back to `fetch` on optimized variants, edited paths, wrong scenes, or non-ink inputs (`test/reuse.test.mjs`).
+- **100-cycle browser state-transition stress suite (`scripts/verify-browser-cdp.mjs --only stateTransitions`):** verifies 100 fixed + 100 seeded random gallery cycles (`loading → error → retry → success / empty / offline`) with delayed animations, 404/non-SVG faults, offline recovery, offscreen eviction, SSR adoption, touch no-hover, keyboard focus, reduced motion, dark mode, forced colors, 0 illustration CLS (excluding text height), 0 stale overwrites, and single live-region announcements.
+
+### Fixed
+
+- **Engine race and fault guards (`animation/engine/player.mjs`, `animation/lazy.mjs`, `animation/engine/svg-rig.mjs`):** hover no longer clobbers in-flight programmatic/seek builds; `isAllowed` checks `_storyKeyOf`; playback never overlays `data-illustration-state="error"`; `sourceOf` watches inline `<path d>` and `data-illustration`; `fetchTextCached` rejects non-`<svg` HTTP 200 error pages before caching with a 30 s timeout; superseded or detached build failures stay silent.
+- **Specimen site retry, race, and accessibility hardening (`site/app.js`):** per-slot hydration and showcase loop generation tokens drop stale async results; `fetchSvgText` rejects non-SVG 200 responses; errored slots ignore passive hover/focus retries; removed per-slot `role="status"` live-region floods and guarded nested retry `<button>` insertion; `window.__oiRetry` uses `Promise.allSettled`, announces success only when zero slots remain in error, restores focus cleanly, and retries failed assets on browser `online` events.
+
 ## 0.2.0 — 2026-12-24
 
 ### Added

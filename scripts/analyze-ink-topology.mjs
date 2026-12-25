@@ -5,7 +5,7 @@
  * Splits each Potrace compound `<path fill-rule="evenodd" d="..."/>` into exact
  * atomic ink islands (outer contour + its direct interior holes), verifies 100%
  * subpath preservation and pixel parity via sharp, writes compact index-only
- * topology manifests to `styles/command-space-ink/animation/topology/<name>.json`,
+ * topology manifests, with the `mark` of the path that they belong to, to `styles/command-space-ink/animation/topology/<name>.json`,
  * and renders labeled coordinate-grid rig maps to `.local/rig-maps/<name>-map.png`
  * so animation directors can identify exact island IDs and joint pivots visually.
  */
@@ -14,6 +14,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+
+import { markOf } from "../animation/engine/svg-rig.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const INK_DIR = path.join(ROOT, "styles/command-space-ink");
@@ -259,7 +261,7 @@ function decomposeSvg(svgText) {
     };
   });
 
-  return { rawParts, islands };
+  return { d: match[1], rawParts, islands };
 }
 
 function buildReconstructedSvg(width, height, rawParts, islands) {
@@ -376,7 +378,7 @@ async function main() {
   for (const [name, entry] of Object.entries(catalog)) {
     const svgPath = path.join(INK_DIR, entry.src);
     const svgText = await readFile(svgPath, "utf8");
-    const { rawParts, islands } = decomposeSvg(svgText);
+    const { d, rawParts, islands } = decomposeSvg(svgText);
 
     // Subpath conservation assertion
     const totalMapped = islands.reduce((acc, isl) => acc + isl.subpaths.length, 0);
@@ -399,11 +401,12 @@ async function main() {
       src: entry.src,
       width: entry.width,
       height: entry.height,
+      mark: markOf(d),
       subpathCount: rawParts.length,
       islandCount: islands.length,
       islands,
     };
-    await writeFile(path.join(TOPO_DIR, `${name}.json`), JSON.stringify(topology, null, 2) + "\n");
+    await writeFile(path.join(TOPO_DIR, `${name}.json`), JSON.stringify(topology) + "\n");
 
     const mapSvg = buildRigMapSvg(name, entry, rawParts, islands);
     await sharp(Buffer.from(mapSvg)).png({ compressionLevel: 7 }).toFile(path.join(MAP_DIR, `${name}-map.png`));

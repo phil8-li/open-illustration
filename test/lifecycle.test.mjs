@@ -577,6 +577,63 @@ test("fetchTextCached and fetchJsonCached evict rejected promises so retry recov
   }
 });
 
+test("a page that a server sends instead of an SVG, with status 200, does not stay in the cache", async () => {
+  const env = createMockBrowserEnv();
+  const prevError = console.error;
+  try {
+    clearAssetCaches();
+    const answers = {
+      "<!doctype html><title>Not here</title>": false,
+      '<html><body><svg viewBox="0 0 9 9"></svg></body></html>': false,
+      "<svg viewBox=\"0 0 9 9\"><path d=\"M 0 0\">": false,
+      '{"error":"not found"}': false,
+      "": false,
+      "<svg/>": true,
+      '\n  <svg viewBox="0 0 9 9"></svg>': true,
+      '<?xml version="1.0" encoding="UTF-8"?><!-- ok --><svg xmlns="http://www.w3.org/2000/svg"></svg>': true,
+      "<SVG></SVG>": true,
+    };
+    let attempts = 0;
+    let body = "";
+    globalThis.fetch = async (_url, { signal }) => {
+      assert.ok(signal instanceof AbortSignal, "a request that hangs must end by itself");
+      attempts += 1;
+      return { ok: true, status: 200, text: async () => body };
+    };
+    for (const [answer, accepted] of Object.entries(answers)) {
+      clearAssetCaches();
+      attempts = 0;
+      body = answer;
+      for (let i = 0; i < 2; i++) {
+        if (accepted) assert.equal(await fetchTextCached("/scene.svg"), answer);
+        else await assert.rejects(() => fetchTextCached("/scene.svg"), /Not an SVG: \/scene\.svg/, answer);
+      }
+      assert.equal(attempts, accepted ? 1 : 2, `${JSON.stringify(answer)} is ${accepted ? "" : "not "}cached`);
+      body = "<svg>good</svg>";
+      if (!accepted) assert.equal(await fetchTextCached("/scene.svg"), body, "the next try recovers");
+    }
+
+    // The same through a player: one log, the picture stays, and the next play works without a new page load.
+    clearAssetCaches();
+    const story = makeTestStory("ink/sample");
+    const player = new IllustrationMotionPlayer({ [story.key]: story });
+    const { host, slot, staticSvg } = env.createTile(story.key);
+    player.bindHost(host, slot, story.key);
+    const errors = [];
+    console.error = (...args) => errors.push(args.join(" "));
+    env.installMinimalInkFetch("<!doctype html><title>Not here</title>");
+    assert.equal(await player.playSlot(slot), null);
+    assert.deepEqual([errors.length, slot.children], [1, [staticSvg]]);
+    env.installMinimalInkFetch();
+    assert.equal((await player.playSlot(slot))?.state, "running");
+    assert.equal(errors.length, 1);
+    player.destroy();
+  } finally {
+    console.error = prevError;
+    env.restore();
+  }
+});
+
 test("prefers-reduced-motion blocks playback immediately and cancels active runs on live change", async () => {
   const env = createMockBrowserEnv({ reducedMotion: true });
   try {

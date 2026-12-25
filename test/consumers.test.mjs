@@ -33,7 +33,7 @@ test("the versioned manifest preserves every canonical ID, frame tier and master
   const manifest = getCatalogManifest()
   assert.deepEqual([CATALOG_SCHEMA_VERSION, CATALOG_VERSION, CATALOG_LICENSE], [1, "1.1.0", "MIT"])
   assert.deepEqual([manifest.schemaVersion, manifest.version, manifest.license], [1, "1.1.0", "MIT"])
-  assert.equal(manifest.count, 23)
+  assert.equal(manifest.count, 30)
   assert.deepEqual(manifest.aliases, illustrationAliases)
   assert.deepEqual(manifest.widths, illustrationWidths)
   assert.deepEqual(manifest.variantWidths, illustrationVariantWidths)
@@ -52,7 +52,7 @@ test("the versioned manifest preserves every canonical ID, frame tier and master
     assert.equal(variant.masterRasterSrc, entry.rasterSrc)
     assert.deepEqual([variant.naturalWidth, variant.naturalHeight], [1448, 1086])
   }
-  assert.deepEqual(counts, { "micro-spot": 2, compact: 16, canvas: 5 })
+  assert.deepEqual(counts, { "micro-spot": 5, compact: 20, canvas: 5 })
 })
 
 test("aliases resolve without changing the asset inventory or accepting inherited keys", () => {
@@ -273,6 +273,61 @@ test("React raster errors preserve frame dimensions, use the caller fallback and
     if (fallback) assert.equal(failed.props.children, fallback)
     else assert.equal(failed.props.children.props["aria-label"], "Door")
     assert.notEqual(element.key, Illustration({ ...options, name: "team" }).key)
+  }
+})
+
+test("opt-in raster retries catch pre-hydration errors once, not pending or successful images", () => {
+  for (const delivery of ["img", "picture"]) {
+    const image = node => delivery === "picture" ? node.props.children[1] : node
+    const options = { name: "welcome", delivery }
+    const plain = Illustration(options)
+    assert.ok(!("ref" in image(new plain.type(plain.props).render()).props))
+    for (const [complete, naturalWidth, failed] of [[true, 0, true], [false, 0, false], [true, 320, false]]) {
+      let errors = 0
+      const attempt = Illustration({ ...options, retryKey: 0, onError: () => errors++ })
+      assert.equal(attempt.key, `${plain.key}:retry=0`)
+      const instance = new attempt.type(attempt.props)
+      instance.setState = patch => Object.assign(instance.state, patch)
+      const img = image(instance.render())
+      img.props.ref.current = { complete, naturalWidth }
+      instance.componentDidMount()
+      assert.equal(errors, Number(failed))
+      assert.equal(instance.render().props["data-illustration-state"] === "error", failed)
+      if (failed) {
+        img.props.onError()
+        assert.equal(errors, 1)
+      }
+    }
+  }
+})
+
+test("retryKey remounts SVG and mask art, including micro-spots, without changing URLs", () => {
+  for (const delivery of ["svg", "svg-optimized", "mask"]) {
+    const render = retryKey => {
+      const micro = MicroSpotIllustration({ action: "add-note", retryKey, delivery })
+      return micro.type(micro.props)
+    }
+    const plain = render(undefined)
+    const first = render(0)
+    const next = render("again")
+    if (delivery === "mask") {
+      const paint = node => node.props.children
+      assert.equal(paint(first).key, `${paint(plain).key}:retry=0`)
+      assert.equal(paint(next).key, `${paint(plain).key}:retry=again`)
+      assert.deepEqual(paint(next).props.style, paint(plain).props.style)
+    } else {
+      assert.equal(plain.type, "svg")
+      assert.equal(typeof first.type, "function")
+      assert.equal(next.key, first.key.replace(/:retry=0$/, ":retry=again"))
+      assert.notEqual(next.key, first.key)
+      const instance = new first.type(first.props)
+      instance.setState = patch => Object.assign(instance.state, patch)
+      instance.render().props.children.props.onError()
+      assert.equal(instance.render().props["data-illustration-state"], "error")
+      const svg = new next.type(next.props).render()
+      assert.equal(svg.props.children.props.href, plain.props.children.props.href)
+      // unverified: whether a browser refetches a failed external <use> on remount.
+    }
   }
 })
 
@@ -525,7 +580,7 @@ test("a light PNG falls back to a light PNG of another width, and an ink PNG kee
     }
     assert.ok(seen.size >= 2)
   }
-  assert.equal(changed, 21 * 5 * 4 + 2 * 4)
+  assert.equal(changed, 25 * 5 * 4 + 5 * 4)
   const mail = renderEmailIllustrationHtml({ name: "welcome", assetBase, tone: "light-ink" })
   assert.equal(mail.fallbackSrc, `${assetBase}variants/png/welcome-800w-dark.png`)
 })
@@ -545,7 +600,7 @@ test("a wrong option names itself and every allowed value, in every renderer", (
     [() => Illustration({ name: "welcome", delivery: "picture", darkTone: "dark" }), 'Unknown darkTone "dark". Use one of: light-ink, none'],
     [() => renderEmailIllustrationHtml({ ...mail, align: "top" }), 'Unknown email illustration alignment "top". Use one of: left, center, right'],
     [() => renderEmailIllustrationHtml({ ...mail, surface: "card" }), 'Unknown email illustration surface "card". Use one of: paper-card, transparent'],
-    [() => MicroSpotIllustration({ action: "x" }), 'Unknown micro-spot action "x". Use one of: create-project, add-note'],
+    [() => MicroSpotIllustration({ action: "x" }), 'Unknown micro-spot action "x". Use one of: create-project, add-note, wait, retry, reconnect'],
   ]) assert.throws(call, { name: "Error", message })
   // A value that is missing, or an empty `darkTone` from a condition in JavaScript, means the default.
   for (const darkTone of [undefined, null]) assert.match(renderIllustrationHtml({ name: "welcome", delivery: "picture", darkTone }).html, /prefers-color-scheme/)

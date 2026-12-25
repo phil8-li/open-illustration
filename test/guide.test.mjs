@@ -15,7 +15,7 @@ const guideFile = JSON.parse(await readFile(path.join(root, "styles/command-spac
 const names = matches => matches.map(match => match.name)
 
 test("the guide file, the generated module and the build agree", () => {
-  assert.match(execFileSync(process.execPath, ["scripts/build-guide.mjs", "--check"], { cwd: root, encoding: "utf8" }), /23 scenes/)
+  assert.match(execFileSync(process.execPath, ["scripts/build-guide.mjs", "--check"], { cwd: root, encoding: "utf8" }), /30 scenes/)
   assert.equal(guideFile.schemaVersion, 1)
   assert.deepEqual(guideFile.scenes, illustrationGuide)
   assert.deepEqual(Object.keys(guideFile.scenes), illustrationNames)
@@ -44,7 +44,7 @@ test("every scene has legal words, a unique short alt text, and facts that match
     const { default: story } = await import(path.join(root, `styles/command-space-ink/animation/stories/${name}.mjs`))
     assert.deepEqual(motion, { story: story.key, durationMs: story.duration, holds: story.holds === true, fallback: "static" })
   }
-  assert.equal(alts.size, 23)
+  assert.equal(alts.size, 30)
 })
 
 test("the guide build names every contradiction and refuses to write", async () => {
@@ -110,8 +110,11 @@ test("a question about meaning gets a fitting scene, or none", () => {
   assert.equal(notes.name, "note-taking")
   assert.deepEqual(notes, { name: "note-taking", score: 3, reasons: ['matches the word "note"', "is recommended up to 400 px"] })
   assert.equal(findIllustrations({ context: "empty", targetWidth: 320, text: "notes" })[0].name, "note-taking")
-  assert.deepEqual(findIllustrations({ context: "error" }), [])
-  assert.deepEqual(findIllustrations({ context: "loading" }), [])
+  assert.deepEqual(names(findIllustrations({ context: "error" })), ["load-error", "offline", "load-error-micro", "offline-micro"])
+  assert.deepEqual(names(findIllustrations({ context: "loading" })), ["loading", "loading-micro"])
+  assert.deepEqual(findIllustrations({ context: "empty", intent: "retry" }), [])
+  assert.deepEqual(findIllustrations({ context: "error", intent: "wait" }), [])
+  assert.deepEqual(names(findIllustrations({ context: "error", intent: "reconnect" })), ["offline", "offline-micro"])
 })
 
 test("every scene answers to its own name and to its aliases", () => {
@@ -131,7 +134,7 @@ test("filters remove scenes, words only rank them, and equal scores keep the cat
     for (const name of names(findIllustrations({ maxDensity }, { limit: 100 }))) assert.ok(allowed.includes(illustrationGuide[name].density))
   }
   // Same rounding as the selector: 72.4 px is a micro width and 72.5 px is a full-scene width.
-  assert.deepEqual(names(findIllustrations({ targetWidth: 72.4 })), ["add-note-micro", "first-project-micro"])
+  assert.deepEqual(names(findIllustrations({ targetWidth: 72.4 })), ["add-note-micro", "first-project-micro", "loading-micro", "load-error-micro", "offline-micro"])
   assert.ok(names(findIllustrations({ targetWidth: 72.5 }, { limit: 100 })).includes("welcome"))
   assert.deepEqual(findIllustrations({ targetWidth: 500, context: "empty" })[0].reasons.at(-1), "is legal at 500 px, but recommended only up to 400 px")
   // Words alone must match something, otherwise the first scenes of the catalog would look like an answer.

@@ -31,6 +31,8 @@ Tested means that a person or a script ran it on the code of commit `f884c77`, o
 
 The code needs ES modules, the Web Animations API, CSS `mask-image` and `aspect-ratio`. The filled archive also needs `oklch(from …)`.
 
+Whether every browser refetches a failed external `<use href>` file after a React `retryKey` remount is unverified across engines; use `delivery="picture"` or `"img"` for retryable art, and preload `load-error` / `offline` art with the same delivery before a failure occurs.
+
 ## Themes
 
 The contrast of the drawing with the page, measured in Chromium for the scene `welcome`, at 1x and 2x, in HTML and React:

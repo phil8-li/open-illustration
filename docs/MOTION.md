@@ -8,7 +8,7 @@ The [README](../README.md#play-a-scene-on-hover) has the short version and the f
 
 - `slot` is the element that directly holds the picture. The picture is its first element child: an `<svg>`, `<picture>`, `<img>`, or an element with a CSS mask. A `<figure>` with one of these and a caption also works; only the drawing moves.
 - `host` is the element that reacts to the pointer, for example the card. It can be the slot.
-- `baseUrl` is where you serve this package's `styles/` folder. The player fetches the master SVG and, for ink scenes, a topology file from there, so it needs the same origin or CORS.
+- `baseUrl` is where you serve this package's `styles/` folder. The player fetches the master SVG and, for ink scenes, a topology file from there, so it needs the same origin or CORS. One case needs [no master](#when-the-master-is-already-in-the-page).
 - If the slot has no picture, nothing is attached and `detach.player` is missing.
 
 In React, put the slot around the illustration and attach in an effect:
@@ -69,20 +69,22 @@ While a scene plays, the slot holds two elements: the stage (`data-fx-active="tr
 - The stage covers the content box of the picture and follows it when the slot, the picture or its class changes size.
 - The stage has the colour of the picture. It follows a theme switch when the picture inherits its colour or uses a variable. For this package's raster files the file name gives the colour.
 - If you write `opacity`, `position` or a new colour during playback, your value is used at once and stays afterwards. A class or another attribute that you change on the picture or on the slot counts too.
-- **If you remove or replace the picture, or change its URL, the run ends in the same task.** Your new content stays. The player never puts an old node back.
+- **If you remove or replace the picture, or change its URL or the path of an inline `<svg>`, the run ends in the same task.** Your new content stays. The player never puts an old node back.
 - If you replace the picture at rest with another file of **the same scene**, for example another size or tone, the next play lies over the new one. You do not need to attach again.
 - **If the picture shows another scene, detach and attach again with the new key.** The player cannot see which scene a picture shows, so it plays the story of the key that you gave.
+- **Nothing plays over an error.** While the picture has `data-illustration-state="error"`, as the frame of `./react` has for a file that failed, no play starts and no file loads. The binding stays: once a picture is there again, the next play works.
+- If the slot is bound to another scene while files load, the old scene does not appear.
 - Two players on one slot are allowed. A new run ends the run of the other player first. If a callback of that run takes the picture away or starts one more run, the new run does not start, and `playSlot` gives `null`. If it puts another picture there, the new run plays on that one.
 
 ## When it plays, and what it costs
 
-A mouse or pen that rests on the host for 50 ms starts the scene. Touch does not. A scene that holds its last pose goes back 1.4 times faster when the pointer leaves, and turns around if the pointer returns.
+A mouse or pen that rests on the host for 50 ms starts the scene. Touch does not, and neither does the focus of the keyboard: for both, use `clickToReplay` with a host that is a button. A hover never takes the place of a click or a seek that still loads, so leaving does not stop those. A scene that holds its last pose goes back 1.4 times faster when the pointer leaves, and turns around if the pointer returns.
 
 | Moment | What loads or runs |
 | --- | --- |
 | Page load | The life cycle code only |
 | The pointer enters | The rig and the motion maths, during the 50 ms delay |
-| The first play | The story, the topology file and the master SVG |
+| The first play | The story, the topology file and the master SVG, without the master if it is [already in the page](#when-the-master-is-already-in-the-page) |
 | Playing | One `requestAnimationFrame` loop, one `ResizeObserver` and one `MutationObserver` per run |
 | Rest, held pose, hidden tab, off screen | No frames and no timers |
 
@@ -90,11 +92,29 @@ With `prefers-reduced-motion: reduce` nothing loads and nothing plays. A running
 
 A scene that a hidden tab paused goes on when the tab comes back. If reduced motion or `lowPower` was switched on in the meantime, it ends instead.
 
-If a file does not load, the picture stays, one error is logged, and the next play tries again. A browser can remember a JavaScript file that failed until the page loads again (seen in Chromium 153, not in Chrome 159 and 160). There the picture stays until that load. If a story, a cleanup or a callback of `onTime`, `onHeld` or `onDone` throws, the error is logged, that run ends and its picture comes back. The other scenes go on.
+If a file does not load, the picture stays, one error is logged, and the next play tries again. That is also so when the server answers with a page and status 200 instead of the SVG, and after 30 seconds without an answer. A build that nothing waits for any more, because the pointer left or the host changed the scene, ends without a log. A story `import()` and a `storyLoader` have no time limit: the browser and your function decide. A browser can remember a JavaScript file that failed until the page loads again (seen in Chromium 153, not in Chrome 159 and 160). There the picture stays until that load. If a story, a cleanup or a callback of `onTime`, `onHeld` or `onDone` throws, the error is logged, that run ends and its picture comes back. The other scenes go on.
 
 The player keeps at most 64 loaded SVG files, 64 topology files and 64 stories of each `storyLoader`, and drops the one that it used longest ago.
 
+### When the master is already in the page
+
+An ink scene is built from the path of its master SVG. If your page has that file inline, the player takes the path from there and asks only for the topology file. For `welcome` the first play then loads 31 KB less.
+
+The check looks at the drawing itself. The topology file has a `mark` of the master: the length of its path and two 32-bit hashes. The inline path is used only if all of this is true:
+
+- The picture is an inline `<svg>`, alone, in a `<figure>` or in another element, with exactly one `<path>` and no `<use>`.
+- Its `viewBox` is that of the master, and a `data-illustration` or `data-rig-story`, if there is one, names this scene.
+- The mark of its path is the mark in the topology file.
+
+Everything else loads the master once, as before: another scene, another version, an edited path, a file from `variants/svg/`, a drawing of your own, and a topology file from before this check. The mark finds changes and mix-ups. It is not a signature.
+
+- No renderer of this package puts the path in the page: `delivery: "svg"` writes a `<use>`, and a script cannot read the file behind it. So this helps only a host that puts `artwork/<file>.svg` inline by itself.
+- An inline path that starts like a master but is another one costs time: the player asks for the topology first and for the master after it.
+- Filled scenes and the interface study always load their file, which is under 1 KB gzipped.
+
 ## Limits
+
+- One host with two slots of the same player plays only the slot that was bound last. Give each slot a host or a player of its own.
 
 - The stage follows every 2D transform, `zoom` and perspective of the slot and its parents, and also a transform of the picture itself, for example a card that leans towards the pointer. Three things on the picture itself are not followed: `offset-path`, a `rotate` around another axis than z (write `transform: rotateY(…)` instead), and a `perspective()` together with a `transform-origin` that is not the middle.
 - While a slot is seen exactly from its side (`rotateY(90deg)`), a scene that starts there has no size until the slot, the picture or its class changes.
@@ -118,7 +138,7 @@ The player keeps at most 64 loaded SVG files, 64 topology files and 64 stories o
 | --- | --- |
 | `./animation/lazy` | `attachIllustrationAnimation`, `createLazyIllustrationPlayer`, `LazyIllustrationPlayer`, `loadIllustrationStory(key, { loader })`, `clearStoryCache(loader?)`, `storyModuleRelativePath(key)` |
 | `./animation/engine/player.mjs` | `IllustrationMotionPlayer`, `IllustrationRun`, `prefersReducedMotion()`, `INTENT_MS` (50), `LEAVE_RATE` (1.4) |
-| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 28 stories, 191 KB gzipped, so use it for tools and not on a page |
+| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 35 stories, so use it for tools and not on a page |
 
 | Method of a player | What it does |
 | --- | --- |
@@ -138,7 +158,9 @@ The player keeps at most 64 loaded SVG files, 64 topology files and 64 stories o
 
 ```sh
 node --test test/stage.test.mjs test/lifecycle.test.mjs   # DOM contract, faults, 2,000 random interleavings
+node --test test/reuse.test.mjs                            # which inline pictures save the master
 node scripts/verify-browser-cdp.mjs --only stage           # Chromium: boxes, pixels, names, theme, host changes
+node scripts/verify-browser-cdp.mjs --only stateTransitions # Chromium: loading, error, offline, empty, success, with faults
 ```
 
 The browser check needs Chrome or Chromium; set `CHROME_PATH` if it is not in a usual place. [Compatibility](COMPATIBILITY.md) says where the stage was tested.
