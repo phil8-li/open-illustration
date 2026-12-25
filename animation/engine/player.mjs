@@ -1,10 +1,4 @@
-/**
- * Illustration playback engine: one clock per run (`renderAt(ms)`) drives every transform, reveal and mask.
- *
- * The host owns its picture and the slot. A run lays one stage over the picture and removes it again, also when the
- * host changes or removes the picture first. At rest there are no extra nodes, frames, timers or observers per run.
- * The rig loads when a pointer enters, not with the page. Contract and limits: docs/MOTION.md
- */
+/** Single-clock illustration player (`renderAt(ms)`). Contract: docs/MOTION.md */
 
 import { sampleKeyframes, EASES, clamp01 } from "./timeline.mjs";
 
@@ -534,7 +528,8 @@ export class IllustrationMotionPlayer {
   /** The host's current picture. A framework can replace the node without a new call to `bindHost`. An error is no picture. */
   _pictureOf(slot) {
     if (slot._oiStaticNode?.parentNode !== slot) slot._oiStaticNode = restNode(slot);
-    return slot._oiStaticNode?.dataset?.illustrationState === "error" ? null : slot._oiStaticNode;
+    const node = slot._oiStaticNode;
+    return !node || node.dataset?.illustrationState === "error" || node.querySelector?.('[data-illustration-state="error"]') ? null : node;
   }
 
   _setPendingBuild(slot, entry) {

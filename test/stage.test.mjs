@@ -134,7 +134,7 @@ function createPage({ reducedMotion = false, saveData } = {}) {
     }
     querySelectorAll(selector) {
       const tags = selector.split(",").map((part) => part.trim());
-      const fits = (node) => tags.some((tag) => (tag === "figure > :not(figcaption)" ? node.parentNode.tagName === "figure" && node.tagName !== "figcaption" : tag === node.tagName));
+      const fits = (node) => tags.some((tag) => (tag === "figure > :not(figcaption)" ? node.parentNode.tagName === "figure" && node.tagName !== "figcaption" : tag === '[data-illustration-state="error"]' ? node.getAttribute("data-illustration-state") === "error" : tag === node.tagName));
       return this.children.flatMap((child) => [...(fits(child) ? [child] : []), ...child.querySelectorAll(selector)]);
     }
     querySelector(selector) {
@@ -1370,4 +1370,40 @@ test("2,000 random interleavings of the host, the pointer, the network and the p
     // The sequences are worth something only when playback was on screen in all kinds of steps.
     for (const name of ["enter", "seek", "pause", "tick", "buildResolves", "buildFails", "attach"]) assert.ok(seen[name] > 50, `${name}: ${seen[name]}`);
     assert.ok(cut.host > 200 && cut.player > 200, `runs that ended early: ${JSON.stringify(cut)}`);
+  }));
+
+test("a lazy story import does not start a newly bound story, and nested error frames block playback", () =>
+  withPage({}, async (page) => {
+    const { host, slot } = page.tile();
+    let resolveFirst;
+    const played = [];
+    const makeOne = (key) => ({
+      key, style: "ink", name: key.split("/")[1], src: "artwork/welcome-v3.svg", duration: 100, holds: true, rig: {},
+      animate() { played.push(key); },
+    });
+    const loader = (key) => (key === "ink/welcome" ? new Promise((r) => { resolveFirst = () => r(makeOne(key)); }) : Promise.resolve(makeOne(key)));
+    const player = createLazyIllustrationPlayer({ storyLoader: loader });
+    const unbindA = player.bindHost(host, slot, "ink/welcome");
+    const pending = player.playSlot(slot);
+    await nextTurn();
+    // Rebind the slot while the first story import is still in flight.
+    unbindA();
+    const unbindB = player.bindHost(host, slot, "ink/chats");
+    await player.ensureStoryLoaded("ink/chats");
+    resolveFirst();
+    assert.equal(await pending, null, "stale lazy load must not start the replacement story");
+    assert.deepEqual(played, []);
+
+    // A nested error frame inside a wrapper (such as <figure>) blocks playback too.
+    const figure = page.el("figure");
+    const errBox = page.el("div");
+    errBox.dataset.illustrationState = "error";
+    errBox.setAttribute("data-illustration-state", "error");
+    figure.append(errBox);
+    slot.replaceChildren(figure);
+    assert.equal(await player.playSlot(slot), null, "nested error frame must block playback");
+
+    unbindB();
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
   }));

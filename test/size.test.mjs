@@ -45,6 +45,6 @@ for (const [what, bytes] of Object.entries(sizes)) {
 
 test("no renderer loads the search data", () => {
   for (const entry of ["dist/html.js", "dist/email.js", "dist/ink.js"]) {
-    assert.deepEqual([...graph(entry)].filter((file) => /guide/.test(file)), [], entry);
+    assert.deepEqual([...graph(entry)].filter((file) => /guide|ink-state/.test(file)), [], entry);
   }
 });

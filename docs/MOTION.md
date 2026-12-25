@@ -138,7 +138,7 @@ Everything else loads the master once, as before: another scene, another version
 | --- | --- |
 | `./animation/lazy` | `attachIllustrationAnimation`, `createLazyIllustrationPlayer`, `LazyIllustrationPlayer`, `loadIllustrationStory(key, { loader })`, `clearStoryCache(loader?)`, `storyModuleRelativePath(key)` |
 | `./animation/engine/player.mjs` | `IllustrationMotionPlayer`, `IllustrationRun`, `prefersReducedMotion()`, `INTENT_MS` (50), `LEAVE_RATE` (1.4) |
-| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 28 stories, 191 KB gzipped, so use it for tools and not on a page |
+| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 35 stories, so use it for tools and not on a page |
 
 | Method of a player | What it does |
 | --- | --- |

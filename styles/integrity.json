@@ -174,9 +174,9 @@
       "type": "text/javascript"
     },
     "command-space-ink/animation/stories/empty.mjs": {
-      "bytes": 2562,
+      "bytes": 2573,
       "role": "story",
-      "sha256": "10bb3d835a9d49f0bcb064e0256ff09cedf7f65e3c6ba71ed6eb834373ef61f4",
+      "sha256": "3a7144ddfbdb810fbdc0a2ca2ae79236c4a4fb7b054a24f07a0e8d6fb29a79ba",
       "type": "text/javascript"
     },
     "command-space-ink/animation/stories/first-project-micro.mjs": {

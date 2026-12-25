@@ -175,7 +175,7 @@
           "name": "How do the animation engine and reduced motion work?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
+            "text": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (11) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
           }
         },
         {
@@ -970,7 +970,7 @@
               <th scope="row"><code>./catalog</code></th>
               <td><code>./dist/ink-catalog.js (+ .d.ts)</code></td>
               <td>Any JS runtime, no React</td>
-              <td>Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor</td>
+              <td>Versioned v1.1.0 catalog, aliases, semantic guide (illustrationGuide, findIllustrations), explicit state resolver (illustrationStates, resolveStateIllustration), selectIllustrationVariant (with saveData), buildIllustrationSrcSet, getCatalogManifest, illustrationSizeFor</td>
             </tr>
             <tr>
               <th scope="row"><code>./html</code></th>
@@ -988,7 +988,7 @@
               <th scope="row"><code>./react</code></th>
               <td><code>./dist/ink.js (+ .d.ts)</code></td>
               <td>React 18+ (optional peer)</td>
-              <td>Illustration (svg, svg-optimized, mask, picture, img, saveData, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers</td>
+              <td>Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers</td>
             </tr>
             <tr>
               <th scope="row"><code>./react/filled</code></th>
@@ -1133,7 +1133,7 @@
         </article>
         <article class="qa-item">
           <h3>How do the animation engine and reduced motion work?</h3>
-          <p class="qa-a">Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (4) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.</p>
+          <p class="qa-a">Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover, the engine loads the rig and story on demand, waits 50 ms, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. Held poses (24 stories) reverse at 1.4x on leave; one-shot stories (11) settle back to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.</p>
         </article>
         <article class="qa-item">
           <h3>How do illustrations adapt to light mode, dark mode, and brand colors?</h3>

@@ -34,21 +34,21 @@ Measured after the table above, with Node.js 24.23.0 and Chrome 159.0.8154.112 o
 
 | Picture in the slot | Requests for the master | Requests on the first hover | Bytes on the first hover |
 | --- | --- | --- | --- |
-| `mask`, `picture`, `svg` (`<use>`) | 1 | 5 | 66,508 |
-| The master, inline | 0 | 4 | 35,188 |
-| Inline, but optimized, with one digit changed, or of another scene | 1 | 5 | 66,508 |
+| `mask`, `picture`, `svg` (`<use>`) | 1 | 5 | 66,440 |
+| The master, inline | 0 | 4 | 35,120 |
+| Inline, but optimized, with one digit changed, or of another scene | 1 | 5 | 66,440 |
 
-`./animation/lazy` is 12,051 bytes, so page load and first hover together are 78,559 bytes, 69 more than in the table above and 15 under the budget. The check of the drawing and the handling of wrong answers add 525 bytes to the rig, and topology files without spaces save 487 for this scene. [Motion](MOTION.md#when-the-master-is-already-in-the-page) says when an inline picture counts as the master.
+`./animation/lazy` is 11,951 bytes, so page load and first hover together are 78,391 bytes — 99 bytes below 0.2.0 and 183 bytes under the 78,574-byte budget. Compact topology JSON offsets the inline-master verification and race-guard logic. [Motion](MOTION.md#when-the-master-is-already-in-the-page) says when an inline picture counts as the master.
 
 ## What an import costs
 
-| Entry | Before | After | Budget | Minified alone, after |
-| --- | --- | --- | --- | --- |
-| `./html` | 5,664 | 6,359 | 6,500 | 4,363 |
-| `./email` | 7,021 | 7,682 | 7,700 | 3,929 |
-| `./react`, without React | 7,568 | 8,544 | 8,600 | 4,479 |
-| `./catalog` | 4,171 | 8,747 | 9,000 | 6,364, or 3,037 for `selectIllustrationVariant` only |
-| `./animation/lazy` | 27,257 | 12,020 | 14,000 | 6,925 |
+| Entry | 0.1 | Current (30 ink scenes) | Budget (`test/size.test.mjs`) |
+| --- | --- | --- | --- |
+| `./html` | 5,664 | 6,480 | 6,675 |
+| `./email` | 7,021 | 7,803 | 7,855 |
+| `./react`, without React | 7,568 | 8,843 | 9,108 |
+| `./catalog` | 4,171 | 9,649 | 9,940 |
+| `./animation/lazy` | 27,257 | 11,951 | 12,109 |
 
 `test/size.test.mjs` fails when an entry is more than 3% larger, and most limits are lower. Run it with `node --test test/size.test.mjs`. The last column is esbuild with one import and code splitting.
 
