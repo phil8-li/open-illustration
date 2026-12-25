@@ -1567,7 +1567,7 @@ ${faqHtml}
       sync();
     })();
   </script>
-  <script type="module" src="../site/track.js"></script>
+  <script type="module">const t=()=>import("../site/track.js").then(m=>m.initTracking?.()).catch(()=>{});document.readyState==="complete"?t():addEventListener("load",t,{once:true});</script>
 </body>
 </html>
 `;
