@@ -13,15 +13,11 @@ export const LEAVE_RATE = 1.4;
 const CLICK_HOLD_AFTER_MS = 700;
 
 export function prefersReducedMotion() {
-  return Boolean(
-    typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 }
 
 function isDocumentHidden() {
-  return Boolean(typeof document !== "undefined" && document.hidden);
+  return typeof document !== "undefined" && Boolean(document.hidden);
 }
 
 /** Timers and frames come from `window` where it has them, so a test page can replace them. */
@@ -512,9 +508,11 @@ export class IllustrationMotionPlayer {
   }
 
   /** Every rule that can forbid playback. An explicit seek shows one frame, so only a stopped player forbids it. */
-  _mayPlay(slot, seeking = false) {
+  _mayPlay(slot, seeking = false, intent) {
     if (this._destroyed || !this.enabled || !slot?.isConnected) return false;
     if (seeking) return true;
+    // A hover does not replace a build.
+    if (intent === "hover" && this.pendingBuilds.has(slot)) return false;
     if (prefersReducedMotion() || this._isLowPower()) return false;
     if (this.respectVisibility && isDocumentHidden()) return false;
     return !(this.pauseOffscreen && this._offscreenSlots.has(slot));
@@ -533,10 +531,10 @@ export class IllustrationMotionPlayer {
     return key;
   }
 
-  /** The host's current picture. A framework can replace the node without a new call to `bindHost`. */
+  /** The host's current picture. A framework can replace the node without a new call to `bindHost`. An error is no picture. */
   _pictureOf(slot) {
     if (slot._oiStaticNode?.parentNode !== slot) slot._oiStaticNode = restNode(slot);
-    return slot._oiStaticNode;
+    return slot._oiStaticNode?.dataset?.illustrationState === "error" ? null : slot._oiStaticNode;
   }
 
   _setPendingBuild(slot, entry) {
@@ -621,10 +619,7 @@ export class IllustrationMotionPlayer {
         if (map === this.intentTimers) this._clearHostTimer(map, host);
       }
       for (const slot of [...this._pendingBuildSlots]) {
-        const pending = this.pendingBuilds.get(slot);
-        if (!pending || pending.intent !== "seek") {
-          this._deletePendingBuild(slot);
-        }
+        if (this.pendingBuilds.get(slot)?.intent !== "seek") this._deletePendingBuild(slot);
       }
       for (const slot of [...this._activeSlotSet]) {
         const run = this.activeRuns.get(slot);
@@ -663,10 +658,7 @@ export class IllustrationMotionPlayer {
         this._offscreenSlots.add(slot);
         this._visibilityPausedSlots.delete(slot);
         this._clearSlotTimers(slot);
-        const pending = this.pendingBuilds.get(slot);
-        if (pending && pending.intent !== "seek") {
-          this._deletePendingBuild(slot);
-        }
+        if (this.pendingBuilds.get(slot)?.intent !== "seek") this._deletePendingBuild(slot);
         const run = this.activeRuns.get(slot);
         if (run && run.state !== "seeking") {
           this.stopSlot(slot);
@@ -794,20 +786,12 @@ export class IllustrationMotionPlayer {
         }
 
         const keySet = this._keySlots.get(storyKey);
-        if (keySet) {
-          keySet.delete(slot);
-          if (keySet.size === 0) {
-            this._keySlots.delete(storyKey);
-            if (this.slotsByKey.get(storyKey) === slot) {
-              this.slotsByKey.delete(storyKey);
-            }
-          } else if (this.slotsByKey.get(storyKey) === slot) {
-            let fallback = null;
-            for (const s of keySet) fallback = s;
-            if (fallback) this.slotsByKey.set(storyKey, fallback);
-          }
-        } else if (this.slotsByKey.get(storyKey) === slot) {
-          this.slotsByKey.delete(storyKey);
+        keySet?.delete(slot);
+        if (!keySet?.size) this._keySlots.delete(storyKey);
+        if (this.slotsByKey.get(storyKey) === slot) {
+          const last = [...(keySet ?? [])].at(-1);
+          if (last) this.slotsByKey.set(storyKey, last);
+          else this.slotsByKey.delete(storyKey);
         }
 
         delete slot._oiStaticNode;
@@ -826,11 +810,12 @@ export class IllustrationMotionPlayer {
   }
 
   async playSlot(slot, { restart = true, releaseAfterHold = false, seekMs = null, intent = "programmatic" } = {}) {
-    if (!this._mayPlay(slot, seekMs !== null)) return null;
+    if (!this._mayPlay(slot, seekMs !== null, intent)) return null;
 
     const storyKey = this._storyKeyOf(slot);
     const story = this.stories[storyKey];
-    if (!story || !this._pictureOf(slot)) return null;
+    const picture = this._pictureOf(slot);
+    if (!story || !picture) return null;
 
     this._clearSlotClickHoldTimers(slot);
 
@@ -858,16 +843,17 @@ export class IllustrationMotionPlayer {
     let stage;
     try {
       const { buildStage } = await loadRig();
-      stage = await buildStage(story, { baseUrl: this.baseUrl });
+      stage = await buildStage(story, { baseUrl: this.baseUrl, picture });
     } catch (err) {
-      if (isCurrent()) this._deletePendingBuild(slot);
+      if (!isCurrent()) return null;
+      this._deletePendingBuild(slot);
       console.error(`[open-illustration] Failed to build stage for "${storyKey}":`, err);
       return null;
     }
 
     // Everything can change during the build.
     const isAllowed = () =>
-      isCurrent() && this._mayPlay(slot, seekMs !== null) && (seekMs !== null || intent !== "hover" || this._isSlotHovered(slot));
+      isCurrent() && this._storyKeyOf(slot) === storyKey && this._mayPlay(slot, seekMs !== null) && (seekMs !== null || intent !== "hover" || this._isSlotHovered(slot));
     // End the run of another player first: its callbacks can change the picture, the slot and this player.
     if (isAllowed()) runOnSlot.get(slot)?.cancel();
     const staticNode = isAllowed() ? this._pictureOf(slot) : null;

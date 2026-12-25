@@ -608,6 +608,201 @@ test("another scene in a mounted mask ends the run in the same task", () =>
     assert.deepEqual(page.left(), NOTHING_LEFT);
   }));
 
+test("a new path in a mounted inline picture ends the run in the same task, and a class does not", () =>
+  withPage({}, async (page) => {
+    const changes = {
+      "the framework writes the path": ([path]) => path.setAttribute("d", "M 1 1 L 2 2 Z"),
+      "the framework names another scene": (_paths, art) => art.setAttribute("data-illustration", "chats"),
+      "one of two paths changes": ([, path]) => path.setAttribute("d", "M 1 1 L 2 2 Z"),
+    };
+    for (const [name, change] of Object.entries(changes)) {
+      const paths = [0, 1].map((i) => page.el("path", { d: `M ${i} 0 L 9 9 Z` }));
+      const art = page.el("svg", { children: [page.el("g", { children: paths })] });
+      const { host, slot } = page.tile(art);
+      const player = makePlayer();
+      player.bindHost(host, slot, KEY);
+      const run = await player.playSlot(slot);
+      paths[0].setAttribute("class", "thin");
+      await nextTurn();
+      assert.equal(run.state, "running", "a class is not another drawing");
+      change(paths, art);
+      await nextTurn();
+      assert.deepEqual([run.state, slot.children, art.style.getPropertyValue("opacity")], ["cancelled", [art], ""], name);
+      player.destroy();
+    }
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+/** The same test with stories that are loaded, and with stories that arrive when the test says so. */
+async function withBothPlayers(page, body) {
+  for (const kind of ["loaded", "lazy"]) {
+    const stories = [];
+    const story = makeStory();
+    const player =
+      kind === "loaded"
+        ? makePlayer(story)
+        : createLazyIllustrationPlayer({ storyLoader: () => new Promise((resolve, reject) => stories.push({ resolve: () => resolve(story), reject })) });
+    const settle = async (ok = true) => {
+      for (const { resolve, reject } of stories.splice(0)) ok ? resolve() : reject(new Error("offline"));
+      await nextTurn();
+      page.deliver(ok);
+      await nextTurn();
+    };
+    page.holdFiles = true;
+    await body(player, kind, settle);
+    player.destroy();
+    clearStoryCache();
+  }
+  assert.deepEqual(page.left(), NOTHING_LEFT);
+}
+
+test("a hover does not take over the build of a click or a seek, so leaving does not drop it", { timeout: 20000 }, () =>
+  withPage({}, async (page) => {
+    await withBothPlayers(page, async (player, kind, settle) => {
+      for (const [what, start, state] of [
+        ["click", (slot) => player.playSlot(slot), "running"],
+        ["seek", (slot) => player.seekKey(KEY, 40), "seeking"],
+      ]) {
+        const { host, slot } = page.tile();
+        const unbind = player.bindHost(host, slot, KEY);
+        const started = start(slot);
+        await nextTurn();
+        const asked = page.requests.length;
+        host.emit("pointerenter", { pointerType: "mouse" });
+        page.tick(INTENT_MS);
+        assert.equal(await player.playSlot(slot, { restart: false, intent: "hover" }), null, `${kind} ${what}: the hover waits`);
+        assert.equal(page.requests.length, asked, `${kind} ${what}: and asks for no file`);
+        host.emit("pointerleave");
+        await settle();
+        assert.equal((await started)?.state, state, `${kind} ${what}`);
+        unbind();
+      }
+
+      // Control: a build that only the hover asked for ends with the hover.
+      clearStoryCache();
+      const { host, slot } = page.tile();
+      const unbind = player.bindHost(host, slot, KEY);
+      for (const stays of [false, true]) {
+        host.emit("pointerenter", { pointerType: "mouse" });
+        page.tick(INTENT_MS);
+        await nextTurn();
+        assert.equal(player.getStats().pendingBuilds, 1);
+        if (!stays) host.emit("pointerleave");
+        await settle();
+        assert.equal(player.getStats().activeRuns, stays ? 1 : 0, `${kind}: the pointer ${stays ? "stays" : "leaves"}`);
+      }
+      unbind();
+    });
+  }));
+
+test("a slot that gets another story during a build does not show the old one", () =>
+  withPage({}, async (page) => {
+    page.holdFiles = true;
+    const [first, second] = [makeStory(), makeStory(undefined, "ink/other")];
+    for (const rebinds of [true, false]) {
+      const { host, slot } = page.tile();
+      const player = new IllustrationMotionPlayer({ [first.key]: first, [second.key]: second });
+      player.bindHost(host, slot, first.key);
+      const old = player.playSlot(slot);
+      await nextTurn();
+      // A second host, so that the first binding and its build stay.
+      if (rebinds) player.bindHost(page.el("div"), slot, second.key);
+      page.deliver(true);
+      const run = await old;
+      assert.equal(run?.story ?? null, rebinds ? null : first);
+      assert.deepEqual([stagesIn(slot).length, player.getStats().pendingBuilds], [rebinds ? 0 : 1, 0]);
+      if (rebinds) {
+        const next = player.playSlot(slot);
+        await nextTurn();
+        page.deliver(true);
+        assert.equal((await next).story, second, "the next play shows the new story");
+      }
+      player.destroy();
+    }
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("nothing plays over an error with its text and its button, and the binding works again after the recovery", { timeout: 20000 }, () =>
+  withPage({}, async (page) => {
+    await withBothPlayers(page, async (player, kind, settle) => {
+      const error = page.el("div");
+      error.dataset.illustrationState = "error";
+      const { host, slot } = page.tile(error);
+      player.bindHost(host, slot, KEY);
+      const asked = page.requests.length;
+      host.emit("pointerenter", { pointerType: "mouse" });
+      page.tick(INTENT_MS);
+      assert.equal(await player.playSlot(slot), null, kind);
+      assert.equal(await player.playSlot(slot, { seekMs: 10 }), null, kind);
+      assert.deepEqual([page.requests.length, player.getStats().pendingBuilds, slot.children], [asked, 0, [error]], kind);
+      assert.equal(error.hasAttribute("style"), false);
+
+      // The picture fails while a build is under way.
+      const art = page.el("svg");
+      slot.replaceChildren(art);
+      const late = player.playSlot(slot);
+      await nextTurn();
+      slot.replaceChildren(error);
+      await settle();
+      assert.equal(await late, null, kind);
+      assert.deepEqual(slot.children, [error]);
+
+      slot.replaceChildren(art);
+      const recovered = player.playSlot(slot);
+      await settle();
+      assert.equal((await recovered)?.staticNode, art, `${kind}: the same binding plays again`);
+    });
+  }));
+
+test("a build that nobody waits for any more fails without a log, and a current one logs once", () =>
+  withPage({}, async (page) => {
+    await withBothPlayers(page, async (player, kind, settle) => {
+      const { host, slot } = page.tile();
+      const outcomes = {
+        current: [() => {}, 1],
+        stopped: [() => player.stopSlot(slot), 0],
+        unbound: [() => unbind(), 0],
+      };
+      let unbind;
+      for (const [what, [change, logs]] of Object.entries(outcomes)) {
+        clearStoryCache();
+        unbind = player.bindHost(host, slot, KEY);
+        let result;
+        const errors = await errorsOf(async () => {
+          const playing = player.playSlot(slot);
+          await nextTurn();
+          change();
+          await settle(false);
+          result = await playing;
+        });
+        assert.deepEqual([result, errors.length, player.getStats().pendingBuilds], [null, logs, 0], `${kind}, ${what}: ${errors}`);
+      }
+    });
+  }));
+
+test("a touch starts no timer, no download and no hover state, and a mouse and a pen start all three", () =>
+  withPage({}, async (page) => {
+    await withBothPlayers(page, async (player, kind, settle) => {
+      for (const [pointerType, plays] of [["touch", false], ["mouse", true], ["pen", true]]) {
+        const { host, slot } = page.tile();
+        const unbind = player.bindHost(host, slot, KEY);
+        const asked = page.requests.length;
+        host.emit("pointerenter", { pointerType });
+        const label = `${kind} ${pointerType}`;
+        assert.deepEqual([page.left().timers, player._isSlotHovered(slot)], [plays ? 1 : 0, plays], label);
+        page.tick(INTENT_MS);
+        await nextTurn();
+        assert.equal(player.getStats().pendingBuilds, plays ? 1 : 0, label);
+        await settle();
+        assert.equal(page.requests.length > asked, plays, label);
+        assert.equal(player.getStats().activeRuns, plays ? 1 : 0, label);
+        host.emit("pointerleave", { pointerType });
+        unbind();
+        page.deliver(true); // empties the file cache, so that the next pointer asks again
+      }
+    });
+  }));
+
 test("a time listener that throws ends only its own run, and a hidden tab still stops every other one", () =>
   withPage({}, async (page) => {
     const player = makePlayer();
