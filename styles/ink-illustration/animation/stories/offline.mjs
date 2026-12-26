@@ -1,50 +1,34 @@
-import { hoist, smoother } from "../../../../animation/engine/physics.mjs";
+import { loopBeat } from "../../../../animation/engine/physics.mjs";
 
-// Tier 2: the slipped twine lifts toward the right eyelet, falls short, and settles on the table.
 export default {
   key: "ink/offline",
   style: "ink",
   name: "offline",
   id: "A26",
   title: "The line came loose",
-  src: "artwork/offline-v1.svg",
+  src: "artwork/offline-v2.svg",
   format: "compact",
   rung: 1,
-  rungWhy: "The slack tail cuts cleanly from the left can at its lowest resting point.",
-  means: "The two cans are no longer linked.",
-  says: "The knotted string lifts toward the opposite eyelet, falls short, and settles back.",
-  trigger: "hover",
+  rungWhy: "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+  means: "A string has slipped off one of two tin-can telephones and rests slack between them.",
+  says: "A string has slipped off one of two tin-can telephones and rests slack between them.",
+  trigger: "hover+click",
   holds: false,
-  duration: 1560,
-  reducedMotion: "The slipped knot remains clearly apart from the right eyelet at rest.",
+  loop: true,
+  duration: 4000,
+  reducedMotion: "Static organic fude-ink artwork remains clear with motion off.",
   beats: [
-    { at: 0, label: "The loose end lifts off the surface toward the right can" },
-    { at: 560, label: "The knot pauses short of the eyelet" },
-    { at: 760, label: "The slack line falls back and settles with one quiet cushion" },
+    { at: 0, label: "Rest keyframe" },
+    { at: 1500, label: "Mid beat" },
+    { at: 4000, label: "Seamless loop return" },
   ],
   rig: {
-    basePivot: [0, 0],
-    cuts: [
-      {
-        name: "loose-end",
-        fromIsland: 0,
-        polygon: [[665, 690], [960, 690], [960, 830], [665, 830]],
-        baseExcludePolygon: [[665, 690], [960, 690], [960, 830], [665, 830]],
-        pivot: [665, 807],
-        layer: "front",
-      },
-    ],
+    basePivot: [724, 543],
+    actors: [],
   },
   animate(stage, ctx) {
-    const reach = hoist(-14, { at: 0, out: 560, hold: 200, back: 400, easeOut: "inOut", easeBack: "inOut" });
-    // One subtle upward cushion after touchdown so the line settles on the surface without dipping beneath it.
-    const settle = (ms) => {
-      if (ms <= 1160 || ms >= 1480) return 0;
-      const u = (ms - 1160) / 320;
-      return -2.2 * Math.sin(Math.PI * smoother(u));
-    };
-    ctx.track("loose-end", {
-      rotate: (ms) => reach(ms) + settle(ms),
-    });
+    ctx.track("base", {
+      rotate: (ms) => loopBeat(ms, { at: 0, out: 1200, hold: 300, back: 1200, amp: 3 }),
+    }, 4000);
   },
 };

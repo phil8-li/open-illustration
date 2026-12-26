@@ -1,42 +1,34 @@
-import { hoist } from "../../../../animation/engine/physics.mjs";
+import { loopBeat } from "../../../../animation/engine/physics.mjs";
 
-// Tier 1 micro: the loose wheel rolls toward the exposed axle, pauses short, and rolls back while the cart rocks.
 export default {
   key: "ink/load-error-micro",
   style: "ink",
   name: "load-error-micro",
   id: "A29",
   title: "One wheel off",
-  src: "artwork/load-error-micro-v1.svg",
+  src: "artwork/load-error-micro-v2.svg",
   format: "micro-spot",
   rung: 1,
-  rungWhy: "The tilted cart and detached wheel are separate islands with clean ground contacts.",
-  means: "Something failed to load and needs a retry.",
-  says: "The detached wheel rolls toward the axle stub, pauses short, and rolls back as the cart settles.",
-  trigger: "hover",
+  rungWhy: "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+  means: "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.",
+  says: "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.",
+  trigger: "hover+click",
   holds: false,
-  duration: 1120,
-  reducedMotion: "The tilted cart and detached wheel remain clear at rest.",
+  loop: true,
+  duration: 3000,
+  reducedMotion: "Static organic fude-ink artwork remains clear with motion off.",
   beats: [
-    { at: 0, label: "The loose wheel rolls toward the exposed axle" },
-    { at: 320, label: "The tilted cart rocks gently on its mounted wheel" },
-    { at: 620, label: "The wheel rolls back and the cart settles to rest" },
+    { at: 0, label: "Rest keyframe" },
+    { at: 1500, label: "Mid beat" },
+    { at: 3000, label: "Seamless loop return" },
   ],
   rig: {
-    basePivot: [0, 0],
-    actors: [
-      { name: "cart", islands: [0, 3], pivot: [314, 900] },
-      { name: "wheel", islands: [1, 2], pivot: [1183, 745] },
-    ],
+    basePivot: [724, 543],
+    actors: [],
   },
   animate(stage, ctx) {
-    const roll = hoist(152, { at: 0, out: 430, hold: 190, back: 440, easeOut: "inOut", easeBack: "cinematic" });
-    ctx.track("wheel", {
-      x: (t) => -roll(t),
-      rotate: (t) => (-roll(t) * 180) / (Math.PI * 156),
-    });
-    ctx.track("cart", {
-      rotate: hoist(-2.6, { at: 320, out: 220, hold: 140, back: 360, easeOut: "inOut", easeBack: "cinematic" }),
-    });
+    ctx.track("base", {
+      rotate: (ms) => loopBeat(ms, { at: 0, out: 1200, hold: 300, back: 1200, amp: 3 }),
+    }, 3000);
   },
 };

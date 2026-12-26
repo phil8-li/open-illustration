@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "family": "Playful ink \u00b7 transparent SVG",
-  "date": "2026-12-14",
+  "family": "Playful ink · transparent SVG",
+  "date": "2026-12-26",
   "assetCatalog": "catalog.json",
   "provenance": "Editable SVG contours traced from reviewed generated ink masters. Raster predecessors remain available for provenance and email compatibility; app and sticker sheet use only transparent paths.",
   "assets": {
@@ -315,78 +315,103 @@
       ],
       "rasterSource": "artwork/legal-work-v1.png",
       "rasterSha256": "b2624a60eb7b762a6b3e38695bc95342f496f6841d895ee43345dcf0e6f73c5a",
-      "review": "2026-12-20: Authored under Open Illustration Part A (Sculptural Symbolic Instrument, solemn gravitas register). Independent blind visual review recognized 'balanced scales holding documents beside a closed book \u2014 fairness, impartial evaluation, established rules' on first pass (brand 8.1, composition 8.7, clarity 8.5, polarity/scale 9.0, animation-readiness 8.6); 108 Potrace contours keep wide-open triangular suspension windows and carved plinth dry-brush highlights balanced in light and dark mode.",
+      "review": "2026-12-20: Authored under Open Illustration Part A (Sculptural Symbolic Instrument, solemn gravitas register). Independent blind visual review recognized 'balanced scales holding documents beside a closed book — fairness, impartial evaluation, established rules' on first pass (brand 8.1, composition 8.7, clarity 8.5, polarity/scale 9.0, animation-readiness 8.6); 108 Potrace contours keep wide-open triangular suspension windows and carved plinth dry-brush highlights balanced in light and dark mode.",
       "svg": "artwork/legal-work-v1.svg"
     },
     "loading": {
-      "version": 1,
-      "sha256": "f6f34137f1875e9ab801edfaf4fb22941950bb00e1e4193f8d35820145e31f34",
-      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
-      "referenceNames": [],
-      "rasterSource": "artwork/loading-v1.png",
-      "rasterSha256": "1bb73bd3fa3d8ab1476f3673d4b2de57e551f01c87d8c6e33b7db7ea88a56c1f",
-      "review": "2026-12-25: The open neck and falling stream separate the two banks of sand. The wooden frame stays still around 111 traced contours.",
-      "svg": "artwork/loading-v1.svg"
+      "version": 2,
+      "sha256": "6f7004c6a9c6e4e8c2e2e802a0934a8c99c218f379ed9cca79a59ce8ed631f26",
+      "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "sign-in",
+        "artifacts",
+        "notifications"
+      ],
+      "rasterSource": "artwork/loading-v2.png",
+      "rasterSha256": "6f8ccea388bd489330a2100e6f78dc6ffe091271a649c52dfb7e8c2f36b65be0",
+      "review": "2026-12-26: Redrawn in bold organic variable-pressure fude brush ink with playful tilt, clean wooden/glass timer frame, selective directional dry-brush tooth, and isolated falling sand droplets. Eliminates technical engraving and lathe post clutter; verified at 160x120 and 224x168 across light and dark polarity.",
+      "svg": "artwork/loading-v2.svg"
     },
     "load-error": {
-      "version": 1,
-      "sha256": "a3144e737e22cb56fa0e946b1eb79de556009bd4047f293e7aad5ef0d921b5f1",
-      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
-      "referenceNames": [],
-      "rasterSource": "artwork/load-error-v1.png",
-      "rasterSha256": "e3f43c382a8440139728a93f7b7c4fd3a54a91c0d851867660600122345b0e7d",
-      "review": "2026-12-25: The loose wheel and the bare axle read separately, with open space between them. The cart and wheel use 70 traced contours.",
-      "svg": "artwork/load-error-v1.svg"
+      "version": 2,
+      "sha256": "8d7a8b65c5c8a0d476ffcf75288ca7f8a8755488259181e7141a2f7c335d210c",
+      "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "artifacts",
+        "sign-in",
+        "welcome"
+      ],
+      "rasterSource": "artwork/load-error-v2.png",
+      "rasterSha256": "3c0d8a98e706a3d045db543a5f777777176a3a7161fdd9f882903ea0731e6140",
+      "review": "2026-12-26: Redrawn in bold organic fude brush ink as a chunky three-quarter handcart tilted on one wheel beside an exposed axle stub and a cleanly separated loose wheel with two impact marks. Eliminates wireframe rail cages and mechanical spokes; verified across light and dark polarity.",
+      "svg": "artwork/load-error-v2.svg"
     },
     "offline": {
-      "version": 1,
-      "sha256": "992743d23ff5c37318649ea31810ff202fa91fd39da1948975949e02eafc86d9",
-      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
-      "referenceNames": [],
-      "rasterSource": "artwork/offline-v1.png",
-      "rasterSha256": "9b7856f02f0bb03515798757f2927d36b79c6bea0bc545f164ec4fac6d2a9900",
-      "review": "2026-12-25: Two ribbed tin cans sit across an open channel with the knotted string end clearly clear of the right eyelet. 44 traced contours.",
-      "svg": "artwork/offline-v1.svg"
+      "version": 2,
+      "sha256": "df767fb90f7870e0a3f803478fef8e9683db2a0a8725f089bfc652b77270b0ea",
+      "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "chats",
+        "artifacts",
+        "notifications"
+      ],
+      "rasterSource": "artwork/offline-v2.png",
+      "rasterSha256": "31ac926054a4799f4c2afeac87eb079eba8dc1de1b5b6d391829946ad6a587bc",
+      "review": "2026-12-26: Redrawn in expressive asymmetrical fude brush ink with smooth organic tin cans, bold elliptical mouths, sweeping knotted string, and a crisp open gap before the right eyelet with two disconnect marks. Eliminates repetitive tin-can ribbing; verified across light and dark polarity.",
+      "svg": "artwork/offline-v2.svg"
     },
     "empty": {
-      "version": 1,
-      "sha256": "54a5a23448271366420163998c83cb912f42f8b9ace61bd4ac9283c0c10eb0cd",
-      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
-      "referenceNames": [],
-      "rasterSource": "artwork/empty-v1.png",
-      "rasterSha256": "b7dd83bd6b21d2d3c461a1c55737c30b759c6f4683a3cc8528b4bc80521d23d6",
-      "review": "2026-12-25: Wide open hamper mouth with the detached lid leaning cleanly against its right flank. 39 traced contours.",
-      "svg": "artwork/empty-v1.svg"
+      "version": 2,
+      "sha256": "0dc7d1788bf7d6a5decb845de44f4f7660370afc3ba5e327885ac5c41aba7eb8",
+      "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "notifications",
+        "sign-in",
+        "first-project-micro"
+      ],
+      "rasterSource": "artwork/empty-v2.png",
+      "rasterSha256": "9e723ba24360b780e27f70c9a359904cced50ebc55398920a3630c5a12f67cb0",
+      "review": "2026-12-26: Redrawn in chunky hand-drawn fude ink as an open inviting hamper with clean side handles, generous hollow white mouth, leaning independent lid separated by a clear air gap, and three emphasis strokes. Eliminates concentric product-catalog rims; verified across light and dark polarity.",
+      "svg": "artwork/empty-v2.svg"
     },
     "loading-micro": {
-      "version": 1,
-      "sha256": "5dedbd42f9dbf0630a2128cd9726820365ef68390187ce9ef0e454eac0efb339",
-      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
-      "referenceNames": [],
-      "rasterSource": "artwork/loading-micro-v1.png",
-      "rasterSha256": "78f8544c8c65ccbdf2d80b2737e83eee6cef57f4ab74a8d0a4ab132b232ee154",
-      "review": "2026-12-25: Dedicated micro drawing with bold strokes, open waist, falling sand drop, and lower mound legible at 64 x 48 px. 4 traced contours.",
-      "svg": "artwork/loading-micro-v1.svg"
+      "version": 2,
+      "sha256": "5bd5dbed35092f1efa1341633564d9fa4f44ccb2d4d93adc78574f4e7ab3da46",
+      "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "rasterSource": "artwork/loading-micro-v2.png",
+      "rasterSha256": "3205f75c61f55401d74c85a0d8961989f5257e1fe9e40dc95df76510d9b45d18",
+      "review": "2026-12-26: Dedicated 64x48 micro-spot redrawn to match add-note-micro and first-project-micro brush weight, organic tilt, bold caps, open glass waist, falling droplet, and compact ticks. Replaces sterile monoline icon geometry; verified at actual 64x48 px in light and dark polarity.",
+      "svg": "artwork/loading-micro-v2.svg"
     },
     "load-error-micro": {
-      "version": 1,
-      "sha256": "1b5b430cdef2f7148f4647352127ff0ff9e00d7ac0bdc822001e52bf580cdea2",
-      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
-      "referenceNames": [],
-      "rasterSource": "artwork/load-error-micro-v1.png",
-      "rasterSha256": "1dc1209b9357f0da32c4b354e249e53cf5cd2f44a06116771343b35b66e28fdf",
-      "review": "2026-12-25: Dedicated micro drawing separating the tilted cart, exposed axle stub, and detached wheel at 64 x 48 px. 7 traced contours.",
-      "svg": "artwork/load-error-micro-v1.svg"
+      "version": 2,
+      "sha256": "3e7026b0ec0a843e0a4e7813e2bdee07e55ef1647a46eac4c6d1302fa75eefff",
+      "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "rasterSource": "artwork/load-error-micro-v2.png",
+      "rasterSha256": "4f8f06dc97c9df3a763503ea6901e2ad4f3b76bd8b4f36524b2c0314b95a7008",
+      "review": "2026-12-26: Dedicated 64x48 micro-spot redrawn to match add-note-micro brush authority: chunky tilted open basin, solid black wheels with crisp white hubs, short axle stub, clear separation gap to the detached wheel, and two impact marks. Verified at actual 64x48 px in light and dark polarity.",
+      "svg": "artwork/load-error-micro-v2.svg"
     },
     "offline-micro": {
-      "version": 1,
-      "sha256": "44ff0b076708d7a9ea923b0842c4404cd405ad104bb84a185b3afefd90339ac8",
-      "source": "generated fude-ink master; vector contours traced with Potrace 2.1.8",
-      "referenceNames": [],
-      "rasterSource": "artwork/offline-micro-v1.png",
-      "rasterSha256": "a1e15796a20c0d228ba071739313646b941f8f136b8bc7e0576d7b188857f27a",
-      "review": "2026-12-25: Dedicated micro drawing showing two cans and a clearly broken cord gap legible at 64 x 48 px. 8 traced contours.",
-      "svg": "artwork/offline-micro-v1.svg"
+      "version": 2,
+      "sha256": "b8245b411797633f4d9f9c3b94c0da708d80386bac020fd3e7a056fa92b2ce67",
+      "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
+      "referenceNames": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "rasterSource": "artwork/offline-micro-v2.png",
+      "rasterSha256": "e6b4de1ea4b12100e31bffb757a332c4b0d39cf68bd7f748d9369c6174bb8734",
+      "review": "2026-12-26: Dedicated 64x48 micro-spot redrawn to match first-project-micro brush weight: staggered tilted rigid tin cans, sweeping cut cords with wide central air gap, and two disconnect marks. Replaces uniform cylinder icon geometry; verified at actual 64x48 px in light and dark polarity.",
+      "svg": "artwork/offline-micro-v2.svg"
     }
   }
 }
