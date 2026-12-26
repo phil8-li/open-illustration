@@ -1,26 +1,7 @@
-import {
-  EASES,
-  SPRINGS,
-  clamp01,
-  smoother,
-  settle,
-  pathTrack,
-  spatialArc,
-  tickBreath,
-  go,
-} from "../../../../animation/engine/physics.mjs";
+import { EASES, clamp01, smoother } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
-const DURATION = 1220;
-const APPROACH_MS = 200; // Crisp purposeful repositioning (16% of clock, not a long erase)
-const DRAW_DUR = 580; // Calm painterly S-wave stroke (200..780 ms)
-const DRAW_END_MS = APPROACH_MS + DRAW_DUR; // 780 ms (63.9% of clock)
-const LIFT_AT = DRAW_END_MS; // 780 ms — strictly after stroke completes (zero premature nib detachment)
-const LIFT_DUR = 360; // Settles calmly by 1140 ms (93.4% of clock), leaving poised stillness to 1220 ms
-const ROLL_END_MS = 1140;
-const TICK_BREATH_AT = 420;
-const TICK_BREATH_DUR = 680; // Settles cleanly at 1100 ms alongside the poised lift
-
+const DURATION = 3320;
 // Exact graphite nib apex of the bold brush-pen pencil (island #1) at rest
 const REST_TIP = [696, 644];
 
@@ -43,12 +24,6 @@ const S_WAVE_CENTERLINE = [
   [682, 649.5],
   [696, 644],
 ];
-
-const START_X = S_WAVE_CENTERLINE[0][0]; // 515
-const START_DX = START_X - REST_TIP[0]; // -181
-const START_DY = S_WAVE_CENTERLINE[0][1] - REST_TIP[1]; // -3
-const TOUCHDOWN_DEG = -3.0;
-const LIFTOFF_DEG = 2.4; // Gentle 5.4 deg monotonic wrist arc with follow-through after liftoff
 
 // Hollow interior silhouette of the pencil barrel (strictly inside island #1's outer ink contours,
 // with >30u clearance from the note page and ink ticks at rest for 0.00% rest delta). Masks the
@@ -79,14 +54,67 @@ const PENCIL_PAGE_OCCLUDER = [
 const REVEAL_X0 = 506;
 const REVEAL_FULL_W = 208;
 
-/** Crisp launch ease for approach: zero initial jerk, quick travel, zero-velocity touch-down. */
-const approachEase = (u) => EASES.inOut(u) ** 1.35;
+// The rounded end of the eraser, and the half length from the nib to the middle of the pencil.
+const ERASER_END = [1150, 186];
+const HALF = [(ERASER_END[0] - REST_TIP[0]) / 2, (ERASER_END[1] - REST_TIP[1]) / 2];
+const WAVE_START = S_WAVE_CENTERLINE[0];
 
-/** Calm, unhurried painterly cadence: zero-velocity touch-down, steady flowing middle, silky release. */
-const drawCadence = (u) => {
-  const v = clamp01(u);
-  return 0.6 * EASES.inOut(v) + 0.4 * smoother(v);
-};
+/** A smooth curve through `[ms, value]` keys: no jump in speed, no overshoot, at rest at both ends. */
+function flow(points) {
+  const slope = points.map(([t, v], i) => {
+    if (i === 0 || i === points.length - 1) return 0;
+    const before = (v - points[i - 1][1]) / (t - points[i - 1][0]);
+    const after = (points[i + 1][1] - v) / (points[i + 1][0] - t);
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+  return (ms) => {
+    const i = points.findIndex(([t]) => t >= ms);
+    if (i <= 0) return i === 0 ? points[0][1] : points[points.length - 1][1];
+    const [t0, v0] = points[i - 1];
+    const [t1, v1] = points[i];
+    const h = t1 - t0;
+    const u = (ms - t0) / h;
+    return (
+      v0 * (1 + 2 * u) * (1 - u) ** 2 +
+      slope[i - 1] * h * u * (1 - u) ** 2 +
+      v1 * u * u * (3 - 2 * u) +
+      slope[i] * h * u * u * (u - 1)
+    );
+  };
+}
+
+/** The point at share `q` of the drawn wave, from its left end (0) to the nib at rest (1). */
+function onWave(q) {
+  const line = S_WAVE_CENTERLINE;
+  const i = Math.min(line.length - 2, Math.floor(q * (line.length - 1)));
+  const k = q * (line.length - 1) - i;
+  return [line[i][0] + (line[i + 1][0] - line[i][0]) * k, line[i][1] + (line[i + 1][1] - line[i][1]) * k];
+}
+
+function turned([x, y], deg) {
+  const a = (deg * Math.PI) / 180;
+  return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+}
+
+/**
+ * Poses groups by attribute on the run clock and takes the attribute off at rest. A transform effect, even one that
+ * moves nothing, is painted on its own layer with other edges than the picture has.
+ */
+function poser(stage, ctx) {
+  const poses = [];
+  ctx.tween({ duration: DURATION, onUpdate: (u, ms) => poses.forEach((pose) => pose(ms)) });
+  return (target, { x, y, rotate, skewX, scaleX, scaleY, opacity }) => {
+    const node = typeof target === "string" ? stage.actors.get(target) : target;
+    poses.push((ms) => {
+      if (opacity) node.style.opacity = String(opacity(ms));
+      if (ms <= 0 || ms >= DURATION) return node.removeAttribute("transform");
+      node.setAttribute(
+        "transform",
+        `translate(${x?.(ms) ?? 0} ${y?.(ms) ?? 0}) rotate(${rotate?.(ms) ?? 0}) skewX(${skewX?.(ms) ?? 0}) scale(${scaleX?.(ms) ?? 1} ${scaleY?.(ms) ?? 1})`
+      );
+    });
+  };
+}
 
 export default {
   key: "ink/add-note-micro",
@@ -97,30 +125,22 @@ export default {
   src: "artwork/add-note-micro-v2.svg",
   format: "micro-spot",
   rung: 1,
-  rungWhy:
-    "Rung 1 expresses one unhurried, painterly brush gesture using only the illustration's bold ink and a rest-hidden note-edge continuation: the pencil repositions briskly to the mark's start, draws the S-wave strictly under the graphite nib in one soft monotonic wrist arc (-3.0 to +2.4 deg), and lifts ~23u cleanly after stroke completion into poised stillness as both ink ticks breathe gently outward.",
-  means:
-    "A tilted note page with a folded corner, a bold flowing S-wave brush stroke, a short pencil, and two bold ink ticks: the pencil repositions cleanly to the mark's start, paints the S-wave strictly beneath the nib in one calm wrist arc, and lifts into poised stillness above the finished mark as both ticks breathe gently outward.",
-  says:
-    "Pencil repositions briskly, paints one calm S-wave strictly under the nib, and lifts into poised stillness as both ticks breathe.",
-  trigger: "hover",
-  holds: true,
+  rungWhy: "Rung 1 turns the drawn pencil end over end to rub out the drawn wave and draw it again, with a rest-hidden stretch of the note edge behind it.",
+  means: "A short pencil gives its first mark a second chance: it rubs the wave out, turns over and draws it again in one sure stroke.",
+  says: "The pencil flips, erases the wave with its eraser, flips back and draws it anew as the two marks answer.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
-  reducedMotion:
-    "Static SVG fallback with no transforms; the tilted note page, completed bold brush S-wave, pencil, and two ink ticks stay clear with motion off.",
+  reducedMotion: "The drawn note, wave, pencil and two marks stay still and clear.",
   beats: [
-    {
-      at: 0,
-      label: "Purposeful approach (0–16%): pencil lifts slightly along a low arc to the left start tip (-3.0 deg touch-down) while clearing the prior mark cleanly beneath the nib",
-    },
-    {
-      at: 200,
-      label: "Painterly brush stroke (16–64%): pencil paints the S-wave end-to-end with the reveal clip locked 1:1 to the graphite nib and one calm monotonic wrist roll",
-    },
-    {
-      at: 780,
-      label: "Poised wrist lift & calm closure (64–93%): after completing the stroke, the pencil lifts ~23u along its barrel axis on a near-critical wrist spring while both ink ticks settle into a quiet ~11u breath",
-    },
+    { at: 0, label: "Rest: poised pencil, folded corner and one mark" },
+    { at: 320, label: "The pencil rocks back and unweights" },
+    { at: 960, label: "A half turn puts the eraser on the end of the wave" },
+    { at: 1700, label: "The eraser clears the last curl" },
+    { at: 2440, label: "The turn goes on and brings the nib to the blank start" },
+    { at: 3040, label: "One stroke draws the wave again" },
+    { at: 3320, label: "Exactly the drawn pose again" },
   ],
   rig: {
     basePivot: [549, 658],
@@ -190,109 +210,74 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    const pose = poser(stage, ctx);
+    const [tx, ty] = REST_TIP;
+    const tilt = flow([[0, 0], [130, 2.5], [320, -9], [480, -6], [960, 182], [1120, 177], [1310, 184], [1500, 176], [1700, 181], [2360, 357], [2500, 356], [2800, 361], [3040, 364], [3180, 357.5], [DURATION, 360]]);
+    const hover = flow([[0, 0], [320, 0], [480, 1], [960, 1], [DURATION, 0]]);
+
+    /** Offsets that put the nib (first half of a turn) or the eraser (second half) on `[px, py]`. */
+    const nibAt = ([px, py]) => [px - tx, py - ty];
+    const eraserAt = ([px, py], deg) => {
+      const [ax, ay] = turned(HALF, deg);
+      return [px - tx - ax * 2, py - ty - ay * 2];
+    };
+    /** In the air the middle of the pencil travels on an arc while it turns. */
+    const fly = (ms, t0, t1, from, to, lift) => {
+      const u = smoother((ms - t0) / (t1 - t0));
+      const a = turned(HALF, tilt(t0));
+      const b = turned(HALF, tilt(t1));
+      const h = turned(HALF, tilt(ms));
+      const c0 = [tx + from[0] + a[0], ty + from[1] + a[1]];
+      const c1 = [tx + to[0] + b[0], ty + to[1] + b[1]];
+      return [c0[0] + (c1[0] - c0[0]) * u - h[0] - tx, c0[1] + (c1[1] - c0[1]) * u - lift * Math.sin(Math.PI * u) - h[1] - ty];
+    };
+    const erased = (ms) => 1 - EASES.inOut((ms - 960) / 740);
+    const drawn = (ms) => EASES.inOut((ms - 2500) / 540);
+
+    const place = (ms) => {
+      if (ms <= 0 || ms >= DURATION) return [0, 0];
+      if (ms < 480) return [0, -26 * smoother((ms - 280) / 200) * hover(ms)];
+      if (ms < 960) return fly(ms, 480, 960, [0, -26], eraserAt(REST_TIP, tilt(960)), 80);
+      if (ms < 1700) return eraserAt(onWave(erased(ms)), tilt(ms));
+      if (ms < 2360) return fly(ms, 1700, 2360, eraserAt(WAVE_START, tilt(1700)), nibAt([WAVE_START[0], WAVE_START[1] - 22]), 55);
+      if (ms < 2500) return nibAt([WAVE_START[0], WAVE_START[1] - 22 * (1 - smoother((ms - 2360) / 140))]);
+      if (ms < 3040) return nibAt(onWave(drawn(ms)));
+      return [0, 0];
+    };
+    const pencil = { x: (ms) => place(ms)[0], y: (ms) => place(ms)[1], rotate: (ms) => (ms >= DURATION ? 0 : tilt(ms)) };
+
     const occ = mountOccluder(stage, {
       name: "pencil-over-note",
       targets: [{ layer: "base" }, { layer: "back" }],
       pivot: REST_TIP,
       polygon: PENCIL_PAGE_OCCLUDER,
     });
+    pose("pencil", pencil);
+    if (occ?.mover) pose(occ.mover, pencil);
 
-    // Beat 1 (0..200 ms): Crisp, slightly elevated repositioning arc to the left start tip [515, 641]
-    const approachArc = spatialArc(START_DX, START_DY, {
-      bow: 14,
-      progress: go(1, { at: 0, dur: APPROACH_MS, ease: approachEase }),
-      profile: "sine",
-    });
-
-    // Beat 2 (200..780 ms): Single unhurried, painterly brush stroke tracing the S-wave end-to-end
-    const waveTrack = pathTrack(S_WAVE_CENTERLINE, {
-      rest: REST_TIP,
-      at: APPROACH_MS,
-      dur: DRAW_DUR,
-      ease: drawCadence,
-      hold: true,
-    });
-
-    // Beat 3 (780..1140 ms): Near-critical ~23u poised wrist lift strictly AFTER stroke completion
-    const liftArc = spatialArc(17, -16, {
-      bow: 5,
-      progress: settle(1, { from: 0, at: LIFT_AT, spring: SPRINGS.wrist, within: LIFT_DUR }),
-      profile: "smooth",
-    });
-
-    const rollSpan = ROLL_END_MS - APPROACH_MS;
-    const tipDx = (ms) => {
-      if (ms <= 0) return 0;
-      if (ms < APPROACH_MS) return approachArc.x(ms);
-      return waveTrack.x(ms) + liftArc.x(ms);
-    };
-    const tipDy = (ms) => {
-      if (ms <= 0) return 0;
-      if (ms < APPROACH_MS) return approachArc.y(ms);
-      return waveTrack.y(ms) + liftArc.y(ms);
-    };
-    const pencilTracks = {
-      x: tipDx,
-      y: tipDy,
-      rotate: (ms) => {
-        if (ms <= 0) return 0;
-        if (ms < APPROACH_MS) {
-          return TOUCHDOWN_DEG * approachEase(ms / APPROACH_MS);
-        }
-        const u = clamp01((ms - APPROACH_MS) / rollSpan);
-        return TOUCHDOWN_DEG + (LIFTOFF_DEG - TOUCHDOWN_DEG) * EASES.inOut(u);
-      },
-    };
-
-    ctx.track("pencil", pencilTracks, DURATION);
-    if (occ?.mover) ctx.track(occ.mover, pencilTracks, DURATION);
-
-    // Smoothly fade the sticky note's right-edge continuation 0->1 once the pencil moves off REST_TIP
-    ctx.track(
-      "note-edge-bridge",
-      {
-        opacity: (ms) => {
-          if (ms <= 16) return 0;
-          if (ms < 100) return EASES.inOut((ms - 16) / 84);
-          return 1;
-        },
-      },
-      DURATION
-    );
-
-    // Unified geometric nib-to-ink evaluator: reveal width tracks `tipX - REVEAL_X0 + capAt(ms)`
-    // so ink never draws ahead of the graphite tip or detaches behind it on touchdown/liftoff.
     ctx.sweepReveal("ink-stroke", {
       axis: "width",
       from: 0,
       to: REVEAL_FULL_W,
       duration: DURATION,
-      delay: 0,
-      retractFirst: false,
       ease: (u) => {
         const ms = u * DURATION;
-        if (ms <= 0 || ms >= DRAW_END_MS) return 1;
-        const nibX = REST_TIP[0] + (ms < APPROACH_MS ? approachArc.x(ms) : waveTrack.x(ms));
-        if (ms < APPROACH_MS) {
-          const retractU = clamp01(ms / APPROACH_MS);
-          const cap = 18 * (1 - retractU);
-          return clamp01((nibX - REVEAL_X0 + cap) / REVEAL_FULL_W);
-        }
-        // Strict 1:1 nib-to-ink reveal with zero premature end-cap lead ahead of the pencil tip
-        return clamp01((nibX - REVEAL_X0) / REVEAL_FULL_W);
+        if (ms <= 960 || ms >= 3040) return 1;
+        const q = ms < 1700 ? erased(ms) : ms < 2500 ? 0 : drawn(ms);
+        if (q <= 0.01) return 0;
+        return q >= 0.99 ? 1 : clamp01((onWave(q)[0] - REVEAL_X0) / REVEAL_FULL_W);
       },
     });
 
-    // Both ink ticks breathe quietly outward (~11u) at steady opacity: 1
-    ctx.track(
-      "tick-left",
-      tickBreath({ dx: -5, dy: -10.5, rotate: -2.2, at: TICK_BREATH_AT, dur: TICK_BREATH_DUR, ease: "inOut" }),
-      DURATION
-    );
-    ctx.track(
-      "tick-right",
-      tickBreath({ dx: 3.5, dy: -11, rotate: 2.2, at: TICK_BREATH_AT, dur: TICK_BREATH_DUR, ease: "inOut" }),
-      DURATION
-    );
+    const bridge = flow([[0, 0], [480, 0], [700, 1], [3040, 1], [3150, 0], [DURATION, 0]]);
+    pose("note-edge-bridge", { opacity: bridge });
+
+    // The note gives a little under the eraser and springs back late.
+    pose("base", { rotate: flow([[0, 0], [960, 0], [1100, -1.5], [1300, -0.4], [1500, -1.6], [1810, 0.8], [2100, -0.2], [2500, 0], [2700, -0.7], [3150, 0.4], [DURATION, 0]]) });
+
+    [["tick-left", -12, -26, 3040], ["tick-right", 10, -28, 3120]].forEach(([name, dx, dy, at]) => {
+      const answer = flow([[0, 0], [320, 0.2], [900, -0.7], [2400, -0.55], [at - 120, -0.4], [at + 80, 1], [DURATION, 0]]);
+      pose(name, { x: (ms) => dx * answer(ms), y: (ms) => dy * answer(ms) });
+    });
   },
 };
