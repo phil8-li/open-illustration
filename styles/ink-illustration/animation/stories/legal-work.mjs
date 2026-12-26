@@ -288,11 +288,11 @@ export default {
       "folio-right-lines",
       {
         y: sum(
-          (ms) => loopBeat(ms, { at: 0, out: 520, hold: 240, back: 780, amp: -5.2, easeOut: "soft", easeBack: "cinematic" }),
-          (ms) => loopBeat(ms, { at: 2660, out: 340, hold: 120, back: 740, amp: -2.6, easeOut: "soft", easeBack: "cinematic" })
+          (ms) => loopBeat(ms, { at: 0, out: 520, hold: 240, back: 780, amp: -5.2, easeOut: "cinematic", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2660, out: 340, hold: 120, back: 740, amp: -2.6, easeOut: "cinematic", easeBack: "cinematic" })
         ),
         rotate: sum(
-          (ms) => loopBeat(ms, { at: 0, out: 520, hold: 240, back: 780, amp: -2.6, easeOut: "soft", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 0, out: 520, hold: 240, back: 780, amp: -2.6, easeOut: "cinematic", easeBack: "cinematic" }),
           (ms) => loopBeat(ms, { at: 3250, out: 380, hold: 100, back: 820, amp: 1.4, easeOut: "cinematic", easeBack: "cinematic" })
         ),
       },

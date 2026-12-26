@@ -8,7 +8,7 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - Pinned commit: `a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3` (2026-12-26)
-- Runtime dependencies: 0 (packed tarball: 9.9 MB, 14.0 MB unpacked, 538 files)
+- Runtime dependencies: 0 (packed tarball: 13.0 MB, 16.9 MB unpacked, 539 files)
 - Last updated: 2026-12-26
 
 ## 1. Check prerequisites
@@ -128,7 +128,7 @@ Call `detach()` when the element goes away. The scene starts after the pointer r
 
 Point your coding or design agent at these Markdown files inside the installed package or clone:
 
-- `skills/open-illustration/SKILL.md` — Unified Part A (visual grammar, face canon, anti-repetition, tracing) and Part B (motion tiers, physics, rigging, blind-eval rubric).
+- `skills/open-illustration/SKILL.md` — Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, physics, rigging, blind-eval rubric).
 - `skills/ink-illustration/SKILL.md` — Ink drawing rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration.
 - `skills/ink-illustration-animation/SKILL.md` — 12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification.
 

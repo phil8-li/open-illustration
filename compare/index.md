@@ -78,7 +78,7 @@
 
 | Skill | Version | Files | Scope |
 | --- | --- | ---: | --- |
-| [`open-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md) | 1.1.0 | 5 | Unified Part A (visual grammar, face canon, anti-repetition, tracing) and Part B (motion tiers, physics, rigging, blind-eval rubric) |
+| [`open-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md) | 2.0.0 | 5 | Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, physics, rigging, blind-eval rubric) |
 | [`ink-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration/SKILL.md) | Bundled | 1 | Ink drawing rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration |
 | [`ink-illustration-animation`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration-animation/SKILL.md) | Bundled | 3 | 12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification |
 
@@ -102,7 +102,7 @@ The catalog contains 30 Ink Illustration scenes, all monochrome fude-ink drawing
 
 ### How do the animation engine and reduced motion work?
 
-Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover or click, the engine loads the rig and story on demand, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. A hover starts after 50 ms. Held poses (19 stories) reverse at 1.4x on leave; one-shot stories (11) settle back to rest. A story that sets loop repeats without a cut while the pointer stays or after a click, and a second click brings it to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.
+Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover or click, the engine loads the rig and story on demand, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. A hover starts after 50 ms. All 30 stories are seamless multi-second loops (3,000 to 5,600 ms) that begin and end on the exact static illustration keyframe, repeat continuously while hovered or clicked, and return smoothly to rest on pointer leave or a second click. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.
 
 ### How do illustrations adapt to light mode, dark mode, and brand colors?
 

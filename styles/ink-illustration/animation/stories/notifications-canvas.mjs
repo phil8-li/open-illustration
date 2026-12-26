@@ -829,7 +829,7 @@ export default {
       "person-ticks",
       {
         ...loopArc(9, -8, { bow: -4, ...notice }),
-        rotate: (ms) => loopBeat(ms, { at: 60, out: 420, hold: 0, back: 600, amp: -5 }) + loopBeat(ms, { ...notice, amp: 6 }),
+        rotate: (ms) => loopBeat(ms, { at: 60, out: 420, hold: 0, back: 600, amp: -5, easeOut: "cinematic" }) + loopBeat(ms, { ...notice, amp: 6 }),
       },
       D
     );

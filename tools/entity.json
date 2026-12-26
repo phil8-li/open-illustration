@@ -23,7 +23,7 @@
     "JavaScript",
     "SVG"
   ],
-  "skillVersion": "1.1.0",
+  "skillVersion": "2.0.0",
   "pinnedCommit": "a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3",
   "pinnedCommitShort": "a6da6e6",
   "pinnedCommitDate": "2026-12-26",
@@ -76,18 +76,19 @@
     "inkCanvas": 5,
     "inkPngMasters": 30,
     "animatedStories": 30,
-    "rung1Stories": 27,
-    "rung2Stories": 3,
+    "rung1Stories": 29,
+    "rung2Stories": 1,
     "rung3Stories": 0,
-    "heldStories": 19,
-    "oneShotStories": 11,
-    "timelineBeats": 103,
-    "minDurationMs": 1080,
-    "medianDurationMs": 1500,
-    "maxDurationMs": 1760,
+    "heldStories": 0,
+    "oneShotStories": 0,
+    "loopingStories": 30,
+    "timelineBeats": 227,
+    "minDurationMs": 3000,
+    "medianDurationMs": 5000,
+    "maxDurationMs": 5600,
     "topologyMaps": 30,
-    "totalSubpaths": 3858,
-    "totalIslands": 1186,
+    "totalSubpaths": 3924,
+    "totalIslands": 1161,
     "physicsExports": 56,
     "springPresets": 11,
     "easingCurves": 7,
@@ -98,17 +99,17 @@
     "packageExports": 9,
     "inkSizeTokens": 6,
     "runtimeDependencies": 0,
-    "packedFiles": 538,
-    "packedSizeMb": "9.9 MB",
-    "unpackedSizeMb": "14.0 MB"
+    "packedFiles": 539,
+    "packedSizeMb": "13.0 MB",
+    "unpackedSizeMb": "16.9 MB"
   },
   "featureList": [
     "30 editable Ink Illustration scenes in three optical sizes: 5 micro-spot, 20 compact, and 5 canvas",
     "Transparent currentColor fude-ink SVGs (1448 x 1086, 4:3, evenodd paths) that adapt automatically to light and dark surfaces",
     "30 matching PNG masters with SHA-256 checksum provenance verified by npm test",
-    "30 lossless ink topology JSON maps preserving 3,858 subpaths across 1,186 atomic islands",
+    "30 lossless ink topology JSON maps preserving 3,924 subpaths across 1,161 atomic islands",
     "Zero-dependency single-clock SVG animation engine (player.mjs, physics.mjs, svg-rig.mjs) driving WAAPI transforms, reveal clips, and luminance masks in lockstep",
-    "30 interactive animation stories (103 beats, 1,080 to 1,760 ms) that play on hover (50 ms intent) or click, with seamless looping for stories that set loop, 1.4x reverse on leave, and unmodified static SVG rest state",
+    "30 seamless looping interactive animation stories (227 beats, 3,000 to 5,600 ms) designed with classic 12-principles choreography that play on hover (50 ms intent) or click and settle smoothly onto the unmodified static SVG rest state",
     "Automatic prefers-reduced-motion shutdown plus explicit static mode support",
     "React-free ./catalog, ./html, and ./email entries plus an optional React 18+ entry (./react) and ./animation/lazy with TypeScript declarations and enforced micro-spot vs non-micro sizing",
     "3 MIT-licensed Markdown AI agent skills (9 files) for creating, reviewing, tracing, and animating matching illustrations"
@@ -221,10 +222,10 @@
   "skills": [
     {
       "name": "open-illustration",
-      "version": "1.1.0",
+      "version": "2.0.0",
       "files": 5,
       "path": "skills/open-illustration/SKILL.md",
-      "scope": "Unified Part A (visual grammar, face canon, anti-repetition, tracing) and Part B (motion tiers, physics, rigging, blind-eval rubric)"
+      "scope": "Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, physics, rigging, blind-eval rubric)"
     },
     {
       "name": "ink-illustration",
@@ -428,7 +429,7 @@
     },
     {
       "q": "How do the animation engine and reduced motion work?",
-      "a": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover or click, the engine loads the rig and story on demand, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. A hover starts after 50 ms. Held poses (19 stories) reverse at 1.4x on leave; one-shot stories (11) settle back to rest. A story that sets loop repeats without a cut while the pointer stays or after a click, and a second click brings it to rest. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
+      "a": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover or click, the engine loads the rig and story on demand, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. A hover starts after 50 ms. All 30 stories are seamless multi-second loops (3,000 to 5,600 ms) that begin and end on the exact static illustration keyframe, repeat continuously while hovered or clicked, and return smoothly to rest on pointer leave or a second click. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
     },
     {
       "q": "How do illustrations adapt to light mode, dark mode, and brand colors?",

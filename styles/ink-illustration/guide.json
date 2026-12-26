@@ -11,7 +11,7 @@
       "density": "low",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/add-note-micro", "durationMs": 1220, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/add-note-micro", "durationMs": 3320, "holds": false, "fallback": "static" }
     },
     "first-project-micro": {
       "intent": ["create", "organize"],
@@ -23,7 +23,7 @@
       "density": "medium",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/first-project-micro", "durationMs": 1080, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/first-project-micro", "durationMs": 3360, "holds": false, "fallback": "static" }
     },
     "artifacts": {
       "intent": ["create", "share"],
@@ -35,7 +35,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/artifacts", "durationMs": 1160, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/artifacts", "durationMs": 4760, "holds": false, "fallback": "static" }
     },
     "memory": {
       "intent": ["remember"],
@@ -47,7 +47,7 @@
       "density": "high",
       "recommendedSizes": ["spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/memory", "durationMs": 1140, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/memory", "durationMs": 5360, "holds": false, "fallback": "static" }
     },
     "team": {
       "intent": ["invite"],
@@ -59,7 +59,7 @@
       "density": "medium",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/team", "durationMs": 1280, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/team", "durationMs": 5200, "holds": false, "fallback": "static" }
     },
     "welcome": {
       "intent": ["welcome", "start"],
@@ -71,7 +71,7 @@
       "density": "high",
       "recommendedSizes": ["spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/welcome", "durationMs": 1680, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/welcome", "durationMs": 5520, "holds": false, "fallback": "static" }
     },
     "context": {
       "intent": ["organize"],
@@ -83,7 +83,7 @@
       "density": "medium",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/context", "durationMs": 1760, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/context", "durationMs": 5200, "holds": false, "fallback": "static" }
     },
     "first-project": {
       "intent": ["start", "organize"],
@@ -95,7 +95,7 @@
       "density": "medium",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/first-project", "durationMs": 1440, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/first-project", "durationMs": 5600, "holds": false, "fallback": "static" }
     },
     "share": {
       "intent": ["share"],
@@ -107,7 +107,7 @@
       "density": "high",
       "recommendedSizes": ["spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/share", "durationMs": 1560, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/share", "durationMs": 4800, "holds": false, "fallback": "static" }
     },
     "collaboration": {
       "intent": ["collaborate"],
@@ -119,7 +119,7 @@
       "density": "medium",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/collaboration", "durationMs": 1660, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/collaboration", "durationMs": 5400, "holds": false, "fallback": "static" }
     },
     "sign-in": {
       "intent": ["sign-in"],
@@ -131,7 +131,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/sign-in", "durationMs": 1420, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/sign-in", "durationMs": 4400, "holds": false, "fallback": "static" }
     },
     "notifications": {
       "intent": ["notify"],
@@ -143,7 +143,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/notifications", "durationMs": 1240, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/notifications", "durationMs": 5000, "holds": false, "fallback": "static" }
     },
     "chats": {
       "intent": ["converse"],
@@ -155,7 +155,7 @@
       "density": "medium",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/chats", "durationMs": 1680, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/chats", "durationMs": 4800, "holds": false, "fallback": "static" }
     },
     "recents": {
       "intent": ["resume"],
@@ -167,7 +167,7 @@
       "density": "medium",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/recents", "durationMs": 1520, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/recents", "durationMs": 5000, "holds": false, "fallback": "static" }
     },
     "automations": {
       "intent": ["schedule"],
@@ -179,7 +179,7 @@
       "density": "high",
       "recommendedSizes": ["spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/automations", "durationMs": 1600, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/automations", "durationMs": 5200, "holds": false, "fallback": "static" }
     },
     "note-taking": {
       "intent": ["write"],
@@ -191,7 +191,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/note-taking", "durationMs": 1260, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/note-taking", "durationMs": 4200, "holds": false, "fallback": "static" }
     },
     "document-writing": {
       "intent": ["write", "create"],
@@ -203,7 +203,7 @@
       "density": "medium",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/document-writing", "durationMs": 1520, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/document-writing", "durationMs": 5600, "holds": false, "fallback": "static" }
     },
     "legal-work": {
       "intent": ["review"],
@@ -215,7 +215,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/legal-work", "durationMs": 1640, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/legal-work", "durationMs": 5400, "holds": false, "fallback": "static" }
     },
     "welcome-canvas": {
       "intent": ["welcome", "start"],
@@ -227,7 +227,7 @@
       "density": "high",
       "recommendedSizes": ["canvas", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/welcome-canvas", "durationMs": 1760, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/welcome-canvas", "durationMs": 5400, "holds": false, "fallback": "static" }
     },
     "chats-canvas": {
       "intent": ["converse", "collaborate"],
@@ -239,7 +239,7 @@
       "density": "high",
       "recommendedSizes": ["canvas", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/chats-canvas", "durationMs": 1660, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/chats-canvas", "durationMs": 5200, "holds": false, "fallback": "static" }
     },
     "notifications-canvas": {
       "intent": ["notify", "review"],
@@ -251,7 +251,7 @@
       "density": "medium",
       "recommendedSizes": ["canvas", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/notifications-canvas", "durationMs": 1640, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/notifications-canvas", "durationMs": 5000, "holds": false, "fallback": "static" }
     },
     "recents-canvas": {
       "intent": ["resume"],
@@ -263,7 +263,7 @@
       "density": "medium",
       "recommendedSizes": ["canvas", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/recents-canvas", "durationMs": 1720, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/recents-canvas", "durationMs": 5600, "holds": false, "fallback": "static" }
     },
     "automations-canvas": {
       "intent": ["schedule"],
@@ -275,7 +275,7 @@
       "density": "high",
       "recommendedSizes": ["canvas", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/automations-canvas", "durationMs": 1700, "holds": true, "fallback": "static" }
+      "motion": { "story": "ink/automations-canvas", "durationMs": 5400, "holds": false, "fallback": "static" }
     },
     "loading": {
       "intent": ["wait"],
@@ -299,7 +299,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/load-error", "durationMs": 4000, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/load-error", "durationMs": 4200, "holds": false, "fallback": "static" }
     },
     "offline": {
       "intent": ["reconnect"],
@@ -311,7 +311,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/offline", "durationMs": 4000, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/offline", "durationMs": 4400, "holds": false, "fallback": "static" }
     },
     "empty": {
       "intent": ["start"],
@@ -323,7 +323,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/empty", "durationMs": 4000, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/empty", "durationMs": 4100, "holds": false, "fallback": "static" }
     },
     "loading-micro": {
       "intent": ["wait"],
@@ -347,7 +347,7 @@
       "density": "low",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/load-error-micro", "durationMs": 3000, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/load-error-micro", "durationMs": 3200, "holds": false, "fallback": "static" }
     },
     "offline-micro": {
       "intent": ["reconnect"],
@@ -359,7 +359,7 @@
       "density": "low",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/offline-micro", "durationMs": 3000, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/offline-micro", "durationMs": 3200, "holds": false, "fallback": "static" }
     }
   }
 }

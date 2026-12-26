@@ -144,6 +144,7 @@ function collectScenes(inkCatalog, manifest) {
         pngRel: `./styles/ink-illustration/${asset.rasterSrc}`,
         rung: story?.rung ?? 1,
         holds: Boolean(story?.holds),
+        loop: Boolean(story?.loop),
         duration: story?.duration ?? 0,
         beats: story?.beats?.length ?? 0,
       });
@@ -358,17 +359,17 @@ function buildIndexMd(entity, scenes, dateModified) {
     `- **${c.totalScenes}** editable scenes with animated stories (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas)`,
     `- **${c.inkPngMasters}** matching 1448 x 1086 PNG masters with SHA-256 provenance`,
     `- **${c.topologyMaps}** lossless ink topology maps (${c.totalSubpaths.toLocaleString("en-US")} subpaths, ${c.totalIslands.toLocaleString("en-US")} islands)`,
-    `- **${c.timelineBeats}** animation beats across ${c.minDurationMs.toLocaleString("en-US")} to ${c.maxDurationMs.toLocaleString("en-US")} ms (${c.rung1Stories} Rung 1, ${c.rung2Stories} Rung 2; ${c.heldStories} held, ${c.oneShotStories} one-shot)`,
+    `- **${c.timelineBeats}** animation beats across ${c.minDurationMs.toLocaleString("en-US")} to ${c.maxDurationMs.toLocaleString("en-US")} ms (${c.rung1Stories} Rung 1, ${c.rung2Stories} Rung 2; ${c.loopingStories ?? c.animatedStories} seamless looping)`,
     `- **${c.agentSkills}** MIT agent skills across ${c.skillFiles} Markdown files`,
     `- **${c.runtimeDependencies}** runtime dependencies in the engine (optional \`react >= 18\`, \`node >= 24\` for build and test)`,
     "",
     `## Complete ${c.totalScenes}-illustration catalog`,
     "",
-    "| ID | Key | Format | Title | Description | Rung | Holds | Duration | Beats |",
+    "| ID | Key | Format | Title | Description | Rung | Loop | Duration | Beats |",
     "| --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |",
     ...scenes.map(
       (s) =>
-        `| ${s.id} | \`${s.key}\` | ${s.format} | ${s.title} | ${s.description} | R${s.rung} | ${s.holds ? "Yes" : "No"} | ${s.duration} ms | ${s.beats} |`
+        `| ${s.id} | \`${s.key}\` | ${s.format} | ${s.title} | ${s.description} | R${s.rung} | ${s.loop ? "Yes" : "No"} | ${s.duration} ms | ${s.beats} |`
     ),
     "",
     "## Three agent skills for adding matching scenes",
@@ -633,7 +634,7 @@ function buildLlmsTxt(entity) {
     `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npmjs.org; install via \`${entity.installCommand}\`).`,
     `- **Catalog:** ${c.totalScenes} editable SVG scenes — ${c.inkScenes} Ink Illustration (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas).`,
     `- **Masters and topology:** ${c.inkPngMasters} PNG masters (1448 x 1086, SHA-256 verified) and ${c.topologyMaps} lossless topology JSON maps (${c.totalSubpaths.toLocaleString("en-US")} subpaths, ${c.totalIslands.toLocaleString("en-US")} islands).`,
-    `- **Animation engine:** ${c.animatedStories} interactive stories (${c.timelineBeats} beats, ${c.minDurationMs} to ${c.maxDurationMs} ms, ${c.heldStories} held, ${c.oneShotStories} one-shot); single-clock rAF + WAAPI; plays on hover (50 ms intent) or click; 1.4x reverse on leave; unmodified static SVG at rest; automatic \`prefers-reduced-motion\` pause.`,
+    `- **Animation engine:** ${c.animatedStories} interactive looping stories (${c.timelineBeats} beats, ${c.minDurationMs} to ${c.maxDurationMs} ms, ${c.loopingStories ?? c.animatedStories} seamless loops); single-clock rAF + WAAPI; plays on hover (50 ms intent) or click; returns smoothly to unmodified static SVG at rest; automatic \`prefers-reduced-motion\` pause.`,
     `- **Theming:** Transparent \`currentColor\` paths follow the text color of the page in light and dark themes.`,
     `- **Dependencies and footprint:** ${c.runtimeDependencies} runtime dependencies; optional \`react >= 18\`; \`node >= 24\` for build/test; ${c.packedSizeMb} packed (${c.unpackedSizeMb} unpacked, ${c.packedFiles} files).`,
     `- **Exports:** ${entity.exports.map((ex) => `\`${ex.subpath}\``).join(", ")} (no root \`"."\` export).`,
