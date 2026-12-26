@@ -298,12 +298,6 @@ class StageOverlay {
   }
 }
 
-/** `IllustrationRun` calls `layOver`, so the code that touches the page loads with the rig. */
-function finishStage(stage) {
-  stage.layOver = (...args) => new StageOverlay(stage.svg, ...args);
-  return stage;
-}
-
 /* -------------------------------------------------------------------------- */
 /* Shared theme-neutral SVG occlusion & rig helpers                           */
 /* -------------------------------------------------------------------------- */
@@ -530,13 +524,13 @@ function inlineInk(picture, name) {
 }
 
 /**
- * Build a rigged stage `<svg>` for a Command Space Ink illustration, without a request for a master that `picture` holds.
+ * Build a rigged stage `<svg>` for an ink scene, without a request for a master that `picture` holds.
  * Returns `{ svg, defs, uid, actors, extras, reveals, frames, layers, width, height, layOver }`.
  */
 export async function buildInkStage(story, { baseUrl = ".", picture } = {}) {
   const cleanBase = baseUrl.replace(/\/$/, "");
-  const topoUrl = `${cleanBase}/styles/command-space-ink/animation/topology/${story.name}.json`;
-  const fetchMaster = () => fetchTextCached(`${cleanBase}/styles/command-space-ink/${story.src}`);
+  const topoUrl = `${cleanBase}/styles/ink-illustration/animation/topology/${story.name}.json`;
+  const fetchMaster = () => fetchTextCached(`${cleanBase}/styles/ink-illustration/${story.src}`);
   const own = inlineInk(picture, story.name);
   const [topology, svgText] = await Promise.all([
     fetchJsonCached(topoUrl),
@@ -723,7 +717,7 @@ export async function buildInkStage(story, { baseUrl = ".", picture } = {}) {
   }
 
   root.append(backLayer, midLayer, frontLayer);
-  return finishStage({
+  return {
     svg,
     defs,
     uid,
@@ -734,101 +728,11 @@ export async function buildInkStage(story, { baseUrl = ".", picture } = {}) {
     layers: { back: backLayer, base: midLayer, front: frontLayer },
     width: W,
     height: H,
-  });
-}
-
-/**
- * Build a rigged stage `<svg>` for a Command Space Filled illustration (`archive/<name>.svg`).
- * Preserves CSS theme variables (`--workspace-theme-color`) and wraps `<g data-layer="...">`
- * and child paths in pivot frames.
- */
-export async function buildFilledStage(story, { baseUrl = "." } = {}) {
-  const cleanBase = baseUrl.replace(/\/$/, "");
-  const svgText = await fetchTextCached(`${cleanBase}/styles/command-space-filled/${story.src}`);
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(svgText, "image/svg+xml");
-  const svg = document.importNode(doc.documentElement, true);
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("data-rig-story", story.name);
-
-  const actors = new Map();
-  const frames = new Map();
-  const rig = story.rig ?? {};
-  const layerPivots = rig.layers ?? {};
-
-  for (const g of [...svg.querySelectorAll(":scope > g[data-layer]")]) {
-    const layerName = g.getAttribute("data-layer");
-    const spec = layerPivots[layerName] ?? {};
-    const pivot = spec.pivot ?? [200, 150];
-
-    if (spec.subActors) {
-      const children = [...g.children];
-      for (const sub of spec.subActors) {
-        const picked = sub.indices.map((i) => children[i]).filter(Boolean);
-        if (!picked.length) continue;
-        const anchor = picked[0];
-        const wrapped = wrapPivot(sub.name, sub.pivot ?? pivot, []);
-        g.insertBefore(wrapped.outer, anchor);
-        for (const node of picked) wrapped.inner.append(node);
-        actors.set(sub.name, wrapped.mover);
-        frames.set(sub.name, { name: sub.name, pivot: sub.pivot ?? pivot, parent: layerName, ...wrapped, mount: wrapped.outer });
-      }
-    }
-
-    const wrapped = wrapPivot(layerName, pivot, []);
-    svg.insertBefore(wrapped.outer, g);
-    wrapped.inner.append(g);
-    actors.set(layerName, wrapped.mover);
-    frames.set(layerName, { name: layerName, pivot, parent: null, ...wrapped, mount: wrapped.outer });
-  }
-
-  return finishStage({ svg, defs: svg.querySelector("defs"), uid: `filled${nextUid++}`, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 400, height: 300 });
-}
-
-/**
- * Build a rigged stage `<svg>` for an Interface Study (`banner-in-context.svg`).
- * Gives its clip paths their own ids and keeps the interface layers inside the phone clip.
- */
-export async function buildStudyStage(story, { baseUrl = "." } = {}) {
-  const cleanBase = baseUrl.replace(/\/$/, "");
-  const svgText = await fetchTextCached(`${cleanBase}/styles/interface-studies/${story.src}`);
-  const uid = `study${nextUid++}`;
-  const scoped = svgText
-    .replaceAll('id="phone"', `id="${uid}-phone"`)
-    .replaceAll('url(#phone)', `url(#${uid}-phone)`);
-
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(scoped, "image/svg+xml");
-  const svg = document.importNode(doc.documentElement, true);
-  svg.removeAttribute("width");
-  svg.removeAttribute("height");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("data-rig-story", story.name);
-
-  const actors = new Map();
-  const frames = new Map();
-  const clipGroup = svg.querySelector(`[clip-path="url(#${uid}-phone)"]`);
-  const rig = story.rig ?? {};
-  if (clipGroup && rig.groups) {
-    const kids = [...clipGroup.children];
-    for (const grp of rig.groups) {
-      const picked = grp.indices.map((i) => kids[i]).filter(Boolean);
-      if (!picked.length) continue;
-      const anchor = picked[0];
-      const wrapped = wrapPivot(grp.name, grp.pivot ?? [800, 450], []);
-      clipGroup.insertBefore(wrapped.outer, anchor);
-      for (const node of picked) wrapped.inner.append(node);
-      actors.set(grp.name, wrapped.mover);
-      frames.set(grp.name, { name: grp.name, pivot: grp.pivot ?? [800, 450], parent: null, ...wrapped, mount: wrapped.outer });
-    }
-  }
-
-  return finishStage({ svg, defs: svg.querySelector("defs"), uid, actors, extras: new Map(), reveals: new Map(), frames, layers: {}, width: 1600, height: 900 });
+    layOver: (...args) => new StageOverlay(svg, ...args),
+  };
 }
 
 export async function buildStage(story, opts) {
   if (story.style === "ink") return buildInkStage(story, opts);
-  if (story.style === "filled") return buildFilledStage(story, opts);
-  if (story.style === "study") return buildStudyStage(story, opts);
   throw new Error(`Unknown story style: ${story.style}`);
 }

@@ -60,8 +60,10 @@ export function transformStr(x, y, deg, sx = 1, sy = 1, skewX = 0) {
  * Samples `{ x, y, rotate, scaleX, scaleY, skewX, opacity }` tracks into WAAPI keyframes.
  * Note: keep scaleX/scaleY at 1 for ink contours; reserve restrained scaleX (0.84-1.0)
  * strictly for authentic 3D door/page/lid hinge foreshortening.
+ *
+ * A one-shot rests for its last 24 ms. In a `loop` that would stutter at each turn.
  */
-export function sampleKeyframes(tracks, durationMs, { holds = false } = {}) {
+export function sampleKeyframes(tracks, durationMs, { holds = false, loop = false } = {}) {
   const fx = tracks.x ?? ZERO;
   const fy = tracks.y ?? ZERO;
   const fr = tracks.rotate ?? ZERO;
@@ -71,12 +73,11 @@ export function sampleKeyframes(tracks, durationMs, { holds = false } = {}) {
   const fo = tracks.opacity ?? null;
   const steps = Math.max(4, Math.round(durationMs / PHYSICS_STEP_MS));
   const frames = [];
-  const holdFrom = holds ? durationMs + 1 : Math.max(0, durationMs - 24);
+  const restFrom = holds || loop ? Infinity : Math.max(0, durationMs - 24);
 
   for (let i = 0; i <= steps; i++) {
     const t = (i / steps) * durationMs;
-    const isTail = !holds && t >= holdFrom;
-    const sampleT = isTail ? durationMs : t;
+    const sampleT = t >= restFrom ? durationMs : t;
     const x = fx(sampleT);
     const y = fy(sampleT);
     const r = fr(sampleT);

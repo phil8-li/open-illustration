@@ -41,7 +41,7 @@ import { renderEmailIllustrationHtml } from "../dist/email.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REAL_ROOT = fs.realpathSync(ROOT);
-/** The ink scenes, the archived colour scenes and the study: one card each on the website. */
+/** The scenes, one card each on the website. */
 const SCENE_COUNT = JSON.parse(fs.readFileSync(path.join(ROOT, "animation/manifest.json"), "utf8")).stories.length;
 
 function findChrome() {
@@ -364,8 +364,8 @@ function sleep(ms) {
 
 function buildStress200Html() {
   const deliveries = ["picture", "img", "svg-optimized"];
-  const assetBase = "/styles/command-space-ink/artwork";
-  const variantBase = "/styles/command-space-ink/variants";
+  const assetBase = "/styles/ink-illustration/artwork";
+  const variantBase = "/styles/ink-illustration/variants";
   const cards = [];
 
   for (let i = 0; i < 200; i++) {
@@ -437,7 +437,7 @@ function buildStress200Html() {
   <section class="anim-stage">
     <div id="anim-host" class="anim-card" data-fx-host>
       <div id="anim-slot" class="anim-slot">
-        <svg viewBox="0 0 1448 1086" aria-hidden="true"><use href="/styles/command-space-ink/variants/svg/welcome-v3.svg#ink"/></svg>
+        <svg viewBox="0 0 1448 1086" aria-hidden="true"><use href="/styles/ink-illustration/variants/svg/welcome-v3.svg#ink"/></svg>
       </div>
     </div>
     <div id="leak-sandbox"></div>
@@ -506,7 +506,7 @@ function buildStress200Html() {
           host.dataset.fxHost = "";
           const slot = document.createElement("div");
           slot.className = "anim-slot";
-          slot.innerHTML = '<svg viewBox="0 0 1448 1086" aria-hidden="true"><use href="/styles/command-space-ink/variants/svg/artifacts-v3.svg#ink"/></svg>';
+          slot.innerHTML = '<svg viewBox="0 0 1448 1086" aria-hidden="true"><use href="/styles/ink-illustration/variants/svg/artifacts-v3.svg#ink"/></svg>';
           host.append(slot);
           sandbox.append(host);
           const detach = attachIllustrationAnimation(host, slot, "ink/artifacts", { baseUrl: "/" });
@@ -573,8 +573,8 @@ const FIRST_PAINT_SCENES = [
 ];
 
 function buildFirstPaintHtml(mode) {
-  const assetBase = "/styles/command-space-ink/artwork";
-  const variantBase = "/styles/command-space-ink/variants";
+  const assetBase = "/styles/ink-illustration/artwork";
+  const variantBase = "/styles/ink-illustration/variants";
   const items = FIRST_PAINT_SCENES.map(({ name, size }) => {
     if (mode === "master-png") {
       const ref = renderIllustrationHtml({ name, size, delivery: "img", assetBase, variantBase });
@@ -609,8 +609,8 @@ function buildFirstPaintHtml(mode) {
 }
 
 function buildFallbackHtml() {
-  const assetBase = "/styles/command-space-ink/artwork";
-  const variantBase = "/styles/command-space-ink/variants";
+  const assetBase = "/styles/ink-illustration/artwork";
+  const variantBase = "/styles/ink-illustration/variants";
   // 1) Normal responsive <picture>
   const normalPic = renderIllustrationHtml({
     name: "welcome",
@@ -668,8 +668,8 @@ function buildFallbackHtml() {
 }
 
 function buildEmailHtml(origin) {
-  const assetBase = `${origin}/styles/command-space-ink/artwork`;
-  const variantBase = `${origin}/styles/command-space-ink/variants`;
+  const assetBase = `${origin}/styles/ink-illustration/artwork`;
+  const variantBase = `${origin}/styles/ink-illustration/variants`;
   const parts = [
     renderEmailIllustrationHtml({
       name: "add-note",
@@ -741,8 +741,8 @@ const STAGE_KINDS = ["svg", "picture", "img", "mask", "span"];
 
 /** Every slot layout with every kind of picture. Each picture has its own name, so a test can find it by that name. */
 function buildStageHtml() {
-  const assetBase = "/styles/command-space-ink/artwork";
-  const variantBase = "/styles/command-space-ink/variants";
+  const assetBase = "/styles/ink-illustration/artwork";
+  const variantBase = "/styles/ink-illustration/variants";
   const base = { name: "welcome", size: "spot", assetBase, variantBase, loading: "eager" };
   const art = {
     svg: (alt) => renderIllustrationHtml({ ...base, tone: "light-ink", alt }).html,
@@ -872,9 +872,9 @@ const STATE_KINDS = ["inline", "picture", "mask", "use", "optimized", "img"];
 
 /** One picture in each form that a host can have in its page. `inline` is the master itself, the next three only look like it. */
 function stateArt(name, kind) {
-  const assetBase = "/styles/command-space-ink/artwork";
-  const variantBase = "/styles/command-space-ink/variants";
-  const file = (scene, folder) => fs.readFileSync(path.join(ROOT, `styles/command-space-ink/${folder}/${path.basename(illustrationCatalog[scene].src)}`), "utf8");
+  const assetBase = "/styles/ink-illustration/artwork";
+  const variantBase = "/styles/ink-illustration/variants";
+  const file = (scene, folder) => fs.readFileSync(path.join(ROOT, `styles/ink-illustration/${folder}/${path.basename(illustrationCatalog[scene].src)}`), "utf8");
   const asInline = (svg) => svg.trim().replace(/<svg[^>]*>/, (tag) => tag.replace(/ (width|height)="[^"]*"/g, "").replace("<svg", '<svg aria-hidden="true"')).replace(' id="ink"', "");
   if (kind === "inline") return asInline(file(name, "artwork"));
   if (kind === "optimized") return asInline(file(name, "variants/svg"));
@@ -1054,7 +1054,7 @@ function buildStatesHtml(kinds = STATE_KINDS) {
         watchSize.observe(box.firstChild);
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         const img = box.querySelector("img");
-        img.src = "/styles/command-space-ink/variants/png/welcome-320w.png";
+        img.src = "/styles/ink-illustration/variants/png/welcome-320w.png";
         await img.decode();
         await new Promise((r) => setTimeout(r, 100));
         const seen = shifts().art;
@@ -1183,7 +1183,7 @@ async function runStress200Suite(cdp, origin) {
     const initialReqs = page.network.requests.map((r) => r.pathname);
     const initialStoryReqs = initialReqs.filter((p) => p.includes("/animation/stories/"));
     const initialManifestReqs = initialReqs.filter((p) => p.includes("manifest.json"));
-    const initialAssetReqs = initialReqs.filter((p) => p.startsWith("/styles/command-space-ink/"));
+    const initialAssetReqs = initialReqs.filter((p) => p.startsWith("/styles/ink-illustration/"));
 
     // 2. Repeated scrolling across all 200 mixed assets (2 full top-to-bottom sweeps)
     const docHeight = await page.evaluate(`document.documentElement.scrollHeight`);
@@ -1359,7 +1359,7 @@ async function runFirstPaintBytesSuite(cdp, origin) {
         await page.evaluate(`Promise.all([...document.querySelectorAll("img")].map((img) =>
           img.complete ? Promise.resolve() : new Promise((r) => { img.onload = r; img.onerror = r; })
         ))`);
-        const assetReqs = page.network.requests.filter((r) => r.pathname.startsWith("/styles/command-space-ink/"));
+        const assetReqs = page.network.requests.filter((r) => r.pathname.startsWith("/styles/ink-illustration/"));
         const bytes = assetReqs.reduce((acc, r) => acc + r.encodedDataLength, 0);
         const cls = await page.evaluate(`window.__oiCls.maxSession`);
         results[`dpr${dpr}`][mode] = {
@@ -1537,6 +1537,37 @@ async function runLiveSiteSuite(cdp, origin) {
       );
     }
 
+    // A real click on the artwork of a card plays it and leaves the inspector closed; a click on the title opens it.
+    const input = inputOf(cdp, page);
+    const card = `document.querySelector('.card[data-story-key="ink/add-note-micro"]')`;
+    const until = async (expression) => {
+      for (let i = 0; i < 100; i++) {
+        if (await page.evaluate(`Boolean(${expression})`)) return true;
+        await sleep(50);
+      }
+      return false;
+    };
+    const clickOn = async (node) => {
+      const at = await page.evaluate(`(() => {
+        const { left, top, width, height } = ${node}.getBoundingClientRect();
+        return [left + width / 2, top + height / 2];
+      })()`);
+      await input.click(...at);
+    };
+    await page.evaluate(`${card}.scrollIntoView({ block: "center", behavior: "instant" })`);
+    await until(`${card}.querySelector('.fx-slot').dataset.slotState === "ready"`);
+    await sleep(200);
+    await clickOn(`${card}.querySelector(".fx-slot")`);
+    const pinned = await until(`${card}.querySelector(".fx-slot").dataset.fxClickPinned`);
+    const cardClick = {
+      plays: (await until(`${card}.querySelector('[data-fx-active="true"]')`)) && pinned,
+      inspectorStaysClosed: await page.evaluate(`document.querySelector("#story-inspector").hidden`),
+    };
+    await clickOn(`${card}.querySelector(".fx-slot")`);
+    cardClick.stops = await until(`!${card}.querySelector('[data-fx-active="true"]')`);
+    await clickOn(`${card}.querySelector(".card-title-btn")`);
+    cardClick.titleOpensInspector = await until(`!document.querySelector("#story-inspector").hidden`);
+
     // Rotate to 390x844 mobile portrait and 844x390 landscape
     await page.setViewport({ width: 390, height: 844, dpr: 2, mobile: true });
     await sleep(200);
@@ -1584,6 +1615,7 @@ async function runLiveSiteSuite(cdp, origin) {
         heroActive &&
         darkThemeAttr === "dark" &&
         hydratedAfterScroll > initial.readyCards &&
+        Object.values(cardClick).every(Boolean) &&
         !mobileOverflow &&
         !landscapeOverflow &&
         rmSilent &&
@@ -1598,6 +1630,7 @@ async function runLiveSiteSuite(cdp, origin) {
       heroActive,
       darkThemeAttr,
       hydratedAfterScroll,
+      cardClick,
       mobileOverflow,
       landscapeOverflow,
       rmSilent,
@@ -1784,7 +1817,7 @@ async function runStageSuite(cdp, origin) {
         removeStyled: ({ node }) => node.remove(), // it has a transition
         replace: ({ node }) => node.replaceWith(Object.assign(document.createElement("b"), { textContent: "new" })),
         clear: ({ slot }) => slot.replaceChildren(),
-        url: ({ node }) => node.querySelector("use").setAttribute("href", "/styles/command-space-ink/artwork/chats-v3.svg#ink"),
+        url: ({ node }) => node.querySelector("use").setAttribute("href", "/styles/ink-illustration/artwork/chats-v3.svg#ink"),
         // The scene of a mounted mask changes. A framework can keep the frame and replace the inner span, or keep both.
         maskSpan: ({ node }) => node.replaceChildren(...document.querySelector("#next-mask").content.firstElementChild.cloneNode(true).children),
         maskStyle: ({ node }) => (node.firstElementChild.style.cssText = document.querySelector("#next-mask").content.firstElementChild.firstElementChild.style.cssText),
@@ -1851,7 +1884,7 @@ async function runReadmeSuite(cdp) {
   const program = quickStart.slice(0, quickStart.indexOf("console.log(")) + code(readme, "data-fx-slot>");
   const pages = {
     "README.md": [copies(blocks(readme)), code(readme, 'from "/open-illustration/animation/lazy.mjs"')],
-    "setup.md": [[...copies(blocks(readme)).slice(0, 2), ...copies(blocks(setup.split("### Hover animation")[1]))], code(setup, 'from "/open-illustration/animation/lazy.mjs"')],
+    "setup.md": [[...copies(blocks(readme)).slice(0, 2), ...copies(blocks(setup.split("### Hover and click animation")[1]))], code(setup, 'from "/open-illustration/animation/lazy.mjs"')],
   };
   const result = {};
   for (const [name, [commands, hover]] of Object.entries(pages)) {
@@ -2333,8 +2366,8 @@ async function checkSiteFailures(cdp, origin, server) {
   const page = await openPage(cdp, { width: 1440, height: 900 });
   const { evaluate } = page;
   const input = inputOf(cdp, page);
-  const files = JSON.parse(fs.readFileSync(path.join(ROOT, "styles/command-space-ink/catalog.json"), "utf8"));
-  const urls = (name) => ["variants/svg/", "artwork/"].map((folder) => `/styles/command-space-ink/${folder}${path.basename(files[name].src)}`);
+  const files = JSON.parse(fs.readFileSync(path.join(ROOT, "styles/ink-illustration/catalog.json"), "utf8"));
+  const urls = (name) => ["variants/svg/", "artwork/"].map((folder) => `/styles/ink-illustration/${folder}${path.basename(files[name].src)}`);
   const breakScene = (name, answer) => urls(name).forEach((url) => server.rules.set(url, { answer }));
   const asked = (name) => page.network.requests.filter((r) => urls(name).includes(r.pathname)).length;
   const names = Object.keys(files);

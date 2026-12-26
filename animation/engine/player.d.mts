@@ -1,6 +1,6 @@
 export interface IllustrationStory {
   key: string;
-  style: "ink" | "filled" | "study";
+  style: "ink";
   name: string;
   id: string;
   title: string;
@@ -10,8 +10,11 @@ export interface IllustrationStory {
   rungWhy: string;
   means: string;
   says: string;
+  /** `"hover"` or `"hover+click"`, for the reader of a story. The player starts every scene in both ways. */
   trigger: string;
   holds: boolean;
+  /** Repeat while a pointer or a click keeps the scene. The last frame must equal the first one, the picture at rest. Wins over `holds`. */
+  loop?: boolean;
   duration: number;
   reducedMotion: string;
   beats: ReadonlyArray<{ at: number; label: string }>;
@@ -34,8 +37,14 @@ export interface PlayerOptions {
   lowPower?: boolean | (() => boolean);
 }
 
+export interface BindHostOptions {
+  /** A click on the host calls `toggleClickPlay`, but not a click on a link, a button or a field inside it. Default `true`. */
+  playOnClick?: boolean;
+}
+
 export interface PlaySlotOptions {
   restart?: boolean;
+  /** Go back to rest by itself: a held scene 700 ms after its pose, and a loop after one turn, unless a pointer is on the host. */
   releaseAfterHold?: boolean;
   seekMs?: number | null;
   intent?: "hover" | "programmatic" | "seek";
@@ -90,6 +99,9 @@ export class IllustrationRun {
   readonly cleanups: Array<() => void>;
   readonly state: RunState;
   readonly holds: boolean;
+  readonly loop: boolean;
+  /** Asked at the end of each turn of a loop: `false` ends the run there. `null` goes on until `release()` or `cancel()`. */
+  keepsLooping: (() => boolean) | null;
   readonly duration: number;
   readonly currentTime: number;
 
@@ -118,8 +130,9 @@ export class IllustrationRun {
   seek(ms: number): void;
   /** At least 0.05. `NaN` changes nothing. */
   setRate(rate: number): void;
-  /** Play a held story backwards to rest. */
+  /** Bring a held story or a loop to rest without a cut. `force` does it also for a one-shot and from a pause. */
   release(options?: { force?: boolean }): void;
+  /** Play forward again after `release()`. */
   resumeForward(): void;
   /** End now and show the picture again. */
   cancel(): void;
@@ -140,7 +153,9 @@ export class IllustrationMotionPlayer {
   /** For the scenes that play now and later. At least 0.05. `NaN` changes nothing. */
   setPlaybackRate(rate: number): void;
   setEnabled(enabled: boolean): void;
-  bindHost(host: Element, slot: Element, storyKey: string): () => void;
+  bindHost(host: Element, slot: Element, storyKey: string, options?: BindHostOptions): () => void;
+  /** The first call starts the scene and keeps a loop playing, the next one brings it to rest. `null` when nothing starts. */
+  toggleClickPlay(slot: Element): Promise<IllustrationRun | null>;
   playSlot(slot: Element, options?: PlaySlotOptions): Promise<IllustrationRun | null>;
   seekKey(storyKey: string, ms: number | "rest" | null): Promise<IllustrationRun | null>;
   stopSlot(slot: Element): void;

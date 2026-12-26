@@ -4,8 +4,8 @@ This page is for maintainers: how the pictures are made, and how the proof works
 
 ## Layout
 
-- **Masters**: `styles/command-space-ink/artwork/` holds the 30 reviewed PNG drawings and 30 traced master SVGs. `styles/command-space-filled/archive/` holds 4 color SVGs, and `styles/interface-studies/banner-in-context.svg` holds 1 interface study. Masters never change during a variant build.
-- **Variants**: `styles/command-space-ink/variants/` holds 30 optimized delivery SVGs, 170 transparent PNGs, 170 lossless transparent WebPs, and `variants/manifest.json`.
+- **Masters**: `styles/ink-illustration/artwork/` holds the 30 reviewed PNG drawings and 30 traced master SVGs. Masters never change during a variant build.
+- **Variants**: `styles/ink-illustration/variants/` holds 30 optimized delivery SVGs, 170 transparent PNGs, 170 lossless transparent WebPs, and `variants/manifest.json`.
 - **Ledger**: `styles/integrity.json` records every file under `styles/` except itself, sorted in canonical key order with LF line endings.
 
 ## Verification

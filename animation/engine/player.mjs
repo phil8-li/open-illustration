@@ -6,6 +6,15 @@ export const INTENT_MS = 50;
 export const LEAVE_RATE = 1.4;
 const CLICK_HOLD_AFTER_MS = 700;
 
+/** The way out of a loop, see "Click and loop" in the contract. */
+const EXIT_BACK_MS = 750;
+const EXIT_NEAR_MS = 900;
+const EXIT_RATE = 2.2;
+const EXIT_MAX_MS = 1200;
+
+/** A click on one of these inside a host is not for the scene. */
+const CONTROLS = "a,button,input,select,textarea,label,summary,[role=button],[contenteditable]";
+
 export function prefersReducedMotion() {
   return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 }
@@ -82,7 +91,12 @@ export class IllustrationRun {
     this.story = story;
     this.duration = Math.max(1, story.duration || 1000);
     this.baseRate = Math.max(0.05, playbackRate) || 1;
-    this.holds = Boolean(story.holds);
+    this.loop = Boolean(story.loop);
+    this.holds = Boolean(story.holds) && !this.loop;
+    /** Asked at the end of each turn of a loop. */
+    this.keepsLooping = null;
+    this._exiting = false;
+    this._exitRate = 1;
     this.waapis = [];
     this.tweens = []; // { duration, delay, onUpdate }
     this.cleanups = [];
@@ -130,7 +144,7 @@ export class IllustrationRun {
     const el = typeof target === "string" ? this.actor(target) : target;
     if (!el) return null;
     const holds = opts.holds ?? this.holds;
-    const keyframes = sampleKeyframes(tracks, duration, { holds });
+    const keyframes = sampleKeyframes(tracks, duration, { holds, loop: this.loop });
     return this.waapi(el, keyframes, {
       duration,
       delay: opts.delay ?? 0,
@@ -269,7 +283,7 @@ export class IllustrationRun {
   }
 
   _effectiveRate() {
-    return this.direction < 0 ? -this.baseRate * LEAVE_RATE : this.baseRate;
+    return this.baseRate * (this.direction < 0 ? -LEAVE_RATE : this._exiting ? this._exitRate : 1);
   }
 
   _schedule() {
@@ -300,7 +314,12 @@ export class IllustrationRun {
     const nextT = this._anchorTime + (ts - this._anchorTs) * this._effectiveRate();
 
     if (this.direction === 1) {
-      if (nextT >= this.duration) {
+      if (nextT >= this.duration && this.loop && !this._exiting && (this.keepsLooping?.() ?? true)) {
+        // The last frame of a loop is its first one, so the clock goes on and the stage stays.
+        this._anchorTime = nextT % this.duration;
+        this._anchorTs = ts;
+        this.renderAt(this._anchorTime);
+      } else if (nextT >= this.duration) {
         this.renderAt(this.duration);
         if (this._over) return;
         if (this.holds) {
@@ -311,8 +330,9 @@ export class IllustrationRun {
         }
         this._restoreRest("finished");
         return;
+      } else {
+        this.renderAt(nextT);
       }
-      this.renderAt(nextT);
     } else {
       if (nextT <= 0) {
         this.renderAt(0);
@@ -322,8 +342,8 @@ export class IllustrationRun {
       this.renderAt(nextT);
     }
 
-    // A time listener can pause or end the run.
-    if (this.state === "running" || this.state === "reversing") this._rafId = scheduleRaf(this._tick);
+    // A time listener can pause or end the run, or ask for the next frame itself.
+    if (this._rafId === null && (this.state === "running" || this.state === "reversing")) this._rafId = scheduleRaf(this._tick);
   }
 
   start() {
@@ -357,23 +377,22 @@ export class IllustrationRun {
     this.renderAt(ms);
   }
 
-  /** Play forward again from where the way back is. */
+  /** Play forward again from where the way to rest is. */
   resumeForward() {
-    if (!this.holds) return;
-    if (this.state === "reversing" || this.state === "paused" || this.state === "seeking") {
+    if (this._over || !(this.holds || this.loop || this._exiting)) return;
+    if (this._exiting || this.state === "reversing" || this.state === "paused" || this.state === "seeking") {
       this._stopLoop();
+      this._exiting = false;
       this.direction = 1;
       this.state = "running";
       this._schedule();
     }
   }
 
-  /** Play a held story back to rest, `LEAVE_RATE` times faster. */
+  /** Go to rest without a cut: back from a held pose, or to an end of a loop. A one-shot does so only with `force`. */
   release({ force = false } = {}) {
-    if (!this.holds || this.state === "reversing" || this.state === "finished" || this.state === "cancelled") {
-      return;
-    }
-    if (!force && (this.state === "seeking" || this.state === "paused")) {
+    if (this._over || this._exiting || this.state === "reversing") return;
+    if (!force && (!(this.holds || this.loop) || this.state === "seeking" || this.state === "paused")) {
       return;
     }
     if (prefersReducedMotion()) {
@@ -381,12 +400,16 @@ export class IllustrationRun {
       return;
     }
     this._stopLoop();
-    this.direction = -1;
-    this.state = "reversing";
     if (this.currentTime <= 0) {
       this._restoreRest("finished");
       return;
     }
+    const left = this.duration - this.currentTime;
+    const back = this.holds || this.currentTime <= EXIT_BACK_MS;
+    this._exiting = !this.holds;
+    this._exitRate = left > EXIT_NEAR_MS ? Math.max(EXIT_RATE, left / EXIT_MAX_MS) : 1;
+    this.direction = back ? -1 : 1;
+    this.state = back ? "reversing" : "running";
     this._schedule();
   }
 
@@ -450,6 +473,7 @@ export class IllustrationMotionPlayer {
     this._pendingBuildSlots = new Set();
     this._activeTimers = new Map(); // tid -> { map, host }
     this._visibilityPausedSlots = new Set();
+    this._pins = new Map(); // slot -> the click that keeps its scene playing
     this._offscreenSlots = new Set();
     this._observedSlots = new Set();
 
@@ -507,6 +531,8 @@ export class IllustrationMotionPlayer {
     if (seeking) return true;
     // A hover does not replace a build.
     if (intent === "hover" && this.pendingBuilds.has(slot)) return false;
+    // A second click took the first one back.
+    if (intent === "click" && !this._pins.has(slot)) return false;
     if (prefersReducedMotion() || this._isLowPower()) return false;
     if (this.respectVisibility && isDocumentHidden()) return false;
     return !(this.pauseOffscreen && this._offscreenSlots.has(slot));
@@ -589,10 +615,22 @@ export class IllustrationMotionPlayer {
     return false;
   }
 
-  /** The pointer left the last host of this slot: drop a build that only the hover asked for, and play a held scene back. */
+  /** The pointer left the last host of this slot: drop a build that only the hover asked for, and end a scene that no click keeps. */
   _endHover(slot, keepRun = false) {
     if (this.pendingBuilds.get(slot)?.intent === "hover") this._deletePendingBuild(slot);
-    if (!keepRun) this.activeRuns.get(slot)?.release();
+    const run = this.activeRuns.get(slot);
+    // A click keeps a loop, and lets a scene that holds get to its pose, where the countdown of the click ends it.
+    const kept = keepRun || (this._pins.has(slot) && (run?.loop || run?.state === "running"));
+    if (!kept) run?.release();
+  }
+
+  _pin(slot, click) {
+    if (click) {
+      this._pins.set(slot, click);
+      slot.dataset.fxClickPinned = "true";
+    } else if (this._pins.delete(slot)) {
+      delete slot.dataset.fxClickPinned;
+    }
   }
 
   _clearSlotClickHoldTimers(slot) {
@@ -692,7 +730,32 @@ export class IllustrationMotionPlayer {
     };
   }
 
-  bindHost(host, slot, storyKey) {
+  /** What a click does: start the scene, or keep the loop that the pointer started. The next one brings it to rest. */
+  async toggleClickPlay(slot) {
+    const run = this.activeRuns.get(slot);
+    if (this._pins.has(slot)) {
+      this._pin(slot, null);
+      this._clearSlotTimers(slot);
+      if (this.pendingBuilds.get(slot)?.intent === "click") this._deletePendingBuild(slot);
+      run?.release({ force: true });
+      return null;
+    }
+    if (!this._mayPlay(slot)) return null;
+    this._clearSlotTimers(slot);
+    const click = {};
+    if (run?.loop) {
+      this._pin(slot, click);
+      run.resumeForward();
+      return run;
+    }
+    run?.cancel();
+    this._pin(slot, click);
+    const started = await this.playSlot(slot, { restart: true, releaseAfterHold: true, intent: "click" });
+    if (!started && this._pins.get(slot) === click) this._pin(slot, null);
+    return started;
+  }
+
+  bindHost(host, slot, storyKey, { playOnClick = true } = {}) {
     if (this._destroyed || !host || !slot || !this._canBindStory(storyKey)) return () => {};
 
     // The same pair again replaces its old binding, and ends its run.
@@ -728,7 +791,7 @@ export class IllustrationMotionPlayer {
       this._clearHostTimer(this.intentTimers, host);
       this._clearSlotClickHoldTimers(slot);
       const existing = this.activeRuns.get(slot);
-      if (existing && existing.holds && existing.state === "reversing") {
+      if (existing && (existing._exiting || (existing.holds && existing.state === "reversing"))) {
         existing.resumeForward();
         return;
       }
@@ -748,8 +811,16 @@ export class IllustrationMotionPlayer {
       if (!this._isSlotHovered(slot)) this._endHover(slot);
     };
 
+    const onClick = (e) => {
+      // A Retry button can be gone from the host by now. A control around the host is fine.
+      const control = e?.target?.closest?.(CONTROLS);
+      if (e?.defaultPrevented || (control && !control.contains(host))) return;
+      void this.toggleClickPlay(slot);
+    };
+
     host.addEventListener("pointerenter", onEnter);
     host.addEventListener("pointerleave", onLeave);
+    if (playOnClick) host.addEventListener("click", onClick);
 
     let unbound = false;
     const unbind = () => {
@@ -758,6 +829,7 @@ export class IllustrationMotionPlayer {
 
       host.removeEventListener?.("pointerenter", onEnter);
       host.removeEventListener?.("pointerleave", onLeave);
+      host.removeEventListener?.("click", onClick);
 
       const wasHovered = this._hoveredHosts.has(host);
       this._hoveredHosts.delete(host);
@@ -821,7 +893,7 @@ export class IllustrationMotionPlayer {
         return existing;
       }
       if (!restart) {
-        if (existing.holds && existing.state === "reversing") {
+        if (existing._exiting || (existing.holds && existing.state === "reversing")) {
           existing.resumeForward();
           return existing;
         }
@@ -829,7 +901,10 @@ export class IllustrationMotionPlayer {
           return existing;
         }
       }
+      // The end of a run ends its click, but the new run is what this click asked for.
+      const click = intent === "click" && this._pins.get(slot);
       existing.cancel();
+      if (click) this._pin(slot, click);
     }
 
     const token = Symbol("build");
@@ -848,7 +923,7 @@ export class IllustrationMotionPlayer {
 
     // Everything can change during the build.
     const isAllowed = () =>
-      isCurrent() && this._storyKeyOf(slot) === storyKey && this._mayPlay(slot, seekMs !== null) && (seekMs !== null || intent !== "hover" || this._isSlotHovered(slot));
+      isCurrent() && this._storyKeyOf(slot) === storyKey && this._mayPlay(slot, seekMs !== null) && (seekMs !== null || intent !== "hover" || this._isSlotHovered(slot)) && (intent !== "click" || this._pins.has(slot));
     // End the run of another player first: its callbacks can change the picture, the slot and this player.
     if (isAllowed()) runOnSlot.get(slot)?.cancel();
     const staticNode = isAllowed() ? this._pictureOf(slot) : null;
@@ -866,10 +941,15 @@ export class IllustrationMotionPlayer {
         this._clearSlotClickHoldTimers(slot);
         this._visibilityPausedSlots.delete(slot);
         if (this.activeRuns.get(slot) === run) {
+          this._pin(slot, null);
           this.activeRuns.delete(slot);
           this._activeSlotSet.delete(slot);
         }
       });
+
+      // A pointer can leave without an event, for example while the tab is hidden. Then the loop ends with its turn.
+      const endless = intent === "programmatic" && !releaseAfterHold;
+      run.keepsLooping = () => endless || this._pins.has(slot) || this._isSlotHovered(slot);
 
       if (seekMs === null && releaseAfterHold && run.holds) {
         // The countdown starts at the held pose, at any playback rate.
@@ -928,6 +1008,7 @@ export class IllustrationMotionPlayer {
     this._clearSlotTimers(slot);
     this._visibilityPausedSlots.delete(slot);
     this._deletePendingBuild(slot);
+    this._pin(slot, null);
     const existing = this.activeRuns.get(slot);
     if (existing) existing.cancel();
     this._activeSlotSet.delete(slot);

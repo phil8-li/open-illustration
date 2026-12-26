@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Build deterministic optimized SVG and responsive transparent PNG/WebP variants
-// for all Command Space Ink scenes without modifying original artwork masters.
+// for all Ink Illustration scenes without modifying original artwork masters.
 //
 // Usage:
 //   node scripts/build-variants.mjs [--approve <scene>[,<scene>]]   # generate/update variants/
@@ -23,7 +23,7 @@ import {
 export { encodeMonochromeIndexedPng4 };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const STYLE_DIR = join(ROOT, "styles/command-space-ink");
+export const STYLE_DIR = join(ROOT, "styles/ink-illustration");
 export const VARIANTS_DIR = join(STYLE_DIR, "variants");
 
 export const SCHEMA_VERSION = 1;
@@ -423,7 +423,7 @@ export async function generateSceneVariants(name, entry, styleDir = STYLE_DIR) {
 
   const format = formatForScene(name);
   const widths = WIDTHS_BY_FORMAT[format];
-  const files = new Map(); // relPath under styles/command-space-ink/ -> Buffer
+  const files = new Map(); // relPath under styles/ink-illustration/ -> Buffer
 
   // 1. Optimized delivery SVG
   const optSvgText = optimizeSvg(sourceSvgText);
@@ -836,7 +836,7 @@ export function validateApproveScenes(approve, catalog) {
 
 export async function applyVariantBuild({
   root = ROOT,
-  styleDir = join(root, "styles/command-space-ink"),
+  styleDir = join(root, "styles/ink-illustration"),
   files,
   approve = [],
   record = true,
@@ -1146,7 +1146,7 @@ async function runCli() {
 
   const { svgBytes, pngBytes, webpBytes, manifestBytes, totalBytes } = result.totals;
   console.log(
-    `Built ${files.size} files into styles/command-space-ink/variants/:\n` +
+    `Built ${files.size} files into styles/ink-illustration/variants/:\n` +
       `  Changed:  ${result.bytesOnlyChanged} file(s) with new bytes and unchanged pixels, ${result.approvedPixelChanges.length} file(s) with approved pixel changes\n` +
       `  SVG:      ${svgBytes} bytes (${(svgBytes / 1024).toFixed(1)} KB)\n` +
       `  PNG:      ${pngBytes} bytes (${(pngBytes / 1024).toFixed(1)} KB)\n` +

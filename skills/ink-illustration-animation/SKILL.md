@@ -1,10 +1,10 @@
 ---
-name: command-space-illustration-animation
-description: Author, rig, review, and refine physically grounded, Disney 12-principles animations for Open Illustration (Command Space Ink, Command Space Filled, and Interface Studies). Use when creating or upgrading illustration motion, designing organic choreography sequences, fixing seams/occlusion/foot-slip/floatiness, or reviewing animation filmstrips.
+name: ink-illustration-animation
+description: Author, rig, review, and refine physically grounded, Disney 12-principles animations for Open Illustration (the Ink Illustration style). Use when creating or upgrading illustration motion, designing organic choreography sequences, fixing seams/occlusion/foot-slip/floatiness, or reviewing animation filmstrips.
 license: MIT
 ---
 
-# Command Space Illustration Animation
+# Ink Illustration Animation
 
 Animate the **meaning and physical weight** of the illustration—not its bounding box.
 
@@ -43,11 +43,12 @@ Before inspecting polygons, answer five questions in plain words:
 1. **Verb & causal chain:** What happens first, and what does it physically cause next? (e.g., *bell chimes → hand responds → card lifts → cuff settles*).
 2. **Stationary reference:** What stays anchored so the eye immediately reads motion? (floor line, inbox tray, folder pocket, door jamb, back sheets).
 3. **Material & mass classes:** Classify every moving part—heavy wood/architecture (`SPRINGS.wood`), poised editorial lift (`SPRINGS.poised`), calm paper (`SPRINGS.paperCalm`), wrist/hand articulation (`SPRINGS.wrist`), brisk mechanical detent (`SPRINGS.brisk`), or resonant hanging pendulum (`SPRINGS.bell`).
-4. **State model:** `holds: true` (open/lifted/unlocked/presented) or `holds: false` (complete one-shot exchange/celebration returning to rest).
+4. **State model:** `holds: true` (open/lifted/unlocked/presented), `holds: false` (complete one-shot exchange/celebration returning to rest), or `loop: true` (a small scene that repeats while a pointer or a click keeps it; see [Loops](../../animation/engine/README.md#loops)).
 5. **Format duration budget:**
    - Micro-spot (`64 × 48`): `900–1300 ms`
-   - Compact / Filled / Study: `1100–1800 ms`
+   - Compact: `1100–1800 ms`
    - Canvas (`520 × 390`): `1400–2200 ms`
+   - Any format with `loop: true`: up to `8000 ms`, with every track back at rest in the last frame
 
 ### Step 2 — Plan the four Disney key poses
 Sketch or tabulate the key poses before writing tracks:

@@ -18,7 +18,7 @@ import {
   serializeCanonicalJson,
 } from "../scripts/build-variants.mjs";
 
-const styleUrl = new URL("../styles/command-space-ink/", import.meta.url);
+const styleUrl = new URL("../styles/ink-illustration/", import.meta.url);
 const readStyle = (rel) => readFile(new URL(rel, styleUrl));
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 

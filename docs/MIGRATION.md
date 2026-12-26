@@ -3,7 +3,7 @@
 ## Upgrade
 
 1. Run the install command of the [README](../README.md#install).
-2. Copy `styles/command-space-ink/variants/` to your server again. All 134 PNG files have new bytes, with the same names and the same pixels. If you serve `styles/` for the player, copy the whole folder.
+2. Copy `styles/ink-illustration/variants/` to your server again. All 134 PNG files have new bytes, with the same names and the same pixels. If you serve `styles/` for the player, copy the whole folder.
 3. Look at the points below. Other calls of 0.1 give the same output, byte for byte.
 
 | Changed by itself | Who must act |
@@ -21,9 +21,22 @@ Then use what is new, if you want it: `delivery: "mask"`, `saveData`, `lowPower`
 
 All state-matrix additions are strictly additive; existing 0.1 and 0.2 renderer calls produce byte-identical output when `retryKey` is omitted.
 
-1. Copy the updated `styles/command-space-ink/variants/` (and `styles/` if using the player) to publish the 7 new state scenes (`loading`, `load-error`, `offline`, `empty`, `loading-micro`, `load-error-micro`, `offline-micro`). Existing published variant pixels and filenames are unchanged.
+1. Copy the updated `styles/ink-illustration/variants/` (and `styles/` if using the player) to publish the 7 new state scenes (`loading`, `load-error`, `offline`, `empty`, `loading-micro`, `load-error-micro`, `offline-micro`). Existing published variant pixels and filenames are unchanged.
 2. Optionally adopt `resolveStateIllustration(state, { targetWidth })` from `@phil8-li/open-illustration/catalog` for explicit `loading`, `empty`, `offline`, `error`, and `unknown` host states, and `retryKey` on React `Illustration` / `MicroSpotIllustration` to recover failed raster renders without changing URLs.
 3. Note that `MicroSpotIllustration` now accepts `wait`, `retry`, and `reconnect` in addition to `create-project` and `add-note`, and `findIllustrations({ context: "loading" | "error" })` now returns matching scenes instead of `[]`.
+
+## Upgrade to the ink-only package
+
+The package has one style now, **Ink Illustration**. The names of the scenes, the names of the picture files, the story keys `ink/<name>` and the output of `./catalog`, `./html`, `./email` and `./react` are as before.
+
+| Changed | What to do |
+| --- | --- |
+| `styles/command-space-ink/` is `styles/ink-illustration/` | Change the path in your copy commands and in each `storyLoader`. Files that are on your server already can stay where they are. If you serve `styles/` for the player, copy the whole folder again |
+| `./react/filled`, `styles/command-space-filled/` and `styles/interface-studies/` are gone | Keep your copy of these files, or stay on your installed commit. There is no replacement in colour |
+| The keys `filled/…` and `study/…` throw `Invalid illustration story key` | Remove them |
+| `skills/command-space-illustrations` is `skills/ink-illustration`, and `skills/command-space-illustration-animation` is `skills/ink-illustration-animation` | Change the path in your agent instructions |
+| `attachIllustrationAnimation` and `bindHost` play the scene on a click too | Pass `clickToReplay: false` or `{ playOnClick: false }` for hover only. If your own click handler calls `playSlot`, remove it or use one of these |
+| A second click with `clickToReplay: true` stops the scene. Before, it started the scene again | Call `playSlot(slot, { restart: true })` from your own handler for the old behaviour |
 
 ## Go back to 0.1
 

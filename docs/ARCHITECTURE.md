@@ -25,7 +25,6 @@ In motion: pointer ─► player checks reduced motion, data saving and visibili
 | `src/html.ts` (`./html`) | HTML for five deliveries | Meaning data, React |
 | `src/email.ts` (`./email`) | One table with one PNG | Meaning data, React |
 | `src/ink.tsx` (`./react`) | React components | Meaning data |
-| `styles/command-space-filled/source/` (`./react/filled`) | The archived colour family | The ink modules |
 | `animation/lazy.mjs`, `engine/player.mjs`, `engine/timeline.mjs`, `engine/cache.mjs` | Life cycle: start, stop, clock, bounded caches. Loads with the page | The rig and the motion maths, statically |
 | `animation/engine/svg-rig.mjs`, `physics.mjs` | Builds the stage and moves it. Loads when a pointer enters | |
 | `scripts/` | Trace, build, proof and browser checks. Not in the package | |
@@ -42,7 +41,7 @@ In motion: pointer ─► player checks reduced motion, data saving and visibili
 
 ## Invariants
 
-1. **Masters never change.** Files in `styles/command-space-ink/artwork/` and every published file name stay as they are. A new drawing gets a new name.
+1. **Masters never change.** Files in `styles/ink-illustration/artwork/` and every published file name stay as they are. A new drawing gets a new name.
 2. **Every picture equals its master, pixel by pixel.** A build does not write changed pixels unless a person names the scene with `--approve`.
 3. **The host's picture never leaves its parent because of the player**, and nothing else on the page moves.
 4. **The host wins.** If it removes or replaces the picture during playback, the run ends in the same task and no old node comes back.

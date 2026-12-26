@@ -948,15 +948,7 @@ test("animation/lazy.mjs loads only the requested story, rejects traversal, skip
     // 1. Path mapping & traversal rejection
     assert.equal(
       storyModuleRelativePath("ink/welcome"),
-      "../styles/command-space-ink/animation/stories/welcome.mjs"
-    );
-    assert.equal(
-      storyModuleRelativePath("filled/first-project"),
-      "../styles/command-space-filled/animation/stories/first-project.mjs"
-    );
-    assert.equal(
-      storyModuleRelativePath("study/banner-in-context"),
-      "../styles/interface-studies/animation/stories/banner-in-context.mjs"
+      "../styles/ink-illustration/animation/stories/welcome.mjs"
     );
     for (const badKey of [
       "ink/../etc",
@@ -966,6 +958,8 @@ test("animation/lazy.mjs loads only the requested story, rejects traversal, skip
       "ink/..\\secret",
       "ink/%2e%2e",
       "unknown/welcome",
+      "filled/first-project",
+      "study/banner-in-context",
       "",
       null,
     ]) {

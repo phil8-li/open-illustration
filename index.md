@@ -1,8 +1,8 @@
 # Open Illustration
 
-> Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
+> Open Illustration by Haoyang (Phil) Li: 30 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
 
-Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 35 editable SVG scenes across Command Space Ink (30 transparent currentColor fude-ink scenes with 30 PNG masters and lossless topology maps), Command Space Filled (4 archived theme-aware color compositions), and Interface studies (1 mobile banner study), plus a zero-dependency single-clock hover animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.
+Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 30 editable Ink Illustration scenes: transparent currentColor fude-ink SVGs in three optical sizes (5 micro-spot, 20 compact, 5 canvas) with 30 PNG masters and lossless topology maps, plus a zero-dependency single-clock hover and click animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.
 
 - **Canonical website:** https://phil8-li.github.io/open-illustration/
 - **Source repository (MIT):** https://github.com/phil8-li/open-illustration
@@ -12,28 +12,28 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-illustration/llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
 - **Animation lab:** [https://phil8-li.github.io/open-illustration/animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
-- **Last updated:** 2026-12-25
+- **Last updated:** 2026-12-26
 
-## Three families on one single-clock engine
+## One ink style in three optical sizes
 
-Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer hover, and drives transforms and reveal clips from one authoritative timeline that restores exact rest on leave.
+Ink Illustration is one drawing system. The brush stays bold at every size, and the amount of detail follows the space. Every scene rests as an unmodified static SVG, plays on hover or click from one timeline, and returns to exact rest. The source canvas is always 1448 x 1086 (4:3), and the color is `currentColor`.
 
-| Family | Status | Count | Formats | Canvas | Color model |
-| --- | --- | --- | --- | --- | --- |
-| Command Space Ink | Active | 30 scenes | 5 micro-spot, 20 compact, 5 canvas | 1448 x 1086 (4:3) | Transparent <g id="ink" fill="currentColor"> |
-| Command Space Filled | Archived | 4 scenes | welcome, first-project, artifacts, team | 400 x 300 (4:3) | CSS Color 5 oklch derived from --workspace-theme-color |
-| Interface studies | Active | 1 scene | banner-in-context | 1600 x 900 (16:9) | Fixed light mobile surface (#F5F5F7), no embedded text |
+| Optical size | Scenes | Frame | Typical `size` | Use |
+| --- | --- | --- | --- | --- |
+| Micro-spot | 5 scenes | 64 x 48 px | micro-spot | One object and one action, for menus, table rows and small empty panels |
+| Compact | 20 scenes | 224 x 168 px | inline, compact, spot (default), hero | One physical story, for empty states, UI states, cards and feature pages |
+| Canvas | 5 scenes | 520 x 390 px | canvas | A person at work in a full setting, for onboarding and first-run pages |
 
 ## Verified repository counts
 
-- **35** editable scenes with animated stories (30 Ink, 4 Filled archive, 1 Interface study)
+- **30** editable scenes with animated stories (5 micro-spot, 20 compact, 5 canvas)
 - **30** matching 1448 x 1086 PNG masters with SHA-256 provenance
 - **30** lossless ink topology maps (3,858 subpaths, 1,186 islands)
-- **118** animation beats across 1,080 to 1,760 ms (32 Rung 1, 3 Rung 2; 24 held, 11 one-shot)
+- **103** animation beats across 1,080 to 1,760 ms (27 Rung 1, 3 Rung 2; 19 held, 11 one-shot)
 - **3** MIT agent skills across 9 Markdown files
 - **0** runtime dependencies in the engine (optional `react >= 18`, `node >= 24` for build and test)
 
-## Complete 35-illustration catalog
+## Complete 30-illustration catalog
 
 | ID | Key | Format | Title | Description | Rung | Holds | Duration | Beats |
 | --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |
@@ -67,21 +67,16 @@ Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer 
 | A16 | `ink/notifications-canvas` | canvas | From update to understanding | A person reviews a project update alongside the work it refers to. | R1 | Yes | 1640 ms | 4 |
 | A17 | `ink/recents-canvas` | canvas | Return to a project | A person reopens a bookmarked project and lays out its working pages. | R1 | Yes | 1720 ms | 4 |
 | A18 | `ink/automations-canvas` | canvas | Give work a schedule | A person arranges recurring work around a calendar and its results. | R1 | Yes | 1700 ms | 4 |
-| F01 | `filled/welcome` | filled | Welcome | Two hands unfold a shared working plane with a first contribution card. | R1 | Yes | 1680 ms | 3 |
-| F02 | `filled/first-project` | filled | First project | An offering hand sets a contribution card onto an open folded plane. | R1 | Yes | 1480 ms | 3 |
-| F03 | `filled/artifacts` | filled | Artifacts | A gathering hand lifts a drafted sheet from a receiving folio pocket. | R1 | Yes | 1520 ms | 3 |
-| F04 | `filled/team` | filled | Team | Two hands open a shared brochure with three cascaded workspace panels. | R1 | Yes | 1580 ms | 3 |
-| S01 | `study/banner-in-context` | study | Banner in context | An in-app banner resting above the first feed item on a phone screen. | R1 | Yes | 1420 ms | 3 |
 
 ## Three agent skills for adding matching scenes
 
 Reusable MIT-licensed Markdown skills ship inside the package so design and coding agents follow the same visual grammar, rigging checks, and provenance rules when authoring new artwork.
 
 - **[`open-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md)** (v1.1.0, 5 files, MIT): Unified Part A (visual grammar, face canon, anti-repetition, tracing) and Part B (motion tiers, physics, rigging, blind-eval rubric).
-- **[`command-space-illustrations`](https://github.com/phil8-li/open-illustration/blob/main/skills/command-space-illustrations/SKILL.md)** (1 file, MIT): Command Space Ink rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration.
-- **[`command-space-illustration-animation`](https://github.com/phil8-li/open-illustration/blob/main/skills/command-space-illustration-animation/SKILL.md)** (3 files, MIT): 12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification.
+- **[`ink-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration/SKILL.md)** (1 file, MIT): Ink drawing rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration.
+- **[`ink-illustration-animation`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration-animation/SKILL.md)** (3 files, MIT): 12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification.
 
-The Command Space name and marks identify the source project. Skill references discuss established editorial illustration and animation lineage for structural study only, with no third-party endorsement.
+Skill references discuss established editorial illustration and animation lineage for structural study only, with no third-party endorsement.
 
 ## Install or run locally
 
@@ -99,14 +94,6 @@ import { Illustration } from "@phil8-li/open-illustration/react";
 <Illustration name="welcome" assetBase="/illustrations" />
 ```
 
-Render an archived filled color composition in React (set `--workspace-theme-color` on an ancestor):
-
-```tsx
-import { LegacyIllustration } from "@phil8-li/open-illustration/react/filled";
-
-<LegacyIllustration name="welcome" size="spot" />
-```
-
 Clone and run locally:
 
 ```sh
@@ -115,7 +102,7 @@ cd open-illustration && npm ci && npm test
 python3 -m http.server 8095 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8095/` for the interactive specimen sheet and `/animation/lab.html` for the 35-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
+Open `http://localhost:8095/` for the interactive specimen sheet and `/animation/lab.html` for the 30-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
 
 ## Contribute
 
@@ -133,4 +120,4 @@ Open `http://localhost:8095/` for the interactive specimen sheet and `/animation
 - [LLM index (llms.txt)](https://phil8-li.github.io/open-illustration/llms.txt)
 - [License (MIT)](https://phil8-li.github.io/open-illustration/LICENSE)
 
-Copyright (c) 2026 Haoyang Li. The Command Space name and marks identify the source project.
+Copyright (c) 2026 Haoyang Li.

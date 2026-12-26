@@ -42,18 +42,11 @@ colors:
   footer-line: "rgb(245 241 232 / 0.14)"
   footer-line-strong: "rgb(245 241 232 / 0.24)"
   cmd-bg: "#eae4d8"
-  study-bg: "#f5f5f7"
   polarity-light-bg: "#fbf9f5"
   polarity-light-ink: "#191816"
   polarity-dark-bg: "#191816"
   polarity-dark-ink: "#f5f1e8"
   add: "#274a32"
-  swatch-vermilion: "#e65c00"
-  swatch-forest: "#33563e"
-  swatch-slate: "#2f4860"
-  swatch-indigo: "#3b4999"
-  swatch-ochre: "#7c5318"
-  swatch-teal: "#1f5c5b"
 colors-dark:
   bg: "#191816"
   surface: "#22201d"
@@ -90,18 +83,11 @@ colors-dark:
   footer-line: "rgb(245 241 232 / 0.14)"
   footer-line-strong: "rgb(245 241 232 / 0.24)"
   cmd-bg: "#141210"
-  study-bg: "#f5f5f7"
   polarity-light-bg: "#fbf9f5"
   polarity-light-ink: "#191816"
   polarity-dark-bg: "#191816"
   polarity-dark-ink: "#f5f1e8"
   add: "#8cc79c"
-  swatch-vermilion: "#f27a2e"
-  swatch-forest: "#78b38c"
-  swatch-slate: "#84a9cc"
-  swatch-indigo: "#8fa0f0"
-  swatch-ochre: "#d4a862"
-  swatch-teal: "#73b8b5"
 rounded:
   radius-control: "10px"
   radius-shot: "14px"
@@ -133,7 +119,7 @@ Warm archival handmade paper, deep sumi ink, and a single vermilion printmaker s
 
 - **Hero (`H4`):** 3-plane Z-axis stack on flat archival paper (`#fbf9f5`): warm paper ground, edge-to-edge muted stone serif wordmark (`OPEN` / `ILLUSTRATION`, `#ddd6c8`), and foreground live interactive fude-ink SVG (`welcome-v3.svg`) wired to `IllustrationMotionPlayer` with critically-damped pointer spring response and a `44×44px` Replay button, constrained to `<= 25%` glyph stem occlusion.
 - **Navigation:** Floating dark-ink pill nav centered at top (`height: 48px`, `<= 4` items: Mark, `Scenes`, `Skills`, `GitHub`) so links stay legible over paper and artwork without unbacked overlays.
-- **Middle Specimen Sheet:** Interactive 28-scene catalog (`#browse`) with Paper/Sumi theme toggle, live search, collection/format filters, Story Inspector, style families (`#families`), 3 reusable agent skills (`#skills`), facts (`#facts`), setup (`#start`), and contributing (`#contribute`).
+- **Middle Specimen Sheet:** Interactive 30-scene catalog (`#browse`) with Paper/Sumi theme toggle, live search, format tabs, Story Inspector, the three optical sizes (`#families`), 3 reusable agent skills (`#skills`), facts (`#facts`), setup (`#start`), and contributing (`#contribute`).
 - **Footer (`F5`):** Razor-sharp horizontal two-tone split: warm handmade paper upper specimen & install strip cutting cleanly into a sumi-black (`#141210`) asymmetric colophon with a vermilion (`#e65c00`) hanko seal badge, verified SHA-256 provenance digest, 3 link columns (`Catalog & Engine`, `Agent Skills`, `Community & MIT`), and native links to the 3 public Open Craft sibling repositories.
 
 ## Do's and Don'ts
@@ -141,14 +127,14 @@ Warm archival handmade paper, deep sumi ink, and a single vermilion printmaker s
 ### Palette & Artwork Presentation
 
 - **Rule:** Keep zero raw hex literals outside `:root` and `html[data-theme="dark"]` in `site/styles.css`. **Why:** Enforces a single token owner synced 1:1 with this file and guarantees instant Light/Dark polarity flips. **Scope:** `site/styles.css`. **Escape:** None.
-- **Rule:** Never place gradients, WebGL shaders, pastel card tints, or drop shadows behind illustration artwork slots (`.hero-art-slot`, `.fx-slot`, `.family-art`, `.footer-specimen-slot`). **Why:** Transparent monochrome brush-ink SVGs depend on flat paper contrast and crisp silhouette edges. **Scope:** All illustration rendering containers. **Escape:** `study/banner-in-context` keeps its fixed flat light-mode `#f5f5f7` token (`--study-bg`) in both themes because the SVG encodes a fixed light mobile screen.
+- **Rule:** Never place gradients, WebGL shaders, pastel card tints, or drop shadows behind illustration artwork slots (`.hero-art-slot`, `.fx-slot`, `.family-art`, `.footer-specimen-slot`). **Why:** Transparent monochrome brush-ink SVGs depend on flat paper contrast and crisp silhouette edges. **Scope:** All illustration rendering containers. **Escape:** None.
 - **Rule:** Never use `#D97757`, `#FAF9F5`, starburst glyphs, neon splashes, rainbow waves, or cursive script. **Why:** Keeps Open Illustration visually independent from unrelated third-party brand palettes referenced in the repo's lineage notes. **Scope:** Landing page, favicon, and docs. **Escape:** None.
 - **Rule:** Keep foreground H4 artwork stem occlusion `<= 25%` against the stone wordmark, and break the wordmark cleanly into two lines (`OPEN` / `ILLUSTRATION`) inside `overflow-x: clip` with zero mid-word wraps. **Why:** Preserves instant brand readability across desktop and `320px`/`390px` mobile viewports. **Scope:** `#top` hero stage. **Escape:** None.
-- **Rule:** Scope the Story Inspector's `Compare polarity` pane strictly to `ink` scenes. **Why:** Filled compositions follow `--workspace-theme-color` and `study/banner-in-context` is a fixed `16:9` light-mode frame. **Scope:** `site/app.js`. **Escape:** None.
+- **Rule:** Show each scene in `#families` at the size that it was drawn for (`64 × 48`, `224 × 168`, up to `520 × 390`). **Why:** The section explains optical sizes, and a scaled micro-spot hides the difference. **Scope:** `.family-art`. **Escape:** None.
 
 ### Motion, Accessibility & Typography
 
-- **Rule:** Render pristine static SVG markup (`0.00%` rest delta) on initial load, after playback finishes, and under `prefers-reduced-motion: reduce`. **Why:** Dignified stillness is the default; motion clarifies meaning on hover or click without idle loops. **Scope:** Hero centerpiece, 28 browser cards, and F5 closing specimen. **Escape:** None.
+- **Rule:** Render pristine static SVG markup (`0.00%` rest delta) on initial load, after playback finishes, and under `prefers-reduced-motion: reduce`. **Why:** Dignified stillness is the default; motion clarifies meaning on hover or click, and a loop runs only while a pointer or a click keeps it. **Scope:** Hero centerpiece, 30 browser cards, and F5 closing specimen. **Escape:** None.
 - **Rule:** Halt the hero pointer spring and disable `#hero-replay-btn`, `.beat-seek-btn`, scrubbers, speed toggles, `Play visible`, `Loop showcase`, and `Replay` whenever `prefers-reduced-motion: reduce` or `Static` mode is active. **Why:** Guarantees zero running animations and prevents controls from mutating timeline readouts when playback is suppressed. **Scope:** Hero, Story Inspector, and browser toolbar. **Escape:** None.
 - **Rule:** Keep all F5 footer text `>= 13px` and mobile footer tap targets `>= 44px`. **Why:** Ensures scannable utility and accessible touch targets across narrow viewports. **Scope:** `#footer`. **Escape:** None.
 - **Rule:** Set `text-rendering: geometricPrecision` on the landing `body`, with `button, input, select, textarea { text-rendering: inherit; }`. **Why:** Linux Chromium hints Inter Variable advances to whole pixels, opening uneven glyph gaps. **Scope:** `site/styles.css` landing chrome only. **Escape:** Authentic product specimens and embedded catalogs keep their own rendering if they set it explicitly.
@@ -161,5 +147,5 @@ Warm archival handmade paper, deep sumi ink, and a single vermilion printmaker s
 ## Settled Trade-offs
 
 - **npm tarball install:** `@phil8-li/open-illustration` is not yet published on `registry.npmjs.org`, so the hero install pill, F5 upper strip, and `#start` copy the pinned GitHub tarball URL in `tools/entity.json` instead of a bare registry specifier.
-- **Lazy story loading:** Initial page load reads `animation/manifest.json` (~70 KB) and dynamically imports individual story `.mjs` modules on hover/click/seek instead of eagerly pulling all 28 stories (~589 KB).
+- **Lazy story loading:** Initial page load reads `animation/manifest.json` (~70 KB) and dynamically imports individual story `.mjs` modules on hover/click/seek instead of eagerly pulling all 30 stories (~589 KB).
 - **Elevation discipline:** Only the floating dark-ink pill nav (`.pill-bar`) and the floating Story Inspector (`.inspector`) carry elevation shadows (`--shadow-pill`, `--shadow-inspector`); all artwork containers remain flat on paper.

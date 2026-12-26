@@ -3,7 +3,7 @@ import { createHash } from "node:crypto"
 import { readFile, readdir } from "node:fs/promises"
 import test from "node:test"
 
-const style = new URL("../styles/command-space-ink/", import.meta.url)
+const style = new URL("../styles/ink-illustration/", import.meta.url)
 const read = (name) => readFile(new URL(name, style))
 const catalog = JSON.parse(await read("catalog.json"))
 const { assets } = JSON.parse(await read("provenance.json"))
@@ -39,17 +39,4 @@ test("the public renderer uses the same asset inventory, sizing and local paths"
     assert.equal(catalog[name].rasterSrc, "artwork/" + asset.rasterSrc.split("/").at(-1))
   }
   assert.equal(illustrationSizeFor(microSpotIllustrations["add-note"]), "micro-spot")
-  assert.match(await readFile(new URL("../styles/interface-studies/banner-in-context.svg", import.meta.url), "utf8"), /<svg\b/)
-})
-
-test("the filled renderer exposes each archived composition and accepts a local texture recipe", async () => {
-  const { illustrationNames, LegacyIllustration, IllustrationFrame } = await import("@phil8-li/open-illustration/react/filled")
-  const archives = await readdir(new URL("../styles/command-space-filled/archive/", import.meta.url))
-  assert.deepEqual(archives.filter(name => name.endsWith(".svg")).map(name => name.slice(0, -4)).sort(), [...illustrationNames].sort())
-  assert.equal(typeof LegacyIllustration, "function")
-  assert.equal(IllustrationFrame({ size: "hero" }).props.style.maxWidth, 400)
-  const { IllustrationTexture } = await import("../dist/filled/texture.js")
-  const filter = IllustrationTexture({ id: "sample", recipe: { blend: "multiply", image: "/texture.svg", tileSize: 10, alpha: .3 }, width: 200 })
-  assert.equal(filter.props.id, "sample")
-  assert.equal(filter.props.children[0].props.children[0].props.width, 20)
 })

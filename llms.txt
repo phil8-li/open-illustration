@@ -1,36 +1,36 @@
 # Open Illustration
 
-> Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
+> Open Illustration by Haoyang (Phil) Li: 30 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.
 
-Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`). MIT License. The Command Space name and marks identify the source project.
+Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`). MIT License.
 
 ## Start here
 
 - [Coding-agent setup guide (setup.md)](https://phil8-li.github.io/open-illustration/setup.md): Step-by-step install (pinned GitHub tarball), static SVG hosting, plain HTML / React / animation engine usage, verification, and troubleshooting.
-- [Homepage mirror (index.md)](https://phil8-li.github.io/open-illustration/index.md): Flattened Markdown copy of the landing page, verified counts, complete 35-illustration catalog, skills, and install commands.
+- [Homepage mirror (index.md)](https://phil8-li.github.io/open-illustration/index.md): Flattened Markdown copy of the landing page, verified counts, complete 30-illustration catalog, skills, and install commands.
 - [Compare tools and FAQ (compare/index.md)](https://phil8-li.github.io/open-illustration/compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.
 - [Full single-file docs (llms-full.txt)](https://phil8-li.github.io/open-illustration/llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.
-- [Interactive specimen sheet](https://phil8-li.github.io/open-illustration/): Live 35-scene browser with hover playback, Story Inspector, theme toggle, and Filled swatch picker.
-- [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html): Deterministic 35-scene playback harness (?keys=...&theme=light|dark).
+- [Interactive specimen sheet](https://phil8-li.github.io/open-illustration/): Live 30-scene browser with hover and click playback, format tabs, Story Inspector, and theme toggle.
+- [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html): Deterministic 30-scene playback harness (?keys=...&theme=light|dark).
 
 ## Core verified facts
 
 - **Package:** `@phil8-li/open-illustration` v0.2.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab`).
-- **Catalog:** 35 editable SVG scenes — 30 Command Space Ink (5 micro-spot, 20 compact, 5 canvas), 4 archived Command Space Filled, 1 Interface study.
+- **Catalog:** 30 editable SVG scenes — 30 Ink Illustration (5 micro-spot, 20 compact, 5 canvas).
 - **Masters and topology:** 30 PNG masters (1448 x 1086, SHA-256 verified) and 30 lossless topology JSON maps (3,858 subpaths, 1,186 islands).
-- **Animation engine:** 35 interactive stories (118 beats, 1080 to 1760 ms, 24 held, 11 one-shot); single-clock rAF + WAAPI; 50 ms hover intent; 1.4x reverse on leave; unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
-- **Theming:** Ink uses transparent `currentColor`; Filled derives shades/complements from `--workspace-theme-color` via CSS Color 5 `oklch`; Interface study uses fixed light `#F5F5F7`.
-- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 10.0 MB packed (14.1 MB unpacked, 564 files).
-- **Exports:** `./catalog`, `./html`, `./email`, `./react`, `./react/filled`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json` (no root `"."` export).
-- **Agent skills:** 3 MIT Markdown skills (9 files): `open-illustration` (v1.1.0), `command-space-illustrations`, `command-space-illustration-animation`.
+- **Animation engine:** 30 interactive stories (103 beats, 1080 to 1760 ms, 19 held, 11 one-shot); single-clock rAF + WAAPI; plays on hover (50 ms intent) or click; 1.4x reverse on leave; unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
+- **Theming:** Transparent `currentColor` paths follow the text color of the page in light and dark themes.
+- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 9.9 MB packed (14.0 MB unpacked, 538 files).
+- **Exports:** `./catalog`, `./html`, `./email`, `./react`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json` (no root `"."` export).
+- **Agent skills:** 3 MIT Markdown skills (9 files): `open-illustration` (v1.1.0), `ink-illustration`, `ink-illustration-animation`.
 - **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, Lottie, or Rive source files; no hosted CDN or API.
 
 ## Machine-readable site files
 
 - [Asset integrity ledger JSON](https://phil8-li.github.io/open-illustration/styles/integrity.json)
-- [Ink catalog JSON](https://phil8-li.github.io/open-illustration/styles/command-space-ink/catalog.json)
-- [Ink semantic guide JSON](https://phil8-li.github.io/open-illustration/styles/command-space-ink/guide.json)
-- [Ink provenance JSON (SHA-256)](https://phil8-li.github.io/open-illustration/styles/command-space-ink/provenance.json)
+- [Catalog JSON](https://phil8-li.github.io/open-illustration/styles/ink-illustration/catalog.json)
+- [Semantic guide JSON](https://phil8-li.github.io/open-illustration/styles/ink-illustration/guide.json)
+- [Provenance JSON (SHA-256)](https://phil8-li.github.io/open-illustration/styles/ink-illustration/provenance.json)
 - [Animation manifest JSON](https://phil8-li.github.io/open-illustration/animation/manifest.json)
 - [Sitemap](https://phil8-li.github.io/open-illustration/sitemap.xml)
 
@@ -39,12 +39,10 @@ Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`).
 - [GitHub repository (phil8-li/open-illustration)](https://github.com/phil8-li/open-illustration)
 - [README](https://github.com/phil8-li/open-illustration/blob/main/README.md)
 - [Unified Open Illustration skill (v1.1.0)](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md)
-- [Command Space Ink illustration skill](https://github.com/phil8-li/open-illustration/blob/main/skills/command-space-illustrations/SKILL.md)
-- [Command Space Ink animation skill](https://github.com/phil8-li/open-illustration/blob/main/skills/command-space-illustration-animation/SKILL.md)
+- [Ink Illustration drawing skill](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration/SKILL.md)
+- [Ink Illustration animation skill](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration-animation/SKILL.md)
 - [Animation engine contract](https://github.com/phil8-li/open-illustration/blob/main/animation/engine/README.md)
-- [Command Space Ink guide](https://github.com/phil8-li/open-illustration/blob/main/styles/command-space-ink/README.md)
-- [Command Space Filled guide](https://github.com/phil8-li/open-illustration/blob/main/styles/command-space-filled/README.md)
-- [Interface studies guide](https://github.com/phil8-li/open-illustration/blob/main/styles/interface-studies/README.md)
+- [Ink Illustration style guide](https://github.com/phil8-li/open-illustration/blob/main/styles/ink-illustration/README.md)
 - [API reference](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md)
 - [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md)
 - [Troubleshooting](https://github.com/phil8-li/open-illustration/blob/main/docs/TROUBLESHOOTING.md)

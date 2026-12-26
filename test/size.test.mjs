@@ -24,8 +24,8 @@ const LIMITS = {
   "./email": 7855,
   "./react, without React": 9108,
   "./catalog": 9940,
-  "./animation/lazy": 12109,
-  "the rig, loaded when a pointer enters": 19036,
+  "./animation/lazy": 13100,
+  "the rig, loaded when a pointer enters": 17750,
 };
 
 const sizes = {

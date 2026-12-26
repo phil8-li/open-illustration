@@ -1,5 +1,5 @@
 {
-  "count": 35,
+  "count": 30,
   "stories": [
     {
       "key": "ink/add-note-micro",
@@ -15,6 +15,7 @@
       "says": "Pencil repositions briskly, paints one calm S-wave strictly under the nib, and lifts into poised stillness as both ticks breathe.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1220,
       "reducedMotion": "Static SVG fallback with no transforms; the tilted note page, completed bold brush S-wave, pencil, and two ink ticks stay clear with motion off.",
       "beats": [
@@ -46,6 +47,7 @@
       "says": "Cover eases open as the hand slides the first page inside, left ticks breathe quietly, and the cover hugs back around the page.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1080,
       "reducedMotion": "Static SVG fallback with no transforms; the cuffed hand, first page, labeled project folder, and three bold motion ticks stay clear with motion off.",
       "beats": [
@@ -81,6 +83,7 @@
       "says": "Upright wire paperclip lifts the drafted sheet along one smooth critically-damped curved arc into a poised, balanced showcase hold, with a single whisper-gentle air-settle tilt, one calm trailing pendulum settle on the curled wrist ribbon, and a subtle outward breath on the four hand ticks.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1160,
       "reducedMotion": "Static SVG fallback with no transforms; the upright wire paperclip, billowing drafted sheet with geometric diagram and lines, curled wrist ribbon, and motion ticks stay clear with motion off.",
       "beats": [
@@ -116,6 +119,7 @@
       "says": "Perched reader leans smoothly forward to glide the star bookmark deeper into the spine, then settles back with a soft approving nod as the silk tail and quiet ticks come to calm rest.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1140,
       "reducedMotion": "Static SVG fallback with no transforms; the open book, tall star-finial ribbon bookmark, and perched reader remain clear with motion off.",
       "beats": [
@@ -151,6 +155,7 @@
       "says": "Left sender shifts weight smoothly forward over planted feet offering the open envelope along one critically-damped arc as the wax-sealed card glides calmly out with a single soft tilt, met by the right receiver's grounded lean-in and shared warm accepting nods.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1280,
       "reducedMotion": "Static SVG fallback with no transforms; both people and the shared wax-sealed invitation envelope remain clear with motion off.",
       "beats": [
@@ -186,6 +191,7 @@
       "says": "Person calmly pushes the paneled door open and finishes walking into the room, planting both feet flat on the floor as her arms relax naturally to her sides and the leaning pencil settles once behind the door.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1680,
       "reducedMotion": "Static SVG fallback with no transforms; the open paneled doorway, entering person, and leaning pencil doorstop remain clear with motion off.",
       "beats": [
@@ -217,6 +223,7 @@
       "says": "Right cuffed hand squeezes the hinged wire levers wide open, left hand sweeps the three fanned sheets inward along a curved arc with staggered airy paper drag, and the wire handle springs closed to clamp the stack as three ticks burst.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1760,
       "reducedMotion": "Static SVG fallback with no transforms; the three fanned sheets, both cuffed hands, and bold binder clip remain clear with motion off.",
       "beats": [
@@ -248,6 +255,7 @@
       "says": "Person shifts weight smoothly forward, sweeps the oversized folder lid wide open on its pinned spine, the first sheet glides calmly up as three ticks breathe gently outward, then the person eases back with a quiet satisfied nod.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1440,
       "reducedMotion": "Static SVG fallback with no transforms; the person, open project folder, first sheet, and reveal ticks remain clear with motion off.",
       "beats": [
@@ -283,6 +291,7 @@
       "says": "Cuffed hand sweeps the framed mountain-sunrise page smoothly along a lifted curved arc off the wooden easel with airy paper drag while the closed notebook holds rock-solid, the easel cushions gently, and three showcase ticks radiate.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1560,
       "reducedMotion": "Static SVG fallback with no transforms; the closed strapped notebook and framed mountain-sunrise page on the wooden easel remain clear with motion off.",
       "beats": [
@@ -318,6 +327,7 @@
       "says": "Paperclip loads weight and lifts its side of the shared work first, then the pencil answers 130 ms later so both partners hoist the shared sheet high into a poised supported climax and lower it back in staggered sequence.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1660,
       "reducedMotion": "Static SVG fallback with no transforms; the paperclip, pencil, and shared illustrated work sheet remain clear with motion off.",
       "beats": [
@@ -353,6 +363,7 @@
       "says": "Hand slides the skeleton key straight into the keyhole and twists it past a tactile tumbler detent; the padlock clicks crisply as the shackle pops straight up and pivots open with three quiet click ticks, then the hand relaxes cleanly back to a calm neutral grip while the journal stays grounded.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1420,
       "reducedMotion": "Static SVG fallback with no transforms; the cuffed hand, skeleton key, padlock, and bound personal journal remain clear with motion off.",
       "beats": [
@@ -388,6 +399,7 @@
       "says": "Grounded handbell gives one refined chime with quiet rim-hugging acoustic ticks, cueing the cuffed hand to lift the dotted-headline update card high out of the cushioned inbox tray along a progress-coupled curved arc and settle cleanly into a poised reading hold.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1240,
       "reducedMotion": "Static SVG fallback with no transforms; the handbell, inbox tray, and dotted-headline update card stay clear with motion off.",
       "beats": [
@@ -419,6 +431,7 @@
       "says": "Left cuffed hand gestures its bold speech bubble upward and inward along a warm curved arc while its three typing dots ripple in natural cadence and the right bubble tilts attentively, then the left yields as the right answers inward with left-to-right sweeping reply lines and radial spark bursts before both settle smoothly home.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1680,
       "reducedMotion": "Static SVG fallback with no transforms; both cuffed hands, speech bubbles, dots, reply lines, and spark ticks stay clear with motion off.",
       "beats": [
@@ -454,6 +467,7 @@
       "says": "Cuffed hand smoothly extracts the front tabbed folder clear of the stationary stack along a progress-coupled curved arc (+7.2° lift) while its child notched silk ribbon trails with realistic cloth drag and settles calmly as the coupled tab ticks breathe outward.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1520,
       "reducedMotion": "Static SVG fallback with no transforms; the three-folder stack, notched ribbon bookmark, and returning hand stay clear with motion off.",
       "beats": [
@@ -485,6 +499,7 @@
       "says": "Analog clock case gives a subtle chime pulse while its minute hand sweeps decisively +120° clockwise with mechanical escapement settle and hour hand tracks +20°, then the cuffed hand sweeps along a graceful downward curved arc placing the bold checked sticky note onto the calendar date with a tactile press-and-settle cushion as emphasis ticks pop sequentially.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1600,
       "reducedMotion": "Static SVG fallback with no transforms; the analog wall clock, desk calendar grid, and checked sticky note stay clear with motion off.",
       "beats": [
@@ -516,6 +531,7 @@
       "says": "Clip-top rollerball lifts to the margin, sweeps the shorthand underline cleanly under its nib, and lifts off the finished mark as the upper sticky tab perks outward on a calm paper lag before settling home.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1260,
       "reducedMotion": "Static SVG fallback with no transforms; the spiral steno notepad, shorthand marks, staggered index tabs, and clip-top pen remain clear with motion off.",
       "beats": [
@@ -551,6 +567,7 @@
       "says": "Writer leans calmly forward from locked feet to glide the oversized split-nib pen rightward across the manuscript, extending a crisp prose line directly from under the nib tip as the curled paper corner settles into poised stillness.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1520,
       "reducedMotion": "Static SVG fallback with no transforms; the standing writer, oversized split-nib fountain pen, and tall manuscript page remain clear with motion off.",
       "beats": [
@@ -582,6 +599,7 @@
       "says": "Balance beam and rigid central pointer tip left in weighted deliberation, sweep through one diminishing right-side overshoot with freely plumb hanging folio pans, and lock cleanly back to dead-level equilibrium beside the still law volume.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1640,
       "reducedMotion": "Static SVG fallback with no transforms; the balanced scale, folded legal folios, and closed ribbed-spine law volume remain clear with motion off.",
       "beats": [
@@ -613,6 +631,7 @@
       "says": "She pushes the studio door open as her weight transfers over her grounded front foot, swings her trailing foot cleanly through the doorway to plant both shoes flat on the studio floor, and settles upright beside her desk while the wall sheets sway softly and the desk pencil rolls.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1760,
       "reducedMotion": "Static SVG fallback with no transforms; the open studio doorway, visitor, wall pinboard, and desk workspace stay legible with motion off.",
       "beats": [
@@ -644,6 +663,7 @@
       "says": "The left presenter shifts weight smoothly from planted ankles and gently offers the wireframe page outward as her speech bubble lifts; the right colleague shifts forward with elbow resting calmly on the desk rim and completes one unhurried understanding nod as her reply bubble glides up; then the presenter relaxes her arm back into a poised reading hold as both colleagues settle into quiet, attentive equilibrium.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1660,
       "reducedMotion": "Static SVG fallback with no transforms; both colleagues, the wireframe page, floating speech bubbles, and studio worktable stay legible with motion off.",
       "beats": [
@@ -675,6 +695,7 @@
       "says": "The desk bell plunger gives one short crisp tap with a calm restrained dome settle and quiet sound ticks as a fresh update sheet glides smoothly out of the inbox tray; cued by the alert, the standing person turns her gaze up with a subtle breath gather, shifts weight smoothly forward from planted ankles toward the worktable, and lifts her update card upright beside the stationary open folio while her pointing fingertip frames the diagram's lower-left margin clear of the circle, completing a calm nod of understanding and easing torso and arms back ~2-3 deg into a composed, settled reading posture as quiet wall ticks echo closure.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1640,
       "reducedMotion": "Static SVG fallback with no transforms; the standing person, update card, open two-page folio, desk bell, inbox tray, and wall-pinned checkmark summary remain legible with motion off.",
       "beats": [
@@ -710,6 +731,7 @@
       "says": "The seated person leans forward to hinge the bookmarked binder smoothly open while its silk ribbon settles in one calm swing, guides the open notebook neatly into place with her left hand, then relaxes her hand back beside the page into quiet seated focus.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1720,
       "reducedMotion": "Static SVG fallback with no transforms; the seated person, bookmarked project binder, notched silk ribbon, folder rack, loose working pages, and open notebook stay legible with motion off.",
       "beats": [
@@ -745,6 +767,7 @@
       "says": "Clock hands sweep smoothly clockwise as the person looks up and gathers weight, reaches smoothly to press the checked sticky note squarely inside Row 1 with gentle clipboard counterbalance, then lowers their right arm all the way down beside their hip and settles calmly back onto both planted feet with a quiet confirming nod.",
       "trigger": "hover",
       "holds": true,
+      "loop": false,
       "duration": 1700,
       "reducedMotion": "Static SVG fallback with no transforms; the wall calendar, checked sticky note, tabletop analog clock, standing person holding a spiral checklist clipboard, and desk result tray stay legible with motion off.",
       "beats": [
@@ -780,6 +803,7 @@
       "says": "Sand falls onto the mound, settles and starts to trickle again.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1240,
       "reducedMotion": "The still timer shows sand in mid-fall.",
       "beats": [
@@ -811,6 +835,7 @@
       "says": "The loose wheel rolls toward the axle, nudges the cart and rolls back.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1480,
       "reducedMotion": "The bare axle and detached wheel remain visible at rest.",
       "beats": [
@@ -842,6 +867,7 @@
       "says": "The knotted string lifts toward the opposite eyelet, falls short, and settles back.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1560,
       "reducedMotion": "The slipped knot remains clearly apart from the right eyelet at rest.",
       "beats": [
@@ -873,6 +899,7 @@
       "says": "The leaning lid tips slightly outward on its base and settles back to rest.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1240,
       "reducedMotion": "The open hamper and resting lid stay still.",
       "beats": [
@@ -904,6 +931,7 @@
       "says": "A drop of sand falls onto the small mound, settles it, and reappears at the waist.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1080,
       "reducedMotion": "The sand drop stays suspended above the mound.",
       "beats": [
@@ -935,6 +963,7 @@
       "says": "The detached wheel rolls toward the axle stub, pauses short, and rolls back as the cart settles.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1120,
       "reducedMotion": "The tilted cart and detached wheel remain clear at rest.",
       "beats": [
@@ -966,6 +995,7 @@
       "says": "Both cans lean gently toward the snapped gap, fall short, and settle back.",
       "trigger": "hover",
       "holds": false,
+      "loop": false,
       "duration": 1120,
       "reducedMotion": "The two cans keep a clear gap between the broken cord ends.",
       "beats": [
@@ -980,161 +1010,6 @@
         {
           "at": 600,
           "label": "Both cans settle calmly back to rest"
-        }
-      ]
-    },
-    {
-      "key": "filled/welcome",
-      "style": "filled",
-      "name": "welcome",
-      "id": "F01",
-      "title": "Welcome",
-      "src": "archive/welcome.svg",
-      "format": "filled",
-      "rung": 1,
-      "rungWhy": "Rung 1 acts exclusively with the composition's existing semantic layers (L-31): both opening hands sweep along gentle curved arcs locked to their fingertip grip contacts as the brochure unfolds with smooth weight and settling breath, and the first contribution card glides along an airy arc with paper-drag tilt into the lower-right panel.",
-      "means": "Two welcoming hands unfolding a folded shared working plane along opposing curved arcs while the first contribution card glides with airy paper drag into crisp alignment on the lower-right panel.",
-      "says": "Left hand leads along a curved arc with the right hand answering 110 ms later to unfold the brochure with a gentle settling breath, then the first contribution card floats along a curved arc with subtle paper flutter into the lower-right panel.",
-      "trigger": "hover",
-      "holds": true,
-      "duration": 1680,
-      "reducedMotion": "Static SVG fallback with no transforms; the shared working plane, welcoming hands, and first contribution stay legible with motion off.",
-      "beats": [
-        {
-          "at": 0,
-          "label": "Left hand leads outward along a gentle curved arc from its fingertip grip, initiating the brochure unfold (0–48%)"
-        },
-        {
-          "at": 110,
-          "label": "Right hand answers 110 ms later in warm organic counterpoint as the folded brochure opens with smooth weight and settling breath"
-        },
-        {
-          "at": 440,
-          "label": "First contribution card lifts along a graceful curved arc with airy paperDrag tilt and settles crisply into the lower-right panel (26–92%)"
-        }
-      ]
-    },
-    {
-      "key": "filled/first-project",
-      "style": "filled",
-      "name": "first-project",
-      "id": "F02",
-      "title": "First project",
-      "src": "archive/first-project.svg",
-      "format": "filled",
-      "rung": 1,
-      "rungWhy": "Rung 1 acts solely with the composition's existing vector layers (L-31): the offering hand sweeps along a graceful curved human arc with delayed wrist follow-through as the pinched contribution card trails with airy paperDrag into flush contact, cushioning the working plane and its curled top-right corner smoothly through 88%.",
-      "means": "An offering hand sweeping along a curved placement arc to set the first project contribution card onto an open folded working plane that cushions organically with a gentle curled-corner settle.",
-      "says": "The offering hand sweeps along a graceful curved arc with natural wrist follow-through as the card trails lightly into contact, triggering a soft organic cushion and curled-corner settle across the working plane through 88%.",
-      "trigger": "hover",
-      "holds": true,
-      "duration": 1480,
-      "reducedMotion": "Static SVG fallback with no transforms; the offering hand, contribution card, and folded working plane stay clear with motion off.",
-      "beats": [
-        {
-          "at": 0,
-          "label": "Offering hand sweeps along a graceful upward-bowed placement arc, carrying the colored contribution card across onto the working plane (0–58%)"
-        },
-        {
-          "at": 120,
-          "label": "Contribution card trails lightly against air resistance at the thumb pinch and settles flush with delicate paperDrag flutter"
-        },
-        {
-          "at": 380,
-          "label": "Working plane cushions softly beneath the placement while the curled top-right corner relaxes with an organic settle through 88% (L-52)"
-        }
-      ]
-    },
-    {
-      "key": "filled/artifacts",
-      "style": "filled",
-      "name": "artifacts",
-      "id": "F03",
-      "title": "Artifacts",
-      "src": "archive/artifacts.svg",
-      "format": "filled",
-      "rung": 1,
-      "rungWhy": "Rung 1 acts exclusively with the existing semantic layers (L-31): the gathering hand lifts up-left immediately along a smooth curved human arc with natural wrist articulation, drawing the gripped front sheet (with its coupled curled corner) up and out with airy paperDrag flutter while the back sheet fans wider in delayed counterpoint with both bottoms and left walls strictly inside the folio pocket.",
-      "means": "A gathering hand drawing the front sheet smoothly up-left from a dark green folio while the back sheet fans wider in delayed counterpoint inside the folio walls.",
-      "says": "The gathering hand lifts smoothly up-left along a natural human arc with wrist articulation while keeping a solid fingertip grip on the front sheet as it rises with airy paper flutter and the back sheet fans wider in delayed counterpoint through 94% strictly inside the folio pocket.",
-      "trigger": "hover",
-      "holds": true,
-      "duration": 1520,
-      "reducedMotion": "Static SVG fallback with no transforms; the gathering hand and receiving folio with its tucked sheets stay clear with motion off.",
-      "beats": [
-        {
-          "at": 0,
-          "label": "Gathering hand lifts smoothly up-left along a natural human arc with fuller wrist articulation keeping the sleeve cuff safely framed (0–56%, wrist settle through 96%)"
-        },
-        {
-          "at": 45,
-          "label": "Gripped front sheet (with coupled corner fold) rises with the fingertips and settles with extended airy paperDrag flutter while staying tucked in the pocket (3–83%)"
-        },
-        {
-          "at": 420,
-          "label": "Back sheet answers by fanning in delayed organic counterpoint through 94–98%, strictly inside the folio left wall and pocket lip"
-        }
-      ]
-    },
-    {
-      "key": "filled/team",
-      "style": "filled",
-      "name": "team",
-      "id": "F04",
-      "title": "Team",
-      "src": "archive/team.svg",
-      "format": "filled",
-      "rung": 1,
-      "rungWhy": "Rung 1 acts exclusively with the composition's existing semantic layers (L-31): both hands unfold the shared brochure along graceful opposing arcs while keeping full sleeve cuffs unclipped and cascading the three colored workspace panels 1-2-3 with gentle parallel elevation and airy paperDrag settle inside crisp printed margins across 24–94%.",
-      "means": "Two collaborative hands unfolding a shared brochure along opposing curved arcs while three colored workspace panels pop in a staggered 1-2-3 cascade into crisp parallel elevation inside balanced printed margins.",
-      "says": "Left and right hands unfold the shared brochure along opposing curved arcs as the three workspace panels cascade left, top-right, and bottom-right along leftward-clearing pop arcs with airy paper flutter into crisp parallel alignment through 94%.",
-      "trigger": "hover",
-      "holds": true,
-      "duration": 1580,
-      "reducedMotion": "Static SVG fallback with no transforms; the shared working plane, colored panels, and collaborative hands stay clear with motion off.",
-      "beats": [
-        {
-          "at": 0,
-          "label": "Left hand leads outward along a graceful curved arc from its fingertip grip, initiating the brochure unfold (0–52%)"
-        },
-        {
-          "at": 120,
-          "label": "Right hand answers along an opposing curved arc (7–58%), pulling the brochure open cleanly with both cuffs framed"
-        },
-        {
-          "at": 420,
-          "label": "Three colored workspace panels cascade 1-2-3 (left -> top-right -> bottom-right) along leftward-clearing pop arcs with airy paperDrag flutter into crisp parallel margins through 94% (L-52)"
-        }
-      ]
-    },
-    {
-      "key": "study/banner-in-context",
-      "style": "study",
-      "name": "banner-in-context",
-      "id": "S01",
-      "title": "Banner in context",
-      "src": "banner-in-context.svg",
-      "format": "study",
-      "rung": 1,
-      "rungWhy": "Rung 1 acts exclusively with the existing UI layers inside the clipped phone viewport (L-31): authentic mobile touch-dismiss physics start with a subtle tactile press on the banner and close mark, glide the banner cleanly upward behind the status bezel, and reflow both feed cards upward 130 units on staggered iOS springs.",
-      "means": "An in-app mobile banner resting above two feed cards inside a phone frame: a tactile dismiss tap lifts the banner away while both feed cards reflow upward with native mobile spring inertia.",
-      "says": "A subtle tactile tap presses the banner before it glides smoothly upward and dissolves out, while feed-1 and feed-2 reflow up 130 units 75 ms apart on staggered native mobile springs through ~90%.",
-      "trigger": "hover",
-      "holds": true,
-      "duration": 1420,
-      "reducedMotion": "Static SVG fallback with no transforms; the in-app banner sitting above the first feed item stays clear with motion off.",
-      "beats": [
-        {
-          "at": 0,
-          "label": "Subtle tactile press response registers on the banner and close mark (0–240 ms)"
-        },
-        {
-          "at": 120,
-          "label": "In-app banner glides smoothly upward behind the status bezel and dissolves out along a calm ease-out curve (120–760 ms)"
-        },
-        {
-          "at": 180,
-          "label": "First feed card glides smoothly up 130 units with natural iOS spring deceleration; second feed card follows 75 ms later on a slightly softer spring through ~90% (L-52)"
         }
       ]
     }

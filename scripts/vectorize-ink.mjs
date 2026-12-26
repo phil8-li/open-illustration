@@ -10,7 +10,7 @@ import sharp from "sharp";
 const require = createRequire(import.meta.url);
 const { Potrace } = require(process.env.POTRACE_MODULE || "potrace");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const styleDir = join(root, "styles/command-space-ink");
+const styleDir = join(root, "styles/ink-illustration");
 
 // At original resolution, 144 retains dark brush edges and open dry-brush gaps.
 // The near-white paper texture is deliberately outside this single ink layer.

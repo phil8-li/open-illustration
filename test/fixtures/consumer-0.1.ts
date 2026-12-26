@@ -57,14 +57,6 @@ import {
 } from "@phil8-li/open-illustration/react";
 
 import {
-  IllustrationFrame as FilledFrame,
-  LegacyIllustration,
-  illustrationNames as filledNames,
-  type IllustrationName as FilledIllustrationName,
-  type IllustrationSize as FilledIllustrationSize,
-} from "@phil8-li/open-illustration/react/filled";
-
-import {
   LazyIllustrationPlayer,
   attachIllustrationAnimation,
   clearStoryCache,
@@ -166,11 +158,6 @@ const el1 = React.createElement(Illustration, reactProps);
 const el2 = React.createElement(MicroSpotIllustration, microProps);
 const el3 = React.createElement(IllustrationFrame, { size: "spot" }, el1);
 
-const filledName: FilledIllustrationName = filledNames[0];
-const filledSize: FilledIllustrationSize = "spot";
-const el4 = React.createElement(LegacyIllustration, { name: filledName, size: filledSize, label: "Filled" });
-const el5 = React.createElement(FilledFrame, { size: filledSize }, el4);
-
 const loader: StoryLoader = async (storyKey, relPath) => {
   const loaded: IllustrationStory = await loadIllustrationStory(storyKey);
   void relPath;
@@ -217,8 +204,6 @@ return {
   el1,
   el2,
   el3,
-  el4,
-  el5,
   player2,
   stats,
   playOpts,

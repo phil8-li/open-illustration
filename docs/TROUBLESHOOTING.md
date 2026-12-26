@@ -21,8 +21,8 @@ These are mistakes in the call, so a retry does not help. Correct the value. Whe
 | `Unknown email illustration alignment` or `surface`, `backgroundColor must be …`, `padding and borderRadius must be …` | `renderEmailIllustrationHtml` | Use the values in the API table |
 | `Unknown option "…"` or `options must be an object` | `findIllustrations`, `resolveStateIllustration` | Pass a plain object with only the allowed options (`limit` or `targetWidth`) |
 | `Unknown micro-spot action` | `MicroSpotIllustration` | Use `create-project`, `add-note`, `wait`, `retry` or `reconnect` |
-| `Invalid illustration story key` | `attachIllustrationAnimation`, `loadIllustrationStory` | Use `ink/<name>`, `filled/<name>` or `study/<name>` |
-| `Cannot find package 'react'` (`ERR_MODULE_NOT_FOUND`) | `./react`, `./react/filled` | Run `npm install react`, or use `./html` |
+| `Invalid illustration story key` | `attachIllustrationAnimation`, `loadIllustrationStory` | Use `ink/<name>`. The keys `filled/…` and `study/…` are gone, see [Migration](MIGRATION.md#upgrade-to-the-ink-only-package) |
+| `Cannot find package 'react'` (`ERR_MODULE_NOT_FOUND`) | `./react` | Run `npm install react`, or use `./html` |
 
 ## Errors that the player logs
 
@@ -30,10 +30,10 @@ After each of these the picture is visible again, and the next hover tries again
 
 | Line starts with | Cause | What to do |
 | --- | --- | --- |
-| `Failed to load story` | The story file is not on the server. Most often a bundler made the page | Pass `storyLoader`, see the [README](../README.md#play-a-scene-on-hover) |
+| `Failed to load story` | The story file is not on the server. Most often a bundler made the page | Pass `storyLoader`, see the [README](../README.md#play-a-scene-on-hover-and-click) |
 | `Failed to build stage` | The master SVG or the topology file did not load. The line has the URL and the status, `Failed to fetch … 404` | Serve the package's `styles/` folder at `baseUrl`. From another origin, send CORS headers |
 | `Failed to load story` with `must export an animate(stage, ctx) function` | Your `storyLoader` returned another module | Return the story module of the key that it receives |
-| `Failed to build stage` with `Invalid ink SVG` or `Unknown story style` | An edited SVG, or a story of your own with a wrong `style` | Use the published SVG. `style` is `ink`, `filled` or `study` |
+| `Failed to build stage` with `Invalid ink SVG` or `Unknown story style` | An edited SVG, or a story of your own with a wrong `style` | Use the published SVG. `style` is `ink` |
 | `Failed to animate`, `Playback of … failed`, `A playback callback failed` | A story, or one of your callbacks, threw | Correct the code in the stack trace |
 
 ## Symptoms without an error
@@ -50,9 +50,10 @@ After each of these the picture is visible again, and the next hover tries again
 | `findIllustrations` returns `[]` | No drawing matches the filters at the requested width | Show text, or ask with fewer filters |
 | `findIllustrations` returns scenes that do not fit the words | `text` only ranks when another filter is there | Read `reasons`; skip a result with `does not match the word` |
 | The old scene plays over a new drawing | The page changed the scene and kept the old binding | Detach and attach with the new key. In React, put `name` in the list of the effect, see [Motion](MOTION.md#play-one-scene) |
-| `Failed to resolve module specifier "@phil8-li/…"` in the console | A page without a bundler cannot import a package name | Copy `animation/` and import `/open-illustration/animation/lazy.mjs`, see the [README](../README.md#play-a-scene-on-hover) |
-| Nothing plays, nothing is logged | Touch, `prefers-reduced-motion`, data saving, the pointer stayed less than 50 ms, or the slot does not directly hold the picture | Check them in this order. `detach.player` is missing when the slot had no picture |
-| Only a filled SVG file has no colour | The files in `styles/command-space-filled/archive/` need a CSS variable | Set `--workspace-theme-color` on a parent of the inline SVG |
+| `Failed to resolve module specifier "@phil8-li/…"` in the console | A page without a bundler cannot import a package name | Copy `animation/` and import `/open-illustration/animation/lazy.mjs`, see the [README](../README.md#play-a-scene-on-hover-and-click) |
+| Nothing plays, nothing is logged | `prefers-reduced-motion`, data saving, the pointer stayed less than 50 ms, a tap with `clickToReplay: false`, a click on a link or button inside the host, or the slot does not directly hold the picture | Check them in this order. `detach.player` is missing when the slot had no picture |
+| `Cannot find module` or a 404 with `styles/command-space-ink/` or `./react/filled` in it | The folder has a new name, and the filled scenes are gone | See [Migration](MIGRATION.md#upgrade-to-the-ink-only-package) |
+| A loop jumps each time it starts again | The last frame of the story is not its first one | Every track of a story with `loop: true` must end where it starts. See [the engine contract](../animation/engine/README.md#loops) |
 | TypeScript: `TS7016` for a story import | Story modules have no types | Add `declare module "@phil8-li/open-illustration/styles/*";` |
 
 Special layouts of the player are under [Limits](MOTION.md#limits).

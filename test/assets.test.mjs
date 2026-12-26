@@ -185,8 +185,8 @@ test("committed tree proves all 370 pictures with 0 findings and a canonical up-
 
   // Ensure origin pointers reference provenance.json without copying tool or model names.
   for (const [rel, row] of Object.entries(ledger.files)) {
-    if (rel.startsWith("command-space-ink/artwork/")) {
-      assert.match(row.origin, /^command-space-ink\/provenance\.json#\/assets\/[a-z0-9-]+$/);
+    if (rel.startsWith("ink-illustration/artwork/")) {
+      assert.match(row.origin, /^ink-illustration\/provenance\.json#\/assets\/[a-z0-9-]+$/);
     }
     if (row.role === "topology") {
       assert.ok(row.from && row.fromSha256, `topology missing source link: ${rel}`);
@@ -214,7 +214,7 @@ test("all 370 swapped pictures (170 PNG, 170 WebP, 30 SVG) are caught as PIXELS_
       for (const width of widths) {
         for (const toneSpec of TONE_SPECS) {
           const key = `${ext}:${width}:${toneSpec.key}`;
-          const styleRel = `command-space-ink/variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`;
+          const styleRel = `ink-illustration/variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`;
           if (!buckets.has(key)) buckets.set(key, []);
           buckets.get(key).push({ name, styleRel, ext, width, height: (width * 3) / 4, tone: toneSpec.key });
         }
@@ -246,7 +246,7 @@ test("all 370 swapped pictures (170 PNG, 170 WebP, 30 SVG) are caught as PIXELS_
           const donorBytes = await readFile(join(STYLES_ROOT, donor.styleRel));
 
           // Refresh digests in memory to prove verification does not trust stored digests.
-          const targetRel = `command-space-ink/variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`;
+          const targetRel = `ink-illustration/variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`;
           const donorRecord = ledger.files[donor.styleRel];
           const refreshedRecord = {
             ...ledger.files[targetRel],
@@ -278,9 +278,9 @@ test("all 370 swapped pictures (170 PNG, 170 WebP, 30 SVG) are caught as PIXELS_
     // Check delivery SVG swap for this scene
     const otherScenes = sceneNames.filter((s) => s !== name);
     const donorScene = otherScenes[Math.floor(rng() * otherScenes.length)];
-    const donorSvgRel = `command-space-ink/variants/svg/${basename(catalog[donorScene].src)}`;
+    const donorSvgRel = `ink-illustration/variants/svg/${basename(catalog[donorScene].src)}`;
     const donorSvgBytes = await readFile(join(STYLES_ROOT, donorSvgRel));
-    const targetSvgRel = `command-space-ink/variants/svg/${basename(catEntry.src)}`;
+    const targetSvgRel = `ink-illustration/variants/svg/${basename(catEntry.src)}`;
     const masterAlpha448 = await rasterizeSvgAlpha(masterSvgText, 448, 336);
 
     const svgFinding = await checkRaster({
@@ -305,12 +305,12 @@ test("all 370 swapped pictures (170 PNG, 170 WebP, 30 SVG) are caught as PIXELS_
 
 test("fault injection produces the specific finding code for every failure mode", async () => {
   const targetScene = "add-note-micro";
-  const pngRel = "command-space-ink/variants/png/add-note-micro-128w.png";
-  const png192Rel = "command-space-ink/variants/png/add-note-micro-192w.png";
-  const webpRel = "command-space-ink/variants/webp/add-note-micro-128w.webp";
-  const webp192Rel = "command-space-ink/variants/webp/add-note-micro-192w.webp";
-  const masterRel = "command-space-ink/artwork/add-note-micro-v2.svg";
-  const topoRel = "command-space-ink/animation/topology/add-note-micro.json";
+  const pngRel = "ink-illustration/variants/png/add-note-micro-128w.png";
+  const png192Rel = "ink-illustration/variants/png/add-note-micro-192w.png";
+  const webpRel = "ink-illustration/variants/webp/add-note-micro-128w.webp";
+  const webp192Rel = "ink-illustration/variants/webp/add-note-micro-192w.webp";
+  const masterRel = "ink-illustration/artwork/add-note-micro-v2.svg";
+  const topoRel = "ink-illustration/animation/topology/add-note-micro.json";
 
   const tmp = await copyStylesToTemp();
   try {
@@ -423,7 +423,7 @@ test("fault injection produces the specific finding code for every failure mode"
 
     // 8. Extra unrecorded file -> NOT_RECORDED
     {
-      const extraRel = "command-space-ink/variants/png/stray-file.png";
+      const extraRel = "ink-illustration/variants/png/stray-file.png";
       const res = await runFault(
         [extraRel],
         async (dir) => {
@@ -660,7 +660,7 @@ test("write guard blocks unapproved pixel changes, atomic replace recovers on cr
 
   const tmp = await copyStylesToTemp();
   try {
-    const tmpStyleDir = join(tmp, "styles/command-space-ink");
+    const tmpStyleDir = join(tmp, "styles/ink-illustration");
     const tmpVariantsDir = join(tmpStyleDir, "variants");
 
     // Mutate one published PNG to have wrong pixels (another scene's image)
@@ -825,7 +825,7 @@ test("verify and record reject delivery SVG tampering, stray variants, ledger/ma
       width: 448,
       height: 336,
       alpha: masterAlpha448,
-      path: "command-space-ink/variants/svg/add-note-micro-v2.svg",
+      path: "ink-illustration/variants/svg/add-note-micro-v2.svg",
     });
     assert.ok(f, `Expected delivery SVG ${label} to fail`);
     assert.equal(f.code, expectedCode, `Wrong finding code for delivery SVG ${label}`);
@@ -841,7 +841,7 @@ test("verify and record reject delivery SVG tampering, stray variants, ledger/ma
   const tmp = await copyStylesToTemp();
   try {
     const sDir = join(tmp, "styles");
-    const inkDir = join(sDir, "command-space-ink");
+    const inkDir = join(sDir, "ink-illustration");
     const ledgerPath = join(sDir, "integrity.json");
     const manifestPath = join(inkDir, "variants/manifest.json");
     const origLedgerRaw = await readFile(ledgerPath, "utf8");
@@ -853,8 +853,8 @@ test("verify and record reject delivery SVG tampering, stray variants, ledger/ma
     };
 
     // Ledger header and row drift checks (size, colour/role/type, pixelSha256, origin, license/hash, --scenes missing row)
-    const samplePngRel = "command-space-ink/variants/png/add-note-micro-128w.png";
-    const sampleMasterRel = "command-space-ink/artwork/add-note-micro-v2.svg";
+    const samplePngRel = "ink-illustration/variants/png/add-note-micro-128w.png";
+    const sampleMasterRel = "ink-illustration/artwork/add-note-micro-v2.svg";
     for (const [label, mutateLedger, expectedCode, useSceneFilter] of [
       ["row size", (l) => Object.assign(l.files[samplePngRel], { width: 999, height: 1 }), "MANIFEST_DRIFT", true],
       [
@@ -867,7 +867,7 @@ test("verify and record reject delivery SVG tampering, stray variants, ledger/ma
       [
         "wrong master origin",
         (l) => {
-          l.files[sampleMasterRel].origin = "command-space-ink/provenance.json#/assets/welcome";
+          l.files[sampleMasterRel].origin = "ink-illustration/provenance.json#/assets/welcome";
         },
         "MANIFEST_DRIFT",
         true,
@@ -1006,7 +1006,7 @@ test("CLI handles symlinked paths, large --json pipe output, missing/broken meta
     await symlink(join(REPO_ROOT, "node_modules"), join(realDir, "node_modules"));
     await symlink(realDir, linkDir);
 
-    const inkDir = join(realDir, "styles/command-space-ink");
+    const inkDir = join(realDir, "styles/ink-illustration");
 
     // 1. Symlinked CLI invocation must actually run (not silently exit 0)
     const symBadArg = spawnSync(process.execPath, [join(linkDir, "scripts/assets.mjs"), "--nope"], {
@@ -1110,7 +1110,7 @@ test("write guard recovers same-PID crash folder and ledger ignores live sibling
   const tmp = await copyStylesToTemp();
   let sibling = null;
   try {
-    const tmpStyleDir = join(tmp, "styles/command-space-ink");
+    const tmpStyleDir = join(tmp, "styles/ink-illustration");
     const tmpVariantsDir = join(tmpStyleDir, "variants");
 
     // 1. Same-PID crash between renames: variants.old-<process.pid> holds a mutated picture.

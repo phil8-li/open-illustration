@@ -40,6 +40,8 @@ Measured after the table above, with Node.js 24.23.0 and Chrome 159.0.8154.112 o
 
 `./animation/lazy` is 11,951 bytes, so page load and first hover together are 78,391 bytes — 99 bytes below 0.2.0 and 183 bytes under the 78,574-byte budget. Compact topology JSON offsets the inline-master verification and race-guard logic. [Motion](MOTION.md#when-the-master-is-already-in-the-page) says when an inline picture counts as the master.
 
+Loops and the click made `./animation/lazy` 998 bytes larger: 12,949. The first hover is 1,070 bytes smaller, 65,370 bytes and 34,050 with the master inline, because the rig lost the code of the two styles that are gone and its comments are shorter. So page load and first hover together are 78,319 bytes, 255 under the budget. The two tables above are from before this change.
+
 ## What an import costs
 
 | Entry | 0.1 | Current (30 ink scenes) | Budget (`test/size.test.mjs`) |
@@ -48,7 +50,7 @@ Measured after the table above, with Node.js 24.23.0 and Chrome 159.0.8154.112 o
 | `./email` | 7,021 | 7,803 | 7,855 |
 | `./react`, without React | 7,568 | 8,843 | 9,108 |
 | `./catalog` | 4,171 | 9,649 | 9,940 |
-| `./animation/lazy` | 27,257 | 11,951 | 12,109 |
+| `./animation/lazy` | 27,257 | 12,949 | 13,100 |
 
 `test/size.test.mjs` fails when an entry is more than 3% larger, and most limits are lower. Run it with `node --test test/size.test.mjs`. The last column is esbuild with one import and code splitting.
 

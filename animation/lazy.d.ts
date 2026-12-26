@@ -4,7 +4,7 @@ import {
   type PlayerOptions,
 } from "./engine/player.mjs";
 
-export type { IllustrationRun, IllustrationStory, PlaySlotOptions, PlayerOptions, PlayerStats } from "./engine/player.mjs";
+export type { BindHostOptions, IllustrationRun, IllustrationStory, PlaySlotOptions, PlayerOptions, PlayerStats } from "./engine/player.mjs";
 
 export type StoryLoader = (storyKey: string, relativePath: string) => Promise<IllustrationStory | { default: IllustrationStory }> | IllustrationStory | { default: IllustrationStory };
 
@@ -15,6 +15,7 @@ export interface LazyPlayerOptions extends PlayerOptions {
 
 export interface AttachAnimationOptions extends Omit<LazyPlayerOptions, "stories"> {
   playbackRate?: number;
+  /** A click on the host starts the scene and keeps a loop playing, and the next click brings it to rest. Default `true`. */
   clickToReplay?: boolean;
 }
 

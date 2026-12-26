@@ -24,16 +24,16 @@ Look at every scene that you changed, at its real size, on a light and on a dark
 
 Do the steps in this order. Each one reads what the step before it wrote. The example name is `weigh-options`.
 
-1. Draw the picture with [the drawing skill](skills/command-space-illustrations/SKILL.md): 1448 × 1086 px, dark ink on paper. Save it as `styles/command-space-ink/artwork/weigh-options-v1.png` and trace it:
+1. Draw the picture with [the drawing skill](skills/ink-illustration/SKILL.md): 1448 × 1086 px, dark ink on paper. Save it as `styles/ink-illustration/artwork/weigh-options-v1.png` and trace it:
 
    ```sh
-   npm run trace -- styles/command-space-ink/artwork/weigh-options-v1.png styles/command-space-ink/artwork/weigh-options-v1.svg
+   npm run trace -- styles/ink-illustration/artwork/weigh-options-v1.png styles/ink-illustration/artwork/weigh-options-v1.svg
    ```
 
-2. Add the scene to `styles/command-space-ink/catalog.json` with a new `id`, to `provenance.json` with the SHA-256 of both files, and to `illustrationCatalog` in `src/ink-core.ts` with the paths `/illustrations/weigh-options-v1.svg` and `.png`.
+2. Add the scene to `styles/ink-illustration/catalog.json` with a new `id`, to `provenance.json` with the SHA-256 of both files, and to `illustrationCatalog` in `src/ink-core.ts` with the paths `/illustrations/weigh-options-v1.svg` and `.png`.
 3. Run `node scripts/analyze-ink-topology.mjs weigh-options`. It numbers the shapes and draws a map in `.local/rig-maps/`.
-4. Write the story in `styles/command-space-ink/animation/stories/weigh-options.mjs` with [the animation skill](skills/command-space-illustration-animation/SKILL.md) and [the engine contract](animation/engine/README.md). Then run `node scripts/build-animation-manifests.mjs`.
-5. Add the meaning to `styles/command-space-ink/guide.json`: `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt`. Every word of the name must be in the keywords or the title. Then:
+4. Write the story in `styles/ink-illustration/animation/stories/weigh-options.mjs` with [the animation skill](skills/ink-illustration-animation/SKILL.md) and [the engine contract](animation/engine/README.md). Then run `node scripts/build-animation-manifests.mjs`.
+5. Add the meaning to `styles/ink-illustration/guide.json`: `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt`. Every word of the name must be in the keywords or the title. Then:
 
    ```sh
    npm run guide

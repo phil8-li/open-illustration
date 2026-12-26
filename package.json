@@ -1,7 +1,7 @@
 {
   "name": "@phil8-li/open-illustration",
   "version": "0.2.0",
-  "description": "Open-source library of 35 editable, animated SVG illustrations: 30 transparent fude-ink scenes, 4 archived color scenes, 1 interface study, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
+  "description": "Open-source library of 30 editable, animated SVG illustrations: transparent fude-ink scenes in three optical sizes, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
   "homepage": "https://phil8-li.github.io/open-illustration/",
   "keywords": [
     "open-illustration",
@@ -35,10 +35,6 @@
     "./react": {
       "types": "./dist/ink.d.ts",
       "default": "./dist/ink.js"
-    },
-    "./react/filled": {
-      "types": "./dist/filled/filled.d.ts",
-      "default": "./dist/filled/filled.js"
     },
     "./catalog": {
       "types": "./dist/ink-catalog.d.ts",
@@ -77,7 +73,7 @@
     "guide": "node scripts/build-guide.mjs",
     "guide:check": "node scripts/build-guide.mjs --check",
     "check:static": "node check.mjs --only static",
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc && tsc -p tsconfig.filled.json"
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc"
   },
   "devDependencies": {
     "pako": "2.1.0",

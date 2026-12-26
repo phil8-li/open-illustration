@@ -4,7 +4,6 @@ import { Component, createRef } from "react";
 import { illustrationAsset, illustrationWidths, microSpotIllustrations, oneOf, selectIllustrationVariant, } from "./ink-core.js";
 import { formatOf, maskImages, pictureSources } from "./html.js";
 export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-core.js";
-// `LegacyIllustration` stays on ./react/filled, so an ink scene does not load the archived artwork.
 /** Shared by loaded art and account-data placeholders. Artwork never shifts the host. */
 function frameStyle(size, maxWidth = illustrationWidths[size]) {
     return { display: "block", width: "100%", minWidth: 0, maxWidth, height: "auto", aspectRatio: "4 / 3", flexShrink: 0 };

@@ -4,8 +4,18 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 
 ## Unreleased
 
+### Breaking
+
+- **One style, Ink Illustration.** `styles/command-space-ink/` is now `styles/ink-illustration/`, and the skills are `skills/ink-illustration/` and `skills/ink-illustration-animation/`. Scene names, picture file names, `ink/<name>` story keys and the output of every renderer are unchanged.
+- **Removed the archived colour scenes and the interface study:** the export `./react/filled` (`LegacyIllustration`), `styles/command-space-filled/`, `styles/interface-studies/`, the story keys `filled/…` and `study/…`, and `buildFilledStage` and `buildStudyStage` of `svg-rig.mjs`. The package has 30 scenes and 9 exports.
+- **A click plays a scene by default.** `clickToReplay` of `attachIllustrationAnimation` is now `true`, and `bindHost` has `playOnClick`, also `true`. The second click brings the scene to rest; before, it started it again. [Migration](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md#upgrade-to-the-ink-only-package) has the options for hover only.
+
 ### Added
 
+- **Seamless loops:** a story with `loop: true` repeats while the pointer stays or after a click, on one stage and without a rest between two turns. When it is released it goes to its first or last frame within 1.2 seconds. No published story uses this yet.
+- **`toggleClickPlay(slot)`**, `data-fx-click-pinned` on the slot, and `loop` in `animation/manifest.json`. A story can be up to 8,000 ms long, and its `trigger` can be `"hover+click"`.
+- **Loop helpers in `physics.mjs`:** `loopEnvelope`, `loopBeat`, `loopArc`, `loopPendulum`, `loopWave` and `multiBeat`, all exactly 0 at both ends. `sampleKeyframes` has the option `loop`.
+- **Format tabs on the website** (All, Micro-spot, Compact, Canvas) and a section that shows each optical size at its real size. A click on any artwork plays it.
 - **Explicit UI state resolver (`./catalog`):** `illustrationStates` and `resolveStateIllustration(state, { targetWidth })` map explicit host states (`loading`, `empty`, `offline`, `error`, or `unknown`) to dedicated scenes and a `retry` hint without reading network state or falling back failures to empty states (kept out of `./html`, `./email`, and `./react`).
 - **Seven state illustrations (A24–A30):** compact scenes `loading`, `load-error`, `offline`, and `empty`, plus dedicated micro-spot drawings `loading-micro`, `load-error-micro`, and `offline-micro` (with `MicroSpotIllustration` actions `wait`, `retry`, and `reconnect`), each with Rung-1 `holds: false` returning motion and verified SHA-256 provenance.
 - **Guide intents `wait`, `retry`, and `reconnect`:** `findIllustrations({ context: "loading" | "error" })` now returns deterministic compact and micro-spot matches aligned with `resolveStateIllustration`.
@@ -16,6 +26,7 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 
 ### Fixed
 
+- **A callback that releases a run no longer starts a second frame loop** (`animation/engine/player.mjs`).
 - **Engine race and fault guards (`animation/engine/player.mjs`, `animation/lazy.mjs`, `animation/engine/svg-rig.mjs`):** hover no longer clobbers in-flight programmatic/seek builds; `isAllowed` checks `_storyKeyOf`; playback never overlays `data-illustration-state="error"`; `sourceOf` watches inline `<path d>` and `data-illustration`; `fetchTextCached` rejects non-`<svg` HTTP 200 error pages before caching with a 30 s timeout; superseded or detached build failures stay silent.
 - **Specimen site retry, race, and accessibility hardening (`site/app.js`):** per-slot hydration and showcase loop generation tokens drop stale async results; `fetchSvgText` rejects non-SVG 200 responses; errored slots ignore passive hover/focus retries; removed per-slot `role="status"` live-region floods and guarded nested retry `<button>` insertion; `window.__oiRetry` uses `Promise.allSettled`, announces success only when zero slots remain in error, restores focus cleanly, and retries failed assets on browser `online` events.
 

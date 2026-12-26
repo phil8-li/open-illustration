@@ -502,7 +502,7 @@ test("README.md email PNG size bounds match actual rendered email variants", asy
         }
         const rel = html.match(/a\.example\/([^"]+\.png)/)?.[1];
         assert.ok(rel, `Expected PNG URL for ${name}/${size}/${tone}`);
-        const bytes = fs.statSync(path.join(REPO_ROOT, "styles", "command-space-ink", rel)).size;
+        const bytes = fs.statSync(path.join(REPO_ROOT, "styles", "ink-illustration", rel)).size;
         if (size === "hero" || size === "canvas") maxHeroCanvas = Math.max(maxHeroCanvas, bytes);
         else maxSpot = Math.max(maxSpot, bytes);
       }
@@ -529,7 +529,7 @@ test("aeo-gen --check stays green after committing on a different day than entit
       "tools/aeo-gen.mjs",
       "tools/entity.json",
       "index.html",
-      "styles/command-space-ink/catalog.json",
+      "styles/ink-illustration/catalog.json",
       "animation/manifest.json",
       "animation/lab.html",
     ]) {

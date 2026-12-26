@@ -53,7 +53,7 @@ TEXT_SOURCES = (
     "animation/lab.html",
     "site/styles.css",
     "site/app.js",
-    "styles/command-space-ink/catalog.json",
+    "styles/ink-illustration/catalog.json",
     "animation/manifest.json",
     "tools/entity.json",
 )

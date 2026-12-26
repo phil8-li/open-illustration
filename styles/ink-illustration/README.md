@@ -1,6 +1,6 @@
-# Command Space Ink
+# Ink Illustration
 
-Draw one recognizable physical action with pressure-varied brush-pen contours, open interiors, and generous negative space. Command Space Ink is deliberately **unbranded**: communicate meaning through silhouettes, gestures, and familiar props rather than logos, Command symbols (`⌘`), or readable text.
+Draw one recognizable physical action with pressure-varied brush-pen contours, open interiors, and generous negative space. Ink Illustration is deliberately **unbranded**: communicate meaning through silhouettes, gestures, and familiar props rather than logos, Command symbols (`⌘`), or readable text.
 
 | Composition family | Scenes | App display tokens (max px) | Optical construction |
 | --- | --- | --- | --- |
@@ -10,7 +10,7 @@ Draw one recognizable physical action with pressure-varied brush-pen contours, o
 
 All 23 transparent path-only SVGs share a `1448 × 1086` source canvas and inherit `currentColor` for light and dark surfaces. The [catalog](catalog.json) is authoritative for asset identity, titles, and paths; [provenance.json](provenance.json) records masters, references, review notes, and SHA-256 digests.
 
-Every scene also pairs with an interactive Disney 12-principles story under [`animation/stories/`](animation/stories/) built on lossless subpath topology maps (`animation/topology/`). See the [illustration design skill](../../skills/command-space-illustrations/SKILL.md) and [illustration animation skill](../../skills/command-space-illustration-animation/SKILL.md) before drawing or revising artwork so actors, contacts, joints, and hidden edges stay animation-ready.
+Every scene also pairs with an interactive Disney 12-principles story under [`animation/stories/`](animation/stories/) built on lossless subpath topology maps (`animation/topology/`). See the [illustration design skill](../../skills/ink-illustration/SKILL.md) and [illustration animation skill](../../skills/ink-illustration-animation/SKILL.md) before drawing or revising artwork so actors, contacts, joints, and hidden edges stay animation-ready.
 
 Reference previews (inspect at actual delivery sizes on the [specimen sheet](https://phil8-li.github.io/open-illustration/)):
 
