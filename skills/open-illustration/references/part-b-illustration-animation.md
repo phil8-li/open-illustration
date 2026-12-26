@@ -17,7 +17,7 @@ Before assigning a track to any actor, pass all three questions:
 If an actor fails any question, **leave it stationary** as part of `base`. Stationary anchors are what make focal motion legible at `64 × 48` and `160 × 120`.
 
 ### Hard Motion Bans
-- **Zero idle loops:** Never keep illustrations perpetually breathing, floating, pulsing, or bobbing after arrival.
+- **Zero idle loops:** Never keep illustrations perpetually breathing, floating, pulsing, or bobbing at rest or after arrival. A story with `loop: true` repeats only while a pointer or a click keeps it, tells its whole action in each turn, and starts and ends at the exact rest pose.
 - **Zero uniform or squash ink scaling:** Potrace paths are filled ink outlines; `scale(1.08)` or `scaleX(1.06) scaleY(0.92)` thickens strokes, warps dry-brush grain, and breaks the family voice.
 - **Zero meaning-reversing anticipation:** Never push a card deeper into a tray before lifting it, close a folder lid before opening it, or erase an existing ink mark on a `holds: false` return.
 - **Zero decorative accent spam:** Never trigger three simultaneous unrelated accents (ticks + floating sparks + bouncing props) or drop ink opacity into flickering pulses.
@@ -29,12 +29,12 @@ If an actor fails any question, **leave it stationary** as part of `base`. Stati
 A scalable design system cannot apply full theatrical cartoon choreography to every editorial spot. Open Illustration calibrates Disney's 12 principles through **three restraint tiers** matched to optical family and tonal register:
 
 - **Budget *visible actions*, not raw rig nodes:** An articulated editorial skeletal chain (for example, `torso → shoulder → forearm → hand/pen` executing one calm writing sweep across a manuscript sheet) counts as **1 primary visible action**, even if it uses 4–6 anatomical rig nodes to preserve solid drawing and natural arcs. Unaccented articulated editorial chains belong cleanly in **Tier 2** — never force a quiet editorial figure into theatrical Tier 3 just because its arm has real joints.
-- **Intersect Tier & Format duration budgets:** Every story's effective duration MUST lie inside **`Tier budget ∩ Format budget`** (`micro-spot` `900–1300 ms`, `compact`/`filled`/`study` `1100–1800 ms`, `canvas` `1400–2200 ms`). In particular, a **Tier 3 `compact`** scene caps at **`1800 ms`**, not `2200 ms`.
+- **Intersect Tier & Format duration budgets:** Every story's effective duration MUST lie inside **`Tier budget ∩ Format budget`** (`micro-spot` `900–1300 ms`, `compact` `1100–1800 ms`, `canvas` `1400–2200 ms`). In particular, a **Tier 3 `compact`** scene caps at **`1800 ms`**, not `2200 ms`.
 
 | Restraint Tier | Best Fit (Family & Register) | Visible Action Budget | Tier ∩ Format Duration | Default Springs | Disney Principles Emphasized | Principles Intentionally Omitted / Restrained |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Tier 1 — Whisper / Micro-Poise** | `micro-spot` (`64 × 48`), sparse object vignettes, solemn status marks | **1 primary visible action** (+ at most 1 quiet micro-settle) | `micro-spot`: `900–1300 ms`<br>`compact`: `1100–1300 ms` | `SPRINGS.poised`, `SPRINGS.paperCalm`, `SPRINGS.critical`, `SPRINGS.home` | Staging, Slow In/Out, Arcs, Timing, Solid Drawing, Appeal (poised stillness) | Omit multi-beat anticipation, full-body squash/stretch, head nods, and multi-cluster ticks. |
-| **Tier 2 — Editorial Focal Beat** *(Default)* | Most `compact` scenes (`160 × 120`–`400 × 300`), tactile object vignettes, formal/legal instruments, poised editorial craft (**including unaccented articulated chains**) | **1 primary causal action chain + at most 1 restrained secondary settle / lagged follower** (zero competing accents) | `compact`/`filled`/`study`: `1100–1650 ms`<br>`canvas` (quiet focal beat): `1400–1800 ms` | `SPRINGS.wood`, `SPRINGS.poised`, `SPRINGS.paperCalm`, `SPRINGS.wrist`, `SPRINGS.tactile` | Staging, Pose-to-Pose, Overlapping Action (`55–120 ms` joint/follower stagger), Slow In/Out, Arcs, restrained Secondary Action (max 1 lagged follower), Timing, Solid Drawing, Appeal | Anticipation limited strictly to a brief causal cue or subtle weight load; zero cartoon bounce; zero competing accents; zero tick clusters in formal/editorial registers. |
+| **Tier 2 — Editorial Focal Beat** *(Default)* | Most `compact` scenes (`160 × 120`–`400 × 300`), tactile object vignettes, formal/legal instruments, poised editorial craft (**including unaccented articulated chains**) | **1 primary causal action chain + at most 1 restrained secondary settle / lagged follower** (zero competing accents) | `compact`: `1100–1650 ms`<br>`canvas` (quiet focal beat): `1400–1800 ms` | `SPRINGS.wood`, `SPRINGS.poised`, `SPRINGS.paperCalm`, `SPRINGS.wrist`, `SPRINGS.tactile` | Staging, Pose-to-Pose, Overlapping Action (`55–120 ms` joint/follower stagger), Slow In/Out, Arcs, restrained Secondary Action (max 1 lagged follower), Timing, Solid Drawing, Appeal | Anticipation limited strictly to a brief causal cue or subtle weight load; zero cartoon bounce; zero competing accents; zero tick clusters in formal/editorial registers. |
 | **Tier 3 — Character Choreography** | Expressive full-body `compact` figures & `canvas` rooms (`400 × 300`–`520 × 390`) in casual or collaborative registers | **1 primary multi-beat performance + 1–2 coordinated secondary physical responses** (full-body weight transfer & expressive staging) | `compact`: **`1400–1800 ms`**<br>`canvas`: `1400–2200 ms` | Full material palette (`soft`, `poised`, `wrist`, `paperCalm`, `wood`, `bell` for silk/chimes) | All applicable principles — including **articulated joint** Squash & Stretch (knee/hip/elbow/toe-roll), grounded weight transfer, staggered follow-through (`55–140 ms`), and Straight-Ahead secondary physics | Still forbids rubbery ink scaling, `skewX` leg shear (legacy `first-project.mjs` anti-pattern), meaning-reversing anticipation, and idle post-settle loops. |
 
 > **Legacy anti-pattern warning:** Do **not** treat legacy `first-project.mjs` (586 lines, 8 hand-measured polygon cuts, 4 theatrical beats, and `skewX` leg shear) as a template for calm editorial scenes. Prefer clean whole-island rigs and the lowest Restraint Tier that clearly expresses the verb.
@@ -71,14 +71,15 @@ Every story exports an ES module (`export default { key, style, name, id, title,
    - **Opening ink-intact & ink-permanence rule for `holds: false` re-trace stories:** When a one-shot traces an existing static mark (e.g., an underline or shorthand stroke already inked at rest), **keep the resting stroke `100%` intact during the opening wrist lift/reposition** (never erase it at `t = 10–90 ms`, which creates an abrupt blank hole on the `8%` frame). Reset/re-ink cleanly *only* right as the nib touches down at the stroke start, drive both nib contact and reveal from one shared progress function, and lift the tool cleanly off the page to return so ink stays `100%` permanent through lift-off and rest.
    - **Held (`holds: true`):** Pause cleanly in the open/active climax state on arrival, reverse smoothly at `1.4×` on pointer leave, resume forward smoothly if re-hovered mid-reverse, and schedule click-replay release (`CLICK_HOLD_AFTER_MS = 700`) strictly on `onHeld` arrival (never from a wall-clock timeout that drifts at `0.25×`).
 4. **Hover intent, async safety & live reduced motion:**
-   - Pointer hover waits `INTENT_MS = 50` ms before building a stage and **never** triggers on touch (`pointerType === "touch"`).
+   - Pointer hover waits `INTENT_MS = 50` ms before building a stage and **never** triggers on touch (`pointerType === "touch"`). A click or a tap starts the scene, and the next one brings it to rest.
    - Early pointer leave invalidates in-flight async builds (`pendingBuilds` token check) so a hover stage never strands open.
    - Live `prefers-reduced-motion: reduce` subscription immediately stops all active runs (`stopAll()`) and restores static artwork.
 5. **Format duration budgets:**
    - `micro-spot`: `900–1300 ms`
-   - `compact` / `filled` / `study`: `1100–1800 ms`
+   - `compact`: `1100–1800 ms`
    - `canvas`: `1400–2200 ms`
-   *(Test harness hard envelope: `400–3500 ms`; stay inside the tighter format budgets above.)*
+   - `loop: true`, any format: up to `8000 ms`
+   *(Test harness hard envelope: `400–8000 ms`; stay inside the tighter format budgets above.)*
 
 ---
 

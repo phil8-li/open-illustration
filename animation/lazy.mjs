@@ -6,13 +6,9 @@
 import { cached } from "./engine/cache.mjs";
 import { IllustrationMotionPlayer, prefersReducedMotion } from "./engine/player.mjs";
 
-const STYLE_STORY_DIRS = {
-  ink: "../styles/command-space-ink/animation/stories",
-  filled: "../styles/command-space-filled/animation/stories",
-  study: "../styles/interface-studies/animation/stories",
-};
+const STORY_DIR = "../styles/ink-illustration/animation/stories";
 
-const VALID_STORY_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const STORY_KEY_RE = /^ink\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
 const defaultStoryCache = new Map();
 const customLoaderCaches = new WeakMap();
@@ -24,23 +20,18 @@ function getCacheForLoader(loader) {
 }
 
 /**
- * Map a validated `<style>/<name>` story key (`ink/*`, `filled/*`, `study/*`)
- * to its relative ES module path under `../styles/...`.
+ * Map a validated `ink/<name>` story key to its relative ES module path under `../styles/...`.
  * Returns `null` for malformed keys or path-traversal attempts.
  */
 export function storyModuleRelativePath(storyKey) {
-  if (typeof storyKey !== "string") return null;
-  const parts = storyKey.split("/");
-  if (parts.length !== 2) return null;
-  const [style, name] = parts;
-  if (!Object.hasOwn(STYLE_STORY_DIRS, style) || !VALID_STORY_NAME_RE.test(name)) return null;
-  return `${STYLE_STORY_DIRS[style]}/${name}.mjs`;
+  const name = typeof storyKey === "string" && STORY_KEY_RE.exec(storyKey)?.[1];
+  return name ? `${STORY_DIR}/${name}.mjs` : null;
 }
 
 function checkedPath(storyKey) {
   const relPath = storyModuleRelativePath(storyKey);
   if (relPath) return relPath;
-  throw new Error(`Invalid illustration story key: "${String(storyKey)}". Use a style and a scene, for example "ink/welcome", "filled/team" or "study/banner-in-context"`);
+  throw new Error(`Invalid illustration story key: "${String(storyKey)}". Use "ink/" and the name of a scene, for example "ink/welcome"`);
 }
 
 /** Import only this story, once. It must have `animate(stage, ctx)`. */
@@ -134,31 +125,29 @@ export function createLazyIllustrationPlayer(options) {
   return new LazyIllustrationPlayer(options);
 }
 
-/** Bind one scene with a player of its own. `detach()` removes the binding and destroys the player, and can run twice. */
+/**
+ * Bind one scene with a player of its own. A hover plays it, and a click starts and stops it unless `clickToReplay` is
+ * `false`. `detach()` removes the binding and destroys the player, and can run twice.
+ */
 export function attachIllustrationAnimation(host, slot, storyKey, opts = {}) {
   checkedPath(storyKey);
   if (!host || !slot || !slot.firstElementChild) {
     return () => {};
   }
 
-  const { playbackRate = 1, clickToReplay = false } = opts;
+  const { playbackRate = 1, clickToReplay = true } = opts;
   const player = createLazyIllustrationPlayer(opts);
 
   if (playbackRate !== 1) {
     player.setPlaybackRate(playbackRate);
   }
 
-  const unbind = player.bindHost(host, slot, storyKey);
-
-  // `playSlot` asks for reduced motion and a stopped player itself.
-  const onClick = () => void player.playSlot(slot, { restart: true, releaseAfterHold: true });
-  if (clickToReplay) host.addEventListener("click", onClick);
+  const unbind = player.bindHost(host, slot, storyKey, { playOnClick: clickToReplay });
 
   let detached = false;
   const detach = () => {
     if (detached) return;
     detached = true;
-    host.removeEventListener?.("click", onClick);
     unbind();
     player.destroy();
   };

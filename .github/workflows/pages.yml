@@ -64,26 +64,16 @@ jobs:
             --include '/animation/**' \
             --include '/styles/' \
             --include '/styles/integrity.json' \
-            --include '/styles/command-space-ink/' \
-            --include '/styles/command-space-ink/catalog.json' \
-            --include '/styles/command-space-ink/guide.json' \
-            --include '/styles/command-space-ink/provenance.json' \
-            --include '/styles/command-space-ink/artwork/' \
-            --include '/styles/command-space-ink/artwork/**' \
-            --include '/styles/command-space-ink/variants/' \
-            --include '/styles/command-space-ink/variants/**' \
-            --include '/styles/command-space-ink/animation/' \
-            --include '/styles/command-space-ink/animation/**' \
-            --include '/styles/command-space-filled/' \
-            --include '/styles/command-space-filled/archive/' \
-            --include '/styles/command-space-filled/archive/**' \
-            --include '/styles/command-space-filled/animation/' \
-            --include '/styles/command-space-filled/animation/**' \
-            --include '/styles/interface-studies/' \
-            --include '/styles/interface-studies/banner-in-context.svg' \
-            --include '/styles/interface-studies/animation/' \
-            --include '/styles/interface-studies/animation/**' \
-            --exclude 'styles/command-space-filled/source/**' \
+            --include '/styles/ink-illustration/' \
+            --include '/styles/ink-illustration/catalog.json' \
+            --include '/styles/ink-illustration/guide.json' \
+            --include '/styles/ink-illustration/provenance.json' \
+            --include '/styles/ink-illustration/artwork/' \
+            --include '/styles/ink-illustration/artwork/**' \
+            --include '/styles/ink-illustration/variants/' \
+            --include '/styles/ink-illustration/variants/**' \
+            --include '/styles/ink-illustration/animation/' \
+            --include '/styles/ink-illustration/animation/**' \
             --exclude '/src/**' \
             --exclude '/dist/**' \
             --exclude '/scripts/**' \

@@ -71,9 +71,8 @@ async function rawGray(pngBuf) {
   return { data, width: info.width, height: info.height };
 }
 
-function compareFrames(rest, frame, isDark, format) {
+function compareFrames(rest, frame, isDark) {
   const n = Math.min(rest.data.length, frame.data.length);
-  const isStudy = format === "study";
   let restInk = 0;
   let frameInk = 0;
   let changed = 0;
@@ -81,11 +80,8 @@ function compareFrames(rest, frame, isDark, format) {
     const a = rest.data[i];
     const b = frame.data[i];
     // Estimate non-background ink pixels (far from paper/card ground).
-    // Interface studies render a fixed light-UI phone SVG on #F5F5F7 in both themes
-    // with pastel UI cards (#E4F3EF / #ECECF0) on a #FFFFFF phone body, so count
-    // foreground UI mass consistently with < 242 regardless of outer page theme.
-    const aInk = isStudy ? a < 242 : isDark ? a > 80 : a < 210;
-    const bInk = isStudy ? b < 242 : isDark ? b > 80 : b < 210;
+    const aInk = isDark ? a > 80 : a < 210;
+    const bInk = isDark ? b > 80 : b < 210;
     if (aInk) restInk++;
     if (bInk) frameInk++;
     if (Math.abs(a - b) > 14) changed++;
@@ -105,7 +101,7 @@ function escapeXml(s) {
 /** Compose one horizontal 7-frame filmstrip PNG with title header and frame labels. */
 async function buildFilmstripPng(story, frames, metrics, theme) {
   const thumbW = 220;
-  const thumbH = story.format === "study" ? 124 : 165;
+  const thumbH = 165;
   const pad = 10;
   const headerH = 44;
   const labelH = 22;
@@ -236,7 +232,7 @@ async function captureThemeBatch(browser, baseUrl, keys, theme, outDir) {
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       const png = await slotLocator.screenshot();
       const gray = await rawGray(png);
-      const cmp = compareFrames(restGray, gray, theme === "dark", story.format);
+      const cmp = compareFrames(restGray, gray, theme === "dark");
       if (f <= 0.1) earlyDelta = cmp.deltaOfInk;
       if (cmp.deltaOfInk > maxDelta) maxDelta = cmp.deltaOfInk;
       if (cmp.silhouetteRatio < minSil) minSil = cmp.silhouetteRatio;
@@ -254,7 +250,7 @@ async function captureThemeBatch(browser, baseUrl, keys, theme, outDir) {
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const afterPng = await slotLocator.screenshot();
     const afterGray = await rawGray(afterPng);
-    const afterCmp = compareFrames(restGray, afterGray, theme === "dark", story.format);
+    const afterCmp = compareFrames(restGray, afterGray, theme === "dark");
     frames.push({
       label: `settled Δ${(afterCmp.deltaOfInk * 100).toFixed(2)}%`,
       png: afterPng,
@@ -337,8 +333,8 @@ async function verifyLiveIndex(browser, baseUrl, outDir) {
     return { hosts, overflow, brokenImgs, scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth };
   });
 
-  // Real pointer hover on 3 diverse cards across styles (ink, study)
-  for (const key of ["ink/add-note-micro", "ink/notifications", "study/banner-in-context"]) {
+  // Real pointer hover on one card of each optical size
+  for (const key of ["ink/add-note-micro", "ink/notifications", "ink/welcome-canvas"]) {
     const card = page.locator(`[data-fx-host][data-story-key="${key}"]`).first();
     if ((await card.count()) === 0) {
       report.realHoverChecks.push({ key, found: false, activeOnHover: false, restoredOnLeave: false });

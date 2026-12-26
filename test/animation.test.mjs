@@ -1,46 +1,30 @@
 import assert from "node:assert/strict"
-import { readFile, readdir } from "node:fs/promises"
+import { readFile } from "node:fs/promises"
 import test from "node:test"
 
 import { markOf } from "../animation/engine/svg-rig.mjs"
+import { sampleKeyframes } from "../animation/engine/timeline.mjs"
 
 const root = new URL("../", import.meta.url)
 const readUtf8 = (rel) => readFile(new URL(rel, root), "utf8")
 
 const manifest = JSON.parse(await readUtf8("animation/manifest.json"))
-const inkCatalog = JSON.parse(await readUtf8("styles/command-space-ink/catalog.json"))
-const filledArchiveFiles = (await readdir(new URL("styles/command-space-filled/archive/", root)))
-  .filter((name) => name.endsWith(".svg"))
-  .map((name) => name.slice(0, -4))
-  .sort()
-
-const STYLE_DIRS = {
-  ink: "styles/command-space-ink/",
-  filled: "styles/command-space-filled/",
-  study: "styles/interface-studies/",
-}
-
-const EXPECTED_INK = Object.keys(inkCatalog).length
-const EXPECTED_TOTAL = EXPECTED_INK + filledArchiveFiles.length + 1
+const inkCatalog = JSON.parse(await readUtf8("styles/ink-illustration/catalog.json"))
+const EXPECTED_INK = 30
 
 test("animation manifest covers all illustrations with valid metadata", async () => {
-  assert.equal(manifest.count, EXPECTED_TOTAL)
-  assert.equal(manifest.stories.length, EXPECTED_TOTAL)
+  assert.equal(Object.keys(inkCatalog).length, EXPECTED_INK)
+  assert.equal(manifest.count, EXPECTED_INK)
+  assert.equal(manifest.stories.length, EXPECTED_INK)
 
-  const expectedKeys = [
-    ...Object.keys(inkCatalog).map((name) => `ink/${name}`),
-    ...filledArchiveFiles.map((name) => `filled/${name}`),
-    "study/banner-in-context",
-  ].sort()
+  const expectedKeys = Object.keys(inkCatalog).map((name) => `ink/${name}`).sort()
 
   const actualKeys = manifest.stories.map((story) => story.key)
-  assert.equal(new Set(actualKeys).size, EXPECTED_TOTAL, "manifest keys must be unique")
+  assert.equal(new Set(actualKeys).size, EXPECTED_INK, "manifest keys must be unique")
   assert.deepEqual([...actualKeys].sort(), expectedKeys)
 
-  const counts = { ink: 0, filled: 0, study: 0 }
   for (const story of manifest.stories) {
-    assert.ok(story.style in counts, `unexpected style "${story.style}" on ${story.key}`)
-    counts[story.style] += 1
+    assert.equal(story.style, "ink", `unexpected style "${story.style}" on ${story.key}`)
     assert.equal(story.key, `${story.style}/${story.name}`)
 
     for (const field of ["id", "title", "src", "format", "means", "says", "rungWhy", "trigger", "reducedMotion"]) {
@@ -49,11 +33,12 @@ test("animation manifest covers all illustrations with valid metadata", async ()
     }
 
     assert.ok([1, 2, 3].includes(story.rung), `${story.key}.rung must be 1, 2, or 3`)
-    assert.equal(story.trigger, "hover", `${story.key}.trigger must be "hover"`)
+    assert.ok(["hover", "hover+click"].includes(story.trigger), `${story.key}.trigger must be "hover" or "hover+click"`)
     assert.equal(typeof story.holds, "boolean", `${story.key}.holds must be boolean`)
+    assert.equal(typeof story.loop, "boolean", `${story.key}.loop must be boolean`)
     assert.equal(typeof story.duration, "number", `${story.key}.duration must be a number`)
     assert.ok(
-      Number.isFinite(story.duration) && story.duration >= 400 && story.duration <= 3500,
+      Number.isFinite(story.duration) && story.duration >= 400 && story.duration <= 8000,
       `${story.key}.duration (${story.duration}) out of expected range`
     )
 
@@ -71,21 +56,19 @@ test("animation manifest covers all illustrations with valid metadata", async ()
       assert.ok(beat.label.trim().length > 0, `${story.key} beat.label must be non-empty`)
     }
 
-    const svgText = await readUtf8(STYLE_DIRS[story.style] + story.src)
+    const svgText = await readUtf8(`styles/ink-illustration/${story.src}`)
     assert.match(svgText, /<svg\b/, `${story.key} static fallback SVG must exist`)
   }
-
-  assert.deepEqual(counts, { ink: EXPECTED_INK, filled: filledArchiveFiles.length, study: 1 })
 })
 
 test("every Ink topology JSON preserves 100% of static SVG subpaths and every story references valid island IDs", async () => {
-  const { storiesByName: inkStories } = await import("../styles/command-space-ink/animation/index.mjs")
+  const { storiesByName: inkStories } = await import("../styles/ink-illustration/animation/index.mjs")
   const inkNames = Object.keys(inkCatalog)
   assert.equal(inkNames.length, EXPECTED_INK)
 
   for (const name of inkNames) {
     const asset = inkCatalog[name]
-    const svgText = await readUtf8(`styles/command-space-ink/${asset.src}`)
+    const svgText = await readUtf8(`styles/ink-illustration/${asset.src}`)
     const dMatch = svgText.match(/\bd="([^"]+)"/)
     assert.ok(dMatch, `${name}: static SVG must contain a path d attribute`)
     const rawParts = dMatch[1]
@@ -94,7 +77,7 @@ test("every Ink topology JSON preserves 100% of static SVG subpaths and every st
       .map((s) => s.trim())
       .filter(Boolean)
 
-    const topology = JSON.parse(await readUtf8(`styles/command-space-ink/animation/topology/${name}.json`))
+    const topology = JSON.parse(await readUtf8(`styles/ink-illustration/animation/topology/${name}.json`))
     assert.equal(topology.name, name)
     assert.equal(topology.mark, markOf(dMatch[1]), `${name}: topology mark must match SVG`)
     assert.equal(topology.src, asset.src)
@@ -163,10 +146,20 @@ test("every Ink topology JSON preserves 100% of static SVG subpaths and every st
   }
 })
 
+/** The first and the last frame of a loop look the same. A whole number of turns is the same angle. */
+function assertSeamless(tracks, duration, what) {
+  const wrapped = { ...tracks }
+  if (tracks.rotate) wrapped.rotate = (ms) => (Math.abs(tracks.rotate(ms)) > 359.999 ? tracks.rotate(ms) % 360 : tracks.rotate(ms))
+  const frames = sampleKeyframes(wrapped, duration, { loop: true })
+  const [first, last] = [frames[0], frames.at(-1)]
+  assert.equal(last.transform, first.transform, `${what} does not end where it starts`)
+  assert.equal(last.opacity, first.opacity, `${what} does not end with the opacity of its start`)
+}
+
 test("every story module imports cleanly, matches manifest metadata, and exports animate(stage, ctx)", async () => {
   const { storyList, storiesByKey } = await import("../animation/index.mjs")
-  assert.equal(storyList.length, EXPECTED_TOTAL)
-  assert.equal(Object.keys(storiesByKey).length, EXPECTED_TOTAL)
+  assert.equal(storyList.length, EXPECTED_INK)
+  assert.equal(Object.keys(storiesByKey).length, EXPECTED_INK)
 
   const manifestByKey = new Map(manifest.stories.map((entry) => [entry.key, entry]))
 
@@ -196,43 +189,28 @@ test("every story module imports cleanly, matches manifest metadata, and exports
     ]) {
       assert.deepEqual(story[field], meta[field], `${story.key}.${field} drifted from animation/manifest.json`)
     }
+    assert.equal(Boolean(story.loop), meta.loop, `${story.key}.loop drifted from animation/manifest.json`)
 
     // Collect valid actor, reveal, and extra names declared by the story rig
     const declaredActors = new Set(["base"])
     const declaredReveals = new Set()
     const declaredExtras = new Set()
 
-    if (story.style === "ink") {
-      for (const a of story.rig?.actors ?? []) {
-        declaredActors.add(a.name)
-        if (a.reveal) declaredReveals.add(a.reveal.name ?? a.name)
-      }
-      for (const c of story.rig?.cuts ?? []) {
-        declaredActors.add(c.name)
-        if (c.reveal) declaredReveals.add(c.reveal.name ?? c.name)
-      }
-      for (const cn of story.rig?.continuations ?? []) {
-        declaredActors.add(cn.name)
-        declaredExtras.add(cn.name)
-      }
-      for (const ex of story.rig?.extras ?? []) {
-        declaredActors.add(ex.name)
-        declaredExtras.add(ex.name)
-      }
-    } else if (story.style === "filled") {
-      const svgText = await readUtf8(`styles/command-space-filled/${story.src}`)
-      const layerMatches = [...svgText.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1])
-      const existingLayers = new Set(layerMatches)
-      for (const [layerName, spec] of Object.entries(story.rig?.layers ?? {})) {
-        assert.ok(existingLayers.has(layerName), `${story.key}: rig layer "${layerName}" missing from ${story.src}`)
-        declaredActors.add(layerName)
-        for (const sub of spec.subActors ?? []) declaredActors.add(sub.name)
-      }
-    } else if (story.style === "study") {
-      for (const grp of story.rig?.groups ?? []) {
-        declaredActors.add(grp.name)
-        assert.ok(Array.isArray(grp.indices) && grp.indices.length > 0, `${story.key}: group "${grp.name}" needs indices`)
-      }
+    for (const a of story.rig?.actors ?? []) {
+      declaredActors.add(a.name)
+      if (a.reveal) declaredReveals.add(a.reveal.name ?? a.name)
+    }
+    for (const c of story.rig?.cuts ?? []) {
+      declaredActors.add(c.name)
+      if (c.reveal) declaredReveals.add(c.reveal.name ?? c.name)
+    }
+    for (const cn of story.rig?.continuations ?? []) {
+      declaredActors.add(cn.name)
+      declaredExtras.add(cn.name)
+    }
+    for (const ex of story.rig?.extras ?? []) {
+      declaredActors.add(ex.name)
+      declaredExtras.add(ex.name)
     }
 
     // Dry-run animate(stage, ctx) to ensure every call targets declared rig actors/reveals/extras cleanly
@@ -245,8 +223,8 @@ test("every story module imports cleanly, matches manifest metadata, and exports
       actors: new Map([...declaredActors].map((n) => [n, { name: n }])),
       reveals: new Map([...declaredReveals].map((n) => [n, { name: n }])),
       extras: new Map([...declaredExtras].map((n) => [n, { name: n }])),
-      width: story.style === "study" ? 1600 : story.style === "filled" ? 400 : 1448,
-      height: story.style === "study" ? 900 : story.style === "filled" ? 300 : 1086,
+      width: 1448,
+      height: 1086,
     }
     const mockCtx = {
       actor: (n) => mockStage.actors.get(n) ?? null,
@@ -267,6 +245,8 @@ test("every story module imports cleanly, matches manifest metadata, and exports
             }
           }
         }
+        // A loop goes from its last frame to its first one, so both must be the picture at rest.
+        if (story.loop) assertSeamless(tracks, duration, `${story.key}: track "${target}"`)
         callCount += 1
         return null
       },
@@ -316,7 +296,7 @@ test("physics primitives preserve C1 progress-coupled arcs, smooth strideBob, an
     physicalSpring,
   } = await import("../animation/engine/physics.mjs")
   const { validateRig } = await import("../animation/engine/svg-rig.mjs")
-  const { storiesByName: inkStories } = await import("../styles/command-space-ink/animation/index.mjs")
+  const { storiesByName: inkStories } = await import("../styles/ink-illustration/animation/index.mjs")
 
   // 1. Progress-coupled arc has zero velocity hook at endpoints (no 103 u/s linear-u jump)
   const a = poisedArc(66, -106, { bow: 32, at: 0, within: 960, spring: SPRINGS.poised })
@@ -347,10 +327,69 @@ test("physics primitives preserve C1 progress-coupled arcs, smooth strideBob, an
   const aff = hingeAffine({ hingeL: [0, 0], hingeR: [100, 0], gripRest: [0, -100] }, [0, -100])
   assert.deepEqual(aff, { rotate: 0, skewX: 0, scaleX: 1, scaleY: 1 })
 
-  // 6. validateRig passes on all 20 Ink stories
+  // 6. validateRig passes on all 30 stories
   for (const [name, story] of Object.entries(inkStories)) {
-    const topology = JSON.parse(await readUtf8(`styles/command-space-ink/animation/topology/${name}.json`))
+    const topology = JSON.parse(await readUtf8(`styles/ink-illustration/animation/topology/${name}.json`))
     const res = validateRig(story, topology)
     assert.ok(res.valid, `validateRig failed for ${name}: ${res.errors.join("; ")}`)
   }
+})
+
+test("the loop helpers are exactly 0 at both ends and move without a jump", async () => {
+  const p = await import("../animation/engine/physics.mjs")
+  const end = 1600
+  const tracks = {
+    loopEnvelope: (ms) => p.loopEnvelope(ms, 200, end - 200),
+    loopBeat: (ms) => p.loopBeat(ms, { at: 100, amp: 12 }),
+    loopPendulum: (ms) => p.loopPendulum(ms, { peak: 10, dur: end }),
+    loopWave: (ms) => p.loopWave(ms, { amp: 3, phase: 1, dur: end }),
+    multiBeat: p.multiBeat([
+      { at: 100, out: 300, hold: 100, back: 300, amp: 5 },
+      { at: 600, out: 300, hold: 0, back: 500, amp: -4 },
+    ]),
+    "loopArc x": p.loopArc(60, -40).x,
+    "loopArc y": p.loopArc(60, -40).y,
+  }
+  for (const [name, track] of Object.entries(tracks)) {
+    // Strict: not -0 and not 1e-17, so the transform string is that of the picture at rest.
+    for (const ms of [-5000, 0, end, end + 5000]) assert.equal(track(ms), 0, `${name}(${ms})`)
+    let peak = 0
+    for (let ms = 1; ms <= end; ms++) {
+      assert.ok(Math.abs(track(ms) - track(ms - 1)) < 0.6, `${name} jumps at ${ms}`)
+      peak = Math.max(peak, Math.abs(track(ms)))
+    }
+    assert.ok(peak >= 0.99, `${name} moves, peak ${peak}`)
+  }
+
+  assert.equal(p.loopEnvelope(800, 200, 1400), 1)
+  assert.equal(p.loopBeat(600, { at: 100, out: 400, hold: 200, amp: 12 }), 12)
+  const swing = Array.from({ length: end }, (_, ms) => tracks.loopPendulum(ms))
+  assert.ok(Math.abs(Math.max(...swing) - 10) < 0.2, `peak of the pendulum: ${Math.max(...swing)}`)
+
+  // Speed and acceleration are continuous where beats start, meet and end.
+  const second = (f, ms, h = 2) => (f(ms + h) - 2 * f(ms) + f(ms - h)) / h ** 2
+  for (const ms of [100, 400, 500, 800, 900, 1400]) {
+    assert.ok(Math.abs(second(tracks.multiBeat, ms - 3) - second(tracks.multiBeat, ms + 3)) < 5e-5, `multiBeat at ${ms}`)
+  }
+
+  // The arc arrives, and comes home on the other side unless `returnBow` says where.
+  const arc = p.loopArc(100, 0, { bow: -20 })
+  assert.deepEqual([arc.x(600), arc.y(600)], [100, 0])
+  const highest = (track, from, to) => Math.max(...Array.from({ length: to - from }, (_, i) => track(from + i)))
+  const lowest = (track, from, to) => -highest((ms) => -track(ms), from, to)
+  assert.ok(Math.abs(highest(arc.y, 0, 500)) > 19 && lowest(arc.y, 0, 500) >= 0, "out on one side")
+  assert.ok(lowest(arc.y, 700, 1250) < -9 && highest(arc.y, 700, 1250) <= 0, "home on the other side")
+  assert.ok(highest(p.loopArc(100, 0, { bow: -20, returnBow: -20 }).y, 700, 1250) > 19)
+})
+
+test("a loop is sampled to its last frame, and a one-shot rests there", () => {
+  const duration = 1200
+  const turn = { rotate: (ms) => (360 * ms) / duration }
+  const angle = (frame) => Number(/rotate\(([-\d.]+)deg\)/.exec(frame.transform)[1])
+  const loop = sampleKeyframes(turn, duration, { loop: true }).map(angle)
+  const steps = loop.slice(1).map((deg, i) => deg - loop[i])
+  assert.ok(Math.max(...steps) - Math.min(...steps) < 0.01, "the speed is the same in every frame")
+  assert.equal(loop[0], 0)
+  assert.equal(loop.at(-1), 360)
+  assert.deepEqual(sampleKeyframes(turn, duration).slice(-3).map(angle), [360, 360, 360])
 })

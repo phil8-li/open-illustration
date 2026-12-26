@@ -8,14 +8,14 @@
   <meta name="theme-color" content="#201e1a" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <title>Animation Lab · Open Illustration</title>
-  <meta name="description" content="Interactive 28-scene animation lab for Open Illustration: inspect hover stories, spring physics, and light or dark themes across Command Space Ink, Filled, and Interface studies.">
+  <meta name="description" content="Interactive 30-scene animation lab for Open Illustration: play every Ink Illustration story on hover or click, and inspect spring physics in light or dark themes.">
   <link rel="canonical" href="https://phil8-li.github.io/open-illustration/animation/lab.html">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" href="../site/favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Open Illustration">
   <meta property="og:title" content="Animation Lab · Open Illustration">
-  <meta property="og:description" content="Interactive 28-scene animation lab for Open Illustration: inspect hover stories, spring physics, and light or dark themes across Command Space Ink, Filled, and Interface studies.">
+  <meta property="og:description" content="Interactive 30-scene animation lab for Open Illustration: play every Ink Illustration story on hover or click, and inspect spring physics in light or dark themes.">
   <meta property="og:url" content="https://phil8-li.github.io/open-illustration/animation/lab.html">
   <meta property="og:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -23,10 +23,10 @@
   <meta property="og:image:alt" content="Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Animation Lab · Open Illustration">
-  <meta name="twitter:description" content="Interactive 28-scene animation lab for Open Illustration: inspect hover stories, spring physics, and light or dark themes across Command Space Ink, Filled, and Interface studies.">
+  <meta name="twitter:description" content="Interactive 30-scene animation lab for Open Illustration: play every Ink Illustration story on hover or click, and inspect spring physics in light or dark themes.">
   <meta name="twitter:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
   <meta name="twitter:image:alt" content="Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-illustration/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-illustration/#website","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"}},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-illustration/animation/lab.html#webpage","url":"https://phil8-li.github.io/open-illustration/animation/lab.html","name":"Animation Lab · Open Illustration","description":"Interactive 28-scene animation lab for Open Illustration: inspect hover stories, spring physics, and light or dark themes across Command Space Ink, Filled, and Interface studies.","isPartOf":{"@id":"https://phil8-li.github.io/open-illustration/#website"},"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"inLanguage":"en","dateModified":"2026-12-25"},{"@type":"BreadcrumbList","@id":"https://phil8-li.github.io/open-illustration/animation/lab.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Open Illustration","item":"https://phil8-li.github.io/open-illustration/"},{"@type":"ListItem","position":2,"name":"Animation Lab","item":"https://phil8-li.github.io/open-illustration/animation/lab.html"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-illustration/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-illustration/#website","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"}},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-illustration/animation/lab.html#webpage","url":"https://phil8-li.github.io/open-illustration/animation/lab.html","name":"Animation Lab · Open Illustration","description":"Interactive 30-scene animation lab for Open Illustration: play every Ink Illustration story on hover or click, and inspect spring physics in light or dark themes.","isPartOf":{"@id":"https://phil8-li.github.io/open-illustration/#website"},"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"inLanguage":"en","dateModified":"2026-12-25"},{"@type":"BreadcrumbList","@id":"https://phil8-li.github.io/open-illustration/animation/lab.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Open Illustration","item":"https://phil8-li.github.io/open-illustration/"},{"@type":"ListItem","position":2,"name":"Animation Lab","item":"https://phil8-li.github.io/open-illustration/animation/lab.html"}]}]}</script>
   <style>
     :root {
       --paper: #f7f4ed;
@@ -34,8 +34,6 @@
       --line: #ddd5c8;
       --ink: #262c28;
       --muted: #5f5b50;
-      --workspace-theme-color: #33563e;
-      --sem-background-inverse: #262c28;
     }
     html[data-theme="dark"] {
       --paper: #201e1a;
@@ -43,8 +41,6 @@
       --line: #494235;
       --ink: #f4ecde;
       --muted: #c1b7a4;
-      --workspace-theme-color: #78b38c;
-      --sem-background-inverse: #f4ecde;
     }
     * { box-sizing: border-box; }
     body { margin: 0; padding: 24px; background: var(--paper); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
@@ -60,8 +56,8 @@
       border-radius: 12px;
       background: var(--card);
       overflow: hidden;
+      cursor: pointer;
     }
-    .lab-card[data-format="study"] { width: 420px; }
     .lab-slot {
       width: 100%;
       aspect-ratio: 4 / 3;
@@ -70,7 +66,6 @@
       place-items: center;
       color: var(--ink);
     }
-    .lab-card[data-format="study"] .lab-slot { aspect-ratio: 16 / 9; padding: 0; }
     .lab-slot > svg, .lab-slot > img { width: 100%; height: 100%; display: block; object-fit: contain; }
     .lab-meta { padding: 8px 12px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
     .lab-meta strong { color: var(--ink); display: block; }
@@ -81,7 +76,7 @@
     <header class="lab-header">
       <div>
         <h1>Open Illustration Animation Lab</h1>
-        <p>Hover any of the 28 scenes to inspect single-clock WAAPI motion stories across Ink, Filled, and Interface studies.</p>
+        <p>Hover or click any of the 30 Ink Illustration scenes to play its single-clock WAAPI story. A click keeps a loop playing until the next click.</p>
       </div>
       <nav class="lab-nav" aria-label="Lab navigation">
         <a href="../">Home</a>
@@ -119,29 +114,13 @@
       slot.className = "lab-slot";
       slot.dataset.fxSlot = key;
 
-      if (story.style === "ink") {
-        const svg = document.createElementNS(SVG_NS, "svg");
-        svg.setAttribute("viewBox", "0 0 1448 1086");
-        svg.setAttribute("aria-hidden", "true");
-        const use = document.createElementNS(SVG_NS, "use");
-        use.setAttribute("href", `../styles/command-space-ink/${story.src}#ink`);
-        svg.append(use);
-        slot.append(svg);
-      } else if (story.style === "filled") {
-        const txt = await (await fetch(`../styles/command-space-filled/${story.src}`)).text();
-        const doc = new DOMParser().parseFromString(txt, "image/svg+xml");
-        const svg = document.importNode(doc.documentElement, true);
-        svg.setAttribute("aria-hidden", "true");
-        slot.append(svg);
-      } else {
-        const txt = await (await fetch(`../styles/interface-studies/${story.src}`)).text();
-        const doc = new DOMParser().parseFromString(txt, "image/svg+xml");
-        const svg = document.importNode(doc.documentElement, true);
-        svg.removeAttribute("width");
-        svg.removeAttribute("height");
-        svg.setAttribute("aria-hidden", "true");
-        slot.append(svg);
-      }
+      const svg = document.createElementNS(SVG_NS, "svg");
+      svg.setAttribute("viewBox", "0 0 1448 1086");
+      svg.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(SVG_NS, "use");
+      use.setAttribute("href", `../styles/ink-illustration/${story.src}#ink`);
+      svg.append(use);
+      slot.append(svg);
 
       const meta = document.createElement("figcaption");
       meta.className = "lab-meta";

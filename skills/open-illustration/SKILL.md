@@ -26,7 +26,7 @@ This unified skill combines durable structural craft from **Sutter Health Scout*
 | [Part B — Illustration Animation Guide](references/part-b-illustration-animation.md) | Selecting Restraint Tiers, authoring `animation/stories/*.mjs`, applying `SPRINGS`/C1 arcs/IK/occlusion masks, or judging filmstrips. |
 | [Evolutionary Feedback Loop & Evaluation Rubric](references/evolution-and-evaluation.md) | Running blind caption-free tests, scoring on the 5-axis rubric, attributing root causes, or updating the skill changelog. |
 
-Style & engine contracts: [Command Space Ink style guide](../../styles/command-space-ink/README.md), [Animation engine contract](../../animation/engine/README.md), and style-specific quickstarts ([command-space-illustrations](../command-space-illustrations/SKILL.md), [command-space-illustration-animation](../command-space-illustration-animation/SKILL.md)).
+Style & engine contracts: [Ink Illustration style guide](../../styles/ink-illustration/README.md), [Animation engine contract](../../animation/engine/README.md), and style-specific quickstarts ([ink-illustration](../ink-illustration/SKILL.md), [ink-illustration-animation](../ink-illustration-animation/SKILL.md)).
 
 ---
 
@@ -74,7 +74,7 @@ Follow this exact order (`analyze-ink-topology.mjs` enumerates `catalog.json`):
    ```
 2. Register in `styles/<style>/catalog.json`, `styles/<style>/provenance.json` (SHA-256 digests + **scene-specific** review notes — zero boilerplate), and, for an ink scene, `illustrationCatalog` in `src/ink-core.ts`. Do not run `npm run build` yet: it needs step 4.
 3. Run `node scripts/analyze-ink-topology.mjs <name>` to emit `animation/topology/<name>.json` and `.local/rig-maps/<name>-map.png`.
-4. For an ink scene, write the story (Part B), run `node scripts/build-animation-manifests.mjs`, and add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/command-space-ink/guide.json`. Then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify` in this order. Without the guide entry the build stops with `TS2741` in `src/ink-guide-data.ts`. The repository's [CONTRIBUTING.md](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) has the full list.
+4. For an ink scene, write the story (Part B), run `node scripts/build-animation-manifests.mjs`, and add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/ink-illustration/guide.json`. Then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify` in this order. Without the guide entry the build stops with `TS2741` in `src/ink-guide-data.ts`. The repository's [CONTRIBUTING.md](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) has the full list.
 5. `test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected counts dynamically from `catalog.json` + archive folders; keep human-facing totals in `index.html` and `README.md` in sync (pass `--allow-partial` only for intermediate Part A builds before Part B stories exist).
 
 ---

@@ -11,7 +11,7 @@ Tested means that a person or a script ran it on the code of commit `f884c77`, o
 | Node.js 26.8.2 (Homebrew) | Tested | The same |
 | React 19.2.4 | Tested | The test suite, and the archive with React installed |
 | React 18.3.1 | Tested once by hand, not in the test suite | Server render, hydration in strict mode, and a scene change at rest and during playback, for all five deliveries |
-| No React | Tested | `./catalog`, `./html`, `./email` and `./animation/lazy` load; only `./react` and `./react/filled` need it |
+| No React | Tested | `./catalog`, `./html`, `./email` and `./animation/lazy` load; only `./react` needs it |
 | TypeScript 5.9.3, strict, `NodeNext` | Tested | A consumer written for 0.1, one for 0.2, and the README examples |
 | Vite 7.0.6, esbuild 0.28.1 | Tested once by hand | The hover example with `storyLoader` and the React example of [Motion](MOTION.md#play-one-scene) play from the built files |
 | Other bundlers, Next.js, Vue, Svelte, CommonJS `require` | **Not tested** | |
@@ -29,7 +29,7 @@ Tested means that a person or a script ran it on the code of commit `f884c77`, o
 | Paper | **Not tested**. PDF files were made and opened on macOS | Not used |
 | No JavaScript | Tested in Chromium | Nothing plays |
 
-The code needs ES modules, the Web Animations API, CSS `mask-image` and `aspect-ratio`. The filled archive also needs `oklch(from …)`.
+The code needs ES modules, the Web Animations API, CSS `mask-image` and `aspect-ratio`.
 
 Whether every browser refetches a failed external `<use href>` file after a React `retryKey` remount is unverified across engines; use `delivery="picture"` or `"img"` for retryable art, and preload `load-error` / `offline` art with the same delivery before a failure occurs.
 

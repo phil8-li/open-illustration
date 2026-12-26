@@ -90,7 +90,6 @@
   --footer-line: rgb(245 241 232 / 0.14);
   --footer-line-strong: rgb(245 241 232 / 0.24);
   --cmd-bg: #eae4d8;
-  --study-bg: #f5f5f7;
   --polarity-light-bg: #fbf9f5;
   --polarity-light-ink: #191816;
   --polarity-dark-bg: #191816;
@@ -98,18 +97,6 @@
   --shadow-pill: 0 10px 28px rgb(20 18 16 / 0.16);
   --shadow-inspector: 0 14px 36px rgb(25 24 22 / 0.16);
   --add: #274a32;
-
-  /* Filled archive theme ink swatch presets (Light) */
-  --swatch-vermilion: #e65c00;
-  --swatch-forest: #33563e;
-  --swatch-slate: #2f4860;
-  --swatch-indigo: #3b4999;
-  --swatch-ochre: #7c5318;
-  --swatch-teal: #1f5c5b;
-
-  /* Filled SVG theme bridge */
-  --workspace-theme-color: var(--swatch-vermilion);
-  --sem-background-inverse: var(--text);
 }
 
 html[data-theme="dark"] {
@@ -151,7 +138,6 @@ html[data-theme="dark"] {
   --footer-line: rgb(245 241 232 / 0.14);
   --footer-line-strong: rgb(245 241 232 / 0.24);
   --cmd-bg: #141210;
-  --study-bg: #f5f5f7;
   --polarity-light-bg: #fbf9f5;
   --polarity-light-ink: #191816;
   --polarity-dark-bg: #191816;
@@ -159,13 +145,6 @@ html[data-theme="dark"] {
   --shadow-pill: 0 12px 32px rgb(0 0 0 / 0.45);
   --shadow-inspector: 0 16px 42px rgb(0 0 0 / 0.5);
   --add: #8cc79c;
-
-  --swatch-vermilion: #f27a2e;
-  --swatch-forest: #78b38c;
-  --swatch-slate: #84a9cc;
-  --swatch-indigo: #8fa0f0;
-  --swatch-ochre: #d4a862;
-  --swatch-teal: #73b8b5;
 }
 
 @media (prefers-contrast: more) {
@@ -964,33 +943,6 @@ select:focus-visible,
   flex: 0 1 auto;
 }
 
-.format-field {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.format-field label {
-  font-size: 0.8125rem;
-  color: var(--text-3);
-  white-space: nowrap;
-}
-
-.format-select {
-  min-height: 40px;
-  max-width: 100%;
-  min-width: 0;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background-color: var(--surface);
-  color: var(--text);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
 .search-field {
   position: relative;
   display: inline-flex;
@@ -1341,89 +1293,6 @@ select:focus-visible,
   color: var(--text-3);
 }
 
-/* Filled theme-color swatch toolbar */
-.swatch-bar {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.swatch-bar-label {
-  font-size: 0.8125rem;
-  color: var(--text-3);
-}
-
-.swatches {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.swatch-btn {
-  appearance: none;
-  position: relative;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 2px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  background-color: var(--swatch-color, var(--accent));
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: transform 120ms var(--ease-out), border-color 140ms var(--ease-hover);
-}
-
-.swatch-btn[aria-pressed="true"] {
-  border-color: var(--text);
-  box-shadow: 0 0 0 2px var(--bg) inset;
-}
-
-.swatch-btn:active {
-  transform: scale(0.92);
-}
-
-.swatch-btn[data-ink="vermilion"] { --swatch-color: var(--swatch-vermilion); }
-.swatch-btn[data-ink="forest"] { --swatch-color: var(--swatch-forest); }
-.swatch-btn[data-ink="slate"] { --swatch-color: var(--swatch-slate); }
-.swatch-btn[data-ink="indigo"] { --swatch-color: var(--swatch-indigo); }
-.swatch-btn[data-ink="ochre"] { --swatch-color: var(--swatch-ochre); }
-.swatch-btn[data-ink="teal"] { --swatch-color: var(--swatch-teal); }
-
-.color-picker-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 10px 0 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  background-color: var(--surface);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-2);
-}
-
-.color-picker-input {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  cursor: pointer;
-}
-
-.color-picker-input::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-
-.color-picker-input::-webkit-color-swatch {
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-}
-
 .subgroup {
   margin-top: 26px;
 }
@@ -1467,10 +1336,6 @@ select:focus-visible,
   grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
 }
 
-.gallery--study {
-  display: block;
-}
-
 /* Specimen cards — clean flat hairline on archival surface, zero shadow/gradient behind art */
 .card {
   position: relative;
@@ -1504,13 +1369,10 @@ select:focus-visible,
   outline-offset: 2px;
 }
 
-.card--study {
-  width: 100%;
-  max-width: 560px;
-  min-width: 0;
-}
-
+/* Above the title button, which covers the whole card: a click on the artwork plays it, one beside it opens the inspector */
 .fx-slot {
+  position: relative;
+  z-index: 2;
   width: 100%;
   aspect-ratio: 4 / 3;
   padding: 20px;
@@ -1522,6 +1384,8 @@ select:focus-visible,
   background-color: transparent;
   flex: 0 0 auto;
   overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .fx-slot > svg {
@@ -1606,21 +1470,13 @@ html.js-ready .footer-specimen-slot > noscript {
   }
 }
 
-.card[data-format="study"] .fx-slot {
-  aspect-ratio: 16 / 9;
-  padding: 0;
-  background-color: var(--study-bg);
-  border-bottom: 1px solid var(--line);
-}
-
 /* Actual-size optical review mode */
 body[data-scale="actual"] .card[data-format="micro-spot"] .fx-slot > svg {
   width: 64px;
   height: 48px;
 }
 
-body[data-scale="actual"] .card[data-format="compact"] .fx-slot > svg,
-body[data-scale="actual"] .card[data-format="filled"] .fx-slot > svg {
+body[data-scale="actual"] .card[data-format="compact"] .fx-slot > svg {
   width: min(224px, 100%);
   height: auto;
   max-height: 168px;
@@ -1653,10 +1509,6 @@ body[data-review="blind"] .card-title-btn {
   flex: 1 1 auto;
   min-width: 0;
   padding: 0 14px 12px;
-}
-
-.card[data-format="study"] figcaption {
-  padding-top: 12px;
 }
 
 .card-head {
@@ -1760,7 +1612,7 @@ body[data-review="blind"] .card-title-btn {
 }
 
 /* ==========================================================================
- * 3. Style Families & Single-Clock Engine (#families) — Editorial split
+ * 3. Optical Sizes & Single-Clock Engine (#families) — Editorial split
  * ========================================================================== */
 .families {
   border-top: 1px solid var(--line);
@@ -1870,16 +1722,22 @@ body[data-review="blind"] .card-title-btn {
   transition: opacity 200ms var(--ease-out);
 }
 
-.family-art[data-kind="study"] {
-  padding: 0;
-  background-color: var(--study-bg);
-}
-
 .family-art > svg {
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
+}
+
+/* Each optical size shows at the size that it was drawn for */
+.family-art[data-format="micro-spot"] > svg {
+  width: 64px;
+  height: 48px;
+}
+
+.family-art[data-format="compact"] > svg {
+  width: min(224px, 100%);
+  height: auto;
 }
 
 .family-specs {
@@ -3018,7 +2876,6 @@ body[data-review="blind"] .card-title-btn {
   .family-row-title,
   .family-art,
   .skip-link,
-  .swatch-btn,
   .copy-btn,
   .slot-retry-btn {
     transition: none;
@@ -3026,8 +2883,7 @@ body[data-review="blind"] .card-title-btn {
 }
 
 @media (pointer: coarse) {
-  .search-input,
-  .format-select {
+  .search-input {
     font-size: 1rem;
   }
 

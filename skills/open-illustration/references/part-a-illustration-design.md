@@ -18,7 +18,7 @@ This guide defines the enforceable visual grammar, cross-domain anti-repetition 
 - **Potrace parameters (`scripts/vectorize-ink.mjs`):** Potrace 2.1.8 (`threshold: 144`, `blackOnWhite: true`, `turdSize: 2`, `turnPolicy: TURNPOLICY_MINORITY`, `alphaMax: 1`, `optCurve: true`, `optTolerance: 0.15`) from flattened grayscale PNG.
   - **Command caveat:** Always pass explicit `<input.png> <output.svg>` arguments:
     ```sh
-    npm run trace -- styles/command-space-ink/artwork/<name>-v1.png styles/command-space-ink/artwork/<name>-v1.svg
+    npm run trace -- styles/ink-illustration/artwork/<name>-v1.png styles/ink-illustration/artwork/<name>-v1.svg
     ```
     Do **not** run legacy `--all`, which only scans `-v1.png` filenames and misses newer `-v2.png` masters.
 - **Lossless island topology (`scripts/analyze-ink-topology.mjs`):** Decomposes the compound `evenodd` path into atomic ink islands (even-depth outer contours paired with direct odd-depth holes) preserving 100% of subpaths with `sharp` raster parity `diffRatio <= 0.002` at `724 × 543`.
@@ -111,11 +111,11 @@ Authoring resolution is always `1448 × 1086`, with optical density matched to t
 
 ## 7. Cross-Domain Scalability & Anti-Repetition Matrix
 
-As a catalog grows beyond one product into diverse domains (productivity, publishing, legal, healthcare, finance, engineering, education), naive prompting collapses into repeated visual tropes (as happened in legacy Command Space: 8/15 non-canvas cuffed hands and 5/5 4-legged desks). Prevent collapse with four mandatory controls:
+As a catalog grows beyond one product into diverse domains (productivity, publishing, legal, healthcare, finance, engineering, education), naive prompting collapses into repeated visual tropes (as happened in the first Ink Illustration scenes: 8/15 non-canvas cuffed hands and 5/5 4-legged desks). Prevent collapse with four mandatory controls:
 
 ### Control 1 — Five Actor Archetypes, Portfolio Targets vs. Incremental Gates
 
-To prevent visual collapse without retroactively breaking the existing Command Space catalog (whose 15 legacy non-canvas scenes sit at `8/15 = 53%` hands-only), separate **Long-Run Portfolio Targets** from the **Hard Incremental Commissioning Gate**:
+To prevent visual collapse without retroactively breaking the existing catalog (whose 15 legacy non-canvas scenes sit at `8/15 = 53%` hands-only), separate **Long-Run Portfolio Targets** from the **Hard Incremental Commissioning Gate**:
 
 - **Denominator:** All **non-canvas scenes** (`micro-spot` + `compact`) in the active style catalog.
 - **Grandfathered legacy baseline:** Existing legacy masters (`A01–A20`) are grandfathered; do not fail existing catalog compliance retroactively.
@@ -205,5 +205,5 @@ Follow this exact order (topology generation enumerates `catalog.json`):
 5. **Generate lossless topology:** Run `node scripts/analyze-ink-topology.mjs` (reads every entry in `catalog.json`, writes `animation/topology/<name>.json` and `.local/rig-maps/<name>-map.png`).
 6. **Author story & keep specimen/doc counts in sync when expanding the catalog:**
    - Author `styles/<style>/animation/stories/<name>.mjs` and rebuild manifests via `node scripts/build-animation-manifests.mjs` (or pass `--allow-partial` during intermediate Part A checkpoints before Part B stories exist).
-   - For an ink scene, add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/command-space-ink/guide.json`, then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify` in this order.
+   - For an ink scene, add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/ink-illustration/guide.json`, then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify` in this order.
    - **Dynamic inventory verification:** `test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected total and per-style counts dynamically from `catalog.json` and archive folders — no hardcoded count edits are needed in tests. Keep human-facing gallery/documentation totals in `index.html` and `README.md` updated when adding new scenes, then verify `npm test` passes cleanly.

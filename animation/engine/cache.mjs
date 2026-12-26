@@ -1,4 +1,4 @@
-/** Entries that a cache holds. The package has 28 scenes. */
+/** Entries that a cache holds. The package has 30 scenes. */
 export const CACHE_LIMIT = 64;
 
 /** The promise of `load()`, once for each key. A failed load is forgotten. A full cache drops what was used longest ago. */

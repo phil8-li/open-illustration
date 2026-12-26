@@ -9,7 +9,6 @@ import { formatOf, maskImages, pictureSources, type IllustrationHtmlOptions } fr
 
 export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-core.js"
 export type { MicroSpotAction, IllustrationName, IllustrationRef, IllustrationSize } from "./ink-core.js"
-// `LegacyIllustration` stays on ./react/filled, so an ink scene does not load the archived artwork.
 
 /** Shared by loaded art and account-data placeholders. Artwork never shifts the host. */
 function frameStyle(size: IllustrationSize, maxWidth: number = illustrationWidths[size]): CSSProperties {

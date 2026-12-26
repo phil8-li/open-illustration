@@ -3,7 +3,7 @@
  * Single-source AEO & SEO generator for Open Illustration (zero external deps).
  *
  * Reads tools/entity.json, animation/manifest.json,
- * styles/command-space-ink/catalog.json, and index.html, and generates:
+ * styles/ink-illustration/catalog.json, and index.html, and generates:
  *   - index.html JSON-LD @graph between <!-- AEO:JSONLD:START --> and <!-- AEO:JSONLD:END -->
  *   - index.html static no-JS catalog between <!-- AEO:NOSCRIPT:START --> and <!-- AEO:NOSCRIPT:END -->
  *   - index.md
@@ -28,7 +28,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
 const ENTITY_PATH = path.join(HERE, "entity.json");
 const INDEX_PATH = path.join(ROOT, "index.html");
-const CATALOG_PATH = path.join(ROOT, "styles", "command-space-ink", "catalog.json");
+const CATALOG_PATH = path.join(ROOT, "styles", "ink-illustration", "catalog.json");
 const MANIFEST_PATH = path.join(ROOT, "animation", "manifest.json");
 const LAB_PATH = path.join(ROOT, "animation", "lab.html");
 const CHECK_MODE = process.argv.includes("--check");
@@ -121,7 +121,7 @@ function replaceBlock(html, startMark, endMark, replacement, label) {
   return html.slice(0, startIdx) + replacement + html.slice(endIdx + endMark.length);
 }
 
-function collectScenes(entity, inkCatalog, manifest) {
+function collectScenes(inkCatalog, manifest) {
   const storiesByKey = new Map(manifest.stories.map((s) => [s.key, s]));
   const inkOrder = ["micro-spot", "compact", "canvas"];
   const ink = [];
@@ -137,12 +137,11 @@ function collectScenes(entity, inkCatalog, manifest) {
         id: asset.id,
         key,
         name,
-        family: "Command Space Ink",
         format,
         title: asset.title,
         description: asset.description,
-        svgRel: `./styles/command-space-ink/${asset.src}`,
-        pngRel: `./styles/command-space-ink/${asset.rasterSrc}`,
+        svgRel: `./styles/ink-illustration/${asset.src}`,
+        pngRel: `./styles/ink-illustration/${asset.rasterSrc}`,
         rung: story?.rung ?? 1,
         holds: Boolean(story?.holds),
         duration: story?.duration ?? 0,
@@ -150,44 +149,7 @@ function collectScenes(entity, inkCatalog, manifest) {
       });
     }
   }
-  const filled = entity.filledItems.map((item) => {
-    const key = `filled/${item.name}`;
-    const story = storiesByKey.get(key);
-    return {
-      id: item.id,
-      key,
-      name: item.name,
-      family: "Command Space Filled",
-      format: "filled",
-      title: item.title,
-      description: item.description,
-      svgRel: `./styles/command-space-filled/${item.src}`,
-      pngRel: null,
-      rung: story?.rung ?? 1,
-      holds: Boolean(story?.holds),
-      duration: story?.duration ?? 0,
-      beats: story?.beats?.length ?? 0,
-    };
-  });
-  const s = entity.studyItem;
-  const sKey = `study/${s.name}`;
-  const sStory = storiesByKey.get(sKey);
-  const study = {
-    id: s.id,
-    key: sKey,
-    name: s.name,
-    family: "Interface studies",
-    format: "study",
-    title: s.title,
-    description: s.description,
-    svgRel: `./styles/interface-studies/${s.src}`,
-    pngRel: null,
-    rung: sStory?.rung ?? 1,
-    holds: Boolean(sStory?.holds),
-    duration: sStory?.duration ?? 0,
-    beats: sStory?.beats?.length ?? 0,
-  };
-  return { ink, filled, study, all: [...ink, ...filled, study] };
+  return ink;
 }
 
 function buildCoreGraphNodes(entity, dateModified) {
@@ -290,19 +252,15 @@ function buildHomeJsonLd(html, entity, dateModified) {
 
 function buildNoscriptCatalog(scenes, c) {
   const groups = [
-    { label: "Micro-spot", items: scenes.ink.filter((x) => x.format === "micro-spot") },
-    { label: "Compact", items: scenes.ink.filter((x) => x.format === "compact") },
-    { label: "Canvas", items: scenes.ink.filter((x) => x.format === "canvas") },
-    { label: "Command Space Filled archive", items: scenes.filled },
-    { label: "Interface studies", items: [scenes.study] },
+    { label: "Micro-spot", items: scenes.filter((x) => x.format === "micro-spot") },
+    { label: "Compact", items: scenes.filter((x) => x.format === "compact") },
+    { label: "Canvas", items: scenes.filter((x) => x.format === "canvas") },
   ];
 
   const rows = [];
   for (const g of groups) {
     for (const item of g.items) {
-      const files = item.pngRel
-        ? `<a href="${escapeHtml(item.svgRel)}">SVG</a> · <a href="${escapeHtml(item.pngRel)}">PNG</a>`
-        : `<a href="${escapeHtml(item.svgRel)}">SVG</a>`;
+      const files = `<a href="${escapeHtml(item.svgRel)}">SVG</a> · <a href="${escapeHtml(item.pngRel)}">PNG</a>`;
       rows.push(
         `                <tr><th scope="row">${escapeHtml(item.id)}</th><td>${escapeHtml(g.label)}</td><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.description)}</td><td>${escapeHtml(item.format)}</td><td>${item.duration} ms</td><td>${files}</td></tr>`
       );
@@ -315,14 +273,12 @@ function buildNoscriptCatalog(scenes, c) {
     `          <p class="browse-status">`,
     `            JavaScript is turned off. All ${c.totalScenes} illustrations are listed below with direct static file links (or read the`,
     `            <a href="./index.md">Markdown mirror</a>,`,
-    `            <a href="./styles/command-space-ink/catalog.json">Ink catalog JSON</a>,`,
-    `            <a href="./animation/manifest.json">animation manifest JSON</a>,`,
-    `            <a href="https://github.com/phil8-li/open-illustration/blob/main/styles/command-space-filled/README.md">Filled archive notes</a>, or`,
-    `            <a href="https://github.com/phil8-li/open-illustration/blob/main/styles/interface-studies/README.md">Interface study notes</a>).`,
+    `            <a href="./styles/ink-illustration/catalog.json">catalog JSON</a>, or`,
+    `            <a href="./animation/manifest.json">animation manifest JSON</a>).`,
     `          </p>`,
     `          <div>`,
     `            <table>`,
-    `              <caption>Complete ${c.totalScenes}-scene Open Illustration catalog (Micro-spot ${c.inkMicroSpot}, Compact ${c.inkCompact}, Canvas ${c.inkCanvas}, Filled archive ${c.filledScenes}, Interface study ${c.studyScenes})</caption>`,
+    `              <caption>Complete ${c.totalScenes}-scene Open Illustration catalog (Micro-spot ${c.inkMicroSpot}, Compact ${c.inkCompact}, Canvas ${c.inkCanvas})</caption>`,
     `              <thead>`,
     `                <tr><th scope="col">ID</th><th scope="col">Group</th><th scope="col">Title</th><th scope="col">Description</th><th scope="col">Format</th><th scope="col">Duration</th><th scope="col">Files</th></tr>`,
     `              </thead>`,
@@ -389,19 +345,17 @@ function buildIndexMd(entity, scenes, dateModified) {
     `- **Animation lab:** [${entity.labUrl}](${entity.labUrl})`,
     `- **Last updated:** ${dateModified}`,
     "",
-    "## Three families on one single-clock engine",
+    "## One ink style in three optical sizes",
     "",
-    "Every scene mounts unmodified static SVG markup at rest, waits 50 ms on pointer hover, and drives transforms and reveal clips from one authoritative timeline that restores exact rest on leave.",
+    "Ink Illustration is one drawing system. The brush stays bold at every size, and the amount of detail follows the space. Every scene rests as an unmodified static SVG, plays on hover or click from one timeline, and returns to exact rest. The source canvas is always 1448 x 1086 (4:3), and the color is `currentColor`.",
     "",
-    "| Family | Status | Count | Formats | Canvas | Color model |",
-    "| --- | --- | --- | --- | --- | --- |",
-    ...entity.families.map(
-      (f) => `| ${f.name} | ${f.status} | ${f.count} | ${f.formats} | ${f.canvas} | ${f.colorModel} |`
-    ),
+    "| Optical size | Scenes | Frame | Typical `size` | Use |",
+    "| --- | --- | --- | --- | --- |",
+    ...entity.opticalSizes.map((o) => `| ${o.name} | ${o.count} | ${o.frame} | ${o.tokens} | ${o.use} |`),
     "",
     "## Verified repository counts",
     "",
-    `- **${c.totalScenes}** editable scenes with animated stories (${c.inkScenes} Ink, ${c.filledScenes} Filled archive, ${c.studyScenes} Interface study)`,
+    `- **${c.totalScenes}** editable scenes with animated stories (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas)`,
     `- **${c.inkPngMasters}** matching 1448 x 1086 PNG masters with SHA-256 provenance`,
     `- **${c.topologyMaps}** lossless ink topology maps (${c.totalSubpaths.toLocaleString("en-US")} subpaths, ${c.totalIslands.toLocaleString("en-US")} islands)`,
     `- **${c.timelineBeats}** animation beats across ${c.minDurationMs.toLocaleString("en-US")} to ${c.maxDurationMs.toLocaleString("en-US")} ms (${c.rung1Stories} Rung 1, ${c.rung2Stories} Rung 2; ${c.heldStories} held, ${c.oneShotStories} one-shot)`,
@@ -412,7 +366,7 @@ function buildIndexMd(entity, scenes, dateModified) {
     "",
     "| ID | Key | Format | Title | Description | Rung | Holds | Duration | Beats |",
     "| --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |",
-    ...scenes.all.map(
+    ...scenes.map(
       (s) =>
         `| ${s.id} | \`${s.key}\` | ${s.format} | ${s.title} | ${s.description} | R${s.rung} | ${s.holds ? "Yes" : "No"} | ${s.duration} ms | ${s.beats} |`
     ),
@@ -426,7 +380,7 @@ function buildIndexMd(entity, scenes, dateModified) {
         `- **[\`${sk.name}\`](${entity.codeRepository}/blob/main/${sk.path})** (${sk.version === "Bundled" ? "" : `v${sk.version}, `}${sk.files} ${sk.files === 1 ? "file" : "files"}, MIT): ${sk.scope}.`
     ),
     "",
-    `${entity.attributionNote} Skill references discuss established editorial illustration and animation lineage for structural study only, with no third-party endorsement.`,
+    `Skill references discuss established editorial illustration and animation lineage for structural study only, with no third-party endorsement.`,
     "",
     "## Install or run locally",
     "",
@@ -442,14 +396,6 @@ function buildIndexMd(entity, scenes, dateModified) {
     'import { Illustration } from "@phil8-li/open-illustration/react";',
     "",
     '<Illustration name="welcome" assetBase="/illustrations" />',
-    "```",
-    "",
-    "Render an archived filled color composition in React (set `--workspace-theme-color` on an ancestor):",
-    "",
-    "```tsx",
-    'import { LegacyIllustration } from "@phil8-li/open-illustration/react/filled";',
-    "",
-    '<LegacyIllustration name="welcome" size="spot" />',
     "```",
     "",
     "Clone and run locally:",
@@ -476,7 +422,7 @@ function buildIndexMd(entity, scenes, dateModified) {
     `- [LLM index (llms.txt)](${entity.url}llms.txt)`,
     `- [License (MIT)](${entity.url}LICENSE)`,
     "",
-    `${entity.copyright}. ${entity.attributionNote}`,
+    `${entity.copyright}.`,
     "",
   ];
   return lines.join("\n");
@@ -507,8 +453,8 @@ function buildSetupMd(entity, dateModified) {
     "python3 --version # optional: for local HTTP preview (or use node serve.mjs)",
     "```",
     "",
-    "- **React 18+** is an optional peer dependency, needed only if you import `./react` or `./react/filled`.",
-    "- **Same-origin HTTP server** is required in the browser because Ink SVGs use `<use href=\"...#ink\"/>` and the animation engine uses `fetch()`. Opening HTML via `file://` will fail.",
+    "- **React 18+** is an optional peer dependency, needed only if you import `./react`.",
+    "- **Same-origin HTTP server** is required in the browser because the SVGs use `<use href=\"...#ink\"/>` and the animation engine uses `fetch()`. Opening HTML via `file://` will fail.",
     "",
     "## 2. Install the package or clone the repository",
     "",
@@ -539,12 +485,12 @@ function buildSetupMd(entity, dateModified) {
     "",
     "## 3. Serve static SVG files from a same-origin path (Option A)",
     "",
-    "Copy the Ink SVGs and their smaller variants from `node_modules` into your app's public static directory (replace `public` with your framework's static folder):",
+    "Copy the SVGs and their smaller variants from `node_modules` into your app's public static directory (replace `public` with your framework's static folder):",
     "",
     "```sh",
     "mkdir -p public/illustrations",
-    "cp node_modules/@phil8-li/open-illustration/styles/command-space-ink/artwork/*.svg public/illustrations/",
-    "cp -R node_modules/@phil8-li/open-illustration/styles/command-space-ink/variants public/illustrations/",
+    "cp node_modules/@phil8-li/open-illustration/styles/ink-illustration/artwork/*.svg public/illustrations/",
+    "cp -R node_modules/@phil8-li/open-illustration/styles/ink-illustration/variants public/illustrations/",
     "```",
     "",
     "`delivery: \"mask\"`, `\"picture\"`, `\"img\"`, `\"svg-optimized\"` and email read the `variants` folder. The default `\"svg\"` reads the SVG files. Do not serve the 1448 x 1086 PNG masters in `artwork/` by default: they are opaque and up to 665 KB.",
@@ -561,7 +507,7 @@ function buildSetupMd(entity, dateModified) {
     "",
     "Use `aria-hidden=\"true\"` for decorative illustrations. Pass a descriptive `role=\"img\"` and `aria-label=\"...\"` when the illustration carries standalone meaning.",
     "",
-    "### React (Command Space Ink)",
+    "### React",
     "",
     "```tsx",
     'import { Illustration, MicroSpotIllustration } from "@phil8-li/open-illustration/react";',
@@ -576,25 +522,9 @@ function buildSetupMd(entity, dateModified) {
     "}",
     "```",
     "",
-    "Valid Ink `size` tokens: `micro-spot` (64 px, micro-spot assets only), `inline` (112 px), `compact` (160 px), `spot` (224 px default), `hero` (400 px), `canvas` (520 px). `Illustration` applies `color: var(--foreground)` automatically. `mask` downloads 4.5 KB for this scene instead of 31 KB. Leave it out on pages that people print or save as a PDF on macOS.",
+    "Valid `size` tokens: `micro-spot` (64 px, micro-spot assets only), `inline` (112 px), `compact` (160 px), `spot` (224 px default), `hero` (400 px), `canvas` (520 px). `Illustration` applies `color: var(--foreground)` automatically. `mask` downloads 4.5 KB for this scene instead of 31 KB. Leave it out on pages that people print or save as a PDF on macOS.",
     "",
-    "### React (archived Command Space Filled)",
-    "",
-    "```tsx",
-    'import { LegacyIllustration } from "@phil8-li/open-illustration/react/filled";',
-    "",
-    "export function LegacyWelcome() {",
-    "  return (",
-    '    <div style={{ "--workspace-theme-color": "#33563e" } as React.CSSProperties}>',
-    '      <LegacyIllustration name="welcome" size="spot" />',
-    "    </div>",
-    "  );",
-    "}",
-    "```",
-    "",
-    "Archived Filled names: `welcome`, `first-project`, `artifacts`, `team`. Valid sizes: `compact` (160 px), `spot` (224 px), `hero` (400 px). Note that standalone SVGs in `styles/command-space-filled/archive/*.svg` require `--workspace-theme-color` or `--sem-background-inverse` to be defined on a parent because they omit a fallback hex color.",
-    "",
-    "### Hover animation",
+    "### Hover and click animation",
     "",
     "The player loads files when a pointer arrives, so serve the folders `styles/` and `animation/`:",
     "",
@@ -621,11 +551,11 @@ function buildSetupMd(entity, dateModified) {
     "```js",
     'import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animation/lazy";',
     "",
-    'const storyLoader = () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs");',
+    'const storyLoader = () => import("@phil8-li/open-illustration/styles/ink-illustration/animation/stories/welcome.mjs");',
     'attachIllustrationAnimation(host, slot, "ink/welcome", { baseUrl: "/open-illustration", storyLoader });',
     "```",
     "",
-    "Call `detach()` when the element goes away. The scene starts after the pointer rests for 50 ms. Touch does not start it. A scene that holds its last pose goes back at 1.4x speed when the pointer leaves. Nothing loads or plays with `prefers-reduced-motion: reduce`.",
+    "Call `detach()` when the element goes away. The scene starts after the pointer rests for 50 ms, and on a click or a tap. The next click brings it to rest. Set `clickToReplay: false` for hover only. A story with `loop: true` repeats while the pointer stays or after a click. A scene that holds its last pose goes back at 1.4x speed when the pointer leaves. Nothing loads or plays with `prefers-reduced-motion: reduce`.",
     "",
     "## 5. Optional: load the bundled AI agent skills",
     "",
@@ -644,7 +574,7 @@ function buildSetupMd(entity, dateModified) {
     "For an installed package (Option A):",
     "",
     "```sh",
-    "node -e 'const fs=require(\"node:fs\"); const c=JSON.parse(fs.readFileSync(\"node_modules/@phil8-li/open-illustration/styles/command-space-ink/catalog.json\",\"utf8\")); const m=JSON.parse(fs.readFileSync(\"node_modules/@phil8-li/open-illustration/animation/manifest.json\",\"utf8\")); console.log({ink:Object.keys(c).length,stories:m.count,reactDist:fs.existsSync(\"node_modules/@phil8-li/open-illustration/dist/ink.js\")});'",
+    "node -e 'const fs=require(\"node:fs\"); const c=JSON.parse(fs.readFileSync(\"node_modules/@phil8-li/open-illustration/styles/ink-illustration/catalog.json\",\"utf8\")); const m=JSON.parse(fs.readFileSync(\"node_modules/@phil8-li/open-illustration/animation/manifest.json\",\"utf8\")); console.log({ink:Object.keys(c).length,stories:m.count,reactDist:fs.existsSync(\"node_modules/@phil8-li/open-illustration/dist/ink.js\")});'",
     "```",
     "",
     `Expected output: \`{ ink: ${c.inkScenes}, stories: ${c.animatedStories}, reactDist: true }\`. Also confirm \`public/illustrations/welcome-v3.svg\` exists if you copied static assets.`,
@@ -664,7 +594,6 @@ function buildSetupMd(entity, dateModified) {
     `- **\`npm error 404\` for \`@phil8-li/open-illustration\`:** The package is not published on npmjs.org. Use the full \`https://codeload.github.com/phil8-li/open-illustration/tar.gz/${entity.pinnedCommit}\` URL instead.`,
     "- **Blank SVG when opening an HTML file directly:** `<use href=\"...#ink\"/>` is blocked over `file://` due to browser origin rules. Serve over `http://127.0.0.1` or `http://localhost`.",
     "- **Ink SVG appears invisible or wrong color in React:** `Illustration` sets `color: var(--foreground)`. Define `--foreground` on `:root` or a parent element.",
-    "- **Standalone Filled archive SVG looks missing or transparent:** Define `--workspace-theme-color` (or `--sem-background-inverse`) on a parent element; archive SVGs use CSS Color 5 `oklch(from ...)` with no fallback hex.",
     `- **\`ERR_MODULE_NOT_FOUND: Cannot find package 'react'\` during \`npm test\`:** Run \`npm ci\` first (most tests have zero deps; React renderer tests import \`react\`).`,
     "- **`verify-animations.mjs` reports missing `playwright-core`:** `playwright-core` is intentionally omitted from `devDependencies`. Install it separately or pass `PLAYWRIGHT_CORE_PATH=/path/to/playwright-core`.",
     "- **Anything else:** Stop and show the user the exact failing command and its last lines of stderr. Do not guess alternative package names or unverified APIs.",
@@ -688,7 +617,7 @@ function buildLlmsTxt(entity) {
     "",
     `> ${entity.description}`,
     "",
-    `Created by [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`). ${entity.licenseName} License. ${entity.attributionNote}`,
+    `Created by [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`). ${entity.licenseName} License.`,
     "",
     "## Start here",
     "",
@@ -696,27 +625,27 @@ function buildLlmsTxt(entity) {
     `- [Homepage mirror (index.md)](${entity.url}index.md): Flattened Markdown copy of the landing page, verified counts, complete ${c.totalScenes}-illustration catalog, skills, and install commands.`,
     `- [Compare tools and FAQ (compare/index.md)](${entity.url}compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.`,
     `- [Full single-file docs (llms-full.txt)](${entity.url}llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.`,
-    `- [Interactive specimen sheet](${entity.url}): Live ${c.totalScenes}-scene browser with hover playback, Story Inspector, theme toggle, and Filled swatch picker.`,
+    `- [Interactive specimen sheet](${entity.url}): Live ${c.totalScenes}-scene browser with hover and click playback, format tabs, Story Inspector, and theme toggle.`,
     `- [Animation lab](${entity.labUrl}): Deterministic ${c.totalScenes}-scene playback harness (?keys=...&theme=light|dark).`,
     "",
     "## Core verified facts",
     "",
     `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npmjs.org; install via \`${entity.installCommand}\`).`,
-    `- **Catalog:** ${c.totalScenes} editable SVG scenes — ${c.inkScenes} Command Space Ink (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas), ${c.filledScenes} archived Command Space Filled, ${c.studyScenes} Interface study.`,
+    `- **Catalog:** ${c.totalScenes} editable SVG scenes — ${c.inkScenes} Ink Illustration (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas).`,
     `- **Masters and topology:** ${c.inkPngMasters} PNG masters (1448 x 1086, SHA-256 verified) and ${c.topologyMaps} lossless topology JSON maps (${c.totalSubpaths.toLocaleString("en-US")} subpaths, ${c.totalIslands.toLocaleString("en-US")} islands).`,
-    `- **Animation engine:** ${c.animatedStories} interactive stories (${c.timelineBeats} beats, ${c.minDurationMs} to ${c.maxDurationMs} ms, ${c.heldStories} held, ${c.oneShotStories} one-shot); single-clock rAF + WAAPI; 50 ms hover intent; 1.4x reverse on leave; unmodified static SVG at rest; automatic \`prefers-reduced-motion\` pause.`,
-    `- **Theming:** Ink uses transparent \`currentColor\`; Filled derives shades/complements from \`--workspace-theme-color\` via CSS Color 5 \`oklch\`; Interface study uses fixed light \`#F5F5F7\`.`,
+    `- **Animation engine:** ${c.animatedStories} interactive stories (${c.timelineBeats} beats, ${c.minDurationMs} to ${c.maxDurationMs} ms, ${c.heldStories} held, ${c.oneShotStories} one-shot); single-clock rAF + WAAPI; plays on hover (50 ms intent) or click; 1.4x reverse on leave; unmodified static SVG at rest; automatic \`prefers-reduced-motion\` pause.`,
+    `- **Theming:** Transparent \`currentColor\` paths follow the text color of the page in light and dark themes.`,
     `- **Dependencies and footprint:** ${c.runtimeDependencies} runtime dependencies; optional \`react >= 18\`; \`node >= 24\` for build/test; ${c.packedSizeMb} packed (${c.unpackedSizeMb} unpacked, ${c.packedFiles} files).`,
     `- **Exports:** ${entity.exports.map((ex) => `\`${ex.subpath}\``).join(", ")} (no root \`"."\` export).`,
-    `- **Agent skills:** ${c.agentSkills} MIT Markdown skills (${c.skillFiles} files): \`open-illustration\` (v${entity.skillVersion}), \`command-space-illustrations\`, \`command-space-illustration-animation\`.`,
+    `- **Agent skills:** ${c.agentSkills} MIT Markdown skills (${c.skillFiles} files): \`open-illustration\` (v${entity.skillVersion}), \`ink-illustration\`, \`ink-illustration-animation\`.`,
     `- **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, Lottie, or Rive source files; no hosted CDN or API.`,
     "",
     "## Machine-readable site files",
     "",
     `- [Asset integrity ledger JSON](${entity.url}styles/integrity.json)`,
-    `- [Ink catalog JSON](${entity.url}styles/command-space-ink/catalog.json)`,
-    `- [Ink semantic guide JSON](${entity.url}styles/command-space-ink/guide.json)`,
-    `- [Ink provenance JSON (SHA-256)](${entity.url}styles/command-space-ink/provenance.json)`,
+    `- [Catalog JSON](${entity.url}styles/ink-illustration/catalog.json)`,
+    `- [Semantic guide JSON](${entity.url}styles/ink-illustration/guide.json)`,
+    `- [Provenance JSON (SHA-256)](${entity.url}styles/ink-illustration/provenance.json)`,
     `- [Animation manifest JSON](${entity.url}animation/manifest.json)`,
     `- [Sitemap](${entity.url}sitemap.xml)`,
     "",
@@ -725,12 +654,10 @@ function buildLlmsTxt(entity) {
     `- [GitHub repository (phil8-li/open-illustration)](${entity.codeRepository})`,
     `- [README](${entity.codeRepository}/blob/main/README.md)`,
     `- [Unified Open Illustration skill (v${entity.skillVersion})](${entity.codeRepository}/blob/main/skills/open-illustration/SKILL.md)`,
-    `- [Command Space Ink illustration skill](${entity.codeRepository}/blob/main/skills/command-space-illustrations/SKILL.md)`,
-    `- [Command Space Ink animation skill](${entity.codeRepository}/blob/main/skills/command-space-illustration-animation/SKILL.md)`,
+    `- [Ink Illustration drawing skill](${entity.codeRepository}/blob/main/skills/ink-illustration/SKILL.md)`,
+    `- [Ink Illustration animation skill](${entity.codeRepository}/blob/main/skills/ink-illustration-animation/SKILL.md)`,
     `- [Animation engine contract](${entity.codeRepository}/blob/main/animation/engine/README.md)`,
-    `- [Command Space Ink guide](${entity.codeRepository}/blob/main/styles/command-space-ink/README.md)`,
-    `- [Command Space Filled guide](${entity.codeRepository}/blob/main/styles/command-space-filled/README.md)`,
-    `- [Interface studies guide](${entity.codeRepository}/blob/main/styles/interface-studies/README.md)`,
+    `- [Ink Illustration style guide](${entity.codeRepository}/blob/main/styles/ink-illustration/README.md)`,
     ...[
       ["API reference", "API"], ["Motion", "MOTION"], ["Troubleshooting", "TROUBLESHOOTING"],
       ["Compatibility: what was tested and what was not", "COMPATIBILITY"], ["Performance", "PERFORMANCE"], ["Migration from 0.1", "MIGRATION"],
@@ -870,10 +797,10 @@ function buildCompareHtml(entity, dateModified) {
     )
     .join("\n");
 
-  const familyRows = entity.families
+  const sizeRows = entity.opticalSizes
     .map(
-      (f) =>
-        `            <tr>\n              <th scope="row">${escapeHtml(f.name)}</th>\n              <td>${escapeHtml(f.status)}</td>\n              <td>${escapeHtml(f.count)}</td>\n              <td>${escapeHtml(f.canvas)}</td>\n              <td>${escapeHtml(f.colorModel)}</td>\n              <td>${escapeHtml(f.stories)}</td>\n            </tr>`
+      (o) =>
+        `            <tr>\n              <th scope="row">${escapeHtml(o.name)}</th>\n              <td>${escapeHtml(o.count)}</td>\n              <td>${escapeHtml(o.frame)}</td>\n              <td>${escapeHtml(o.tokens)}</td>\n              <td>${escapeHtml(o.use)}</td>\n            </tr>`
     )
     .join("\n");
 
@@ -1413,7 +1340,7 @@ ${safeJson}
     <section class="band band-0 hero" aria-labelledby="page-title">
       <div class="wrap">
         <h1 id="page-title">Compare Open Illustration with peer SVG and animation tools</h1>
-        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.handle)}) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
+        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.handle)}) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="../#browse">Browse all ${entity.counts.totalScenes} scenes</a>
           <a class="btn btn-secondary" href="../setup.md">Setup for agents</a>
@@ -1476,26 +1403,25 @@ ${altHtml}
     <section class="band band-1" id="specs" aria-labelledby="h-specs">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="h-specs">Families, package exports, runtimes, and agent skills</h2>
+          <h2 id="h-specs">Optical sizes, package exports, runtimes, and agent skills</h2>
           <p class="section-summary">Install <code>${escapeHtml(entity.packageName)}</code> from its pinned GitHub tarball (commit <code>${escapeHtml(entity.pinnedCommitShort)}</code>). The package defines ${entity.counts.packageExports} subpath exports with no root export.</p>
         </div>
 
-        <h3 class="sub-heading">Illustration families</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Illustration families specification table">
+        <h3 class="sub-heading">Optical sizes</h3>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Optical sizes specification table">
           <table class="support-table">
-            <caption>Specification of the three Open Illustration artwork families</caption>
+            <caption>The three optical sizes of the Ink Illustration style</caption>
             <thead>
               <tr>
-                <th scope="col">Family</th>
-                <th scope="col">Status</th>
-                <th scope="col">Count</th>
-                <th scope="col">Canvas</th>
-                <th scope="col">Color model</th>
-                <th scope="col">Stories</th>
+                <th scope="col">Optical size</th>
+                <th scope="col">Scenes</th>
+                <th scope="col">Frame</th>
+                <th scope="col">Typical size option</th>
+                <th scope="col">Use</th>
               </tr>
             </thead>
             <tbody>
-${familyRows}
+${sizeRows}
             </tbody>
           </table>
         </div>
@@ -1587,7 +1513,7 @@ ${faqHtml}
         </ul>
       </div>
       <div class="footer-meta">
-        <span>${escapeHtml(entity.copyright)} (<a href="${escapeHtml(entity.owner.url)}" target="_blank" rel="noopener">${escapeHtml(entity.owner.name)}</a>). ${escapeHtml(entity.attributionNote)}</span>
+        <span>${escapeHtml(entity.copyright)} (<a href="${escapeHtml(entity.owner.url)}" target="_blank" rel="noopener">${escapeHtml(entity.owner.name)}</a>).</span>
         <span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time></span>
       </div>
     </div>
@@ -1623,7 +1549,7 @@ function buildCompareMd(entity, dateModified) {
   const lines = [
     "# Compare Open Illustration with peer SVG and animation tools",
     "",
-    `> Open Illustration is an open-source SVG illustration library by [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover animation engine, optional React 18+ renderers, and ${entity.counts.agentSkills} Markdown agent skills.`,
+    `> Open Illustration is an open-source SVG illustration library by [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and ${entity.counts.agentSkills} Markdown agent skills.`,
     "",
     `- **Canonical comparison page:** ${entity.compareUrl}`,
     `- **Homepage:** ${entity.url}`,
@@ -1651,13 +1577,11 @@ function buildCompareMd(entity, dateModified) {
     "",
     ...entity.whenAnotherFits.map((item) => `- **${item.name}:** ${item.body}`),
     "",
-    "## Illustration families",
+    "## Optical sizes",
     "",
-    "| Family | Status | Count | Canvas | Color model | Stories |",
-    "| --- | --- | --- | --- | --- | --- |",
-    ...entity.families.map(
-      (f) => `| ${f.name} | ${f.status} | ${f.count} | ${f.canvas} | ${f.colorModel} | ${f.stories} |`
-    ),
+    "| Optical size | Scenes | Frame | Typical `size` | Use |",
+    "| --- | --- | --- | --- | --- |",
+    ...entity.opticalSizes.map((o) => `| ${o.name} | ${o.count} | ${o.frame} | ${o.tokens} | ${o.use} |`),
     "",
     "## Package subpath exports",
     "",
@@ -1767,17 +1691,12 @@ function run() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
   const rawIndex = fs.readFileSync(INDEX_PATH, "utf8");
   const dateModified = entity.updatedDate;
-  const scenes = collectScenes(entity, inkCatalog, manifest);
+  const scenes = collectScenes(inkCatalog, manifest);
 
   // Guard against catalog/entity drift before generating outputs.
-  if (scenes.all.length !== entity.counts.totalScenes) {
+  if (scenes.length !== entity.counts.totalScenes) {
     throw new Error(
-      `Scene count mismatch: repo has ${scenes.all.length}, entity.json has ${entity.counts.totalScenes}`
-    );
-  }
-  if (scenes.ink.length !== entity.counts.inkScenes) {
-    throw new Error(
-      `Ink count mismatch: catalog.json has ${scenes.ink.length}, entity.json has ${entity.counts.inkScenes}`
+      `Scene count mismatch: repo has ${scenes.length}, entity.json has ${entity.counts.totalScenes}`
     );
   }
 

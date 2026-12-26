@@ -576,7 +576,7 @@ export async function checkRaster({
 }
 
 function isTempVariantDirRel(relPath) {
-  return /^command-space-ink\/variants\.(?:next|old)-\d+$/.test(relPath);
+  return /^ink-illustration\/variants\.(?:next|old)-\d+$/.test(relPath);
 }
 
 async function walkStylesTree(dir, baseDir = dir, out = { files: [], symlinks: [] }) {
@@ -644,11 +644,9 @@ function mimeForStylePath(relPath) {
 }
 
 function roleForStylePath(relPath) {
-  if (relPath.startsWith("command-space-ink/artwork/")) return "master";
-  if (relPath.startsWith("command-space-filled/archive/") && relPath.endsWith(".svg")) return "master";
-  if (relPath.startsWith("interface-studies/") && relPath.endsWith(".svg")) return "master";
-  if (relPath.startsWith("command-space-ink/variants/manifest.json")) return "record";
-  if (relPath.startsWith("command-space-ink/variants/")) return "variant";
+  if (relPath.startsWith("ink-illustration/artwork/")) return "master";
+  if (relPath.startsWith("ink-illustration/variants/manifest.json")) return "record";
+  if (relPath.startsWith("ink-illustration/variants/")) return "variant";
   if (relPath.includes("/animation/topology/")) return "topology";
   if (relPath.includes("/animation/stories/")) return "story";
   if (relPath.endsWith(".md")) return "doc";
@@ -706,14 +704,14 @@ async function readJsonSafely(absPath, relPath, { missingFix, brokenFix }) {
 }
 
 function buildExpectedVariantSet(catalog) {
-  const expected = new Set(["command-space-ink/variants/manifest.json"]);
+  const expected = new Set(["ink-illustration/variants/manifest.json"]);
   for (const [name, catEntry] of Object.entries(catalog)) {
     const widths = WIDTHS_BY_FORMAT[formatForScene(name)];
-    expected.add(`command-space-ink/variants/svg/${basename(catEntry.src)}`);
+    expected.add(`ink-illustration/variants/svg/${basename(catEntry.src)}`);
     for (const ext of ["png", "webp"]) {
       for (const width of widths) {
         for (const toneSpec of TONE_SPECS) {
-          expected.add(`command-space-ink/variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`);
+          expected.add(`ink-illustration/variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`);
         }
       }
     }
@@ -749,7 +747,7 @@ function buildExpectedLedgerRow(
     entry.width = catEntry.width;
     entry.height = catEntry.height;
     entry.color = type === "image/svg+xml" ? "currentColor" : "srgb";
-    entry.origin = `command-space-ink/provenance.json#/assets/${scene}`;
+    entry.origin = `ink-illustration/provenance.json#/assets/${scene}`;
   } else if (variantMetaByPath.has(rel)) {
     const meta = variantMetaByPath.get(rel);
     entry.width = meta.width;
@@ -765,18 +763,6 @@ function buildExpectedLedgerRow(
     if (masterSvgRelByScene.has(scene)) {
       entry.from = masterSvgRelByScene.get(scene);
       entry.fromSha256 = masterSvgShaByScene.get(scene);
-    }
-  } else if (role === "master" && type === "image/svg+xml") {
-    const dims = parseSvgDimensions(buf.toString("utf8"));
-    if (dims?.width && dims?.height) {
-      entry.width = dims.width;
-      entry.height = dims.height;
-    }
-    entry.color = "srgb";
-    if (rel.startsWith("command-space-filled/")) {
-      entry.origin = "command-space-filled/README.md";
-    } else if (rel.startsWith("interface-studies/")) {
-      entry.origin = "interface-studies/README.md";
     }
   }
 
@@ -878,7 +864,7 @@ function validateLedgerHeader(ledger, ledgerRaw) {
 }
 
 function validateManifestStructure(manifest, manifestRaw, { catalog, targetScenes, allSceneNames, fullCheck }) {
-  const manifestRelStyle = "command-space-ink/variants/manifest.json";
+  const manifestRelStyle = "ink-illustration/variants/manifest.json";
   const findings = [];
 
   if (manifestRaw !== serializeCanonicalJson(manifest)) {
@@ -1030,21 +1016,21 @@ export async function verifyAssets({
 } = {}) {
   const boundedConcurrency = validateConcurrency(concurrency);
   const stylesDir = join(root, "styles");
-  const inkDir = join(stylesDir, "command-space-ink");
+  const inkDir = join(stylesDir, "ink-illustration");
   const ledgerPath = join(stylesDir, "integrity.json");
   const findings = [];
   let checkedFiles = 0;
   let checkedPictures = 0;
   let checkedPixels = 0;
 
-  const catalogRes = await readJsonSafely(join(inkDir, "catalog.json"), "command-space-ink/catalog.json", {
+  const catalogRes = await readJsonSafely(join(inkDir, "catalog.json"), "ink-illustration/catalog.json", {
     missingFix: "Restore catalog.json from git",
     brokenFix: "Restore catalog.json from git",
   });
   if (catalogRes.finding) findings.push(catalogRes.finding);
   const catalog = catalogRes.data;
 
-  const provenanceRes = await readJsonSafely(join(inkDir, "provenance.json"), "command-space-ink/provenance.json", {
+  const provenanceRes = await readJsonSafely(join(inkDir, "provenance.json"), "ink-illustration/provenance.json", {
     missingFix: "Restore provenance.json from git",
     brokenFix: "Restore provenance.json from git",
   });
@@ -1055,8 +1041,8 @@ export async function verifyAssets({
       makeFinding(
         "MANIFEST_DRIFT",
         "error",
-        "command-space-ink/provenance.json",
-        "styles/command-space-ink/provenance.json is missing an assets object",
+        "ink-illustration/provenance.json",
+        "styles/ink-illustration/provenance.json is missing an assets object",
         "Restore provenance.json from git"
       )
     );
@@ -1074,7 +1060,7 @@ export async function verifyAssets({
   }
 
   // 2. Load variants/manifest.json
-  const manifestRelStyle = "command-space-ink/variants/manifest.json";
+  const manifestRelStyle = "ink-illustration/variants/manifest.json";
   const manifestRes = await readJsonSafely(join(stylesDir, manifestRelStyle), manifestRelStyle, {
     missingFix: "Rebuild variants with: npm run variants",
     brokenFix: "Rebuild variants with: npm run variants",
@@ -1121,8 +1107,8 @@ export async function verifyAssets({
 
   const inkMasterSceneByRel = new Map();
   for (const name of allSceneNames) {
-    inkMasterSceneByRel.set(`command-space-ink/${catalog[name].src}`, name);
-    inkMasterSceneByRel.set(`command-space-ink/${catalog[name].rasterSrc}`, name);
+    inkMasterSceneByRel.set(`ink-illustration/${catalog[name].src}`, name);
+    inkMasterSceneByRel.set(`ink-illustration/${catalog[name].rasterSrc}`, name);
   }
   const expectedVariantSet = buildExpectedVariantSet(catalog);
 
@@ -1146,7 +1132,7 @@ export async function verifyAssets({
 
     const reportedNotRecorded = new Set();
     for (const rel of diskStyleFiles) {
-      if (rel.startsWith("command-space-ink/variants/") && !expectedVariantSet.has(rel)) {
+      if (rel.startsWith("ink-illustration/variants/") && !expectedVariantSet.has(rel)) {
         reportedNotRecorded.add(rel);
         findings.push(
           makeFinding(
@@ -1193,7 +1179,7 @@ export async function verifyAssets({
           makeFinding(
             "SOURCE_CHANGED",
             "error",
-            "command-space-ink/provenance.json",
+            "ink-illustration/provenance.json",
             "provenance.json scene list disagrees with catalog.json",
             "Restore catalog.json or provenance.json"
           )
@@ -1214,8 +1200,8 @@ export async function verifyAssets({
     const widths = WIDTHS_BY_FORMAT[format];
     const largestWidth = widths[widths.length - 1];
 
-    const masterSvgRel = `command-space-ink/${catEntry.src}`;
-    const masterPngRel = `command-space-ink/${catEntry.rasterSrc}`;
+    const masterSvgRel = `ink-illustration/${catEntry.src}`;
+    const masterPngRel = `ink-illustration/${catEntry.rasterSrc}`;
     handledFiles.add(masterSvgRel);
     handledFiles.add(masterPngRel);
 
@@ -1402,7 +1388,7 @@ export async function verifyAssets({
     }
 
     // Topology file
-    const topologyRel = `command-space-ink/animation/topology/${name}.json`;
+    const topologyRel = `ink-illustration/animation/topology/${name}.json`;
     handledFiles.add(topologyRel);
     try {
       const topoBuf = await readFile(join(stylesDir, topologyRel));
@@ -1485,7 +1471,7 @@ export async function verifyAssets({
     }
 
     // Story file (only needed when running with --scenes filter; otherwise handled in non-scene pass)
-    const storyRel = `command-space-ink/animation/stories/${name}.mjs`;
+    const storyRel = `ink-illustration/animation/stories/${name}.mjs`;
     if (scenes !== null) {
       handledFiles.add(storyRel);
       try {
@@ -1534,7 +1520,7 @@ export async function verifyAssets({
         const mime = ext === "png" ? "image/png" : "image/webp";
         for (const toneSpec of TONE_SPECS) {
           const relInStyle = `variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`;
-          const styleRel = `command-space-ink/${relInStyle}`;
+          const styleRel = `ink-illustration/${relInStyle}`;
           handledFiles.add(styleRel);
 
           let buf;
@@ -1639,7 +1625,7 @@ export async function verifyAssets({
 
     // 4b. Check delivery SVG at 448 px and at the largest published width
     const deliveryRelInStyle = `variants/svg/${basename(catEntry.src)}`;
-    const deliveryStyleRel = `command-space-ink/${deliveryRelInStyle}`;
+    const deliveryStyleRel = `ink-illustration/${deliveryRelInStyle}`;
     handledFiles.add(deliveryStyleRel);
     let deliveryBuf = null;
     try {
@@ -1831,23 +1817,23 @@ export async function recordAssets({
 } = {}) {
   const boundedConcurrency = validateConcurrency(concurrency);
   const stylesDir = join(root, "styles");
-  const inkDir = join(stylesDir, "command-space-ink");
+  const inkDir = join(stylesDir, "ink-illustration");
   const ledgerPath = join(stylesDir, "integrity.json");
 
   const metaErrors = [];
-  const catalogRes = await readJsonSafely(join(inkDir, "catalog.json"), "command-space-ink/catalog.json", {
+  const catalogRes = await readJsonSafely(join(inkDir, "catalog.json"), "ink-illustration/catalog.json", {
     missingFix: "Restore catalog.json from git",
     brokenFix: "Restore catalog.json from git",
   });
   if (catalogRes.finding) metaErrors.push(catalogRes.finding);
 
-  const provenanceRes = await readJsonSafely(join(inkDir, "provenance.json"), "command-space-ink/provenance.json", {
+  const provenanceRes = await readJsonSafely(join(inkDir, "provenance.json"), "ink-illustration/provenance.json", {
     missingFix: "Restore provenance.json from git",
     brokenFix: "Restore provenance.json from git",
   });
   if (provenanceRes.finding) metaErrors.push(provenanceRes.finding);
 
-  const manifestRelStyle = "command-space-ink/variants/manifest.json";
+  const manifestRelStyle = "ink-illustration/variants/manifest.json";
   const manifestRes = await readJsonSafely(join(stylesDir, manifestRelStyle), manifestRelStyle, {
     missingFix: "Rebuild variants with: npm run variants",
     brokenFix: "Rebuild variants with: npm run variants",
@@ -1869,7 +1855,7 @@ export async function recordAssets({
       makeFinding(
         "SOURCE_CHANGED",
         "error",
-        "command-space-ink/provenance.json",
+        "ink-illustration/provenance.json",
         "provenance.json scene list disagrees with catalog.json",
         "Restore catalog.json or provenance.json"
       )
@@ -1911,7 +1897,7 @@ export async function recordAssets({
     );
   }
   for (const rel of allStyleFiles) {
-    if (rel.startsWith("command-space-ink/variants/") && !expectedVariantSet.has(rel)) {
+    if (rel.startsWith("ink-illustration/variants/") && !expectedVariantSet.has(rel)) {
       precheckErrors.push(
         makeFinding(
           "NOT_RECORDED",
@@ -1942,8 +1928,8 @@ export async function recordAssets({
     const widths = WIDTHS_BY_FORMAT[format];
     const largestWidth = widths[widths.length - 1];
 
-    const masterSvgRel = `command-space-ink/${catEntry.src}`;
-    const masterPngRel = `command-space-ink/${catEntry.rasterSrc}`;
+    const masterSvgRel = `ink-illustration/${catEntry.src}`;
+    const masterPngRel = `ink-illustration/${catEntry.rasterSrc}`;
     masterSvgRelByScene.set(name, masterSvgRel);
 
     let masterSvgBuf;
@@ -2003,7 +1989,7 @@ export async function recordAssets({
     const masterSvgText = masterSvgBuf.toString("utf8");
     const masterSubpathCount = countMasterSubpaths(masterSvgText);
 
-    const topoRel = `command-space-ink/animation/topology/${name}.json`;
+    const topoRel = `ink-illustration/animation/topology/${name}.json`;
     try {
       const topoBuf = await readFile(join(stylesDir, topoRel));
       const topoSha = sha256Hex(topoBuf);
@@ -2070,7 +2056,7 @@ export async function recordAssets({
         const mime = ext === "png" ? "image/png" : "image/webp";
         for (const toneSpec of TONE_SPECS) {
           const relInStyle = `variants/${ext}/${name}-${width}w${toneSpec.suffix}.${ext}`;
-          const styleRel = `command-space-ink/${relInStyle}`;
+          const styleRel = `ink-illustration/${relInStyle}`;
           let buf;
           try {
             buf = await readFile(join(stylesDir, styleRel));
@@ -2138,7 +2124,7 @@ export async function recordAssets({
 
     // Delivery SVG
     const deliveryRelInStyle = `variants/svg/${basename(catEntry.src)}`;
-    const deliveryStyleRel = `command-space-ink/${deliveryRelInStyle}`;
+    const deliveryStyleRel = `ink-illustration/${deliveryRelInStyle}`;
     let deliveryBuf;
     try {
       deliveryBuf = await readFile(join(stylesDir, deliveryStyleRel));
@@ -2220,8 +2206,8 @@ export async function recordAssets({
   // Build reverse lookup for ink masters -> scene name
   const inkMasterSceneByRel = new Map();
   for (const name of sceneNames) {
-    inkMasterSceneByRel.set(`command-space-ink/${catalog[name].src}`, name);
-    inkMasterSceneByRel.set(`command-space-ink/${catalog[name].rasterSrc}`, name);
+    inkMasterSceneByRel.set(`ink-illustration/${catalog[name].src}`, name);
+    inkMasterSceneByRel.set(`ink-illustration/${catalog[name].rasterSrc}`, name);
   }
 
   const filesObj = {};

@@ -11,7 +11,7 @@ import {
 } from "@phil8-li/open-illustration/catalog"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const guideFile = JSON.parse(await readFile(path.join(root, "styles/command-space-ink/guide.json"), "utf8"))
+const guideFile = JSON.parse(await readFile(path.join(root, "styles/ink-illustration/guide.json"), "utf8"))
 const names = matches => matches.map(match => match.name)
 
 test("the guide file, the generated module and the build agree", () => {
@@ -34,14 +34,14 @@ test("every scene has legal words, a unique short alt text, and facts that match
     assert.ok(alt.length > 0 && alt.length <= 90, `${name}: ${alt.length} characters`)
     assert.doesNotMatch(alt, /illustration|drawing of|\.$/i)
     alts.add(alt)
-    const { subpathCount } = JSON.parse(await readFile(path.join(root, `styles/command-space-ink/animation/topology/${name}.json`), "utf8"))
+    const { subpathCount } = JSON.parse(await readFile(path.join(root, `styles/ink-illustration/animation/topology/${name}.json`), "utf8"))
     assert.equal(density, subpathCount < 110 ? "low" : subpathCount < 180 ? "medium" : "high")
     for (const size of recommendedSizes) assert.equal(selectIllustrationVariant(name, { size }).size, size)
     assert.ok(!contexts.includes("inline") || recommendedSizes.includes("inline"), name)
     assert.ok(!contexts.includes("full-page") || illustrationFormatFor(name) === "canvas", name)
     assert.equal(contexts.includes("micro"), illustrationFormatFor(name) === "micro-spot", name)
     assert.deepEqual(colors, { vector: "currentColor", ink: "#262c28", "light-ink": "#f4ecde" })
-    const { default: story } = await import(path.join(root, `styles/command-space-ink/animation/stories/${name}.mjs`))
+    const { default: story } = await import(path.join(root, `styles/ink-illustration/animation/stories/${name}.mjs`))
     assert.deepEqual(motion, { story: story.key, durationMs: story.duration, holds: story.holds === true, fallback: "static" })
   }
   assert.equal(alts.size, 30)
@@ -50,9 +50,9 @@ test("every scene has legal words, a unique short alt text, and facts that match
 test("the guide build names every contradiction and refuses to write", async () => {
   const copy = await mkdtemp(path.join(tmpdir(), "guide-"))
   try {
-    const ink = path.join(copy, "styles/command-space-ink")
+    const ink = path.join(copy, "styles/ink-illustration")
     await mkdir(path.join(copy, "src"))
-    for (const part of ["scripts/build-guide.mjs", "package.json", "animation", ...["catalog.json", "variants/manifest.json", "animation"].map(p => `styles/command-space-ink/${p}`)]) {
+    for (const part of ["scripts/build-guide.mjs", "package.json", "animation", ...["catalog.json", "variants/manifest.json", "animation"].map(p => `styles/ink-illustration/${p}`)]) {
       await cp(path.join(root, part), path.join(copy, part), { recursive: true })
     }
     const run = async (scene, change, ...args) => {
@@ -94,7 +94,7 @@ test("the guide build names every contradiction and refuses to write", async () 
     assert.match(stale.stderr, /guide\.json is out of date/)
     assert.ok(stale.unchanged)
     assert.equal((await run("welcome", { density: "low" })).status, 0)
-    assert.equal(await readFile(path.join(ink, "guide.json"), "utf8"), await readFile(path.join(root, "styles/command-space-ink/guide.json"), "utf8"))
+    assert.equal(await readFile(path.join(ink, "guide.json"), "utf8"), await readFile(path.join(root, "styles/ink-illustration/guide.json"), "utf8"))
     assert.equal(await readFile(path.join(copy, "src/ink-guide-data.ts"), "utf8"), await readFile(path.join(root, "src/ink-guide-data.ts"), "utf8"))
   } finally {
     await rm(copy, { recursive: true, force: true })
@@ -232,7 +232,7 @@ test("the renderers never load the meaning data", async () => {
 test("the skills and the FAQ send a contributor to the file that holds the scenes, and to the guide", async () => {
   const holds = file => readFile(path.join(root, file), "utf8").then(text => /"welcome": \{\s+"id": "A\d+"/.test(text))
   const scenes = /register(ed)?\b[^\n]*provenance\.json|provenance\.json[^\n]*(before|\*\*before\*\*) analyzing topology/i
-  for (const file of ["skills/open-illustration/SKILL.md", "skills/command-space-illustrations/SKILL.md", "skills/open-illustration/references/part-a-illustration-design.md", "tools/entity.json"]) {
+  for (const file of ["skills/open-illustration/SKILL.md", "skills/ink-illustration/SKILL.md", "skills/open-illustration/references/part-a-illustration-design.md", "tools/entity.json"]) {
     const text = await readFile(path.join(root, file), "utf8")
     const step = text.split("\n").find(line => scenes.test(line))
     assert.ok(step, `${file} has no step that registers a scene`)

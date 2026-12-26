@@ -10,11 +10,9 @@ import {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const THEME_STORAGE_KEY = "open-illustration-theme";
-const INK_BASE = "./styles/command-space-ink/";
+const INK_BASE = "./styles/ink-illustration/";
 const INK_ARTWORK_SVG_BASE = INK_BASE + "artwork/";
 const INK_VARIANT_SVG_BASE = INK_BASE + "variants/svg/";
-const FILLED_BASE = "./styles/command-space-filled/";
-const STUDY_BASE = "./styles/interface-studies/";
 
 // Auto-detect optimized variant SVGs from the hero <use> href (or explicit data attribute),
 // avoiding eager 404 probes before variant generation while switching seamlessly once enabled.
@@ -75,8 +73,6 @@ const FORMAT_LABELS = {
   "micro-spot": "Micro-spot",
   compact: "Compact",
   canvas: "Canvas",
-  filled: "Filled archive",
-  study: "Interface study",
 };
 
 const INK_GROUPS = [
@@ -85,62 +81,33 @@ const INK_GROUPS = [
   { format: "canvas", title: "Canvas", meta: "520 × 390", gridClass: "gallery gallery--canvas" },
 ];
 
-const FILLED_ITEMS = [
-  { name: "welcome", id: "F01", title: "Welcome", description: "Two hands unfold a shared working plane with a first contribution card." },
-  { name: "first-project", id: "F02", title: "First project", description: "An offering hand sets a contribution card onto an open folded plane." },
-  { name: "artifacts", id: "F03", title: "Artifacts", description: "A gathering hand lifts a drafted sheet from a receiving folio pocket." },
-  { name: "team", id: "F04", title: "Team", description: "Two hands open a shared brochure with three cascaded workspace panels." },
-];
-
-const STUDY_ITEM = {
-  name: "banner-in-context",
-  id: "S01",
-  title: "Banner in context",
-  description: "An in-app banner resting above the first feed item on a phone screen.",
-  src: STUDY_BASE + "banner-in-context.svg",
-};
-
-// Workspace theme color presets for the 4 archived Command Space Filled SVGs (live oklch derivation).
-const FILLED_SWATCHES = {
-  vermilion: { label: "Vermilion", light: "#e65c00", dark: "#f27a2e" },
-  forest: { label: "Forest", light: "#33563e", dark: "#78b38c" },
-  slate: { label: "Slate", light: "#2f4860", dark: "#84a9cc" },
-  indigo: { label: "Indigo", light: "#3b4999", dark: "#8fa0f0" },
-  ochre: { label: "Ochre", light: "#7c5318", dark: "#d4a862" },
-  teal: { label: "Teal", light: "#1f5c5b", dark: "#73b8b5" },
-};
-
+// #families: one drawing system in three optical sizes. Each scene shows at the size that it was drawn for.
 const FAMILY_SPECS = {
-  ink: {
-    kind: "ink",
-    file: "document-writing-v1.svg",
-    src: INK_BASE + "artwork/document-writing-v1.svg",
-    viewBox: "0 0 1448 1086",
+  "micro-spot": {
+    file: "add-note-micro-v2.svg",
     specs: [
-      ["Canvas", "1448 × 1086 (4:3)"],
+      ["Shown at", "64 × 48 px, actual size"],
+      ["Scenes", "5, one action each"],
+      ["Source canvas", "1448 × 1086 (4:3)"],
       ["Color model", "<g id=\"ink\" fill=\"currentColor\">"],
+    ],
+  },
+  compact: {
+    file: "document-writing-v1.svg",
+    specs: [
+      ["Shown at", "224 × 168 px, actual size"],
+      ["Scenes", "20, for empty states and features"],
       ["Topology", "3,858 subpaths → 1,186 islands"],
       ["Rest identity", "0.00% delta, zero extra DOM"],
     ],
   },
-  filled: {
-    kind: "filled",
-    src: FILLED_BASE + "archive/artifacts.svg",
+  canvas: {
+    file: "welcome-canvas-v2.svg",
     specs: [
-      ["Canvas", "400 × 300 (4:3)"],
-      ["Color model", "oklch(from --workspace-theme-color)"],
-      ["React export", "@phil8-li/open-illustration/react/filled"],
-      ["Layers", "Semantic data-layer SVG groups"],
-    ],
-  },
-  study: {
-    kind: "study",
-    src: STUDY_ITEM.src,
-    specs: [
-      ["Canvas", "1600 × 900 (16:9)"],
-      ["Color model", "Fixed light surface (#F5F5F7)"],
-      ["Motion", "Banner dismiss + feed card reflow"],
-      ["Dependencies", "0 runtime packages"],
+      ["Shown at", "Up to 520 × 390 px"],
+      ["Scenes", "5, with a full setting"],
+      ["Source canvas", "1448 × 1086 (4:3)"],
+      ["Rest identity", "0.00% delta, zero extra DOM"],
     ],
   },
 };
@@ -284,10 +251,7 @@ async function ensureManifestLoaded() {
 
 function storyModuleUrl(storyKey) {
   const [style, name] = storyKey.split("/");
-  if (style === "ink") return `../styles/command-space-ink/animation/stories/${name}.mjs`;
-  if (style === "filled") return `../styles/command-space-filled/animation/stories/${name}.mjs`;
-  if (style === "study") return `../styles/interface-studies/animation/stories/${name}.mjs`;
-  return null;
+  return style === "ink" ? `../styles/ink-illustration/animation/stories/${name}.mjs` : null;
 }
 
 async function ensureStoryLoaded(storyKey) {
@@ -359,23 +323,16 @@ class LazyIllustrationPlayer extends IllustrationMotionPlayer {
 }
 
 // ============================================================================
-// Inline SVG parsing, ID scoping & zero-CLS slot placeholders/fallbacks
+// Inline SVG parsing & zero-CLS slot placeholders/fallbacks
 // ============================================================================
-function parseInlineSvg(svgText, { scopeIdPrefix = null, stripInkId = false } = {}) {
-  let source = svgText;
-  if (scopeIdPrefix) {
-    source = source
-      .replaceAll('id="phone"', `id="${scopeIdPrefix}-phone"`)
-      .replaceAll("url(#phone)", `url(#${scopeIdPrefix}-phone)`);
-  }
-  const doc = new DOMParser().parseFromString(source, "image/svg+xml");
+function parseInlineSvg(svgText) {
+  const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
   if (doc.querySelector("parsererror")) {
     throw new Error("Invalid SVG markup");
   }
   const svg = document.importNode(doc.documentElement, true);
-  if (stripInkId) {
-    svg.querySelector("#ink")?.removeAttribute("id");
-  }
+  // Every file has the same id, and a page has many of them.
+  svg.querySelector("#ink")?.removeAttribute("id");
   svg.removeAttribute("width");
   svg.removeAttribute("height");
   svg.setAttribute("aria-hidden", "true");
@@ -434,7 +391,6 @@ function showArtwork(slot, svg, next) {
 
 // ============================================================================
 // Theme (Warm archival paper Light default + persisted Paper/Sumi toggle)
-// & Filled workspace theme color swatches (scoped to #filled)
 // ============================================================================
 const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 // Single Paper/Sumi theme toggle in the gallery bar; preserves #theme-toggle hook
@@ -442,13 +398,6 @@ const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
 const themeToggleBtn = document.querySelector("#theme-toggle");
 const themeIcon = document.querySelector("#theme-icon");
 const themeLabels = [...document.querySelectorAll("[data-theme-label]")];
-const filledSection = document.querySelector("#filled");
-const filledColorInput = document.querySelector("#filled-color-input");
-const filledColorHex = document.querySelector("#filled-color-hex");
-const allSwatchBtns = [...document.querySelectorAll(".swatch-btn[data-ink]")];
-
-let activeInkKey = "vermilion";
-let customFilledHex = null;
 
 function effectiveTheme() {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -464,38 +413,6 @@ function syncThemeMeta() {
     document.head.append(meta);
   }
   meta.content = bg;
-}
-
-function applyFilledSwatch(key, { announceChange = false } = {}) {
-  const preset = FILLED_SWATCHES[key];
-  if (!preset) return;
-  activeInkKey = key;
-  customFilledHex = null;
-  const hex = effectiveTheme() === "dark" ? preset.dark : preset.light;
-  if (filledSection) filledSection.style.setProperty("--workspace-theme-color", hex);
-  if (filledColorInput) filledColorInput.value = hex;
-  if (filledColorHex) filledColorHex.textContent = hex;
-
-  for (const btn of allSwatchBtns) {
-    btn.setAttribute("aria-pressed", String(btn.dataset.ink === key));
-  }
-
-  if (announceChange) announce(`Filled workspace ink set to ${preset.label}.`);
-}
-
-function applyCustomFilledHex(hex) {
-  customFilledHex = hex.toLowerCase();
-  if (filledSection) filledSection.style.setProperty("--workspace-theme-color", customFilledHex);
-  if (filledColorHex) filledColorHex.textContent = customFilledHex;
-  for (const btn of allSwatchBtns) {
-    btn.setAttribute("aria-pressed", "false");
-  }
-}
-
-function currentFilledColor() {
-  if (customFilledHex) return customFilledHex;
-  const preset = FILLED_SWATCHES[activeInkKey] || FILLED_SWATCHES.vermilion;
-  return effectiveTheme() === "dark" ? preset.dark : preset.light;
 }
 
 function syncThemeControls() {
@@ -521,7 +438,6 @@ function toggleTheme() {
     localStorage.setItem(THEME_STORAGE_KEY, next);
   } catch {}
   syncThemeControls();
-  if (!customFilledHex) applyFilledSwatch(activeInkKey);
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => {
       document.documentElement.classList.remove("theme-switching");
@@ -531,16 +447,6 @@ function toggleTheme() {
 }
 
 themeToggleBtn?.addEventListener("click", toggleTheme);
-
-for (const btn of allSwatchBtns) {
-  btn.addEventListener("click", () => {
-    applyFilledSwatch(btn.dataset.ink, { announceChange: true });
-  });
-}
-
-filledColorInput?.addEventListener("input", () => {
-  applyCustomFilledHex(filledColorInput.value);
-});
 
 syncThemeControls();
 
@@ -641,12 +547,12 @@ for (const btn of document.querySelectorAll("[data-copy-text]")) {
 }
 
 // ============================================================================
-// Scroll-linked passive family selector (#families) & 3-layer footer parallax
+// Scroll-linked passive optical size selector (#families) & 3-layer footer parallax
 // ============================================================================
 const familyRows = [...document.querySelectorAll(".family-row[data-family-select]")];
 const familyArt = document.querySelector("#family-art");
 const familySpecsEl = document.querySelector("#family-specs");
-let activeFamily = "ink";
+let activeFamily = "micro-spot";
 let familyUserPinned = false;
 let familyRenderToken = 0;
 let familiesHydrated = false;
@@ -678,17 +584,14 @@ async function renderFamily(key, { fromUser = false, force = false } = {}) {
     familySpecsEl.append(wrap);
   }
 
-  familyArt.dataset.kind = spec.kind;
+  familyArt.dataset.format = key;
   familyArt.dataset.rendered = key;
   familyArt.dataset.slotState = "loading";
 
   try {
-    const txt = spec.kind === "ink" ? await fetchInkDisplaySvg(spec.file) : await fetchSvgText(spec.src);
+    const txt = await fetchInkDisplaySvg(spec.file);
     if (token !== familyRenderToken) return null;
-    const svg = parseInlineSvg(txt, {
-      scopeIdPrefix: spec.kind === "study" ? `family-${key}` : null,
-      stripInkId: spec.kind === "ink",
-    });
+    const svg = parseInlineSvg(txt);
     familyArt.dataset.slotState = "ready";
     showArtwork(familyArt, svg, familyRows.find((row) => row.dataset.familySelect === key));
     return true;
@@ -742,7 +645,7 @@ function onScrollFrame() {
     const r = familiesSection.getBoundingClientRect();
     const vh = window.innerHeight || 900;
     const p = Math.max(0, Math.min(1, (vh * 0.55 - r.top) / Math.max(1, r.height * 0.65)));
-    const next = p < 0.34 ? "ink" : p < 0.7 ? "filled" : "study";
+    const next = p < 0.34 ? "micro-spot" : p < 0.7 ? "compact" : "canvas";
     if (next !== activeFamily) renderFamily(next);
   }
 }
@@ -765,8 +668,10 @@ const footerPlayer = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
 // Hosts whose story metadata is missing wait here and bind after a successful Retry.
 const pendingBinds = new Set();
 function safeBind(targetPlayer, host, slot, key) {
-  if (storyDict[key]) return targetPlayer.bindHost(host, slot, key);
-  const rec = { targetPlayer, host, slot, key, unbind: null };
+  // The handlers of this page own the click: it also loads the manifest, stops the showcase and speaks.
+  const bind = () => targetPlayer.bindHost(host, slot, key, { playOnClick: false });
+  if (storyDict[key]) return bind();
+  const rec = { bind, slot, key, unbind: null };
   pendingBinds.add(rec);
   return () => {
     pendingBinds.delete(rec);
@@ -776,10 +681,19 @@ function safeBind(targetPlayer, host, slot, key) {
 function drainPendingBinds() {
   for (const rec of [...pendingBinds]) {
     if (storyDict[rec.key] && rec.slot.isConnected && rec.slot.firstElementChild) {
-      rec.unbind = rec.targetPlayer.bindHost(rec.host, rec.slot, rec.key);
+      rec.unbind = rec.bind();
       pendingBinds.delete(rec);
     }
   }
+}
+
+/** A click on artwork starts its scene, and keeps a loop playing after the pointer left. The next click brings it to rest. */
+function toggleScene(targetPlayer, slot, title) {
+  if (!targetPlayer.enabled || prefersReducedMotion()) return;
+  const stops = slot.dataset.fxClickPinned === "true";
+  ensureManifestLoaded();
+  targetPlayer.toggleClickPlay(slot);
+  announce(`${stops ? "Stopping" : "Playing"} ${title}.`);
 }
 
 // --- Hero H4 interactive physics-rigged fude-ink centerpiece (manifest loads lazily) ---
@@ -801,14 +715,14 @@ if (heroArtBtn && heroArtSlot) {
   heroArtBtn.addEventListener("focusin", () => {
     if (heroPlayer.enabled && !prefersReducedMotion()) ensureManifestLoaded();
   });
-  const playHero = () => {
+  const replayHero = () => {
     if (!heroPlayer.enabled || prefersReducedMotion()) return;
     ensureManifestLoaded();
     heroPlayer.playSlot(heroArtSlot, { restart: true, releaseAfterHold: true });
     announce("Replaying hero illustration.");
   };
-  heroArtBtn.addEventListener("click", playHero);
-  heroReplayBtn?.addEventListener("click", playHero);
+  heroArtBtn.addEventListener("click", () => toggleScene(heroPlayer, heroArtSlot, "hero illustration"));
+  heroReplayBtn?.addEventListener("click", replayHero);
 }
 
 // Critically-damped pointer spring on the H4 foreground SVG plane (zeta ~0.93, halts cleanly at rest
@@ -913,7 +827,6 @@ const orderedCards = [];
 let inkCatalogData = {};
 
 let motionMode = "animated";
-let activeCollection = "all";
 let activeFormat = "all";
 let searchQuery = "";
 let waveTimers = [];
@@ -934,7 +847,6 @@ const browseCount = document.querySelector("#browse-count");
 const browseEmpty = document.querySelector("#browse-empty");
 const clearFiltersBtn = document.querySelector("#clear-filters-btn");
 const filterBtns = [...document.querySelectorAll(".filter-btn[data-filter]")];
-const formatSelect = document.querySelector("#format-select");
 const searchInput = document.querySelector("#scene-search");
 const searchClear = document.querySelector("#search-clear");
 
@@ -957,32 +869,8 @@ const inspectorReplay = document.querySelector("#inspector-replay");
 const inspectorDownloads = document.querySelector("#inspector-downloads");
 
 function buildJsxSnippet(entry) {
-  if (entry.style === "ink") {
-    const sizeAttr =
-      entry.format === "micro-spot"
-        ? ' size="micro-spot"'
-        : entry.format === "canvas"
-          ? ' size="canvas"'
-          : "";
-    return `import { Illustration } from "@phil8-li/open-illustration/react";\n\n<Illustration name="${entry.name}"${sizeAttr} assetBase="/illustrations" />`;
-  }
-  if (entry.style === "filled") {
-    const hex = currentFilledColor();
-    return `import { LegacyIllustration } from "@phil8-li/open-illustration/react/filled";\n\n<div style={{ "--workspace-theme-color": "${hex}" }}>\n  <LegacyIllustration name="${entry.name}" />\n</div>`;
-  }
-  return `<img src="/illustrations/banner-in-context.svg" alt="" width={1600} height={900} />`;
-}
-
-async function getCopyableSvg(entry) {
-  const raw = await fetchSvgText(entry.svgHref);
-  if (entry.style === "filled") {
-    const hex = currentFilledColor();
-    return raw.replaceAll(
-      "var(--workspace-theme-color, var(--sem-background-inverse))",
-      `var(--workspace-theme-color, var(--sem-background-inverse, ${hex}))`
-    );
-  }
-  return raw;
+  const sizeAttr = entry.format === "compact" ? "" : ` size="${entry.format}"`;
+  return `import { Illustration } from "@phil8-li/open-illustration/react";\n\n<Illustration name="${entry.name}"${sizeAttr} assetBase="/illustrations" />`;
 }
 
 function flashLabel(btn, nextText) {
@@ -1173,10 +1061,9 @@ function applyFilters({ hydrateInView = false } = {}) {
   let visibleTotal = 0;
 
   for (const entry of orderedCards) {
-    const matchCollection = activeCollection === "all" || entry.style === activeCollection;
     const matchFormat = activeFormat === "all" || entry.format === activeFormat;
     const matchQuery = !q || entry.searchText.includes(q);
-    const show = matchCollection && matchFormat && matchQuery;
+    const show = matchFormat && matchQuery;
     entry.host.hidden = !show;
     if (show) visibleTotal += 1;
   }
@@ -1186,12 +1073,7 @@ function applyFilters({ hydrateInView = false } = {}) {
     sub.hidden = !hasVisible;
   }
 
-  for (const col of document.querySelectorAll(".collection[data-family]")) {
-    const fam = col.dataset.family;
-    const hasVisible = Boolean(col.querySelector(".card:not([hidden])"));
-    const matchFam = activeCollection === "all" || activeCollection === fam;
-    col.hidden = !matchFam || !hasVisible;
-  }
+  if (inkSection) inkSection.hidden = visibleTotal === 0;
 
   if (browseCount) browseCount.textContent = formatShownCount(visibleTotal, Math.max(publishedTotal, orderedCards.length));
   if (browseEmpty) browseEmpty.hidden = visibleTotal > 0 || orderedCards.length === 0;
@@ -1211,26 +1093,11 @@ function applyFilters({ hydrateInView = false } = {}) {
 
 for (const btn of filterBtns) {
   btn.addEventListener("click", () => {
-    activeCollection = btn.dataset.filter;
+    activeFormat = btn.dataset.filter;
     for (const peer of filterBtns) peer.setAttribute("aria-pressed", String(peer === btn));
-    if (activeCollection !== "all" && activeCollection !== "ink") {
-      activeFormat = "all";
-      if (formatSelect) formatSelect.value = "all";
-    }
     applyFilters({ hydrateInView: true });
   });
 }
-
-formatSelect?.addEventListener("change", () => {
-  activeFormat = formatSelect.value;
-  if (activeFormat !== "all" && activeFormat !== "filled" && activeFormat !== "study") {
-    if (activeCollection !== "all" && activeCollection !== "ink") {
-      activeCollection = "ink";
-      for (const peer of filterBtns) peer.setAttribute("aria-pressed", String(peer.dataset.filter === "ink"));
-    }
-  }
-  applyFilters({ hydrateInView: true });
-});
 
 searchInput?.addEventListener("input", () => {
   searchQuery = searchInput.value;
@@ -1247,11 +1114,9 @@ searchClear?.addEventListener("click", () => {
 });
 
 clearFiltersBtn?.addEventListener("click", () => {
-  activeCollection = "all";
   activeFormat = "all";
   searchQuery = "";
   for (const peer of filterBtns) peer.setAttribute("aria-pressed", String(peer.dataset.filter === "all"));
-  if (formatSelect) formatSelect.value = "all";
   if (searchInput) searchInput.value = "";
   applyFilters({ hydrateInView: true });
 });
@@ -1261,7 +1126,7 @@ let inspectorOpenToken = 0;
 
 function syncPolarityPreview(key) {
   const entry = cardsByKey.get(key);
-  if (!entry || entry.style !== "ink") return;
+  if (!entry) return;
   const staticSvg = entry.slot?._oiStaticNode;
   if (!staticSvg || staticSvg.tagName?.toLowerCase() !== "svg") {
     polarityLightSlot.replaceChildren();
@@ -1326,7 +1191,7 @@ async function openInspector(key) {
   inspectorTitle.textContent = story.title;
 
   const rungLabel = RUNG_LABELS[story.rung] ?? `Rung ${story.rung}`;
-  const holdLabel = story.holds ? "Holds on hover" : "Once";
+  const holdLabel = story.loop ? "Loops" : story.holds ? "Holds on hover" : "Once";
   inspectorMeta.replaceChildren();
   [rungLabel, holdLabel, `${story.duration} ms`].forEach((value, idx) => {
     if (idx > 0) {
@@ -1350,15 +1215,7 @@ async function openInspector(key) {
   inspectorScrubber.disabled = !canAnimate;
   inspectorTime.textContent = `0 / ${story.duration} ms`;
 
-  // Scope Compare polarity strictly to monochrome Ink scenes
-  const isInk = entry.style === "ink";
-  inspectorPolarityBtn.hidden = !isInk;
-  if (!isInk) {
-    inspectorPolarity.hidden = true;
-    inspectorPolarityBtn.setAttribute("aria-pressed", "false");
-  } else if (!inspectorPolarity.hidden) {
-    syncPolarityPreview(key);
-  }
+  if (!inspectorPolarity.hidden) syncPolarityPreview(key);
 
   inspectorBeats.replaceChildren();
   for (const beat of story.beats) {
@@ -1391,7 +1248,7 @@ async function openInspector(key) {
   copySvgBtn.setAttribute("aria-label", `Copy SVG for ${story.title}`);
   copySvgBtn.addEventListener("click", async () => {
     try {
-      const svg = await getCopyableSvg(entry);
+      const svg = await fetchSvgText(entry.svgHref);
       if (await copyText(svg)) {
         flashLabel(copySvgBtn, "Copied");
         announce(`Copied SVG for ${story.title}.`);
@@ -1501,15 +1358,9 @@ async function hydrateCard(entry, { force = false } = {}) {
   entry.slot.dataset.slotState = "loading";
   const job = (async () => {
     try {
-      const txt =
-        entry.style === "ink"
-          ? await fetchInkDisplaySvg(entry.svgBasename)
-          : await fetchSvgText(entry.svgHref);
+      const txt = await fetchInkDisplaySvg(entry.svgBasename);
       if (!isCurrent()) return newest();
-      const svg = parseInlineSvg(txt, {
-        scopeIdPrefix: entry.style === "study" ? "rest-study" : null,
-        stripInkId: entry.style === "ink",
-      });
+      const svg = parseInlineSvg(txt);
       entry.slot._oiStaticNode = svg;
       entry.slot.dataset.slotState = "ready";
       entry.hydrated = true;
@@ -1553,9 +1404,9 @@ const cardObserver =
       )
     : null;
 
-function createCard({ key, style, name, format, id, title, description, svgHref, svgBasename = null, files, extraClass = "" }) {
+function createCard({ key, name, format, id, title, description, svgHref, svgBasename, files }) {
   const figure = document.createElement("figure");
-  figure.className = extraClass ? `card ${extraClass}` : "card";
+  figure.className = "card";
   figure.dataset.fxHost = "";
   figure.dataset.storyKey = key;
   figure.dataset.format = format;
@@ -1596,7 +1447,6 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
 
   const entry = {
     key,
-    style,
     name,
     format,
     id,
@@ -1610,7 +1460,7 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
     hydrated: false,
     hydratePromise: null,
     generation: 0,
-    searchText: `${title} ${name} ${id} ${style} ${format} ${description || ""}`.toLowerCase(),
+    searchText: `${title} ${name} ${id} ink ${format} ${description || ""}`.toLowerCase(),
   };
 
   slot._oiHydrate = () => hydrateCard(entry);
@@ -1625,7 +1475,7 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
   copySvg.setAttribute("aria-label", `Copy SVG for ${title}`);
   copySvg.addEventListener("click", async () => {
     try {
-      const svg = await getCopyableSvg(entry);
+      const svg = await fetchSvgText(entry.svgHref);
       if (await copyText(svg)) {
         flashLabel(copySvg, "Copied");
         announce(`Copied SVG for ${title}.`);
@@ -1686,6 +1536,11 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
     if (player.enabled && !prefersReducedMotion()) ensureManifestLoaded();
   });
 
+  slot.addEventListener("click", () => {
+    stopShowcase();
+    toggleScene(player, slot, title);
+  });
+
   titleBtn.addEventListener("click", async () => {
     stopShowcase();
     const opened = await openInspector(key);
@@ -1699,12 +1554,10 @@ function createCard({ key, style, name, format, id, title, description, svgHref,
   return entry;
 }
 
-// --- Mount Ink, Filled, and Study shells lazily ---
+// --- Mount the scenes lazily ---
 const statusEl = document.querySelector("#status");
 const inkSection = document.querySelector("#ink");
 const inkSubgroups = document.querySelector("#ink-subgroups");
-const filledGallery = document.querySelector("#filled-gallery");
-const studyGallery = document.querySelector("#study-gallery");
 
 if ("IntersectionObserver" in window) {
   const browseManifestIo = new IntersectionObserver(
@@ -1719,46 +1572,10 @@ if ("IntersectionObserver" in window) {
     },
     { threshold: 0.01, rootMargin: "0px" }
   );
-  for (const el of [inkSubgroups, filledGallery, studyGallery]) {
-    if (el) browseManifestIo.observe(el);
-  }
+  if (inkSubgroups) browseManifestIo.observe(inkSubgroups);
 }
 
-const filledEntries = [];
-for (const item of FILLED_ITEMS) {
-  const key = `filled/${item.name}`;
-  const svgHref = `${FILLED_BASE}archive/${item.name}.svg`;
-  const entry = createCard({
-    key,
-    style: "filled",
-    name: item.name,
-    format: "filled",
-    id: item.id,
-    title: item.title,
-    description: item.description,
-    svgHref,
-    files: [["SVG", svgHref]],
-  });
-  filledGallery?.append(entry.host);
-  filledEntries.push(entry);
-}
-
-const studyKey = `study/${STUDY_ITEM.name}`;
-const studyEntry = createCard({
-  key: studyKey,
-  style: "study",
-  name: STUDY_ITEM.name,
-  format: "study",
-  id: STUDY_ITEM.id,
-  title: STUDY_ITEM.title,
-  description: STUDY_ITEM.description,
-  svgHref: STUDY_ITEM.src,
-  files: [["SVG", STUDY_ITEM.src]],
-  extraClass: "card--study",
-});
-studyGallery?.append(studyEntry.host);
-
-const CATALOG_FAILURE = "The Ink catalog could not load, so the Ink scenes are missing.";
+const CATALOG_FAILURE = "The catalog could not load, so the scenes are missing.";
 async function loadInkCatalog() {
   try {
     const response = await fetch(INK_BASE + "catalog.json", { cache: "no-cache" });
@@ -1799,7 +1616,6 @@ async function loadInkCatalog() {
         const svgBasename = asset.src.replace(/^artwork\//, "");
         const entry = createCard({
           key,
-          style: "ink",
           name,
           format: group.format,
           id: asset.id,
@@ -1820,9 +1636,9 @@ async function loadInkCatalog() {
       inkSubgroups?.append(wrapper);
     }
 
-    // Keep document order: Ink -> Filled -> Study
+    // Keep document order, also after a Retry.
     orderedCards.length = 0;
-    orderedCards.push(...inkEntries, ...filledEntries, studyEntry);
+    orderedCards.push(...inkEntries);
 
     if (statusEl) statusEl.hidden = true;
     if (inkSection) inkSection.dataset.loaded = "ok";
@@ -1871,7 +1687,7 @@ function hydrateFooterSpecimen({ force = false } = {}) {
     try {
       const txt = await fetchInkDisplaySvg(FOOTER_SPECIMEN_FILE);
       if (!isCurrent()) return newest();
-      const svg = parseInlineSvg(txt, { stripInkId: true });
+      const svg = parseInlineSvg(txt);
       footerSpecimenSlot._oiStaticNode = svg;
       footerSpecimenSlot.dataset.slotState = "ready";
       footerSpecimenBtn.setAttribute("aria-label", FOOTER_LABEL);
@@ -1916,11 +1732,7 @@ if (footerSpecimenBtn && footerSpecimenSlot) {
       announce(ok ? "Artwork loaded." : "Artwork still could not load.");
       if (!ok) return;
     }
-    if (!footerPlayer.enabled || prefersReducedMotion()) return;
-    ensureManifestLoaded();
-    const ok = await hydrateFooterSpecimen();
-    if (!ok) return;
-    footerPlayer.playSlot(footerSpecimenSlot, { restart: true, releaseAfterHold: true });
+    toggleScene(footerPlayer, footerSpecimenSlot, "footer illustration");
   });
 
   if (footerEl && "IntersectionObserver" in window) {
@@ -1999,7 +1811,6 @@ window.addEventListener("online", () => {
   if (hasFailures()) window.__oiRetry();
 });
 
-applyFilledSwatch("vermilion");
 syncMotionControls();
 await inkPromise;
 window.__oiReady = true;

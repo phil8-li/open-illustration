@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Deterministic topological analyzer for Command Space Ink SVGs.
+ * Deterministic topological analyzer for Ink Illustration SVGs.
  *
  * Splits each Potrace compound `<path fill-rule="evenodd" d="..."/>` into exact
  * atomic ink islands (outer contour + its direct interior holes), verifies 100%
  * subpath preservation and pixel parity via sharp, writes compact index-only
- * topology manifests, with the `mark` of the path that they belong to, to `styles/command-space-ink/animation/topology/<name>.json`,
+ * topology manifests, with the `mark` of the path that they belong to, to `styles/ink-illustration/animation/topology/<name>.json`,
  * and renders labeled coordinate-grid rig maps to `.local/rig-maps/<name>-map.png`
  * so animation directors can identify exact island IDs and joint pivots visually.
  */
@@ -18,7 +18,7 @@ import sharp from "sharp";
 import { markOf } from "../animation/engine/svg-rig.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const INK_DIR = path.join(ROOT, "styles/command-space-ink");
+const INK_DIR = path.join(ROOT, "styles/ink-illustration");
 const TOPO_DIR = path.join(INK_DIR, "animation/topology");
 const MAP_DIR = path.join(ROOT, ".local/rig-maps");
 

@@ -13,12 +13,12 @@ To *use* the package in an app, read `README.md` and `setup.md`, not this file.
 | `src/ink-core.ts` | Catalog, frame rules, choice of a file | Yes |
 | `src/ink-guide.ts`, `src/ink-state.ts`, `src/ink-catalog.ts` | Search by meaning, explicit state resolver, `./catalog` | Yes |
 | `src/html.ts`, `src/email.ts`, `src/ink.tsx` | The three renderers | Yes |
-| `src/ink-guide-data.ts` | Made from `styles/command-space-ink/guide.json` | No: `npm run guide` |
+| `src/ink-guide-data.ts` | Made from `styles/ink-illustration/guide.json` | No: `npm run guide` |
 | `dist/` | Made from `src/` | No: `npm run build` |
 | `animation/engine/`, `animation/lazy.mjs` | The player | Yes |
-| `animation/index.mjs`, `animation/manifest.json`, `styles/*/animation/index.mjs` | Made from the stories | No: `node scripts/build-animation-manifests.mjs` |
-| `styles/*/artwork/` | Masters | **Never** |
-| `styles/command-space-ink/variants/` | Made from the masters | No: `npm run variants` |
+| `animation/index.mjs`, `animation/manifest.json`, `styles/ink-illustration/animation/index.mjs` | Made from the stories | No: `node scripts/build-animation-manifests.mjs` |
+| `styles/ink-illustration/artwork/` | Masters | **Never** |
+| `styles/ink-illustration/variants/` | Made from the masters | No: `npm run variants` |
 | `styles/integrity.json` | Digest of every file in `styles/` | No: `npm run assets:record` |
 | `tools/entity.json` | Facts and texts of the website | Yes, then `node tools/aeo-gen.mjs` |
 | `index.md`, `setup.md`, `llms.txt`, `compare/`, `robots.txt`, `sitemap.xml`, marked blocks in `index.html` | Made by `tools/aeo-gen.mjs` | No |
@@ -29,10 +29,11 @@ To *use* the package in an app, read `README.md` and `setup.md`, not this file.
 1. Masters, published file names, and the shape of `manifest.json`, `catalog.json` and `provenance.json`.
 2. The output of a call that worked in 0.1. `test/integration.test.mjs` compares it.
 3. The pixels of a published picture, unless a person names the scene: `npm run variants -- --approve <scene>`.
-4. The host's picture stays in its parent during playback. If the host changes it, the run ends in the same task.
-5. No frames, timers or observers of a run at rest, held or hidden.
-6. `findIllustrations` returns `[]` and not a wrong scene.
-7. `./html`, `./email` and `./react` do not import the meaning data.
+4. A story with `loop: true` ends on its first frame, the picture at rest.
+5. The host's picture stays in its parent during playback. If the host changes it, the run ends in the same task.
+6. No frames, timers or observers of a run at rest, held or hidden.
+7. `findIllustrations` returns `[]` and not a wrong scene.
+8. `./html`, `./email` and `./react` do not import the meaning data.
 
 The reasons are in `docs/ARCHITECTURE.md`.
 
@@ -55,7 +56,7 @@ The reasons are in `docs/ARCHITECTURE.md`.
 | `npm run assets:verify` | 6 CPU seconds |
 | First screen of the website; its fonts | 147,721 bytes; 52,000 bytes |
 | Layout shift when a picture loads or a scene plays | 0 |
-| Package | 10 exports, and `files` is `animation`, `styles`, `skills`, `dist` |
+| Package | 9 exports, and `files` is `animation`, `styles`, `skills`, `dist` |
 
 ## Add a feature
 

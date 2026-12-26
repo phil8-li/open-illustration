@@ -20,23 +20,23 @@ import { Illustration } from "@phil8-li/open-illustration/react"
 import { loadIllustrationStory, storyModuleRelativePath } from "@phil8-li/open-illustration/animation/lazy"
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
-const INK_ROOT = path.join(ROOT, "styles/command-space-ink")
+const INK_ROOT = path.join(ROOT, "styles/ink-illustration")
 
 function resolveInkUrl(url) {
   const clean = url.split("#")[0]
-  if (clean.startsWith("/styles/command-space-ink/")) {
-    return path.join(INK_ROOT, clean.slice("/styles/command-space-ink/".length))
+  if (clean.startsWith("/styles/ink-illustration/")) {
+    return path.join(INK_ROOT, clean.slice("/styles/ink-illustration/".length))
   }
-  if (clean.startsWith("https://example.test/styles/command-space-ink/")) {
-    return path.join(INK_ROOT, clean.slice("https://example.test/styles/command-space-ink/".length))
+  if (clean.startsWith("https://example.test/styles/ink-illustration/")) {
+    return path.join(INK_ROOT, clean.slice("https://example.test/styles/ink-illustration/".length))
   }
   throw new Error(`Unexpected asset URL: ${url}`)
 }
 
 test("every variant URL emitted by catalog, html, and email consumers exists on disk", async () => {
   const manifest = JSON.parse(await readFile(path.join(INK_ROOT, "variants/manifest.json"), "utf8"))
-  const assetBase = "/styles/command-space-ink/artwork"
-  const variantBase = "/styles/command-space-ink/variants"
+  const assetBase = "/styles/ink-illustration/artwork"
+  const variantBase = "/styles/ink-illustration/variants"
 
   for (const name of illustrationNames) {
     assert.ok(manifest.assets[name], `variants manifest missing ${name}`)
@@ -94,8 +94,8 @@ test("every variant URL emitted by catalog, html, and email consumers exists on 
       name,
       size: defaultSize,
       dpr: 2,
-      assetBase: "https://example.test/styles/command-space-ink/artwork",
-      variantBase: "https://example.test/styles/command-space-ink/variants",
+      assetBase: "https://example.test/styles/ink-illustration/artwork",
+      variantBase: "https://example.test/styles/ink-illustration/variants",
       alt: `Email ${name}`,
     })
     assert.ok(existsSync(resolveInkUrl(email.src)), `missing Email PNG src: ${email.src}`)
@@ -106,7 +106,7 @@ test("every variant URL emitted by catalog, html, and email consumers exists on 
 
 test("lazy single-story loader resolves and loads a single ink story without manifest", async () => {
   const rel = storyModuleRelativePath("ink/welcome")
-  assert.equal(rel, "../styles/command-space-ink/animation/stories/welcome.mjs")
+  assert.equal(rel, "../styles/ink-illustration/animation/stories/welcome.mjs")
   const story = await loadIllustrationStory("ink/welcome")
   assert.equal(story.key, "ink/welcome")
   assert.equal(typeof story.animate, "function")

@@ -3,7 +3,7 @@
  * strides share the progress of the travel, so nothing hooks or drifts at the ends.
  */
 
-import { EASES, ZERO, clamp01, smooth } from "./timeline.mjs";
+import { EASES, ZERO, clamp01, smooth, smoother } from "./timeline.mjs";
 
 export * from "./timeline.mjs";
 
@@ -330,7 +330,7 @@ export function pathTrack(waypoints, { rest, at = 0, dur = 650, ease = "draw", h
   };
 }
 
-/** Combine multiple additive scalar tracks (e.g. primary move + subtle secondary micro-response). */
+/** Add tracks. */
 export function sum(...tracks) {
   const valid = tracks.filter(Boolean);
   return (ms) => {
@@ -343,9 +343,7 @@ export function sum(...tracks) {
 /**
  * Arc from `(0, 0)` to `(dx, dy)` with a bow to the side. Travel and bow share `progress(ms)`, so there is no hook at
  * the ends and no late sideways drift.
- *
- * `profile: "smooth"` (default) uses `16 * q^2 * (1 - q)^2` (zero derivative at both endpoints even if a
- * spring overshoots past 1); `profile: "sine"` uses `Math.sin(Math.PI * q)`.
+ * The `profile` `"smooth"` has no speed at the ends, also when a spring overshoots.
  */
 export function spatialArc(dx, dy, { bow = 0, progress, profile = "smooth" } = {}) {
   if (typeof progress !== "function") {
@@ -353,7 +351,7 @@ export function spatialArc(dx, dy, { bow = 0, progress, profile = "smooth" } = {
   }
   const dist = Math.hypot(dx, dy);
   if (dist < 1e-8) return { x: ZERO, y: ZERO };
-  // Unit perpendicular pointing generally upward in SVG y-down space (preserves existing bow sign convention)
+  // The normal that points up.
   let nx = -dy / dist;
   let ny = dx / dist;
   if (ny > 0) {
@@ -372,7 +370,6 @@ export function spatialArc(dx, dy, { bow = 0, progress, profile = "smooth" } = {
   };
 }
 
-/** Near-critical poised spatial arc (`SPRINGS.poised`, zero bounce or late sideways drift). */
 export function poisedArc(dx, dy, { bow = -12, at = 0, within = 960, spring = SPRINGS.poised, profile = "smooth" } = {}) {
   return spatialArc(dx, dy, {
     bow,
@@ -381,7 +378,6 @@ export function poisedArc(dx, dy, { bow = -12, at = 0, within = 960, spring = SP
   });
 }
 
-/** Eased spatial arc (`cinematic` or `inOut` progress) with zero launch/landing jerk. */
 export function easedArc(dx, dy, { bow = -14, at = 0, dur = 680, ease = "cinematic", profile = "smooth" } = {}) {
   return spatialArc(dx, dy, {
     bow,
@@ -408,7 +404,7 @@ export function strideBob({ dx = 56, dy = 0, steps = 2, stepHeight = 14, swayDeg
     y: (ms) => {
       const p = pOf(ms);
       const env = Math.sin(Math.PI * p);
-      // C1-smooth raised cosine: zero vertical velocity at every ground touch instead of sharp cusps
+      // A raised cosine has no cusp where the foot lands.
       const lift = 0.5 * (1 - Math.cos(2 * Math.PI * steps * p));
       return dy * p - lift * stepHeight * (0.35 + 0.65 * env);
     },
@@ -423,10 +419,7 @@ export function strideBob({ dx = 56, dy = 0, steps = 2, stepHeight = 14, swayDeg
 /** Backward-compatible alias for `strideBob`. */
 export const walkStride = strideBob;
 
-/**
- * Calm editorial paper settle: tilts softly into air resistance while moving and lands in ONE
- * restrained settle without prolonged sinusoidal flutter.
- */
+/** Paper that leans into the air while it moves and settles once, without a flutter. */
 export function paperSettle(toDeg, { dragDeg = 4.5, at = 0, dur = 880, spring = SPRINGS.paperCalm } = {}) {
   const base = settle(toDeg, { from: 0, at, spring, within: dur });
   const drag = (ms) => {
@@ -459,18 +452,12 @@ export function followThrough(to, { at = 0, lag = 95, freq = 1.65, zeta = 0.62, 
   return settle(to, { from: 0, at: at + lag, spring: { freq, zeta }, within });
 }
 
-/**
- * Causal lagged joint follower: evaluates `driver(ms - lag)` scaled by `gain` so a child
- * joint genuinely follows the parent's motion curve rather than an unrelated spring.
- */
+/** A child joint that follows `driver` after `lag` ms, scaled by `gain`. */
 export function jointLag(driver, { lag = 75, gain = 1 } = {}) {
   return (ms) => (ms <= lag ? 0 : driver(ms - lag) * gain);
 }
 
-/**
- * Quiet outward breath for existing source emphasis ticks at steady opacity `1`
- * (zero chasing, flinging, or opacity flicker).
- */
+/** Drawn ticks that move a little outwards and back, always at full opacity. */
 export function tickBreath({ dx = 0, dy = 0, rotate = 0, at = 0, dur = 640, spring = null, ease = "inOut" } = {}) {
   if (spring) {
     return {
@@ -486,10 +473,7 @@ export function tickBreath({ dx = 0, dy = 0, rotate = 0, at = 0, dur = 640, spri
   };
 }
 
-/**
- * Radial motion-tick pulse from its origin (for existing hand-inked excitement ticks).
- * Subtly translates along `(dx, dy)` and gently pulses opacity without shrinking strokes.
- */
+/** Drawn ticks that move along `(dx, dy)` and pulse in opacity. */
 export function tickPulse({ dx = 0, dy = 0, at = 0, dur = 340, hold = false, spring = SPRINGS.brisk } = {}) {
   if (hold) {
     return {
@@ -513,11 +497,7 @@ export function tickPulse({ dx = 0, dy = 0, at = 0, dur = 340, hold = false, spr
   };
 }
 
-/* -------------------------------------------------------------------------- */
-/* Shared 2D geometry, contact, and kinematic constraint solvers              */
-/* -------------------------------------------------------------------------- */
-
-/** Rotate SVG point `pt` around `pivot` by `deg` degrees clockwise. */
+/** Clockwise. */
 export function rotatePt([px, py], [cx, cy], deg) {
   const rad = (deg * Math.PI) / 180;
   const dx = px - cx;
@@ -527,7 +507,7 @@ export function rotatePt([px, py], [cx, cy], deg) {
   return [cx + dx * c - dy * s, cy + dx * s + dy * c];
 }
 
-/** Rigid 2D transform matching `translate(tx, ty) rotate(deg)` around `pivot`. */
+/** Turn around `pivot`, then move. */
 export function xformPt([x, y], [px, py], tx, ty, deg) {
   const rad = (deg * Math.PI) / 180;
   const c = Math.cos(rad);
@@ -537,7 +517,7 @@ export function xformPt([x, y], [px, py], tx, ty, deg) {
   return [px + tx + lx * c - ly * s, py + ty + lx * s + ly * c];
 }
 
-/** Inverse rigid 2D transform mapping world point into an actor's local rest frame. */
+/** The way back of `applyRigid`. */
 export function invXformPt([x, y], [px, py], tx, ty, deg) {
   const rad = (-deg * Math.PI) / 180;
   const c = Math.cos(rad);
@@ -547,7 +527,6 @@ export function invXformPt([x, y], [px, py], tx, ty, deg) {
   return [px + lx * c - ly * s, py + lx * s + ly * c];
 }
 
-/** Standard linear point interpolation (`t = 0 -> a`, `t = 1 -> b`). */
 export function lerpPt(a, b, t) {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
@@ -560,10 +539,7 @@ export function shortestAngleDeg(fromDeg, toDeg) {
   return d;
 }
 
-/**
- * Solve the root translation `(tx, ty)` that keeps a landmark `restPt` pinned to `targetAt(ms)`
- * while the actor rotates by `rotAt(ms)` around `pivot`. Ideal for floor-locked heels and fixed grips.
- */
+/** The translation that keeps `restPt` on `targetAt(ms)` while the actor turns by `rotAt(ms)` around `pivot`: a heel, a grip. */
 export function pinPoint({ restPt, pivot, rotAt = ZERO, targetAt }) {
   const solve = (ms) => {
     const [rx, ry] = rotatePt(restPt, pivot, rotAt(ms));
@@ -576,10 +552,7 @@ export function pinPoint({ restPt, pivot, rotAt = ZERO, targetAt }) {
   };
 }
 
-/**
- * Rigid-link tracker between two moving world endpoints `evalA(ms)` and `evalB(ms)`.
- * `weight` (`0..1`, default `0.5`) places the actor's pivot at `lerpPt(A0, B0, weight)`.
- */
+/** A rigid part between two moving points. Its pivot is at `lerpPt(A0, B0, weight)`. */
 export function linkTracks({ A0, B0, weight = 0.5 }, evalA, evalB) {
   const M0 = lerpPt(A0, B0, weight);
   const a0 = Math.atan2(B0[1] - A0[1], B0[0] - A0[0]);
@@ -600,10 +573,7 @@ export function linkTracks({ A0, B0, weight = 0.5 }, evalA, evalB) {
   };
 }
 
-/**
- * Exact CSS `rotate * skewX * scale(sx, sy)` affine factorization that pins two hinge points
- * `hingeL` and `hingeR` (0.000 px spine drift) while mapping `gripRest` to `gripWorld`.
- */
+/** The CSS `rotate skewX scale` that keeps both hinge points and moves `gripRest` to `gripWorld`. */
 export function hingeAffine({ hingeL, hingeR, gripRest }, gripWorld) {
   const hx = hingeR[0] - hingeL[0];
   const hy = hingeR[1] - hingeL[1];
@@ -641,10 +611,7 @@ export function hingeAffine({ hingeL, hingeR, gripRest }, gripWorld) {
   };
 }
 
-/**
- * Analytic 2-bone inverse kinematics solver (for articulated knees and elbows).
- * Clamps unreachable targets cleanly and preserves the specified bend branch (`bend = 1 | -1`).
- */
+/** Two bones, for knees and elbows. A target out of reach is clamped. `bend` (`1` or `-1`) is the side of the joint. */
 export function twoBoneIK({ root, target, upperLen, lowerLen, bend = 1 }) {
   const dx = target[0] - root[0];
   const dy = target[1] - root[1];
@@ -665,4 +632,44 @@ export function twoBoneIK({ root, target, upperLen, lowerLen, bend = 1 }) {
     end,
     reachError: Math.max(0, rawDist - maxD),
   };
+}
+
+/** For loops, as all below: exactly 0 at both ends. See `animation/engine/README.md`. This one is a smooth window `0 -> 1 -> 0`. */
+export function loopEnvelope(ms, start, end, rampIn = 180, rampOut = 220) {
+  if (ms <= start || ms >= end) return 0;
+  return smoother((ms - start) / rampIn) * smoother((end - ms) / rampOut);
+}
+
+export function loopBeat(ms, { at = 0, out = 400, hold = 200, back = 450, amp = 1, easeOut = "soft", easeBack = "cinematic" } = {}) {
+  return hoist(amp, { at, out, hold, back, easeOut, easeBack })(ms);
+}
+
+/** A track that adds beats. */
+export function multiBeat(beats) {
+  return sum(...beats.map((beat) => (ms) => loopBeat(ms, { easeOut: "cinematic", ...beat })));
+}
+
+/** Out along one arc and home along another: without `returnBow` on the other side, half as far out. */
+export function loopArc(dx, dy, { bow = -18, returnBow = null, at = 0, out = 500, hold = 200, back = 550, easeOut = "soft", easeBack = "cinematic" } = {}) {
+  const progress = hoist(1, { at, out, hold, back, easeOut, easeBack });
+  const there = spatialArc(dx, dy, { bow, progress });
+  const home = spatialArc(dx, dy, { bow: returnBow ?? -bow / 2, progress });
+  const turn = at + out + hold / 2;
+  return {
+    x: (ms) => (ms < turn ? there : home).x(ms),
+    y: (ms) => (ms < turn ? there : home).y(ms),
+  };
+}
+
+/** `peak` is the widest swing, and `decay` what is left of it after each `period`. */
+export function loopPendulum(ms, { peak = 10, period = 520, decay = 0.45, at = 0, dur = 1600 } = {}) {
+  const raw = (u) => decay ** u * Math.sin(2 * Math.PI * u);
+  const widest = Math.atan2(2 * Math.PI, -Math.log(decay)) / (2 * Math.PI);
+  const envelope = loopEnvelope(ms, at, at + dur, period / 4, Math.min(period, dur / 2));
+  return envelope && (peak / raw(widest)) * raw((ms - at) / period) * envelope;
+}
+
+export function loopWave(ms, { amp = 2, cycles = 2, phase = 0, at = 0, dur = 2000, fadeIn = 300, fadeOut = 350 } = {}) {
+  const envelope = loopEnvelope(ms, at, at + dur, fadeIn, fadeOut);
+  return envelope && amp * Math.sin((2 * Math.PI * cycles * (ms - at)) / dur + phase) * envelope;
 }

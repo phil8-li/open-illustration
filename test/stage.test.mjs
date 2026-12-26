@@ -1253,6 +1253,344 @@ test("the documented calls of a run and a player have types, also for a caller t
   assert.deepEqual(problems.map((problem) => ts.flattenDiagnosticMessageText(problem.messageText, "\n")), []);
 });
 
+/** A scene of `duration` ms that starts and ends at rest. */
+const makeLoop = (duration = 4000) => ({ ...makeStory(), holds: false, loop: true, duration, animate: (_stage, run) => run.track("mover", { x: (ms) => Math.sin((2 * Math.PI * ms) / duration) }) });
+const mouse = { pointerType: "mouse" };
+
+/** Hover until the scene runs, with its clock at 0. */
+async function hover(page, { host, slot }, player) {
+  host.emit("pointerenter", mouse);
+  page.tick(INTENT_MS);
+  await nextTurn();
+  page.tick(0);
+  return player.activeRuns.get(slot);
+}
+
+test("a loop goes on over its end with one stage, no rest between the turns and an exact clock", () =>
+  withPage({}, async (page) => {
+    const tile = page.tile();
+    const player = makePlayer(makeLoop());
+    player.bindHost(tile.host, tile.slot, KEY);
+    const run = await hover(page, tile, player);
+    const [stage] = stagesIn(tile.slot);
+    const changes = [];
+    const watcher = new MutationObserver((records) => changes.push(...records));
+    watcher.observe(tile.slot, { childList: true, subtree: true, attributes: true });
+
+    const times = [];
+    run.onTime((ms) => times.push(ms));
+    for (const ms of [3990, 16, 3994, 16, 4000 * 3 + 5]) page.tick(ms);
+    await nextTurn();
+    // 4006 is 6 ms into the second turn: the time beyond the end is not lost. A long gap skips whole turns.
+    assert.deepEqual(times, [3990, 6, 0, 16, 21]);
+    assert.equal(run.state, "running");
+    assert.deepEqual(stagesIn(tile.slot), [stage], "the stage of the first turn is still there");
+    assert.deepEqual(changes, [], "the page does not change between two turns");
+    assert.equal(page.left().frames, 1);
+
+    watcher.disconnect();
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a loop that the pointer leaves comes to rest within 1.2 seconds from every moment, on its first or last frame", () =>
+  withPage({}, async (page) => {
+    for (const duration of [600, 2400, 8000]) {
+      for (const share of [0, 0.05, 0.09, 0.1, 0.3, 0.5, 0.7, 0.88, 0.89, 0.95, 0.999]) {
+        const tile = page.tile();
+        const player = makePlayer(makeLoop(duration));
+        player.bindHost(tile.host, tile.slot, KEY);
+        const run = await hover(page, tile, player);
+        const from = Math.round(duration * share);
+        page.tick(from);
+        const seen = [];
+        run.onTime((ms) => seen.push(ms));
+        tile.host.emit("pointerleave", mouse);
+        let waited = 0;
+        while (run.state !== "finished" && waited < 5000) page.tick((waited += 10, 10));
+        const what = `${from} of ${duration} ms`;
+        assert.equal(run.state, "finished", what);
+        assert.ok(waited <= 1230, `${what}: ${waited} ms`);
+        if (from) assert.ok([0, duration].includes(seen.at(-1)), `${what}: the last frame is at ${seen.at(-1)}`);
+        // It moves one way without a jump: at most 7 ms of the story for each ms.
+        const steps = seen.slice(1).map((ms, i) => ms - seen[i]);
+        assert.ok(steps.every((step) => step <= 0 && step >= -15) || steps.every((step) => step >= 0 && step <= 70), `${what}: ${steps}`);
+        assert.equal(steps.every((step) => step <= 0), from <= 750, `${what}: only the first moments play backwards`);
+        assert.deepEqual(tile.slot.children, [tile.art]);
+        player.destroy();
+      }
+    }
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a pointer that comes back keeps the loop that was about to end", () =>
+  withPage({}, async (page) => {
+    for (const at of [400, 2000]) {
+      const tile = page.tile();
+      const player = makePlayer(makeLoop());
+      player.bindHost(tile.host, tile.slot, KEY);
+      const run = await hover(page, tile, player);
+      page.tick(at);
+      tile.host.emit("pointerleave", mouse);
+      page.tick(0);
+      page.tick(100);
+      const turn = run.currentTime;
+      tile.host.emit("pointerenter", mouse);
+      page.tick(0);
+      page.tick(100);
+      assert.equal(run.currentTime, turn + 100, "forward again, at normal speed, from where it was");
+      page.tick(8000);
+      assert.equal(run.state, "running");
+      assert.equal(player.activeRuns.get(tile.slot), run);
+      player.destroy();
+    }
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a click keeps a loop after the pointer left, and the next click brings it to rest", () =>
+  withPage({}, async (page) => {
+    const { host, slot, art } = page.tile();
+    const player = makePlayer(makeLoop());
+    player.bindHost(host, slot, KEY);
+    const run = await hover(page, { host, slot }, player);
+    page.tick(1000);
+    host.emit("click");
+    await nextTurn();
+    assert.equal(player.activeRuns.get(slot), run, "the click takes over the loop of the hover, without a new start");
+    assert.equal(run.currentTime, 1000);
+    assert.equal(slot.dataset.fxClickPinned, "true");
+    host.emit("pointerleave", mouse);
+    page.tick(9000);
+    page.tick(9000);
+    assert.equal(run.state, "running");
+
+    host.emit("click");
+    assert.equal(slot.dataset.fxClickPinned, undefined);
+    for (let i = 0; i < 130; i++) page.tick(10);
+    assert.equal(run.state, "finished");
+    assert.deepEqual(slot.children, [art]);
+    assert.deepEqual(page.left().frames, 0);
+
+    // The pointer is still there after the second click: only a new visit starts the scene again.
+    const again = await hover(page, { host, slot }, player);
+    host.emit("click");
+    page.tick(2000);
+    host.emit("click");
+    for (let i = 0; i < 130; i++) page.tick(10);
+    assert.equal(again.state, "finished");
+    page.tick(5000);
+    assert.equal(player.getStats().activeRuns, 0);
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a tap plays a loop on a touch screen, and a click on a control inside the host does not", () =>
+  withPage({}, async (page) => {
+    const { host, slot } = page.tile();
+    const player = makePlayer(makeLoop());
+    const unbind = player.bindHost(host, slot, KEY);
+    const tap = async (event) => {
+      host.emit("pointerenter", { pointerType: "touch" });
+      host.emit("pointerleave", { pointerType: "touch" });
+      host.emit("click", event);
+      await nextTurn();
+      page.tick(0);
+      return player.activeRuns.get(slot);
+    };
+    const button = page.el("button");
+    host.append(button);
+    button.closest = () => button;
+    assert.equal(await tap({ target: button }), undefined);
+    button.remove();
+    assert.equal(await tap({ target: button }), undefined, "a Retry button whose own handler took it away");
+    assert.equal(await tap({ defaultPrevented: true }), undefined);
+    assert.deepEqual(page.requests, []);
+
+    // The host itself can be a control.
+    host.closest = () => host;
+    const run = await tap({ target: host });
+    page.tick(9000);
+    assert.equal(run.state, "running");
+    await tap({});
+    for (let i = 0; i < 130; i++) page.tick(10);
+    assert.equal(run.state, "finished");
+
+    await tap({});
+    unbind();
+    assert.equal(slot.dataset.fxClickPinned, undefined);
+    assert.equal(player.getStats().activeRuns, 0);
+    assert.equal(await tap({}), undefined, "no listener stays behind");
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a second click during the download takes the first one back, and a third one plays", () =>
+  withPage({}, async (page) => {
+    page.holdFiles = true;
+    const { host, slot, art } = page.tile();
+    const detach = attachIllustrationAnimation(host, slot, KEY, { storyLoader: async () => makeLoop() });
+    const settle = async () => {
+      await nextTurn();
+      page.deliver(true);
+      await nextTurn();
+      page.tick(0);
+    };
+    host.emit("click");
+    await nextTurn();
+    host.emit("click");
+    await settle();
+    assert.deepEqual(slot.children, [art]);
+    assert.equal(slot.dataset.fxClickPinned, undefined);
+
+    host.emit("click");
+    host.emit("click");
+    host.emit("click");
+    await settle();
+    assert.equal(stagesIn(slot).length, 1);
+    assert.equal(slot.dataset.fxClickPinned, "true");
+    detach();
+    assert.deepEqual(slot.children, [art]);
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("what ends or pauses a clicked loop: off screen, a hidden tab, reduced motion and low power", () =>
+  withPage({}, async (page) => {
+    let saves = false;
+    const { host, slot } = page.tile();
+    const player = makePlayer(makeLoop(), { lowPower: () => saves });
+    player.bindHost(host, slot, KEY);
+    const click = async () => {
+      host.emit("click");
+      await nextTurn();
+      page.tick(0);
+      return player.activeRuns.get(slot);
+    };
+
+    let run = await click();
+    page.tick(500);
+    page.hide(true);
+    assert.equal(run.state, "paused");
+    assert.equal(page.left().frames, 0);
+    page.tick(60_000);
+    page.hide(false);
+    page.tick(0);
+    page.tick(100);
+    assert.equal(run.currentTime, 600, "the clock does not jump");
+    page.intersect(slot, false);
+    assert.equal(run.state, "cancelled");
+    assert.equal(slot.dataset.fxClickPinned, undefined);
+    assert.equal(await click(), undefined);
+    page.intersect(slot, true);
+
+    run = await click();
+    page.reduceMotion(true);
+    assert.equal(run.state, "cancelled");
+    assert.equal(await click(), undefined);
+    assert.equal(slot.dataset.fxClickPinned, undefined);
+    page.reduceMotion(false);
+    saves = true;
+    assert.equal(await click(), undefined);
+    saves = false;
+    assert.ok(await click(), "the first click that may play does so");
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a pointer that leaves while the tab is hidden does not leave an endless loop", () =>
+  withPage({}, async (page) => {
+    const { host, slot, art } = page.tile();
+    const player = makePlayer(makeLoop());
+    player.bindHost(host, slot, KEY);
+    const run = await hover(page, { host, slot }, player);
+    page.tick(3000);
+    page.hide(true);
+    host.emit("pointerleave", mouse);
+    page.hide(false);
+    page.tick(0);
+    page.tick(1000);
+    assert.equal(run.state, "finished");
+    assert.deepEqual(slot.children, [art]);
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("`playSlot` repeats a loop until it is stopped, and `releaseAfterHold` plays one turn", () =>
+  withPage({}, async (page) => {
+    const { host, slot } = page.tile();
+    const player = makePlayer(makeLoop());
+    player.bindHost(host, slot, KEY);
+    const endless = await player.playSlot(slot);
+    page.tick(0);
+    page.tick(50_000);
+    assert.equal(endless.state, "running");
+    const once = await player.playSlot(slot, { restart: true, releaseAfterHold: true });
+    assert.equal(endless.state, "cancelled");
+    page.tick(0);
+    page.tick(3999);
+    assert.equal(once.state, "running");
+    page.tick(1);
+    assert.equal(once.state, "finished");
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a click on a scene that holds or plays once, and on one that is bound for hover only", () =>
+  withPage({}, async (page) => {
+    for (const holds of [true, false]) {
+      const { host, slot, art } = page.tile();
+      const player = makePlayer({ ...makeStory(), holds });
+      player.bindHost(host, slot, KEY);
+      const click = async () => {
+        host.emit("click");
+        await nextTurn();
+        page.tick(0);
+        return player.activeRuns.get(slot);
+      };
+      const first = await click();
+      page.tick(100);
+      assert.equal(first.state, holds ? "held" : "finished");
+      page.tick(700);
+      page.tick(0);
+      page.tick(100);
+      assert.equal(first.state, "finished", "it ends by itself");
+      assert.equal(slot.dataset.fxClickPinned, undefined);
+
+      const second = await click();
+      page.tick(50);
+      assert.equal(await click(), second, "the next click ends it, without a cut");
+      assert.equal(second.state, "reversing");
+      page.tick(50);
+      assert.equal(second.state, "finished");
+      assert.deepEqual(slot.children, [art]);
+      player.destroy();
+    }
+
+    const { host, slot } = page.tile();
+    const player = makePlayer(makeLoop());
+    player.bindHost(host, slot, KEY, { playOnClick: false });
+    const detach = attachIllustrationAnimation(host, slot, KEY, { storyLoader: async () => makeLoop(), clickToReplay: false });
+    host.emit("click");
+    await nextTurn();
+    assert.deepEqual(stagesIn(slot), []);
+    detach();
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
+test("a listener that ends a turn does not start a second clock", () =>
+  withPage({}, async (page) => {
+    const { host, slot } = page.tile();
+    const player = makePlayer(makeLoop());
+    player.bindHost(host, slot, KEY);
+    const run = await player.playSlot(slot);
+    run.onTime((ms) => ms === 2000 && run.release());
+    page.tick(0);
+    page.tick(2000);
+    assert.equal(page.left().frames, 1);
+    player.destroy();
+    assert.deepEqual(page.left(), NOTHING_LEFT);
+  }));
+
 /** Repeatable random numbers (mulberry32). */
 function randomFrom(seed) {
   let a = seed;
@@ -1285,7 +1623,7 @@ test("2,000 random interleavings of the host, the pointer, the network and the p
         let style = art.getAttribute("style");
         const attached = [];
         let saves = false;
-        const story = { ...makeStory(), holds: pick(4) > 0 };
+        const story = { ...makeStory(), holds: pick(4) > 0, loop: pick(3) === 0 };
         const attach = () => {
           if (attached.length < 2) attached.push(attachIllustrationAnimation(host, slot, KEY, { storyLoader: async () => story, clickToReplay: true, lowPower: () => saves }));
         };
@@ -1364,6 +1702,7 @@ test("2,000 random interleavings of the host, the pointer, the network and the p
         assert.deepEqual(page.left(), NOTHING_LEFT, `seed ${seed}: ${trace.join(" > ")}`);
         assert.deepEqual(slot.children, art ? [art] : [], `seed ${seed}`);
         assert.equal(slot.getAttribute("style"), null, `seed ${seed}`);
+        assert.equal(slot.dataset.fxClickPinned, undefined, `seed ${seed}: a click stays on the slot`);
       }
     });
     assert.ok(errors.every((text) => text.includes("offline")), errors.find((text) => !text.includes("offline")));

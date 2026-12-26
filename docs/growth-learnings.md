@@ -36,7 +36,7 @@ Conventions:
 - `utm_source`: `x`, `linkedin`, `hn`, `reddit`, `ruanyifeng`, `github_readme`, `directory`
 - `utm_medium`: `social`, `community`, `newsletter`, `referral`
 - `utm_campaign`: `oi-launch-v1` (<= 24 chars; increment per major release or campaign)
-- `utm_content`: `<post-id>` or `<hook-variant>` (e.g. `fude-ink-hero`, `zero-dep-motion`, `28-scenes`)
+- `utm_content`: `<post-id>` or `<hook-variant>` (e.g. `fude-ink-hero`, `zero-dep-motion`, `30-scenes`)
 
 | Channel | Medium | Ready-to-Use URL |
 | --- | --- | --- |

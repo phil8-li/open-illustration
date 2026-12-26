@@ -1,6 +1,6 @@
 # Open Illustration
 
-35 editable, animated SVG illustrations for loading, empty, offline and error states, onboarding and feature pages: 30 ink scenes, 4 archived colour scenes and 1 interface study. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine and 3 agent skills. It has no runtime dependencies. MIT license, v0.2.0, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
+30 editable, animated SVG illustrations in one ink style, for loading, empty, offline and error states, onboarding and feature pages. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine and 3 agent skills. It has no runtime dependencies. MIT license, v0.2.0, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
 
 [Browse all scenes](https://phil8-li.github.io/open-illustration/) · [Setup guide for coding agents](https://phil8-li.github.io/open-illustration/setup.md) · [llms.txt](https://phil8-li.github.io/open-illustration/llms.txt) · [Comparison and FAQ](https://phil8-li.github.io/open-illustration/compare/) · [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html)
 
@@ -22,7 +22,7 @@ The package is not on the npm registry. Install the pinned commit, then copy the
 ```sh
 npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/3ae2d56418d1cb18940a6e5e345baa75c9c731ab
 mkdir -p public/illustrations
-cp -R node_modules/@phil8-li/open-illustration/styles/command-space-ink/variants public/illustrations/
+cp -R node_modules/@phil8-li/open-illustration/styles/ink-illustration/variants public/illustrations/
 ```
 
 ## Quick start
@@ -76,7 +76,7 @@ Bytes on the network for the scene `welcome` at 224 px, at density 1 / 2:
 
 ## React
 
-`react >= 18` is an optional peer. Only `./react` and `./react/filled` need it.
+`react >= 18` is an optional peer. Only `./react` needs it.
 
 ```tsx
 import { Illustration } from "@phil8-li/open-illustration/react";
@@ -102,7 +102,7 @@ const mail = renderEmailIllustrationHtml({
 
 `mail.html` is a table with one transparent PNG: 1 to 19 KB up to the size `spot`, and up to 35 KB for `hero` and `canvas`. Keep a published picture online as long as old mail links to it.
 
-## Play a scene on hover
+## Play a scene on hover and click
 
 The player loads files when a pointer arrives, so serve the folders `styles/` and `animation/` too:
 
@@ -119,7 +119,7 @@ console.log(`<!doctype html><title>Welcome</title>
 <script type="module" src="hover.mjs"></script>`);
 ```
 
-Save this as `public/hover.mjs`, make the page again and move the pointer over the picture:
+Save this as `public/hover.mjs`, make the page again, and move the pointer over the picture or click it:
 
 ```js
 import { attachIllustrationAnimation } from "/open-illustration/animation/lazy.mjs";
@@ -140,10 +140,10 @@ if (host && slot) {
 2. Add the option `storyLoader`. Without it the browser asks for a story file that the bundler did not copy, and nothing plays:
 
    ```js
-   storyLoader: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs"),
+   storyLoader: () => import("@phil8-li/open-illustration/styles/ink-illustration/animation/stories/welcome.mjs"),
    ```
 
-Your picture stays in the page, and the animation lies on top of it. Touch does not start it. Nothing loads or plays with `prefers-reduced-motion: reduce` or when the browser asks to save data. [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) has the rules, the options and React code.
+Your picture stays in the page, and the animation lies on top of it. A click or a tap starts the scene, and the next one brings it to rest; `clickToReplay: false` turns that off. Nothing loads or plays with `prefers-reduced-motion: reduce` or when the browser asks to save data. [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) has the rules, the options and React code.
 
 ## The ideas
 
@@ -158,8 +158,6 @@ Your picture stays in the page, and the animation lies on top of it. Touch does 
 | Guide | What a scene says and where it fits. `findIllustrations` reads it |
 | Story | The animation of one scene |
 
-The other two families, [Command Space Filled](styles/command-space-filled/README.md) (archived) and [Interface studies](styles/interface-studies/README.md), have no variants and are not in the search.
-
 ## Limits
 
 - Pictures stop at 192 px (micro), 800 px (compact) and 1,040 px (canvas). When width × density is more, they are scaled up. Use `svg-optimized` there.
@@ -170,7 +168,7 @@ The other two families, [Command Space Filled](styles/command-space-filled/READM
 
 | Read this | To |
 | --- | --- |
-| [API](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md) | See every export and option of `./catalog`, `./html`, `./email`, `./react` and `./react/filled` |
+| [API](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md) | See every export and option of `./catalog`, `./html`, `./email` and `./react` |
 | [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) | Play scenes, with every export of `./animation` and `./animation/lazy` |
 | [Troubleshooting](https://github.com/phil8-li/open-illustration/blob/main/docs/TROUBLESHOOTING.md) | Find an error message or a symptom, and what to do |
 | [Migration](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md) | Go from 0.1 to 0.2, or back |
@@ -183,4 +181,4 @@ Three Markdown skills in [`skills/`](skills/open-illustration/SKILL.md) teach a 
 
 ## License
 
-[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The Command Space name and marks identify the source project. The asset scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0) and `pako` (MIT and Zlib) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Inter under the [SIL Open Font License 1.1](https://github.com/phil8-li/open-illustration/blob/main/site/fonts/LICENSE-OFL.txt).
+[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The asset scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0) and `pako` (MIT and Zlib) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Inter under the [SIL Open Font License 1.1](https://github.com/phil8-li/open-illustration/blob/main/site/fonts/LICENSE-OFL.txt).

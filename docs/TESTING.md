@@ -17,7 +17,7 @@
 | `npm run assets:verify` | Read-only pixel-for-pixel proof of all 370 published variants against master SVGs, plus `styles/integrity.json` ledger completeness | Node 22, 24, 26 |
 | `npm run assets:record` | Regenerates `styles/integrity.json` after verifying pixels and provenance | Node 24+ |
 | `npm run variants:check` | Full re-encode byte-for-byte check of all 370 variants (uses `pako` 2.1.0 for cross-Node PNG bytes) | Node 22, 24, 26 |
-| `npm run guide:check` | Checks `styles/command-space-ink/guide.json` and `src/ink-guide-data.ts` are canonical and up to date | Node 24+ |
+| `npm run guide:check` | Checks `styles/ink-illustration/guide.json` and `src/ink-guide-data.ts` are canonical and up to date | Node 24+ |
 | `npm run check:static` | Landing page metadata, heading order, `DESIGN.md` token parity, and local refs | Node 24+ |
 | `node tools/aeo-gen.mjs --check` | Generated pages (`index.html` blocks, `index.md`, `setup.md`, `llms.txt`, `compare/*`, `robots.txt`, `sitemap.xml`) match `tools/entity.json` | Node 24+ |
 | `node tools/aeo-audit.mjs` | SEO/AEO metadata, JSON-LD, FAQ parity, install command sync, and public hygiene audit | Node 24+ |

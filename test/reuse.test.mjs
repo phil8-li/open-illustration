@@ -9,14 +9,14 @@ import { buildStage, clearAssetCaches, markOf } from "../animation/engine/svg-ri
 
 const ROOT = new URL("../", import.meta.url);
 const read = (file) => fs.readFileSync(new URL(file, ROOT), "utf8");
-const INK = "styles/command-space-ink/";
+const INK = "styles/ink-illustration/";
 const catalog = JSON.parse(read(`${INK}catalog.json`));
 const scenes = Object.keys(catalog);
 const topologyOf = (name) => JSON.parse(read(`${INK}animation/topology/${name}.json`));
 const pathIn = (svg) => /\bd="([^"]+)"/.exec(svg)[1];
 const masterOf = (name) => read(INK + catalog[name].src);
 const optimizedOf = (name) => read(`${INK}variants/svg/${catalog[name].src.replace("artwork/", "")}`);
-const story = async (name, folder = "command-space-ink") => (await import(new URL(`styles/${folder}/animation/stories/${name}.mjs`, ROOT))).default;
+const story = async (name) => (await import(new URL(`${INK}animation/stories/${name}.mjs`, ROOT))).default;
 
 /** As much of a DOM as a stage needs. `dataset` and the attributes are one store, as in a browser. */
 class Node {
@@ -202,16 +202,11 @@ test("a topology file without a mark, or with an old one, fetches the master", a
   }
 });
 
-test("the filled scenes and the study always fetch their file", () =>
+test("a story of another style builds no stage", () =>
   withPage(async (requests) => {
-    for (const [name, folder] of [["team", "command-space-filled"], ["banner-in-context", "interface-studies"]]) {
-      const scene = await story(name, folder);
-      const file = `styles/${folder}/${scene.src}`;
-      const picture = new Node("svg", { viewBox: /viewBox="([^"]+)"/.exec(read(file))[1], "data-illustration": name }, [new Node("path", { d: pathIn(read(file)) })]);
-      requests.length = 0;
-      await buildStage(scene, { picture });
-      assert.deepEqual(requests, [file]);
-    }
+    const scene = await story("welcome");
+    await assert.rejects(buildStage({ ...scene, style: "filled" }), /Unknown story style: filled/);
+    assert.deepEqual(requests, []);
   }));
 
 test("the player hands over the picture that is in the slot when the scene starts", () =>

@@ -1,14 +1,14 @@
 ---
-name: command-space-illustrations
-description: Create, review, and revise Command Space Ink illustrations with caption-independent visual clarity, optical scale discipline, brand independence, and animation-ready construction.
+name: ink-illustration
+description: Create, review, and revise scenes in the Ink Illustration style with caption-independent visual clarity, optical scale discipline, brand independence, and animation-ready construction.
 license: MIT
 ---
 
-# Command Space Illustrations
+# Ink Illustration
 
-A Command Space Ink illustration is a caption-independent physical story, expressed through an iconic silhouette, pressure-varied brushwork, purposeful negative space, and one playful change of scale or behavior. It must remain recognizable at its intended display size, in light or dark theme, without branding or motion—and its actors, contacts, joints, and hidden geometry must be constructed so the same drawing can move convincingly without being redesigned.
+An Ink Illustration scene is a caption-independent physical story, expressed through an iconic silhouette, pressure-varied brushwork, purposeful negative space, and one playful change of scale or behavior. It must remain recognizable at its intended display size, in light or dark theme, without branding or motion—and its actors, contacts, joints, and hidden geometry must be constructed so the same drawing can move convincingly without being redesigned.
 
-Read the unified **[Open Illustration Design System skill](../open-illustration/SKILL.md)** (and its [Part A design guide](../open-illustration/references/part-a-illustration-design.md), [reference lineage](../open-illustration/references/reference-principles.md), and [blind evaluation rubric](../open-illustration/references/evolution-and-evaluation.md)) for the domain-agnostic design system, unified character-face canon, and cross-domain anti-repetition matrix. Also read the [Command Space Ink style guide](../../styles/command-space-ink/README.md), its [catalog](../../styles/command-space-ink/catalog.json), and the companion [illustration animation skill](../command-space-illustration-animation/SKILL.md). Keep the [historical filled-vector family](../../styles/command-space-filled/README.md) as a distinct archived style.
+Read the unified **[Open Illustration Design System skill](../open-illustration/SKILL.md)** (and its [Part A design guide](../open-illustration/references/part-a-illustration-design.md), [reference lineage](../open-illustration/references/reference-principles.md), and [blind evaluation rubric](../open-illustration/references/evolution-and-evaluation.md)) for the domain-agnostic design system, unified character-face canon, and cross-domain anti-repetition matrix. Also read the [Ink Illustration style guide](../../styles/ink-illustration/README.md), its [catalog](../../styles/ink-illustration/catalog.json), and the companion [illustration animation skill](../ink-illustration-animation/SKILL.md).
 
 ---
 
@@ -17,7 +17,7 @@ Read the unified **[Open Illustration Design System skill](../open-illustration/
 Start with the product surface and the person's situation. Name the concrete verb, the intended next action, the composition family, the application display token, and existing reference anchors before generating anything.
 
 - **One unmistakable action:** The drawing must explain one physical action without its caption.
-- **Brand independence:** Command Space Ink communicates through recognizable objects, physical relationships, and human gestures—not logos. Do not draw the Command symbol (`⌘`), wordmarks, branded badges, letterforms, or readable text anywhere in the illustration. Preserve established character relationships (such as the helpful paperclip holding a drafted sheet, the bookmarked folder, and two people exchanging an invitation) without placing any logo on the props. Simple abstract strokes suggesting document lines or diagrams are permitted only when subordinate to the action and unreadable as text.
+- **Brand independence:** Ink Illustration communicates through recognizable objects, physical relationships, and human gestures—not logos. Do not draw the Command symbol (`⌘`), wordmarks, branded badges, letterforms, or readable text anywhere in the illustration. Preserve established character relationships (such as the helpful paperclip holding a drafted sheet, the bookmarked folder, and two people exchanging an invitation) without placing any logo on the props. Simple abstract strokes suggesting document lines or diagrams are permitted only when subordinate to the action and unreadable as text.
 - **Reuse before commissioning:** Reuse an approved master when the action is already covered. Commission a new scene only when the story genuinely differs. Routine status indicators, inline errors, search controls, verification codes, and transient notifications generally need functional UI text or glyphs; use illustration only for dedicated empty states, onboarding, or explanatory surfaces.
 
 ### Composition families and application display tokens
@@ -72,13 +72,13 @@ Keep local fude brush pressure variation within three clear optical stroke-weigh
 
 ## 3. Animation-ready illustration construction
 
-Interactive stories animate every reviewed scene directly from its static vector paths (`styles/command-space-ink/animation/`). Plan motion construction **before** finalizing the drawing so animation does not require expensive downstream repairs:
+Interactive stories animate every reviewed scene directly from its static vector paths (`styles/ink-illustration/animation/`). Plan motion construction **before** finalizing the drawing so animation does not require expensive downstream repairs:
 
 1. **Actor & contact plan:** Before drawing, list what stays stationary (ground plane, inbox tray, folder pocket, door jamb), what moves independently (limbs, head, lid, sheet, bell, clapper, ticks), and every physical contact (`feet → floor`, `hand → grip`, `lid → spine`, `sheet → pocket`).
 2. **Three-to-four pose check (Pose-to-Pose):** Verify the composition works across **Rest** (the static drawing), **Anticipation** (grounded weight load or preparation without reversing the primary meaning), **Action extreme** (peak reach/opening/lift with clear silhouette), and **Settle** (relaxed arrival). If the extreme pose causes impossible limb extension, tangencies, or frame clipping, adjust the static composition first.
 3. **Clear line of action & limb separation:** Give characters an expressive asymmetric line of action. Keep arms, hands, hair, and props cleanly separated or clearly overlapped so limbs can rotate on natural anatomical joints without colliding into one ambiguous black mass.
 4. **Seam-safe joints & hidden geometry:** Place natural separation opportunities at cuffs, collars, waistlines, ankles, and prop rims. Plan what lies behind foreground occluders (a page's lower wall inside a tray, a door panel behind a figure, an arm behind a torso) in a short construction note rather than painting it into the static PNG.
-5. **Disney 12-principles alignment:** Preserve solid volume and constant brush weight; plan posture compression through bendable joints rather than rubbery scaling; separate loose secondary elements (ribbons, hair, ticks) cleanly from primary silhouettes. See [command-space-illustration-animation](../command-space-illustration-animation/SKILL.md) for the full motion contract.
+5. **Disney 12-principles alignment:** Preserve solid volume and constant brush weight; plan posture compression through bendable joints rather than rubbery scaling; separate loose secondary elements (ribbons, hair, ticks) cleanly from primary silhouettes. See [ink-illustration-animation](../ink-illustration-animation/SKILL.md) for the full motion contract.
 
 ---
 
@@ -125,8 +125,8 @@ Make one targeted revision per material defect while preserving accepted regions
 
 ## 6. Trace, register, and deliver
 
-1. Save the accepted clean PNG master with a new version beside its SVG in `styles/command-space-ink/artwork/`.
+1. Save the accepted clean PNG master with a new version beside its SVG in `styles/ink-illustration/artwork/`.
 2. Install dependencies with `npm ci` and trace the master with explicit `<master.png> <drawing.svg>` paths (do not use legacy `--all`): `npm run trace -- <master.png> <drawing.svg>`.
 3. Verify transparent `currentColor` ink contours on light and dark grounds at actual delivery size (use the [specimen sheet](https://phil8-li.github.io/open-illustration/) in **Actual size** and **Compare polarity** modes). Reserve the 4:3 frame before load and mark decorative illustrations `aria-hidden="true"` / `alt=""`. Note that `illustrationSizeFor()` in `src/ink-core.ts` enforces micro-spot vs. non-micro in TypeScript (defaulting non-micro to `spot`), while compact vs. canvas sizing is enforced via author QA.
-4. Update `styles/command-space-ink/catalog.json`, `styles/command-space-ink/provenance.json` (with SHA-256 digests and scene-specific review notes), and `illustrationCatalog` in `src/ink-core.ts` (with `microSpotIllustrations` when adding a micro-spot) **before** analyzing topology (the analyzer enumerates `catalog.json`). `npm run build` works only after the guide has the scene: when its story exists, add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/command-space-ink/guide.json`, then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify`. "Add an ink scene" in the repository's [CONTRIBUTING.md](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) has the full order.
+4. Update `styles/ink-illustration/catalog.json`, `styles/ink-illustration/provenance.json` (with SHA-256 digests and scene-specific review notes), and `illustrationCatalog` in `src/ink-core.ts` (with `microSpotIllustrations` when adding a micro-spot) **before** analyzing topology (the analyzer enumerates `catalog.json`). `npm run build` works only after the guide has the scene: when its story exists, add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/ink-illustration/guide.json`, then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify`. "Add an ink scene" in the repository's [CONTRIBUTING.md](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) has the full order.
 5. Because animation topology depends on the exact traced SVG subpaths, any redraw or re-trace requires regenerating topology (`node scripts/analyze-ink-topology.mjs`), verifying actor/island correspondence, rebuilding manifests (`node scripts/build-animation-manifests.mjs`), keeping human-facing gallery/doc totals in `index.html` and `README.md` updated (`test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected counts dynamically from `catalog.json` + archive folders), and re-checking filmstrips (`scripts/verify-animations.mjs`) alongside `npm test`.

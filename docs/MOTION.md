@@ -4,11 +4,11 @@ A scene plays on top of the picture that your page already shows. The picture st
 
 ## Play one scene
 
-The [README](../README.md#play-a-scene-on-hover) has the short version and the files to copy.
+The [README](../README.md#play-a-scene-on-hover-and-click) has the short version and the files to copy.
 
 - `slot` is the element that directly holds the picture. The picture is its first element child: an `<svg>`, `<picture>`, `<img>`, or an element with a CSS mask. A `<figure>` with one of these and a caption also works; only the drawing moves.
 - `host` is the element that reacts to the pointer, for example the card. It can be the slot.
-- `baseUrl` is where you serve this package's `styles/` folder. The player fetches the master SVG and, for ink scenes, a topology file from there, so it needs the same origin or CORS. One case needs [no master](#when-the-master-is-already-in-the-page).
+- `baseUrl` is where you serve this package's `styles/` folder. The player fetches the master SVG and a topology file from there, so it needs the same origin or CORS. One case needs [no master](#when-the-master-is-already-in-the-page).
 - If the slot has no picture, nothing is attached and `detach.player` is missing.
 
 In React, put the slot around the illustration and attach in an effect:
@@ -20,8 +20,8 @@ import { attachIllustrationAnimation } from "@phil8-li/open-illustration/animati
 
 // A bundler needs one written-out import for each scene that the card can show.
 const stories = {
-  welcome: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/welcome.mjs"),
-  chats: () => import("@phil8-li/open-illustration/styles/command-space-ink/animation/stories/chats.mjs"),
+  welcome: () => import("@phil8-li/open-illustration/styles/ink-illustration/animation/stories/welcome.mjs"),
+  chats: () => import("@phil8-li/open-illustration/styles/ink-illustration/animation/stories/chats.mjs"),
 };
 
 export function SceneCard({ name }) {
@@ -51,9 +51,9 @@ To share one player between many scenes, use `createLazyIllustrationPlayer(optio
 | `lowPower` | `navigator.connection?.saveData === true` | `true` or a function that returns `true`: no download and no playback |
 | `storyLoader` | dynamic `import()` of a file in this package | `(key, path) => module`. A bundler needs it: it cannot see a path that is computed at run time |
 | `playbackRate` | `1` | Only `attachIllustrationAnimation`; players have `setPlaybackRate()` |
-| `clickToReplay` | `false` | Only `attachIllustrationAnimation`: a click plays the scene again |
+| `clickToReplay` | `true` | Only `attachIllustrationAnimation`: a click on the host starts and stops the scene, see [below](#click-and-loop). `bindHost` has `playOnClick` for the same |
 
-`lowPower` is asked before every play, before any download, and when a hidden tab with a paused scene comes back. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. Reduced motion is stricter, see [below](#when-it-plays-and-what-it-costs). A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
+`lowPower` is asked before every play, before any download, and when a hidden tab with a paused scene comes back. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. Reduced motion is stricter, see [below](#reduced-motion-and-faults). A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
 
 ## What happens to your DOM
 
@@ -78,7 +78,7 @@ While a scene plays, the slot holds two elements: the stage (`data-fx-active="tr
 
 ## When it plays, and what it costs
 
-A mouse or pen that rests on the host for 50 ms starts the scene. Touch does not, and neither does the focus of the keyboard: for both, use `clickToReplay` with a host that is a button. A hover never takes the place of a click or a seek that still loads, so leaving does not stop those. A scene that holds its last pose goes back 1.4 times faster when the pointer leaves, and turns around if the pointer returns.
+A mouse or pen that rests on the host for 50 ms starts the scene. A click or a tap starts it too. The focus of the keyboard does not: make the host a button, so that Enter is a click. A hover never takes the place of a click or a seek that still loads, so leaving does not stop those. A scene that holds its last pose goes back 1.4 times faster when the pointer leaves, and turns around if the pointer returns.
 
 | Moment | What loads or runs |
 | --- | --- |
@@ -87,6 +87,26 @@ A mouse or pen that rests on the host for 50 ms starts the scene. Touch does not
 | The first play | The story, the topology file and the master SVG, without the master if it is [already in the page](#when-the-master-is-already-in-the-page) |
 | Playing | One `requestAnimationFrame` loop, one `ResizeObserver` and one `MutationObserver` per run |
 | Rest, held pose, hidden tab, off screen | No frames and no timers |
+
+### Click and loop
+
+A story with `loop: true` starts and ends at the picture at rest, so it repeats without a cut: the stage stays, and the clock goes on from the start.
+
+| What happens | A loop | A scene that holds its pose | A one-shot |
+| --- | --- | --- | --- |
+| The pointer rests on the host | Plays until the pointer leaves | Plays, and holds | Plays once |
+| The first click or tap | Plays until the next click, also after the pointer left | Plays again, and goes back 700 ms after its pose, or when the pointer leaves | Plays again |
+| The next click | Goes to rest | Goes back to rest | Goes to rest |
+| The pointer leaves, without a click | Goes to rest | Goes back at 1.4x speed | Ends by itself |
+
+A loop that goes to rest never cuts. In its first 750 ms it plays backwards at 1.4x speed. In its last 900 ms it plays on to its end. Between them it plays on at 2.2x speed, or faster if the way is long, so at normal speed it is at rest within 1.2 seconds. If the pointer comes back in that time, the loop goes on.
+
+- The slot has `data-fx-click-pinned="true"` from the first click until the scene ends, for your styles.
+- A click on a link, a button or a field inside the host does not count, and neither does one for which your code called `preventDefault()`.
+- A slot that leaves the screen, `stopSlot()`, reduced motion and `detach()` end a clicked scene at once. A hidden tab pauses it.
+- `playSlot(slot)` repeats a loop until you stop it. With `releaseAfterHold: true` it plays one turn, and more only while a pointer is on the host.
+
+### Reduced motion and faults
 
 With `prefers-reduced-motion: reduce` nothing loads and nothing plays. A running scene ends when the setting changes. An explicit seek depends on the player: `seekKey(key, ms)` of `LazyIllustrationPlayer`, so also of `attachIllustrationAnimation`, gives `null` and shows no frame. `seekKey(key, ms)` of `IllustrationMotionPlayer` still shows the frame that you ask for, without motion.
 
@@ -110,7 +130,6 @@ Everything else loads the master once, as before: another scene, another version
 
 - No renderer of this package puts the path in the page: `delivery: "svg"` writes a `<use>`, and a script cannot read the file behind it. So this helps only a host that puts `artwork/<file>.svg` inline by itself.
 - An inline path that starts like a master but is another one costs time: the player asks for the topology first and for the master after it.
-- Filled scenes and the interface study always load their file, which is under 1 KB gzipped.
 
 ## Limits
 
@@ -138,11 +157,12 @@ Everything else loads the master once, as before: another scene, another version
 | --- | --- |
 | `./animation/lazy` | `attachIllustrationAnimation`, `createLazyIllustrationPlayer`, `LazyIllustrationPlayer`, `loadIllustrationStory(key, { loader })`, `clearStoryCache(loader?)`, `storyModuleRelativePath(key)` |
 | `./animation/engine/player.mjs` | `IllustrationMotionPlayer`, `IllustrationRun`, `prefersReducedMotion()`, `INTENT_MS` (50), `LEAVE_RATE` (1.4) |
-| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 35 stories, so use it for tools and not on a page |
+| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 30 stories, so use it for tools and not on a page |
 
 | Method of a player | What it does |
 | --- | --- |
-| `bindHost(host, slot, key)` | Plays the scene on hover. Returns a function that removes the binding |
+| `bindHost(host, slot, key, { playOnClick })` | Plays the scene on hover and on click. `playOnClick: false` leaves the click to you. Returns a function that removes the binding |
+| `toggleClickPlay(slot)` | What a click does, for a button of your own. Gives the run, or `null` when it stops the scene or nothing plays |
 | `playSlot(slot, options)` | Plays now. Gives the run, or `null` when nothing plays. Options: `restart`, `releaseAfterHold`, `seekMs`, `intent` |
 | `seekKey(key, ms)` | Shows one frame, for tools. `"rest"` or `null` shows the picture again |
 | `stopSlot(slot)`, `stopAll()` | End runs now |
@@ -150,7 +170,7 @@ Everything else loads the master once, as before: another scene, another version
 | `getStats()` | `activeRuns`, `pendingBuilds`, `boundSlots`, `destroyed` |
 | `destroy()`, `dispose()` | Ends everything and removes every listener. Both do the same |
 
-`LazyIllustrationPlayer` adds `ensureStoryLoaded(key)`. In your own story, `ctx` is an `IllustrationRun`; its members and the types `RunStage`, `RunState`, `RunEase` and `RunTracks` are in `animation/engine/player.d.mts`. Types of `./animation/lazy`: `IllustrationRun`, `IllustrationStory`, `PlayerOptions`, `PlaySlotOptions`, `PlayerStats`, `LazyPlayerOptions`, `AttachAnimationOptions`, `DetachAnimation`, `StoryLoader`.
+`LazyIllustrationPlayer` adds `ensureStoryLoaded(key)`. In your own story, `ctx` is an `IllustrationRun`; its members and the types `RunStage`, `RunState`, `RunEase` and `RunTracks` are in `animation/engine/player.d.mts`. Types of `./animation/lazy`: `IllustrationRun`, `IllustrationStory`, `PlayerOptions`, `PlaySlotOptions`, `BindHostOptions`, `PlayerStats`, `LazyPlayerOptions`, `AttachAnimationOptions`, `DetachAnimation`, `StoryLoader`.
 
 `./animation/engine/svg-rig.mjs`, `physics.mjs` and `timeline.mjs` are tools for people who write a story. They have no type declarations. [The engine contract](../animation/engine/README.md) has the format of a story and the craft rules.
 

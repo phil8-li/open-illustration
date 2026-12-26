@@ -1,6 +1,6 @@
 # API: choose a scene and show it
 
-This page has every public name of `./catalog`, `./html`, `./email`, `./react` and `./react/filled`. The animation entries are in [Motion](MOTION.md). All types are in `dist/*.d.ts`. `./catalog`, `./html` and `./email` need no React.
+This page has every public name of `./catalog`, `./html`, `./email` and `./react`. The animation entries are in [Motion](MOTION.md). All types are in `dist/*.d.ts`. `./catalog`, `./html` and `./email` need no React.
 
 ## Find a scene by meaning
 
@@ -104,8 +104,8 @@ buildIllustrationSrcSet("welcome").sizes // "(max-width: 224px) 100vw, 224px"
 | `saveData` | `false` | Density 1, and no larger file is offered |
 | `format` | `"auto"` (WebP) | `svg`, `svg-optimized`, `webp` or `png` |
 | `tone` | `"ink"` | `ink` or `light-ink` |
-| `assetBase` | `"/illustrations"` | Where you serve the files of `styles/command-space-ink/artwork/` |
-| `variantBase` | `assetBase` + `/variants` | Where you serve the files of `styles/command-space-ink/variants/` |
+| `assetBase` | `"/illustrations"` | Where you serve the files of `styles/ink-illustration/artwork/` |
+| `variantBase` | `assetBase` + `/variants` | Where you serve the files of `styles/ink-illustration/variants/` |
 
 The result has `src`, `fallbackSrc`, `masterRasterSrc`, `displayWidth`, `displayHeight`, `naturalWidth`, `naturalHeight`, `dpr`, `mediaFormat`, `tone`, `size`, `format`, `name`, `id`, `resolvedFromAlias`, `license` and `catalogVersion`.
 
@@ -201,16 +201,6 @@ The entry also exports `illustrationNames`, `illustrationCatalog`, `illustration
 Pass `retryKey` (a string or number) and change it to remount the art and retry the same URL after a transient error. When `retryKey` is defined on `picture` or `img`, `componentDidMount` also checks `img.complete && img.naturalWidth === 0` to catch images that failed before hydration. Do not increment `retryKey` unconditionally from `onError` without a retry limit. Prefer `delivery="picture"` or `"img"` when deterministic load-error retry is required; external `<use href>` refetch on remount varies across browsers. Inline SVG reuse in the motion engine applies only to hosts that inline the master SVG, not cross-file `<use href>` or `variants/svg`.
 
 In React the text colour is `var(--foreground)`. A `picture` that failed tries again when `saveData` turns on.
-
-### The filled archive
-
-```jsx
-import { LegacyIllustration } from "@phil8-li/open-illustration/react/filled"
-
-export const Team = () => <LegacyIllustration name="team" size="hero" label="Three people at one table" />
-```
-
-`LegacyIllustration` takes `name` (`welcome`, `first-project`, `artifacts`, `team`), `size` (`compact`, `spot`, `hero`), `label` and `texture`. The drawing is inline SVG in the colour `--workspace-theme-color`, then `--sem-background-inverse`, then `#22303F`. The entry also exports `IllustrationFrame`, `illustrationNames` and the types `IllustrationName` and `IllustrationSize`.
 
 ## Write a scene for email
 
