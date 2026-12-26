@@ -1,75 +1,87 @@
-# Disney 12 Principles Adapted to Editorial Ink Illustrations
+# The 12 Principles in Editorial Ink
 
-Editorial ink illustration is **not** rubber-hose cartoon animation. The static drawing already owns deliberate proportions, fude brush weight, selective dry-brush breaks, open interiors, and quiet negative space. These twelve rules show how to bring organic, hand-animated vitality to those drawings without breaking their graphic voice.
+These rules bring full Pixar/Disney character animation to a fude-ink drawing without changing its line. Each film has three acts: **I** living beat and anticipation, **II** hero action, **III** follow-through and return. It lasts 2.8–5.8 seconds and loops on the static drawing. Every scene answers all twelve principles. The register decides how large the answer is.
+
+The loop contract and the durations are in [Part B](../../open-illustration/references/part-b-illustration-animation.md).
 
 ---
 
-## 1. Squash & Stretch — *Posture and silhouette compression, never ink scaling*
+## 1. Squash & Stretch: *the pose compresses, the ink does not*
 
-Potrace ink is a filled vector outline; scaling an actor (`scaleX(1.06) scaleY(0.92)`) distorts contour thickness, dry-brush gaps, and anatomy.
+The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight and its dry-brush gaps.
 
-- **Do:** Compress and extend the overall silhouette through **articulated joints**—bending knees, dropping the pelvis, closing elbows, rolling onto a toe, relaxing a shoulder, or opening a wrist.
-- **Do (3D hinged planes only):** Allow subtle directional projection (`scaleX` 0.84–1.0 or verified `hingeAffine`) strictly when a flat door, folder cover, or brochure panel turns in perspective.
-- **Reject:** Uniform or squash-scale transforms on ink figures, rubbery pencils, or shearing a single lower-body slab as a substitute for knee bend.
+- **Do:** Compress through joints. Knees soften and the pelvis drops in Act I. The spine and the arm extend at the extreme of Act II. The shoulders release in Act III.
+- **Do, for hinged planes only:** Let a door, cover or lid foreshorten with `scaleX` `0.84–1.0` or `hingeAffine`.
+- **Do, for objects:** Let paper bow, a cord go slack, and a rigid thing lean and rock on its edge.
+- **Reject:** Any scaling of ink, rubber pencils, and `skewX` in place of a bent knee.
 
-## 2. Anticipation — *Supporting-body preparation without reversing the story*
+## 2. Anticipation: *Act I says what is about to happen*
 
-- **Do:** Load weight into supporting joints before effort (knees soften, front foot takes weight, rear heel lifts, fingers settle around a grip, a bell chimes to cue the hand, a pencil moves briskly to the start of its mark).
-- **Reject:** Reversing the primary objective—never push a card deeper into a tray before lifting it, never close a folder lid before opening it, and never spend 25% of the clock erasing before writing.
+- **Do:** Give it real time, about a fifth to a quarter of the film. A glance finds the target, fingers close on a grip, a heel lifts, a bell chimes.
+- **Do:** Start gently. If the pointer leaves in the first 750 ms, this part plays in reverse.
+- **Reject:** A move against the goal: a card pushed deeper before it is lifted, a lid closed before it is opened.
 
-## 3. Staging — *One unmistakable action and causal eye path*
+## 3. Staging: *one hero at a time*
 
-- **Do:** Keep strong stationary anchors (ground line, tray, folder pocket, door jamb) so motion reads cleanly at `64 × 48` or `160 × 120`. Sequence cause → effect (`bell → hand → card`, `left hand → brochure → contribution`) so the eye never splits between competing performances.
-- **Reject:** Moving the whole composition at once, or letting two unrelated clusters fight for focus.
+- **Do:** Lead the eye along one path: `bell → hand → card`, `speaker → page → listener`. When the second actor answers, the first one becomes still.
+- **Do:** Keep strong still anchors such as a floor, a tray or a door frame, so that movement reads at `64 × 48`.
+- **Reject:** The whole picture in motion, or two shows at once.
 
-## 4. Straight Ahead Action & Pose-to-Pose — *Key poses first, physical simulation second*
+## 4. Straight Ahead & Pose to Pose: *poses first, forces second*
 
-- **Do:** Author intentional **Rest → Cue/Load → Drive Extreme → Calm Closure** poses first so every silhouette reads clearly. Then layer continuous physics (silk ribbon pendulum, paper air drag, wrist follow-through, clapper ring-down) driven by those poses.
-- **Reject:** Driving an entire multi-part story from one blind spring, or bringing every joint to a dead stop between adjacent beats.
+- **Do:** Fix rest, load, extreme, recognition and return. Check each one as a drawing. Then let paper, cords, hair and sleeves follow the forces between them.
+- **Reject:** One curve for all parts, or joints that stop completely between two beats.
 
-## 5. Follow-Through & Overlapping Action — *Connected parts never peak in lockstep*
+## 5. Follow-Through & Overlapping Action: *parts never peak together*
 
-- **Do:** Build real hierarchical chains (`parent: "<actor>"`)—`pelvis → torso → shoulder → forearm → hand`, `folder → ribbon`, `bell → clapper`, `envelope → card`. Stagger initiation and peaks by **55–140 ms** so limbs and loose materials trail and resolve organically after the primary drive completes.
-- **Reject:** Bundling hand, sleeve, and card into one rigid slab when wrist articulation matters, or synchronizing every limb's peak to the exact same millisecond.
+- **Do:** Build chains with `parent`: `pelvis → torso → shoulder → forearm → hand → prop`. Delay each link `55–140 ms` with `jointLag` or a later `at`.
+- **Do:** Let the loosest part land last in Act III. All parts are home `80–120 ms` before the end.
+- **Reject:** Hand, sleeve and card as one block, or a follower that is still moving when the loop starts again.
 
-## 6. Slow In & Slow Out — *Spacing governed by inertia, load, and contact*
+## 6. Slow In & Slow Out: *spacing shows mass*
 
-- **Do:** Ease smoothly out of stillness, carry speed cleanly through mid-travel, and weight arrivals to the material—heavy wood doors (`SPRINGS.wood`, `ζ = 0.93`) decelerate calmly with zero rebound; light silk ribbons (`SPRINGS.bell`, `ζ = 0.44`) swing past and decay; contacts land decisively and absorb.
-- **Reject:** Identical default ease-out on every actor, instant extreme jump by 8% of the clock, or linear mechanical slides.
+- **Do:** Heavy things start late and stop late. Paper starts at once and floats in. A latch snaps.
+- **Do:** Leave and reach the seam with zero speed and zero acceleration (`"cinematic"` easing).
+- **Reject:** The same ease on every part, linear slides, or most of the travel in the first 8% of a beat.
 
-## 7. Arcs — *Curved spatial paths and measured pivots*
+## 7. Arcs: *another way home*
 
-- **Do:** Drive hands, lifted folders, cards, and carried objects along **progress-coupled curved arcs** (`spatialArc`, `poisedArc`, `easedArc`) where both travel and perpendicular bow share the same eased progress function—guaranteeing zero endpoint velocity discontinuity and zero late sideways drift. Rotate hinged objects around exact measured joints.
-- **Reject:** Straight-line robotic translation for human hands, or linear-clock bow offsets that hook sideways after the primary spring has settled.
+- **Do:** Move hands, tools and cards on curves that follow their progress (`loopArc`, `spatialArc`). Turn hinged things on their measured pivot.
+- **Do:** Bring them home on a different curve: lower, wider, or on the other side (`returnBow`).
+- **Reject:** Straight lines for human hands, the same path in both directions, or a bow that follows the clock and drifts at the end.
 
-## 8. Secondary Action — *Causal reinforcement, never distraction*
+## 8. Secondary Action: *a consequence, not a decoration*
 
-- **Do:** Pair primary actions with quiet, physically motivated secondary responses: a 2–3u inbox tray cushion as a card lifts free, a pencil's single friction settle behind an open door, a satisfied head nod after opening a folder, or 2–3 radial emphasis ticks breathing 10–18u at steady opacity.
-- **Reject:** Endless decorative breathing waves, ticks traveling farther than the primary hero, or flickering opacity drops that make ink look broken.
+- **Do:** Show what the hero causes. A tray gives 2–3 units when the card leaves it, a ribbon swings after the cover, a head nods when the page makes sense.
+- **Do:** Let existing ticks answer the event for a moment, at full opacity.
+- **Reject:** Waves without a source, followers larger than the hero, flickering ink.
 
-## 9. Timing — *Material weight and readable rhythm*
+## 9. Timing: *rhythm with contrast*
 
-- **Do:** Differentiate mass through timing and damping:
-  - Heavy architectural wood/doors: `freq ~1.0 Hz, ζ ~0.93` (near-critical, zero bounce)
-  - Poised human hand lift: `freq ~1.05 Hz, ζ ~0.92`
-  - Calm paper / sheets: `freq ~1.35 Hz, ζ ~0.86` (single soft air-cushion settle)
-  - Wrist / cuff articulation: `freq ~1.55 Hz, ζ ~0.88`
-  - Mechanical key/lock detent: `freq ~2.9 Hz, ζ ~0.64`
-  - Silk ribbon / hanging bell: `freq ~2.6–3.0 Hz, ζ ~0.44` (restrained 1–2 cycles)
-- **Do:** Keep temporal distribution alive across the beat sequence without burning the final 25% of the clock on an imperceptible spring tail.
-- **Reject:** Calling underdamped springs (`ζ < 1.0`) "critically damped" (reserve *critically damped* strictly for `ζ = 1.0`; use *near-critical* or *highly damped* for `ζ = 0.86–0.96`).
+| Material | Character | In a loop |
+| --- | --- | --- |
+| Wood, doors, furniture | Slow, no rebound | `loopBeat` with a long `out` (900–1300 ms) and a longer `back` |
+| A hand that lifts with care | Measured | `out` 700–1000 ms, a hold of 300–600 ms |
+| Paper, cards | Light, one soft settle | Short `out`, long `back`, a delayed corner |
+| Latch, key, click | Fast, small | `out` 90–180 ms, then a hold |
+| Bell, pan, ribbon, cord | Swings and fades | `loopPendulum`, one or two visible swings |
 
-## 10. Exaggeration — *Push clarity for actual display size*
+- **Do:** Put a quick beat next to a long hold. A hold of 280–400 ms after the discovery lets the viewer understand.
+- **Reject:** Equal beats, a long tail in which nothing seems to happen, and the words "critically damped" for a spring with `ζ < 1.0`.
 
-- **Do:** Exaggerate the **meaningful visual delta**—folder opening angle, inner page exposure, card lift clearance, contrast between effort stance and relaxed closure—so the action reads effortlessly at `64 × 48` or `160 × 120`.
-- **Reject:** Inflating generic bounce, overshoot, or tick scatter to hit an arbitrary pixel-delta number.
+## 10. Exaggeration: *clearer, not louder*
 
-## 11. Solid Drawing — *Volume, contacts, and opaque hollow forms*
+- **Do:** Push the opening angle, the reach, the lean or the pause until the verb reads at delivery size. The hero moves at least about 2 CSS px there: 45 units at `64 px`, 18 at `160 px`, 6 at `520 px`.
+- **Reject:** More bounce, more overshoot, or bigger ticks.
 
-- **Do:** Keep every dry-brush fleck attached to its owning actor, seal every cut seam with rest-hidden `attachPaths` / `continuations`, lock hollow white interiors with theme-neutral `<mask>` occluders (`mountOccluder`), and enforce 2D contact constraints (`pinPoint`, `linkTracks`, `hingeAffine`, `twoBoneIK`).
-- **Reject:** White cracks, skating feet, detached hands, translucent limbs exposing doorframe lines, or arbitrary subpath fallback deletion.
+## 11. Solid Drawing: *the same drawing in every frame*
 
-## 12. Appeal — *Warmth, asymmetry, and confident stillness*
+- **Do:** Lock contacts with `pinPoint`, `linkTracks`, `hingeAffine` and `twoBoneIK`. Keep each dry-brush fleck with its part. Close uncovered edges with hidden continuations and hollow shapes with masks.
+- **Do:** Stop at any frame. It must still look like an Ink illustration.
+- **Reject:** Sliding feet, loose hands, white cracks, or lines that show through an arm.
 
-- **Do:** Preserve asymmetric human timing (left partner leads, right answers 110–150 ms later), strong lines of action, warm gaze/head arrival, and an attractive held pose that settles into **complete, poised stillness**.
-- **Reject:** Robotic mirror symmetry, nervous trembling holds, or chaotic energy that makes the illustration less composed than its static master.
+## 12. Appeal: *a small reason to care*
+
+- **Do:** Add one human detail: a hesitation, a second look, a careful last touch, relief in the shoulders. An object can hesitate too, through weight and balance, without a face.
+- **Do:** Let two actors answer each other 110–150 ms apart, never as mirrors.
+- **Reject:** Trembling holds, frantic energy, and charm that has nothing to do with the action.

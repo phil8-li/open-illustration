@@ -1,6 +1,29 @@
-# Rigging, Occlusion, Physics & Filmstrip Review Reference
+# Rigging, Occlusion, Physics & Film-Strip Review
 
-## 1. Engine primitives (`animation/engine/physics.mjs`)
+## 1. Loop construction (`animation/engine/physics.mjs`)
+
+`loopEnvelope`, `loopBeat`, `multiBeat`, `loopArc`, `loopPendulum` and `loopWave` are exactly `0` at both ends. Their options and defaults are in the [loop primitives table](../../open-illustration/references/part-b-illustration-animation.md#loop-primitives-animationenginephysicsmjs). How to use them in a rig:
+
+| Task | Construction |
+| --- | --- |
+| A breath, a load, a drive and a nod on one joint | One `multiBeat` with a beat for each |
+| A hand that travels out and home | `loopArc` with `returnBow` and `easeOut: "cinematic"` |
+| A child that trails its parent | `jointLag(parentTrack, { lag, gain })`. It lands `lag` ms later |
+| Bell, pan or cord after an impulse | `loopPendulum`, with `at` on the impulse |
+| Slack cord, sleeve, hanging sheet | `loopWave` with a small `amp`, or a wave times `loopEnvelope` |
+| Two states with a stay between them | `sum(settle(a, { at: t1 }), settle(-a, { at: t2 }))`, both finished before the end |
+| A line that is drawn, or a mask that opens | `ctx.tween` or a reveal whose value at `duration` equals its value at `0` |
+| Falling grains or drops | Whole islands that fall while they are hidden or visible for a reason, and are back in place, unseen, before the end |
+
+**Seam traps**
+- `loopBeat` and `loopArc` with the default `easeOut: "soft"` start with a jump in speed. That suits a sharp cue in the middle of the film, not a start near `0`.
+- `settle`, `poisedArc`, `easedArc`, `paperSettle`, `followThrough` and `tickBreath` stop away from rest. Pair them or window them.
+- `delay + duration` beyond the story's `duration` makes the whole run longer, and every other part waits at the seam.
+- The test compares only the first and last frame of `ctx.track`. Speed, masks, tweens, reveals and extras are yours to check.
+
+---
+
+## 2. Springs, arcs and contacts
 
 ### Editorial material spring presets (`SPRINGS`)
 | Preset | `freq` | `zeta` | Physical use |
@@ -17,44 +40,46 @@
 | `SPRINGS.brisk` | `2.90` | `0.64` | Keys, locks, mechanical detents |
 | `SPRINGS.bell` | `3.00` | `0.44` | Bells, clappers, silk ribbons |
 
-Use `physicalSpring({ mass, stiffness, damping })` when deriving spring parameters directly from physical inertia.
+Use `physicalSpring({ mass, stiffness, damping })` to derive a spring from physical inertia.
 
-### Progress-coupled arcs & motion helpers
-- `spatialArc(dx, dy, { bow, progress, profile })`: Evaluates perpendicular bow strictly from `q = clamp01(progress(ms))` (`16 * q^2 * (1 - q)^2` by default for zero endpoint derivatives, or `Math.sin(Math.PI * q)` with `profile: "sine"`). Never leaks velocity at start/end.
-- `poisedArc(dx, dy, { bow, at, within, spring })`: Convenience wrapper around `spatialArc` using `SPRINGS.poised`.
-- `easedArc(dx, dy, { bow, at, dur, ease })`: Convenience wrapper around `spatialArc` using smooth eased progress.
-- `hoist(to, { at, out, hold, back, easeOut, easeBack })`: Bounded rise → supported hold → smooth descent with zero underground overshoot. Use for supported lifts, **not** airborne flight.
-- `ballisticArc({ height, at, flight })`: Parabolic gravity arc with zero suspended plateau for genuinely airborne bodies.
-- `paperSettle(toDeg, { dragDeg, at, dur, spring })`: Single restrained air-drag resistance and calm settle without continuous artificial flutter.
-- `frictionCushion({ peak, at, dur })`: Single friction-damped contact cushion (e.g., pencil catching on a door stile).
-- `tickBreath({ dx, dy, rotate, at, dur, ease })`: Quiet radial breath for existing source ticks at steady opacity `1`.
-- `strideBob(...)`: Smooth C1 raised-cosine vertical bob driven by eased horizontal progress (for figures whose feet are occluded; never use alone as a foot-locked walk).
-- Geometry & constraint solvers: `rotatePt`, `xformPt`, `invXformPt`, `lerpPt`, `shortestAngleDeg`, `pinPoint`, `linkTracks`, `hingeAffine`, `twoBoneIK`.
+### Motion helpers
+- `spatialArc(dx, dy, { bow, progress, profile })`: bow from `q = clamp01(progress(ms))` as `16 * q^2 * (1 - q)^2`, or `Math.sin(Math.PI * q)` with `profile: "sine"`.
+- `poisedArc(dx, dy, { bow, at, within, spring })` and `easedArc(dx, dy, { bow, at, dur, ease })`: one-way arcs.
+- `hoist(to, { at, out, hold, back, easeOut, easeBack })`: supported lift, hold and descent. Not for things in the air.
+- `ballisticArc({ height, at, flight })`: gravity arc without a pause at the top.
+- `paperSettle(toDeg, { dragDeg, at, dur, spring })`: one air-drag settle.
+- `frictionCushion({ peak, at, dur })`: one damped contact, for example a pencil that catches on a door.
+- `tickBreath({ dx, dy, rotate, at, dur, ease })`: moves existing ticks at full opacity.
+- `strideBob(...)`: vertical bob for figures whose feet are hidden. Never a substitute for locked feet.
+- Geometry: `rotatePt`, `xformPt`, `invXformPt`, `lerpPt`, `shortestAngleDeg`, `pinPoint`, `linkTracks`, `hingeAffine`, `twoBoneIK`.
 
 ---
 
-## 2. Theme-neutral rigging & occlusion (`animation/engine/svg-rig.mjs`)
+## 3. Theme-neutral rigging & occlusion (`animation/engine/svg-rig.mjs`)
 
 Every Ink stage exposes `{ svg, defs, uid, width, height, actors, extras, reveals, frames, layers }`.
 
-- **Structural continuations vs narrative extras:**
-  - `attachPaths` (on cuts/actors) and `rig.continuations` reconstruct edges hidden behind foreground objects at rest (`0.00%` frame-0 delta). These are **Rung 1**.
-  - `rig.extras` are newly visible story marks (arrows, acoustic ticks, drawn lines) when existing parts alone cannot tell the story. These are **Rung 2**.
-- **Shared occlusion API:**
-  - `mountOccluder(stage, { name, targets, pivot, polygon, space })` mounts a `maskUnits="userSpaceOnUse"` luminance mask (`#ffffff` reveal / `#000000` conceal) on target layers or actor wrappers, returning `{ id, mover, poly }`.
-  - `mountSelfArtMask(stage, actorName, { name, polygon })` masks *only* an actor's own artwork without hiding its skeletal children.
-  - `mountDynamicClip(stage, actorName, { name })` attaches a dynamic polygon clip wrapper.
-  - `extractIslandHole(stage, { actor, island, expectedBounds, pivot })` safely separates an interior even-odd hole (such as a bell clapper) only when its measured bounds match—never guessing a fallback subpath index.
-- **Mask invariants:** Stage-scoped IDs; `maskUnits="userSpaceOnUse"`; never paint opaque white fills over artwork; wrap targets in untransformed holders when masking world-space moving actors; evaluate at `t = 0` synchronously.
+- **Actors and cuts:** claim whole islands in `rig.actors`. Cut with `rig.cuts` (`polygon`, `baseExcludePolygon`, `includeIslands`, `slotClip`, `attachPaths`) only where ink crosses a joint. Keep each dry-brush fleck and each inner gap with its stroke.
+- **Pivots:** whole numbers, and `rig.basePivot: [0, 0]` when the base is still. Half units change the raster and show as shimmer at the seam.
+- **Continuations and extras:** `attachPaths` and `rig.continuations` rebuild edges that are hidden at rest (rung 1). `rig.extras` are new visible marks (rung 2). In a loop, an extra must appear and disappear for a reason, inside the film.
+- **Occlusion helpers:**
+  - `mountOccluder(stage, { name, targets, pivot, polygon, space })` masks layers or actors (`#ffffff` shows, `#000000` hides) and returns `{ id, mover, poly }`.
+  - `mountSelfArtMask(stage, actorName, { name, polygon })` masks only an actor's own art, not its children.
+  - `mountDynamicClip(stage, actorName, { name })` adds a moving polygon clip.
+  - `extractIslandHole(stage, { actor, island, expectedBounds, pivot })` separates an inner hole, such as a bell clapper, only if its bounds match.
+- **Masks:** stage-scoped IDs, `maskUnits="userSpaceOnUse"`, no white fills over art, an untransformed holder for a mask in world space, and the same state at `0` and at `duration`.
 
 ---
 
-## 3. Filmstrip & visual craft review checklist
+## 4. Film-strip & visual craft review
 
-Run `scripts/verify-animations.mjs` and inspect every filmstrip at **both** enlarged review scale and actual delivery size (`64 × 48` / `160 × 120` / `224 × 168` / `520 × 390`) in light and dark themes:
+Run `scripts/verify-animations.mjs`. Look at the strips enlarged and at delivery size (`64 × 48`, `160 × 120`, `224 × 168`, `520 × 390`), light and dark.
 
-1. **Temporal distribution:** Check frame-to-frame change across `0% → 8% → 25% → 48% → 72% → 96%`. Reject animations that slam to 90% of travel by `8%` or sit frozen from `70%` to `96%`.
-2. **Rig-zero & pre-rest fidelity:** Verify `seek(0)` matches rest (`0.00%`) and, for one-shots (`holds: false`), verify `seek(duration)` arrives seamlessly at rest before DOM swap.
-3. **Contact & joint audit:** Trace hands on grips, shoes on floor, hinges on spines, and nib on ink across dense mid-frames. Zero floating, sliding, cracking, or ink-weight distortion.
-4. **Polarity parity:** Toggle light and dark themes at mid-motion (`25%`, `48%`, `72%`) to catch any background bleed through hollow figures, cuffs, or pages.
-5. **Interruption & reduced motion:** Hover, leave mid-flight, re-enter mid-reverse, change speed (`0.25×` / `0.5×` / `1×`), and toggle `prefers-reduced-motion: reduce` live—zero snaps, orphaned holds, or desynced masks.
+1. **Story:** can you name three acts from the strip without the title? The five sampled moments (`8 / 25 / 48 / 72 / 96%`) are not enough for a film of several seconds, so step through every beat and every `250 ms` with `window.__OPEN_ILLUS_LAB__.seek(key, ms)` in `animation/lab.html`.
+2. **Seam:** `seek(key, 0)` and `seek(key, duration)` both equal the static picture (`0.00%`). Watch three turns at `1×` and `0.25×`: no pop, snap, shimmer or freeze.
+3. **Rewind:** compare Act III with Act II backwards. Path, order and timing differ.
+4. **Rhythm:** beats have different lengths, and there is a hold after the discovery. No long dead tail.
+5. **Contacts and ink:** follow grips, shoes, hinges and nibs through the dense frames. No float, slip or crack, and the same line weight everywhere.
+6. **Polarity:** change the theme in the middle of each act. No ground shows through hollow shapes.
+7. **Exits:** leave in the first `750 ms` (plays back), in the middle (plays on fast) and in the last `900 ms` (plays on). Come back before it rests. Click, leave, click again.
+8. **Reduced motion:** switch it on during playback. The static picture is there at once.
