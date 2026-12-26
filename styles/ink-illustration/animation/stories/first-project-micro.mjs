@@ -1,38 +1,29 @@
-import {
-  clamp01,
-  followThrough,
-  go,
-  hingeAffine,
-  sum,
-} from "../../../../animation/engine/physics.mjs";
+import { hingeAffine } from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1080;
+const DURATION = 3360;
 
-// Critically damped illustration spring (zeta >= 0.92) for calm, weighted, zero-bounce motion
-const TICK_BREATH_SPRING = { freq: 1.85, zeta: 0.92 };
-
-/**
- * C1-smooth curved arc whose perpendicular bow follows eased/spring progress `prog(ms)`
- * rather than raw linear `u`, eliminating instantaneous launch and landing velocity kinks.
- */
-function smoothArc(dx, dy, { bow = 0, prog }) {
-  const dist = Math.hypot(dx, dy) || 1;
-  let nx = -dy / dist;
-  let ny = dx / dist;
-  if (ny > 0) {
-    nx = -nx;
-    ny = -ny;
-  }
-  return {
-    x: (ms) => {
-      const p = prog(ms);
-      return dx * p + nx * Math.sin(Math.PI * clamp01(p)) * bow;
-    },
-    y: (ms) => {
-      const p = prog(ms);
-      return dy * p + ny * Math.sin(Math.PI * clamp01(p)) * bow;
-    },
+/** A smooth curve through `[ms, value]` keys: no jump in speed, no overshoot, at rest at both ends. */
+function flow(points) {
+  const slope = points.map(([t, v], i) => {
+    if (i === 0 || i === points.length - 1) return 0;
+    const before = (v - points[i - 1][1]) / (t - points[i - 1][0]);
+    const after = (points[i + 1][1] - v) / (points[i + 1][0] - t);
+    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
+  });
+  return (ms) => {
+    const i = points.findIndex(([t]) => t >= ms);
+    if (i <= 0) return i === 0 ? points[0][1] : points[points.length - 1][1];
+    const [t0, v0] = points[i - 1];
+    const [t1, v1] = points[i];
+    const h = t1 - t0;
+    const u = (ms - t0) / h;
+    return (
+      v0 * (1 + 2 * u) * (1 - u) ** 2 +
+      slope[i - 1] * h * u * (1 - u) ** 2 +
+      v1 * u * u * (3 - 2 * u) +
+      slope[i] * h * u * u * (u - 1)
+    );
   };
 }
 
@@ -138,6 +129,48 @@ function mountFrontCoverMask(stage) {
   return mover;
 }
 
+/**
+ * Poses groups by attribute on the run clock and takes the attribute off at rest. A transform effect, even one that
+ * moves nothing, is painted on its own layer with other edges than the picture has.
+ */
+function poser(stage, ctx) {
+  const poses = [];
+  ctx.tween({ duration: DURATION, onUpdate: (u, ms) => poses.forEach((pose) => pose(ms)) });
+  return (target, { x, y, rotate, skewX, scaleX, scaleY, opacity }) => {
+    const node = typeof target === "string" ? stage.actors.get(target) : target;
+    poses.push((ms) => {
+      if (opacity) node.style.opacity = String(opacity(ms));
+      if (ms <= 0 || ms >= DURATION) return node.removeAttribute("transform");
+      node.setAttribute(
+        "transform",
+        `translate(${x?.(ms) ?? 0} ${y?.(ms) ?? 0}) rotate(${rotate?.(ms) ?? 0}) skewX(${skewX?.(ms) ?? 0}) scale(${scaleX?.(ms) ?? 1} ${scaleY?.(ms) ?? 1})`
+      );
+    });
+  };
+}
+
+/** At rest the stage draws plain islands: cut and masked parts have softer edges than the picture. */
+function restSheet(stage, ctx) {
+  const rig = stage.svg?.querySelector?.(":scope > g");
+  if (!rig) return;
+  const sheet = rig.cloneNode(false);
+  const islands = new Map([...rig.querySelectorAll("path[data-island]")].map((node) => [node.getAttribute("data-island"), node]));
+  for (const node of islands.values()) {
+    const plain = node.cloneNode(false);
+    plain.removeAttribute("mask");
+    sheet.append(plain);
+  }
+  stage.svg.append(sheet);
+  ctx.tween({
+    duration: DURATION,
+    onUpdate: (u, ms) => {
+      const still = ms <= 0 || ms >= DURATION;
+      sheet.style.display = still ? "" : "none";
+      rig.style.display = still ? "none" : "";
+    },
+  });
+}
+
 export default {
   key: "ink/first-project-micro",
   style: "ink",
@@ -147,34 +180,22 @@ export default {
   src: "artwork/first-project-micro-v2.svg",
   format: "micro-spot",
   rung: 1,
-  rungWhy:
-    "Rung 1 acts with the illustration's bold brush-pen ink plus rest-hidden seam continuations: the folder front cover (with its label plate and enclosed dry-brush flecks) eases smoothly open (~14.6 deg) on its bottom spine with a calm ease-in-out launch while the cuffed hand slides the crisp first page along a curved downward arc deep into the pocket behind FRONT_COVER_OCCLUDER and a stationary slotClip, followed by a quiet radial breath of the three left ink ticks (13-15u, <=3.2 deg) and calm physical closure as the cover cushions back in (-11.4 deg to ~3.2 deg) to hug and close around the seated page while the wrist relaxes.",
-  means:
-    "A cuffed hand placing the first page into a labeled project folder: the front cover eases smoothly open, the hand slides the page along a curved downward arc deep into the pocket, three left ink ticks breathe quietly outward, and the cover cushions back in to hug and secure the seated page as the wrist relaxes.",
-  says:
-    "Cover eases open as the hand slides the first page inside, left ticks breathe quietly, and the cover hugs back around the page.",
-  trigger: "hover",
-  holds: true,
+  rungWhy: "Rung 1 lifts and reseats the drawn page in the drawn hand, hinges the folder front on its bottom edge and keeps rest-hidden page edges behind it.",
+  means: "A cuffed hand frees a page that caught at the folder mouth, guides it in again and gives it one seating press.",
+  says: "The hand lifts the page, lines it up, slides it into the opening pocket and presses it home as three marks fan out.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
-  reducedMotion:
-    "Static SVG fallback with no transforms; the cuffed hand, first page, labeled project folder, and three bold motion ticks stay clear with motion off.",
+  reducedMotion: "The drawn hand, page, labeled folder and three marks stay still and clear.",
   beats: [
-    {
-      at: 0,
-      label: "Folder front cover eases smoothly open (~14.6 deg) on its grounded bottom spine with a soft ease-in-out launch (0..430 ms)",
-    },
-    {
-      at: 100,
-      label: "Cuffed hand overlaps organically, sliding the first page along a curved downward arc deep into the pocket behind the moving cover lip (100..620 ms)",
-    },
-    {
-      at: 460,
-      label: "Three left ink ticks breathe gently outward (13-15u, <=3.2 deg tilt, steady opacity) along their radial vectors as the page seats",
-    },
-    {
-      at: 510,
-      label: "Folder front cover cushions smoothly back in (-11.4 deg to ~3.2 deg) to hug and close around the seated page while the wrist relaxes through 1050 ms",
-    },
+    { at: 0, label: "Rest: hand, page and labeled folder" },
+    { at: 400, label: "The fingers tighten and the wrist unweights" },
+    { at: 960, label: "The sheet rises and tilts out, still in the hand" },
+    { at: 1460, label: "The leading corner finds the pocket and the pocket opens" },
+    { at: 2070, label: "The page glides down behind the front panel" },
+    { at: 2630, label: "A seating press: the folder breathes and three marks answer" },
+    { at: 3360, label: "Exactly the drawn pose again" },
   ],
   rig: {
     basePivot: [686, 588],
@@ -295,106 +316,40 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    const pose = poser(stage, ctx);
+    restSheet(stage, ctx);
     const coverOccMover = mountFrontCoverMask(stage);
 
-    // Beat 1 (0..430 ms soft ease-in-out launch) + Beat 4 (510..1050 ms complete physical closure):
-    // True two-point spine-pinned hinge (`hingeAffine`): BOTH ends of the inclined bottom spine
-    // (`SPINE_LEFT` and `SPINE_PIVOT`) stay strictly locked while the top lip swings smoothly open
-    // and then cushions gently back around the seated page.
-    const opening = sum(
-      go(1, { at: 0, dur: 430, ease: "inOut" }),
-      followThrough(-0.78, { at: 480, lag: 30, freq: 1.5, zeta: 0.92, within: 540 })
-    );
+    // Positive opens the pocket. Both ends of the inclined bottom edge stay pinned.
+    const opening = flow([[0, 0], [400, -0.08], [960, 0.06], [1460, 0.62], [2070, 0.78], [2380, 0.3], [2630, -0.2], [2880, 0.12], [3100, -0.03], [DURATION, 0]]);
     const coverPose = (ms) => {
       const p = opening(ms);
-      // Opening pulls the top lip slightly outward-left & forward-down in perspective while keeping spine pinned
-      return hingeAffine(
-        { hingeL: SPINE_PIVOT, hingeR: SPINE_LEFT, gripRest: COVER_LIP_REST },
-        [COVER_LIP_REST[0] - 88 * p, COVER_LIP_REST[1] + 24 * p]
-      );
+      return hingeAffine({ hingeL: SPINE_PIVOT, hingeR: SPINE_LEFT, gripRest: COVER_LIP_REST }, [COVER_LIP_REST[0] - 88 * p, COVER_LIP_REST[1] + 24 * p]);
     };
-
-    const coverTracks = {
+    const cover = {
       rotate: (ms) => coverPose(ms).rotate,
       skewX: (ms) => coverPose(ms).skewX,
       scaleX: (ms) => coverPose(ms).scaleX,
       scaleY: (ms) => coverPose(ms).scaleY,
     };
-    ctx.track("folder-front", coverTracks, DURATION);
-    if (coverOccMover) ctx.track(coverOccMover, coverTracks, DURATION);
+    pose("folder-front", cover);
+    if (coverOccMover) pose(coverOccMover, cover);
 
-    // Beat 2 (100..620 ms smooth curved slide) + Beat 4 (580..1040 ms calm seat & wrist relaxation):
-    // Cuffed hand overlaps organically once the pocket opens, guiding the crisp first page along a
-    // leftward-bowing C1-smooth arc deep behind FRONT_COVER_OCCLUDER and slotClip, then settles
-    // gently into the spine while the wrist relaxes back to its natural resting angle.
-    const insertArc = smoothArc(-24, 92, {
-      bow: 13,
-      prog: go(1, { at: 100, dur: 520, ease: "inOut" }),
-    });
-    const seatCushionY = followThrough(3.0, {
-      at: 550,
-      lag: 45,
-      freq: 1.75,
-      zeta: 0.92,
-      within: 420,
-    });
-    const wristSettleRot = sum(
-      go(-4.4, { at: 100, dur: 520, ease: "inOut" }),
-      followThrough(4.6, { at: 540, lag: 40, freq: 1.6, zeta: 0.92, within: 460 })
-    );
-    ctx.track(
+    // The page moves along the line of its own side edges, so they keep meeting the folder while it tilts a little.
+    const slide = flow([[0, 0], [160, 5], [400, -16], [960, -78], [1200, -84], [1460, -50], [1760, -46], [2070, -6], [2250, 22], [2420, 2], [2630, 18], [2900, -7], [3150, 2], [DURATION, 0]]);
+    const shift = flow([[0, 0], [960, 3], [1460, -8], [1760, -6], [2070, -3], [2630, 0], [DURATION, 0]]);
+    pose(
       "page-and-hand",
       {
-        x: insertArc.x,
-        y: sum(insertArc.y, seatCushionY),
-        rotate: wristSettleRot,
-      },
-      DURATION
+        x: (ms) => shift(ms) - slide(ms) * 0.28,
+        y: slide,
+        rotate: flow([[0, 0], [400, 0.8], [960, 2.4], [1200, 2.8], [1460, -2.4], [1760, -1.4], [2070, -1.8], [2360, 0.8], [2630, -1], [2950, 0.4], [DURATION, 0]]),
+      }
     );
 
-    // Beat 3 (460 / 520 / 580 ms, critically damped zeta 0.92): Three left ink ticks breathe
-    // quietly outward (~13-15u along their natural radial directions, <=3.2 deg tilt, steady
-    // opacity: 1) as the first page seats cleanly in the folder.
-    const tickUpperArc = smoothArc(-6.5, -11.3, {
-      bow: -2.4,
-      prog: go(1, { at: 460, spring: TICK_BREATH_SPRING, within: 420 }),
+    [["tick-upper", -20, -34, 2630], ["tick-mid", -32, -32, 2695], ["tick-lower", -34, -18, 2760]].forEach(([name, dx, dy, at]) => {
+      const fan = flow([[0, 0], [400, -0.25], [960, -0.45], [at - 260, -0.3], [at + 90, 1], [at + 300, 0.35], [DURATION, 0]]);
+      pose(name, { x: (ms) => dx * fan(ms), y: (ms) => dy * fan(ms) });
     });
-    ctx.track(
-      "tick-upper",
-      {
-        x: tickUpperArc.x,
-        y: tickUpperArc.y,
-        rotate: go(3.0, { at: 460, spring: TICK_BREATH_SPRING, within: 420 }),
-      },
-      DURATION
-    );
-
-    const tickMidArc = smoothArc(-10.5, -10.7, {
-      bow: -2.8,
-      prog: go(1, { at: 520, spring: TICK_BREATH_SPRING, within: 420 }),
-    });
-    ctx.track(
-      "tick-mid",
-      {
-        x: tickMidArc.x,
-        y: tickMidArc.y,
-        rotate: go(-2.4, { at: 520, spring: TICK_BREATH_SPRING, within: 420 }),
-      },
-      DURATION
-    );
-
-    const tickLowerArc = smoothArc(-11.4, -6.1, {
-      bow: -2.2,
-      prog: go(1, { at: 580, spring: TICK_BREATH_SPRING, within: 420 }),
-    });
-    ctx.track(
-      "tick-lower",
-      {
-        x: tickLowerArc.x,
-        y: tickLowerArc.y,
-        rotate: go(-3.2, { at: 580, spring: TICK_BREATH_SPRING, within: 420 }),
-      },
-      DURATION
-    );
   },
 };
