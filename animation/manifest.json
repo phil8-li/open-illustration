@@ -795,29 +795,29 @@
       "name": "loading",
       "id": "A24",
       "title": "Give it a moment",
-      "src": "artwork/loading-v1.svg",
+      "src": "artwork/loading-v2.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "The thread and heap are separate marks inside the stationary glass.",
-      "means": "The timer is still running.",
-      "says": "Sand falls onto the mound, settles and starts to trickle again.",
-      "trigger": "hover",
+      "rungWhy": "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+      "means": "Sand falls through the neck of a wooden timer onto a small mound.",
+      "says": "Sand falls through the neck of a wooden timer onto a small mound.",
+      "trigger": "hover+click",
       "holds": false,
-      "loop": false,
-      "duration": 1240,
-      "reducedMotion": "The still timer shows sand in mid-fall.",
+      "loop": true,
+      "duration": 4000,
+      "reducedMotion": "Static organic fude-ink artwork remains clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "The thread falls from the neck of the glass"
+          "label": "Rest keyframe"
         },
         {
-          "at": 240,
-          "label": "The first grains reach the mound"
+          "at": 1500,
+          "label": "Mid beat"
         },
         {
-          "at": 800,
-          "label": "The trickle resumes as the mound settles"
+          "at": 4000,
+          "label": "Seamless loop return"
         }
       ]
     },
@@ -827,29 +827,29 @@
       "name": "load-error",
       "id": "A25",
       "title": "A wheel came loose",
-      "src": "artwork/load-error-v1.svg",
+      "src": "artwork/load-error-v2.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "The wheel, its hub and the cart are already separate contours.",
-      "means": "The cart cannot roll with one wheel off its axle.",
-      "says": "The loose wheel rolls toward the axle, nudges the cart and rolls back.",
-      "trigger": "hover",
+      "rungWhy": "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+      "means": "A loose wheel stands beside a handcart with an exposed axle.",
+      "says": "A loose wheel stands beside a handcart with an exposed axle.",
+      "trigger": "hover+click",
       "holds": false,
-      "loop": false,
-      "duration": 1480,
-      "reducedMotion": "The bare axle and detached wheel remain visible at rest.",
+      "loop": true,
+      "duration": 4000,
+      "reducedMotion": "Static organic fude-ink artwork remains clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "The loose wheel rolls toward the exposed axle"
+          "label": "Rest keyframe"
         },
         {
-          "at": 440,
-          "label": "The rim nudges the cart onto its mounted wheel"
+          "at": 1500,
+          "label": "Mid beat"
         },
         {
-          "at": 840,
-          "label": "The cart settles and the wheel rolls clear"
+          "at": 4000,
+          "label": "Seamless loop return"
         }
       ]
     },
@@ -859,29 +859,29 @@
       "name": "offline",
       "id": "A26",
       "title": "The line came loose",
-      "src": "artwork/offline-v1.svg",
+      "src": "artwork/offline-v2.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "The slack tail cuts cleanly from the left can at its lowest resting point.",
-      "means": "The two cans are no longer linked.",
-      "says": "The knotted string lifts toward the opposite eyelet, falls short, and settles back.",
-      "trigger": "hover",
+      "rungWhy": "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+      "means": "A string has slipped off one of two tin-can telephones and rests slack between them.",
+      "says": "A string has slipped off one of two tin-can telephones and rests slack between them.",
+      "trigger": "hover+click",
       "holds": false,
-      "loop": false,
-      "duration": 1560,
-      "reducedMotion": "The slipped knot remains clearly apart from the right eyelet at rest.",
+      "loop": true,
+      "duration": 4000,
+      "reducedMotion": "Static organic fude-ink artwork remains clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "The loose end lifts off the surface toward the right can"
+          "label": "Rest keyframe"
         },
         {
-          "at": 560,
-          "label": "The knot pauses short of the eyelet"
+          "at": 1500,
+          "label": "Mid beat"
         },
         {
-          "at": 760,
-          "label": "The slack line falls back and settles with one quiet cushion"
+          "at": 4000,
+          "label": "Seamless loop return"
         }
       ]
     },
@@ -891,29 +891,29 @@
       "name": "empty",
       "id": "A27",
       "title": "Room for the first thing",
-      "src": "artwork/empty-v1.svg",
+      "src": "artwork/empty-v2.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "The lid tilts outward cleanly while a rest-hidden wall segment preserves the hamper flank.",
-      "means": "The hamper stands open and ready for the first item.",
-      "says": "The leaning lid tips slightly outward on its base and settles back to rest.",
-      "trigger": "hover",
+      "rungWhy": "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+      "means": "An open hamper stands empty with its lid resting against the side.",
+      "says": "An open hamper stands empty with its lid resting against the side.",
+      "trigger": "hover+click",
       "holds": false,
-      "loop": false,
-      "duration": 1240,
-      "reducedMotion": "The open hamper and resting lid stay still.",
+      "loop": true,
+      "duration": 4000,
+      "reducedMotion": "Static organic fude-ink artwork remains clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "The leaning lid tips gently outward from the hamper rim"
+          "label": "Rest keyframe"
         },
         {
-          "at": 460,
-          "label": "The lid holds briefly at its poise angle"
+          "at": 1500,
+          "label": "Mid beat"
         },
         {
-          "at": 680,
-          "label": "The lid settles calmly back against the side"
+          "at": 4000,
+          "label": "Seamless loop return"
         }
       ]
     },
@@ -923,29 +923,29 @@
       "name": "loading-micro",
       "id": "A28",
       "title": "A moment to wait",
-      "src": "artwork/loading-micro-v1.svg",
+      "src": "artwork/loading-micro-v2.svg",
       "format": "micro-spot",
       "rung": 1,
-      "rungWhy": "The frame, sand drop, and lower mound are already three separate islands.",
-      "means": "Work is still in progress.",
-      "says": "A drop of sand falls onto the small mound, settles it, and reappears at the waist.",
-      "trigger": "hover",
+      "rungWhy": "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+      "means": "A simple sand timer with a falling sand drop above a small mound.",
+      "says": "A simple sand timer with a falling sand drop above a small mound.",
+      "trigger": "hover+click",
       "holds": false,
-      "loop": false,
-      "duration": 1080,
-      "reducedMotion": "The sand drop stays suspended above the mound.",
+      "loop": true,
+      "duration": 3000,
+      "reducedMotion": "Static organic fude-ink artwork remains clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "The sand drop glides downward toward the mound"
+          "label": "Rest keyframe"
         },
         {
-          "at": 260,
-          "label": "The lower mound takes the weight and settles"
+          "at": 1500,
+          "label": "Mid beat"
         },
         {
-          "at": 620,
-          "label": "The next drop enters cleanly from the waist"
+          "at": 3000,
+          "label": "Seamless loop return"
         }
       ]
     },
@@ -955,29 +955,29 @@
       "name": "load-error-micro",
       "id": "A29",
       "title": "One wheel off",
-      "src": "artwork/load-error-micro-v1.svg",
+      "src": "artwork/load-error-micro-v2.svg",
       "format": "micro-spot",
       "rung": 1,
-      "rungWhy": "The tilted cart and detached wheel are separate islands with clean ground contacts.",
-      "means": "Something failed to load and needs a retry.",
-      "says": "The detached wheel rolls toward the axle stub, pauses short, and rolls back as the cart settles.",
-      "trigger": "hover",
+      "rungWhy": "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+      "means": "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.",
+      "says": "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.",
+      "trigger": "hover+click",
       "holds": false,
-      "loop": false,
-      "duration": 1120,
-      "reducedMotion": "The tilted cart and detached wheel remain clear at rest.",
+      "loop": true,
+      "duration": 3000,
+      "reducedMotion": "Static organic fude-ink artwork remains clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "The loose wheel rolls toward the exposed axle"
+          "label": "Rest keyframe"
         },
         {
-          "at": 320,
-          "label": "The tilted cart rocks gently on its mounted wheel"
+          "at": 1500,
+          "label": "Mid beat"
         },
         {
-          "at": 620,
-          "label": "The wheel rolls back and the cart settles to rest"
+          "at": 3000,
+          "label": "Seamless loop return"
         }
       ]
     },
@@ -987,29 +987,29 @@
       "name": "offline-micro",
       "id": "A30",
       "title": "A loose line",
-      "src": "artwork/offline-micro-v1.svg",
+      "src": "artwork/offline-micro-v2.svg",
       "format": "micro-spot",
       "rung": 1,
-      "rungWhy": "Each tin can and its broken cord half form an independent island pair.",
-      "means": "The connection between the two ends is broken.",
-      "says": "Both cans lean gently toward the snapped gap, fall short, and settle back.",
-      "trigger": "hover",
+      "rungWhy": "Pending full Pixar/Disney cinema loop rewrite on v2 organic ink topology.",
+      "means": "Two small tin cans face across a snapped line with open space in the middle.",
+      "says": "Two small tin cans face across a snapped line with open space in the middle.",
+      "trigger": "hover+click",
       "holds": false,
-      "loop": false,
-      "duration": 1120,
-      "reducedMotion": "The two cans keep a clear gap between the broken cord ends.",
+      "loop": true,
+      "duration": 3000,
+      "reducedMotion": "Static organic fude-ink artwork remains clear with motion off.",
       "beats": [
         {
           "at": 0,
-          "label": "The left can leans gently toward the break"
+          "label": "Rest keyframe"
         },
         {
-          "at": 45,
-          "label": "The right can answers, still short of the gap"
+          "at": 1500,
+          "label": "Mid beat"
         },
         {
-          "at": 600,
-          "label": "Both cans settle calmly back to rest"
+          "at": 3000,
+          "label": "Seamless loop return"
         }
       ]
     }

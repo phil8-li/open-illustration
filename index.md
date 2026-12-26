@@ -39,9 +39,9 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 | --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |
 | A20 | `ink/add-note-micro` | micro-spot | Make the first mark | A short pencil makes the first stroke on a note page. | R1 | Yes | 1220 ms | 3 |
 | A19 | `ink/first-project-micro` | micro-spot | A home for the first page | A hand places the first page into a project folder. | R1 | Yes | 1080 ms | 4 |
-| A28 | `ink/loading-micro` | micro-spot | A moment to wait | A simple sand timer with a falling sand drop above a small mound. | R1 | No | 1080 ms | 3 |
-| A29 | `ink/load-error-micro` | micro-spot | One wheel off | A small tilted cart rests on one wheel beside an exposed axle and a loose wheel. | R1 | No | 1120 ms | 3 |
-| A30 | `ink/offline-micro` | micro-spot | A loose line | Two small tin cans face across a snapped line with open space in the middle. | R1 | No | 1120 ms | 3 |
+| A28 | `ink/loading-micro` | micro-spot | A moment to wait | A simple sand timer with a falling sand drop above a small mound. | R1 | No | 3000 ms | 3 |
+| A29 | `ink/load-error-micro` | micro-spot | One wheel off | A small tilted cart rests on one wheel beside an exposed axle and a loose wheel. | R1 | No | 3000 ms | 3 |
+| A30 | `ink/offline-micro` | micro-spot | A loose line | Two small tin cans face across a snapped line with open space in the middle. | R1 | No | 3000 ms | 3 |
 | A01 | `ink/artifacts` | compact | Give an idea a shape | A helpful paperclip holds project work steady. | R1 | Yes | 1160 ms | 4 |
 | A02 | `ink/memory` | compact | Keep what matters | A person deliberately marks a useful place in a notebook. | R1 | Yes | 1140 ms | 4 |
 | A03 | `ink/team` | compact | Invite someone to join | Two people exchange a project invitation. | R1 | Yes | 1280 ms | 4 |
@@ -58,10 +58,10 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 | A21 | `ink/note-taking` | compact | Catch the thought | A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs. | R1 | No | 1260 ms | 4 |
 | A22 | `ink/document-writing` | compact | Shape the draft | A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page. | R2 | Yes | 1520 ms | 3 |
 | A23 | `ink/legal-work` | compact | Weigh the terms | A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume. | R1 | No | 1640 ms | 3 |
-| A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R1 | No | 1240 ms | 3 |
-| A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R1 | No | 1480 ms | 3 |
-| A26 | `ink/offline` | compact | The line came loose | A string has slipped off one of two tin-can telephones and rests slack between them. | R1 | No | 1560 ms | 3 |
-| A27 | `ink/empty` | compact | Room for the first thing | An open hamper stands empty with its lid resting against the side. | R1 | No | 1240 ms | 3 |
+| A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R1 | No | 4000 ms | 3 |
+| A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R1 | No | 4000 ms | 3 |
+| A26 | `ink/offline` | compact | The line came loose | A string has slipped off one of two tin-can telephones and rests slack between them. | R1 | No | 4000 ms | 3 |
+| A27 | `ink/empty` | compact | Room for the first thing | An open hamper stands empty with its lid resting against the side. | R1 | No | 4000 ms | 3 |
 | A14 | `ink/welcome-canvas` | canvas | Room for your work | A person opens a workroom with project pages, references and conversations ready to continue. | R1 | Yes | 1760 ms | 3 |
 | A15 | `ink/chats-canvas` | canvas | Talk through the work | People discuss a project with references and shared conversation in view. | R1 | Yes | 1660 ms | 3 |
 | A16 | `ink/notifications-canvas` | canvas | From update to understanding | A person reviews a project update alongside the work it refers to. | R1 | Yes | 1640 ms | 4 |
