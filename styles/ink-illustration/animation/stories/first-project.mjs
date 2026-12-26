@@ -1,56 +1,191 @@
-import {
-  easedArc,
-  hingeAffine,
-  keys,
-  paperSettle,
-  tickBreath,
-  xformPt,
-} from "../../../../animation/engine/physics.mjs";
+import { ZERO, clamp01, rotatePt, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
+import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
-const DURATION = 1440;
+const DURATION = 5600;
 
-// Calm, grounded Disney 12-Principles editorial rig for first-project-v3.svg (1448x1086):
-// - Grounded lower body (`person-lower`, pants + dry-brush flecks #16, #24, #25) shifts weight
-//   smoothly forward onto the front foot from the planted ankles (ANKLE_PIVOT = [375, 835]) via
-//   clean ground-locked skewX + soft anticipation knee dip (`y >= 0`) so both shoes stay grounded
-//   with zero foot slip or ankle cracks. Back heel lift stays subtle (<= 4.4 deg peak, relaxing to
-//   2.0 deg on closure) behind its ankle contour slotClip.
-// - Braced left sleeve (`braced-arm`) glides smoothly with the body's weight shift and ease-back
-//   into the stationary cuff & planted left hand gripping the front folder rim (slotClip x <= 446).
-// - Skeletal upper-body chain (`person-torso` -> `person-head` & `raised-arm`) tracks exact hip
-//   world displacement `(hipDx, hipDy)` from `person-lower`:
-//     * Beat 1 Grounded Anticipation & Calm Full-Body Lift (0-52%): knees soften (+5.0px), weight
-//       loads calmly onto the front foot as torso braces (-2.2 deg) and arm settles onto the lid
-//       (+4.5 deg); then legs lean smoothly forward (-5.6 deg, back heel +4.4 deg), torso leans
-//       warmly (+14.4 deg), and raised arm sweeps purely around SHOULDER_PIVOT [402, 304] (-36.0 deg,
-//       concentric R=16 top-shoulder & R=72 armpit arcs behind slotClip x >= 398 for 0.0px seam
-//       error) to hinge the oversized folder lid smoothly WIDE OPEN around its pinned back spine
-//       HINGE_L -- HINGE_R (0.000px spine drift, constant ink weight, critically damped feel).
-//     * Beat 2 Inner Sheet Reveal & Quiet Ticks (26-74%): as the open cover clears the pocket,
-//       the first inner sheet glides calmly up along the pocket walls with ONE soft air-cushion
-//       tilt settle (zero multi-wave flutter) while the 3 reveal ticks (#5, #6, #4) breathe gently
-//       outward (~15u, steady opacity: 1) in clean air above the sheet.
-//     * Beat 3 True Closure (58-96%): once the folder is open and the sheet has arrived, the
-//       person eases back smoothly (~3.6 deg torso relaxation to +10.8 deg, legs to -4.2 deg,
-//       back heel to +2.0 deg, shoulder softening to -27.5 deg with fingers cupped naturally over
-//       the open lid) and finishes a quiet, satisfied head nod (cumulative world tilt <= 21.8 deg,
-//       readable chin & neck) — finished the effort, now calmly viewing the open folder.
-const HINGE_L = [642, 444];
-const HINGE_R = [1282, 536];
-const GRIP_PT = [560, 198];
-
-const ANKLE_PIVOT = [375, 835];
-const BACK_TOE_PIVOT = [282, 874];
-const TORSO_PIVOT = [342, 508];
-const WRIST_PIVOT = [444, 464];
-const NECK_PIVOT = [346, 318];
-const SHOULDER_PIVOT = [402, 304];
+const WAIST = [300, 508];
+const NECK = [346, 318];
+const UPPER_ARM = { root: [404, 332], tip: [545, 206] };
+const LOWER_ARM = { root: [312, 436], tip: [470, 458] };
 const PAGE_PIVOT = [870, 440];
 
-/** Exact CSS `rotate * skewX * scale(sx, sy)` factorization pinning HINGE_L & HINGE_R while tracking gripWorld. */
-function lidAffineTo(gripWorld) {
-  return hingeAffine({ hingeL: HINGE_L, hingeR: HINGE_R, gripRest: GRIP_PT }, gripWorld);
+// The front cover, which hides what is in the pocket
+const POCKET_OCCLUDER = [
+  [540, 432], [655, 447], [780, 468], [935, 492], [970, 460], [1155, 482], [1174, 520], [1200, 925], [880, 878], [552, 828], [486, 490],
+];
+
+/** Poses joined by quintic curves: a pose that the motion only passes keeps its speed, and speed and acceleration never jump. */
+function flow(poses) {
+  const last = poses.length - 1;
+  const slope = (i) => (poses[i + 1][1] - poses[i][1]) / (poses[i + 1][0] - poses[i][0]);
+  const speeds = poses.map((_, i) => {
+    if (i === 0 || i === last) return 0;
+    const [a, b] = [slope(i - 1), slope(i)];
+    return a * b > 0 ? (2 * a * b) / (a + b) : 0;
+  });
+  return (ms) => {
+    if (ms <= poses[0][0]) return poses[0][1];
+    if (ms >= poses[last][0]) return poses[last][1];
+    const i = poses.findIndex(([at]) => at > ms) - 1;
+    const span = poses[i + 1][0] - poses[i][0];
+    const u = (ms - poses[i][0]) / span;
+    const s = u * u * u * (u * (u * 6 - 15) + 10);
+    const leave = u - u ** 3 * (6 - 8 * u + 3 * u * u);
+    const arrive = -(u ** 3) * (4 - 7 * u + 3 * u * u);
+    return poses[i][1] + (poses[i + 1][1] - poses[i][1]) * s + span * (speeds[i] * leave + speeds[i + 1] * arrive);
+  };
 }
+
+/** Moves a whole actor, or the mover of an occluder. It is drawn in one layer with the rest, so at rest it is the drawing to the pixel. */
+function drive(ctx, target, { x = ZERO, y = ZERO, rotate = ZERO }) {
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const node = typeof target === "string" ? ctx.actor(target) : target;
+      const move = [x(ms), y(ms), rotate(ms)];
+      if (move.every((value) => Math.abs(value) < 1e-6)) node?.removeAttribute("transform");
+      else node?.setAttribute("transform", `translate(${move[0].toFixed(2)} ${move[1].toFixed(2)}) rotate(${move[2].toFixed(3)})`);
+    },
+  });
+}
+
+/** At both ends of the loop the stage shows the drawing uncut: no edge of a cut or a mask is left in the picture at rest. */
+function restUncut(stage, ctx) {
+  const rigged = stage.layers?.base?.parentNode;
+  if (!rigged) return;
+  const islands = new Map();
+  for (const path of rigged.querySelectorAll("path[data-island]")) islands.set(path.getAttribute("data-island"), path.getAttribute("d"));
+  const drawing = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
+  drawing.setAttribute("fill", "currentColor");
+  drawing.setAttribute("fill-rule", "evenodd");
+  drawing.setAttribute("d", [...islands.values()].join(" "));
+  stage.svg.append(drawing);
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const atRest = ms <= 0 || ms >= DURATION;
+      drawing.style.display = atRest ? "" : "none";
+      rigged.style.display = atRest ? "none" : "";
+    },
+  });
+}
+
+const POINT = /(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g;
+
+/**
+ * Bends the drawn material itself. Each point of the actor's own ink, of its cut and of `polygons` moves by the sum of
+ * `amount(ms) * shape(x, y)`, so printed marks stay on their surface and lines keep their weight.
+ */
+function bendArt(stage, ctx, name, modes, polygons = []) {
+  const inner = stage.frames?.get?.(name)?.inner;
+  const own = [...(inner?.children ?? [])].filter((node) => !node.hasAttribute("data-actor") && !node.querySelector("[data-actor]"));
+  // The clip of a cut, or for the base the holes that the cuts left in it.
+  const outlines = !inner ? [] : stage.svg.querySelectorAll(`[id="${stage.uid}-cut-${name}"] polygon${name === "base" ? `, [id^="${stage.uid}-m-isl-"] polygon` : ""}`);
+  const bent = [];
+  const bind = (node, attr) => {
+    const text = node.getAttribute(attr);
+    const out = [];
+    const points = [];
+    let from = 0;
+    for (const match of text.matchAll(POINT)) {
+      const [x, y] = [Number(match[1]), Number(match[2])];
+      const reach = modes.map(({ shape }) => shape(x, y));
+      if (reach.every(([rx, ry]) => Math.abs(rx) + Math.abs(ry) < 0.002)) continue;
+      out.push(text.slice(from, match.index), match[0]);
+      points.push([out.length - 1, x, y, reach]);
+      from = match.index + match[0].length;
+    }
+    out.push(text.slice(from));
+    if (points.length) bent.push({ node, attr, text, out, points });
+  };
+  for (const node of own) {
+    for (const path of node.tagName === "path" ? [node] : node.querySelectorAll("path")) bind(path, "d");
+  }
+  for (const polygon of inner ? [...outlines, ...polygons] : []) if (polygon) bind(polygon, "points");
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const amounts = modes.map(({ amount }) => amount(ms));
+      const still = amounts.every((value) => Math.abs(value) < 1e-6);
+      for (const { node, attr, text, out, points } of bent) {
+        if (!still) {
+          for (const [i, x, y, reach] of points) {
+            let [px, py] = [x, y];
+            for (let m = 0; m < reach.length; m++) {
+              px += amounts[m] * reach[m][0];
+              py += amounts[m] * reach[m][1];
+            }
+            out[i] = `${px.toFixed(1)},${py.toFixed(1)}`;
+          }
+        }
+        node.setAttribute(attr, still ? text : out.join(""));
+      }
+    },
+  });
+}
+
+/** Bend modes that carry ink along with a part that moves by `x`, `y` and turns by `rotate` around `pivot`, `weight(x, y)` of the way. */
+function carried([px, py], { x, y, rotate }, weight) {
+  const rad = (ms) => (rotate(ms) * Math.PI) / 180;
+  const by = (shape) => (qx, qy) => {
+    const w = weight(qx, qy);
+    const [sx, sy] = shape(qx - px, qy - py);
+    return [w * sx, w * sy];
+  };
+  return [
+    { amount: x, shape: by(() => [1, 0]) },
+    { amount: y, shape: by(() => [0, 1]) },
+    { amount: (ms) => Math.cos(rad(ms)) - 1, shape: by((dx, dy) => [dx, dy]) },
+    { amount: (ms) => Math.sin(rad(ms)), shape: by((dx, dy) => [-dy, dx]) },
+  ];
+}
+
+/**
+ * Bend modes for an arm from `root` to `tip`, whose ends move to `rootAt(ms)` and `tipAt(ms)`. It turns as a whole, so its
+ * outlines keep their weight, and only what is left of the reach runs out along it.
+ */
+function limb(root, tip, rootAt, tipAt, weight) {
+  const [dx, dy] = [tip[0] - root[0], tip[1] - root[1]];
+  const along = (x, y) => clamp01(((x - root[0]) * dx + (y - root[1]) * dy) / (dx * dx + dy * dy));
+  const turn = (ms) => {
+    const [from, to] = [rootAt(ms), tipAt(ms)];
+    return ((Math.atan2(to[1] - from[1], to[0] - from[0]) - Math.atan2(dy, dx)) * 180) / Math.PI;
+  };
+  const left = (axis) => (ms) => tipAt(ms)[axis] - rootAt(ms)[axis] - (rotatePt(tip, root, turn(ms))[axis] - root[axis]);
+  return [
+    ...carried(root, { x: (ms) => rootAt(ms)[0] - root[0], y: (ms) => rootAt(ms)[1] - root[1], rotate: turn }, weight),
+    { amount: left(0), shape: (x, y) => [weight(x, y) * along(x, y), 0] },
+    { amount: left(1), shape: (x, y) => [0, weight(x, y) * along(x, y)] },
+  ];
+}
+
+// The two creases of the folder
+const lidCrease = (x) => 440 + (x - 655) * 0.159;
+const frontCrease = (x) => 831 + (x - 548) * 0.152;
+
+// Where each sleeve leaves the sweater, and where it becomes a hand that holds a cover
+const inUpperArm = (x, y) => (x < 545 ? smooth((x - 402) / 40) * (1 - smooth((y - 390) / 16)) : 0);
+const isFrontEdge = (x, y) => y >= 512 && x >= 446;
+const underside = (y) => smooth((y - 458) / 18);
+const inLowerArm = (x, y) =>
+  isFrontEdge(x, y) ? 1 : smooth((x - 335 - 13 * underside(y)) / (42 + 40 * underside(y))) * smooth((y - 404) / 14) * (1 - smooth((y - 511) / 14));
+const upperGrip = (x, y) => smooth(((x - 404) * 141 - (y - 332) * 126 - 26500) / 7000);
+const lowerGrip = (x) => smooth((x - 426) / 62);
+
+/** How far a point goes with the rear cover: nothing at the crease, all of it at the upper edge, where the hand is. */
+const onLid = (x, y) => {
+  const rise = Math.sin((Math.PI / 2) * clamp01((lidCrease(x) - y) / 272));
+  if (x < 545) return inUpperArm(x, y) * upperGrip(x, y) * rise;
+  return x < 665 || x > 1212 ? rise : rise * smooth((lidCrease(x) - y - 100) / 60);
+};
+/** How far a point goes with the front cover: all of it at the lip and the lower hand, nothing at the lower crease. */
+const onFront = (x, y) => {
+  const above = lidCrease(x) - y;
+  const inside = x >= 545 ? 1 : inLowerArm(x, y) * (isFrontEdge(x, y) ? 1 : lowerGrip(x));
+  const under = 1 - smooth((above - (x < 665 ? 2 : 48)) / (x < 665 ? 100 : 60));
+  return inside * under * clamp01((frontCrease(x) - y) / 372) * (1 - clamp01((x - 1186) / 76));
+};
+const onBody = (x, y) => (x >= 545 ? 0 : 1 - Math.max(inUpperArm(x, y), inLowerArm(x, y)));
+const standing = (y) => 1 - smooth((y - 516) / 286);
+const knees = (y) => Math.sin(Math.PI * clamp01((y - 530) / 275)) ** 2;
+const isHead = (_x, y) => 1 - smooth((y - 296) / 36);
 
 export default {
   key: "ink/first-project",
@@ -62,525 +197,159 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "Every moving actor lives in the brush-pen artwork (L-31) with only rest-hidden concentric seam continuations behind stationary slotClips: a calm, grounded human sequence shifts weight smoothly forward from planted ankles (back heel <= 4.4 deg) through leaning torso and concentric sweeping lifting arm to hinge the oversized folder lid wide open around its pinned back spine with critically-damped weight (0-52%), glides the first inner sheet calmly out of the pocket with ONE soft air-settle while three reveal ticks breathe gently outward ~15u at steady opacity (26-74%), and resolves into true closure (58-96%) as the person eases back ~3.6 deg, softens the shoulder over the open lid, and completes a quiet satisfied head nod (<= 22 deg world tilt).",
+    "Rung 1 acts with the drawn ink alone: the person works from bent knees over planted shoes, the rear cover rises from its crease, the front cover folds down from its own, and the first sheet comes up between them. Only the hidden sides of the sheet are added inside the pocket.",
   means:
-    "A person shifts weight calmly forward from planted feet, leans warmly through torso and raised arm to swing an oversized project folder wide open around its pinned back spine, watches the first inner sheet glide smoothly up with one soft settle and a quiet ~15u outward breath of three reveal ticks, then eases back into a relaxed stance with a satisfied head nod to view the open folder.",
+    "A person bends the knees and opens a folder that is almost as big as they are. One small first sheet comes up in all that space; they lean in to look, then close it with care.",
   says:
-    "Person shifts weight smoothly forward, sweeps the oversized folder lid wide open on its pinned spine, the first sheet glides calmly up as three ticks breathe gently outward, then the person eases back with a quiet satisfied nod.",
-  trigger: "hover",
-  holds: true,
+    "A small person puts their knees into opening a huge folder, leans in to see the first sheet appear, and lets the covers down gently.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
-    "Static SVG fallback with no transforms; the person, open project folder, first sheet, and reveal ticks remain clear with motion off.",
+    "Static SVG fallback with no transforms; the person, the open folder, its first sheet and the three rays remain clear with motion off.",
   beats: [
-    {
-      at: 0,
-      label: "Grounded anticipation (0-15%): knees soften gently as weight loads onto the front foot and gripping hands settle onto the oversized folder lid",
-    },
-    {
-      at: 210,
-      label: "Calm full-body lift (15-52%): lower body shifts smoothly forward (back heel <= 4.4 deg) through leaning torso and concentric arm sweep, hinging the folder lid wide open around its pinned back spine",
-    },
-    {
-      at: 375,
-      label: "Inner sheet reveal & quiet ticks (26-74%): the first inner sheet glides calmly up out of the open pocket with one soft air-settle while three reveal ticks breathe gently outward (~15u, steady opacity)",
-    },
-    {
-      at: 835,
-      label: "True closure (58-96%): torso eases back ~3.6 deg, back heel settles lower, shoulder softens cleanly with fingers cupped over the open lid, and the head finishes a quiet satisfied nod",
-    },
+    { at: 0, label: "A small person holds a huge folder" },
+    { at: 200, label: "Knees bend and the rear cover rocks in; then both grips take hold and the legs push" },
+    { at: 2250, label: "The mouth opens: the rear cover sweeps up and back, the front lip folds down" },
+    { at: 2550, label: "The first sheet comes up and three rays rise over it, one after the other" },
+    { at: 3150, label: "The person leans in to look at the small beginning" },
+    { at: 3700, label: "The covers come back; knees and elbow catch the front one softly" },
+    { at: 4600, label: "The sheet sits down in the pocket, bun and cover corner finish late" },
+    { at: 5480, label: "Person and folder are back in the drawn pose" },
   ],
   rig: {
     basePivot: [724, 680],
     actors: [
-      // Three bold dry-brush radial reveal ticks above the inner first sheet (#5 left, #6 mid, #4 right)
       { name: "reveal-tick-left", islands: [5], pivot: [816, 312], layer: "front" },
       { name: "reveal-tick-mid", islands: [6], pivot: [895, 298], layer: "front" },
       { name: "reveal-tick-right", islands: [4], pivot: [961, 331], layer: "front" },
     ],
+    // The person and both covers are one layer that bends, so hands, knees and creases stay whole.
     cuts: [
       {
-        // Oversized top folder lid hinged along its true back crease HINGE_L [642, 444] -- HINGE_R [1282, 536].
-        // Includes all 5 dry-brush flecks along the top lid stroke (#7, #11, #18, #19, #23).
-        name: "folder-lid",
-        fromIsland: 0,
-        polygon: [
-          [538, 134],
-          [1228, 244],
-          [1302, 540],
-          [1258, 534],
-          [1156, 326],
-          [598, 224],
-          [588, 236],
-          [648, 446],
-          [626, 442],
-          [562, 238],
-          [542, 174],
-        ],
-        baseExcludePolygon: [
-          [536, 132],
-          [1230, 242],
-          [1304, 538],
-          [1256, 532],
-          [1154, 328],
-          [598, 226],
-          [588, 236],
-          [648, 444],
-          [626, 440],
-          [560, 238],
-          [538, 174],
-        ],
-        attachPaths: [
-          {
-            // Rest-hidden black-on-black corner continuation behind the raised fingers so zero sliver opens under the grip
-            d: "M 556 168 L 570 236",
-            strokeWidth: 16,
-          },
-        ],
-        includeIslands: [7, 11, 18, 19, 23],
-        pivot: HINGE_L,
-        layer: "back",
-      },
-      {
-        // Crisp inner first sheet gliding buoyantly out of the pocket behind the stationary front folder lip.
+        // The first sheet stands between the covers and goes on inside the pocket.
         name: "inner-page",
         fromIsland: 0,
         polygon: [
-          [650, 434],
-          [676, 336],
-          [1104, 396],
-          [1084, 452],
-          [966, 438],
-          [924, 476],
+          [656, 430],
+          [688, 340],
+          [699, 337],
+          [890, 362],
+          [1099, 396],
+          [1085, 449],
+          [1081, 463],
+          [1072, 459],
+          [1020, 453],
+          [968, 447],
+          [931, 484],
+          [812, 464],
+          [700, 446],
+          [665, 441],
         ],
         baseExcludePolygon: [
-          [648, 434],
-          [674, 334],
-          [1106, 394],
-          [1084, 452],
-          [966, 438],
-          [924, 476],
-        ],
-        slotClip: [
-          [626, 40],
-          [1160, 40],
-          [1160, 474],
-          [1082, 470],
-          [968, 458],
-          [934, 496],
-          [650, 452],
+          [656, 430],
+          [688, 338],
+          [699, 335],
+          [890, 360],
+          [1101, 394],
+          [1086, 449],
+          [1082, 464],
+          [1072, 460],
+          [1020, 454],
+          [968, 448],
+          [931, 485],
+          [812, 465],
+          [700, 447],
+          [665, 442],
         ],
         attachPaths: [
-          {
-            // Left wall continuation matching exact laser-measured centerline & slope (-0.425)
-            d: "M 664 422 L 584 610",
-            strokeWidth: 13,
-          },
-          {
-            // Right wall continuation matching exact laser-measured centerline & slope (-0.200)
-            d: "M 1081 440 L 1045 620",
-            strokeWidth: 13,
-          },
+          { d: "M 669 414 L 589 620", strokeWidth: 11 },
+          { d: "M 1080 446 L 1044 626", strokeWidth: 11 },
         ],
-        pivot: PAGE_PIVOT,
-        layer: "back",
-      },
-      {
-        // Grounded lower body (pants + ankles down to planted shoe tops + enclosed dry-brush flecks #16, #24, #25).
-        // Both shoes stay firmly planted on the floor in `base`; ground-locked skewX + knee-dip `y >= 0`
-        // keep ankles cleanly seated inside the solid black shoes behind slotClip with zero white cracks.
-        name: "person-lower",
-        fromIsland: 0,
-        polygon: [
-          [214, 505],
-          [420, 505],
-          [432, 834],
-          [305, 834],
-          [295, 848],
-          [148, 848],
-        ],
-        baseExcludePolygon: [
-          [214, 505],
-          [420, 505],
-          [432, 834],
-          [305, 834],
-          [295, 848],
-          [148, 848],
-        ],
-        slotClip: [
-          [130, 492],
-          [460, 492],
-          [460, 842],
-          [305, 842],
-          [305, 858],
-          [130, 858],
-        ],
-        includeIslands: [16, 24, 25],
-        pivot: ANKLE_PIVOT,
-        layer: "front",
-      },
-      {
-        // Back shoe: stays planted flat during anticipation dip, then gently rolls onto the back toe/ball
-        // (BACK_TOE_PIVOT = [282, 874]) by +4.4 deg peak (<= 5 deg) before relaxing down to +2.0 deg
-        // on closure. Stationary slotClip tucks the rising black collar strictly below the white
-        // back-ankle contour (x=180..216) so the rising heel never encroaches on the ankle in light or dark.
-        name: "back-shoe",
-        fromIsland: 0,
-        polygon: [
-          [146, 848],
-          [298, 848],
-          [298, 892],
-          [146, 892],
-        ],
-        baseExcludePolygon: [
-          [146, 848],
-          [298, 848],
-          [298, 892],
-          [146, 892],
-        ],
-        slotClip: [
-          [130, 820],
-          [180, 820],
-          [180, 844],
-          [185, 846],
-          [192, 847.5],
-          [199, 847.5],
-          [207, 839],
-          [216, 828],
-          [216, 820],
-          [310, 820],
-          [310, 910],
-          [130, 910],
-        ],
-        pivot: BACK_TOE_PIVOT,
-        layer: "front",
-      },
-      {
-        // Braced left sleeve & elbow riding forward naturally with the torso's weight shift while the
-        // cuff & left hand stay firmly gripping the front folder rim in `base` (slotClip x <= 446).
-        name: "braced-arm",
-        fromIsland: 0,
-        polygon: [
-          [274, 408],
-          [332, 354],
-          [376, 354],
-          [382, 420],
-          [442, 420],
-          [442, 505],
-          [266, 505],
-        ],
-        baseExcludePolygon: [
-          [274, 408],
-          [332, 354],
-          [376, 354],
-          [382, 420],
-          [442, 420],
-          [442, 505],
-          [266, 505],
-        ],
-        slotClip: [
-          [240, 340],
-          [446, 340],
-          [446, 514],
-          [240, 514],
-        ],
-        attachPaths: [
-          {
-            // Rest-hidden black-on-black forearm continuations behind cuff slotClip (x <= 446)
-            d: "M 426 430 L 458 431",
-            strokeWidth: 15,
-          },
-          {
-            d: "M 418 498 L 452 496",
-            strokeWidth: 16,
-          },
-        ],
-        pivot: WRIST_PIVOT,
-        layer: "front",
-      },
-      {
-        // Skeletal upper-body root: person's torso (back shirt wall + shoulder + front chest wall)
-        // riding exact hip displacement `(hipDx, hipDy)` from `person-lower` and leaning warmly forward.
-        name: "person-torso",
-        fromIsland: 0,
-        polygon: [
-          [214, 505],
-          [252, 358],
-          [266, 326],
-          [322, 304],
-          [356, 326],
-          [404, 302],
-          [404, 422],
-          [382, 422],
-          [376, 354],
-          [332, 354],
-          [274, 408],
-          [266, 505],
-        ],
-        baseExcludePolygon: [
-          [212, 505],
-          [250, 356],
-          [264, 324],
-          [322, 302],
-          [356, 324],
-          [406, 300],
-          [406, 422],
-          [382, 422],
-          [376, 354],
-          [332, 354],
-          [274, 408],
-          [266, 505],
-        ],
-        slotClip: [
-          [100, 0],
-          [860, 0],
-          [860, 436],
-          [372, 436],
-          [348, 522],
-          [100, 522],
-        ],
-        attachPaths: [
-          {
-            // Back shirt-to-waist continuation hidden inside solid black pants top at rest (0.00% rest delta)
-            d: "M 234 494 L 238 544",
-            strokeWidth: 16,
-          },
-          {
-            // Front chest wall continuation tucked cleanly into forearm top (y <= 436)
-            d: "M 390 416 L 385 448",
-            strokeWidth: 15,
-          },
-        ],
-        pivot: TORSO_PIVOT,
-        layer: "front",
-      },
-      {
-        // Skeletal child of person-torso: head + hair bun trailing by ~90ms into an approving inspection nod.
-        name: "person-head",
-        parent: "person-torso",
-        fromIsland: 0,
-        polygon: [
-          [254, 178],
-          [414, 178],
-          [410, 294],
-          [394, 304],
-          [356, 330],
-          [320, 312],
-          [254, 290],
-        ],
-        baseExcludePolygon: [
-          [252, 176],
-          [414, 176],
-          [408, 292],
-          [394, 302],
-          [356, 328],
-          [320, 310],
-          [252, 290],
-        ],
-        attachPaths: [
-          {
-            // Rest-hidden neck collar seals strictly inside the bold black neck contours (0.00% rest delta)
-            d: "M 332 306 L 327 330",
-            strokeWidth: 14,
-          },
-          {
-            d: "M 366 306 L 359 332",
-            strokeWidth: 14,
-          },
-        ],
-        pivot: NECK_PIVOT,
-        layer: "front",
-      },
-      {
-        // Skeletal child of person-torso: raised right arm & gripping hand sweeping via pure rotation
-        // around SHOULDER_PIVOT [402, 304]. Concentric R=16 top-shoulder and R=72 armpit circular arcs
-        // behind local-frame slotClip (x >= 398) keep 0.000px radial error across +10 deg to -42 deg!
-        name: "raised-arm",
-        parent: "person-torso",
-        fromIsland: 0,
-        polygon: [
-          [400, 290],
-          [490, 210],
-          [536, 170],
-          [588, 172],
-          [584, 202],
-          [564, 208],
-          [559, 222],
-          [564, 233],
-          [556, 250],
-          [554, 266],
-          [454, 370],
-          [400, 392],
-        ],
-        baseExcludePolygon: [
-          [400, 290],
-          [488, 208],
-          [536, 172],
-          [588, 174],
-          [584, 202],
-          [564, 208],
-          [559, 222],
-          [564, 233],
-          [556, 250],
-          [554, 266],
-          [454, 370],
-          [400, 392],
-        ],
-        slotClip: [
-          [398, 0],
-          [860, 0],
-          [860, 444],
-          [398, 444],
-        ],
-        attachPaths: [
-          {
-            // Concentric R=16 top-shoulder arc centered on [402, 304]: hidden for x < 398 at rest,
-            // glides smoothly onto [398, 289] at -41 deg with zero notch or white gap!
-            d: "M 388.5 295.4 A 16 16 0 0 1 402 288 L 414 287",
-            strokeWidth: 11,
-          },
-          {
-            // Concentric R=72 armpit arc centered on [402, 304]: hidden for x < 398 at rest,
-            // glides seamlessly through -41 deg lift and +10 deg anticipation load!
-            d: "M 342 344 A 72 72 0 0 0 404 376 L 420 368",
-            strokeWidth: 18,
-          },
-        ],
-        pivot: SHOULDER_PIVOT,
+        pivot: [870, 440],
         layer: "front",
       },
     ],
     extras: [],
   },
-  animate(_stage, ctx) {
-    // -------------------------------------------------------------------------
-    // Disney 12-Principles Staggered Effort & Closure Choreography (1440ms, holds: true):
-    //   1. Grounded Anticipation without Wrong-Way Lid Dip (0–15%):
-    //      Knees soften (+4.2px) and feet take load (-1.6 deg) while shoulder stays poised
-    //      (-2.2 deg) so the gripping hand never closes the lid downward before lifting.
-    //   2. Staggered Joint Drive (15–56%):
-    //      Pelvis (560ms) -> Torso (620ms) -> Shoulder (710ms) -> Lid Wide Open (760ms),
-    //      eliminating synchronized robotic peaks while preserving 0.000px spine lock.
-    //   3. Generous Inner Sheet Reveal & Quiet Ticks (28–76%):
-    //      First inner sheet rises cleanly (+14, -48u) along a progress-coupled arc with
-    //      one calm paperSettle tilt while three reveal ticks breathe ~16u outward.
-    //   4. Relaxed Closure & Satisfied Nod (58–96%):
-    //      Torso relaxes first (1210ms), shoulder eases softly (1280ms), head completes its
-    //      quiet satisfied nod last (1370ms) into poised stillness.
-    // -------------------------------------------------------------------------
+  animate(stage, ctx) {
+    restUncut(stage, ctx);
 
-    const legSkew = keys(
-      [
-        [0, 0],
-        [150, -1.6],
-        [620, -5.6],
-        [1200, -4.2],
-        [DURATION, -4.2],
-      ],
-      "inOut"
-    );
-    const legY = keys(
-      [
-        [0, 0],
-        [150, 4.2],
-        [560, 0.4],
-        [1200, 1.4],
-        [DURATION, 1.4],
-      ],
-      "inOut"
-    );
-    const hipDx = (ms) =>
-      (TORSO_PIVOT[1] - ANKLE_PIVOT[1]) * Math.tan((legSkew(ms) * Math.PI) / 180);
-
-    ctx.track("person-lower", { y: legY, skewX: legSkew }, DURATION);
-
-    const backHeelLift = keys(
-      [
-        [0, 0],
-        [170, 0],
-        [650, 4.4],
-        [1220, 2.0],
-        [DURATION, 2.0],
-      ],
-      "inOut"
-    );
-    ctx.track("back-shoe", { rotate: backHeelLift }, DURATION);
-
-    // Torso peaks at 650 ms and relaxes by 1230 ms (leading the shoulder & head)
-    const torsoDeg = keys(
-      [
-        [0, 0],
-        [155, -1.2],
-        [650, 14.4],
-        [1230, 10.8],
-        [DURATION, 10.8],
-      ],
-      "inOut"
-    );
-    ctx.track("person-torso", { x: hipDx, y: legY, rotate: torsoDeg }, DURATION);
-
-    // Braced arm is coupled geometrically to the torso's hip carry & lean while keeping the wrist
-    // anchored cleanly behind the stationary cuff slotClip (no hand-tuned disconnected curves).
-    const bracedX = (ms) => hipDx(ms) * 0.42 + torsoDeg(ms) * 0.35;
-    const bracedY = (ms) => legY(ms) * 0.65;
-    const bracedRot = (ms) => torsoDeg(ms) * 0.22;
-    ctx.track("braced-arm", { x: bracedX, y: bracedY, rotate: bracedRot }, DURATION);
-
-    // Shoulder counter-lifts gently (-2.2 deg) during knee load so the lid NEVER closes downward
-    // during anticipation, peaks 70 ms after torso (720 ms, -36.5 deg), and softens at 1290 ms (-28.0 deg).
-    const armDeg = keys(
-      [
-        [0, 0],
-        [155, -2.2],
-        [720, -36.5],
-        [1290, -28.0],
-        [DURATION, -28.0],
-      ],
-      "inOut"
-    );
-    ctx.track("raised-arm", { rotate: armDeg }, DURATION);
-
-    // Quiet, satisfied head nod trailing torso & shoulder and finishing last at 1370 ms
-    const headNodDeg = keys(
-      [
-        [0, 0],
-        [180, -1.2],
-        [340, -3.2],
-        [780, 4.4],
-        [1060, 8.8],
-        [1370, 6.0],
-        [DURATION, 6.0],
-      ],
-      "inOut"
-    );
-    ctx.track("person-head", { rotate: headNodDeg }, DURATION);
-
-    // Folder lid: pinned 2-point spine affine (0.000px drift on HINGE_L -- HINGE_R)
-    const evalLid = (ms) => {
-      const localGrip = xformPt(GRIP_PT, SHOULDER_PIVOT, 0, 0, armDeg(ms));
-      const worldGrip = xformPt(localGrip, TORSO_PIVOT, hipDx(ms), legY(ms), torsoDeg(ms));
-      return lidAffineTo(worldGrip);
+    // Legs first: down to load, up to lift, forward to look, down again to catch the cover.
+    const body = {
+      x: flow([[0, 0], [600, -15], [1250, -12], [2200, 7], [3150, 13], [3700, 8], [4260, -3], [4800, 1], [5440, 0]]),
+      y: flow([[0, 0], [600, 21], [1250, 25], [2200, -11], [2700, -8], [3200, 0], [3700, 3], [4260, 19], [4800, 2], [5440, 0]]),
+      rotate: flow([[0, 0], [600, -3.6], [1250, -2.5], [2200, 4.5], [3150, 7], [3700, 5], [4280, -2], [4820, 0.8], [5440, 0]]),
     };
-    ctx.track(
-      "folder-lid",
-      {
-        rotate: (ms) => evalLid(ms).rotate,
-        skewX: (ms) => evalLid(ms).skewX,
-        scaleX: (ms) => evalLid(ms).scaleX,
-        scaleY: (ms) => evalLid(ms).scaleY,
-      },
-      DURATION
+    // The head looks for the opening before the shoulders turn, and stays with the sheet.
+    const nod = flow([[0, 0], [440, 7], [1200, 9], [2300, -5], [3200, 7], [3620, 4], [4300, -5], [4860, 2], [5500, 0]]);
+
+    // The near corner of the rear cover follows the hand. The far corner comes 100 ms later.
+    const near = {
+      x: flow([[0, 0], [620, -13], [1250, -9], [2280, 14], [3150, 20], [3700, 16], [4320, -5], [4840, 1], [5420, 0]]),
+      y: flow([[0, 0], [620, 19], [1250, 15], [2280, -70], [2680, -62], [3160, -68], [3680, -56], [4320, 13], [4820, -4], [5420, 0]]),
+    };
+    const far = {
+      x: flow([[0, 0], [720, -7], [1350, -5], [2400, 24], [3280, 20], [3800, 16], [4440, -5], [4960, 2], [5500, 0]]),
+      y: flow([[0, 0], [720, 11], [1350, 9], [2400, -56], [2820, -44], [3280, -50], [3800, -42], [4440, 11], [4960, -4], [5500, 0]]),
+    };
+    // The front cover is stiff at its fold: it comes back by itself until the lower hand catches it.
+    const front = {
+      x: flow([[0, 0], [640, -5], [1300, -2], [2280, -13], [3160, -15], [3700, -10], [4300, 3], [5400, 0]]),
+      y: flow([[0, 0], [640, 7], [1300, 4], [2260, 58], [2660, 49], [3160, 61], [3640, 52], [4240, -9], [4660, 6], [5020, -1.5], [5420, 0]]),
+    };
+    const share = (x) => clamp01((x - 560) / 620);
+    const inBody = (point) => (ms) => xformPt(point, WAIST, body.x(ms), body.y(ms), body.rotate(ms));
+    const arm = ({ root, tip }, cover, grip, weight) => {
+      const hold = grip(...tip);
+      return limb(root, tip, inBody(root), (ms) => [tip[0] + cover.x(ms) * hold, tip[1] + cover.y(ms) * hold], weight);
+    };
+    const bun = flow([[0, 0], [560, 6], [1340, -5], [2380, 8], [3320, -9], [3780, 5], [4420, -6], [4960, 3], [5540, 0]]);
+
+    const pocket = mountOccluder(stage, { name: "pocket", targets: [{ actor: "inner-page" }], pivot: null, polygon: POCKET_OCCLUDER })?.poly;
+    bendArt(
+      stage,
+      ctx,
+      "base",
+      [
+        ...carried(WAIST, body, (x, y) => onBody(x, y) * standing(y)),
+        ...carried(NECK, { x: ZERO, y: ZERO, rotate: nod }, (x, y) => onBody(x, y) * isHead(x, y)),
+        { amount: body.y, shape: (x, y) => [0.6 * onBody(x, y) * knees(y), 0] },
+        { amount: bun, shape: (x, y) => [0, x < 335 ? smooth((262 - y) / 40) * smooth((335 - x) / 40) : 0] },
+        ...arm(UPPER_ARM, near, (x, y) => onLid(x + 1, y), (x, y) => inUpperArm(x, y) * (1 - upperGrip(x, y))),
+        ...arm(LOWER_ARM, front, onFront, (x, y) => (x < 545 && !isFrontEdge(x, y) ? inLowerArm(x, y) * (1 - lowerGrip(x)) : 0)),
+        { amount: near.x, shape: (x, y) => [onLid(x, y) * (1 - share(x)), 0] },
+        { amount: near.y, shape: (x, y) => [0, onLid(x, y) * (1 - share(x))] },
+        { amount: far.x, shape: (x, y) => [onLid(x, y) * share(x), 0] },
+        { amount: far.y, shape: (x, y) => [0, onLid(x, y) * share(x)] },
+        { amount: front.x, shape: (x, y) => [onFront(x, y), 0] },
+        { amount: front.y, shape: (x, y) => [0, onFront(x, y)] },
+      ],
+      [pocket]
     );
 
-    // Inner sheet reveal (340..1080 ms): bold, readable (+14, -48u) emergence along a progress-coupled
-    // curved arc with ONE calm paperSettle air cushion so the reveal unmistakably rewards the lift.
-    const pageArc = easedArc(14, -48, { bow: -8, at: 340, dur: 680, ease: "cinematic" });
-    const pageTilt = paperSettle(1.0, { dragDeg: 2.6, at: 340, dur: 740 });
-    ctx.track("inner-page", { x: pageArc.x, y: pageArc.y, rotate: pageTilt }, DURATION);
+    // The sheet springs up as the covers let go of it, and sits down again under its own weight.
+    const page = {
+      x: flow([[0, 0], [1300, 0], [2460, 10], [3200, 14], [3760, 11], [4460, -1], [5300, 0]]),
+      y: flow([[0, 0], [700, 5], [1400, 3], [2460, -52], [2780, -38], [3240, -48], [3760, -38], [4400, 11], [4780, -2], [5320, 0]]),
+      rotate: flow([[0, 0], [1400, 0.5], [2420, -2.6], [2860, 1], [3300, -0.6], [3860, -1.6], [4420, 1], [4860, -0.3], [5320, 0]]),
+    };
+    // Its free edge answers within 240 ms.
+    const flick = flow([[0, 0], [1500, 3], [2560, -19], [2820, 11], [3120, -6], [3460, 2], [4000, -9], [4500, 9], [4880, -3], [5360, 0]]);
+    bendArt(stage, ctx, "inner-page", [
+      ...carried(PAGE_PIVOT, page, () => 1),
+      { amount: flick, shape: (x, y) => [0, smooth((460 - y) / 90) * Math.max(0, (x - 800) / 290) ** 2] },
+    ]);
 
-    // Quiet reveal ticks (#5 -> #6 -> #4): gentle ~16u outward breath at steady opacity 1
-    ctx.track("reveal-tick-left", tickBreath({ dx: -6, dy: -16, rotate: -3.5, at: 400, dur: 520, ease: "inOut" }), DURATION);
-    ctx.track("reveal-tick-mid", tickBreath({ dx: 0, dy: -17, rotate: 1.5, at: 455, dur: 520, ease: "inOut" }), DURATION);
-    ctx.track("reveal-tick-right", tickBreath({ dx: 6, dy: -16, rotate: 3.5, at: 510, dur: 520, ease: "inOut" }), DURATION);
+    const rays = [
+      { name: "reveal-tick-left", at: 2480, dx: -15, dy: -66 },
+      { name: "reveal-tick-mid", at: 2545, dx: 2, dy: -76 },
+      { name: "reveal-tick-right", at: 2610, dx: 21, dy: -66 },
+    ];
+    for (const { name, at, dx, dy } of rays) {
+      const rise = flow([[0, 0], [700, -0.14], [1500, 0], [at, 1.08], [at + 330, 0.86], [at + 800, 1], [at + 1300, 0.8], [at + 1900, -0.08], [at + 2500, 0]]);
+      drive(ctx, name, { x: (ms) => dx * rise(ms), y: (ms) => dy * rise(ms), rotate: (ms) => dx * 0.2 * rise(ms) });
+    }
   },
 };
