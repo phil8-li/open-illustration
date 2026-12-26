@@ -148,8 +148,8 @@ export default {
     // Rolling: the turn follows the travel over the radius, so the way back restores the phase of the details.
     const face = inkWarp(stage, [3, 9, 10, 12], () => true, (_, x, y, ms) => spin([x, y], (travel(ms) / 130) * (180 / Math.PI)));
 
-    // The cart pitches about the hub that is still on; the handle answers late.
-    const pitch = flow([[0, 0], [700, 1.3], [1100, 0.4], [1570, -2], [1930, -2.6], [2070, 1.6], [2250, -3], [2480, 1.4], [2720, -1.1], [3050, 0.8], [3450, -0.5], [3860, 0.25], [4200, 0]]);
+    // The cart pitches about the hub that is still on; the handle answers 140 ms late, so pitch settles by 4060 ms for a clean loop seam.
+    const pitch = flow([[0, 0], [700, 1.3], [1100, 0.4], [1570, -2], [1930, -2.6], [2070, 1.6], [2250, -3], [2480, 1.4], [2720, -1.1], [3050, 0.8], [3420, -0.5], [3760, 0.2], [4060, 0], [4200, 0]]);
     const cart = inkWarp(stage, [0, 1, 4, 5, 6, 7, 8, 11, 14, 15, 17, 18, 19], (x, y) => ({ handle: Math.min(1, Math.max(0, (420 - y) / 190)) * Math.min(1, Math.max(0, (560 - x) / 120)) }), (w, x, y, ms) => {
       const a = ((pitch(ms) + w.handle * (pitch(Math.max(0, ms - 140)) - pitch(ms)) * 1.3) * Math.PI) / 180;
       const dx = x - HUB[0];

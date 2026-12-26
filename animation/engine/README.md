@@ -33,10 +33,10 @@ export default {
   rungWhy: "Why this rung was chosen (and why Rung 1 did not suffice if > 1).",
   means: "Hand bell beside an inbox tray: one calm chime cues the hand to lift the update card.",
   says: "Bell gives one refined chime while the hand lifts the update card along a smooth curved arc into a poised reading hold.",
-  trigger: "hover",                   // "hover" | "hover+click"; the player starts every scene in both ways
-  holds: true,                        // true when climax represents an open/lifted/active state; false for one-shot return to rest
-  loop: false,                        // true repeats without a cut, see "Loops"; wins over holds
-  duration: 1240,                     // 400..8000 ms (one-shot and held: micro 900-1300, compact 1100-1800, canvas 1400-2200; a loop can be longer)
+  trigger: "hover+click",             // "hover" | "hover+click"; the player starts every scene in both ways
+  holds: false,                       // false for seamless loops and one-shots; true only when climax holds until leave
+  loop: true,                         // true repeats without a cut, see "Loops"; wins over holds
+  duration: 5000,                     // 400..8000 ms (looping films: micro 3000-3500, compact 4000-5600, canvas 5000-5600)
   reducedMotion: "Static SVG fallback with no transforms; story stays legible with motion off.",
   beats: [
     { at: 0, label: "Bell gives one grounded chime from its crown; quiet ticks breathe beside the rim" },

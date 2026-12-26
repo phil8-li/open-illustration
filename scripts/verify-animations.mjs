@@ -129,7 +129,7 @@ async function buildFilmstripPng(story, frames, metrics, theme) {
   const statusText = `${metrics.pass ? "PASS" : "FAIL"} · maxΔ ${(metrics.maxDeltaPct).toFixed(1)}% · minSil ${(metrics.minSilhouetteRatio * 100).toFixed(0)}% · restΔ ${(metrics.restAfterDeltaPct).toFixed(2)}%`;
   const headerSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}">
     <rect width="${totalW}" height="${totalH}" fill="${bg}"/>
-    <text x="${pad}" y="19" font-family="sans-serif" font-weight="bold" font-size="14" fill="${fg}">${escapeXml(story.key)} (${escapeXml(story.id)}) — ${escapeXml(story.title)} [R${story.rung} · ${story.holds ? "holds" : "once"} · ${story.duration}ms]</text>
+    <text x="${pad}" y="19" font-family="sans-serif" font-weight="bold" font-size="14" fill="${fg}">${escapeXml(story.key)} (${escapeXml(story.id)}) — ${escapeXml(story.title)} [R${story.rung} · ${story.loop ? "loop" : story.holds ? "holds" : "once"} · ${story.duration}ms]</text>
     <text x="${pad}" y="36" font-family="sans-serif" font-size="11" fill="${muted}">${escapeXml(story.says.slice(0, 125))}</text>
     <text x="${totalW - pad}" y="19" text-anchor="end" font-family="monospace" font-weight="bold" font-size="12" fill="${okColor}">${escapeXml(statusText)}</text>
     ${labelSvgParts.join("\n")}
@@ -197,6 +197,7 @@ async function captureThemeBatch(browser, baseUrl, keys, theme, outDir) {
         title: s.title,
         rung: s.rung,
         holds: Boolean(s.holds),
+        loop: Boolean(s.loop),
         duration: s.duration,
         says: s.says,
       };
