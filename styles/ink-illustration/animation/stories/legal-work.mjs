@@ -1,37 +1,23 @@
 import {
-  EASES,
-  SPRINGS,
+  keys,
+  loopBeat,
+  loopPendulum,
   rotatePt,
   smoother,
-  springResponse,
+  sum,
 } from "../../../../animation/engine/physics.mjs";
 
-const DURATION = 1640;
+const DURATION = 5400;
 
-// Exact integer mechanical landmarks measured directly from artwork/legal-work-v1.svg (1448×1086):
-// - Stationary circular fulcrum housing inner ring sp[2] center (665.88, 251.00) and center pin #6
-//   centroid (666.36, 251.68) share exact integer concentric pivot FULCRUM = [666, 252] with an
-//   unbroken 360° solid-ink annulus across r ∈ [39, 46] and smooth outer rim r ≈ 49.5–50.5.
-//   Integer pivot + basePivot: [0, 0] eliminate subpixel .5 raster shimmer on stationary geometry.
-// - Left hook-to-ring contact neck: HOOK_L = [334, 276] (dx = -332, dy = +24 from FULCRUM).
-// - Right hook-to-ring contact neck: HOOK_R = [999, 276] (dx = +333, dy = +24 from FULCRUM).
+// Exact integer mechanical landmarks measured directly from artwork/legal-work-v1.svg (1448x1086):
+// - Stationary circular fulcrum bearing ring & center pin #6 at FULCRUM = [666, 252]
+// - Left hook-to-ring contact neck: HOOK_L = [334, 276]
+// - Right hook-to-ring contact neck: HOOK_R = [999, 276]
 const FULCRUM = [666, 252];
 const HOOK_L = [334, 276];
 const HOOK_R = [999, 276];
 
-// Tier 2 Dignified Weighted Calibration timing (heavy cast-brass poise, holds: false):
-// - 0..475 ms: deliberate weighted tilt left-down to -7.80° (harmonic half-cycle from rest).
-// - 475..1150 ms: smooth inertial counter-swing past center (0° at ~915 ms) to ONE diminishing
-//   right-side overshoot (+2.85°, ratio 0.365) with >= 52 px clearance above closed law volume #1.
-// - 1150..1568 ms: strictly monotonic near-critical SPRINGS.home convergence (freq 1.90, ζ = 0.92,
-//   C2 quintic tail feather from 50% of settle window, zero rebound / zero terminal velocity bump)
-//   arriving at exact 0.000° before 96% (1574 ms) with zero WAAPI transform raster shimmer into 1640 ms.
-const T_PEAK = 475;
-const T_OVER = 1150;
-const PEAK_DEG = -7.8;
-const OVER_DEG = 2.85;
-const SETTLE_WITHIN = 418; // 1150 -> 1568 ms (strictly monotonic arrival before 96% = 1574 ms)
-const BEAM_END_MS = T_OVER + SETTLE_WITHIN; // 1568 ms
+const BEAM_END_MS = 5160;
 
 function polarFulcrum(r, deg) {
   const rad = (deg * Math.PI) / 180;
@@ -52,10 +38,6 @@ function arcFulcrum(r, degStart, degEnd, step) {
   return pts;
 }
 
-// Beam cut polygon: encloses left beam arm + left curled hook, upright central pointer needle, and
-// right beam arm + right curled hook. Curves cleanly around the top of the circular fulcrum housing
-// at r = 42.0 (strictly inside the solid-ink annulus r ∈ [39, 46]) and includes rounded downward
-// tongues inside the solid-ink cores of HOOK_L and HOOK_R so zero crack opens at ±9° relative tilt.
 const BEAM_POLYGON = [
   [280, 276],
   [280, 195],
@@ -82,10 +64,6 @@ const BEAM_POLYGON = [
   [327.0, 276.0],
 ];
 
-// Base exclusion mask for beam: keeps the entire circular fulcrum bearing ring stationary on base
-// (r <= 44.5 around the top, matching the outer circular rim r = 49.5 right / 50.2 left across the
-// lower fillets so lifting either arm reveals the smooth circular bearing collar with zero notch).
-// Extends to y = 286 under both hooks to overlap cleanly with pan exclusion masks (no DPR hairlines).
 const BEAM_BASE_EXCLUDE = [
   [280, 286],
   [280, 195],
@@ -104,8 +82,6 @@ const BEAM_BASE_EXCLUDE = [
   [602, 286],
 ];
 
-// Left pan & suspension chains cut polygon (rises smoothly into solid-ink core of HOOK_L while
-// leaving the 2.4×0.8 dry-brush pinpoint at (338.6, 274.5) exclusively on the beam hook).
 const PAN_LEFT_POLYGON = [
   [140, 276],
   [327.0, 276.0],
@@ -126,7 +102,6 @@ const PAN_LEFT_BASE_EXCLUDE = [
   [140, 760],
 ];
 
-// Right pan & suspension chains cut polygon (rises smoothly into solid-ink core of HOOK_R).
 const PAN_RIGHT_POLYGON = [
   [800, 276],
   [992.0, 276.0],
@@ -161,36 +136,53 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "All mechanical actors exist natively in the fude-ink artwork: the rigid crossbeam with its upright central pointer needle and dry-brush accents (#10, #23, #27), the left and right suspended folio pans (#9, #11, #15, #18, #22 and #5, #13, #14, #19), and the stationary stepped plinth, pillar, circular fulcrum bearing ring with center pin (#6, #20), and closed ribbed-spine law volume (#1, #2, #3, #7, #12, #17, #24, #29, #30). Concentric circular bearing overlap and solid-core hook tongues seal every joint seamlessly at 0.00% rest delta without added marks.",
+    "All mechanical actors exist natively in the brush-pen artwork: the rigid crossbeam with its central pointer needle (#10, #23, #27), both suspended bowls and chains (#15, #18, #22 and #5, #19) coupled 1:1 to their moving hooks, child folio text lines (#9/#11 and #13/#14) showing lightweight paper breath ahead of and trailing the heavy brass, and the completely stationary plinth, pillar, fulcrum bearing pin (#6), and closed ribbed-spine law volume (#1, #2, #3).",
   means:
-    "A sculptural brass balance scale weighs two folded legal folios beside a closed ribbed-spine law volume: the beam dips deliberately to the left, counterswings past center in one diminishing right-side overshoot, and settles level against the fixed fulcrum center pin while both pans hang plumb.",
+    "A breath of air stirs the right legal folio and sets a sculptural brass balance scale in motion: the beam dips decisively left, sweeps through horizontal into a smaller opposite overshoot, and settles through one final quiet correction into earned equilibrium beside the immovable law volume.",
   says:
-    "Balance beam and rigid central pointer tip left in weighted deliberation, sweep through one diminishing right-side overshoot with freely plumb hanging folio pans, and lock cleanly back to dead-level equilibrium beside the still law volume.",
-  trigger: "hover",
+    "Right legal folio flutters first, tipping the brass balance beam deliberately left while both suspended pans trail plumb; restoring torque sweeps the beam through level into one restrained right-side overshoot and a final quiet correction into earned equilibrium beside the still law volume.",
+  trigger: "hover+click",
   holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
     "Static SVG fallback with no transforms; the balanced scale, folded legal folios, and closed ribbed-spine law volume remain clear with motion off.",
   beats: [
     {
       at: 0,
-      label:
-        "Weighted deliberation (0–29%): crossbeam and rigid upright pointer tip deliberately left-down to -7.8° around the stationary fulcrum pin while both pans track their exact moving hooks and hang plumb with gentle trailing inertia",
+      label: "Exact original symmetry — bearing at (666,252), dead-level beam, equal suspended pans, folded folios, and closed law volume.",
     },
     {
-      at: 475,
-      label:
-        "Diminishing counter-swing (29–70%): beam rises smoothly back through center (~915 ms) into one restrained +2.85° right-side overshoot, maintaining generous open air above the stationary law volume",
+      at: 540,
+      label: "A question of weight — the right folio stirs upward first, briefly unloading its pan as the heavy beam begins its turn.",
     },
     {
-      at: 1150,
-      label:
-        "Equilibrium lock (70–96%): strictly monotonic near-critical SPRINGS.home convergence (ζ = 0.92) glides pointer and beam squarely to dead-level 0.00° against the fixed fulcrum bearing and settles both pans dead-plumb with zero idle swing",
+      at: 1200,
+      label: "The left pan descends and the right rises; suspension rings and bowls trail plumb with quiet inertial lag.",
+    },
+    {
+      at: 1850,
+      label: "Maximum imbalance at -7.2 deg — the beam reaches its dignified peak while the lifted right folio settles back onto its stack.",
+    },
+    {
+      at: 2710,
+      label: "Restoring sweep — the beam crosses horizontal at peak angular speed into a restrained +3.1 deg opposite overshoot.",
+    },
+    {
+      at: 3900,
+      label: "Final quiet correction — a -1.0 deg breath brings the heavy brass almost home while both hanging pans finish their smaller arcs.",
+    },
+    {
+      at: 5400,
+      label: "Earned stillness — beam, pointer, hooks, pans, folios, and immovable law volume restored in exact equilibrium.",
     },
   ],
   rig: {
     basePivot: [0, 0],
-    actors: [],
+    actors: [
+      { name: "folio-left-lines", islands: [9, 11], pivot: [346, 639], parent: "pan-left", layer: "front" },
+      { name: "folio-right-lines", islands: [13, 14], pivot: [1010, 636], parent: "pan-right", layer: "front" },
+    ],
     cuts: [
       {
         name: "beam",
@@ -206,7 +198,7 @@ export default {
         fromIsland: 0,
         polygon: PAN_LEFT_POLYGON,
         baseExcludePolygon: PAN_LEFT_BASE_EXCLUDE,
-        includeIslands: [9, 11, 15, 18, 22],
+        includeIslands: [15, 18, 22],
         pivot: HOOK_L,
         layer: "front",
       },
@@ -215,7 +207,7 @@ export default {
         fromIsland: 0,
         polygon: PAN_RIGHT_POLYGON,
         baseExcludePolygon: PAN_RIGHT_BASE_EXCLUDE,
-        includeIslands: [5, 13, 14, 19],
+        includeIslands: [5, 19],
         pivot: HOOK_R,
         layer: "front",
       },
@@ -224,49 +216,50 @@ export default {
     extras: [],
   },
   animate(_stage, ctx) {
-    // C1-smooth heavy-brass balance rotation around FULCRUM (exact 0° at t = 0 and t >= 1568 ms):
-    // Stage 1: harmonic half-cycle 0° -> -7.80° (0..475 ms)
-    // Stage 2: harmonic counter-swing -7.80° -> +2.85° (475..1150 ms)
-    // Stage 3: strictly monotonic near-critical SPRINGS.home convergence +2.85° -> 0.00°
-    //          (1150..1568 ms, C2 quintic tail feather from 50% of settle window, zero rebound)
-    const beamRot = (ms) => {
-      if (ms <= 0 || ms >= BEAM_END_MS) return 0;
-      if (ms < T_PEAK) {
-        return PEAK_DEG * EASES.inOut(ms / T_PEAK);
-      }
-      if (ms < T_OVER) {
-        return PEAK_DEG + (OVER_DEG - PEAK_DEG) * EASES.inOut((ms - T_PEAK) / (T_OVER - T_PEAK));
-      }
-      const dt = ms - T_OVER;
-      const val = springResponse(SPRINGS.home, OVER_DEG, 0, dt / 1000);
-      const feather = 1 - smoother((dt - 0.5 * SETTLE_WITHIN) / (0.5 * SETTLE_WITHIN));
-      return val * feather;
-    };
+    // -------------------------------------------------------------------------
+    // Heavy cast-brass balance beam (0..5160 ms, exact 0 at t=0 and t=5400):
+    // - Act I (0..1200 ms): gentle initial loading impulse into -3.8 deg (already visibly
+    //   tilted at 8% = 432ms so early anticipation reads cleanly)
+    // - Act II (1200..3320 ms): reaches dignified -7.2 deg maximum imbalance at 1860 ms,
+    //   then sweeps through horizontal (~2680 ms) into a restrained +3.1 deg right overshoot
+    // - Act III (3320..5160 ms): one refined -1.05 deg counter-correction at 4180 ms,
+    //   gliding smoothly to dead-level 0.000 deg by 5160 ms (240 ms serene hold to 5400 ms).
+    // -------------------------------------------------------------------------
+    const beamRot = keys(
+      [
+        [0, 0],
+        [450, -1.5],
+        [1180, -4.8],
+        [1860, -7.2],
+        [2720, 0.2],
+        [3300, 3.1],
+        [4180, -1.05],
+        [4740, 0.28],
+        [BEAM_END_MS, 0],
+        [DURATION, 0],
+      ],
+      "cinematic"
+    );
 
     const beamVelDegPerSec = (ms) => {
       if (ms <= 0 || ms >= BEAM_END_MS) return 0;
       return (beamRot(ms + 0.5) - beamRot(ms - 0.5)) * 1000;
     };
 
-    // Restrained plumb inertial pendulum sway lagging ~90–98 ms behind beam motion
-    // (capped well within ±1.15°, opposing beam tilt direction so pans always read freely plumb,
-    // with C2 quintic terminal decay to exact 0.00° by 1568 ms for zero raster shimmer).
-    const makePanSway = (lagMs, gain) => (ms) => {
+    // Plumb inertial pendulum sway lagging 95–112 ms behind beam motion (always opposing
+    // beam velocity so suspended pans read freely plumb), plus subtle differential decay.
+    const makePanSway = (lagMs, gain, extraAt) => (ms) => {
       if (ms <= lagMs || ms >= BEAM_END_MS) return 0;
-      const tail = 1 - smoother((ms - (BEAM_END_MS - 200)) / 200);
-      return -gain * beamVelDegPerSec(ms - lagMs) * tail;
+      const tail = 1 - smoother((ms - (BEAM_END_MS - 360)) / 360);
+      const velTerm = -gain * beamVelDegPerSec(ms - lagMs);
+      const residual = loopPendulum(ms, { peak: 0.9, period: 820, decay: 0.42, at: extraAt, dur: 1750 });
+      return (velTerm + residual) * tail;
     };
 
-    const panLeftSway = makePanSway(90, 0.044);
-    const panRightSway = makePanSway(98, 0.040);
+    const panLeftSway = makePanSway(95, 0.095, 2900);
+    const panRightSway = makePanSway(110, 0.088, 3020);
 
-    ctx.track(
-      "beam",
-      {
-        rotate: beamRot,
-      },
-      DURATION
-    );
+    ctx.track("beam", { rotate: beamRot }, DURATION);
 
     ctx.track(
       "pan-left",
@@ -284,6 +277,36 @@ export default {
         x: (ms) => hookOffset(HOOK_R, beamRot(ms))[0],
         y: (ms) => hookOffset(HOOK_R, beamRot(ms))[1],
         rotate: panRightSway,
+      },
+      DURATION
+    );
+
+    // Lightweight paper folio lines inside each bowl:
+    // - Right folio stirs first in Act I (the aerodynamic cause before the brass moves),
+    //   then both folios answer pan turnarounds with restrained 2.5–4.5u paper lag.
+    ctx.track(
+      "folio-right-lines",
+      {
+        y: sum(
+          (ms) => loopBeat(ms, { at: 0, out: 520, hold: 240, back: 780, amp: -5.2, easeOut: "soft", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2660, out: 340, hold: 120, back: 740, amp: -2.6, easeOut: "soft", easeBack: "cinematic" })
+        ),
+        rotate: sum(
+          (ms) => loopBeat(ms, { at: 0, out: 520, hold: 240, back: 780, amp: -2.6, easeOut: "soft", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 3250, out: 380, hold: 100, back: 820, amp: 1.4, easeOut: "cinematic", easeBack: "cinematic" })
+        ),
+      },
+      DURATION
+    );
+
+    ctx.track(
+      "folio-left-lines",
+      {
+        y: sum(
+          (ms) => loopBeat(ms, { at: 1780, out: 340, hold: 160, back: 720, amp: -3.0, easeOut: "soft", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 3980, out: 320, hold: 100, back: 740, amp: -1.4, easeOut: "cinematic", easeBack: "cinematic" })
+        ),
+        rotate: (ms) => loopBeat(ms, { at: 1780, out: 380, hold: 160, back: 780, amp: 1.8, easeOut: "soft", easeBack: "cinematic" }),
       },
       DURATION
     );
