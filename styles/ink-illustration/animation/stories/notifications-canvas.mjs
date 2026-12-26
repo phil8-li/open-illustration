@@ -1,14 +1,13 @@
 import {
-  go,
-  lunge,
-  swing,
-  arc,
-  followThrough,
-  sum,
+  keys,
+  loopArc,
+  loopBeat,
+  shortestAngleDeg,
+  xformPt,
 } from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1640;
+const DURATION = 5000;
 let ncMaskUid = 0;
 
 // Skeletal joint coordinates (exact SVG viewBox space):
@@ -19,56 +18,47 @@ const LEFT_SHOULDER = [242, 372];
 const CARD_CUFF = [258, 433];
 const RIGHT_SHOULDER = [382, 428];
 
-const BELL_BASE_PIVOT = [1006, 582];
-const BELL_PLUNGER_PIVOT = [1009, 537];
-const INBOX_PIVOT = [1166, 565];
+const POINTING_WRIST = [507, 436];
+const POINTING_TIP = [599, 432];
+const EYE_PIVOT = [347, 244];
 
-// Stationary tray front-lip slotClip shared by inbox-sheet and its dynamic base occlusion mask.
-const INBOX_SLOT_CLIP = [
-  [1060, 380],
-  [1290, 380],
-  [1290, 546],
-  [1220, 585],
-  [1076, 573],
-  [1060, 573],
-];
-
-// Opaque interior silhouette of the rising inbox update sheet (including its rest-hidden lower
-// body behind slotClip) so zero base ink is masked at t=0 (0.00% restΔ) while cleanly occluding
-// the back sheet behind it as it rises out of the tray in both light and dark themes.
-const INBOX_SHEET_OCCLUDER = [
-  [1120, 536],
-  [1228, 544],
-  [1216, 584],
-  [1197, 686],
-  [1084, 678],
-  [1101, 574],
-];
-
-// Full opaque interior silhouette strictly inside her pointing right forearm, wrist cuff & hand
-// so zero base ink outside her arm is masked at t=0 (0.00% restΔ) while cleanly occluding both
-// folio borders in `base` and restored border bridges/notes in `back` as she leans forward.
+// The pointing sleeve and the pointing hand, each inside its outline. They hide the folio behind them.
 const POINTING_ARM_OCCLUDER = [
   [376, 434],
   [412, 402],
-  [496, 413],
-  [508, 417],
-  [538, 414],
+  [440, 401],
+  [496, 408],
+  [508, 412],
+  [506, 455],
+  [498, 470],
+  [424, 471],
+  [382, 458],
+];
+const POINTING_HAND_OCCLUDER = [
+  [508, 416],
+  [538, 413],
   [562, 416],
   [585, 422],
   [597, 428],
   [601, 434],
-  [596, 441],
-  [574, 441],
-  [572, 454],
-  [562, 465],
-  [554, 474],
-  [545, 475],
-  [534, 466],
-  [516, 462],
-  [496, 466],
-  [424, 469],
-  [382, 458],
+  [596, 438],
+  [574, 438],
+  [571, 454],
+  [562, 463],
+  [554, 471],
+  [545, 471],
+  [534, 463],
+  [508, 455],
+];
+
+// The chest, up to the middle of its right side line. The root of the pointing sleeve is hidden in it.
+const CHEST_OCCLUDER = [
+  [300, 330],
+  [364, 418],
+  [365, 450],
+  [367, 480],
+  [370, 530],
+  [250, 545],
 ];
 
 // Opaque interior silhouette strictly inside her bent left elbow & forearm (in person-upper local
@@ -113,18 +103,6 @@ const SWEATER_HEM_OCCLUDER = [
   [202, 559],
 ];
 
-// Critically damped physical springs for calm, grounded editorial weight (zeta 0.89..0.92).
-const BELL_PLUNGER_SPRING = { freq: 2.3, zeta: 0.9 };
-const BELL_TICK_SPRING = { freq: 2.1, zeta: 0.9 };
-const INBOX_SPRING = { freq: 1.65, zeta: 0.92 };
-const LOWER_WEIGHT_SPRING = { freq: 1.32, zeta: 0.9 };
-const TORSO_LEAN_SPRING = { freq: 1.34, zeta: 0.9 };
-const LEFT_ARM_SPRING = { freq: 1.44, zeta: 0.89 };
-const CARD_LIFT_SPRING = { freq: 1.54, zeta: 0.9 };
-const RIGHT_ARM_SPRING = { freq: 1.42, zeta: 0.9 };
-const HEAD_SPRING = { freq: 1.52, zeta: 0.9 };
-const SETTLE_SPRING = { freq: 1.25, zeta: 0.92 };
-
 function createMaskPivot(doc, pivot) {
   const [px, py] = pivot;
   const outer = doc.createElementNS(SVG_NS, "g");
@@ -160,18 +138,24 @@ function createNestedMaskPair(doc, parentPivot, childPivot, childPolygon, parent
     outer: parent.outer,
     parentMover: parent.mover,
     childMover: child.mover,
+    childInner: child.inner,
   };
 }
 
+/** Torso, pointing sleeve and pointing hand as one chain, as in the rig. */
+function createPointingChain(doc) {
+  const chain = createNestedMaskPair(doc, PERSON_WAIST, RIGHT_SHOULDER, POINTING_ARM_OCCLUDER);
+  const hand = createMaskMover(doc, POINTING_WRIST, POINTING_HAND_OCCLUDER);
+  chain.childInner.append(hand.outer);
+  return { ...chain, handMover: hand.mover };
+}
+
 /**
- * Mount theme-neutral (#000000 holes on #ffffff) dynamic SVG occlusion masks on:
- * - midLayer (`base`): clipped inbox-sheet occluder + nested person-upper -> pointing-arm occluder
- * - backLayer: nested person-upper -> pointing-arm occluder (hides restored folio bridges at t=0
- *   and masks folio left notes whenever her leaning forearm/hand crosses them)
- * - person-upper own torso, pointing-arm, and torso bridges: nested left-arm -> held-card-arm
- *   occluder (masks hidden shoulder & left-torso continuations at t=0 and prevents stroke bleed
- *   behind both her swinging left forearm and sweeping update card)
- * - person-lower: sweater-hem occluder (prevents upper trouser ink bleeding through dipping hem).
+ * Mount theme-neutral (#000000 holes on #ffffff) SVG masks:
+ * - `base` and `back`: the folio and the desk behind the pointing sleeve and hand
+ * - the torso, the pointing sleeve and the torso bridges: behind the bent left arm and the update card
+ * - the root of the pointing sleeve: inside the chest
+ * - `person-lower`: behind the hem of the sweater
  * Guarded for Node dry-runs.
  */
 function mountNotificationsOccluders(stage, ctx) {
@@ -203,44 +187,19 @@ function mountNotificationsOccluders(stage, ctx) {
     return mask;
   }
 
-  // 1. Mid-layer mask: clipped inbox-sheet occluder + nested pointing-arm occluder over `base`.
-  const slotId = `oi-nc-inbox-slot-${uid}`;
-  const slotClip = doc.createElementNS(SVG_NS, "clipPath");
-  slotClip.setAttribute("id", slotId);
-  const slotPoly = doc.createElementNS(SVG_NS, "polygon");
-  slotPoly.setAttribute("points", INBOX_SLOT_CLIP.map(([x, y]) => `${x},${y}`).join(" "));
-  slotClip.append(slotPoly);
-  defs.append(slotClip);
-
+  // 1. The folio, the desk and the folio bridges behind the pointing sleeve and hand.
   const midMaskId = `oi-nc-mid-occ-${uid}`;
   const midMask = makeMask(midMaskId);
-
-  const slotHolder = doc.createElementNS(SVG_NS, "g");
-  slotHolder.setAttribute("clip-path", `url(#${slotId})`);
-  const inboxOcc = createMaskMover(doc, INBOX_PIVOT, INBOX_SHEET_OCCLUDER);
-  slotHolder.append(inboxOcc.outer);
-  midMask.append(slotHolder);
-
-  const midArmOcc = createNestedMaskPair(
-    doc,
-    PERSON_WAIST,
-    RIGHT_SHOULDER,
-    POINTING_ARM_OCCLUDER
-  );
-  midMask.append(midArmOcc.outer);
+  const midChain = createPointingChain(doc);
+  midMask.append(midChain.outer);
   defs.append(midMask);
   midLayer.setAttribute("mask", `url(#${midMaskId})`);
 
-  // 2. Back-layer mask: nested pointing-arm occluder over restored folio borders & left-page notes.
+  // 2. The same for the back layer.
   const backMaskId = `oi-nc-back-occ-${uid}`;
   const backMask = makeMask(backMaskId);
-  const backArmOcc = createNestedMaskPair(
-    doc,
-    PERSON_WAIST,
-    RIGHT_SHOULDER,
-    POINTING_ARM_OCCLUDER
-  );
-  backMask.append(backArmOcc.outer);
+  const backChain = createPointingChain(doc);
+  backMask.append(backChain.outer);
   defs.append(backMask);
   backLayer.setAttribute("mask", `url(#${backMaskId})`);
 
@@ -257,6 +216,11 @@ function mountNotificationsOccluders(stage, ctx) {
   );
   cardMask.append(leftCardOcc.outer);
   defs.append(cardMask);
+
+  const chestMaskId = `oi-nc-chest-occ-${uid}`;
+  const chestMask = makeMask(chestMaskId);
+  chestMask.append(makeMaskPoly(doc, CHEST_OCCLUDER));
+  defs.append(chestMask);
 
   const cardMaskedNodes = [];
   let pointingWrap = null;
@@ -278,7 +242,10 @@ function mountNotificationsOccluders(stage, ctx) {
         pointingWrap = doc.createElementNS(SVG_NS, "g");
         pointingWrap.setAttribute("mask", `url(#${cardMaskId})`);
         personUpperInner.insertBefore(pointingWrap, child);
-        pointingWrap.append(child);
+        const chestWrap = doc.createElementNS(SVG_NS, "g");
+        chestWrap.setAttribute("mask", `url(#${chestMaskId})`);
+        pointingWrap.append(chestWrap);
+        chestWrap.append(child);
         continue;
       }
       child.setAttribute("mask", `url(#${cardMaskId})`);
@@ -318,21 +285,50 @@ function mountNotificationsOccluders(stage, ctx) {
       midMask.remove();
       backMask.remove();
       cardMask.remove();
+      chestMask.remove();
       waistMask.remove();
-      slotClip.remove();
     });
   }
 
   return {
-    inboxMover: inboxOcc.mover,
-    midTorsoMover: midArmOcc.parentMover,
-    midRightArmMover: midArmOcc.childMover,
-    backTorsoMover: backArmOcc.parentMover,
-    backRightArmMover: backArmOcc.childMover,
+    torsoMovers: [midChain.parentMover, backChain.parentMover, waistOcc.mover],
+    pointingMovers: [midChain.childMover, backChain.childMover],
+    handMovers: [midChain.handMover, backChain.handMover],
     leftArmMover: leftCardOcc.parentMover,
     cardMover: leftCardOcc.childMover,
-    waistMover: waistOcc.mover,
   };
+}
+
+/** Move every edge of a polygon out by `by`. */
+function grown(polygon, by) {
+  const n = polygon.length;
+  const area = polygon.reduce((all, [x, y], i) => all + x * polygon[(i + 1) % n][1] - polygon[(i + 1) % n][0] * y, 0);
+  const side = area > 0 ? 1 : -1;
+  const normal = ([ax, ay], [bx, cy]) => {
+    const len = Math.hypot(bx - ax, cy - ay) || 1;
+    return [(side * (cy - ay)) / len, (side * (ax - bx)) / len];
+  };
+  return polygon.map((pt, i) => {
+    const [a, b] = [normal(polygon[(i + n - 1) % n], pt), normal(pt, polygon[(i + 1) % n])];
+    const [mx, my] = [a[0] + b[0], a[1] + b[1]];
+    const k = by / Math.max(0.5, (mx * mx + my * my) / 2);
+    return [Number((pt[0] + mx * k).toFixed(2)), Number((pt[1] + my * k).toFixed(2))];
+  });
+}
+
+/** Each cut takes a hair more than the base gives up, so no soft edge shows between two parts at rest. */
+const withOverlap = (cuts) =>
+  cuts.map((cut) => (cut.polygon ? { ...cut, polygon: grown(cut.polygon, 0.6), baseExcludePolygon: cut.baseExcludePolygon ?? cut.polygon } : cut));
+
+/** The strokes that bridge the joints show only while the joints move. At rest, only the drawn ink is there. */
+function showBridgesInMotion(stage, ctx) {
+  for (const { inner } of stage.frames?.values?.() ?? []) {
+    for (const node of inner?.children ?? []) {
+      if (!node.getAttribute("stroke") || node.style.opacity) continue;
+      const frames = [[0, 0], [90, 1], [DURATION - 90, 1], [DURATION, 0]].map(([at, opacity]) => ({ offset: at / DURATION, opacity }));
+      ctx.waapi(node, frames, { duration: DURATION, easing: "linear", fill: "forwards" });
+    }
+  }
 }
 
 export default {
@@ -345,55 +341,42 @@ export default {
   format: "canvas",
   rung: 1,
   rungWhy:
-    "Act with what is already drawn (L-31): the grounded desk bell, calmly rising inbox update sheet, full skeletal human rig (natural gaze turn and subtle breath gather, ankle-anchored forward weight shift, smooth torso lean, articulated left arm lifting the update card upright beside the stationary open folio, counter-stabilized pointing arm framing the folio left margin clear of the diagram circle, plus a calm understanding nod and composed postural relaxation into true closure) tell the complete causal story with zero unmotivated prop motion.",
+    "Act with what is already drawn (L-31): one jointed reader, the update card and the open folio are enough. The finger finds the detail, the look crosses to the notes and back to the card, and the pinned check on the wall answers. The bell and the inbox stay still, because nobody touches them.",
   means:
-    "A person standing beside a studio desk with an open two-page folio, a desk bell, an inbox tray, and a stationary wall-pinned checkmark summary: the desk bell gives one short crisp tap and settles calmly as an update glides up from the inbox, cueing the person to look up with a subtle breath gather, shift weight smoothly forward from planted ankles, raise her update card upright beside the open folio while framing the left margin, nod calmly in understanding, and ease back into a composed, settled reading posture.",
+    "A reader glances up at the pinned check, lifts the update card to read it, then leans over the open folio and points under the circle and along to the triangle. The look crosses to the clipped notes and back to the card, and a satisfied nod follows. The card returns to the chest and the hand comes home on a low, relaxed arc.",
   says:
-    "The desk bell plunger gives one short crisp tap with a calm restrained dome settle and quiet sound ticks as a fresh update sheet glides smoothly out of the inbox tray; cued by the alert, the standing person turns her gaze up with a subtle breath gather, shifts weight smoothly forward from planted ankles toward the worktable, and lifts her update card upright beside the stationary open folio while her pointing fingertip frames the diagram's lower-left margin clear of the circle, completing a calm nod of understanding and easing torso and arms back ~2-3 deg into a composed, settled reading posture as quiet wall ticks echo closure.",
-  trigger: "hover",
-  holds: true,
+    "The reader lifts the update card, leans in to trace the circle and the triangle in the folio, checks the card once more and nods: now the message makes sense.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
     "Static SVG fallback with no transforms; the standing person, update card, open two-page folio, desk bell, inbox tray, and wall-pinned checkmark summary remain legible with motion off.",
   beats: [
-    {
-      at: 0,
-      label: "Desk bell plunger gives one short crisp tap with a restrained dome settle and quiet ticks while the fresh update sheet glides calmly out of the inbox tray",
-    },
-    {
-      at: 160,
-      label: "Cued by the alert, the standing person turns her gaze up with a subtle breath gather as quiet brow ticks breathe outward",
-    },
-    {
-      at: 280,
-      label: "Person shifts weight smoothly forward from planted ankles, leans toward the worktable, and raises her update card upright beside the stationary open folio while her pointing fingertip frames the left margin clear of the diagram circle",
-    },
-    {
-      at: 910,
-      label: "Person completes a calm nod of understanding and eases torso and arms back into a composed, settled reading posture as quiet wall ticks echo closure",
-    },
+    { at: 0, label: "The reader holds the update card and points at the open folio" },
+    { at: 480, label: "Anticipation: a glance up at the pinned check while the finger draws back and the card rises" },
+    { at: 1240, label: "The card turns to the face, and the weight moves forward over the planted feet" },
+    { at: 1760, label: "The finger lands under the circle and glides along to the triangle" },
+    { at: 2480, label: "The finger rests at the detail while the look crosses the folio to the clipped notes" },
+    { at: 2840, label: "Double take: back to the card, up to the check, and a clear nod" },
+    { at: 3860, label: "The card settles against the chest and the hand comes home on a low arc" },
+    { at: 5000, label: "Card, finger and eye are back at the drawn pose" },
   ],
   rig: {
     actors: [
-      {
-        // Upper-right desk bell sound tick.
-        name: "bell-tick-1",
-        islands: [17],
-        pivot: [1048, 486],
-        layer: "front",
-      },
-      {
-        // Lower-right desk bell sound tick.
-        name: "bell-tick-2",
-        islands: [15],
-        pivot: [1072, 506],
-        layer: "front",
-      },
       {
         // Two attentive ticks beside the standing person's brow, mounted to her skeletal head.
         name: "person-ticks",
         islands: [14, 34],
         pivot: [428, 210],
+        parent: "person-head",
+        layer: "front",
+      },
+      {
+        // The eye leads every turn of the head.
+        name: "person-eye",
+        islands: [39],
+        pivot: EYE_PIVOT,
         parent: "person-head",
         layer: "front",
       },
@@ -405,83 +388,7 @@ export default {
         layer: "front",
       },
     ],
-    cuts: [
-      {
-        // Desk bell dome carved cleanly above its stationary heavy base rim (y=582) and strictly
-        // inside the tabletop back-edge junctions (x=967..1044) with rest-hidden base roots so
-        // pure rotational ring stays 100% seated on the bell rim.
-        name: "bell-dome",
-        fromIsland: 0,
-        polygon: [
-          [967, 537],
-          [1044, 537],
-          [1044, 582],
-          [967, 582],
-        ],
-        baseExcludePolygon: [
-          [967, 534],
-          [1044, 534],
-          [1044, 582],
-          [967, 582],
-        ],
-        attachPaths: [
-          { d: "M 967 576 L 962 592", strokeWidth: 9.5, strokeLinecap: "round" },
-          { d: "M 1044 578 L 1049 592", strokeWidth: 9.5, strokeLinecap: "round" },
-        ],
-        includeIslands: [44],
-        pivot: BELL_BASE_PIVOT,
-        layer: "front",
-      },
-      {
-        // Desk bell top plunger button mounted hierarchically to `bell-dome` so it taps straight
-        // down into the crown and then rides the ringing dome with zero shear.
-        name: "bell-plunger",
-        fromIsland: 0,
-        parent: "bell-dome",
-        polygon: [
-          [990, 514],
-          [1028, 514],
-          [1028, 538],
-          [990, 538],
-        ],
-        baseExcludePolygon: [
-          [988, 512],
-          [1030, 512],
-          [1030, 540],
-          [988, 540],
-        ],
-        includeIslands: [59],
-        pivot: BELL_PLUNGER_PIVOT,
-        layer: "front",
-      },
-      {
-        // Front update sheet rising smoothly out of the stationary inbox tray behind slotClip,
-        // with rest-hidden lower side-walls and evenly spaced note lines tucked below the tray lip.
-        name: "inbox-sheet",
-        fromIsland: 0,
-        polygon: [
-          [1114, 532],
-          [1234, 539],
-          [1222, 584],
-          [1094, 576],
-        ],
-        baseExcludePolygon: [
-          [1112, 530],
-          [1236, 537],
-          [1224, 585],
-          [1092, 577],
-        ],
-        slotClip: INBOX_SLOT_CLIP,
-        attachPaths: [
-          { d: "M 1102 574 L 1084 676", strokeWidth: 7.0, strokeLinecap: "round" },
-          { d: "M 1215 583 L 1197 685", strokeWidth: 7.0, strokeLinecap: "round" },
-          { d: "M 1129 578 L 1192 583", strokeWidth: 4.8, strokeLinecap: "round" },
-          { d: "M 1125 597 L 1179 601", strokeWidth: 4.8, strokeLinecap: "round" },
-        ],
-        includeIslands: [25],
-        pivot: INBOX_PIVOT,
-        layer: "back",
-      },
+    cuts: withOverlap([
       {
         // Standing person's lower body / trousers carved cleanly between the waist hem and both
         // planted ankle lines (y=903). Pivoting `skewX` at y=903 shifts her hips cleanly forward
@@ -490,8 +397,16 @@ export default {
         fromIsland: 0,
         polygon: [
           [124, 566],
-          [184, 566],
-          [376, 550],
+          [192, 568.2],
+          [201, 570.2],
+          [232, 568.7],
+          [250, 565.2],
+          [300, 554.2],
+          [318, 551.8000000000001],
+          [345, 551.2],
+          [354, 552.4000000000001],
+          [365, 558.7],
+          [374, 553.2],
           [396, 550],
           [396, 903],
           [124, 903],
@@ -510,8 +425,8 @@ export default {
           { d: "M 200 899 L 201 906", strokeWidth: 6.2, strokeLinecap: "round" },
           { d: "M 311 899 L 311 907", strokeWidth: 6.2, strokeLinecap: "round" },
           { d: "M 360 898 L 361 906", strokeWidth: 6.2, strokeLinecap: "round" },
-          { d: "M 197 560 L 198 568", strokeWidth: 6.6, strokeLinecap: "round" },
-          { d: "M 366 547 L 367 556", strokeWidth: 6.6, strokeLinecap: "round" },
+          { d: "M 204 582 L 209 552", strokeWidth: 9, strokeLinecap: "round" },
+          { d: "M 361 582 L 358 546", strokeWidth: 8.6, strokeLinecap: "round" },
         ],
         includeIslands: [4, 10, 12, 20, 21, 35, 41, 42, 46, 49, 52, 55, 57, 64, 66],
         pivot: PERSON_ANKLES,
@@ -524,9 +439,15 @@ export default {
         fromIsland: 0,
         polygon: [
           [236, 302],
-          [326, 302],
-          [346, 310],
-          [372, 326],
+          [250, 298.5],
+          [262, 296],
+          [269.5, 292.5],
+          [274, 300],
+          [280, 304],
+          [312, 303],
+          [323, 301.8],
+          [345, 300],
+          [374, 325.6],
           [321, 322],
           [292, 378],
           [251, 405],
@@ -536,8 +457,18 @@ export default {
           [333, 437],
           [368, 434],
           [368, 462],
-          [376, 550],
-          [184, 566],
+          [377, 544],
+          [374, 552],
+          [365, 557.5],
+          [354, 551.2],
+          [345, 550],
+          [318, 550.6],
+          [300, 553],
+          [250, 564],
+          [232, 567.5],
+          [201, 569],
+          [192, 567],
+          [184, 562],
           [193, 514],
           [232, 498],
           [273, 468],
@@ -571,21 +502,16 @@ export default {
           [368, 434],
           [405, 439],
           [416, 384],
+          [420, 378],
           [432, 382],
-          [556, 408],
-          [564, 408],
-          [568, 415],
-          [574, 416],
-          [587, 418],
-          [594, 420],
-          [606, 424],
-          [606, 444],
-          [585, 444],
-          [576, 444],
-          [576, 456],
-          [562, 472],
-          [554, 476],
-          [544, 479],
+          [506, 400],
+          [512, 409.4],
+          [508, 425],
+          [507.4, 450],
+          [512.4, 459],
+          [511, 466],
+          [503, 468.4],
+          [503, 480],
           [420, 488],
           [368, 462],
         ],
@@ -594,12 +520,10 @@ export default {
           [405, 439],
           [416, 384],
           [432, 382],
-          [556, 408],
-          [564, 408],
-          [568, 415],
-          [574, 416],
-          [587, 418],
-          [594, 420],
+          [556, 404],
+          [570, 404],
+          [594, 410],
+          [598, 420],
           [606, 424],
           [606, 444],
           [585, 444],
@@ -614,10 +538,41 @@ export default {
         includeIslands: [38],
         attachPaths: [
           // Dark armpit & hidden shoulder top continuations (shoulder tucked behind held card).
-          { d: "M 366 456 Q 374 461 384 466", strokeWidth: 7.4, strokeLinecap: "round" },
-          { d: "M 398 372 Q 408 377 420 385", strokeWidth: 7.4, strokeLinecap: "round" },
+          { d: "M 344 430 Q 362 446 384 457.5", strokeWidth: 8.6, strokeLinecap: "round" },
+          { d: "M 378 338 Q 400 356 421 387", strokeWidth: 8.4, strokeLinecap: "round" },
         ],
         pivot: RIGHT_SHOULDER,
+        layer: "front",
+      },
+      {
+        // The pointing hand turns in its cuff, so the finger can trace while the sleeve stays calm.
+        name: "pointing-hand",
+        fromIsland: 0,
+        maskOutFromBase: false,
+        parent: "pointing-arm",
+        polygon: [
+          [511.4, 409],
+          [516, 405],
+          [556, 405],
+          [564, 408],
+          [568, 415],
+          [574, 416],
+          [587, 418],
+          [594, 420],
+          [606, 424],
+          [606, 444],
+          [585, 444],
+          [576, 444],
+          [576, 456],
+          [562, 472],
+          [554, 476],
+          [544, 479],
+          [514, 468],
+          [511.8, 459.4],
+          [506.6, 450],
+          [507.2, 425],
+        ],
+        pivot: POINTING_WRIST,
         layer: "front",
       },
       {
@@ -628,8 +583,16 @@ export default {
         polygon: [
           [200, 150],
           [385, 150],
-          [385, 304],
-          [200, 305],
+          [385, 306],
+          [345, 300],
+          [323, 301.8],
+          [312, 303],
+          [280, 304],
+          [274, 300],
+          [269.5, 291.2],
+          [262, 294.4],
+          [240, 298.4],
+          [200, 300],
         ],
         baseExcludePolygon: [
           [198, 148],
@@ -637,10 +600,9 @@ export default {
           [387, 305],
           [198, 305],
         ],
-        includeIslands: [39],
         attachPaths: [
           { d: "M 264 302 L 268 312", strokeWidth: 8.4, strokeLinecap: "round" },
-          { d: "M 314 300 L 312 310", strokeWidth: 8.4, strokeLinecap: "round" },
+          { d: "M 319 298 L 316.5 311", strokeWidth: 7.6, strokeLinecap: "round" },
         ],
         pivot: PERSON_NECK,
         layer: "front",
@@ -680,7 +642,7 @@ export default {
         ],
         attachPaths: [
           // Rest-hidden outer shoulder overlap tucked strictly inside the dark shoulder stroke.
-          { d: "M 232 308 Q 245 306 256 307", strokeWidth: 7.6, strokeLinecap: "round" },
+          { d: "M 229 311 Q 239 307.4 249 305.4", strokeWidth: 8, strokeLinecap: "round" },
         ],
         pivot: LEFT_SHOULDER,
         layer: "front",
@@ -723,20 +685,20 @@ export default {
         includeIslands: [26, 28],
         attachPaths: [
           // Rest-hidden top & bottom sleeve overlaps tucked strictly inside dark cuff/sleeve ink.
-          { d: "M 232 424 L 246 417 L 258 413", strokeWidth: 7.6, strokeLinecap: "round" },
-          { d: "M 246 476 L 258 466 L 268 456", strokeWidth: 7.6, strokeLinecap: "round" },
+          { d: "M 230 421 L 244 414.6 L 256 411", strokeWidth: 8, strokeLinecap: "round" },
+          { d: "M 250 485 L 262 475 L 272 464", strokeWidth: 9, strokeLinecap: "round" },
         ],
         pivot: CARD_CUFF,
         layer: "front",
       },
-    ],
+    ]),
     extras: [
       {
         // Outer folio left-border continuation strictly behind her pointing hand & curled fingers
         // at t=0 (masked by POINTING_ARM_OCCLUDER so 0.00% restΔ, revealing cleanly as she leans).
         name: "folio-left-bridge",
-        d: "M 573 414 L 554 478",
-        strokeWidth: 11.4,
+        d: "M 577.4 406 L 556.6 484",
+        strokeWidth: 8,
         strokeLinecap: "round",
         pivot: [564, 446],
         layer: "back",
@@ -744,8 +706,8 @@ export default {
       {
         // Inner folio left page-border continuation strictly behind her pointing index finger at t=0.
         name: "folio-inner-bridge",
-        d: "M 588 421 L 580 446",
-        strokeWidth: 5.2,
+        d: "M 590.4 410 L 580.6 447",
+        strokeWidth: 3.2,
         strokeLinecap: "round",
         pivot: [584, 433],
         layer: "back",
@@ -754,7 +716,7 @@ export default {
         // Smooth convex right-shoulder & vertical torso-side continuations hidden behind the held
         // update card at t=0 (pivot [0, 0] keeps identity coords matching userSpaceOnUse cardMask).
         name: "card-torso-bridge",
-        d: "M 364 329 Q 392 348 412 380 M 366 388 L 369 434",
+        d: "M 362 326 Q 388 341 402 362 M 361.5 388 L 364.6 436",
         strokeWidth: 7.6,
         strokeLinecap: "round",
         parent: "person-upper",
@@ -775,338 +737,117 @@ export default {
     ],
   },
   animate(stage, ctx) {
+    showBridgesInMotion(stage, ctx);
+
     const D = this.duration;
+    // Poses at the extremes, with a C2 ease between them, so no part stops on the way.
+    const pose = (points) => keys(points, "cinematic");
 
     // -------------------------------------------------------------------------
-    // Phase 1 (0–26%, 0–426ms): Quiet, realistic desk cue.
-    // Desk bell plunger gives ONE short crisp tap; dome settles calmly (~6 deg,
-    // 1.5 damped cycles finishing before 20%); quiet ~10–11u ticks breathe gently
-    // without jitter; fresh update sheet glides smoothly out of the inbox tray.
+    // Weight: back a little, then forward over both planted soles, and home with a small settle.
     // -------------------------------------------------------------------------
-    ctx.track(
-      "bell-plunger",
-      {
-        y: lunge(7.5, {
-          at: 0,
-          out: 58,
-          hold: 20,
-          ease: "out",
-          spring: BELL_PLUNGER_SPRING,
-          backWithin: 170,
-        }),
-      },
-      D
-    );
-
-    ctx.track(
-      "bell-dome",
-      {
-        rotate: swing({ peak: 6.0, period: 200, decay: 0.34, cycles: 1.5, at: 18 }),
-      },
-      D
-    );
-
-    ctx.track(
-      "bell-tick-1",
-      {
-        x: lunge(5.5, {
-          at: 24,
-          out: 105,
-          hold: 45,
-          ease: "out",
-          spring: BELL_TICK_SPRING,
-          backWithin: 260,
-        }),
-        y: lunge(-9.5, {
-          at: 24,
-          out: 105,
-          hold: 45,
-          ease: "out",
-          spring: BELL_TICK_SPRING,
-          backWithin: 260,
-        }),
-        rotate: lunge(-2.4, {
-          at: 24,
-          out: 105,
-          hold: 45,
-          ease: "out",
-          spring: BELL_TICK_SPRING,
-          backWithin: 260,
-        }),
-      },
-      D
-    );
-
-    ctx.track(
-      "bell-tick-2",
-      {
-        x: lunge(8.0, {
-          at: 40,
-          out: 105,
-          hold: 40,
-          ease: "out",
-          spring: BELL_TICK_SPRING,
-          backWithin: 260,
-        }),
-        y: lunge(-5.5, {
-          at: 40,
-          out: 105,
-          hold: 40,
-          ease: "out",
-          spring: BELL_TICK_SPRING,
-          backWithin: 260,
-        }),
-        rotate: lunge(2.2, {
-          at: 40,
-          out: 105,
-          hold: 40,
-          ease: "out",
-          spring: BELL_TICK_SPRING,
-          backWithin: 260,
-        }),
-      },
-      D
-    );
-
-    // Fresh update sheet glides calmly out of the inbox tray behind its stationary front rim,
-    // with one subtle non-oscillatory air-drag curve and critically damped settle.
-    const inboxArc = arc(11, -62, {
-      bow: -7,
-      at: 45,
-      dur: 520,
-      spring: INBOX_SPRING,
-      within: 580,
-    });
-    const inboxTrack = {
-      x: inboxArc.x,
-      y: inboxArc.y,
-      rotate: sum(
-        go(-3.6, { at: 45, spring: INBOX_SPRING, within: 600 }),
-        lunge(2.0, {
-          at: 45,
-          out: 190,
-          hold: 0,
-          ease: "soft",
-          spring: INBOX_SPRING,
-          backWithin: 340,
-        })
-      ),
-    };
-    ctx.track("inbox-sheet", inboxTrack, D);
-
-    // -------------------------------------------------------------------------
-    // Phase 2 (10–64%, 160–1050ms): Notice -> Grounded forward weight shift ->
-    // Upright comparison beside the stationary open folio.
-    // Phase 3 (55–96%, 910–1575ms): Calm nod of understanding + ~2–3 deg torso
-    // and arm relaxation into a composed, settled reading posture (TRUE CLOSURE).
-    // -------------------------------------------------------------------------
-    const lowerSkew = sum(
-      // Subtle breath gather as she notices the desk alert.
-      lunge(0.65, {
-        at: 170,
-        out: 95,
-        hold: 20,
-        ease: "soft",
-        spring: LOWER_WEIGHT_SPRING,
-        backWithin: 170,
-      }),
-      // Smooth forward weight shift over planted ankles (both shoes stay flat on floor).
-      go(-4.8, { at: 280, spring: LOWER_WEIGHT_SPRING, within: 660 }),
-      // Closure exhale: hips ease back ~1.8 deg from peak lean into balanced resting poise (-3.0 deg).
-      go(1.8, { at: 1050, spring: SETTLE_SPRING, within: 520 })
-    );
-    const lowerY = sum(
-      go(2.5, { at: 280, spring: LOWER_WEIGHT_SPRING, within: 660 }),
-      go(-1.0, { at: 1050, spring: SETTLE_SPRING, within: 520 })
-    );
-
-    ctx.track(
-      "person-lower",
-      {
-        y: lowerY,
-        skewX: lowerSkew,
-      },
-      D
-    );
-
-    // Exact horizontal waist shift matching `person-lower`'s ankle-anchored skewX at y=PERSON_WAIST[1].
-    const waistHeight = PERSON_WAIST[1] - PERSON_ANKLES[1]; // -345px
-    const waistDx = (ms) => waistHeight * Math.tan((lowerSkew(ms) * Math.PI) / 180);
-
+    const reach = pose([[0, 0], [500, -0.26], [1960, 1], [2500, 1.04], [3080, 0.72], [3920, -0.16], [4780, 0]]);
+    const hipSkew = (ms) => -5.2 * reach(ms);
+    const hipDrop = (ms) => 3 * Math.max(0, reach(ms));
+    ctx.track("person-lower", { y: hipDrop, skewX: hipSkew }, D);
+    const waistHeight = PERSON_WAIST[1] - PERSON_ANKLES[1];
     const personUpperTrack = {
-      x: waistDx,
-      y: lowerY,
-      rotate: sum(
-        // Subtle breath gather (-1.4 deg) before leaning forward.
-        lunge(-1.4, {
-          at: 170,
-          out: 95,
-          hold: 20,
-          ease: "soft",
-          spring: TORSO_LEAN_SPRING,
-          backWithin: 170,
-        }),
-        // Smooth forward lean toward the worktable (+5.8 deg).
-        go(5.8, { at: 295, spring: TORSO_LEAN_SPRING, within: 660 }),
-        // Closure relaxation: torso eases back 2.5 deg into a composed reading posture (+3.3 deg).
-        go(-2.5, { at: 1060, spring: SETTLE_SPRING, within: 510 })
-      ),
+      x: (ms) => waistHeight * Math.tan((hipSkew(ms) * Math.PI) / 180),
+      y: hipDrop,
+      rotate: pose([[0, 0], [560, -2], [2020, 7.4], [2540, 7.8], [3140, 4.6], [3980, -1.5], [4840, 0]]),
     };
     ctx.track("person-upper", personUpperTrack, D);
 
-    // Articulated left arm gathers subtly, then raises the update card smoothly upright beside
-    // the open folio before relaxing 3.0 deg into a comfortable, sustainable reading hold.
+    // -------------------------------------------------------------------------
+    // The card: up to be read, aside for the folio, up again for the double take, then hugged to the chest.
+    // -------------------------------------------------------------------------
     const leftArmTrack = {
-      rotate: sum(
-        lunge(2.8, {
-          at: 170,
-          out: 95,
-          hold: 20,
-          ease: "soft",
-          spring: LEFT_ARM_SPRING,
-          backWithin: 170,
-        }),
-        go(-13.2, { at: 290, spring: LEFT_ARM_SPRING, within: 640 }),
-        go(3.0, { at: 1070, spring: SETTLE_SPRING, within: 500 })
-      ),
+      rotate: pose([[0, 0], [520, -4], [1240, -12], [2080, -5], [2860, -12.5], [3160, -12.5], [3900, 3], [4560, 0]]),
     };
     ctx.track("left-arm", leftArmTrack, D);
-
-    // Held update card & gripping hand trail the shoulder raise with a single smooth paper-drag
-    // dip (zero oscillation), holding upright (~-3.6 deg at peak, ~-2.5 deg at composed closure).
+    // The wrist is 90 ms behind the elbow.
     const heldCardTrack = {
-      rotate: sum(
-        lunge(-2.2, {
-          at: 335,
-          out: 170,
-          hold: 0,
-          ease: "soft",
-          spring: CARD_LIFT_SPRING,
-          backWithin: 320,
-        }),
-        go(3.8, { at: 335, spring: CARD_LIFT_SPRING, within: 640 }),
-        go(0.6, { at: 1090, spring: SETTLE_SPRING, within: 480 })
-      ),
+      rotate: pose([[0, 0], [610, -3], [1330, 5.5], [2180, -1.5], [2950, 6], [3250, 5], [3990, -3], [4640, 0]]),
     };
     ctx.track("held-card-arm", heldCardTrack, D);
 
-    // Articulated right pointing arm counter-stabilizes cleanly so her fingertip frames the
-    // lower-left margin of the diagram box clear of the circle, then eases back in unison with
-    // her torso into a relaxed, poised finish.
+    // -------------------------------------------------------------------------
+    // The pointing finger follows a path on the folio, and the arm is solved from the shoulder to it.
+    // -------------------------------------------------------------------------
+    const fingertip = {
+      x: pose([[0, 0], [500, -13], [1640, 48], [1840, 50], [2280, 71], [2900, 71], [3900, -7], [4720, 0]]),
+      y: pose([[0, 0], [560, -5], [1200, 9], [1660, 18], [2000, 21], [2300, 14], [2900, 15], [3560, 40], [4160, 11], [4720, 0]]),
+    };
+    const armAt = (ms) => {
+      const lean = [personUpperTrack.x(ms), personUpperTrack.y(ms), personUpperTrack.rotate(ms)];
+      const shoulder = xformPt(RIGHT_SHOULDER, PERSON_WAIST, ...lean);
+      const target = [POINTING_TIP[0] + fingertip.x(ms), POINTING_TIP[1] + fingertip.y(ms)];
+      const at = ([ax, ay], [bx, by]) => ({
+        far: Math.hypot(bx - ax, by - ay),
+        deg: (Math.atan2(by - ay, bx - ax) * 180) / Math.PI,
+      });
+      const rest = at(RIGHT_SHOULDER, POINTING_TIP);
+      const now = at(shoulder, target);
+      // What the lean does not reach, the shoulder gives: it slides out from behind the card.
+      const slide = Math.max(-16, Math.min(15, now.far - rest.far));
+      const along = ((now.deg - lean[2]) * Math.PI) / 180;
+      return { x: slide * Math.cos(along), y: slide * Math.sin(along), rotate: shortestAngleDeg(rest.deg, now.deg) - lean[2] };
+    };
     const pointingArmTrack = {
-      x: sum(
-        go(-9.5, { at: 300, spring: RIGHT_ARM_SPRING, within: 640 }),
-        go(3.5, { at: 1075, spring: SETTLE_SPRING, within: 495 })
-      ),
-      rotate: sum(
-        lunge(1.1, {
-          at: 170,
-          out: 95,
-          hold: 20,
-          ease: "soft",
-          spring: RIGHT_ARM_SPRING,
-          backWithin: 170,
-        }),
-        go(-6.2, { at: 300, spring: RIGHT_ARM_SPRING, within: 640 }),
-        go(2.4, { at: 1075, spring: SETTLE_SPRING, within: 495 })
-      ),
+      x: (ms) => armAt(ms).x,
+      y: (ms) => armAt(ms).y,
+      rotate: (ms) => armAt(ms).rotate,
     };
     ctx.track("pointing-arm", pointingArmTrack, D);
+    // The wrist cocks before the reach, drops on the detail with two small taps, and trails on the way home.
+    const pointingHandTrack = {
+      rotate: pose([[0, 0], [520, -7], [1500, 5], [1960, -3], [2320, 2.5], [2480, -4], [2640, 3], [2860, 0], [3480, 11], [4120, -4], [4800, 0]]),
+    };
+    ctx.track("pointing-hand", pointingHandTrack, D);
 
     // -------------------------------------------------------------------------
-    // Head choreography: natural gaze turn -> critically damped follow-through
-    // into forward comparison -> clear, calm nod of understanding -> serene settle.
+    // The look: check, card, folio, notes, card, check, nod.
     // -------------------------------------------------------------------------
     ctx.track(
       "person-head",
       {
-        rotate: sum(
-          // Leading gaze lift toward desk bell / inbox alert.
-          lunge(-4.4, {
-            at: 160,
-            out: 145,
-            hold: 50,
-            ease: "soft",
-            spring: HEAD_SPRING,
-            backWithin: 260,
-          }),
-          // Critically damped ~95ms overlapped follow-through into comparison gaze.
-          followThrough(3.6, { at: 295, lag: 95, freq: 1.45, zeta: 0.9, within: 640 }),
-          // Clear, calm nod of understanding peaking around 72% and rising cleanly by 95%.
-          lunge(7.6, {
-            at: 910,
-            out: 210,
-            hold: 90,
-            ease: "inOut",
-            spring: HEAD_SPRING,
-            backWithin: 350,
-          }),
-          // Gentle gaze ease alongside torso relaxation into composed reading closure (+2.2 deg).
-          go(-1.4, { at: 1090, spring: SETTLE_SPRING, within: 470 })
-        ),
+        rotate: pose([[0, 0], [440, -7], [1200, 7], [1880, 1.5], [2420, -3.5], [2820, 6], [3160, -8.5], [3520, 7.5], [3960, -2], [4840, 0]]),
       },
       D
     );
-
-    // Quiet ~10.4u brow tick breath on notice, settling back peacefully during reading & closure.
+    ctx.track(
+      "person-eye",
+      {
+        x: pose([[0, 0], [340, 3.5], [1060, -1], [1740, 4], [2280, 5], [2700, -1.5], [3040, 4.5], [3600, 2], [4500, 0]]),
+        y: pose([[0, 0], [340, -4], [1060, 5.5], [1740, 4], [2280, 2], [2700, 6], [3040, -4.5], [3600, 1], [4500, 0]]),
+        scaleY: (ms) => 1 - loopBeat(ms, { at: 800, out: 80, hold: 24, back: 110, amp: 0.86 }) - loopBeat(ms, { at: 3360, out: 90, hold: 120, back: 140, amp: 0.86 }),
+      },
+      D
+    );
+    const notice = { at: 2560, out: 520, hold: 420, back: 1100 };
     ctx.track(
       "person-ticks",
       {
-        x: lunge(8.5, {
-          at: 195,
-          out: 145,
-          hold: 60,
-          ease: "soft",
-          spring: HEAD_SPRING,
-          backWithin: 340,
-        }),
-        y: lunge(-6.0, {
-          at: 195,
-          out: 145,
-          hold: 60,
-          ease: "soft",
-          spring: HEAD_SPRING,
-          backWithin: 340,
-        }),
-        rotate: lunge(4.5, {
-          at: 195,
-          out: 145,
-          hold: 60,
-          ease: "soft",
-          spring: HEAD_SPRING,
-          backWithin: 340,
-        }),
+        ...loopArc(9, -8, { bow: -4, ...notice }),
+        rotate: (ms) => loopBeat(ms, { at: 60, out: 420, hold: 0, back: 600, amp: -5 }) + loopBeat(ms, { ...notice, amp: 6 }),
       },
       D
     );
-
-    // Sync all theme-neutral dynamic SVG occlusion masks in exact skeletal order.
-    const occluders = mountNotificationsOccluders(stage, ctx);
-    if (occluders) {
-      ctx.track(occluders.inboxMover, inboxTrack, D);
-      ctx.track(occluders.midTorsoMover, personUpperTrack, D);
-      ctx.track(occluders.midRightArmMover, pointingArmTrack, D);
-      ctx.track(occluders.backTorsoMover, personUpperTrack, D);
-      ctx.track(occluders.backRightArmMover, pointingArmTrack, D);
-      ctx.track(occluders.leftArmMover, leftArmTrack, D);
-      ctx.track(occluders.cardMover, heldCardTrack, D);
-      ctx.track(occluders.waistMover, personUpperTrack, D);
-    }
-
-    // -------------------------------------------------------------------------
-    // Quiet Graphic Accent (62–89%): Open folio ink and distant wall-pinned
-    // checkmark sheet stay 100% still; only the graphic wall ticks give a calm
-    // ~8u confirmation breath echoing her understanding nod (steady opacity: 1).
-    // -------------------------------------------------------------------------
-    const wTickArc = arc(6.8, -4.5, { bow: -2.0, at: 1020, dur: 440, ease: "soft" });
+    // The pinned check answers the nod.
+    const answer = { at: 3020, out: 480, hold: 220, back: 1040 };
     ctx.track(
       "wall-ticks",
-      {
-        x: wTickArc.x,
-        y: wTickArc.y,
-        rotate: go(2.5, { at: 1020, dur: 440, ease: "soft" }),
-      },
+      { ...loopArc(11, -6, { bow: -3, ...answer }), rotate: (ms) => loopBeat(ms, { ...answer, amp: 7 }) },
       D
     );
+
+    const occluders = mountNotificationsOccluders(stage, ctx);
+    if (occluders) {
+      for (const m of occluders.torsoMovers) ctx.track(m, personUpperTrack, D);
+      for (const m of occluders.pointingMovers) ctx.track(m, pointingArmTrack, D);
+      for (const m of occluders.handMovers) ctx.track(m, pointingHandTrack, D);
+      ctx.track(occluders.leftArmMover, leftArmTrack, D);
+      ctx.track(occluders.cardMover, heldCardTrack, D);
+    }
   },
 };

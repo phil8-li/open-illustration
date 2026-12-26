@@ -1,14 +1,20 @@
 import {
   PHYSICS_STEP_MS,
   clamp01,
-  go,
+  invXformPt,
   keys,
-  swing,
-  arc,
+  loopArc,
+  loopBeat,
+  loopPendulum,
+  rotatePt,
+  shortestAngleDeg,
+  sum,
+  twoBoneIK,
+  xformPt,
 } from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1760;
+const DURATION = 5400;
 let wcMaskUid = 0;
 
 // Exact vertical-hinge 3D perspective swing around the left hinge x = 187:
@@ -16,7 +22,9 @@ let wcMaskUid = 0;
 // while keeping foreshortening strictly within L-33 (scaleX 0.84..1.0).
 const DOOR_HINGE = [187, 502];
 const DOOR_SWING_DEG = -5.6;
-const DOOR_SCALE_X = 0.85;
+const DOOR_SCALE_X = 0.83;
+// Where the fist closes on the free edge of the door, and the two bones of the arm that reaches it.
+const DOOR_GRIP = [338, 466];
 
 // Visitor skeletal pivots in SVG viewBox space (pelvis root -> legs -> ankles/shoes + torso -> arms + head).
 const PERSON_PELVIS_PIVOT = [468, 586];
@@ -30,6 +38,12 @@ const PERSON_FOREARM_PIVOT = [375, 466];
 const PERSON_FREE_ARM_PIVOT = [534, 422];
 const PERSON_HEAD_PIVOT = [492, 392];
 const SPEECH_TOP_PIVOT = [1159, 329];
+const EYE_PIVOT = [524, 352];
+const UPPER_ARM_LEN = Math.hypot(PERSON_ARM_PIVOT[0] - PERSON_FOREARM_PIVOT[0], PERSON_ARM_PIVOT[1] - PERSON_FOREARM_PIVOT[1]);
+const FOREARM_LEN = Math.hypot(PERSON_FOREARM_PIVOT[0] - DOOR_GRIP[0], PERSON_FOREARM_PIVOT[1] - DOOR_GRIP[1]);
+const solveDoorArm = (shoulder, hand) =>
+  twoBoneIK({ root: shoulder, target: hand, upperLen: UPPER_ARM_LEN, lowerLen: FOREARM_LEN, bend: -1 });
+const DOOR_ARM_REST = solveDoorArm(PERSON_ARM_PIVOT, DOOR_GRIP);
 
 // Theme-agnostic opaque interior occluders for each skeletal body segment (0.00% rest ink masked)
 // so door edge continuations behind her fingers stay hidden at t=0 and the doorframe, desk,
@@ -115,17 +129,22 @@ const FREE_ARM_OCCLUDER = [
 // continuation and inner edge of her far-side hanging sleeve/forearm tuck naturally behind her white
 // sweater (0% restΔ) while her outer sleeve, cuff, and relaxed hand hang cleanly beside her left hip.
 const TORSO_ARM_MASK = [
-  [416, 422],
-  [458, 396],
+  [411, 435],
+  [430, 416.5],
+  [450, 403],
+  [462, 396],
   [544, 418],
   [554, 580],
   [403, 602],
   [402, 575],
-  [404, 550],
-  [408, 525],
-  [413, 505],
-  [416, 488],
-  [417, 468],
+  [406, 548],
+  [412, 522],
+  [421, 497],
+  [428, 477],
+  [431, 468],
+  [433.5, 460],
+  [422, 457],
+  [412.5, 452],
 ];
 
 const UPPER_ARM_OCCLUDER = [
@@ -175,6 +194,17 @@ const SPEECH_TOP_OCCLUDER = [
   [1140, 440],
   [1132, 421],
   [1110, 416],
+];
+
+// The top sheet of the two loose desk pages. The lower sheet slides and lifts behind it.
+const TOP_SHEET_OCCLUDER = [
+  [1085, 570],
+  [1159, 562],
+  [1167, 580],
+  [1177, 608],
+  [1184, 640],
+  [1183, 645],
+  [1085, 648],
 ];
 
 function createMaskMover(doc, pivot, polygons = []) {
@@ -343,6 +373,18 @@ function mountWelcomeOccluders(stage, ctx) {
     wrapWithLocalMask(backLegOuter, legMask, legMaskId);
   }
 
+  // The lower desk sheet stays behind the still top sheet.
+  const looseOuter = stage.actors.get("loose-sheet")?.parentElement;
+  if (looseOuter?.parentElement) {
+    const sheetMaskId = `oi-wc-sheet-occ-${uid}`;
+    const sheetMask = makeMask(sheetMaskId);
+    const poly = doc.createElementNS(SVG_NS, "polygon");
+    poly.setAttribute("points", TOP_SHEET_OCCLUDER.map(([x, y]) => `${x},${y}`).join(" "));
+    poly.setAttribute("fill", "#000000");
+    sheetMask.append(poly);
+    wrapWithLocalMask(looseOuter, sheetMask, sheetMaskId);
+  }
+
   if (Array.isArray(ctx.cleanups)) {
     ctx.cleanups.push(() => {
       for (const node of maskedEls) node.removeAttribute("mask");
@@ -423,6 +465,38 @@ function animatePhaseStroke(ctx, name, uFn, duration) {
   });
 }
 
+/** Move every edge of a polygon out by `by`. */
+function grown(polygon, by) {
+  const n = polygon.length;
+  const area = polygon.reduce((all, [x, y], i) => all + x * polygon[(i + 1) % n][1] - polygon[(i + 1) % n][0] * y, 0);
+  const side = area > 0 ? 1 : -1;
+  const normal = ([ax, ay], [bx, cy]) => {
+    const len = Math.hypot(bx - ax, cy - ay) || 1;
+    return [(side * (cy - ay)) / len, (side * (ax - bx)) / len];
+  };
+  return polygon.map((pt, i) => {
+    const [a, b] = [normal(polygon[(i + n - 1) % n], pt), normal(pt, polygon[(i + 1) % n])];
+    const [mx, my] = [a[0] + b[0], a[1] + b[1]];
+    const k = by / Math.max(0.5, (mx * mx + my * my) / 2);
+    return [Number((pt[0] + mx * k).toFixed(2)), Number((pt[1] + my * k).toFixed(2))];
+  });
+}
+
+/** Each cut takes a hair more than the base gives up, so no soft edge shows between two parts at rest. */
+const withOverlap = (cuts) =>
+  cuts.map((cut) => (cut.polygon ? { ...cut, polygon: grown(cut.polygon, 0.3), baseExcludePolygon: cut.baseExcludePolygon ?? cut.polygon } : cut));
+
+/** The strokes that bridge the joints show only while the joints move. At rest, only the drawn ink is there. */
+function showBridgesInMotion(stage, ctx) {
+  for (const { inner } of stage.frames?.values?.() ?? []) {
+    for (const node of inner?.children ?? []) {
+      if (!node.getAttribute("stroke") || node.style.opacity) continue;
+      const frames = [[0, 0], [90, 1], [DURATION - 90, 1], [DURATION, 0]].map(([at, opacity]) => ({ offset: at / DURATION, opacity }));
+      ctx.waapi(node, frames, { duration: DURATION, easing: "linear", fill: "forwards" });
+    }
+  }
+}
+
 export default {
   key: "ink/welcome-canvas",
   style: "ink",
@@ -433,29 +507,26 @@ export default {
   format: "canvas",
   rung: 1,
   rungWhy:
-    "Act with what is already drawn (L-31): the hinged paneled door, fully articulated walking visitor (pelvis, front leg + front ankle/shoe, back leg + back ankle/shoe, torso, door-arm, cradled-portfolio arm, and trailing head), wall-clipped cube poster and checklist, pinned speech-note clippings, and desk journal with gently rolling pencil deliver a calm, grounded walk-in with complete two-foot closure.",
+    "Act with what is already drawn (L-31): the hinged door, the jointed visitor and the clipped sheets are enough to tell the visit. One push of the door moves the visitor, and the air of that push moves every sheet in the room.",
   means:
-    "A visitor calmly pushes the paneled studio door wider open as her weight glides forward over her planted front foot with zero ice-skating slide; her trailing back leg lifts cleanly off the threshold, swings forward through the doorway with clear separation, and plants its shoe flat on the studio floor neatly behind her front shoe; her torso straightens upright as her door-arm releases smoothly down beside her hip and her head turns warmly toward the desk, while a gentle breeze settles the wall hangings and rolls the desk pencil a short distance.",
+    "A visitor glances at the open journal, loads the planted knee and eases the heavy door wider. The hand lets go, the free arm drops, and the visitor leans in on one foot to look from the wall sheets down to the journal while the draft sways the clipped sheets and lifts a loose page. The visitor then steps back, catches the drifting door and guides it to its first angle.",
   says:
-    "She pushes the studio door open as her weight transfers over her grounded front foot, swings her trailing foot cleanly through the doorway to plant both shoes flat on the studio floor, and settles upright beside her desk while the wall sheets sway softly and the desk pencil rolls.",
-  trigger: "hover",
-  holds: true,
+    "The visitor pushes the door wider, leans in on one foot to find every idea still in place, then steps back and guides the heavy door home while the wall sheets sway to rest.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
     "Static SVG fallback with no transforms; the open studio doorway, visitor, wall pinboard, and desk workspace stay legible with motion off.",
   beats: [
-    {
-      at: 0,
-      label: "Weight Transfer & Calm Door Push: front foot stays planted flat on the studio floor as pelvis glides smoothly forward over it and her hand pushes the heavy wooden door wider open with critical damping",
-    },
-    {
-      at: 380,
-      label: "Trailing-Leg Swing-Through & Flat Plant: back leg lifts cleanly off the threshold, swings forward through the doorway with clear leg separation, and plants its dorsiflexed shoe flat on the studio floor behind her front shoe",
-    },
-    {
-      at: 1120,
-      label: "Calm Closure & Quiet Room Settle: weight eases evenly onto both planted feet, torso straightens upright, door-arm settles naturally downward beside her hip, head turns toward the desk, wall sheets finish a whisper-subtle air settle, and the desk pencil comes to rest",
-    },
+    { at: 0, label: "The visitor waits in the doorway with one hand on the door edge" },
+    { at: 560, label: "Anticipation: the eye drops to the journal, the knee yields and the hand draws the door in a little" },
+    { at: 1360, label: "Push: the weight goes into the door, and the shoulder follows the hand" },
+    { at: 2250, label: "The door is wide open; the arm falls free, the trailing foot swings through and the draft reaches the wall" },
+    { at: 2900, label: "Recognition: the visitor leans in on one foot and looks from the wall sheets down to the journal" },
+    { at: 3780, label: "The foot steps back and the hand catches the door as it drifts closed" },
+    { at: 4500, label: "The arm brakes the door while the pages and the wall sheets finish smaller swings" },
+    { at: 5400, label: "Everything is back at the drawn picture, ready to enter again" },
   ],
   rig: {
     actors: [
@@ -482,12 +553,12 @@ export default {
         layer: "front",
       },
       {
-        // Open desk journal + loose pages resting cleanly inside the tabletop (free depth-2 island #3),
-        // placed on `back` behind the foreground chair backrest rim in `base`.
-        name: "desk-journal",
-        islands: [3, 20, 21, 22, 28, 32, 53, 54, 57, 58, 63],
-        pivot: [1010, 606],
-        layer: "back",
+        // The eye leads every look by a few frames.
+        name: "person-eye",
+        islands: [78],
+        pivot: EYE_PIVOT,
+        parent: "person-head",
+        layer: "front",
       },
       {
         // Desk pencil resting on the open journal page, mounted to desk-journal so it rolls cleanly on the page.
@@ -498,7 +569,67 @@ export default {
         layer: "back",
       },
     ],
-    cuts: [
+    cuts: withOverlap([
+      {
+        // The lower of the two loose sheets, with its edges continued under the top sheet.
+        name: "loose-sheet",
+        fromIsland: 3,
+        polygon: [
+          [1164.5, 570],
+          [1250, 566],
+          [1250, 690],
+          [1096, 690],
+          [1096, 650.2],
+          [1108, 648.6],
+          [1122, 647.4],
+          [1183, 645.8],
+          [1186.4, 643],
+          [1185.6, 638],
+          [1179.2, 616],
+          [1176, 604],
+          [1168.6, 580],
+        ],
+        baseExcludePolygon: [
+          [760, 520],
+          [1260, 520],
+          [1260, 700],
+          [760, 700],
+        ],
+        attachPaths: [
+          { d: "M 1170 577.5 L 1136 572.5", strokeWidth: 4.6 },
+          { d: "M 1126 650.5 L 1090 642.5", strokeWidth: 4.6 },
+          { d: "M 1178 604.5 L 1166 602", strokeWidth: 2.4 },
+          { d: "M 1181 615 L 1168 613", strokeWidth: 2.4 },
+        ],
+        includeIslands: [54],
+        pivot: [1112, 640],
+        layer: "back",
+      },
+      {
+        // Open desk journal and the top loose sheet. Behind the chair back in `base`, and always still.
+        name: "desk-journal",
+        fromIsland: 3,
+        maskOutFromBase: false,
+        polygon: [
+          [760, 520],
+          [1164.5, 520],
+          [1164.5, 570],
+          [1169, 580],
+          [1176.4, 604],
+          [1179.6, 616],
+          [1186, 638],
+          [1187, 643],
+          [1184, 646.4],
+          [1122, 648],
+          [1108, 649.2],
+          [1096, 650.8],
+          [1096, 690],
+          [760, 690],
+        ],
+        includeIslands: [20, 21, 22, 28, 32, 53, 57, 58, 63],
+        pivot: [1010, 606],
+        layer: "back",
+      },
       {
         // Hinged paneled studio door carved cleanly at its right latch edge (x=353.5),
         // notched tightly around the visitor's gripping fingers (keeping y=440..444 of the
@@ -509,13 +640,18 @@ export default {
         polygon: [
           [176, 130],
           [353.5, 130],
-          [353.5, 444],
-          [343, 444],
+          [353.5, 449],
+          [344.5, 445.2],
           [343, 440],
           [314, 440],
           [314, 491],
-          [353.5, 491],
-          [353.5, 882],
+          [332.5, 490.5],
+          [343.7, 485.3],
+          [346, 487.3],
+          [351.2, 494.7],
+          [351.5, 600],
+          [350.4, 700],
+          [349.7, 882],
           [176, 882],
         ],
         baseExcludePolygon: [
@@ -536,8 +672,8 @@ export default {
         ],
         attachPaths: [
           // Restored inner & outer vertical latch-edge strokes behind the visitor's gripping hand.
-          { d: "M 332 436 L 332 496", strokeWidth: 4.6, strokeLinecap: "round" },
-          { d: "M 350 436 L 350 496", strokeWidth: 7.4, strokeLinecap: "round" },
+          { d: "M 331.7 436 L 330.3 496", strokeWidth: 3.2, strokeLinecap: "round" },
+          { d: "M 348.7 436 L 347.6 496", strokeWidth: 6.4, strokeLinecap: "round" },
         ],
         pivot: DOOR_HINGE,
         layer: "back",
@@ -587,7 +723,6 @@ export default {
         attachPaths: [
           // Rest-hidden upper hip continuations tucked behind moving sweater hem & portfolio (0% restΔ).
           { d: "M 514 592 Q 518 576 514 562", strokeWidth: 6.4, strokeLinecap: "round" },
-          { d: "M 456 616 L 458 572", strokeWidth: 6.2, strokeLinecap: "round" },
         ],
         pivot: PERSON_FRONT_LEG_PIVOT,
         layer: "front",
@@ -607,8 +742,8 @@ export default {
         ],
         includeIslands: [],
         attachPaths: [
-          // Rest-hidden black collar bridge strictly inside solid shoe/cuff ink (0% restΔ).
-          { d: "M 454 818 L 502 818", strokeWidth: 6.5, strokeLinecap: "round" },
+          // Rest-hidden sock bridges strictly inside the two dark ankle strokes (0% restΔ).
+          { d: "M 462.5 813 L 462 824 M 495.5 813 L 496 824", strokeWidth: 6, strokeLinecap: "round" },
         ],
         pivot: PERSON_FRONT_SHOE_PIVOT,
         layer: "front",
@@ -622,7 +757,7 @@ export default {
         maskOutFromBase: false,
         parent: "person",
         polygon: [
-          [353.5, 606],
+          [351.4, 606],
           [394, 606],
           [403, 608],
           [416, 598],
@@ -632,10 +767,16 @@ export default {
           [450, 656],
           [446, 668],
           [444, 700],
-          [434, 775],
-          [408, 775],
-          [375, 771],
-          [353.5, 769],
+          [434, 779.5],
+          [397, 779.5],
+          [387, 777.6],
+          [377.5, 773.6],
+          [369.5, 771.5],
+          [361, 765.5],
+          [353, 759.5],
+          [349.9, 757],
+          [349.9, 724],
+          [351.4, 716],
         ],
         includeIslands: [17, 31, 43, 79, 80, 82, 99, 113, 133, 134],
         attachPaths: [
@@ -646,7 +787,6 @@ export default {
           { d: "M 346.5 749 L 348 770", strokeWidth: 5.2, strokeLinecap: "round" },
           // Extended upper hip continuations tucked behind TORSO_OCCLUDER so forward swing & floor plant have zero hip crack.
           { d: "M 395 620 Q 403 594 416 558", strokeWidth: 6.2, strokeLinecap: "round" },
-          { d: "M 442 666 L 456 616 L 456 556", strokeWidth: 6.2, strokeLinecap: "round" },
         ],
         pivot: PERSON_BACK_LEG_PIVOT,
         layer: "back",
@@ -659,19 +799,25 @@ export default {
         maskOutFromBase: false,
         parent: "person-back-leg",
         polygon: [
-          [353.5, 769],
-          [375, 771],
-          [408, 775],
-          [434, 775],
+          [350, 757],
+          [353, 759.5],
+          [361, 765.5],
+          [369.5, 771.5],
+          [377.5, 773.6],
+          [387, 777.6],
+          [397, 779.5],
+          [434, 779.5],
           [434, 880],
-          [353.5, 880],
+          [353.4, 880],
+          [353.4, 826],
+          [350.4, 814],
         ],
         includeIslands: [],
         attachPaths: [
           // Rest-hidden rounded shoe heel closure strictly inside shoe+door ink (y=773..808).
           { d: "M 352 773 Q 348 791 352 808", strokeWidth: 8.4, strokeLinecap: "round" },
           // Rest-hidden ankle-collar bridge strictly inside existing black shoe/cuff ink (0% restΔ).
-          { d: "M 353 772 L 375 775", strokeWidth: 6.8, strokeLinecap: "round" },
+          { d: "M 355 779.5 L 372 779.5", strokeWidth: 6, strokeLinecap: "round" },
         ],
         pivot: PERSON_BACK_SHOE_PIVOT,
         layer: "back",
@@ -684,7 +830,12 @@ export default {
         parent: "person",
         polygon: [
           [412, 392],
-          [452, 392],
+          [440, 384],
+          [462, 383.5],
+          [474.5, 383],
+          [478, 391],
+          [505, 391],
+          [515, 390.5],
           [532, 388],
           [538, 406],
           [526, 420],
@@ -699,15 +850,20 @@ export default {
           [416, 598],
           [403, 608],
           [394, 606],
-          [394, 514],
-          [408, 514],
-          [412, 500],
+          [394, 520],
+          [409.4, 520],
+          [418.2, 492.5],
+          [424.6, 477],
+          [425, 468],
+          [412, 440],
           [412, 428],
         ],
         includeIslands: [],
         attachPaths: [
           // Tiny rest-hidden sweater hem continuation behind her cradled right hand (0% restΔ).
           { d: "M 456 566 L 478 572", strokeWidth: 5.4, strokeLinecap: "round" },
+          // Round end of the shoulder line, so the turning sleeve meets it without a notch.
+          { d: "M 412 428.6 L 420 421", strokeWidth: 7, strokeLinecap: "round" },
         ],
         pivot: PERSON_TORSO_PIVOT,
         layer: "front",
@@ -723,18 +879,20 @@ export default {
         polygon: [
           [375, 392],
           [412, 392],
-          [412, 428],
-          [412, 500],
-          [408, 514],
-          [364, 514],
+          [412, 440],
+          [425, 468],
+          [424.6, 477],
+          [417.8, 492.5],
+          [409, 520],
+          [364, 520],
           [375, 470],
         ],
         includeIslands: [],
         attachPaths: [
           // Circular shoulder-cap continuation centered at [418, 454] (r≈26.5): masked inside
           // TORSO_ARM_MASK at t=0 (0% restΔ) and rolls tangent out from (412, 428) with zero ledge.
-          { d: "M 405 434 Q 422 422 439 437 Q 445 449 443 466", strokeWidth: 6.8, strokeLinecap: "round" },
-          { d: "M 402 496 L 424 482", strokeWidth: 6.4, strokeLinecap: "round" },
+          { d: "M 404 436 L 412 428.6 A 26 26 0 0 1 442.4 445", strokeWidth: 6.8, strokeLinecap: "round" },
+          { d: "M 402 496 Q 424 484 444 466", strokeWidth: 6.4, strokeLinecap: "round" },
         ],
         pivot: PERSON_ARM_PIVOT,
         layer: "back",
@@ -750,14 +908,17 @@ export default {
         polygon: [
           [314, 440],
           [343, 440],
-          [343, 444],
-          [353.5, 444],
+          [344.5, 445.2],
+          [353.5, 449],
           [353.5, 392],
           [375, 392],
           [375, 470],
-          [364, 514],
-          [353.5, 514],
-          [353.5, 491],
+          [364, 520],
+          [353.4, 520],
+          [353.4, 495.5],
+          [346, 487.3],
+          [343.7, 485.3],
+          [332.5, 490.5],
           [314, 491],
         ],
         includeIslands: [],
@@ -765,6 +926,8 @@ export default {
           // Rest-hidden outer elbow bridge strictly inside existing sleeve-top ink (0% restΔ)
           // so unbending the elbow rolls out a smooth continuous sleeve contour with zero gap.
           { d: "M 372 449 L 388 452", strokeWidth: 5.8, strokeLinecap: "round" },
+          // The underside of the sleeve is an arc around the elbow, so it stays closed as the arm unfolds.
+          { d: "M 355 498.5 A 38 38 0 0 0 393 499.5", strokeWidth: 6.4, strokeLinecap: "round" },
         ],
         pivot: PERSON_FOREARM_PIVOT,
         layer: "back",
@@ -793,7 +956,7 @@ export default {
         includeIslands: [45, 49, 64],
         attachPaths: [
           // Rest-hidden shoulder contour continuation strictly inside existing shoulder ink (0% restΔ).
-          { d: "M 528 400 Q 536 408 543 419", strokeWidth: 6.2, strokeLinecap: "round" },
+          { d: "M 526 402 Q 535 409 543 420", strokeWidth: 6, strokeLinecap: "round" },
         ],
         pivot: PERSON_FREE_ARM_PIVOT,
         layer: "front",
@@ -809,7 +972,12 @@ export default {
           [565, 282],
           [565, 388],
           [532, 388],
-          [452, 392],
+          [515, 390.5],
+          [505, 391],
+          [478, 391],
+          [474.5, 383],
+          [462, 383.5],
+          [440, 384],
           [420, 392],
         ],
         baseExcludePolygon: [
@@ -820,7 +988,7 @@ export default {
           [452, 396],
           [418, 396],
         ],
-        includeIslands: [78],
+        includeIslands: [],
         attachPaths: [
           { d: "M 476 389 L 478 398", strokeWidth: 7.2, strokeLinecap: "round" },
           { d: "M 510 386 L 508 396", strokeWidth: 7.2, strokeLinecap: "round" },
@@ -958,13 +1126,13 @@ export default {
         pivot: [1222, 386],
         layer: "back",
       },
-    ],
+    ]),
     extras: [
       {
         // Phase-locked top doorframe lintel continuations revealed strictly behind the wider-opening door edge.
         name: "lintel-ext-top",
-        d: "M 355 189 L 310 193",
-        strokeWidth: 5.6,
+        d: "M 356 190.3 L 310 194.5",
+        strokeWidth: 4.8,
         strokeLinecap: "butt",
         initialOpacity: 0,
         pivot: [355, 189],
@@ -972,8 +1140,8 @@ export default {
       },
       {
         name: "lintel-ext-bot",
-        d: "M 355 199 L 310 203",
-        strokeWidth: 4.4,
+        d: "M 356 199.8 L 310 203.6",
+        strokeWidth: 3.1,
         strokeLinecap: "butt",
         initialOpacity: 0,
         pivot: [355, 199],
@@ -982,346 +1150,189 @@ export default {
     ],
   },
   animate(stage, ctx) {
+    showBridgesInMotion(stage, ctx);
+
     const D = this.duration;
+    // Poses at the extremes, with a C2 ease between them, so no part stops on the way.
+    const pose = (points) => keys(points, "cinematic");
 
     // -------------------------------------------------------------------------
-    // Phase 1 (0–36%): Weight Transfer & Calm Heavy-Wood Door Push
+    // The door: a small draw towards the hand, one long push, and a slow drift home.
     // -------------------------------------------------------------------------
-    // Paneled wooden studio door swings smoothly wide open on its grounded left vertical hinge
-    // with critically damped heavy-wood inertia (zero bouncy wobble) while her hand stays in
-    // solid contact with the latch edge through ~300ms before releasing cleanly.
-    const doorSpring = { freq: 0.96, zeta: 0.90 };
-    const doorDeg = go(DOOR_SWING_DEG, { at: 0, spring: doorSpring, within: 1380 });
-    const doorSx = go(DOOR_SCALE_X, { at: 0, from: 1, spring: doorSpring, within: 1380 });
+    const doorOpen = pose([[0, 0], [540, -0.09], [2220, 1], [2560, 1], [4990, 0]]);
+    const doorDeg = (ms) => DOOR_SWING_DEG * doorOpen(ms);
+    const doorSx = (ms) => 1 + (DOOR_SCALE_X - 1) * doorOpen(ms);
     const doorSy = (ms) => Math.cos((doorDeg(ms) * Math.PI) / 180);
+    ctx.track("door", { rotate: doorDeg, skewX: doorDeg, scaleX: doorSx, scaleY: doorSy }, D);
 
-    ctx.track(
-      "door",
-      {
-        rotate: doorDeg,
-        skewX: doorDeg,
-        scaleX: doorSx,
-        scaleY: doorSy,
-      },
-      D
-    );
+    /** Where a point of the drawn door is now. */
+    const onDoor = ([px, py], ms) => {
+      const y = (py - DOOR_HINGE[1]) * doorSy(ms);
+      const x = (px - DOOR_HINGE[0]) * doorSx(ms) + y * Math.tan((doorDeg(ms) * Math.PI) / 180);
+      return rotatePt([DOOR_HINGE[0] + x, DOOR_HINGE[1] + y], DOOR_HINGE, doorDeg(ms));
+    };
 
     const lintelReveal = (ms) => {
-      const rad = (doorDeg(ms) * Math.PI) / 180;
-      const edgeX = DOOR_HINGE[0] + (350 - DOOR_HINGE[0]) * doorSx(ms) * Math.cos(rad);
-      const exposed = 350 - edgeX;
-      if (exposed <= 0.8) return 0;
-      return clamp01((exposed + 2.0) / 45);
+      const exposed = 350 - onDoor([350, 194], ms)[0];
+      return exposed <= 0.8 ? 0 : clamp01((exposed + 2.0) / 45);
     };
     animatePhaseStroke(ctx, "lintel-ext-top", lintelReveal, D);
     animatePhaseStroke(ctx, "lintel-ext-bot", lintelReveal, D);
 
-    // Quiet, subtle motion ticks beside the door hinge (~10u calm breath, steady opacity: 1).
-    const doorTickArc = arc(-9, -4, { bow: -2.5, at: 30, dur: 680, ease: "soft" });
+    const doorTicks = loopArc(-11, -5, { bow: -3, at: 760, out: 820, hold: 420, back: 1100 });
     ctx.track(
       "door-ticks",
-      {
-        x: doorTickArc.x,
-        y: doorTickArc.y,
-        rotate: go(-4.5, { at: 30, dur: 680, ease: "soft" }),
-      },
+      { ...doorTicks, rotate: (ms) => loopBeat(ms, { at: 760, out: 820, hold: 420, back: 1100, amp: -6 }) },
       D
     );
 
     // -------------------------------------------------------------------------
-    // Phase 1–3 (0–96%): Grounded Walk-In With True Two-Foot Closure
+    // The body: a loaded knee, the push, a curious lean on one foot, and the step back.
     // -------------------------------------------------------------------------
-    // Pelvis glides smoothly forward (+8.0px) over her planted front foot so her center of mass
-    // settles comfortably inside the studio with clean leg/shoe daylight at two-foot closure,
-    // with one calm passing-pose lift (-2.0px) easing softly down (+1.0px) as both feet plant.
-    const walkX = keys(
-      [
-        [0, 0],
-        [140, 0.3],
-        [440, 3.0],
-        [845, 6.6],
-        [1240, 8.0],
-        [1760, 8.0],
-      ],
-      "inOut"
-    );
-    const walkY = keys(
-      [
-        [0, 0],
-        [240, 0.4],
-        [780, -2.0],
-        [1280, 1.3],
-        [1520, 1.0],
-        [1760, 1.0],
-      ],
-      "inOut"
-    );
-
-    const personTracks = {
-      x: walkX,
-      y: walkY,
-    };
+    const walkX = pose([[0, 0], [600, -2.5], [1380, -4.5], [2560, 11], [3060, 11], [4020, -3], [5060, 0]]);
+    const walkY = pose([[0, 0], [580, 6], [1300, 0], [1720, 3.5], [2440, -3], [3060, -1], [3860, 5], [4920, 0]]);
+    const personTracks = { x: walkX, y: walkY };
     ctx.track("person", personTracks, D);
 
-    // Exact planted-foot inverse kinematics for her front stance leg & front shoe:
-    // As her pelvis glides forward over the front foot, frontLeg rotates smoothly (+0 -> +1.72 deg)
-    // and compensates walkY while frontShoe counter-rotates identically (-1.72 deg), keeping her
-    // front shoe 100% flat and locked to the studio floor at every frame (zero ice-skating slide!).
-    const FRONT_LEG_LEN = 266;
-    const frontLegRot = (ms) => {
-      const ratio = Math.max(-0.5, Math.min(0.5, walkX(ms) / FRONT_LEG_LEN));
-      return (Math.asin(ratio) * 180) / Math.PI;
-    };
+    // The front sole is pinned: the leg turns by what the pelvis travels, and the shoe turns back.
+    const FRONT_LEG_LEN = PERSON_FRONT_SHOE_PIVOT[1] - PERSON_FRONT_LEG_PIVOT[1];
+    const frontLegRad = (ms) => Math.asin(walkX(ms) / FRONT_LEG_LEN);
     const frontLegTracks = {
-      y: (ms) => {
-        const rad = (frontLegRot(ms) * Math.PI) / 180;
-        return -walkY(ms) + FRONT_LEG_LEN * (1 - Math.cos(rad));
-      },
-      rotate: frontLegRot,
+      y: (ms) => FRONT_LEG_LEN * (1 - Math.cos(frontLegRad(ms))) - walkY(ms),
+      rotate: (ms) => (frontLegRad(ms) * 180) / Math.PI,
     };
-    const frontShoeTracks = {
-      rotate: (ms) => -frontLegRot(ms),
-    };
+    const frontShoeTracks = { rotate: (ms) => (-frontLegRad(ms) * 180) / Math.PI };
     ctx.track("person-front-leg", frontLegTracks, D);
     ctx.track("person-front-shoe", frontShoeTracks, D);
 
-    // Phase 2 (22–74%): Trailing Back Leg Lift, Forward Hip-Swing & Dead-Flat Floor Plant:
-    // Unloads off the outer threshold with a calm hip lift (-6.5px at ~40%), swings cleanly
-    // forward beneath her hips (-8.5 deg CCW, x=-11px for crisp daylight separation from the
-    // front shoe heel) and lowers smoothly down (y=+26.0px, minimal scaleY=1.02 <= 1.03 so the
-    // child back shoe stays undistorted) while her ankle dorsiflexes (-16.5 deg, -25.0 deg
-    // combined matching the drawn sole slope) so the entire sole lands dead-horizontal at exact
-    // y=855.9 matching the planted front shoe.
+    // The trailing foot stays down until the push is over, then swings through and hangs from the ankle.
+    const stepIn = pose([[0, 0], [1420, 0], [2480, 1], [3080, 1], [3920, 0], [D, 0]]);
+    const stepLift = (ms) =>
+      loopBeat(ms, { at: 1420, out: 480, hold: 0, back: 700, amp: -7 }) + loopBeat(ms, { at: 3060, out: 420, hold: 0, back: 460, amp: -6 });
+    const BACK_LEG_LEN = Math.hypot(PERSON_BACK_SHOE_PIVOT[0] - PERSON_BACK_LEG_PIVOT[0], PERSON_BACK_SHOE_PIVOT[1] - PERSON_BACK_LEG_PIVOT[1]);
+    const backLegPlant = (ms) => (Math.asin(walkX(ms) / BACK_LEG_LEN) * 180) / Math.PI;
     const backLegTracks = {
-      x: keys(
-        [
-          [0, 0],
-          [320, 0],
-          [640, -3.5],
-          [880, -7.2],
-          [1160, -10.4],
-          [1320, -11.0],
-          [1760, -11.0],
-        ],
-        "inOut"
-      ),
-      y: keys(
-        [
-          [0, 0],
-          [300, 0],
-          [540, -5.5],
-          [700, -6.5],
-          [980, 9.0],
-          [1240, 24.5],
-          [1340, 26.0],
-          [1760, 26.0],
-        ],
-        "inOut"
-      ),
-      scaleY: keys(
-        [
-          [0, 1],
-          [340, 1],
-          [720, 1],
-          [1060, 1.012],
-          [1320, 1.02],
-          [1760, 1.02],
-        ],
-        "inOut"
-      ),
-      rotate: keys(
-        [
-          [0, 0],
-          [280, -0.4],
-          [520, -3.2],
-          [820, -6.6],
-          [1140, -8.5],
-          [1340, -8.5],
-          [1760, -8.5],
-        ],
-        "inOut"
-      ),
+      x: (ms) => -4 * stepIn(ms),
+      y: (ms) => -walkY(ms) * (1 - stepIn(ms)) + stepLift(ms) - 5 * stepIn(ms),
+      rotate: (ms) => backLegPlant(ms) * (1 - stepIn(ms)) - 6.8 * stepIn(ms),
     };
-    const backShoeTracks = {
-      rotate: keys(
-        [
-          [0, 0],
-          [340, 0],
-          [620, -6.0],
-          [880, -11.8],
-          [1160, -16.0],
-          [1320, -16.5],
-          [1760, -16.5],
-        ],
-        "inOut"
-      ),
-    };
+    // The ankle lags the leg by 110 ms, so the toe is last to leave and last to land.
+    const ankleHang = pose([[0, 0], [1420, 0], [1900, 9], [2620, -5], [3060, -4], [3520, 8], [4060, 0], [D, 0]]);
+    const backShoeTracks = { rotate: (ms) => ankleHang(ms) - backLegPlant(ms) * (1 - stepIn(ms)) };
     ctx.track("person-back-leg", backLegTracks, D);
     ctx.track("person-back-shoe", backShoeTracks, D);
 
-    // Phase 3 (64–96%): Calm Closure — Torso, 2-Segment Door-Arm Release, Portfolio Arm & Head
-    // Torso leans subtly into the door push (-1.1 deg), carries gently forward through the step
-    // (+1.8 deg), and straightens calmly upright (+0.3 deg) over both planted feet.
     const torsoTracks = {
-      rotate: keys(
-        [
-          [0, 0],
-          [180, -1.1],
-          [340, -0.6],
-          [760, 1.8],
-          [1180, 0.7],
-          [1480, 0.3],
-          [1760, 0.3],
-        ],
-        "inOut"
-      ),
+      rotate: pose([[0, 0], [580, 1.8], [1440, -4.2], [2600, 5.6], [3080, 6.2], [3860, -3.4], [5120, 0]]),
     };
     ctx.track("person-torso", torsoTracks, D);
 
-    // 2-segment door-arm release: upper arm keeps hand in contact with the opening door through
-    // ~290ms, falls smoothly past -55 deg at 48% (845ms) without stalling sideways, and settles
-    // cleanly into a natural vertical hanging posture (-74.5 deg upper arm, -5.5 deg forearm =
-    // -80.0 deg total) with a gentle post-release shoulder shift (x=-7.5, y=+6.2, 0 at rest) so
-    // her far-side sleeve, cuff, and relaxed hand hang neatly beside her left hip.
+    // -------------------------------------------------------------------------
+    // The door arm: pinned to the edge while the hand holds it, free in between.
+    // -------------------------------------------------------------------------
+    const grip = pose([[0, 1], [1480, 1], [2380, 0], [2920, 0], [3720, 1], [D, 1]]);
+    const freeArmSwing = (ms) => loopPendulum(ms, { peak: 7, period: 760, decay: 0.45, at: 2080, dur: 1500 });
+    const doorArmAt = (ms) => {
+      const lean = torsoTracks.rotate(ms);
+      const inPerson = invXformPt(onDoor(DOOR_GRIP, ms), PERSON_PELVIS_PIVOT, walkX(ms), walkY(ms), 0);
+      const hand = invXformPt(inPerson, PERSON_TORSO_PIVOT, 0, 0, lean);
+      // The shoulder slides a little out of the sleeve seam when the edge is beyond the reach of the arm.
+      const [dx, dy] = [hand[0] - PERSON_ARM_PIVOT[0], hand[1] - PERSON_ARM_PIVOT[1]];
+      const far = Math.hypot(dx, dy);
+      const slide = Math.max(0, far - (UPPER_ARM_LEN + FOREARM_LEN - 0.6)) / far;
+      const shoulder = [dx * slide, dy * slide];
+      const ik = solveDoorArm(xformPt(PERSON_ARM_PIVOT, PERSON_ARM_PIVOT, ...shoulder, 0), hand);
+      const upper = shortestAngleDeg(DOOR_ARM_REST.upperDeg, ik.upperDeg);
+      const lower = shortestAngleDeg(DOOR_ARM_REST.lowerDeg, ik.lowerDeg);
+      const g = grip(ms);
+      const mix = (held, free) => held * g + free * (1 - g);
+      return {
+        x: mix(shoulder[0], -5.5),
+        y: mix(shoulder[1], 4.5),
+        upper: mix(upper, -64 + freeArmSwing(ms)),
+        fore: mix(lower - upper, -7 + 1.4 * freeArmSwing(ms - 90)),
+      };
+    };
     const armTracks = {
-      x: keys(
-        [
-          [0, 0],
-          [180, -4.2],
-          [290, -4.2],
-          [520, -3.5],
-          [845, -5.8],
-          [1160, -7.2],
-          [1380, -7.5],
-          [1760, -7.5],
-        ],
-        "inOut"
-      ),
-      y: keys(
-        [
-          [0, 0],
-          [290, 0],
-          [520, 1.5],
-          [845, 4.2],
-          [1160, 5.8],
-          [1380, 6.2],
-          [1760, 6.2],
-        ],
-        "inOut"
-      ),
-      rotate: keys(
-        [
-          [0, 0],
-          [160, 3.2],
-          [290, 3.8],
-          [500, -24.0],
-          [845, -55.0],
-          [1160, -71.0],
-          [1380, -74.5],
-          [1760, -74.5],
-        ],
-        "inOut"
-      ),
+      x: (ms) => doorArmAt(ms).x,
+      y: (ms) => doorArmAt(ms).y,
+      rotate: (ms) => doorArmAt(ms).upper,
     };
-    const forearmTracks = {
-      rotate: keys(
-        [
-          [0, 0],
-          [290, -0.5],
-          [520, -3.0],
-          [845, -5.0],
-          [1160, -5.5],
-          [1380, -5.5],
-          [1760, -5.5],
-        ],
-        "inOut"
-      ),
-    };
+    const forearmTracks = { rotate: (ms) => doorArmAt(ms).fore };
     ctx.track("person-door-arm", armTracks, D);
     ctx.track("person-door-forearm", forearmTracks, D);
 
-    // Free arm cradling her portfolio settles calmly with subtle delayed poise (zero oscillation).
+    // The portfolio follows the chest by 100 ms and is squeezed tight on the way back.
     const freeArmTracks = {
-      rotate: keys(
-        [
-          [0, 0],
-          [300, 0.8],
-          [780, 1.8],
-          [1240, 0.6],
-          [1520, 0.3],
-          [1760, 0.3],
-        ],
-        "inOut"
-      ),
+      rotate: pose([[0, 0], [680, 1.4], [1560, -2.4], [2720, 3.2], [3180, 2.6], [3960, -2.8], [5220, 0]]),
     };
     ctx.track("person-free-arm", freeArmTracks, D);
 
-    // Head turns calmly toward the desk workspace with critically damped warmth (zero bobble).
+    // -------------------------------------------------------------------------
+    // The look: journal, wall, journal again, and home.
+    // -------------------------------------------------------------------------
     const headTracks = {
-      rotate: go(3.8, { at: 360, spring: { freq: 1.12, zeta: 0.90 }, within: 1220 }),
+      rotate: pose([[0, 0], [500, 5], [1420, -3], [2240, -7], [2820, 5], [3140, 5], [3680, -4], [4500, 2], [5240, 0]]),
     };
     ctx.track("person-head", headTracks, D);
+    ctx.track(
+      "person-eye",
+      {
+        x: pose([[0, 0], [360, 2.5], [1100, 1], [2050, 4], [2640, 3.5], [3160, 3.5], [3700, -1], [4700, 0]]),
+        y: pose([[0, 0], [360, 4], [1200, 0], [2050, -4], [2640, 4.5], [3160, 4.5], [3700, 0], [4700, 0]]),
+        scaleY: (ms) => 1 - loopBeat(ms, { at: 2380, out: 80, hold: 24, back: 110, amp: 0.86 }) - loopBeat(ms, { at: 4240, out: 80, hold: 24, back: 110, amp: 0.86 }),
+      },
+      D
+    );
 
-    // Quiet doorway ticks (~10-12u gentle breath, well left of x=650 jamb, steady opacity: 1).
-    const welcomeTickArc = arc(10, -7, { bow: -3, at: 260, dur: 820, ease: "soft" });
+    const welcomeTicks = loopArc(20, -9, { bow: -4, at: 2060, out: 660, hold: 420, back: 1100 });
     ctx.track(
       "welcome-ticks",
-      {
-        x: welcomeTickArc.x,
-        y: welcomeTickArc.y,
-        rotate: go(-3.0, { at: 260, dur: 820, ease: "soft" }),
-      },
+      { ...welcomeTicks, rotate: (ms) => loopBeat(ms, { at: 2060, out: 660, hold: 420, back: 1100, amp: 6 }) },
       D
     );
 
     // -------------------------------------------------------------------------
-    // Calm Room Realism: Whisper-Subtle Wall Air Settle & Short Desk Pencil Roll
+    // The draft crosses the room from left to right. The free bottom of each sheet lags its clip by 120 ms.
     // -------------------------------------------------------------------------
-    // Sequential left-to-right gentle air draft across the four wall hangings:
-    // soft 3.2..4.6 deg heavily damped settle over 1.25..1.45 calm cycles back to gravity vertical.
-    ctx.track(
-      "wall-poster-left",
-      {
-        rotate: swing({ peak: -3.2, period: 820, decay: 0.30, cycles: 1.25, at: 260 }),
-      },
-      D
-    );
-
-    ctx.track(
-      "wall-checklist",
-      {
-        rotate: swing({ peak: -3.8, period: 800, decay: 0.32, cycles: 1.35, at: 330 }),
-      },
-      D
-    );
-
-    const speechTopTrack = {
-      rotate: swing({ peak: -4.2, period: 760, decay: 0.32, cycles: 1.40, at: 410 }),
+    const draft = (at, peak, period) => {
+      const sway = (ms) => loopPendulum(ms, { peak, period, decay: 0.5, at, dur: 5080 - at });
+      return { rotate: sway, skewX: (ms) => -0.55 * sway(ms - 120) };
     };
+    ctx.track("wall-poster-left", draft(1260, 5.2, 980), D);
+    ctx.track("wall-checklist", draft(1400, 4.4, 940), D);
+    const speechTopTrack = draft(1560, -5.4, 860);
     ctx.track("speech-note-top", speechTopTrack, D);
+    ctx.track("speech-note-bottom", draft(1660, -6, 800), D);
 
-    ctx.track(
-      "speech-note-bottom",
-      {
-        rotate: swing({ peak: -4.6, period: 740, decay: 0.34, cycles: 1.45, at: 485 }),
-      },
-      D
-    );
-
-    // Quiet air-draft ticks above the speech clippings (~9u calm breath, steady opacity: 1).
-    const speechTickArc = arc(8, -5, { bow: -2.5, at: 430, dur: 860, ease: "soft" });
+    const speechTicks = loopArc(9, -6, { bow: -3, at: 1720, out: 700, hold: 300, back: 1100 });
     ctx.track(
       "speech-ticks",
-      {
-        x: speechTickArc.x,
-        y: speechTickArc.y,
-        rotate: go(3.5, { at: 430, dur: 860, ease: "soft" }),
-      },
+      { ...speechTicks, rotate: (ms) => loopBeat(ms, { at: 1720, out: 700, hold: 300, back: 1100, amp: 5 }) },
       D
     );
 
-    // Sync hierarchical theme-agnostic opaque interior occluder masks for every moving body segment
-    // (including both articulated shoes, legs, torso, arms, head) and the overlapping speech clipping.
+    // The same air lifts the loose sheet, and the pencil rolls to the fold of the journal and back.
+    ctx.track(
+      "loose-sheet",
+      {
+        x: (ms) => loopBeat(ms, { at: 1640, out: 420, hold: 160, back: 1500, amp: 5 }),
+        y: (ms) => loopBeat(ms, { at: 1640, out: 420, hold: 160, back: 1500, amp: -4 }),
+        rotate: sum(
+          (ms) => loopBeat(ms, { at: 1640, out: 420, hold: 160, back: 1500, amp: -4 }),
+          (ms) => loopPendulum(ms, { peak: -2.2, period: 620, decay: 0.5, at: 2000, dur: 2400 })
+        ),
+      },
+      D
+    );
+    const pencilRoll = loopArc(-12, 4.5, { bow: 2.5, at: 1800, out: 900, hold: 520, back: 1200 });
+    ctx.track(
+      "desk-pencil",
+      { ...pencilRoll, rotate: (ms) => loopBeat(ms, { at: 1800, out: 900, hold: 520, back: 1200, amp: -6 }) },
+      D
+    );
+
+    // Every body part takes its opaque interior along.
     const occluders = mountWelcomeOccluders(stage, ctx);
     if (occluders) {
       for (const m of occluders.personMovers) ctx.track(m, personTracks, D);
@@ -1336,18 +1347,5 @@ export default {
       for (const m of occluders.headMovers) ctx.track(m, headTracks, D);
       ctx.track(occluders.speechTopMover, speechTopTrack, D);
     }
-
-    // Heavy open desk journal stays calmly grounded; only the light cylindrical pencil rolls a
-    // short, critically damped distance across the open page as she steps into the room.
-    const pencilRoll = arc(-11, 4.5, { bow: 2.5, at: 460, dur: 940, ease: "soft" });
-    ctx.track(
-      "desk-pencil",
-      {
-        x: pencilRoll.x,
-        y: pencilRoll.y,
-        rotate: go(-5.5, { at: 460, spring: { freq: 1.18, zeta: 0.90 }, within: 1020 }),
-      },
-      D
-    );
   },
 };
