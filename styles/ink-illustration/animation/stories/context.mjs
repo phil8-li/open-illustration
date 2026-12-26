@@ -1,144 +1,165 @@
-import {
-  SPRINGS,
-  arc,
-  go,
-  paperDrag,
-  sum,
-  tickBreath,
-  wave,
-} from "../../../../animation/engine/physics.mjs";
+import { ZERO, loopWave, smooth } from "../../../../animation/engine/physics.mjs";
+import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1760;
+const DURATION = 5200;
 
-// Exact mechanical & anatomical pivots measured from pixel scans of context-v3.svg (1448x1086):
-// - Stationary bold binder clip body sits grounded at bottom (`y = 634..880`) in `base`.
-// - Hinged U-shaped wire lever enters the clip top rim at left=[795..829, 642] & right=[902..944, 648],
-//   pivoting smoothly at `P_LEVER = [860, 650]` with matched-slope double-line rest-hidden stems.
-// - Right cuffed hand pinches the wire arch at `P_GRIP = [956, 566]` and squeezes the lever wide open.
-// - Left cuffed hand grips `page-diagram` at `P_LEFT_GRIP = [516, 540]` and sweeps all 3 fanned sheets
-//   along a generous curved gathering arc() into the clip jaws with staggered airy paperDrag()!
-const P_LEVER = [860, 650];
-const P_GRIP = [956, 566];
-const P_LEFT_GRIP = [516, 540];
+// The sockets of the wire, and the place where each sheet is held
+const SOCKET = [780, 835];
+const DIAGRAM_GRIP = [545, 600];
+const NOTES_GRIP = [520, 575];
+const CHECK_GRIP = [720, 640];
 
-const P_DIAG = [682, 640];
-const P_NOTES = [620, 636];
-const P_CHECK = [758, 642];
-
-// Opaque moving silhouettes (rest coords) for dynamic theme-agnostic SVG masks (light & dark safe):
-// 1. Front-center diagram sheet interior — masks back-left notes & back-right checklist sheets cleanly
-const DIAG_OCCLUDER = [
-  [452, 354],
-  [768, 276],
-  [874, 646],
-  [542, 692],
-];
-
-// 2. Back-left notes sheet interior — masks back-right checklist sheet when both fan cleanly inward
-const NOTES_OCCLUDER = [
-  [380, 282],
-  [642, 184],
-  [736, 536],
-  [544, 658],
-];
-
-// 3. Left cuffed hand interior — masks left edge of page-diagram & page-notes behind the thumb/palm
-const LEFT_HAND_OCCLUDER = [
-  [380, 466],
-  [444, 466],
-  [514, 504],
-  [558, 522],
-  [556, 558],
-  [486, 594],
-  [448, 644],
-  [360, 680],
-];
-
-// 4. Hollow U-shaped wire lever interior — masks page-diagram & page-checklist right edges behind the wire
+// What hides the sheets: the clip, both rails of its wire and the right hand
+const CLIP_OCCLUDER = [[620, 628], [800, 634], [897, 640], [913, 675], [957, 850], [650, 874], [545, 820], [584, 742], [602, 690]];
 const WIRE_OCCLUDER = [
-  [796, 644],
-  [884, 502],
-  [948, 492],
-  [976, 532],
-  [934, 650],
-  [902, 650],
-  [932, 546],
-  [916, 524],
-  [828, 644],
+  [800, 634], [852, 555], [875, 512], [906, 487], [938, 483], [965, 492], [977, 516], [978, 536], [950, 530], [950, 515],
+  [935, 506], [907, 517], [887, 541], [869, 577], [833, 634],
 ];
+const HAND_OCCLUDER = [
+  [905, 585], [917, 556], [932, 541], [950, 534], [980, 536], [1040, 520], [1100, 560], [1164, 682], [1108, 752], [1000, 662],
+  [962, 667], [942, 640], [900, 640], [918, 606],
+];
+// The front sheet, and the thumb that lies on it
+const DIAGRAM_OCCLUDER = [[463, 364], [770, 282], [856, 546], [886, 655], [600, 740], [588, 735], [535, 560], [570, 535], [568, 506], [550, 497], [512, 500]];
+const THUMB_OCCLUDER = [[460, 520], [488, 512], [515, 500], [550, 497], [566, 508], [569, 520], [560, 536], [535, 558], [509, 574], [484, 600], [470, 570]];
+const NOTES_OCCLUDER = [[384, 290], [640, 186], [745, 540], [600, 640], [513, 586]];
 
-let ctxMaskUid = 0;
-
-function ridePoint(pt, pivot, txFn, tyFn, degFn) {
-  const lx = pt[0] - pivot[0];
-  const ly = pt[1] - pivot[1];
-  return {
-    x: (ms) => {
-      const rad = (degFn(ms) * Math.PI) / 180;
-      return txFn(ms) + lx * (Math.cos(rad) - 1) - ly * Math.sin(rad);
-    },
-    y: (ms) => {
-      const rad = (degFn(ms) * Math.PI) / 180;
-      return tyFn(ms) + lx * Math.sin(rad) + ly * (Math.cos(rad) - 1);
-    },
+/** Poses joined by quintic curves: a pose that the motion only passes keeps its speed, and speed and acceleration never jump. */
+function flow(poses) {
+  const last = poses.length - 1;
+  const slope = (i) => (poses[i + 1][1] - poses[i][1]) / (poses[i + 1][0] - poses[i][0]);
+  const speeds = poses.map((_, i) => {
+    if (i === 0 || i === last) return 0;
+    const [a, b] = [slope(i - 1), slope(i)];
+    return a * b > 0 ? (2 * a * b) / (a + b) : 0;
+  });
+  return (ms) => {
+    if (ms <= poses[0][0]) return poses[0][1];
+    if (ms >= poses[last][0]) return poses[last][1];
+    const i = poses.findIndex(([at]) => at > ms) - 1;
+    const span = poses[i + 1][0] - poses[i][0];
+    const u = (ms - poses[i][0]) / span;
+    const s = u * u * u * (u * (u * 6 - 15) + 10);
+    const leave = u - u ** 3 * (6 - 8 * u + 3 * u * u);
+    const arrive = -(u ** 3) * (4 - 7 * u + 3 * u * u);
+    return poses[i][1] + (poses[i + 1][1] - poses[i][1]) * s + span * (speeds[i] * leave + speeds[i + 1] * arrive);
   };
 }
 
-function wrapActorWithMask(stage, actorName, occluders) {
-  const doc = stage.svg?.ownerDocument;
-  const defs = stage.svg?.querySelector?.("defs");
-  const mover = stage.actors.get(actorName);
-  const outer = mover?.parentElement;
-  if (!doc || !defs || !outer) return [];
-
-  const target = outer.parentElement?.hasAttribute?.("clip-path") ? outer.parentElement : outer;
-  const parent = target.parentElement;
-  if (!parent) return [];
-
-  const id = `oi-ctx-occ-${actorName}-${++ctxMaskUid}`;
-  const mask = doc.createElementNS(SVG_NS, "mask");
-  mask.setAttribute("id", id);
-  mask.setAttribute("maskUnits", "userSpaceOnUse");
-  mask.setAttribute("x", "0");
-  mask.setAttribute("y", "0");
-  mask.setAttribute("width", String(stage.width));
-  mask.setAttribute("height", String(stage.height));
-
-  const bg = doc.createElementNS(SVG_NS, "rect");
-  bg.setAttribute("x", "0");
-  bg.setAttribute("y", "0");
-  bg.setAttribute("width", String(stage.width));
-  bg.setAttribute("height", String(stage.height));
-  bg.setAttribute("fill", "#ffffff");
-  mask.append(bg);
-
-  const movers = [];
-  for (const occ of occluders) {
-    const [px, py] = occ.pivot;
-    const oOuter = doc.createElementNS(SVG_NS, "g");
-    oOuter.setAttribute("transform", `translate(${px}, ${py})`);
-    const oMover = doc.createElementNS(SVG_NS, "g");
-    if (oMover?.style) oMover.style.transformOrigin = "0px 0px";
-    const oInner = doc.createElementNS(SVG_NS, "g");
-    oInner.setAttribute("transform", `translate(${-px}, ${-py})`);
-    const poly = doc.createElementNS(SVG_NS, "polygon");
-    poly.setAttribute("points", occ.polygon.map(([x, y]) => `${x},${y}`).join(" "));
-    poly.setAttribute("fill", "#000000");
-    oInner.append(poly);
-    oMover.append(oInner);
-    oOuter.append(oMover);
-    mask.append(oOuter);
-    movers.push(oMover);
-  }
-  defs.append(mask);
-
-  const holder = doc.createElementNS(SVG_NS, "g");
-  holder.setAttribute("mask", `url(#${id})`);
-  parent.insertBefore(holder, target);
-  holder.append(target);
-  return movers;
+/** Moves a whole actor, or the mover of an occluder. It is drawn in one layer with the rest, so at rest it is the drawing to the pixel. */
+function drive(ctx, target, { x = ZERO, y = ZERO, rotate = ZERO }) {
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const node = typeof target === "string" ? ctx.actor(target) : target;
+      const move = [x(ms), y(ms), rotate(ms)];
+      if (move.every((value) => Math.abs(value) < 1e-6)) node?.removeAttribute("transform");
+      else node?.setAttribute("transform", `translate(${move[0].toFixed(2)} ${move[1].toFixed(2)}) rotate(${move[2].toFixed(3)})`);
+    },
+  });
 }
+
+/** At both ends of the loop the stage shows the drawing uncut: no edge of a cut or a mask is left in the picture at rest. */
+function restUncut(stage, ctx) {
+  const rigged = stage.layers?.base?.parentNode;
+  if (!rigged) return;
+  const islands = new Map();
+  for (const path of rigged.querySelectorAll("path[data-island]")) islands.set(path.getAttribute("data-island"), path.getAttribute("d"));
+  const drawing = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
+  drawing.setAttribute("fill", "currentColor");
+  drawing.setAttribute("fill-rule", "evenodd");
+  drawing.setAttribute("d", [...islands.values()].join(" "));
+  stage.svg.append(drawing);
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const atRest = ms <= 0 || ms >= DURATION;
+      drawing.style.display = atRest ? "" : "none";
+      rigged.style.display = atRest ? "none" : "";
+    },
+  });
+}
+
+const POINT = /(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g;
+
+/**
+ * Bends the drawn material itself. Each point of the actor's own ink, of its cut and of `polygons` moves by the sum of
+ * `amount(ms) * shape(x, y)`, so printed marks stay on their surface and lines keep their weight.
+ */
+function bendArt(stage, ctx, name, modes, polygons = []) {
+  const inner = stage.frames?.get?.(name)?.inner;
+  const own = [...(inner?.children ?? [])].filter((node) => !node.hasAttribute("data-actor") && !node.querySelector("[data-actor]"));
+  // The clip of a cut, or for the base the holes that the cuts left in it.
+  const outlines = !inner ? [] : stage.svg.querySelectorAll(`[id="${stage.uid}-cut-${name}"] polygon${name === "base" ? `, [id^="${stage.uid}-m-isl-"] polygon` : ""}`);
+  const bent = [];
+  const bind = (node, attr) => {
+    const text = node.getAttribute(attr);
+    const out = [];
+    const points = [];
+    let from = 0;
+    for (const match of text.matchAll(POINT)) {
+      const [x, y] = [Number(match[1]), Number(match[2])];
+      const reach = modes.map(({ shape }) => shape(x, y));
+      if (reach.every(([rx, ry]) => Math.abs(rx) + Math.abs(ry) < 0.002)) continue;
+      out.push(text.slice(from, match.index), match[0]);
+      points.push([out.length - 1, x, y, reach]);
+      from = match.index + match[0].length;
+    }
+    out.push(text.slice(from));
+    if (points.length) bent.push({ node, attr, text, out, points });
+  };
+  for (const node of own) {
+    for (const path of node.tagName === "path" ? [node] : node.querySelectorAll("path")) bind(path, "d");
+  }
+  for (const polygon of inner ? [...outlines, ...polygons] : []) if (polygon) bind(polygon, "points");
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const amounts = modes.map(({ amount }) => amount(ms));
+      const still = amounts.every((value) => Math.abs(value) < 1e-6);
+      for (const { node, attr, text, out, points } of bent) {
+        if (!still) {
+          for (const [i, x, y, reach] of points) {
+            let [px, py] = [x, y];
+            for (let m = 0; m < reach.length; m++) {
+              px += amounts[m] * reach[m][0];
+              py += amounts[m] * reach[m][1];
+            }
+            out[i] = `${px.toFixed(1)},${py.toFixed(1)}`;
+          }
+        }
+        node.setAttribute(attr, still ? text : out.join(""));
+      }
+    },
+  });
+}
+
+/** Bend modes that carry ink along with a part that moves by `x`, `y` and turns by `rotate` around `pivot`, `weight(x, y)` of the way. */
+function carried([px, py], { x, y, rotate }, weight) {
+  const rad = (ms) => (rotate(ms) * Math.PI) / 180;
+  const by = (shape) => (qx, qy) => {
+    const w = weight(qx, qy);
+    const [sx, sy] = shape(qx - px, qy - py);
+    return [w * sx, w * sy];
+  };
+  return [
+    { amount: x, shape: by(() => [1, 0]) },
+    { amount: y, shape: by(() => [0, 1]) },
+    { amount: (ms) => Math.cos(rad(ms)) - 1, shape: by((dx, dy) => [dx, dy]) },
+    { amount: (ms) => Math.sin(rad(ms)), shape: by((dx, dy) => [-dy, dx]) },
+  ];
+}
+
+/** The sleeve of the left hand gives way to the sheet: the wrist bends, the arm hardly moves. */
+const leftReach = (x) => 0.3 + 0.7 * smooth((x - 220) / 260);
+const leftRail = (y) => 774 - (y - 700) * 0.59;
+const rightRail = (y) => 884 - (y - 700) * 0.5;
+const isRightHand = (x, y) => smooth((x - 930 - Math.max(0, y - 675) * 0.25) / 25);
+const rightReach = (x) => 1 - 0.7 * smooth((x - 1000) / 280);
+/** The wire turns in its sockets, the shell of the clip beside it gives a little, and the right hand goes along. */
+const sprung = (x, y) => {
+  const wire = smooth((x - leftRail(y) + 95) / 75) * smooth((rightRail(y) + 70 - x) / 45) * smooth((838 - y) / 70);
+  const hand = isRightHand(x, y);
+  return wire * (1 - hand) + rightReach(x) * hand;
+};
+const upper = (y) => Math.max(0, (560 - y) / 340);
 
 export default {
   key: "ink/context",
@@ -150,409 +171,316 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "Rung 1 acts with the bold brush-pen ink plus rest-hidden wire-stem and sheet-edge continuations masked behind opaque paper/hand occluders (L-31): the right cuffed hand squeezes the hinged wire levers wide open around the clip's metal hinge lip (0–32%), the left cuffed hand sweeps the three fanned sheets (diagram, checklist, notes) along a curved gathering arc() as the outer pages fan neatly inward with staggered airy paperDrag() (22–68%), and the wire handles spring softly closed to clamp the stack while three bold ticks burst sequentially (58–92%).",
+    "Rung 1 acts with the drawn ink alone: the wire of the clip flexes in its sockets under the right hand, the left hand sweeps three separate sheets into its mouth, and the sheets flex as they gather and fan. Only hidden sheet edges are added behind the clip, the hands and the sheets in front.",
   means:
-    "Two cuffed hands gather three fanned sheets (notes, diagram, and checklist) into one bold binder clip: the right hand squeezes the hinged wire lever wide open, the left hand sweeps the fanned sheets along a curved arc into tidy alignment with airy paper drag, and the wire handle springs shut to clamp the stack as three bold ticks burst.",
+    "Three different pages slip apart until two hands gather them, slide them into one binder clip and let it bite. A small tug proves that they hold, then the thumb fans them out to be read.",
   says:
-    "Right cuffed hand squeezes the hinged wire levers wide open, left hand sweeps the three fanned sheets inward along a curved arc with staggered airy paper drag, and the wire handle springs closed to clamp the stack as three ticks burst.",
-  trigger: "hover",
-  holds: true,
+    "One hand squeezes the clip open, the other sweeps three loose pages into it; it snaps shut, passes a small tug, and the pages fan out again as one packet.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
-    "Static SVG fallback with no transforms; the three fanned sheets, both cuffed hands, and bold binder clip remain clear with motion off.",
+    "Static SVG fallback with no transforms; the three fanned sheets, both hands and the binder clip remain clear with motion off.",
   beats: [
-    {
-      at: 0,
-      label: "Right cuffed hand squeezes the hinged binder-clip wire levers wide open (+12.5 deg) around the clip rim hinge with rest-hidden wire stems (0–32%) (L-43)",
-    },
-    {
-      at: 380,
-      label: "Left cuffed hand sweeps the front diagram sheet along a curved gathering arc() while notes and checklist fan neatly inward with staggered airy paperDrag() (22–68%)",
-    },
-    {
-      at: 1020,
-      label: "Wire levers spring softly closed onto the aligned stack as the right hand relaxes its grip and three bold emphasis ticks burst sequentially (58–94%) (L-14, L-61)",
-    },
+    { at: 0, label: "Three pages, two hands, one clip" },
+    { at: 200, label: "The pages breathe apart while the right thumb finds the wire" },
+    { at: 1150, label: "The grip commits and the wire yields" },
+    { at: 1500, label: "The left hand sweeps the pages together; the written one catches, then slips home" },
+    { at: 2780, label: "The clip snaps shut and a ripple climbs all three pages" },
+    { at: 3300, label: "A small tug: the whole packet comes along" },
+    { at: 4100, label: "The thumb fans the pages out again to be read" },
+    { at: 5100, label: "Fan, wire and hands are back in the drawn pose" },
   ],
   rig: {
-    basePivot: [724, 760],
+    basePivot: [780, 835],
     actors: [
-      // Three bold emphasis ticks above the wire lever (Beat 3 sequential radial burst)
-      { name: "tick-left", islands: [13], pivot: [930, 430], layer: "front" },
-      { name: "tick-mid", islands: [7], pivot: [971, 418], layer: "front" },
-      { name: "tick-right", islands: [8], pivot: [1006, 448], layer: "front" },
+      { name: "tick-left", parent: "base", islands: [13], pivot: [930, 430], layer: "front" },
+      { name: "tick-mid", parent: "base", islands: [7], pivot: [971, 418], layer: "front" },
+      { name: "tick-right", parent: "base", islands: [8], pivot: [1006, 448], layer: "front" },
     ],
+    // The clip, its wire and the right hand stay in the base. The sheets are children of it, so a lift takes them along.
+    // Each one is put behind the ones before it.
     cuts: [
       {
-        // Back-left fanned lined-notes sheet (+ lines #4/#6 and all 9 left-edge dry-brush flecks).
-        // Generous upper sky margin [348, 266] -> [654, 162] -> [686, 294] guarantees ZERO leftover top-corner line in base!
-        name: "page-notes",
+        // The illustrated sheet, its two text lines and the left hand, whose thumb holds it
+        name: "page-diagram",
+        parent: "base",
         fromIsland: 0,
         polygon: [
-          [348, 266],
-          [654, 162],
-          [684, 294],
-          [442, 356],
-          [498, 490],
-          [440, 466],
+          [452, 360],
+          [682, 300],
+          [768, 277],
+          [773, 279],
+          [780, 300],
+          [793, 340],
+          [805, 379],
+          [811, 398],
+          [814, 409],
+          [824, 440],
+          [842, 500],
+          [856, 541],
+          [849, 552],
+          [797, 626],
+          [740, 622],
+          [619, 619],
+          [609, 640],
+          [601, 668],
+          [594, 698],
+          [589, 720],
+          [583, 742],
+          [577, 702],
+          [572, 682],
+          [546, 604],
+          [529, 562],
+          [510, 573],
+          [501, 582],
+          [509, 608],
+          [514, 626],
+          [470, 655],
+          [440, 692],
+          [240, 850],
+          [144, 850],
+          [144, 430],
+          [430, 430],
+          [446, 440],
+          [452, 454],
+          [477, 511],
+          [488, 506],
+          [503, 498],
         ],
+        // One hole for all three sheets, so no hair of ink stays between them
         baseExcludePolygon: [
-          [348, 266],
-          [654, 162],
-          [682, 292],
-          [444, 354],
-          [498, 488],
-          [442, 466],
-        ],
-        slotClip: [
-          [240, 60],
-          [1040, 60],
-          [1040, 650],
-          [594, 634],
-          [520, 710],
-          [240, 710],
+          [144, 430],
+          [430, 430],
+          [362, 275],
+          [645, 160],
+          [668, 245],
+          [680, 190],
+          [958, 245],
+          [955, 290],
+          [905, 408],
+          [890, 456],
+          [878, 498],
+          [871, 518],
+          [856, 542],
+          [849, 553],
+          [797, 627],
+          [740, 623],
+          [619, 620],
+          [609, 641],
+          [601, 669],
+          [594, 699],
+          [589, 721],
+          [583, 743],
+          [565, 712],
+          [536, 712],
+          [512, 630],
+          [470, 660],
+          [240, 860],
+          [144, 860],
         ],
         attachPaths: [
-          // Rest-hidden lower left & right borders tucked behind left-hand & page-diagram
-          { d: "M 444 466 L 546 664", strokeWidth: 14, strokeLinecap: "round" },
-          { d: "M 672 288 L 740 538", strokeWidth: 14, strokeLinecap: "round" },
+          { d: "M 849 534 L 866 594", strokeWidth: 11 },
+          { d: "M 879 634 L 896 700", strokeWidth: 11 },
+          { d: "M 586 738 L 598 790", strokeWidth: 11 },
+        ],
+        includeIslands: [1, 2, 3, 5, 20, 29, 31, 38, 41, 47],
+        pivot: [545, 600],
+        layer: "back",
+      },
+      {
+        // The right edge of the same sheet, seen between the two legs of the wire
+        name: "page-diagram-edge",
+        parent: "base",
+        fromIsland: 0,
+        polygon: [
+          [858, 590],
+          [868, 578],
+          [878, 612],
+          [887, 638],
+          [874, 638],
+        ],
+        pivot: [545, 600],
+        layer: "back",
+      },
+      {
+        // The written sheet: above the thumb and, through a slit of no width, its corner below the hand
+        name: "page-notes",
+        parent: "base",
+        fromIsland: 0,
+        maskOutFromBase: false,
+        polygon: [
+          [370, 275],
+          [645, 165],
+          [655, 195],
+          [669, 266],
+          [674, 283],
+          [682, 300],
+          [452, 360],
+          [503, 498],
+          [488, 506],
+          [510, 573],
+          [529, 562],
+          [545, 605],
+          [570, 680],
+          [576, 702],
+          [540, 706],
+          [514, 626],
+          [509, 608],
+          [501, 582],
+          [510, 573],
+          [488, 506],
+          [477, 511],
+          [452, 454],
+          [446, 440],
+        ],
+        attachPaths: [
+          { d: "M 482 506 L 513 586", strokeWidth: 11 },
+          { d: "M 679 300 L 745 535", strokeWidth: 11 },
+          { d: "M 566 687 L 640 668", strokeWidth: 10 },
         ],
         includeIslands: [4, 6, 18, 21, 26, 32, 33, 37, 43, 45, 46],
-        pivot: P_NOTES,
+        pivot: [520, 575],
         layer: "back",
       },
       {
-        // Back-right fanned checklist sheet (+ bullets #16/#17, lines #11/#12/#15, and right-edge flecks).
-        // Generous upper/right sky margin [672, 194] -> [954, 254] -> [918, 396] -> [898, 474] -> [868, 588]
-        // captures 100% of the checklist border (staying left of tick #13 at x=923, y=409) with ZERO ghost line in base!
         name: "page-checklist",
+        parent: "base",
         fromIsland: 0,
+        maskOutFromBase: false,
         polygon: [
-          [672, 194],
-          [954, 254],
-          [918, 396],
-          [898, 474],
-          [872, 556],
-          [836, 556],
-          [768, 268],
-          [670, 298],
-        ],
-        baseExcludePolygon: [
-          [672, 194],
-          [954, 254],
-          [918, 396],
-          [898, 474],
-          [872, 556],
-          [836, 556],
-          [768, 268],
-          [672, 298],
-        ],
-        slotClip: [
-          [420, 60],
-          [1080, 60],
-          [1080, 652],
-          [886, 650],
-          [602, 634],
-          [420, 634],
+          [674, 283],
+          [669, 266],
+          [680, 198],
+          [945, 250],
+          [945, 285],
+          [905, 400],
+          [890, 452],
+          [878, 495],
+          [871, 517],
+          [856, 541],
+          [844, 500],
+          [826, 440],
+          [816, 409],
+          [813, 398],
+          [807, 379],
+          [795, 340],
+          [782, 300],
+          [775, 279],
+          [768, 277],
+          [682, 300],
         ],
         attachPaths: [
-          // Rest-hidden lower right & left borders tucked behind wire lever & page-diagram
-          { d: "M 862 536 L 836 666", strokeWidth: 14, strokeLinecap: "round" },
-          { d: "M 678 286 L 620 554", strokeWidth: 14, strokeLinecap: "round" },
+          { d: "M 861 536 L 836 666", strokeWidth: 11 },
+          { d: "M 672 276 L 610 500", strokeWidth: 11 },
         ],
         includeIslands: [11, 12, 14, 15, 16, 17, 24, 25, 30],
-        pivot: P_CHECK,
+        pivot: [720, 640],
         layer: "back",
-      },
-      {
-        // Front-center diagram sheet (+ circle #5, triangle #3, lines #1/#2, fleck #41).
-        // Captures its entire top-right corner [774, 262] down to [850, 540], plus rest-hidden right-edge
-        // continuation behind WIRE_OCCLUDER and left-edge continuation behind LEFT_HAND_OCCLUDER.
-        name: "page-diagram",
-        fromIsland: 0,
-        polygon: [
-          [442, 348],
-          [774, 262],
-          [848, 536],
-          [788, 638],
-          [598, 632],
-          [584, 704],
-          [526, 706],
-          [488, 578],
-          [562, 558],
-          [560, 504],
-          [498, 488],
-        ],
-        baseExcludePolygon: [
-          [444, 348],
-          [774, 262],
-          [848, 536],
-          [888, 638],
-          [788, 636],
-          [598, 630],
-          [582, 702],
-          [526, 706],
-          [490, 578],
-          [562, 558],
-          [560, 504],
-          [498, 488],
-        ],
-        slotClip: [
-          [260, 80],
-          [1040, 80],
-          [1040, 650],
-          [892, 650],
-          [600, 634],
-          [570, 728],
-          [260, 728],
-        ],
-        attachPaths: [
-          // Rest-hidden right border segment behind the wire leg (revealed cleanly when wire lever opens)
-          { d: "M 838 512 L 882 652", strokeWidth: 13.5, strokeLinecap: "round" },
-          // Rest-hidden left border segment behind the left hand's gripping thumb
-          { d: "M 484 472 L 516 594", strokeWidth: 14, strokeLinecap: "round" },
-        ],
-        includeIslands: [1, 2, 3, 5, 41],
-        pivot: P_DIAG,
-        layer: "back",
-      },
-      {
-        // Left cuffed hand sweeping the front diagram sheet along a curved gathering arc() into the clip jaws.
-        name: "left-hand",
-        fromIsland: 0,
-        polygon: [
-          [144, 442],
-          [440, 442],
-          [444, 466],
-          [506, 492],
-          [568, 506],
-          [568, 560],
-          [492, 588],
-          [512, 656],
-          [440, 678],
-          [240, 850],
-          [144, 850],
-        ],
-        baseExcludePolygon: [
-          [144, 442],
-          [440, 442],
-          [442, 466],
-          [506, 492],
-          [566, 506],
-          [566, 560],
-          [490, 586],
-          [510, 656],
-          [440, 678],
-          [240, 850],
-          [144, 850],
-        ],
-        includeIslands: [20, 29, 31, 38, 47],
-        pivot: P_LEFT_GRIP,
-        layer: "front",
-      },
-      {
-        // Hinged U-shaped binder clip wire levers pivoting on the clip's top metal hinge lip at P_LEVER=[860, 650].
-        // Exact pixel-scanned boundaries capture BOTH wire legs cleanly (left=[792..834], right=[898..950])
-        // with matched-slope double-line rest-hidden stems tucked behind the stationary clip-rim slotClip!
-        name: "wire-lever",
-        fromIsland: 0,
-        polygon: [
-          [788, 642],
-          [870, 480],
-          [988, 480],
-          [988, 534],
-          [934, 540],
-          [928, 608],
-          [950, 652],
-          [894, 650],
-          [904, 594],
-          [924, 532],
-          [894, 536],
-          [834, 644],
-        ],
-        baseExcludePolygon: [
-          [790, 640],
-          [870, 480],
-          [988, 480],
-          [988, 532],
-          [934, 538],
-          [928, 608],
-          [948, 650],
-          [894, 648],
-          [904, 594],
-          [924, 532],
-          [894, 536],
-          [834, 642],
-        ],
-        slotClip: [
-          [600, 320],
-          [1080, 320],
-          [1080, 654],
-          [952, 652],
-          [788, 642],
-          [600, 634],
-        ],
-        attachPaths: [
-          // Matched-slope rest-hidden double-line left wire stem (-0.93 dx/dy) tucked below clip top lip
-          { d: "M 796 638 L 748 690", strokeWidth: 10, strokeLinecap: "round" },
-          { d: "M 822 640 L 774 692", strokeWidth: 10, strokeLinecap: "round" },
-          // Matched-slope rest-hidden double-line right wire stem (-0.53 dx/dy) tucked below clip top lip
-          { d: "M 908 646 L 878 702", strokeWidth: 10, strokeLinecap: "round" },
-          { d: "M 936 648 L 906 704", strokeWidth: 10, strokeLinecap: "round" },
-        ],
-        pivot: P_LEVER,
-        layer: "front",
-      },
-      {
-        // Right cuffed hand pinching the wire lever arch at P_GRIP=[956, 566].
-        name: "right-hand",
-        fromIsland: 0,
-        polygon: [
-          [932, 534],
-          [990, 514],
-          [1308, 514],
-          [1308, 916],
-          [1120, 916],
-          [948, 672],
-          [928, 606],
-        ],
-        baseExcludePolygon: [
-          [934, 536],
-          [990, 514],
-          [1308, 514],
-          [1308, 916],
-          [1120, 916],
-          [950, 672],
-          [930, 606],
-        ],
-        includeIslands: [9, 22, 23],
-        pivot: P_GRIP,
-        layer: "front",
       },
     ],
     extras: [],
   },
   animate(stage, ctx) {
-    // Beat 1 (0–28%, 0..480ms): Right cuffed hand squeezes the hinged wire levers smoothly wide open (+13 deg),
-    // holds them open until ALL 3 sheets finish seating (1210ms + 60ms seating dwell), then springs closed
-    // (1270..1650ms) so paper never passes through already-closed jaws.
-    const leverOpen = sum(
-      go(1, { at: 0, dur: 480, ease: "inOut" }),
-      go(-0.92, { at: 1270, spring: SPRINGS.tactile, within: 380 })
-    );
-    const leverDeg = (ms) => 13.0 * leverOpen(ms);
-    const leverTrack = { x: () => 0, y: () => 0, rotate: leverDeg };
-    ctx.track("wire-lever", leverTrack, DURATION);
+    restUncut(stage, ctx);
 
-    // Right cuffed hand stays locked onto the moving wire arch at P_GRIP with a natural tactile pinch squeeze
-    const gripRide = ridePoint(P_GRIP, P_LEVER, () => 0, () => 0, leverDeg);
-    ctx.track(
-      "right-hand",
-      {
-        x: gripRide.x,
-        y: gripRide.y,
-        rotate: (ms) => leverDeg(ms) * 0.82 - 3.2 * leverOpen(ms),
-      },
-      DURATION
-    );
-
-    // Beat 2a (18–59%, 320..1040ms): Front-center diagram sheet sweeps along a smooth curved gathering arc
-    // clockwise (+12.5 deg) & seats cleanly (+24, +34) inside the open binder clip jaws before clamping.
-    const diagArc = arc(24, 34, { bow: -14, at: 320, dur: 720, ease: "inOut" });
-    const diagRot = paperDrag(12.5, {
-      dragDeg: -4.8,
-      at: 320,
-      dur: 840,
-      spring: SPRINGS.poised,
-      flutterAmp: 1.4,
-      flutterPeriod: 360,
+    // The tug lifts everything. A little of the bite goes through the clip first.
+    drive(ctx, "base", {
+      x: flow([[0, 0], [2780, 0], [3800, 5], [4900, 0]]),
+      y: flow([[0, 0], [2740, 0], [2880, 9], [3180, 3], [3780, -42], [4320, -6], [4620, 2], [4980, 0]]),
+      rotate: flow([[0, 0], [2760, 0], [2900, 0.6], [3780, -2.8], [4420, 0.7], [4980, 0]]),
     });
-    const diagTrack = { x: diagArc.x, y: diagArc.y, rotate: diagRot };
-    ctx.track("page-diagram", diagTrack, DURATION);
 
-    // Left cuffed hand sweeps along the exact coupled gathering arc of `page-diagram`'s left grip
-    // with organic wrist follow-through.
-    const leftGripRide = ridePoint(P_LEFT_GRIP, P_DIAG, diagArc.x, diagArc.y, diagRot);
-    const leftHandTrack = {
-      x: leftGripRide.x,
-      y: leftGripRide.y,
-      rotate: sum(
-        (ms) => diagRot(ms) * 0.52,
-        wave({ amp: 0.7, period: 580, at: 960, dur: 520, fadeIn: 120, fadeOut: 260 })
-      ),
+    // Slow against the spring, held while the pages go in, and gone in 100 ms.
+    const squeeze = {
+      x: flow([[0, 0], [460, 7], [1000, 3], [5000, 0]]),
+      y: flow([[0, 0], [460, 5], [1000, 2], [5000, 0]]),
+      rotate: flow([[0, 0], [440, -1.6], [1220, 8.5], [2000, 9.6], [2700, 9.2], [2810, -2.6], [2950, 1.9], [3110, -0.8], [3300, 0], [3780, -2], [4400, 0.6], [5000, 0]]),
     };
-    ctx.track("left-hand", leftHandTrack, DURATION);
-
-    // Beat 2b (22–64%, 390..1130ms): Back-left lined notes sheet fans inward CW (+20.5 deg)
-    // and seats completely inside the open jaws before lever closure.
-    const notesArc = arc(32, 44, { bow: -13, at: 390, dur: 740, ease: "inOut" });
-    const notesRot = paperDrag(20.5, {
-      dragDeg: -6.2,
-      at: 390,
-      dur: 840,
-      spring: SPRINGS.poised,
-      flutterAmp: 1.7,
-      flutterPeriod: 380,
-    });
-    const notesTrack = { x: notesArc.x, y: notesArc.y, rotate: notesRot };
-    ctx.track("page-notes", notesTrack, DURATION);
-
-    // Beat 2c (26–69%, 460..1210ms): Back-right checklist sheet fans inward CCW (-15 deg)
-    // and completes seating 60ms before the wire levers clamp shut at 1270ms.
-    const checkArc = arc(-26, 42, { bow: -12, at: 460, dur: 750, ease: "inOut" });
-    const checkRot = paperDrag(-15.0, {
-      dragDeg: 5.4,
-      at: 460,
-      dur: 820,
-      spring: SPRINGS.poised,
-      flutterAmp: 1.6,
-      flutterPeriod: 400,
-    });
-    ctx.track("page-checklist", { x: checkArc.x, y: checkArc.y, rotate: checkRot }, DURATION);
-
-    // Mount dynamic theme-agnostic opaque masks so front sheets, notes sheet, left hand, and wire loop cleanly occlude layers behind them
-    const notesMasks = wrapActorWithMask(stage, "page-notes", [
-      { pivot: P_DIAG, polygon: DIAG_OCCLUDER },
-      { pivot: P_LEFT_GRIP, polygon: LEFT_HAND_OCCLUDER },
-    ]);
-    if (notesMasks.length === 2) {
-      ctx.track(notesMasks[0], diagTrack, DURATION);
-      ctx.track(notesMasks[1], leftHandTrack, DURATION);
-    }
-
-    const checkMasks = wrapActorWithMask(stage, "page-checklist", [
-      { pivot: P_DIAG, polygon: DIAG_OCCLUDER },
-      { pivot: P_NOTES, polygon: NOTES_OCCLUDER },
-      { pivot: P_LEVER, polygon: WIRE_OCCLUDER },
-    ]);
-    if (checkMasks.length === 3) {
-      ctx.track(checkMasks[0], diagTrack, DURATION);
-      ctx.track(checkMasks[1], notesTrack, DURATION);
-      ctx.track(checkMasks[2], leverTrack, DURATION);
-    }
-
-    const diagMasks = wrapActorWithMask(stage, "page-diagram", [
-      { pivot: P_LEFT_GRIP, polygon: LEFT_HAND_OCCLUDER },
-      { pivot: P_LEVER, polygon: WIRE_OCCLUDER },
-    ]);
-    if (diagMasks.length === 2) {
-      ctx.track(diagMasks[0], leftHandTrack, DURATION);
-      ctx.track(diagMasks[1], leverTrack, DURATION);
-    }
-
-    // Beat 3 (74–94%, 1300..1650ms): Three restrained confirmation ticks breathe gently outward
-    // (~14u, <=3 deg, steady opacity: 1) as the wire levers clamp shut onto the seated stack.
-    const tickSpecs = [
-      { name: "tick-left", at: 1300, dx: -5, dy: -14, rot: -3 },
-      { name: "tick-mid", at: 1350, dx: 5, dy: -15, rot: 2 },
-      { name: "tick-right", at: 1400, dx: 14, dy: -7, rot: 3 },
+    // The cuff arrives 80 ms after the wrist.
+    const cuff = flow([[0, 0], [560, -5], [1300, 12], [2700, 9], [2900, -13], [3140, 5], [3860, 9], [4500, -3], [5080, 0]]);
+    const clip = [
+      ...carried(SOCKET, squeeze, sprung),
+      { amount: cuff, shape: (x, y) => [0, smooth((x - 1040) / 140) * isRightHand(x, y)] },
     ];
-    for (const tk of tickSpecs) {
-      ctx.track(
-        tk.name,
-        tickBreath({ dx: tk.dx, dy: tk.dy, rotate: tk.rot, at: tk.at, dur: 300, ease: "inOut" }),
-        DURATION
-      );
+
+    const diagram = {
+      x: flow([[0, 0], [540, -9], [1150, -6], [2060, 24], [2440, 20], [2800, 29], [3720, 26], [4460, 2], [5100, 0]]),
+      y: flow([[0, 0], [540, -17], [1180, -13], [2060, 20], [2440, 15], [2800, 34], [3720, 32], [4500, 2], [5100, 0]]),
+      rotate: flow([[0, 0], [540, -4.5], [1180, -2.6], [2060, 12], [2440, 9.6], [2800, 14], [3720, 12.4], [4420, 0.6], [4740, -1.4], [5100, 0]]),
+    };
+    // 130 ms behind the front sheet. It catches once, and a small roll of the wrist frees it.
+    const notes = {
+      x: flow([[0, 0], [640, -13], [1280, -8], [2180, 21], [2460, 12], [2790, 33], [3800, 29], [4540, 0], [5100, 0]]),
+      y: flow([[0, 0], [640, -19], [1280, -14], [2180, 14], [2460, 3], [2790, 36], [3800, 34], [4560, 1], [5100, 0]]),
+      rotate: flow([[0, 0], [620, -8], [1280, -5], [2180, 15], [2460, 9.5], [2790, 21], [3260, 19.5], [3800, 17.5], [4460, -3.4], [4820, 1.2], [5100, 0]]),
+    };
+    // 90 ms behind it, from the other side
+    const checklist = {
+      x: flow([[0, 0], [590, 13], [1240, 8], [2140, -18], [2790, -27], [3780, -24], [4480, 3], [5100, 0]]),
+      y: flow([[0, 0], [590, -14], [1240, -10], [2140, 22], [2790, 40], [3780, 37], [4520, 1], [5100, 0]]),
+      rotate: flow([[0, 0], [590, 8], [1240, 5], [2140, -10], [2790, -14], [3780, -12.4], [4420, 3.4], [4780, -1.2], [5100, 0]]),
+    };
+
+    // Thin paper: the free tops trail each sweep, and the bite sends one ripple up through all three.
+    const paper = (late) => [
+      {
+        amount: flow([[0, 0], [380 + late, 13], [900 + late, -7], [1650 + late, -21], [2300 + late, 9], [2700 + late, -4], [3340 + late, 0], [4140 + late, 21], [4620 + late, -7], [5110, 0]]),
+        shape: (_x, y) => [upper(y) ** 2, 0],
+      },
+      {
+        amount: (ms) => loopWave(ms, { amp: 7, cycles: 3, at: 2790 + late / 2, dur: 1050, fadeIn: 90, fadeOut: 800 }),
+        shape: (_x, y) => [upper(y) * Math.cos(y / 42), 0],
+      },
+      {
+        amount: (ms) => loopWave(ms, { amp: 7, cycles: 3, phase: Math.PI / 2, at: 2790 + late / 2, dur: 1050, fadeIn: 90, fadeOut: 800 }),
+        shape: (_x, y) => [upper(y) * Math.sin(y / 42), 0],
+      },
+    ];
+    // The back of the hand ends at the edge of the written sheet and stays with it.
+    const atSheet = (x, y) => smooth((x - 388) / 60) * smooth((470 - x) / 14) * smooth((492 - y) / 30) * smooth((y - 422) / 14);
+    const front = [
+      ...carried(DIAGRAM_GRIP, diagram, (x, y) => leftReach(x) * (1 - atSheet(x, y))),
+      ...carried(NOTES_GRIP, notes, atSheet),
+      ...paper(0),
+    ];
+    const written = [...carried(NOTES_GRIP, notes, () => 1), ...paper(130)];
+    const listed = [...carried(CHECK_GRIP, checklist, () => 1), ...paper(90)];
+
+    /** One mask with several holes. Each hole bends with the part that it stands for. */
+    const hide = (name, sheets, shapes) => {
+      const [first, ...others] = shapes;
+      const poly = mountOccluder(stage, { name, targets: sheets.map((actor) => ({ actor })), pivot: null, polygon: first })?.poly;
+      if (!poly) return [];
+      const more = others.map((points) => {
+        const hole = poly.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        hole.setAttribute("fill", "#000000");
+        hole.setAttribute("points", points.map(([x, y]) => `${x},${y}`).join(" "));
+        poly.parentNode.append(hole);
+        return hole;
+      });
+      return [poly, ...more];
+    };
+    const [overNotes, thumb] = hide("over-notes", ["page-notes"], [DIAGRAM_OCCLUDER, THUMB_OCCLUDER]);
+    const [overList, overListToo] = hide("over-list", ["page-checklist"], [DIAGRAM_OCCLUDER, NOTES_OCCLUDER]);
+    const clipHoles = hide("clip", ["page-diagram", "page-diagram-edge", "page-notes", "page-checklist"], [CLIP_OCCLUDER, WIRE_OCCLUDER, HAND_OCCLUDER]);
+
+    bendArt(stage, ctx, "base", clip, clipHoles);
+    bendArt(stage, ctx, "page-diagram", front, [overNotes, thumb, overList]);
+    bendArt(stage, ctx, "page-diagram-edge", front);
+    bendArt(stage, ctx, "page-notes", written, [overListToo]);
+    bendArt(stage, ctx, "page-checklist", listed);
+
+    // The accents draw in toward the coming contact and jump out with the snap.
+    const accents = [
+      { name: "tick-left", at: 2800, dx: -9, dy: -22 },
+      { name: "tick-mid", at: 2850, dx: 8, dy: -25 },
+      { name: "tick-right", at: 2900, dx: 23, dy: -14 },
+    ];
+    for (const { name, at, dx, dy } of accents) {
+      const burst = flow([[0, 0], [480, 0.25], [1300, -0.35], [at - 60, -0.45], [at + 170, 1.1], [at + 700, 0.7], [at + 1500, 0]]);
+      drive(ctx, name, { x: (ms) => dx * burst(ms), y: (ms) => dy * burst(ms) });
     }
   },
 };

@@ -1,33 +1,18 @@
-import {
-  SPRINGS,
-  clamp01,
-  smooth,
-  settle,
-  swing,
-  go,
-} from "../../../../animation/engine/physics.mjs";
+import { ZERO, invXformPt, loopWave, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
+import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1160;
+const DURATION = 4760;
 
-// Poised balance pivot at the base of the upright wire paperclip behind the sheet
+// The foot of the wire paperclip, behind the top edge of the sheet
 const BODY_PIVOT = [865, 595];
-// Balanced geometric pivot centered between both gripping hands on the billowing drafted sheet
+// Between the two gripping hands
 const SHEET_PIVOT = [850, 620];
-// Paperclip shoulder roots where the curved left and right arms branch from the outer wire loops
-const LEFT_SHOULDER = [815, 378];
-const RIGHT_SHOULDER = [996, 434];
-// Wrist anchor points where the arms join the gripping hands on `sheet-and-hands` (cleanly above the right bow loop)
 const LEFT_WRIST = [642, 472];
 const RIGHT_WRIST = [1074, 512];
-// Wrist knot exit pivot for the free-hanging curled ribbon/string tail (child of `sheet-and-hands`)
+// Where the curled ribbon leaves the right wrist
 const RIBBON_PIVOT = [1088, 603];
 
-let maskUid = 0;
-
-// Exact interior silhouette of the billowing drafted sheet (hugging strictly inside its bold brush
-// border strokes). Locked 1:1 to `sheet-and-hands` around SHEET_PIVOT so as the sheet hoists upward
-// and billows with paperDrag, the upright paperclip torso stays 100% occluded behind the opaque paper.
+// Inside the border strokes of the sheet. It moves and bends with the sheet, so the paperclip stays behind opaque paper.
 const SHEET_OCCLUDER = [
   [542, 496],
   [602, 536],
@@ -52,8 +37,7 @@ const SHEET_OCCLUDER = [
   [445, 558],
 ];
 
-// Hollow interior of the upright paperclip torso (static parent-local mask in `base` rest coords)
-// so rest-hidden shoulder `attachPaths` of the articulated arms stay cleanly masked inside the torso.
+// The hollow of the paperclip, which hides the shoulder ends of both arms
 const TORSO_INTERIOR_OCCLUDER = [
   [828, 175],
   [995, 175],
@@ -63,153 +47,136 @@ const TORSO_INTERIOR_OCCLUDER = [
   [818, 385],
 ];
 
-/** Exact rigid-body transform of point `pt` rotated by `deg` around `pivot` and translated by `(tx, ty)`. */
-function xformPt(pt, pivot, tx, ty, deg) {
-  const rad = (deg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  const dx = pt[0] - pivot[0];
-  const dy = pt[1] - pivot[1];
-  return [pivot[0] + tx + dx * c - dy * s, pivot[1] + ty + dx * s + dy * c];
+/** Poses joined by quintic curves: a pose that the motion only passes keeps its speed, and speed and acceleration never jump. */
+function flow(poses) {
+  const last = poses.length - 1;
+  const slope = (i) => (poses[i + 1][1] - poses[i][1]) / (poses[i + 1][0] - poses[i][0]);
+  const speeds = poses.map((_, i) => {
+    if (i === 0 || i === last) return 0;
+    const [a, b] = [slope(i - 1), slope(i)];
+    return a * b > 0 ? (2 * a * b) / (a + b) : 0;
+  });
+  return (ms) => {
+    if (ms <= poses[0][0]) return poses[0][1];
+    if (ms >= poses[last][0]) return poses[last][1];
+    const i = poses.findIndex(([at]) => at > ms) - 1;
+    const span = poses[i + 1][0] - poses[i][0];
+    const u = (ms - poses[i][0]) / span;
+    const s = u * u * u * (u * (u * 6 - 15) + 10);
+    const leave = u - u ** 3 * (6 - 8 * u + 3 * u * u);
+    const arrive = -(u ** 3) * (4 - 7 * u + 3 * u * u);
+    return poses[i][1] + (poses[i + 1][1] - poses[i][1]) * s + span * (speeds[i] * leave + speeds[i + 1] * arrive);
+  };
 }
 
-/** Inverse rigid-body transform bringing world point `wPt` into a parent actor's local coordinate frame. */
-function invXformPt(wPt, pivot, tx, ty, deg) {
-  const rad = (-deg * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  const dx = wPt[0] - pivot[0] - tx;
-  const dy = wPt[1] - pivot[1] - ty;
-  return [pivot[0] + dx * c - dy * s, pivot[1] + dx * s + dy * c];
+/** Moves a whole actor, or the mover of an occluder. It is drawn in one layer with the rest, so at rest it is the drawing to the pixel. */
+function drive(ctx, target, { x = ZERO, y = ZERO, rotate = ZERO }) {
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const node = typeof target === "string" ? ctx.actor(target) : target;
+      const move = [x(ms), y(ms), rotate(ms)];
+      if (move.every((value) => Math.abs(value) < 1e-6)) node?.removeAttribute("transform");
+      else node?.setAttribute("transform", `translate(${move[0].toFixed(2)} ${move[1].toFixed(2)}) rotate(${move[2].toFixed(3)})`);
+    },
+  });
 }
+
+/** At both ends of the loop the stage shows the drawing uncut: no edge of a cut or a mask is left in the picture at rest. */
+function restUncut(stage, ctx) {
+  const rigged = stage.layers?.base?.parentNode;
+  if (!rigged) return;
+  const islands = new Map();
+  for (const path of rigged.querySelectorAll("path[data-island]")) islands.set(path.getAttribute("data-island"), path.getAttribute("d"));
+  const drawing = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
+  drawing.setAttribute("fill", "currentColor");
+  drawing.setAttribute("fill-rule", "evenodd");
+  drawing.setAttribute("d", [...islands.values()].join(" "));
+  stage.svg.append(drawing);
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const atRest = ms <= 0 || ms >= DURATION;
+      drawing.style.display = atRest ? "" : "none";
+      rigged.style.display = atRest ? "none" : "";
+    },
+  });
+}
+
+const POINT = /(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g;
 
 /**
- * Analytic 2D arm-tracking solver for a curved arm mounted under `parent: "base"` at `shoulder`.
- * Rotates the arm to aim dead-center into `wrist` (riding `sheet-and-hands`) on every millisecond
- * and absorbs tiny length deltas along the arm axis inside the hollow paperclip shoulder under
- * `TORSO_INTERIOR_OCCLUDER` -> 0.000 px wrist drift and 0.00% rest delta.
+ * Bends the drawn material itself. Each point of the actor's own ink, of its cut and of `polygons` moves by the sum of
+ * `amount(ms) * shape(x, y)`, so printed marks stay on their surface and lines keep their weight.
  */
-function buildArmIkTracks(shoulder, wrist, bodyX, bodyY, bodyDeg, sheetX, sheetY, sheetDeg) {
-  const v0x = wrist[0] - shoulder[0];
-  const v0y = wrist[1] - shoulder[1];
-  const L0 = Math.hypot(v0x, v0y) || 1;
-  const a0 = Math.atan2(v0y, v0x);
-
-  const solve = (ms) => {
-    if (ms <= 0) return { x: 0, y: 0, deg: 0 };
-    const wWorld = xformPt(wrist, SHEET_PIVOT, sheetX(ms), sheetY(ms), sheetDeg(ms));
-    const wLocal = invXformPt(wWorld, BODY_PIVOT, bodyX(ms), bodyY(ms), bodyDeg(ms));
-    const v1x = wLocal[0] - shoulder[0];
-    const v1y = wLocal[1] - shoulder[1];
-    const L1 = Math.hypot(v1x, v1y) || 1;
-    const a1 = Math.atan2(v1y, v1x);
-    let dRad = a1 - a0;
-    while (dRad > Math.PI) dRad -= 2 * Math.PI;
-    while (dRad < -Math.PI) dRad += 2 * Math.PI;
-    const dl = L1 - L0;
-    return {
-      x: (v1x / L1) * dl,
-      y: (v1y / L1) * dl,
-      deg: (dRad * 180) / Math.PI,
-    };
-  };
-
-  return {
-    x: (ms) => solve(ms).x,
-    y: (ms) => solve(ms).y,
-    rotate: (ms) => solve(ms).deg,
-  };
-}
-
-/** Mounts dynamic sheet silhouette occlusion over `base` and static parent-local torso occlusion over articulated shoulders. */
-function mountOcclusions(stage) {
-  const defs = stage.svg?.querySelector?.("defs");
-  const doc = stage.svg?.ownerDocument;
-  const baseMover = stage.actors.get("base");
-  const baseLayer = baseMover?.parentElement?.parentElement;
-  if (!defs || !doc || !baseLayer) return { sheetOccMover: null };
-
-  const buildMovingMask = (prefix, pivot, polygon) => {
-    const id = `oi-art-${prefix}-${++maskUid}`;
-    const mask = doc.createElementNS(SVG_NS, "mask");
-    mask.setAttribute("id", id);
-    mask.setAttribute("maskUnits", "userSpaceOnUse");
-    mask.setAttribute("x", "0");
-    mask.setAttribute("y", "0");
-    mask.setAttribute("width", String(stage.width));
-    mask.setAttribute("height", String(stage.height));
-
-    const bg = doc.createElementNS(SVG_NS, "rect");
-    bg.setAttribute("x", "0");
-    bg.setAttribute("y", "0");
-    bg.setAttribute("width", String(stage.width));
-    bg.setAttribute("height", String(stage.height));
-    bg.setAttribute("fill", "#ffffff");
-    mask.append(bg);
-
-    const outer = doc.createElementNS(SVG_NS, "g");
-    outer.setAttribute("transform", `translate(${pivot[0]}, ${pivot[1]})`);
-    const mover = doc.createElementNS(SVG_NS, "g");
-    if (mover?.style) mover.style.transformOrigin = "0px 0px";
-    const inner = doc.createElementNS(SVG_NS, "g");
-    inner.setAttribute("transform", `translate(${-pivot[0]}, ${-pivot[1]})`);
-
-    const poly = doc.createElementNS(SVG_NS, "polygon");
-    poly.setAttribute("points", polygon.map(([x, y]) => `${x},${y}`).join(" "));
-    poly.setAttribute("fill", "#000000");
-
-    inner.append(poly);
-    mover.append(inner);
-    outer.append(mover);
-    mask.append(outer);
-    defs.append(mask);
-    return { id, mover };
-  };
-
-  const buildStaticMask = (prefix, polygon) => {
-    const id = `oi-art-${prefix}-${++maskUid}`;
-    const mask = doc.createElementNS(SVG_NS, "mask");
-    mask.setAttribute("id", id);
-    mask.setAttribute("maskUnits", "userSpaceOnUse");
-    mask.setAttribute("x", "0");
-    mask.setAttribute("y", "0");
-    mask.setAttribute("width", String(stage.width));
-    mask.setAttribute("height", String(stage.height));
-
-    const bg = doc.createElementNS(SVG_NS, "rect");
-    bg.setAttribute("x", "0");
-    bg.setAttribute("y", "0");
-    bg.setAttribute("width", String(stage.width));
-    bg.setAttribute("height", String(stage.height));
-    bg.setAttribute("fill", "#ffffff");
-    mask.append(bg);
-
-    const poly = doc.createElementNS(SVG_NS, "polygon");
-    poly.setAttribute("points", polygon.map(([x, y]) => `${x},${y}`).join(" "));
-    poly.setAttribute("fill", "#000000");
-    mask.append(poly);
-    defs.append(mask);
-    return { id };
-  };
-
-  const sheetMask = buildMovingMask("sheet-occ", SHEET_PIVOT, SHEET_OCCLUDER);
-  baseLayer.setAttribute("mask", `url(#${sheetMask.id})`);
-
-  // Static parent-local mask: `left-arm` and `right-arm` already live inside `baseWrap.inner`,
-  // so `userSpaceOnUse` automatically moves 1:1 with `base` without double-transforming.
-  const torsoMask = buildStaticMask("torso-occ", TORSO_INTERIOR_OCCLUDER);
-  for (const name of ["left-arm", "right-arm"]) {
-    const outer = stage.actors.get(name)?.parentElement;
-    if (outer?.parentElement) {
-      const holder = doc.createElementNS(SVG_NS, "g");
-      holder.setAttribute("mask", `url(#${torsoMask.id})`);
-      outer.parentElement.insertBefore(holder, outer);
-      holder.append(outer);
+function bendArt(stage, ctx, name, modes, polygons = []) {
+  const inner = stage.frames?.get?.(name)?.inner;
+  const own = [...(inner?.children ?? [])].filter((node) => !node.hasAttribute("data-actor") && !node.querySelector("[data-actor]"));
+  // The clip of a cut, or for the base the holes that the cuts left in it.
+  const outlines = !inner ? [] : stage.svg.querySelectorAll(`[id="${stage.uid}-cut-${name}"] polygon${name === "base" ? `, [id^="${stage.uid}-m-isl-"] polygon` : ""}`);
+  const bent = [];
+  const bind = (node, attr) => {
+    const text = node.getAttribute(attr);
+    const out = [];
+    const points = [];
+    let from = 0;
+    for (const match of text.matchAll(POINT)) {
+      const [x, y] = [Number(match[1]), Number(match[2])];
+      const reach = modes.map(({ shape }) => shape(x, y));
+      if (reach.every(([rx, ry]) => Math.abs(rx) + Math.abs(ry) < 0.002)) continue;
+      out.push(text.slice(from, match.index), match[0]);
+      points.push([out.length - 1, x, y, reach]);
+      from = match.index + match[0].length;
     }
+    out.push(text.slice(from));
+    if (points.length) bent.push({ node, attr, text, out, points });
+  };
+  for (const node of own) {
+    for (const path of node.tagName === "path" ? [node] : node.querySelectorAll("path")) bind(path, "d");
   }
-
-  return { sheetOccMover: sheetMask.mover };
+  for (const polygon of inner ? [...outlines, ...polygons] : []) if (polygon) bind(polygon, "points");
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const amounts = modes.map(({ amount }) => amount(ms));
+      const still = amounts.every((value) => Math.abs(value) < 1e-6);
+      for (const { node, attr, text, out, points } of bent) {
+        if (!still) {
+          for (const [i, x, y, reach] of points) {
+            let [px, py] = [x, y];
+            for (let m = 0; m < reach.length; m++) {
+              px += amounts[m] * reach[m][0];
+              py += amounts[m] * reach[m][1];
+            }
+            out[i] = `${px.toFixed(1)},${py.toFixed(1)}`;
+          }
+        }
+        node.setAttribute(attr, still ? text : out.join(""));
+      }
+    },
+  });
 }
+
+/** Bend modes that carry ink along with a part that moves by `x`, `y` and turns by `rotate` around `pivot`, `weight(x, y)` of the way. */
+function carried([px, py], { x, y, rotate }, weight) {
+  const rad = (ms) => (rotate(ms) * Math.PI) / 180;
+  const by = (shape) => (qx, qy) => {
+    const w = weight(qx, qy);
+    const [sx, sy] = shape(qx - px, qy - py);
+    return [w * sx, w * sy];
+  };
+  return [
+    { amount: x, shape: by(() => [1, 0]) },
+    { amount: y, shape: by(() => [0, 1]) },
+    { amount: (ms) => Math.cos(rad(ms)) - 1, shape: by((dx, dy) => [dx, dy]) },
+    { amount: (ms) => Math.sin(rad(ms)), shape: by((dx, dy) => [-dy, dx]) },
+  ];
+}
+
+/** Distance of a page point below the line through both grips, and its place along that line from left to right. */
+const pageCoords = (x, y) => [(x - 595) * -0.273 + (y - 500) * 0.962, (x - 595) * 0.962 + (y - 500) * 0.273];
+/** 0 at the grips, 1 at the free lower edge. */
+const slack = (x, y) => smooth((pageCoords(x, y)[0] - 48) / 330);
+/** 1 at the free left corner, 0 at the lower right one. */
+const towardCorner = (x, y) => smooth((330 - pageCoords(x, y)[1]) / 700);
+const RIPPLE = (2 * Math.PI) / 560;
 
 export default {
   key: "ink/artifacts",
@@ -221,33 +188,25 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "Rung 1 acts with the illustration's bold brush-pen ink and a clean hierarchical rig: the upright wire paperclip and its IK-locked curved arms lift and present the drafted sheet (with all six printed diagram and line islands locked rigidly to the paper) along one smooth critically-damped curved upward arc, the sheet catches a single whisper-gentle air-settle tilt into a balanced showcase hold, the curled wrist ribbon finishes with one calm trailing pendulum settle, and the four hand ticks breathe softly outward at steady opacity.",
+    "Rung 1 acts with the drawn ink alone: the sheet bends between two fixed grips, the wire paperclip leans into the load on two arms that follow their wrists, and the ribbon and the four ticks answer late. Only hidden wire and shoulder ends are added behind the opaque paper and torso.",
   means:
-    "An upright wire paperclip holding a billowing drafted sheet with a framed circle-and-triangle diagram on the left, three drafted lines on the right, four hand ticks, and a curled ribbon tied at its right wrist: it lifts the drafted sheet smoothly into a calm, poised showcase hold as the paper settles softly and the wrist ribbon trails to rest.",
+    "A breath of air lifts the free corner of a drafted sheet. The paperclip leans in, takes the load with one hand and then the other, and presses the picture and its three lines flat again.",
   says:
-    "Upright wire paperclip lifts the drafted sheet along one smooth critically-damped curved arc into a poised, balanced showcase hold, with a single whisper-gentle air-settle tilt, one calm trailing pendulum settle on the curled wrist ribbon, and a subtle outward breath on the four hand ticks.",
-  trigger: "hover",
-  holds: true,
+    "A breath of air billows the loose corner of the page; the paperclip leans in, catches it hand after hand and smooths the idea flat again.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
-    "Static SVG fallback with no transforms; the upright wire paperclip, billowing drafted sheet with geometric diagram and lines, curled wrist ribbon, and motion ticks stay clear with motion off.",
+    "Static SVG fallback with no transforms; the upright wire paperclip, drafted sheet with its diagram and lines, wrist ribbon and ticks stay clear with motion off.",
   beats: [
-    {
-      at: 0,
-      label: "Upright wire paperclip rises cleanly along its wire axis as IK-locked arms lift the drafted sheet along one critically-damped curved upward arc",
-    },
-    {
-      at: 60,
-      label: "Curled wrist ribbon trails into one soft, calm damped pendulum follow-through",
-    },
-    {
-      at: 260,
-      label: "Four hand-inked ticks breathe softly outward together at steady full opacity",
-    },
-    {
-      at: 980,
-      label: "Sheet and paperclip arrive cleanly in a poised, balanced showcase hold as the wrist ribbon settles completely still",
-    },
+    { at: 0, label: "The paperclip holds the drafted sheet in both hands" },
+    { at: 280, label: "The free left corner peels up and its edge follows with a small ripple" },
+    { at: 1360, label: "The page banks into a sail; the paperclip notices and leans toward the load" },
+    { at: 2130, label: "Widest billow: the left grip takes the load and the wire bows over it" },
+    { at: 2860, label: "The right hand braces and a flattening wave runs under picture and writing" },
+    { at: 3680, label: "A small answering flutter; the wire crown and the ribbon finish late" },
+    { at: 4640, label: "Page, wire and hands are back in the drawn pose" },
   ],
   rig: {
     basePivot: BODY_PIVOT,
@@ -272,7 +231,7 @@ export default {
           [812, 355],
           [816, 404],
           [750, 468],
-          [642, 484],
+          [642, 497],
         ],
         baseExcludePolygon: [
           [642, 456],
@@ -280,13 +239,13 @@ export default {
           [805, 360],
           [803, 405],
           [750, 468],
-          [642, 484],
+          [642, 497],
         ],
         attachPaths: [
           { d: "M 804 382 L 854 352", strokeWidth: 20 },
           { d: "M 656 468 L 637 474", strokeWidth: 18 },
         ],
-        pivot: LEFT_SHOULDER,
+        pivot: [815, 378],
         layer: "back",
       },
       {
@@ -313,7 +272,7 @@ export default {
           { d: "M 1008 446 L 976 404", strokeWidth: 20 },
           { d: "M 1058 492 L 1075 512", strokeWidth: 17 },
         ],
-        pivot: RIGHT_SHOULDER,
+        pivot: [996, 434],
         layer: "back",
       },
       {
@@ -325,8 +284,8 @@ export default {
         polygon: [
           [140, 445],
           [642, 445],
-          [642, 484],
-          [652, 484],
+          [642, 497],
+          [652, 497],
           [652, 520],
           [756, 560],
           [860, 584],
@@ -350,8 +309,8 @@ export default {
         baseExcludePolygon: [
           [140, 445],
           [642, 445],
-          [642, 484],
-          [652, 484],
+          [642, 497],
+          [652, 497],
           [652, 520],
           [756, 562],
           [860, 586],
@@ -385,8 +344,11 @@ export default {
         polygon: [
           [1092, 594],
           [1110, 560],
-          [1315, 556],
-          [1315, 642],
+          [1172, 556],
+          [1172, 490],
+          [1345, 490],
+          [1345, 700],
+          [1142, 700],
           [1092, 642],
         ],
         baseExcludePolygon: [
@@ -404,149 +366,121 @@ export default {
         layer: "front",
       },
     ],
-    extras: [
-      // Rest-hidden downward continuations of the paperclip's three vertical wires tucked behind SHEET_OCCLUDER,
-      // ensuring zero gap even during airy paperDrag dip or tilt while keeping 0.00% rest delta.
-      {
-        name: "paperclip-wire-ext-l",
-        parent: "base",
-        layer: "back",
-        d: "M 786 570 L 774 638",
-        strokeWidth: 22,
-        pivot: BODY_PIVOT,
-      },
-      {
-        name: "paperclip-wire-ext-m",
-        parent: "base",
-        layer: "back",
-        d: "M 821 574 L 812 642",
-        strokeWidth: 16,
-        pivot: BODY_PIVOT,
-      },
-      {
-        name: "paperclip-wire-ext-r",
-        parent: "base",
-        layer: "back",
-        d: "M 950 588 L 938 656",
-        strokeWidth: 20,
-        pivot: BODY_PIVOT,
-      },
-    ],
+    extras: [],
   },
   animate(stage, ctx) {
-    const { sheetOccMover } = mountOcclusions(stage);
+    restUncut(stage, ctx);
 
-    // Near-critical poised springs (zeta ~0.91) with body-led initiation (0ms) ahead of sheet response (65ms)
-    // so character effort visibly initiates the lift before the sheet settles into its balanced showcase hold.
-    const liftSpring = { freq: 1.0, zeta: 0.91 };
-    const tiltSpring = { freq: 0.96, zeta: 0.9 };
-    const tickSpring = { freq: 1.45, zeta: 0.92 };
+    // The body notices the wind after the corner does, leans over the left grip, then straightens against the load.
+    const bodyDeg = flow([[0, 0], [420, 0.7], [900, -0.8], [2080, -5.2], [2960, 2.6], [3560, -0.9], [4100, 0.35], [4600, 0]]);
+    const bodyX = flow([[0, 0], [1000, -3], [2100, -13], [3000, 5], [3700, -1], [4600, 0]]);
+    const bodyY = flow([[0, 0], [500, 3], [1500, 2], [2150, 9], [3060, -15], [3800, -5], [4600, 0]]);
 
-    const bodyProg = settle(1, {
-      from: 0,
-      at: 0,
-      spring: SPRINGS.poised,
-      within: 780,
-    });
+    // The sheet hangs from two hands: the left one gives first, the right one takes over 90 ms later.
+    const sheetX = flow([[0, 0], [700, -3], [2180, -11], [3060, 7], [3780, -1], [4600, 0]]);
+    const sheetY = flow([[0, 0], [600, 4], [1500, -5], [2240, 9], [3140, -24], [3860, -7], [4620, 0]]);
+    const sheetDeg = flow([[0, 0], [560, 0.6], [1500, 1.5], [2220, 3], [3080, -1.9], [3720, 0.6], [4560, 0]]);
 
-    const hoistDx = -4;
-    const hoistDy = -52;
-    const hoistBow = 5;
-    const hoistDist = Math.hypot(hoistDx, hoistDy) || 1;
-    const hoistNx = -hoistDy / hoistDist;
-    const hoistNy = hoistDx / hoistDist;
-    const hoistProg = settle(1, {
-      from: 0,
-      at: 65,
-      spring: liftSpring,
-      within: 840,
-    });
-    const sheetX = (ms) => {
-      const p = hoistProg(ms);
-      return hoistDx * p + hoistNx * Math.sin(Math.PI * clamp01(p)) * hoistBow;
-    };
-    const sheetY = (ms) => {
-      const p = hoistProg(ms);
-      return hoistDy * p + hoistNy * Math.sin(Math.PI * clamp01(p)) * hoistBow;
-    };
-    const sheetDeg = settle(-2.0, {
-      from: 0,
-      at: 65,
-      spring: tiltSpring,
-      v0: 0,
-      within: 920,
-    });
-    const sheetTracks = { x: sheetX, y: sheetY, rotate: sheetDeg };
-
-    // Upright wire paperclip initiates the rise along its ~11° wire axis (+4.8, -24) 65ms ahead of the sheet
-    // so character effort leads the lift cleanly while both IK-locked curved arms articulate naturally.
-    const bodyX = (ms) => 4.8 * bodyProg(ms);
-    const bodyY = (ms) => -24 * bodyProg(ms);
-    const bodyDeg = (ms) => (ms <= 0 ? 0 : sheetDeg(ms) * 0.05);
     const bodyTracks = { x: bodyX, y: bodyY, rotate: bodyDeg };
-    ctx.track("base", bodyTracks, DURATION);
+    const sheetTracks = { x: sheetX, y: sheetY, rotate: sheetDeg };
+    drive(ctx, "base", bodyTracks);
+    drive(ctx, "sheet-and-hands", sheetTracks);
 
-    ctx.track("sheet-and-hands", sheetTracks, DURATION);
-    if (sheetOccMover) ctx.track(sheetOccMover, sheetTracks, DURATION);
+    const paper = mountOccluder(stage, {
+      name: "sheet",
+      targets: [{ layer: "base" }],
+      pivot: SHEET_PIVOT,
+      polygon: SHEET_OCCLUDER,
+    });
+    if (paper) drive(ctx, paper.mover, sheetTracks);
+    // The arms are children of the body, so this mask needs no track of its own.
+    mountOccluder(stage, {
+      name: "torso",
+      targets: [{ actor: "left-arm" }, { actor: "right-arm" }],
+      pivot: null,
+      polygon: TORSO_INTERIOR_OCCLUDER,
+    });
 
-    // Exact analytic IK arm tracking locked to both shoulders (`parent: "base"`) and gripping wrists
-    ctx.track(
-      "left-arm",
-      buildArmIkTracks(LEFT_SHOULDER, LEFT_WRIST, bodyX, bodyY, bodyDeg, sheetX, sheetY, sheetDeg),
-      DURATION
-    );
-    ctx.track(
-      "right-arm",
-      buildArmIkTracks(RIGHT_SHOULDER, RIGHT_WRIST, bodyX, bodyY, bodyDeg, sheetX, sheetY, sheetDeg),
-      DURATION
+    // How the sheet moves as seen from the body, for a point that both touch.
+    const onSheet = (point) => {
+      const inBody = (ms) =>
+        invXformPt(xformPt(point, SHEET_PIVOT, sheetX(ms), sheetY(ms), sheetDeg(ms)), BODY_PIVOT, bodyX(ms), bodyY(ms), bodyDeg(ms));
+      return {
+        x: (ms) => inBody(ms)[0] - point[0],
+        y: (ms) => inBody(ms)[1] - point[1],
+        rotate: (ms) => sheetDeg(ms) - bodyDeg(ms),
+      };
+    };
+    // Each arm is anchored in the torso and bends all the way to its wrist on the sheet, so no joint can open.
+    bendArt(stage, ctx, "left-arm", carried(LEFT_WRIST, onSheet(LEFT_WRIST), (x) => smooth((816 - x) / 160)));
+    bendArt(stage, ctx, "right-arm", carried(RIGHT_WRIST, onSheet(RIGHT_WRIST), (x, y) => smooth((x - 992 + (y - 430)) / 135)));
+
+    // Air under the page. The corner lifts first, the ripple runs from it to the right-hand grip, and the wave that
+    // flattens the page runs back from the grips to the free lower edge.
+    const lift = flow([[0, 0], [430, 0.3], [820, 0.24], [2080, 1], [2960, -0.16], [3420, 0.1], [3900, -0.04], [4560, 0]]);
+    const belly = flow([[0, 0], [900, 0.25], [2200, 1], [3100, -0.35], [3640, 0.18], [4600, 0]]);
+    const rippleSize = flow([[0, 0], [600, 8], [1700, 17], [2500, 15], [3200, 9], [4500, 0]]);
+    const phase = (ms) => (ms / 1000) * 5.2;
+    bendArt(
+      stage,
+      ctx,
+      "sheet-and-hands",
+      [
+        {
+          amount: lift,
+          shape: (x, y) => {
+            const w = slack(x, y) * towardCorner(x, y) ** 2;
+            return [52 * w, -112 * w];
+          },
+        },
+        {
+          amount: belly,
+          shape: (x, y) => {
+            const w = slack(x, y) * (1 - towardCorner(x, y) ** 2);
+            return [10 * w, -34 * w];
+          },
+        },
+        {
+          amount: (ms) => rippleSize(ms) * Math.cos(phase(ms)),
+          shape: (x, y) => [0, slack(x, y) * Math.sin(RIPPLE * pageCoords(x, y)[1])],
+        },
+        {
+          amount: (ms) => -rippleSize(ms) * Math.sin(phase(ms)),
+          shape: (x, y) => [0, slack(x, y) * Math.cos(RIPPLE * pageCoords(x, y)[1])],
+        },
+      ],
+      [paper?.poly]
     );
 
-    // Curled wrist ribbon trails smoothly into one soft, calm pendulum settle finishing cleanly before hold.
-    const ribbonSwing = swing({ peak: 13.0, period: 660, decay: 0.34, cycles: 1.35, at: 100 });
-    ctx.track(
-      "ribbon-tail",
-      {
-        rotate: (ms) => ribbonSwing(ms) * smooth((ms - 100) / 160),
-      },
-      DURATION
-    );
+    // Spring steel: the foot of the wire stays at the edge of the paper, and the high loop bends on after the body has
+    // stopped, 100 ms behind the loaded hand.
+    const crown = flow([[0, 0], [560, 4], [1100, 2], [2200, -26], [3080, 17], [3540, -8], [4000, 3.5], [4600, 0]]);
+    const height = (y) => Math.max(0, (430 - y) / 300) ** 2;
+    bendArt(stage, ctx, "base", [
+      ...carried(BODY_PIVOT, onSheet(BODY_PIVOT), (x, y) => smooth((y - 440) / 125) * smooth((1010 - x) / 40)),
+      { amount: crown, shape: (x, y) => [height(y), (height(y) * (x - 930)) / 620] },
+    ]);
 
-    // Four hand ticks give a whisper-subtle ~11-12u outward breath along their ink rays (steady opacity: 1).
-    ctx.track(
-      "tick-left-low",
+    // The ribbon tightens with the right arm and unrolls 130 ms after it.
+    const ribbonDeg = flow([[0, 0], [620, -4], [1500, 5], [2320, -11], [3200, 15], [3760, -7], [4220, 3], [4660, 0]]);
+    drive(ctx, "ribbon-tail", { rotate: ribbonDeg });
+    bendArt(stage, ctx, "ribbon-tail", [
       {
-        x: go(-9.5, { at: 260, spring: tickSpring, within: 680 }),
-        y: go(-6.0, { at: 260, spring: tickSpring, within: 680 }),
-        rotate: go(-2.5, { at: 260, spring: tickSpring, within: 680 }),
+        amount: (ms) => loopWave(ms, { amp: 15, cycles: 4, at: 200, dur: 4400, fadeIn: 700, fadeOut: 900 }),
+        shape: (x) => [0, smooth((x - 1110) / 190) * Math.sin((x - 1110) / 48)],
       },
-      DURATION
-    );
-    ctx.track(
-      "tick-left-high",
-      {
-        x: go(-6.5, { at: 260, spring: tickSpring, within: 680 }),
-        y: go(-9.8, { at: 260, spring: tickSpring, within: 680 }),
-        rotate: go(2.5, { at: 260, spring: tickSpring, within: 680 }),
-      },
-      DURATION
-    );
-    ctx.track(
-      "tick-right-high",
-      {
-        x: go(11.0, { at: 290, spring: tickSpring, within: 680 }),
-        y: go(-3.5, { at: 290, spring: tickSpring, within: 680 }),
-        rotate: go(-2.5, { at: 290, spring: tickSpring, within: 680 }),
-      },
-      DURATION
-    );
-    ctx.track(
-      "tick-right-low",
-      {
-        x: go(8.0, { at: 290, spring: tickSpring, within: 680 }),
-        y: go(8.5, { at: 290, spring: tickSpring, within: 680 }),
-        rotate: go(2.5, { at: 290, spring: tickSpring, within: 680 }),
-      },
-      DURATION
-    );
+    ]);
+
+    // Each pair of accents answers its own grip: left at the catch, right at the brace.
+    const accents = [
+      { name: "tick-left-low", at: 1500, dx: -17, dy: -10 },
+      { name: "tick-left-high", at: 1580, dx: -11, dy: -18 },
+      { name: "tick-right-high", at: 2380, dx: 19, dy: 4 },
+      { name: "tick-right-low", at: 2460, dx: 13, dy: 16 },
+    ];
+    for (const { name, at, dx, dy } of accents) {
+      const pop = flow([[at - 700, 0], [at - 250, -0.3], [at + 560, 1], [at + 1100, 0.75], [at + 2000, 0]]);
+      drive(ctx, name, { x: (ms) => dx * pop(ms), y: (ms) => dy * pop(ms) });
+    }
   },
 };
