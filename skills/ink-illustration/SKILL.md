@@ -1,132 +1,106 @@
 ---
 name: ink-illustration
-description: Create, review, and revise scenes in the Ink Illustration style with caption-independent visual clarity, optical scale discipline, brand independence, and animation-ready construction.
+description: Create, review, and revise scenes in the Ink Illustration style as GOLD-anchored fude brush drawings, with caption-independent clarity, optical scale discipline, brand independence, a hard icon-versus-illustration rejection gate, and animation-ready construction.
 license: MIT
 ---
 
 # Ink Illustration
 
-An Ink Illustration scene is a caption-independent physical story, expressed through an iconic silhouette, pressure-varied brushwork, purposeful negative space, and one playful change of scale or behavior. It must remain recognizable at its intended display size, in light or dark theme, without branding or motion—and its actors, contacts, joints, and hidden geometry must be constructed so the same drawing can move convincingly without being redesigned.
+An Ink Illustration scene is a physical story that needs no caption, drawn with a fude brush pen. It stays recognizable at its display size, in light and dark, without branding and without motion. Its parts are placed so that the same drawing can become a looping film.
 
-Read the unified **[Open Illustration Design System skill](../open-illustration/SKILL.md)** (and its [Part A design guide](../open-illustration/references/part-a-illustration-design.md), [reference lineage](../open-illustration/references/reference-principles.md), and [blind evaluation rubric](../open-illustration/references/evolution-and-evaluation.md)) for the domain-agnostic design system, unified character-face canon, and cross-domain anti-repetition matrix. Also read the [Ink Illustration style guide](../../styles/ink-illustration/README.md), its [catalog](../../styles/ink-illustration/catalog.json), and the companion [illustration animation skill](../ink-illustration-animation/SKILL.md).
+This is the short working guide for the style. The owners of the rules are:
+
+- **[GOLD Ink Grammar](../../styles/ink-illustration/references/gold-ink-grammar.md): required reading before you draw or revise a master.** It owns anchors, brush pressure, dry-brush tooth, organic form, simplification, ticks and the rejection gate.
+- [Open Illustration skill](../open-illustration/SKILL.md) 2.0.0 and its [Part A guide](../open-illustration/references/part-a-illustration-design.md): face canon, registers, anti-repetition, prompt blueprint. The [evaluation protocol](../open-illustration/references/evolution-and-evaluation.md) covers blind tests and scores.
+- [Style guide](../../styles/ink-illustration/README.md) and [catalog](../../styles/ink-illustration/catalog.json): the scenes that exist.
+- [Animation skill](../ink-illustration-animation/SKILL.md): what happens after the trace.
+
+Keep this drawing voice in every prompt:
+
+> Bold irregular brush-pen contours, changing pressure, selective directional dry-brush gaps inside loaded ink, simple connected hands, generous open interiors, and one expressive change in scale, poise or behavior.
+
+Never turn a miniature illustration into an icon. Never turn a mechanical subject into a technical drawing. Never use a formal register as a reason to remove the hand.
 
 ---
 
 ## 1. Choose the story and scale
 
-Start with the product surface and the person's situation. Name the concrete verb, the intended next action, the composition family, the application display token, and existing reference anchors before generating anything.
+Start with the product surface and the person's situation. Name the verb, the next action, the family and the display token.
 
-- **One unmistakable action:** The drawing must explain one physical action without its caption.
-- **Brand independence:** Ink Illustration communicates through recognizable objects, physical relationships, and human gestures—not logos. Do not draw the Command symbol (`⌘`), wordmarks, branded badges, letterforms, or readable text anywhere in the illustration. Preserve established character relationships (such as the helpful paperclip holding a drafted sheet, the bookmarked folder, and two people exchanging an invitation) without placing any logo on the props. Simple abstract strokes suggesting document lines or diagrams are permitted only when subordinate to the action and unreadable as text.
-- **Reuse before commissioning:** Reuse an approved master when the action is already covered. Commission a new scene only when the story genuinely differs. Routine status indicators, inline errors, search controls, verification codes, and transient notifications generally need functional UI text or glyphs; use illustration only for dedicated empty states, onboarding, or explanatory surfaces.
+- **One unmistakable action** that reads without its caption.
+- **No branding:** no Command symbol (`⌘`), wordmarks, badges, letters or readable text. Uneven strokes may stand for lines of prose if they stay subordinate.
+- **Reuse first.** Commission a new scene only when the story differs. Routine status, inline errors, search and verification codes need text or glyphs, not illustration.
 
-### Composition families and application display tokens
+All 30 masters are `1448 × 1086` (4:3). They belong to three composition families with six app size tokens (`src/ink-core.ts`):
 
-All 20 reviewed masters share a `1448 × 1086` (4:3) source resolution, but they belong to **three optical composition families** delivered across **six application size tokens** (`src/ink-core.ts`):
-
-| Composition family | App size tokens (max px) | Primary review size | Story & visual construction |
+| Family | App size tokens (max px) | Primary review size | Construction |
 | --- | --- | --- | --- |
-| **Micro-spot** | `micro-spot` (`64 × 48`) | **64 × 48** | One primitive object relationship (e.g., pencil on a note, hand placing a page in a folder). Optically bold contours (~29–45 source units so strokes read at ~1.3–2 CSS px at 64 px), no full figures, no fine texture or hatching, no small labels. Never shrink a compact or canvas scene into a micro-spot. |
-| **Compact** | `inline` (`112 × 84`), `compact` (`160 × 120`), `spot` (`224 × 168`, default), `hero` (`400 × 300`) | **160 × 120** and **224 × 168** | One clear physical action with one figure, two cooperating actors, or cropped hands and a minimal explanatory prop set. Pressure-varied contours with selective dry brush. |
-| **Canvas** | `canvas` (`520 × 390`), responsive `hero` (`400 × 300`) | **520 × 390** and **400 × 300** | One dominant action anchored inside a richer room or workspace context. Secondary context props are grouped and visually subordinate so the primary action reads immediately. |
+| **Micro-spot** | `micro-spot` (`64 × 48`) | **64 × 48** | A miniature editorial brush illustration, never an icon. One dominant object and at most one second actor, mark or cropped hand. Chunky tilt, changing pressure, local tooth in thick strokes. No full figures or small labels. Never shrink a larger scene. |
+| **Compact** | `inline` (`112 × 84`), `compact` (`160 × 120`), `spot` (`224 × 168`, default), `hero` (`400 × 300`) | **160 × 120** and **224 × 168** | One clear action with one figure, two actors or cropped hands, and one or two props. |
+| **Canvas** | `canvas` (`520 × 390`), responsive `hero` (`400 × 300`) | **520 × 390** and **400 × 300** | One dominant action in a room. Context is grouped and lighter than the action. |
 
 ---
 
-## 2. Visual design grammar
+## 2. Open the anchors
 
-Replace vague style adjectives with enforceable construction rules:
+Open the **full-size PNG** of at least two GOLD masters, attach them to the generation, and give each a role. The [anchor table](../../styles/ink-illustration/references/gold-ink-grammar.md#2-gold-anchors) has a row for every subject. The two most used:
 
-### A. Silhouette hierarchy
-- Identify **one actor**, **one acted-upon object**, and **one physical relationship** before adding any interior detail.
-- Use **one deliberate exaggeration** in scale or behavior (an oversized folder, a pencil propping a door, a living paperclip) to give the drawing personality. Avoid competing visual jokes.
-- **Suppression test:** Mentally hide document lines, interior panel rules, dry-brush breaks, and emphasis ticks. The primary silhouette and action must still read immediately.
+- **Micro-spot:** always `add-note-micro` (A20) and `first-project-micro` (A19).
+- **Objects, tools and containers:** `sign-in` (A09) with `notifications` (A10) or `artifacts` (A01).
 
-### B. Figure-ground contrast and anti-tangency
-- Anchor the drawing with restrained solid ink masses (hair, trousers, shoes, bell mouths, pencil graphite tips) balanced against generous open, unfilled interiors.
-- Separate foreground from background via overlap, contour hierarchy, and negative space—never gray fills, drop shadows, gradients, or paper textures.
-- **Zero accidental tangencies:** Where two objects meet, draw an unmistakable physical contact or overlap. Where they do not touch, protect a clear channel of negative space that remains open at the smallest delivery size.
-
-### C. Relative line-weight hierarchy
-Keep local fude brush pressure variation within three clear optical stroke-weight tiers (always solid 100% `currentColor` ink — never gray fills or reduced opacity):
-- **Primary (100%):** Dominant silhouettes, load-bearing edges, and contact-defining contours (hands, character outlines, primary prop perimeters).
-- **Secondary (60–80%):** Interior construction, subordinate props, architectural panels, and secondary folds.
-- **Tertiary (35–55%):** Abstract document strokes, label contents, and restrained internal accents. Never let document lines or label boxes outweigh the folder, card, or hand holding them.
-
-> For human figures, follow the unified **quiet editorial profile / minimal dot-eye face canon** (zero drawn cartoon smiles) and pre-ideation anti-repetition quotas defined in [Open Illustration Part A](../open-illustration/references/part-a-illustration-design.md).
-
-### D. Dry-brush discipline
-- Concentrate dry-brush breaks along long outer strokes, directional turns, and broad filled masses so gaps follow brush travel and pressure.
-- Keep critical contact surfaces, fingertips, facial profiles, hinge seams, and small identifying curves continuous.
-- Never scatter uniform distress noise, random grain, or ornamental crosshatching. Keep micro-spots free of fine texture.
-
-### E. Margins, negative space, and emphasis marks
-- Distinguish **outer margin** (~10–15% optical breathing room on the dominant axis), **internal negative space** (open channels between limbs and props), and **motion clearance** (extra air in the direction a hand, door, card, or bell will travel).
-- Use radiating emphasis ticks only when opt-in justified (default to zero ticks; never in formal registers): prefer at most one quiet primary cluster of 2–3 detached marks clarifying an invisible focal force or acoustic cue, and never use ticks to rescue an unclear action.
-
-### F. Light and dark polarity
-- Deliver a single transparent, path-only ink layer using `fill="currentColor"` (`fill-rule="evenodd"`).
-- Treat uninked interiors as transparent negative space, never white paint. Never rely on white knockout patches, baked paper grounds, or CSS color inversion.
-- Review both light (`#262c28` on `#fdfbf6`) and dark (`#f4ecde` on `#292620`) surfaces: verify that inverted solid masses (hair, trousers) do not overpower line work and narrow negative channels do not visually close.
+Keep three kinds of reference apart: **style anchors** (GOLD, for the hand), **story anchors** (an existing relationship that must survive, such as the paperclip that holds a sheet), and **edit targets** (the drawing that you revise). A17, A18 and A21–A30 are never style anchors.
 
 ---
 
-## 3. Animation-ready illustration construction
+## 3. Draw
 
-Interactive stories animate every reviewed scene directly from its static vector paths (`styles/ink-illustration/animation/`). Plan motion construction **before** finalizing the drawing so animation does not require expensive downstream repairs:
+1. **Gesture first.** Choose the main diagonal or curve and one physical imbalance: a lean, a sag, a lifted lid, a pull. Then place the object on it.
+2. **Pressure is continuous.** A long stroke lands, loads, swells in the turn and releases. Its two edges are not parallel. "Primary" and "tertiary" name importance, not line widths.
+3. **Tooth is missing ink inside a thick stroke,** along the brush. Use it in every family. Keep contacts, fingertips, eyes and hinges solid.
+4. **One solid black shape** anchors the eye. Large interiors stay open and transparent.
+5. **One identifying feature for each prop.** No rims, ribs, spokes, turned posts, reflections, hatching or page-edge fields.
+6. **Lean and wobble are physics, not anthropomorphism.** Use them in every register. A face, limbs or intent on a thing is an exception with a limit.
+7. **Ticks are punctuation:** none, or one uneven cluster of 1–3 marks at a real event. They never rescue an unclear action.
+8. **Contact or clear air.** No accidental tangencies.
+9. **Faces** follow the [face canon](../open-illustration/references/part-a-illustration-design.md#4-unified-character-face-canon): a minimal dot eye and no drawn smile, also when the line comes from `welcome`.
 
-1. **Actor & contact plan:** Before drawing, list what stays stationary (ground plane, inbox tray, folder pocket, door jamb), what moves independently (limbs, head, lid, sheet, bell, clapper, ticks), and every physical contact (`feet → floor`, `hand → grip`, `lid → spine`, `sheet → pocket`).
-2. **Three-to-four pose check (Pose-to-Pose):** Verify the composition works across **Rest** (the static drawing), **Anticipation** (grounded weight load or preparation without reversing the primary meaning), **Action extreme** (peak reach/opening/lift with clear silhouette), and **Settle** (relaxed arrival). If the extreme pose causes impossible limb extension, tangencies, or frame clipping, adjust the static composition first.
-3. **Clear line of action & limb separation:** Give characters an expressive asymmetric line of action. Keep arms, hands, hair, and props cleanly separated or clearly overlapped so limbs can rotate on natural anatomical joints without colliding into one ambiguous black mass.
-4. **Seam-safe joints & hidden geometry:** Place natural separation opportunities at cuffs, collars, waistlines, ankles, and prop rims. Plan what lies behind foreground occluders (a page's lower wall inside a tray, a door panel behind a figure, an arm behind a torso) in a short construction note rather than painting it into the static PNG.
-5. **Disney 12-principles alignment:** Preserve solid volume and constant brush weight; plan posture compression through bendable joints rather than rubbery scaling; separate loose secondary elements (ribbons, hair, ticks) cleanly from primary silhouettes. See [ink-illustration-animation](../ink-illustration-animation/SKILL.md) for the full motion contract.
+For an edit, change only the defect. Keep accepted contours, gesture, proportions and hierarchy.
 
----
-
-## 4. Generate or edit
-
-- Distinguish **style anchors** (`first-project-micro`, `sign-in`, `welcome-canvas`), **story anchors** (`artifacts` paperclip, `recents` bookmark, `team` invitation), and **edit targets** explicitly.
-- For a new scene, preserve the ink grammar and invent a fresh composition. For an edit, modify only the requested defect while preserving accepted contours, gesture, proportions, perspective, and focal hierarchy.
-- Use raster generation intermediates (`1448 × 1086` black ink on pure white) when generating new scenes, then trace to transparent path-only SVG for app delivery (no embedded bitmaps or paper grounds). Keep raw prompts and private scratch records out of tracked files.
-
-### Prompt structure
-- **Situation & verb:** Concrete action shown and the user's next step.
-- **Scale & anchors:** Composition family (`micro-spot` / `compact` / `canvas`), intended display px, and named reference images with their roles.
-- **Drawing voice:** Bold pressure-varied fude brush contours (Primary 100% / Secondary 70% / Tertiary 45% stroke weight — omit Tertiary lines and fine dry-brush for `micro-spot`), selective directional dry-brush gaps (`compact`/`canvas`), open interiors, restrained solid ink anchors, and one playful scale or behavioral twist.
-- **Animation-ready composition:** 4:3 frame with 10–15% optical margin plus motion clearance, unmistakable contacts, clean negative-space channels between moving parts, and natural cuff/collar/rim seams.
-- **Hard constraints:** Zero logos, zero `⌘`, zero baked text, zero UI chrome, borders, gray paper texture, or cast shadows.
-- **Edit invariants (for revisions):** Exact elements that must remain unchanged.
+Write prompts with the [blueprint](../open-illustration/references/part-a-illustration-design.md#9-prompt-blueprint--asset-registration) and paste the [voice and negative blocks](../../styles/ink-illustration/references/gold-ink-grammar.md#13-prompt-blocks) unchanged. Keep raw prompts and private notes out of tracked files.
 
 ---
 
-## 5. Review and acceptance checklist
+## 4. Plan the film before you finish the drawing
 
-Describe the drawing **before** reading its title, then verify every item at actual delivery size on light and dark grounds:
+- **Actors and contacts:** list what stays still, what moves, and every contact (`feet → floor`, `hand → grip`, `lid → rim`).
+- **Three acts:** can this pose start with a small living beat, reach one large extreme, and come back **for a reason**? The static picture is the first and the last frame, so choose a moment that can be both.
+- **Clearance:** leave `10–17%` of the main axis free where something will travel. Check that the extreme neither clips nor creates a tangency.
+- **Seams:** leave natural breaks at cuffs, collars, rims and joints, and note what lies hidden behind foreground parts. Do not paint it into the PNG.
+- This planning may move a part. It must not make the drawing flatter or more regular.
 
-### Story & brand independence
-- [ ] A fresh viewer identifies the concrete action without the caption or motion.
-- [ ] One deliberate exaggeration of scale or behavior carries personality; no competing visual jokes.
-- [ ] Zero `⌘`, logos, wordmarks, readable text, or UI chrome appear anywhere.
+---
 
-### Visual clarity & construction
-- [ ] Dominant silhouettes read cleanly with internal details suppressed.
-- [ ] Primary contours visibly outweigh subordinate document lines, labels, and panel rules.
-- [ ] Solid ink masses anchor the scene without closing up open interiors.
-- [ ] Dry-brush breaks reinforce brush direction; fingertips, contacts, and joints stay continuous.
-- [ ] No accidental tangencies; clear air separates non-touching limbs and props.
+## 5. Gate and checklist
 
-### Scale, polarity & motion readiness
-- [ ] Passes at actual delivery size (`64 × 48` micro, `160 × 120` & `224 × 168` compact, `520 × 390` canvas) and matches the PNG master cleanly after tracing.
-- [ ] Light and dark polarity both preserve hierarchy and open negative channels.
-- [ ] Moving actors, pivots, contacts, hidden continuations, and clearance envelopes are clear and feasible without redesigning the static drawing.
+Make about four candidates. Describe each one **before** you read its title, then run the [10-point rejection gate](../../styles/ink-illustration/references/gold-ink-grammar.md#12-rejection-gate-illustration-or-icon) with the anchors next to it. One "yes" means a new drawing, not a repair with texture.
 
-Make one targeted revision per material defect while preserving accepted regions. For ambiguous stories or major skill changes, run an independent read-only review without supplying the expected caption.
+- [ ] A fresh viewer names the action, not a list of objects.
+- [ ] At delivery size it belongs between its two anchors, on light (`#262c28` on `#fdfbf6`) and dark (`#f4ecde` on `#292620`).
+- [ ] At least two main strokes visibly change pressure. No closed form has one weight.
+- [ ] Tooth sits inside thick strokes. The drawing is still warm without it.
+- [ ] The main object leans or gives, and one thing is exaggerated.
+- [ ] No line explains a surface, a rim or a mechanism.
+- [ ] The character survives with the ticks hidden.
+- [ ] No `⌘`, logos, text, UI chrome, gray fills or white patches.
+- [ ] Moving parts, pivots, contacts and clearance work without a redraw.
 
 ---
 
 ## 6. Trace, register, and deliver
 
-1. Save the accepted clean PNG master with a new version beside its SVG in `styles/ink-illustration/artwork/`.
-2. Install dependencies with `npm ci` and trace the master with explicit `<master.png> <drawing.svg>` paths (do not use legacy `--all`): `npm run trace -- <master.png> <drawing.svg>`.
-3. Verify transparent `currentColor` ink contours on light and dark grounds at actual delivery size (use the [specimen sheet](https://phil8-li.github.io/open-illustration/) in **Actual size** and **Compare polarity** modes). Reserve the 4:3 frame before load and mark decorative illustrations `aria-hidden="true"` / `alt=""`. Note that `illustrationSizeFor()` in `src/ink-core.ts` enforces micro-spot vs. non-micro in TypeScript (defaulting non-micro to `spot`), while compact vs. canvas sizing is enforced via author QA.
-4. Update `styles/ink-illustration/catalog.json`, `styles/ink-illustration/provenance.json` (with SHA-256 digests and scene-specific review notes), and `illustrationCatalog` in `src/ink-core.ts` (with `microSpotIllustrations` when adding a micro-spot) **before** analyzing topology (the analyzer enumerates `catalog.json`). `npm run build` works only after the guide has the scene: when its story exists, add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/ink-illustration/guide.json`, then run `npm run guide`, `npm run build`, `npm run variants` and `npm run assets:verify`. "Add an ink scene" in the repository's [CONTRIBUTING.md](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) has the full order.
-5. Because animation topology depends on the exact traced SVG subpaths, any redraw or re-trace requires regenerating topology (`node scripts/analyze-ink-topology.mjs`), verifying actor/island correspondence, rebuilding manifests (`node scripts/build-animation-manifests.mjs`), keeping human-facing gallery/doc totals in `index.html` and `README.md` updated (`test/animation.test.mjs` and `scripts/build-animation-manifests.mjs` derive expected counts dynamically from `catalog.json` + archive folders), and re-checking filmstrips (`scripts/verify-animations.mjs`) alongside `npm test`.
+1. Save the accepted PNG master under a new version beside its SVG in `styles/ink-illustration/artwork/`. Never overwrite a published master.
+2. Run `npm ci`, then trace with explicit paths (not `--all`): `npm run trace -- <master.png> <drawing.svg>`. Compare the trace with the PNG.
+3. Check the SVG at actual size on light and dark, for example on the [specimen sheet](https://phil8-li.github.io/open-illustration/) with **Actual size** and **Compare polarity**. Reserve the 4:3 frame before load, and mark decorative illustrations `aria-hidden="true"` / `alt=""`.
+4. Update `styles/ink-illustration/catalog.json`, `styles/ink-illustration/provenance.json` (with SHA-256 digests and review notes for this scene), and `illustrationCatalog` in `src/ink-core.ts` (with `microSpotIllustrations` for a micro-spot) **before** analyzing topology.
+5. Run `node scripts/analyze-ink-topology.mjs <name>`, write the story with the [animation skill](../ink-illustration-animation/SKILL.md), and run `node scripts/build-animation-manifests.mjs`. After a redraw the island numbers can change, so correct the rig.
+6. Add `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt` to `styles/ink-illustration/guide.json`. Then run `npm run guide`, `npm run build`, `npm run variants`, `npm run assets:verify` and `npm test`. "Add an ink scene" in the repository's [CONTRIBUTING.md](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) has the full order.

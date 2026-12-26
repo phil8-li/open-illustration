@@ -1,6 +1,8 @@
 # Part A — Illustration Design System Guide
 
-This guide defines the enforceable visual grammar, cross-domain anti-repetition system, animation-ready construction rules, and production pipeline for monochrome `currentColor` Open Illustration artwork.
+This guide covers story, face canon, optical families, anti-repetition, animation-ready construction and the production pipeline for monochrome `currentColor` Open Illustration artwork.
+
+**The [GOLD Ink Grammar](../../../styles/ink-illustration/references/gold-ink-grammar.md) owns the drawing language**: anchors, pressure, dry-brush tooth, organic form, simplification, ticks and the rejection gate. Read it, and open the GOLD masters that it assigns, before you use this guide. Its [hierarchy of authority](../../../styles/ink-illustration/references/gold-ink-grammar.md#1-hierarchy-of-authority) decides when two rules disagree.
 
 ---
 
@@ -26,31 +28,31 @@ This guide defines the enforceable visual grammar, cross-domain anti-repetition 
 
 ---
 
-## 2. Fude Brush-Pen 3-Tier Pressure Hierarchy
+## 2. Gesture-First Brush Pressure
 
-Express depth, hierarchy, and tactile humanity solely through physical fude brush-pen pressure variation — **never** gray tints, translucent opacity washes, or thin uniform monoline vectors.
+Express depth and hierarchy only through the physical pressure of a fude brush pen in solid `currentColor` ink. Never use gray tints, opacity or monoline vectors.
 
-> **Critical rule:** The percentages below (`100%`, `60–80%`, `35–55%`) measure **optical stroke width / brush pressure weight** in solid `100%` `currentColor` ink — **never** alpha opacity or gray fill value.
+**Pressure is continuous.** Primary, secondary and tertiary say how important a mark is. They do not permit three constant line widths.
 
-| Tier | Optical Stroke Weight | Target Role in Scene | Dynamic Range Note |
-| --- | --- | --- | --- |
-| **Primary** | **100%** (baseline bold brush contour) | Dominant outer silhouettes, load-bearing edges, contact-defining contours (characters, hands, primary prop perimeters, weighted plinths). | In `compact`/`canvas` artwork, natural pressure swells + restrained solid-ink anchors span roughly `1:6` to `1:10` from finest Tertiary hairlines to solid masses (**hairline-to-solid span**, not a required stroke ratio for `micro-spot`). |
-| **Secondary** | **60–80%** | Interior structural construction, subordinate props, garment folds, book spines, drafting frames, room architecture in Canvas scenes. | Must visibly step down from Primary contours so the main actor separates instantly at `160 × 120`. |
-| **Tertiary** | **35–55%** | Subordinate abstract marks: ragged-right prose strokes, shorthand bullet dots/dashes, quiet surface accents, hairline stitching/binding details. | **Never** let internal document lines or labels outweigh the sheet, pen, or hand holding them. Strictly forbidden in `64 × 48` micro-spots. |
+| Importance | Role | How pressure shows it |
+| --- | --- | --- |
+| **Primary** | Dominant silhouettes, load-bearing edges, contacts | Full stroke history: landing, load, swell in the turn, release |
+| **Secondary** | Interior structure that identifies a part, subordinate props, one or two garment folds, room architecture | Clearly lighter than the primary contours at `160 × 120`, still uneven |
+| **Tertiary** | Unreadable shorthand for prose or a list. Nothing else | Short, tapered, never heavier than the sheet or hand that carries it. None in micro-spots, except one bold shorthand mark |
 
-### Solid-Ink Anchor Budget
-- Use restrained solid-ink masses (hair, trousers, shoes, dark cloth folds, weighted plinths, bell mouths, pen caps, ribbon undersides) to ground the eye against generous hollow interiors.
-- Keep solid masses lean (**~10–18% of figure/object silhouette area**) and break broad fills with 1–2 subtle directional dry-brush streaks so light-on-dark polarity never blooms into heavy chalk blobs.
+Tertiary marks never describe a surface. Stitching, binding ribs, page-edge lines, rims and "surface accents" are not tertiary marks. See [no engraving](../../../styles/ink-illustration/references/gold-ink-grammar.md#8-editorial-simplification-no-engraving).
+
+- Widths for each family are in [Gesture and pressure](../../../styles/ink-illustration/references/gold-ink-grammar.md#3-gesture-and-pressure). At least two main gestures in every drawing show a clear change of pressure.
+- Use solid black shapes such as hair, trousers, a strap or a bell mouth to anchor the eye. There is no fixed share of solid ink. Compare with the anchors, as [Figure, ground and solid ink](../../../styles/ink-illustration/references/gold-ink-grammar.md#6-figure-ground-and-solid-ink) says.
 
 ---
 
-## 3. Selective Directional Dry-Brush Discipline
+## 3. Directional Dry-Brush Tooth
 
-Dry-brush texture signals an attentive physical hand when earned and ruins legibility when sprayed randomly.
+Dry-brush tooth is **missing ink inside a thick stroke**, along the travel of the brush. It is encouraged in **every optical family, also in `64 × 48` micro-spots**, where `add-note-micro` and `first-project-micro` both have it. Sizes, counts and places are in [Negative dry-brush tooth](../../../styles/ink-illustration/references/gold-ink-grammar.md#4-negative-dry-brush-tooth).
 
-- **Where dry-brush belongs:** Along long sweeping outer strokes, decisive pressure turns, weighted crossbeams, and the trailing edge of broad filled masses — always aligned with physical brush travel.
-- **Where ink MUST stay continuous:** Fingertips, pen/tool nibs, object-to-surface contacts, facial profiles, eye dots, hinge seams, balance suspension wires/pivots, and tight identifying curves.
-- **Hard bans:** Zero uniform distress filters, zero stipple/splatter noise, zero ornamental crosshatching, and **zero fine dry-brush texture on `64 × 48` micro-spots** (which collapses into pixel static).
+- **Keep ink solid** at fingertips, nibs, contacts, facial profiles, eyes, hinges, pivots and suspension lines.
+- **Banned everywhere:** distress filters, stipple, splatter, grain, hatching, crosshatching, contour shading, and thin black lines added to a white surface.
 
 ---
 
@@ -66,9 +68,10 @@ Legacy masters drifted across three conflicting face treatments (completely face
 
 ### Figure-Anchor & Simplification Rule (Preventing Realistic Drift)
 When generating full-body human figures beside oversized craft props, generators naturally drift toward semi-realistic anatomy (eyebrows, sculpted nose bridges, ear shading, dense clothing folds) and thinner uniform outlines. Prevent brand-voice drift on every character commission:
-- **Always pair with a canon-compliant simplified figure anchor:** Use `welcome-canvas` (and verified Primary dot-eye figures) as the primary figure+face style anchor. If pairing a compact contour anchor such as `first-project`, qualify it explicitly as **(silhouette/contour proportion only — override legacy face treatment with Primary dot-eye canon)**, and never pass legacy smiling `welcome` as a face reference.
+- **Always pair with a canon-compliant simplified figure anchor:** Use `welcome-canvas` (and verified Primary dot-eye figures) as the face anchor. If pairing a compact contour anchor such as `first-project`, qualify it explicitly as **(silhouette/contour proportion only — override legacy face treatment with Primary dot-eye canon)**, and never use the smiling face of `welcome` as a face reference.
+- **Add the GOLD anchor for the figure's line:** `welcome` (A04) gives the gesture, the dark trousers and the contour, never the face.
 - **Forbid anatomical & drapery noise:** Explicitly prohibit eyebrows, detailed nose bridges, ear shading, and fine sweater/clothing wrinkles (render garments as clean broad silhouettes with at most 1–2 structural fold marks).
-- **Hold iconic proportions & bold outer weight:** Maintain slightly enlarged iconic head proportions and bold, irregular Primary fude outer contours so the figure balances oversized props cleanly at `160 × 120` and `224 × 168`.
+- **Hold iconic proportions & bold outer weight:** Maintain slightly enlarged iconic head proportions and bold, irregular outer contours with changing pressure so the figure balances oversized props cleanly at `160 × 120` and `224 × 168`.
 
 ---
 
@@ -76,40 +79,41 @@ When generating full-body human figures beside oversized craft props, generators
 
 ### The 1+1+1+1 Narrative Equation
 Every scene must reduce cleanly to:
-- **1 dominant actor** (human, interacting pair, close-up hand, focal tactile object, or symbolic instrument)
-- **1 acted-upon object** (sheet, notebook, legal folio, doorway, inbox, scale)
-- **1 concrete physical verb / relationship** (capturing, drafting, calibrating, opening, gathering)
-- **At most 1 deliberate exaggeration** of scale or physical poise (e.g., a self-standing oversized manuscript sheet, a sculptural weighted balance). **Zero competing visual jokes.**
+- **1 dominant actor** (human, interacting pair, close-up hand, focal object, or instrument)
+- **1 acted-upon object** (sheet, notebook, folio, doorway, inbox)
+- **1 concrete physical verb** (capturing, drafting, calibrating, opening, gathering)
+- **1 deliberate exaggeration** of scale, behavior or poise. **Every register has one.** In a formal scene it is a small imbalance, not a joke. Never two.
+
+### Physical expressiveness ≠ anthropomorphism
+A can may lean, a wheel may wobble, a sheet may bow, a bucket may tip. This is physics, it is wanted in every register, and it counts toward no quota. Only a face, limbs or human intent on a thing is anthropomorphism, and only that has the limit in [section 7](#7-cross-domain-scalability--anti-repetition-matrix).
 
 ### Enforcement Tests
-1. **Suppression test:** Mentally hide all Tertiary lines, document strokes, dry-brush breaks, and emphasis marks. The silhouette alone must still communicate the concrete verb.
-2. **Zero accidental tangencies:** Where two objects physically interact, draw an unmistakable contact or overlap (`nib → line`, `shoes → floor`, `fingers → barrel`). Where they do *not* touch, enforce an open negative-space air channel (at least `~18–24` source units in Compact artwork so `≥2 CSS px` stays open at `160 × 120`).
-3. **Negative-space & margin discipline:**
-   - **Open ground:** Target **~60–70%** open breathing room across the `4:3` frame for Compact and Micro-spot scenes.
-   - **Outer margin:** Protect **10–15%** optical margin on the dominant axis so silhouettes float unboxed without hitting frame edges.
-   - **Motion clearance:** Reserve extra open air in the exact direction moving actors will travel (lift arc, pen stroke sweep, beam tilt).
-4. **Emphasis ticks are OPT-IN, never default:** Legacy assets stamped radiating ticks onto 16 of 20 scenes, diluting their signal. **Default to zero ticks.** Allow at most **one** quiet cluster of 2–3 detached marks *only* when signaling an invisible physical event (acoustic ring, mechanical click, sudden spark in a casual register). Never add ticks in formal/legal/editorial registers, and never use ticks to rescue an unclear verb.
-5. **Unbranded, zero-text, zero-chrome rule:** Zero logos, zero Command symbols (`⌘`), zero letterforms or readable text, zero UI chrome/windows/buttons, zero boxed borders. Represent prose/notes strictly with unreadable poetic shorthand (ragged-right Tertiary bars, uneven bullet dots/dashes — **not** checkboxes, literal grids, or recycled `O + △` boxes).
-6. **Polarity invariance verification:** Inspect every asset side-by-side on:
-   - **Light ground:** `#262c28` ink on `#fdfbf6` surface
-   - **Dark ground:** `#f4ecde` ink on `#292620` surface
-   Verify transparent hollow interiors (zero white paint/knockouts), balanced solid-mass visual weight (no dark-mode blooming), and intact negative-space channels (e.g., open triangular suspension windows, gaps between fingers, spiral wire loops).
+1. **Suppression test:** Hide the tertiary marks, the tooth and the ticks. The silhouette alone must still tell the verb.
+2. **Zero accidental tangencies:** Where two objects interact, draw a clear contact or overlap (`nib → line`, `shoes → floor`, `fingers → barrel`). Where they do *not* touch, leave an open channel of at least `18–24` source units in compact art, so that `≥ 2 CSS px` stay open at `160 × 120`, and at least `34` units in a micro-spot.
+3. **Envelope and motion clearance:** The drawing fills about `58–80%` of the width and `58–80%` of the height of the frame. Keep `10–17%` of the main axis free in the direction in which something will move, and at least one large quiet white area.
+4. **Ticks are physical punctuation:** No ticks, or one small uneven cluster of 1–3 brush marks next to a contact, release, arrival, vibration, break or change of direction. Never decoration, never a ring around the silhouette, never a rescue for an unclear verb. Leave them out where the mood is solemn. Details in [Ticks](../../../styles/ink-illustration/references/gold-ink-grammar.md#10-ticks-are-physical-punctuation).
+5. **Unbranded, zero-text, zero-chrome rule:** No logos, no Command symbols (`⌘`), no letterforms or readable text, no UI windows or buttons, no boxed borders. Show prose or notes only as unreadable shorthand (uneven bars, dots, dashes), **not** as checkboxes, literal grids or recycled `O + △` boxes.
+6. **Polarity check:** Inspect every asset side by side as `#262c28` ink on `#fdfbf6` and as `#f4ecde` ink on `#292620`. Hollow interiors stay transparent, solid shapes do not bloom on dark, and narrow channels stay open.
 
 ---
 
 ## 6. Three Optical Composition Families × Six Display Tokens
 
-Authoring resolution is always `1448 × 1086`, with optical density matched to three composition families mapped across six display tokens (`src/ink-core.ts`). TypeScript (`illustrationSizeFor()`) enforces the **micro-spot vs. non-micro** boundary (defaulting non-micro scenes to `"spot"`), while **`compact` vs. `canvas` sizing fidelity is enforced via author/review QA**. **Functional UI icons (`16–24 px`) stay crisp geometric icons outside this system** (e.g., Open Icon Library); never use fude ink for navigation chrome.
+Authoring resolution is always `1448 × 1086`. Three composition families map to six display tokens (`src/ink-core.ts`). TypeScript (`illustrationSizeFor()`) enforces the **micro-spot vs. non-micro** boundary (defaulting non-micro scenes to `"spot"`), while **`compact` vs. `canvas` is checked in review**. **Functional UI icons (`16–24 px`) stay crisp geometric icons outside this system**; never use fude ink for navigation, and never use icon geometry for an illustration.
 
-| Family | Display Tokens (max px) | Primary Review Size | Stroke & Primitive Budget | Composition Rules |
+| Family | Display tokens (max px) | Primary review size | GOLD anchors | Composition |
 | --- | --- | --- | --- | --- |
-| **Micro-spot** | `micro-spot` (`64 × 48`) | **64 × 48** | ~29–45 source-unit contours (~1.3–2.0 CSS px at 64 px). **3–8 bold graphic strokes/shapes max.** Zero Tertiary lines, zero fine dry-brush texture, zero hatching. | One primitive object relationship (e.g., pen tip making one mark, page entering tab). No full figures, no small labels. **Never** shrink a Compact or Canvas master into `64 × 48`. |
-| **Compact** | `inline` (`112 × 84`), `compact` (`160 × 120`), `spot` (`224 × 168`, default), `hero` (`400 × 300`) | **160 × 120** and **224 × 168** | Full 3-tier fude pressure hierarchy (`100% / 60–80% / 35–55%`), selective directional dry-brush on long strokes and broad fills. | One clear physical verb with 1 actor + 1–2 tightly grouped props. 60–70% open ground, unboxed silhouette. Default family for most domain concepts. |
-| **Canvas** | `canvas` (`520 × 390`), responsive `hero` (`400 × 300`) | **520 × 390** and **400 × 300** | Primary `100%` on dominant action; Secondary `60–80%` on grouped architectural/room context; Tertiary `35–55%` on subordinate surfaces. | One dominant action anchored inside a varied spatial environment (reading alcove, drafting studio, shelving bay, conference threshold — **never** default to the legacy 4-legged desk template). |
+| **Micro-spot** | `micro-spot` (`64 × 48`) | **64 × 48** | `add-note-micro` + `first-project-micro`, always | A miniature editorial brush illustration: one physical relationship with one dominant object and at most one second actor, action mark or cropped hand. Chunky tilt, changing pressure, tooth inside thick strokes. Budget competing ideas, not strokes. No full figures or small labels. **Never** shrink a compact or canvas master. |
+| **Compact** | `inline` (`112 × 84`), `compact` (`160 × 120`), `spot` (`224 × 168`, default), `hero` (`400 × 300`) | **160 × 120** and **224 × 168** | By subject, see the [anchor table](../../../styles/ink-illustration/references/gold-ink-grammar.md#2-gold-anchors) | One clear verb with 1 actor and 1–2 grouped props, unboxed. Default family for most concepts. |
+| **Canvas** | `canvas` (`520 × 390`), responsive `hero` (`400 × 300`) | **520 × 390** and **400 × 300** | `welcome` + `welcome-canvas` or `notifications-canvas` | One dominant action in a varied room (reading alcove, drafting studio, shelving bay, conference threshold), **never** the legacy 4-legged desk by default. The background is grouped and lighter than the action. |
+
+**Simplify the subject, never the quality of the hand.** The rules for each family are in [Optical families](../../../styles/ink-illustration/references/gold-ink-grammar.md#7-optical-families).
 
 ---
 
 ## 7. Cross-Domain Scalability & Anti-Repetition Matrix
+
+> Anti-repetition is level 7 of the [hierarchy of authority](../../../styles/ink-illustration/references/gold-ink-grammar.md#1-hierarchy-of-authority). It chooses between good ideas. It never makes a drawing more static, more technical or less like the GOLD masters.
 
 As a catalog grows beyond one product into diverse domains (productivity, publishing, legal, healthcare, finance, engineering, education), naive prompting collapses into repeated visual tropes (as happened in the first Ink Illustration scenes: 8/15 non-canvas cuffed hands and 5/5 4-legged desks). Prevent collapse with four mandatory controls:
 
@@ -129,33 +133,33 @@ The five mutually exclusive primary archetypes sum to **100%** of the long-run n
 | --- | --- | --- | --- |
 | **1. Full-Body Editorial Figure + Craft Prop** | Standing, seated, or stepping human (Primary dot-eye profile canon) interacting with an oversized or grounded physical object. | **25–35%** | Drafting, onboarding, collaboration, review, navigation. Vary support planes (self-standing tall sheet, doorway, archive shelf, floor plinth) — **never** default to a 4-legged desk. |
 | **2. Intimate Tactile Object Vignette** | Zero hands or human figures; physical tools and artifacts arranged in an active, mid-verb relationship (e.g., clip-top rollerball resting across a thick top-spiral steno pad with staggered sticky flags). | **20–30%** | Quick capture, note-taking, archiving, tagging, settings, personal organization. Keeps human warmth through tactile craft without hand-clutter. |
-| **3. Sculptural / Symbolic Balance Instrument** | Weighted architectural, mechanical, or geometric instrument expressing precision, equilibrium, routing, or governance (e.g., hand-inked legal balance scale + ribbed law volume; compass/caliper; interlocking frames). | **15–20%** | Legal, compliance, security, finance, systems architecture, analytics. Ideal for formal/solemn domains where playful tropes undermine authority. |
+| **3. Sculptural / Symbolic Balance Instrument** | A weighted object caught in a moment of balance, tension or adjustment (e.g., a tilting balance with two unequal loads; a caliper closing on an object; two frames sliding together). Drawn from a few weighted shapes, like the lock in `sign-in`, never as a technical plate. | **15–20%** | Legal, compliance, security, finance, systems architecture, analytics. Good for formal domains where playful tropes undermine authority. |
 | **4. Hands-Only / Close-Up Gesture** | Cropped wrist/hand executing a tactile micro-verb on an object. | **15–25%** *(Incremental gate: ≤1 in 4 new non-canvas; never consecutive)* | Tactile unlocks, selection, insertion, switching. Justify explicitly why Archetypes 1, 2, or 3 would not read cleaner. |
 | **5. Interacting Pair / Cooperative Exchange** | Two figures in asymmetric posture exchanging, reviewing, or aligning one shared object. | **10–15%** | Teams, review workflows, shared spaces, handoffs, mentorship. Enforce asymmetric posture and staggered attention (never mirror twins). |
 
-- **Opt-In Stylistic Modifier — *Living / Anthropomorphic Prop*:** Not a separate primary archetype; counts as a stylistic modifier applied onto Archetype 2 or 5 (e.g., legacy `artifacts` paperclip or `collaboration` paperclip + pencil). **Hard incremental cap: `≤ 10%` of post-v1.0.0 commissions**, strictly opt-in for playful consumer onboarding only, and **banned** in editorial, technical, enterprise, medical, financial, and legal registers.
+- **Opt-In Stylistic Modifier — *Living / Anthropomorphic Prop*:** Not a separate primary archetype; counts as a stylistic modifier applied onto Archetype 2 or 5 (e.g., legacy `artifacts` paperclip or `collaboration` paperclip + pencil). **Hard incremental cap: `≤ 10%` of post-v1.0.0 commissions**, strictly opt-in for playful consumer onboarding only, and **banned** in editorial, technical, enterprise, medical, financial, and legal registers. It covers only a face, limbs or human intent on a thing. Lean, wobble, sag, tip and recoil are physics and are free in every register.
 
 ### Control 2 — Tonal Register Calibration Ladder
 
-Match visual gravity to the subject domain while preserving identical monochrome fude-ink craft:
+**The register changes how the subject behaves, never the medium.** All four rows use the same irregular, pressure-sensitive brush:
 
 | Tonal Register | Example Domains | Proportions & Scale Twist | Prop Vocabulary | Permitted Accents |
 | --- | --- | --- | --- | --- |
-| **Casual / Everyday** | Note-taking, personal lists, reminders, quick capture | Nimble, tilted 3/4 angles; lively mild scale accent permitted. | Top-spiral pocket steno pads, clip-top rollerballs, sticky flags, dog-eared index cards. | Optional 1 quiet accent (lagged flag or 2–3 ticks *only* for kinetic cue). |
-| **Focused Editorial / Knowledge** | Document writing, editing, research, reading, synthesis | Calm upright verticals; one dignified oversized craft prop (e.g., tall self-standing manuscript sheet + split-nib fountain pen). | Unbound tall manuscripts, fountain pens, bookmarks, bound folios, drafting tools. | Zero ticks; zero cartoon smiles; poise through gaze and clean margins. |
-| **Technical / Analytical / Systems** | Automation, branching, data pipelines, code, architecture | Crisp architectural alignment paired with tactile fude contours; clear spatial causality. | Indexed trays, mechanical detents, dials, modular cards, routed channels. | Zero whimsy; emphasis strictly via silhouette hierarchy and alignment. |
-| **Formal / Governance / High-Trust** | Legal work, contracts, compliance, finance, healthcare | Grounded symmetrical or counterbalanced massing; solid plinth anchors; dignified vertical rhythm. | Balance scales with open suspension windows, closed spine-ribbed law volumes, folded clause folios, archival binders. | **Strict zero:** zero ticks, zero living objects, zero smiles, zero gavel/wax-seal/padlock clichés. |
+| **Casual / Everyday** | Note-taking, personal lists, reminders, quick capture | Nimble, tilted 3/4 angles; lively mild scale accent permitted. | Top-spiral pocket steno pads, clip-top rollerballs, sticky flags, dog-eared index cards. | One tick cluster at a physical event, or one loose secondary part. |
+| **Focused Editorial / Knowledge** | Document writing, editing, research, reading, synthesis | Calm upright verticals; one dignified oversized craft prop (e.g., tall self-standing manuscript sheet + split-nib fountain pen). | Unbound tall manuscripts, fountain pens, bookmarks, bound folios, drafting tools. | One tick cluster only at a real contact or arrival; zero cartoon smiles; poise through gaze and open ground. |
+| **Technical / Analytical / Systems** | Automation, branching, data pipelines, code, architecture | Clear physical cause and effect in a disciplined layout. Precision of meaning, not of drafting: edges bow, repeats differ, one part leans or gives. | Indexed trays, mechanical detents, dials, modular cards, routed channels. | No jokes and no anthropomorphic behavior. Keep poise, gentle asymmetry, tactile scale contrast and tooth. One tick cluster at a real event. |
+| **Formal / Governance / High-Trust** | Legal work, contracts, compliance, finance, healthcare | Counterbalanced weight with a small, visible imbalance; one dark, heavy base; calm verticals that are not ruled. | A tilting balance with open space under the beam, a closed heavy book, folded folios, archival binders. | Zero ticks in solemn scenes, zero anthropomorphic objects, zero smiles, zero gavel/wax-seal/padlock clichés. |
 
 ### Control 3 — Prop Diversity & Banned Rubber-Stamps
 Never recycle overused props from legacy masters or reference brands:
 - **Avoid legacy rubber-stamps:** `O + △` diagram boxes (used 4× in legacy), 4-legged rectangular desks (5×), elastic-banded notebooks (`share`, `sign-in`), stub pencil + triangular dog-ear (`add-note-micro`), scalloped star wax-seal envelopes (`team`), generic padlocks (`sign-in`), tabletop easels (`share`), and spiral grid checklists (`automations-canvas`).
 - **Avoid reference-brand signatures:** Claude's black L-bracket over two offset sheets + quill, 4 Platonic solids on a palm, faceted globe, pull-down `</>` screen; Scout's arrow piercing a tangle, magnifying glass over scribble, square-peg cube, seated figure in enso.
-- **Upgrade to domain-specific tactile props:** Specify exact physical hardware that creates unmistakable silhouettes (e.g., a **clip-top rollerball** instead of a generic stub pencil; a **split-nib fountain pen** touching a ragged-right prose line instead of a generic quill; **closed spine-ribbed law volumes** and **open triangular scale suspension windows** instead of a gavel or padlock).
+- **Choose a specific prop, then draw one identifying feature of it:** a clip-top rollerball instead of a generic pencil stub, with only the clip to identify it; a split-nib fountain pen instead of a quill, with only the nib. **Stop there.** "Specific" never means an inventory of hardware. No spine ribs, turned columns, rims, spokes, page-edge fields or reflections ([list and examples](../../../styles/ink-illustration/references/gold-ink-grammar.md#8-editorial-simplification-no-engraving)).
 
 ### Control 4 — Mandatory Pre-Ideation Catalog Collision Check
 Before generating or sketching any new illustration, complete this 4-step audit:
 1. **Inventory check:** Read `styles/<style>/catalog.json` (and review existing visual silhouettes) to list every existing scene sharing the target domain, verb, or primary prop.
-2. **Quota check:** Verify the proposed **Actor Archetype** stays within the Catalog Mix Caps above (especially the ≤25% hands-only cap).
+2. **Quota check:** Verify the proposed **Actor Archetype** stays within the caps above (especially the ≤25% hands-only cap). If the best physical story needs a hand, as `first-project-micro` does, record the reason and keep the hand.
 3. **Near-miss silhouette audit:** Actively eliminate not just exact duplicates, but *near-miss silhouettes* (e.g., rejecting a drafting stand/easel because `A07 share` already owns an easel silhouette; rejecting a dog-eared note + stub pencil because `A20 add-note-micro` owns that silhouette).
 4. **Clearance note:** Record a 1-line **Collision Clearance** statement in the commission brief naming the 2–3 closest existing catalog IDs and how the new silhouette stays visually distinct.
 
@@ -171,31 +175,35 @@ Every static illustration is co-designed to animate directly from its traced SVG
    - **Stationary anchors:** Floor plane, plinth/fulcrum pillar, notepad body, manuscript sheet, fixed center index needle.
    - **Moving actors & pivots:** Exact rotational/translational joints (`beam center fulcrum`, `moving beam endpoints for hanging pans`, `shoulder → elbow → wrist → pen nib`, `curled page hinge`).
    - **Locked contacts:** `planted shoes → ground`, `split nib → prose line end`, `pan hook → beam tip`.
-3. **3–4 Pose-to-Pose sanity check:** Mentally test **Rest (0%) → Cue/Load → Action Extreme → Calm Closure**. If the extreme pose clips the `4:3` border, creates an accidental tangency, or breaks limb anatomy, fix the static composition *before* tracing.
-4. **Hidden continuations note:** Document any geometry occluded at rest (e.g., lower wall of a lifted flag, prose line already present under the pen tip so a `holds: false` trace never erases static ink on return) in a short construction note rather than painting artifacts into the static PNG.
+3. **3–4 Pose-to-Pose sanity check:** Mentally test **Rest → Load → Extreme → Motivated Return → Rest**. If the extreme pose clips the `4:3` border, creates an accidental tangency, or breaks limb anatomy, fix the static composition *before* tracing.
+4. **Hidden continuations note:** Document any geometry occluded at rest (e.g., lower wall of a lifted flag, prose line already present under the pen tip, so that the loop can end on exactly the ink of the static picture) in a short construction note rather than painting artifacts into the static PNG.
 
 ---
 
 ## 9. Prompt Blueprint & Asset Registration
 
 ### Domain-Agnostic Generation Prompt Blueprint
-Fill every slot explicitly; never rely on vague adjectives like "clean" or "nice":
-1. **Situation & Concrete Verb:** Exact user action shown and why it reads without a caption.
-2. **Tonal Register, Archetype & Collision Clearance:** Named register (Casual / Editorial / Technical / Formal), Actor Archetype (1–5), and explicit avoidance of nearest catalog/reference silhouettes.
-3. **Optical Family & Display Size:** `micro-spot` (`64×48`), `compact` (`160×120` / `224×168`), or `canvas` (`520×390`); `1448 × 1086` (`4:3`) pure black ink on pure white.
-4. **Composition & Silhouette:** 1 actor + 1 object + 1 relationship + at most 1 scale/poise twist; 60–70% open ground, 10–15% outer margin, directional motion clearance, zero accidental tangencies.
-5. **Fude Brush Voice (branched by family):**
-   - *For `compact` / `canvas`:* Three stroke-thickness pressure tiers in 100% solid black ink (Primary `100%` silhouette, Secondary `60–80%` structure, Tertiary `35–55%` subordinate detail — **stroke weight only, zero gray opacity**); lean solid-ink anchors (10–18% area); selective directional dry-brush on long outer sweeps/broad fills while keeping contacts, fingertips, facial contours, hinges, and suspension lines continuous.
-   - *For `micro-spot` (`64 × 48`):* **Omit Tertiary strokes and fine dry-brush texture completely** — specify 3–8 bold continuous fude contours (~29–45 source units) with one primitive object relationship.
-6. **Character Canon & Figure Anchor (if human present):** Quiet editorial profile / minimal dot-eye canon, gaze locked on the work contact, zero drawn smile line. Pair with `welcome-canvas` (or verified Primary dot-eye figures) as the primary figure+face anchor (any compact contour anchor such as `first-project` must be qualified for silhouette/contour proportion only, overriding legacy face treatment with Primary dot-eye canon — never use legacy smiling `welcome` for faces); require slightly enlarged iconic head proportions with bold irregular Primary outer contours, and explicitly forbid eyebrows, nose-bridge shading, ear detail, and fine clothing/sweater wrinkles.
-7. **Animation-Ready Separation:** Clean seam breaks / open channels between stationary anchors and moving parts (list exact actors and contact landmarks).
-8. **Hard Negative Constraints:** Zero logos, zero `⌘`, zero readable text/letterforms, zero UI chrome/frames, zero gray fills/gradients/shadows/paper texture, zero white knockout patches, zero emphasis ticks (unless explicitly justified), zero `O + △` boxes, zero reference-brand clichés.
-9. **Edit Invariants (revisions only):** Exact approved regions that must remain pixel-faithful while fixing one targeted defect.
+Fill every slot. Never rely on vague adjectives like "clean" or "nice":
+1. **GOLD anchors:** Attach the full-size PNG of at least two masters from the [anchor table](../../../styles/ink-illustration/references/gold-ink-grammar.md#2-gold-anchors) and name the role of each (contour, pressure, tooth, gesture, density). A micro-spot always gets `add-note-micro` and `first-project-micro`.
+2. **Situation & concrete verb:** What happens, and why it reads without a caption.
+3. **Gesture:** The dominant direction or curve, the physical imbalance, and the one exaggeration.
+4. **Register, archetype & collision clearance:** Casual, editorial, technical or formal; archetype 1–5; the nearest catalog and reference silhouettes to avoid.
+5. **Family & display size:** `micro-spot` (`64×48`), `compact` (`160×120` / `224×168`) or `canvas` (`520×390`); `1448 × 1086` pure black ink on pure white.
+6. **Composition:** 1 actor + 1 object + 1 relationship; envelope `58–80%` of the frame; clearance in the direction of motion; zero accidental tangencies.
+7. **Brush voice:** Paste the voice block from [Prompt blocks](../../../styles/ink-illustration/references/gold-ink-grammar.md#13-prompt-blocks) unchanged, **the same for all three families**. For a micro-spot, add its micro line. Simplify by leaving out labels, prose lines and small parts, never by asking for even strokes, primitive shapes or texture-free ink.
+8. **Identifying feature of each prop:** One per prop, and what to leave out.
+9. **Character canon (if a human is present):** Quiet profile with a minimal dot eye, gaze on the work contact, no drawn smile. Face from `welcome-canvas`, line and gesture from `welcome`. Slightly enlarged head, bold irregular contours. No eyebrows, nose-bridge shading, ear detail or fine clothing wrinkles.
+10. **Animation-ready separation:** Open channels or natural seams between stationary anchors and moving parts (list the actors and contacts). Level 8 of the hierarchy: it may move a part, not flatten the drawing.
+11. **Negatives:** Paste the negative block from the grammar. Add `⌘`, UI chrome, white knockout patches, `O + △` boxes and reference-brand clichés.
+12. **Edit invariants (revisions only):** Exact approved regions that must stay while you fix one defect.
+
+### Rejection gate before tracing
+Make about four candidates and run the [10-point gate](../../../styles/ink-illustration/references/gold-ink-grammar.md#12-rejection-gate-illustration-or-icon) with the anchors next to each. **One "yes" rejects the master.** Do not trace it and do not repair it with texture or edited strokes. Draw it again.
 
 ### Trace, Register & Verify Sequence
 Follow this exact order (topology generation enumerates `catalog.json`):
 
-1. Save accepted clean PNG master beside its SVG under `styles/<style>/artwork/<name>-v<N>.png`.
+1. Save the clean PNG master that passed the gate beside its SVG under `styles/<style>/artwork/<name>-v<N>.png`.
 2. Trace explicitly (do **not** use legacy `--all`):
    ```sh
    npm run trace -- styles/<style>/artwork/<name>-v<N>.png styles/<style>/artwork/<name>-v<N>.svg
