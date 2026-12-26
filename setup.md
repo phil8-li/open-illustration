@@ -7,7 +7,7 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Website: https://phil8-li.github.io/open-illustration/
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
-- Pinned commit: `a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3` (2026-12-26)
+- Pinned commit: `398952cca5e7a59e32380f69148742fb9bd29c1a` (2026-12-26)
 - Runtime dependencies: 0 (packed tarball: 13.0 MB, 16.9 MB unpacked, 539 files)
 - Last updated: 2026-12-26
 
@@ -30,7 +30,7 @@ Pick **one** option below.
 ### Option A: Install into an existing JavaScript or React project
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3
+npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/398952cca5e7a59e32380f69148742fb9bd29c1a
 ```
 
 ### Option B: Clone locally to inspect, test, or contribute
@@ -166,7 +166,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 ## 8. If a step fails
 
-- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3` URL instead.
+- **`npm error 404` for `@phil8-li/open-illustration`:** The package is not published on npmjs.org. Use the full `https://codeload.github.com/phil8-li/open-illustration/tar.gz/398952cca5e7a59e32380f69148742fb9bd29c1a` URL instead.
 - **Blank SVG when opening an HTML file directly:** `<use href="...#ink"/>` is blocked over `file://` due to browser origin rules. Serve over `http://127.0.0.1` or `http://localhost`.
 - **Ink SVG appears invisible or wrong color in React:** `Illustration` sets `color: var(--foreground)`. Define `--foreground` on `:root` or a parent element.
 - **`ERR_MODULE_NOT_FOUND: Cannot find package 'react'` during `npm test`:** Run `npm ci` first (most tests have zero deps; React renderer tests import `react`).

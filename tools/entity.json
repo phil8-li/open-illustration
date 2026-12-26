@@ -24,11 +24,11 @@
     "SVG"
   ],
   "skillVersion": "2.0.0",
-  "pinnedCommit": "a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3",
-  "pinnedCommitShort": "a6da6e6",
+  "pinnedCommit": "398952cca5e7a59e32380f69148742fb9bd29c1a",
+  "pinnedCommitShort": "398952c",
   "pinnedCommitDate": "2026-12-26",
-  "tarballUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3",
-  "installCommand": "npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3",
+  "tarballUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/398952cca5e7a59e32380f69148742fb9bd29c1a",
+  "installCommand": "npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/398952cca5e7a59e32380f69148742fb9bd29c1a",
   "publishedOnNpm": false,
   "license": "https://opensource.org/licenses/MIT",
   "licenseName": "MIT",
@@ -441,7 +441,7 @@
     },
     {
       "q": "How do I install Open Illustration?",
-      "a": "Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/a6da6e6e2d207e53a6e6a2c20d932fc91eaf7ff3. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/."
+      "a": "Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/398952cca5e7a59e32380f69148742fb9bd29c1a. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/."
     },
     {
       "q": "How do I use Open Illustration in plain HTML, React, or with AI coding agents?",
