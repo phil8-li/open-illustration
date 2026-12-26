@@ -1,7 +1,14 @@
-import { SPRINGS, arc, calmTurn, go, lunge, swing, paperDrag, keys, sum } from "../../../../animation/engine/physics.mjs";
+import {
+  keys,
+  loopArc,
+  loopBeat,
+  loopEnvelope,
+  loopPendulum,
+  sum,
+} from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1600;
+const DURATION = 5200;
 
 // Exact geometric center of the analog wall clock dial (#2/#3/#12..#21) and hands hub (#4).
 const CLOCK_CENTER = [387, 374];
@@ -9,9 +16,7 @@ const NOTE_PIVOT = [835, 616];
 
 let autoRigUid = 0;
 
-// Static silhouette of the desk calendar easel & paper body so the wall clock's sweeping minute hand
-// tucks naturally behind the desk calendar top edge without bleeding through in light or dark mode
-// while leaving 100% of rest clock pixels untouched (0.00% rest delta).
+// Static silhouette of the desk calendar easel & paper body so the clock sits cleanly behind it.
 const CALENDAR_CLOCK_OCCLUDER = [
   [432, 480],
   [1050, 480],
@@ -48,27 +53,18 @@ const HAND_NOTE_OCCLUDER = [
 ];
 
 // Brush-matched continuations of the calendar top-right corner, outer right border, and inner date grid
-// matching measured slopes (outer right wall dx/dy=+0.1775, inner right wall dx/dy=+0.170, horizontal
-// bars dy/dx=-0.049). Faded cleanly in as the hand launches so t=0ms/8% has 0.00% delta and 25%..96%
-// reveals an unbroken, complete desk calendar.
+// matching measured slopes. Faded in cleanly while the hand lifts clear and faded back out as the hand
+// returns over its resting footprint so t=0 and t=DURATION match the source illustration 100%.
 const CALENDAR_CONTINUATIONS = [
-  // Top-right outer calendar rim matching island #1's measured top bar weight (15u) from ring #4 to corner
   { d: "M 790 474 L 978 472", width: 15 },
-  // Upper-right outer calendar wall matching island #1's right wall weight (21u) & slope (dx/dy=+0.1775)
   { d: "M 978 472 L 1006 638", width: 21 },
-  // Top inner horizontal grid bar continuing from (678, 560) to the top-right inner corner (944, 547)
   { d: "M 678 560 L 944 547", width: 11 },
-  // Upper-right inner grid wall from (944, 547) through Row 1 (960, 646) into existing stub at (973, 726)
   { d: "M 944 547 L 973 726", width: 11 },
-  // Row 1 middle-upper horizontal divider continuing cleanly behind the sticky note to the right inner grid wall
   { d: "M 724 656 L 960 644", width: 11 },
-  // Column 2 vertical divider connecting top grid bar through Row 1 down to existing lower stroke at (738, 725)
   { d: "M 712 558 L 738 725", width: 11 },
-  // Column 3 vertical divider continuing cleanly from top inner grid bar (838, 552) down to (863, 726)
   { d: "M 838 552 L 863 726", width: 11 },
 ];
 
-/** Attach a static calendar-body mask to backLayer so the sweeping clock hand passes cleanly behind the calendar. */
 function mountClockBehindCalendarMask(stage) {
   const doc = stage.svg?.ownerDocument;
   const defs = stage.svg?.querySelector("defs");
@@ -101,7 +97,6 @@ function mountClockBehindCalendarMask(stage) {
   backLayer.setAttribute("mask", `url(#${id})`);
 }
 
-/** Append hidden calendar continuations into base and attach a moving note occlusion mask to baseLayer. */
 function mountCalendarOcclusion(stage) {
   const doc = stage.svg?.ownerDocument;
   const defs = stage.svg?.querySelector("defs");
@@ -175,22 +170,49 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "All moving elements exist in the brush-pen artwork: the analog clock dial with hierarchically mounted minute, hour, and second hands, the cuffed hand placing the bold checked sticky note, and the emphasis ticks above the calendar. No added marks are needed.",
+    "All moving elements exist in the brush-pen artwork: the cuffed hand holding the checked task card, the desk calendar with rest-hidden empty grid continuations behind a theme-neutral occluder mask, the quiet analog clock holding its illustrated appointment as witness, and three emphasis strokes above the page.",
   means:
-    "Desk calendar beside an analog wall clock with a cuffed hand placing a checked sticky note: the clock sweeps forward with mechanical escapement settle, then the hand arcs the checked note onto the calendar date with a tactile press cushion.",
+    "A cuffed hand lifts a checked task slightly upward toward the clock to expose the calendar grid, sweeps down along a decisive arc to seat the card onto its chosen date with a tactile press cushion while three accents fan open, then pauses in confirmation before gliding cleanly home.",
   says:
-    "Analog clock case gives a subtle chime pulse while its minute hand sweeps decisively +120° clockwise with mechanical escapement settle and hour hand tracks +20°, then the cuffed hand sweeps along a graceful downward curved arc placing the bold checked sticky note onto the calendar date with a tactile press-and-settle cushion as emphasis ticks pop sequentially.",
-  trigger: "hover",
-  holds: true,
+    "Hand lifts the checked task away from the calendar to choose the day beside the steadfast clock, sweeps it smoothly down onto the grid with a tactile press cushion as three emphasis strokes fan open, then eases back into poised resting readiness.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
     "Static SVG fallback with no transforms; the analog wall clock, desk calendar grid, and checked sticky note stay clear with motion off.",
   beats: [
-    { at: 0, label: "Analog clock minute hand sweeps decisively +120° clockwise with mechanical escapement tick-settle while hour hand tracks +20° and clock case gives a subtle chime pulse (L-40)" },
-    { at: 220, label: "Cuffed hand sweeps along a graceful downward curved arc placing the bold checked sticky note squarely onto the calendar date with a tactile press-and-settle cushion (L-52)" },
-    { at: 790, label: "Bold emphasis ticks above the calendar pop sequentially outward right as the note presses cleanly onto the date" },
+    {
+      at: 0,
+      label: "Exact source registration — quiet clock behind the calendar, four binding loops, checked task, pinching hand, and three emphasis strokes.",
+    },
+    {
+      at: 570,
+      label: "Choosing the moment — the hand draws the checked task upward and toward the clock, exposing the open calendar grid beneath.",
+    },
+    {
+      at: 1150,
+      label: "Suspended decision — task hovers cleanly clear of the grid at a -4.8 deg wrist turn while the clock holds the chosen hour.",
+    },
+    {
+      at: 1990,
+      label: "Commitment — the hand sweeps smoothly down and left along a descending crescent toward the chosen date cell.",
+    },
+    {
+      at: 2570,
+      label: "Tactile placement — the card seats onto the page with a crisp press cushion; the calendar flexes and three accents fan open in stagger.",
+    },
+    {
+      at: 3620,
+      label: "Quiet confirmation — pressure eases, the page and accents relax in succession, and the hand glides along a wide upper arc back to rest.",
+    },
+    {
+      at: 5200,
+      label: "Exact original task silhouette, check, cuffed hand, calendar, illustrated clock hands, and accents restored in complete stillness.",
+    },
   ],
   rig: {
+    basePivot: [700, 740],
     actors: [
       {
         name: "clock-dial",
@@ -266,9 +288,6 @@ export default {
       {
         name: "hand-and-note",
         fromIsland: 0,
-        // Carves the complete cuffed hand (including its left thumb contour at x=812..865) + bold
-        // checked sticky note cleanly out of island #0, separating along the sticky note's left wall
-        // and bottom wall so stationary calendar grid lines stay intact with zero orphaned thumb arc.
         polygon: [
           [804, 502],
           [804, 380],
@@ -324,124 +343,145 @@ export default {
     mountClockBehindCalendarMask(stage);
     const { occMover, extGroup } = mountCalendarOcclusion(stage);
 
-    // Beat 1 (0ms..680ms, L-40): Analog clock case gives a subtle tactile chime pulse while its
-    // skeletal child hands sweep clockwise around CLOCK_CENTER with crisp mechanical escapement settle!
+    // -------------------------------------------------------------------------
+    // Clock holds its exact illustrated appointment (zero backward ticking),
+    // answering the placement with one subtle sympathetic witness chime breath.
+    // -------------------------------------------------------------------------
     ctx.track(
       "clock-dial",
       {
-        y: lunge(-14, { at: 0, out: 170, hold: 85, spring: SPRINGS.home, ease: "out", backWithin: 460 }),
-        rotate: swing({ peak: -4.2, period: 340, decay: 0.42, cycles: 2.0, at: 0 }),
+        y: (ms) => loopBeat(ms, { at: 2440, out: 340, hold: 140, back: 780, amp: -5.0, easeOut: "soft", easeBack: "cinematic" }),
+        rotate: (ms) => loopPendulum(ms, { peak: -2.0, period: 620, decay: 0.36, at: 2460, dur: 1550 }),
       },
       DURATION
     );
 
+    // Desk calendar paper sheet gives a restrained 3.5u binding-constrained cushion right at placement.
     ctx.track(
-      "clock-minute",
+      "base",
       {
-        rotate: sum(
-          calmTurn(120, 560, 0),
-          swing({ peak: 4.8, period: 155, decay: 0.34, cycles: 1.75, at: 530 })
-        ),
+        y: (ms) => loopBeat(ms, { at: 2520, out: 280, hold: 140, back: 760, amp: 3.5, easeOut: "soft", easeBack: "cinematic" }),
       },
       DURATION
     );
 
-    ctx.track(
-      "clock-hour",
-      {
-        rotate: sum(
-          calmTurn(20, 590, 12),
-          swing({ peak: 1.4, period: 165, decay: 0.34, cycles: 1.5, at: 560 })
-        ),
-      },
-      DURATION
-    );
+    // -------------------------------------------------------------------------
+    // Checked task & cuffed hand (0..4960 ms):
+    // - Act I (0..1240 ms): lifts upward & toward the clock (-44u, -58u, -5.0 deg)
+    //   exposing the reconstructed empty calendar grid cells beneath.
+    // - Act II (1200..3380 ms): sweeps decisively down-left (-118u, +64u, bow +20)
+    //   onto the chosen date with a firm +14u tactile press cushion at 2520 ms.
+    // - Act III (3380..4960 ms): eases upward in brief confirmation inspection,
+    //   then returns along a wide upper arc (returnBow -30) to exact rest by 4960 ms.
+    // -------------------------------------------------------------------------
+    const chooseArc = loopArc(-44, -58, {
+      bow: -14,
+      returnBow: 10,
+      at: 0,
+      out: 820,
+      hold: 360,
+      back: 660,
+      easeOut: "cinematic",
+      easeBack: "cinematic",
+    });
+    const placeArc = loopArc(-118, 64, {
+      bow: 20,
+      returnBow: -32,
+      at: 1180,
+      out: 1320,
+      hold: 860,
+      back: 1580,
+      easeOut: "soft",
+      easeBack: "cinematic",
+    });
+    const pressY = (ms) =>
+      loopBeat(ms, { at: 2480, out: 240, hold: 160, back: 620, amp: 14, easeOut: "soft", easeBack: "cinematic" });
+    const inspectLiftY = (ms) =>
+      loopBeat(ms, { at: 3320, out: 340, hold: 120, back: 640, amp: -12, easeOut: "cinematic", easeBack: "cinematic" });
 
-    ctx.track(
-      "clock-second",
-      {
-        rotate: sum(
-          calmTurn(160, 595, 0),
-          swing({ peak: 6.0, period: 150, decay: 0.36, cycles: 2.0, at: 560 })
-        ),
-      },
-      DURATION
-    );
-
-    // Beat 2 (220ms..1360ms, L-52): Cuffed hand sweeps along a graceful downward curved arc()
-    // placing the bold checked sticky note squarely onto the calendar date cell, followed by a
-    // tactile press-and-settle cushion + delicate paper corner settle.
-    const placeArc = arc(-132, 74, { bow: 18, at: 220, dur: 620, ease: "soft" });
     const handTracks = {
-      x: placeArc.x,
-      y: sum(
-        placeArc.y,
-        lunge(16, { at: 790, out: 115, hold: 35, spring: SPRINGS.tactile, ease: "out", backWithin: 360 })
+      x: sum(chooseArc.x, placeArc.x),
+      y: sum(chooseArc.y, placeArc.y, pressY, inspectLiftY),
+      rotate: sum(
+        keys(
+          [
+            [0, 0],
+            [860, -5.0],
+            [1320, -3.6],
+            [2520, 7.6],
+            [3300, 6.8],
+            [4080, -2.2],
+            [4580, 0.8],
+            [4960, 0],
+            [DURATION, 0],
+          ],
+          "cinematic"
+        ),
+        (ms) => loopPendulum(ms, { peak: 1.8, period: 520, decay: 0.38, at: 2540, dur: 1100 })
       ),
-      rotate: paperDrag(8.2, {
-        dragDeg: -4.4,
-        at: 220,
-        dur: 1140,
-        spring: SPRINGS.gentle,
-        flutterAmp: 1.7,
-        flutterPeriod: 370,
-      }),
     };
 
     ctx.track("hand-and-note", handTracks, DURATION);
     if (occMover) ctx.track(occMover, handTracks, DURATION);
+
+    // Reveal the obscured calendar grid lines cleanly while the hand is away from rest,
+    // fading smoothly back to 0 as HAND_NOTE_OCCLUDER glides back over them (0.000% seam delta).
     if (extGroup) {
       ctx.track(
         extGroup,
-        { opacity: keys([[0, 0], [210, 0], [320, 1], [DURATION, 1]], "out") },
+        {
+          opacity: (ms) => loopEnvelope(ms, 40, 4920, 200, 240),
+        },
         DURATION
       );
     }
 
-    // Beat 3 (240ms early clearance rise -> 790ms..1460ms sequential pop): Bold emphasis ticks
-    // buoy gently upward ahead of the sweeping cuffed hand (keeping >= 28u clearance across the
-    // full arc), then pop crisply outward in sequence as the sticky note presses onto the date.
-    const tickLeftArc = arc(-38, -22, { bow: 12, at: 790, dur: 440, spring: SPRINGS.brisk, within: 520 });
+    // Three existing accent marks above the calendar: give clearance while the hand chooses,
+    // then fan open in a crisp 80 ms stagger right as the check seats onto the date cell.
     ctx.track(
       "place-tick-left",
       {
-        x: sum(go(-12, { at: 260, dur: 340, ease: "out" }), tickLeftArc.x),
-        y: sum(go(-12, { at: 260, dur: 340, ease: "out" }), tickLeftArc.y),
-        rotate: sum(
-          go(-4, { at: 260, dur: 340, ease: "out" }),
-          go(-14, { at: 790, spring: SPRINGS.brisk, within: 520 })
+        x: sum(
+          (ms) => loopBeat(ms, { at: 180, out: 640, hold: 380, back: 560, amp: -10, easeOut: "cinematic", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2500, out: 380, hold: 620, back: 1220, amp: -32, easeOut: "soft", easeBack: "cinematic" })
         ),
-        opacity: keys([[0, 1], [770, 1], [806, 0.78], [910, 1], [DURATION, 1]], "out"),
+        y: sum(
+          (ms) => loopBeat(ms, { at: 180, out: 640, hold: 380, back: 560, amp: -12, easeOut: "cinematic", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2500, out: 380, hold: 620, back: 1220, amp: -22, easeOut: "soft", easeBack: "cinematic" })
+        ),
+        rotate: (ms) => loopBeat(ms, { at: 2500, out: 380, hold: 620, back: 1220, amp: -11, easeOut: "soft", easeBack: "cinematic" }),
       },
       DURATION
     );
 
-    const tickMidArc = arc(-22, -32, { bow: 12, at: 860, dur: 440, spring: SPRINGS.brisk, within: 520 });
     ctx.track(
       "place-tick-mid",
       {
-        x: sum(go(-10, { at: 250, dur: 320, ease: "out" }), tickMidArc.x),
-        y: sum(go(-26, { at: 250, dur: 320, ease: "out" }), tickMidArc.y),
-        rotate: sum(
-          go(-3, { at: 250, dur: 320, ease: "out" }),
-          go(-7, { at: 860, spring: SPRINGS.brisk, within: 520 })
+        x: sum(
+          (ms) => loopBeat(ms, { at: 220, out: 640, hold: 380, back: 560, amp: -6, easeOut: "cinematic", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2580, out: 380, hold: 620, back: 1220, amp: -18, easeOut: "soft", easeBack: "cinematic" })
         ),
-        opacity: keys([[0, 1], [840, 1], [876, 0.76], [980, 1], [DURATION, 1]], "out"),
+        y: sum(
+          (ms) => loopBeat(ms, { at: 220, out: 640, hold: 380, back: 560, amp: -18, easeOut: "cinematic", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2580, out: 380, hold: 620, back: 1220, amp: -32, easeOut: "soft", easeBack: "cinematic" })
+        ),
+        rotate: (ms) => loopBeat(ms, { at: 2580, out: 380, hold: 620, back: 1220, amp: -6, easeOut: "soft", easeBack: "cinematic" }),
       },
       DURATION
     );
 
-    const tickRightArc = arc(12, -30, { bow: 10, at: 930, dur: 420, spring: SPRINGS.brisk, within: 500 });
     ctx.track(
       "place-tick-right",
       {
-        x: sum(go(6, { at: 240, dur: 300, ease: "out" }), tickRightArc.x),
-        y: sum(go(-34, { at: 240, dur: 300, ease: "out" }), tickRightArc.y),
-        rotate: sum(
-          go(4, { at: 240, dur: 300, ease: "out" }),
-          go(12, { at: 930, spring: SPRINGS.brisk, within: 500 })
+        x: sum(
+          (ms) => loopBeat(ms, { at: 260, out: 640, hold: 380, back: 560, amp: 8, easeOut: "cinematic", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2660, out: 380, hold: 600, back: 1200, amp: 14, easeOut: "soft", easeBack: "cinematic" })
         ),
-        opacity: keys([[0, 1], [910, 1], [946, 0.76], [1050, 1], [DURATION, 1]], "out"),
+        y: sum(
+          (ms) => loopBeat(ms, { at: 260, out: 640, hold: 380, back: 560, amp: -20, easeOut: "cinematic", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2660, out: 380, hold: 600, back: 1200, amp: -28, easeOut: "soft", easeBack: "cinematic" })
+        ),
+        rotate: (ms) => loopBeat(ms, { at: 2660, out: 380, hold: 600, back: 1200, amp: 10, easeOut: "soft", easeBack: "cinematic" }),
       },
       DURATION
     );

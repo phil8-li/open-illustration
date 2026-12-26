@@ -1,36 +1,35 @@
 import {
-  SPRINGS,
-  poisedArc,
-  lunge,
-  swing,
-  settle,
+  keys,
+  loopArc,
+  loopBeat,
+  loopPendulum,
+  sum,
 } from "../../../../animation/engine/physics.mjs";
 import { extractIslandHole } from "../../../../animation/engine/svg-rig.mjs";
 
-const DURATION = 1240;
+const DURATION = 5000;
 
-const BELL_PIVOT = [316, 558];
+// Grounded desk-bell rim contact pivot so the metal shell rocks authentically on its base
+// without floating, while the extracted inner clapper swings freely inside the bell mouth.
+const BELL_RIM_PIVOT = [238, 852];
 const CLAPPER_PIVOT = [278, 700];
 const CARD_PIVOT = [790, 510];
 const TRAY_PIVOT = [720, 820];
 
-const TICK_BLOOM = { freq: 1.25, zeta: 0.92 };
-
 /**
- * Couples an upper-left card tick rigidly to the rising card corner around `CARD_PIVOT`
- * INCLUDING the parent tray's vertical relief cushion `baseY(ms)`, then adds a restrained,
- * near-critical outward radial bloom (~14–16u, steady opacity 1).
+ * Couples an upper-left card tick rigidly to the moving card corner around `CARD_PIVOT`
+ * INCLUDING the parent tray's `(baseX, baseY)` displacement, then adds a staggered outward bloom.
  */
-function coupledCardTick(pivot, cardX, cardY, cardRot, baseY, { bloomX, bloomY, tiltDeg, at, within = 820 }) {
+function coupledCardTick(pivot, cardX, cardY, cardRot, baseX, baseY, { bloomX, bloomY, tiltDeg, at, hold = 920, back = 1150 }) {
   const rx = pivot[0] - CARD_PIVOT[0];
   const ry = pivot[1] - CARD_PIVOT[1];
-  const bx = settle(bloomX, { from: 0, at, spring: TICK_BLOOM, within });
-  const by = settle(bloomY, { from: 0, at, spring: TICK_BLOOM, within });
-  const bt = settle(tiltDeg, { from: 0, at, spring: TICK_BLOOM, within });
+  const bx = (ms) => loopBeat(ms, { at, out: 480, hold, back, amp: bloomX, easeOut: "soft", easeBack: "cinematic" });
+  const by = (ms) => loopBeat(ms, { at, out: 480, hold, back, amp: bloomY, easeOut: "soft", easeBack: "cinematic" });
+  const bt = (ms) => loopBeat(ms, { at, out: 480, hold, back, amp: tiltDeg, easeOut: "soft", easeBack: "cinematic" });
   return {
     x: (ms) => {
       const rad = (cardRot(ms) * Math.PI) / 180;
-      return cardX(ms) + rx * (Math.cos(rad) - 1) - ry * Math.sin(rad) + bx(ms);
+      return baseX(ms) + cardX(ms) + rx * (Math.cos(rad) - 1) - ry * Math.sin(rad) + bx(ms);
     },
     y: (ms) => {
       const rad = (cardRot(ms) * Math.PI) / 180;
@@ -50,25 +49,51 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "All moving elements exist in the brush-pen artwork: the grounded handbell shell with its validated inner clapper, quiet acoustic sound ticks, cuffed hand with the dotted-headline update card, three corner-coupled lift ticks, and the cushioned inbox tray. Rest-hidden lower card walls and continuation text lines tucked below the tray rim slotClip keep the hero lift completely seam-free.",
+    "All moving elements exist in the brush-pen artwork: the grounded desk bell with its validated inner clapper, two rim acoustic ticks, the inbox tray, the cuffed hand with the dotted-headline update card, and three corner-coupled page accents. Rest-hidden lower card walls and text continuations tucked below the tray rim slotClip keep the full 3-act pickup and guided reseating seam-free.",
   means:
-    "Handbell beside an inbox tray: one calm, grounded chime from the bell cues the cuffed hand to lift the dotted-headline update card high out of the tray along a smooth curved arc, then settle into a poised reading presentation hold.",
+    "A hand eases an update slightly down to separate it from the stack, gently nudging the inbox against the adjacent desk bell; the bell answers with a bright grounded ring while the hand lifts the update high into clear space, holds it readable, then guides it along a wider inward arc back into the front reading slot.",
   says:
-    "Grounded handbell gives one refined chime with quiet rim-hugging acoustic ticks, cueing the cuffed hand to lift the dotted-headline update card high out of the cushioned inbox tray along a progress-coupled curved arc and settle cleanly into a poised reading hold.",
-  trigger: "hover",
-  holds: true,
+    "A small downward press nudges the inbox tray into the desk bell, waking one bright grounded chime as the cuffed hand lifts the update card high along an upward-right arc, holds it proudly readable, and guides it along a wider inward crescent back into the front slot.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
-    "Static SVG fallback with no transforms; the handbell, inbox tray, and dotted-headline update card stay clear with motion off.",
+    "Static SVG fallback with no transforms; the desk bell, inbox tray, and dotted-headline update card stay clear with motion off.",
   beats: [
-    { at: 0, label: "Grounded handbell cue (0–33%): inner clapper leads (-9.0°) inside the bell mouth, driving one refined 8° damped chime while two quiet acoustic ticks breathe beside the rim" },
-    { at: 150, label: "Poised hero pickup (12–74%): cued by the chime, the cuffed hand lifts the update card high along a progress-coupled curved arc (near-critical zeta 0.92) as the tray cushions softly" },
-    { at: 260, label: "Reading-angle presentation & calm closure (21–92%): card settles into a +7.2° reading tilt with full tray-coupled corner ticks blooming ~14–16u into poised stillness" },
+    {
+      at: 0,
+      label: "Waiting update, hand already pinched at its edge, and quiet desk bell beside the inbox at exact source registration.",
+    },
+    {
+      at: 600,
+      label: "The hand eases the card down-left to separate it from the stack; the loaded tray makes a gentle leftward nudge.",
+    },
+    {
+      at: 1150,
+      label: "A soft rim kiss wakes the desk bell — the shell rocks cleanly on its base while the inner clapper trails into a bright ring.",
+    },
+    {
+      at: 2050,
+      label: "The update clears the stack along an upward-right arc; three existing page accents open in a crisp traveling sequence.",
+    },
+    {
+      at: 2850,
+      label: "The hand holds the update proudly tilted in open space while the bell finishes a smaller answering swing.",
+    },
+    {
+      at: 3950,
+      label: "Guiding along a wider inward crescent, the wrist seats the update smoothly into the front reading slot with a soft cushion.",
+    },
+    {
+      at: 5000,
+      label: "Complete source composition restored — card, inbox tray, cuffed hand, desk bell, clapper, and all accents at exact rest.",
+    },
   ],
   rig: {
     basePivot: TRAY_PIVOT,
     actors: [
-      { name: "bell", islands: [1, 13, 14, 15, 24, 28], pivot: BELL_PIVOT, layer: "front" },
+      { name: "bell", islands: [1, 13, 14, 15, 24, 28], pivot: BELL_RIM_PIVOT, layer: "front" },
       { name: "bell-tick-low", islands: [10], pivot: [195, 696], layer: "front" },
       { name: "bell-tick-high", islands: [11], pivot: [224, 668], layer: "front" },
       { name: "card-tick-low", islands: [12], pivot: [518, 452], layer: "front" },
@@ -144,7 +169,6 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
-    // Validated clapper hole extraction (never falls back to guessing an unrelated subpath)
     const clapperMover = extractIslandHole(stage, {
       actor: "bell",
       island: 1,
@@ -154,94 +178,147 @@ export default {
       name: "clapper",
     });
 
-    // Beat 1a (0..380 ms): Calm, grounded bell cue. Inner clapper leads (-9.0°) inside the bell mouth.
+    // -------------------------------------------------------------------------
+    // Act I (0..1150 ms): Card eases down-left to break friction, gently nudging
+    // the inbox tray leftward until its left wall kisses the desk bell's rim.
+    // -------------------------------------------------------------------------
+    const baseX = (ms) =>
+      loopBeat(ms, { at: 180, out: 760, hold: 180, back: 780, amp: -13.5, easeOut: "cinematic", easeBack: "cinematic" });
+    const baseY = sum(
+      (ms) => loopBeat(ms, { at: 180, out: 640, hold: 240, back: 620, amp: 2.4, easeOut: "cinematic", easeBack: "cinematic" }),
+      (ms) => loopBeat(ms, { at: 1260, out: 340, hold: 80, back: 620, amp: 3.0, easeOut: "soft", easeBack: "cinematic" }),
+      (ms) => loopBeat(ms, { at: 4060, out: 280, hold: 80, back: 460, amp: 3.2, easeOut: "soft", easeBack: "cinematic" })
+    );
+    ctx.track("base", { x: baseX, y: baseY }, DURATION);
+
+    // -------------------------------------------------------------------------
+    // Act I->II->III Bell phrase (980..3950 ms):
+    // Grounded rim contact tips the bell away (-7.8 deg) on its left base pivot,
+    // returning through gravity with one smaller answering swing; clapper trails
+    // by 90 ms inside the bell mouth.
+    // -------------------------------------------------------------------------
+    ctx.track(
+      "bell",
+      {
+        rotate: (ms) => loopPendulum(ms, { peak: -7.6, period: 760, decay: 0.42, at: 980, dur: 2950 }),
+      },
+      DURATION
+    );
+
     if (clapperMover) {
       ctx.track(
         clapperMover,
         {
-          rotate: swing({ peak: -9.0, period: 380, decay: 0.2, cycles: 1.0, at: 0 }),
+          rotate: (ms) => loopPendulum(ms, { peak: 10.5, period: 720, decay: 0.46, at: 1070, dur: 3050 }),
         },
         DURATION
       );
     }
 
-    // Beat 1b (18..410 ms): Grounded handbell gives ONE refined 8.0° damped chime from its crown pivot.
-    ctx.track(
-      "bell",
-      {
-        x: lunge(-2.4, { at: 18, out: 105, hold: 50, spring: SPRINGS.home, ease: "soft", backWithin: 240 }),
-        y: lunge(-1.8, { at: 18, out: 105, hold: 50, spring: SPRINGS.home, ease: "soft", backWithin: 240 }),
-        rotate: swing({ peak: 8.0, period: 390, decay: 0.18, cycles: 1.0, at: 18 }),
-      },
-      DURATION
-    );
-
-    // Beat 1c (24..400 ms): Quiet rim-hugging acoustic ticks (~13–14u radial breath, steady opacity 1).
+    // Two rim acoustic ticks answer the primary ring and echo faintly on the second swing.
     ctx.track(
       "bell-tick-low",
       {
-        x: lunge(-12.5, { at: 24, out: 95, hold: 35, spring: SPRINGS.home, ease: "soft", backWithin: 240 }),
-        y: lunge(-4.8, { at: 24, out: 95, hold: 35, spring: SPRINGS.home, ease: "soft", backWithin: 240 }),
-        rotate: lunge(-3.2, { at: 24, out: 95, hold: 35, spring: SPRINGS.home, ease: "soft", backWithin: 240 }),
+        x: sum(
+          (ms) => loopBeat(ms, { at: 1040, out: 260, hold: 140, back: 520, amp: -19, easeOut: "soft", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2020, out: 240, hold: 80, back: 480, amp: -8, easeOut: "soft", easeBack: "cinematic" })
+        ),
+        y: sum(
+          (ms) => loopBeat(ms, { at: 1040, out: 260, hold: 140, back: 520, amp: -8, easeOut: "soft", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2020, out: 240, hold: 80, back: 480, amp: -3, easeOut: "soft", easeBack: "cinematic" })
+        ),
+        rotate: (ms) => loopBeat(ms, { at: 1040, out: 260, hold: 140, back: 540, amp: -5.2, easeOut: "soft", easeBack: "cinematic" }),
       },
       DURATION
     );
+
     ctx.track(
       "bell-tick-high",
       {
-        x: lunge(-9.5, { at: 32, out: 95, hold: 35, spring: SPRINGS.home, ease: "soft", backWithin: 240 }),
-        y: lunge(-10.0, { at: 32, out: 95, hold: 35, spring: SPRINGS.home, ease: "soft", backWithin: 240 }),
-        rotate: lunge(-3.8, { at: 32, out: 95, hold: 35, spring: SPRINGS.home, ease: "soft", backWithin: 240 }),
+        x: sum(
+          (ms) => loopBeat(ms, { at: 1110, out: 260, hold: 140, back: 520, amp: -14, easeOut: "soft", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2090, out: 240, hold: 80, back: 480, amp: -6, easeOut: "soft", easeBack: "cinematic" })
+        ),
+        y: sum(
+          (ms) => loopBeat(ms, { at: 1110, out: 260, hold: 140, back: 520, amp: -16, easeOut: "soft", easeBack: "cinematic" }),
+          (ms) => loopBeat(ms, { at: 2090, out: 240, hold: 80, back: 480, amp: -7, easeOut: "soft", easeBack: "cinematic" })
+        ),
+        rotate: (ms) => loopBeat(ms, { at: 1110, out: 260, hold: 140, back: 540, amp: -5.8, easeOut: "soft", easeBack: "cinematic" }),
       },
       DURATION
     );
 
-    // Beat 2a (170..620 ms): Subtle 2.2u relief cushion on the inbox tray as the card slides free.
-    const baseY = lunge(2.2, { at: 170, out: 130, hold: 30, spring: SPRINGS.home, ease: "soft", backWithin: 290 });
-    ctx.track("base", { y: baseY }, DURATION);
+    // -------------------------------------------------------------------------
+    // Hero Update Card & Hand (0..4780 ms):
+    // - Act I (0..1150 ms): gentle downward-left press (-12u, +22u, -2.0 deg)
+    // - Act II (1120..3150 ms): bold upward-right arc (+48u, -158u, bow -22) into a
+    //   proud +7.4 deg reading presentation hold (lagged 115 ms behind lift)
+    // - Act III (3150..4780 ms): wider inward crescent return (returnBow +32),
+    //   gentle seating cushion (+7u at 4180ms), settling to exact (0, 0, 0) by 4800ms.
+    // -------------------------------------------------------------------------
+    const antX = (ms) => loopBeat(ms, { at: 0, out: 640, hold: 240, back: 360, amp: -14, easeOut: "cinematic", easeBack: "cinematic" });
+    const antY = (ms) => loopBeat(ms, { at: 0, out: 640, hold: 240, back: 360, amp: 22, easeOut: "cinematic", easeBack: "cinematic" });
+    const liftArc = loopArc(48, -158, {
+      bow: -22,
+      returnBow: 34,
+      at: 1100,
+      out: 1220,
+      hold: 740,
+      back: 1420,
+      easeOut: "soft",
+      easeBack: "cinematic",
+    });
+    const seatDipY = (ms) =>
+      loopBeat(ms, { at: 4040, out: 240, hold: 60, back: 440, amp: 7.5, easeOut: "soft", easeBack: "cinematic" });
 
-    // Beat 2b (150..1080 ms): Progress-coupled poised arc pickup + delayed reading-angle presentation tilt
-    // (lift leads at 150 ms; reading tilt trails by 110 ms at 260 ms so pickup and presentation feel organic).
-    const liftArc = poisedArc(44, -166, { bow: -10, at: 150, spring: SPRINGS.poised, within: 880 });
-    const cardRot = settle(7.2, { from: 0, at: 260, spring: { freq: 1.15, zeta: 0.92 }, within: 880 });
-    ctx.track(
-      "card-and-hand",
-      {
-        x: liftArc.x,
-        y: liftArc.y,
-        rotate: cardRot,
-      },
-      DURATION
+    const cardX = sum(antX, liftArc.x);
+    const cardY = sum(antY, liftArc.y, seatDipY);
+    const cardRot = keys(
+      [
+        [0, 0],
+        [680, -2.2],
+        [1180, -1.2],
+        [2420, 7.6],
+        [3080, 7.2],
+        [3920, -1.6],
+        [4360, 0.7],
+        [4780, 0],
+        [DURATION, 0],
+      ],
+      "cinematic"
     );
 
-    // Beat 2c (210..1090 ms): Three card lift ticks coupled to the FULL card world transform (including baseY).
+    ctx.track("card-and-hand", { x: cardX, y: cardY, rotate: cardRot }, DURATION);
+
+    // Three update-corner page accents: rigidly coupled to card + tray world motion,
+    // blooming outward in a crisp 75 ms traveling sequence as the update clears the tray.
     ctx.track(
       "card-tick-low",
-      coupledCardTick([518, 452], liftArc.x, liftArc.y, cardRot, baseY, {
-        bloomX: -14,
-        bloomY: -3,
-        tiltDeg: -3.2,
-        at: 210,
+      coupledCardTick([518, 452], cardX, cardY, cardRot, baseX, baseY, {
+        bloomX: -18,
+        bloomY: -4,
+        tiltDeg: -4.2,
+        at: 1580,
       }),
       DURATION
     );
     ctx.track(
       "card-tick-mid",
-      coupledCardTick([538, 412], liftArc.x, liftArc.y, cardRot, baseY, {
-        bloomX: -12,
-        bloomY: -11,
-        tiltDeg: -4.0,
-        at: 230,
+      coupledCardTick([538, 412], cardX, cardY, cardRot, baseX, baseY, {
+        bloomX: -15,
+        bloomY: -14,
+        tiltDeg: -5.0,
+        at: 1655,
       }),
       DURATION
     );
     ctx.track(
       "card-tick-top",
-      coupledCardTick([572, 390], liftArc.x, liftArc.y, cardRot, baseY, {
-        bloomX: -4.5,
-        bloomY: -15,
-        tiltDeg: -2.8,
-        at: 250,
+      coupledCardTick([572, 390], cardX, cardY, cardRot, baseX, baseY, {
+        bloomX: -6,
+        bloomY: -19,
+        tiltDeg: -3.6,
+        at: 1730,
       }),
       DURATION
     );
