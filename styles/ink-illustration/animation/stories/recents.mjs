@@ -1,22 +1,20 @@
 import {
-  SPRINGS,
-  poisedArc,
-  settle,
-  swing,
-  followThrough,
+  keys,
+  loopArc,
+  loopBeat,
+  loopPendulum,
   sum,
 } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder, mountSelfArtMask } from "../../../../animation/engine/svg-rig.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1520;
+const DURATION = 5000;
 
 const FOLDER_PIVOT = [755, 625];
 const BOOKMARK_PIVOT = [504, 412];
-const TICK_SPRING = { freq: 1.35, zeta: 0.9 };
 
-// Closed midline contour of the front tabbed folder cover in recents-v3.svg so t=0ms changes zero
-// pixels while dynamically occluding the stationary middle folder behind the lifted front folder.
+// Closed midline contour of the front tabbed folder cover in recents-v3.svg so t=0 & t=DURATION
+// change zero pixels while dynamically occluding the stationary middle folder behind the lifted cover.
 const FRONT_FOLDER_OCCLUDER = [
   [365, 456],
   [460, 441],
@@ -35,13 +33,13 @@ const FRONT_FOLDER_OCCLUDER = [
 ];
 
 // Brush-matched continuation of the middle folder's right edge & bottom corner hidden strictly inside
-// FRONT_FOLDER_OCCLUDER at t=0ms (0.00% rest delta, zero severed lines as the front folder lifts).
+// FRONT_FOLDER_OCCLUDER at rest (0.00% rest delta, zero severed lines as the front folder lifts).
 const MIDDLE_FOLDER_CONTINUATIONS = [
   { d: "M 712 380 L 784 806 Q 786 822 768 825 L 420 872", width: 19 },
 ];
 
 // Midline interior silhouette of the hanging notched silk ribbon so the front folder's top-rim
-// continuation stays 100% hidden behind the ribbon at t=0ms and reveals seamlessly as it swings.
+// continuation stays 100% hidden behind the ribbon at rest and reveals seamlessly as it swings.
 const RIBBON_OCCLUDER = [
   [468, 414],
   [542, 410],
@@ -67,13 +65,20 @@ function appendMiddleFolderContinuations(stage) {
   }
 }
 
-/** Couple a tab emphasis tick rigidly to the lifting front folder + quiet local outward breath (steady opacity 1). */
-function coupledTabTick(pivot, fx, fy, frot, { bloomX, bloomY, tiltDeg, at, within = 760 }) {
+/** Couple a tab emphasis tick rigidly to the moving front folder + staggered outward breath. */
+function coupledTabTick(pivot, fx, fy, frot, { bloomX, bloomY, tiltDeg, at, regripAt }) {
   const rx = pivot[0] - FOLDER_PIVOT[0];
   const ry = pivot[1] - FOLDER_PIVOT[1];
-  const bx = settle(bloomX, { from: 0, at, spring: TICK_SPRING, within });
-  const by = settle(bloomY, { from: 0, at, spring: TICK_SPRING, within });
-  const bt = settle(tiltDeg, { from: 0, at, spring: TICK_SPRING, within });
+  const bx = sum(
+    (ms) => loopBeat(ms, { at: regripAt, out: 240, hold: 100, back: 340, amp: bloomX * 0.45, easeOut: "soft", easeBack: "cinematic" }),
+    (ms) => loopBeat(ms, { at, out: 520, hold: 780, back: 1180, amp: bloomX, easeOut: "soft", easeBack: "cinematic" })
+  );
+  const by = sum(
+    (ms) => loopBeat(ms, { at: regripAt, out: 240, hold: 100, back: 340, amp: bloomY * 0.45, easeOut: "soft", easeBack: "cinematic" }),
+    (ms) => loopBeat(ms, { at, out: 520, hold: 780, back: 1180, amp: bloomY, easeOut: "soft", easeBack: "cinematic" })
+  );
+  const bt = (ms) =>
+    loopBeat(ms, { at, out: 520, hold: 780, back: 1180, amp: tiltDeg, easeOut: "soft", easeBack: "cinematic" });
   return {
     x: (ms) => {
       const rad = (frot(ms) * Math.PI) / 180;
@@ -97,20 +102,46 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "All moving elements exist in the brush-pen artwork: the front tabbed project folder with cuffed hand, the child notched silk ribbon bookmark mounted hierarchically at the top fold, and two finger emphasis ticks coupled above the tab. Rest-hidden middle-folder and top-rim continuations preserve depth cleanly in both themes.",
+    "All moving elements exist in the brush-pen artwork: the front tabbed project folder with cuffed hand, the child notched silk ribbon bookmark mounted hierarchically at the top fold, and two tab emphasis ticks coupled above the grip. Rest-hidden middle-folder and top-rim continuations with theme-neutral occluder masks keep the 3-act extraction, presentation, and bottom-first seating seam-free.",
   means:
-    "Cuffed hand gripping the front bookmarked folder in a three-folder stack: the hand extracts the front folder upward and forward along a smooth progress-coupled curved arc (+7.2° presentation tilt) while the child silk ribbon lags from inertia and settles into gravity-draped stillness.",
+    "A hand recognizes its bookmarked project, gives a brief regrip beat, draws the front folder diagonally upward and rightward out of the stack while the child silk ribbon swings with inertia, then rocks the cover down bottom-edge first back into place as the ribbon finishes one soft residual sway.",
   says:
-    "Cuffed hand smoothly extracts the front tabbed folder clear of the stationary stack along a progress-coupled curved arc (+7.2° lift) while its child notched silk ribbon trails with realistic cloth drag and settles calmly as the coupled tab ticks breathe outward.",
-  trigger: "hover",
-  holds: true,
+    "Hand pauses in recognition, draws the bookmarked front folder diagonally out of the stack as its silk ribbon trails with cloth inertia, then rocks the cover back into place bottom-edge first while the ribbon finishes one soft sway.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
     "Static SVG fallback with no transforms; the three-folder stack, notched ribbon bookmark, and returning hand stay clear with motion off.",
   beats: [
-    { at: 0, label: "Weighted folder extraction (0–60%): cuffed hand lifts the front tabbed folder smoothly upward and forward (~125u along a progress-coupled curved arc, zero sideways hook) revealing the stationary middle folder behind it" },
-    { at: 70, label: "Silk ribbon follow-through (5–88%): child notched ribbon bookmark (parent: front-folder) lags backward from inertia (+16.5°), completes one soft counter-swing, and settles smoothly into a -3.8° gravity drape" },
-    { at: 180, label: "Presentation turn & coupled ticks (12–78%): wrist finishes a +7.2° reading tilt as both tab ticks ride cleanly with the lifted tab and breathe ~16u outward at steady opacity" },
+    {
+      at: 0,
+      label: "Three-folder stack, split-tail bookmark, tab, and cuffed hand registered exactly to the source illustration.",
+    },
+    {
+      at: 610,
+      label: "Recognition — the hand softens slightly back from the tab while the silk ribbon gives a faint sympathetic flex.",
+    },
+    {
+      at: 1200,
+      label: "Firm regrip — thumb and fingers settle onto the tab and both accent strokes perk ahead of breakout.",
+    },
+    {
+      at: 2050,
+      label: "Found it — the bookmarked cover breaks free diagonally upward and rightward, exposing the middle folder behind.",
+    },
+    {
+      at: 2820,
+      label: "Full presentation — the label stands clear at +7.0 deg turn while the ribbon tips swing past equilibrium.",
+    },
+    {
+      at: 3820,
+      label: "Bottom-first seating — the cover glides home along a shallower lower arc, rolling into place as the ribbon finishes one last sway.",
+    },
+    {
+      at: 5000,
+      label: "Original folder spacing, label, ribbon notch, tab grip, and all brush marks restored in complete stillness.",
+    },
   ],
   rig: {
     actors: [
@@ -211,50 +242,85 @@ export default {
       polygon: RIBBON_OCCLUDER,
     });
 
-    // Beat 1 (0..920 ms): Progress-coupled poised arc (zero linear-bow launch hook or sideways catch-up!).
-    // Extraction leads immediately; presentation tilt (+7.2°) trails by 110 ms for organic wrist follow-through.
-    const folderArc = poisedArc(66, -106, { bow: 18, at: 0, within: 920, spring: SPRINGS.poised });
-    const folderRot = settle(7.2, { from: 0, at: 110, spring: { freq: 1.12, zeta: 0.9 }, within: 940 });
-    const folderTracks = {
-      x: folderArc.x,
-      y: folderArc.y,
-      rotate: folderRot,
-    };
+    // -------------------------------------------------------------------------
+    // Front folder + hand (0..4740 ms):
+    // - Act I (0..1180 ms): brief recognition hesitation/softening (-14u, +14u, -2.2 deg)
+    //   so motion is clearly alive by 8% (400ms), then crisp regrip preload.
+    // - Act II (1150..3080 ms): generous rising hook-shaped extraction (+76u, -104u, bow +24)
+    //   into a proud +7.0 deg presentation turn (lagged 125 ms behind lift).
+    // - Act III (3080..4740 ms): returns along a shallower lower arc (returnBow -26),
+    //   seating the lower edge first with a -2.2 deg cardstock seating roll into exact rest.
+    // -------------------------------------------------------------------------
+    const antX = (ms) => loopBeat(ms, { at: 0, out: 620, hold: 200, back: 380, amp: -14, easeOut: "cinematic", easeBack: "cinematic" });
+    const antY = (ms) => loopBeat(ms, { at: 0, out: 620, hold: 200, back: 380, amp: 14, easeOut: "cinematic", easeBack: "cinematic" });
+    const extractArc = loopArc(76, -104, {
+      bow: 24,
+      returnBow: -26,
+      at: 1140,
+      out: 1320,
+      hold: 540,
+      back: 1480,
+      easeOut: "soft",
+      easeBack: "cinematic",
+    });
 
+    const folderX = sum(antX, extractArc.x);
+    const folderY = sum(antY, extractArc.y);
+    const folderRot = keys(
+      [
+        [0, 0],
+        [620, -2.2],
+        [1200, -0.8],
+        [2580, 7.0],
+        [3120, 6.4],
+        [4060, -2.2],
+        [4460, 0.5],
+        [4740, 0],
+        [DURATION, 0],
+      ],
+      "cinematic"
+    );
+
+    const folderTracks = { x: folderX, y: folderY, rotate: folderRot };
     ctx.track("front-folder", folderTracks, DURATION);
     if (folderOcc?.mover) ctx.track(folderOcc.mover, folderTracks, DURATION);
 
-    // Beat 2 (70..1340 ms): Realistic damped silk cloth drag — one dominant lag deflection (+16.5°),
-    // one gentler recovery swing (decay 0.34, 1.75 cycles), and calm gravity-aligned drape (-3.8°).
+    // -------------------------------------------------------------------------
+    // Silk bookmark ribbon (parent: "front-folder"):
+    // Continuous cloth inertia across all three acts — sympathetic flex in Act I,
+    // dramatic lag swing (+19 deg -> -10 deg) during Act II extraction, and a
+    // soft residual seating sway (-9.5 deg -> +3.5 deg -> 0) in Act III.
+    // -------------------------------------------------------------------------
     const ribbonTracks = {
       rotate: sum(
-        swing({ peak: 16.5, period: 460, decay: 0.34, cycles: 1.75, at: 70 }),
-        followThrough(-3.8, { at: 120, lag: 110, freq: 1.35, zeta: 0.82, within: 1080 })
+        (ms) => loopPendulum(ms, { peak: -5.5, period: 620, decay: 0.4, at: 120, dur: 1150 }),
+        (ms) => loopPendulum(ms, { peak: 19.5, period: 980, decay: 0.44, at: 1260, dur: 2450 }),
+        (ms) => loopPendulum(ms, { peak: -9.8, period: 780, decay: 0.36, at: 3280, dur: 1500 })
       ),
     };
-
     ctx.track("bookmark-ribbon", ribbonTracks, DURATION);
     if (ribbonOcc?.mover) ctx.track(ribbonOcc.mover, ribbonTracks, DURATION);
 
-    // Beat 3 (180..1080 ms): Two finger emphasis ticks stay anchored to the rising folder tab with a
-    // quiet ~15–17u outward radial breath at steady opacity 1 (zero detached fireworks or opacity flicker).
+    // Tab emphasis ticks: perk briefly at regrip and breathe outward during presentation.
     ctx.track(
       "tab-tick-left",
-      coupledTabTick([744, 269], folderArc.x, folderArc.y, folderRot, {
-        bloomX: -12,
-        bloomY: -12,
-        tiltDeg: -3.5,
-        at: 180,
+      coupledTabTick([744, 269], folderX, folderY, folderRot, {
+        bloomX: -14,
+        bloomY: -14,
+        tiltDeg: -4.2,
+        regripAt: 980,
+        at: 1620,
       }),
       DURATION
     );
     ctx.track(
       "tab-tick-right",
-      coupledTabTick([782, 244], folderArc.x, folderArc.y, folderRot, {
-        bloomX: 12,
-        bloomY: -14,
-        tiltDeg: 3.5,
-        at: 230,
+      coupledTabTick([782, 244], folderX, folderY, folderRot, {
+        bloomX: 15,
+        bloomY: -16,
+        tiltDeg: 4.2,
+        regripAt: 1050,
+        at: 1700,
       }),
       DURATION
     );

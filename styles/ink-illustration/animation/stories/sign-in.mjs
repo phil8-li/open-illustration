@@ -1,13 +1,15 @@
 import {
+  EASES,
   clamp01,
-  go,
   keys,
-  smooth,
+  loopBeat,
+  loopEnvelope,
+  loopPendulum,
+  smoother,
   sum,
-  swing,
 } from "../../../../animation/engine/physics.mjs";
 
-const DURATION = 1420;
+const DURATION = 4400;
 const SVG_NS = "http://www.w3.org/2000/svg";
 let maskUid = 0;
 
@@ -15,17 +17,10 @@ let maskUid = 0;
 // - Keyhole cylinder axis: KEYHOLE_PIVOT = [782, 500].
 // - Key shaft centerline angle: SHAFT_ANGLE_DEG = +24.7 deg below horizontal (from island #2 [632,431]->[732,477],
 //   unit vector ux = 0.9085, uy = 0.4179). Aligning hand-and-key's local pivot frame to SHAFT_ANGLE_DEG lets
-//   Beat 1 slide strictly along the shaft axis (x) and Beat 2 foreshorten strictly perpendicular to the shaft
-//   axis (scaleY) for a genuine 3D axial key turn inside the cylinder without windmill arm rotation!
+//   axial travel run strictly along local x and 3D bow rotation foreshorten strictly along local scaleY
+//   without artificial windmill rotation.
 // - Shackle collar hinge at padlock top bar: SHACKLE_PIVOT = [957, 434], rest straight right leg angle
 //   LEG_ALPHA0_RAD = +20.9 deg CW from vertical (slope dx/dy = -0.381).
-// - Skeletal mechanical chain:
-//     base (heavy bound journal, stays rock-solid grounded with only a tiny 0.25 deg / 1.0u cushioned settle)
-//       └── padlock-body (crisp critically-damped mechanical click impulse -2.2 deg / +2.6u at latch snap)
-//             ├── shackle (layer: "back", pops STRAIGHT UP +46u along collar leg axis to a crisp mechanical stop,
-//             │            then pivots +6.8 deg CW open around trapped hinge collar with zero prolonged wobble)
-//             └── padlock-left-wall (extra behind key shaft, theme-neutral #000000/#ffffff occluder mask
-//                                    tracking the hollow key shaft so rim stays seam-free in light & dark)
 const JOURNAL_PIVOT = [810, 590];
 const PADLOCK_PIVOT = [820, 540];
 const KEYHOLE_PIVOT = [782, 500];
@@ -138,47 +133,56 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Rung 1 drives the calm, tactile mechanical unlocking sequence with complete physical closure: cuffed hand slides the skeleton key straight into the keyhole along its exact +24.7 deg shaft axis, twists it axially with 3D perspective foreshortening (scaleY 0.84) past a brief 55ms tumbler resistance detent, fires a crisp damped padlock click as the U-shackle pops straight up (+46u) along its collar leg to a clean mechanical stop and pivots open (+6.8 deg) on its trapped hinge without wobble, gives three quiet 18-24u radial click ticks beside the latch (steady opacity 1), smoothly relaxes key bow twist (0.84 -> 0.965) and wrist tension back to a pure neutral grip (0 deg) while keeping the key seated in the unlocked cylinder, and keeps the heavy bound journal rock-solid grounded (<=0.25 deg); Rung 2 adds rest-hidden straight shackle-leg attachPaths behind a stationary collar slotClip and a theme-neutral occluder-masked padlock left-wall continuation behind the hollow key shaft (0.00% rest delta).",
+    "Rung 1 drives the complete 3-act mechanical unlocking cycle on existing ink actors: cuffed hand takes up keyway free play and tests spring resistance, turns the key axially in 3D foreshortening around the true +24.7 deg shaft axis, snaps the padlock latch so the open shackle springs to its open stop with a subtle captive-leg swivel and three staggered release rays, then yields smoothly to the return spring back to the exact illustrated open-shackle rest pose; Rung 2 adds rest-hidden shackle-leg continuations behind the collar slotClip and a theme-neutral occluder-masked padlock left-wall continuation behind the hollow key shaft.",
   means:
-    "Cuffed hand calmly unlocking a padlocked personal journal with complete physical closure: slides the skeleton key straight into the keyhole along its shaft axis, twists it axially in 3D perspective against a brief tumbler resistance detent, snaps the padlock latch with a crisp damped click as the U-shackle pops straight up to a clean stop and pivots open on its hinge collar, gives three subtle radial click ticks beside the latch, smoothly relaxes wrist torque and axial twist back to a restful neutral grip with the key seated in the unlocked cylinder, and keeps the heavy bound journal rock-solid grounded.",
+    "A careful hand completes the final axial turn of an engaged skeleton key against spring resistance; the padlock clicks crisply as the open shackle rises to its open stop with three staggered release marks, rebounds once, and settles back under spring balance beside the rock-solid bound journal.",
   says:
-    "Hand slides the skeleton key straight into the keyhole and twists it past a tactile tumbler detent; the padlock clicks crisply as the shackle pops straight up and pivots open with three quiet click ticks, then the hand relaxes cleanly back to a calm neutral grip while the journal stays grounded.",
-  trigger: "hover",
-  holds: true,
+    "Hand takes up the key's play and turns it axially against spring resistance until the padlock clicks, sending the open shackle to its stop with three staggered release rays before hand and mechanism ease smoothly back to the calm open-shackle rest pose.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
     "Static SVG fallback with no transforms; the cuffed hand, skeleton key, padlock, and bound personal journal remain clear with motion off.",
   beats: [
     {
       at: 0,
-      label: "Axial key insertion: cuffed hand slides the skeleton key straight into the keyhole along its exact +24.7 deg shaft axis (+28u, 0 deg windmill swing) (0-330ms)",
+      label: "On the threshold — key engaged, shackle visibly open, heavy journal planted beneath the lock at exact source silhouette.",
     },
     {
-      at: 275,
-      label: "Axial key twist & tumbler detent: key turns around its shaft axis with 3D perpendicular foreshortening (scaleY 0.84), local wrist roll (-4.0 deg), and a brief 55ms tumbler torque catch before latch release (275-600ms)",
+      at: 500,
+      label: "The hand takes up free play along the shaft while a gentle wrist counter-roll seats the thumb into leverage.",
     },
     {
-      at: 565,
-      label: "Crisp mechanical CLICK & damped shackle pop: padlock body fires a tight damped click (-2.2 deg / +2.6u) as the U-shackle pops straight up (+46u, zeta 0.88) to a clean stop and pivots +6.8 deg CW open on its hinge collar (zeta 0.90) with three quiet 18-24u radial click ticks (steady opacity 1) (565-1095ms)",
+      at: 950,
+      label: "Spring resistance builds; the open shackle compresses a few pixels along its guide and the three rays draw inward.",
     },
     {
-      at: 690,
-      label: "Calm physical closure: hand smoothly releases axial twist (scaleY 0.84 -> 0.965) and wrist tension (-4.0 deg -> 0 deg) back to a restful neutral grip with the key seated cleanly in the unlocked cylinder while the heavy journal stays grounded (0.25 deg) (690-1340ms)",
+      at: 1650,
+      label: "The final axial turn — the key bow foreshortens in depth around the true shaft axis while the tip stays planted in the keyway.",
+    },
+    {
+      at: 2050,
+      label: "CLICK — the padlock fires a crisp damped impulse as the shackle springs to its open stop and the three rays flare in succession.",
+    },
+    {
+      at: 3050,
+      label: "One restrained metallic rebound settles the shackle; the hand yields to the return spring, keeping the work accessible.",
+    },
+    {
+      at: 4400,
+      label: "Original open-shackle gap, key, cuffed hand, journal, and three release rays restored in exact stillness.",
     },
   ],
   rig: {
     basePivot: JOURNAL_PIVOT,
     actors: [
-      // Three bold dry-brush unlock click ticks top-to-bottom (#3 top, #5 mid, #4 low)
       { name: "click-tick-top", islands: [3], pivot: [1115, 180], layer: "front" },
       { name: "click-tick-mid", islands: [5], pivot: [1141, 246], layer: "front" },
       { name: "click-tick-low", islands: [4], pivot: [1117, 320], layer: "front" },
     ],
     cuts: [
       {
-        // Padlock body + dark keyhole (parent: "base"). Concave notch stays strictly outside the key shaft & teeth
-        // ([650,410]->[774,464]->[782,502]->[764,552]->[686,550]->[688,504]->[638,476]) so zero key-shaft sliver
-        // stays behind inside the lock body.
         name: "padlock-body",
         parent: "base",
         fromIsland: 0,
@@ -221,9 +225,6 @@ export default {
         layer: "front",
       },
       {
-        // Bold U-shackle mounted inside padlock-body (`parent: "padlock-body"`, `layer: "back"`).
-        // Polygon stays strictly ABOVE the padlock top bar ([932, 414] -> [988, 432]) and cleanly CLEAR
-        // of both the journal's top-left corner and right cover line.
         name: "shackle",
         parent: "padlock-body",
         fromIsland: 0,
@@ -264,25 +265,14 @@ export default {
           [640, 356],
         ],
         attachPaths: [
-          {
-            // Left straight shackle leg continuation along exact -0.381 slope (clipped behind collar at t=0)
-            d: "M 940 384 L 868 572",
-            strokeWidth: 19,
-          },
-          {
-            // Right straight shackle leg continuation along exact -0.381 slope (clipped behind collar at t=0)
-            d: "M 994 388 L 922 576",
-            strokeWidth: 19,
-          },
+          { d: "M 940 384 L 868 572", strokeWidth: 19 },
+          { d: "M 994 388 L 922 576", strokeWidth: 19 },
         ],
         includeIslands: [11, 12],
         pivot: SHACKLE_PIVOT,
         layer: "back",
       },
       {
-        // Chunky cuffed hand + full bold round-bow skeleton key (max x=644 at y=344..387) + shaft inner highlight (#2).
-        // Angled upper-right boundary ([662,276]->[662,352]->[650,408]->[654,414]) encloses the entire round key bow
-        // with clean margin while staying strictly left of padlock-body's [694,352]->[650,410] left rim.
         name: "hand-and-key",
         fromIsland: 0,
         polygon: [
@@ -324,9 +314,6 @@ export default {
     ],
     extras: [
       {
-        // Padlock left-rim continuation behind the key shaft, curved to match the hand-inked left rim,
-        // mounted inside padlock-body and masked by the dynamic theme-neutral shaft occluder so zero
-        // line ever bleeds through the hollow key shaft.
         name: "padlock-left-wall",
         parent: "padlock-body",
         d: "M 668 398 Q 652 444 641 490",
@@ -340,115 +327,105 @@ export default {
     ],
   },
   animate(stage, ctx) {
-    // Orient hand-and-key's local pivot frame to the exact key shaft axis (+24.7 deg) and attach
-    // the theme-neutral shaft occluder mask to padlock-left-wall (both Node dry-run safe).
     const handMover = stage?.actors?.get?.("hand-and-key");
     alignActorToShaft(handMover, KEYHOLE_PIVOT, SHAFT_ANGLE_DEG);
     const wallMaskMover = attachWallShaftMask(stage);
 
     // -------------------------------------------------------------------------
-    // Beat 1 (0-330ms, 0-23%): Axial Key Insertion
-    //   Cuffed hand slides skeleton key STRAIGHT INTO the keyhole along its exact shaft axis (+28u)
-    //   with smooth ease-in-out acceleration from rest and ZERO windmill arm rotation!
+    // Act I (0..950 ms) -> Act II (950..2550 ms) -> Act III (2550..4400 ms)
+    // All curves are C2 quintic ("cinematic") returning to exact 0 at t=0 & t=4400.
     // -------------------------------------------------------------------------
-    const keySlide = go(28, { at: 0, dur: 330, ease: "inOut" });
 
-    // -------------------------------------------------------------------------
-    // Beat 2 (275-600ms, 19-42%): Axial Key Twist & Tumbler Detent
-    //   3-phase mechanical torque profile:
-    //     275..450ms: initial turn into the brass latch spring (0 -> 0.58)
-    //     450..505ms: brief 55ms mechanical torque resistance detent (0.58 -> 0.62)
-    //     505..600ms: latch gives way! Key snaps crisply through full axial turn (0.62 -> 1.00)
-    // Beat 4 (690-1340ms, 49-94%): True Physical Closure on Hand & Key
-    //   After the lock clicks and shackle pops open, the hand does not stay frozen mid-strain:
-    //   key bow foreshortening smoothly relaxes back toward natural resting angle (0.84 -> 0.965)
-    //   and wrist roll & skew ease calmly back to a pure neutral grip (0 deg) while keeping the
-    //   key seated cleanly (+28u) inside the unlocked cylinder.
-    // -------------------------------------------------------------------------
+    // Key shaft axial engagement: takes up free play promptly in Act I (+18u by 620ms,
+    // already moving visibly at 8% = 352ms), seats fully (+34u) during the Act II turn,
+    // then yields smoothly back under the return spring (2850..4220ms).
+    const keySlide = keys(
+      [
+        [0, 0],
+        [620, 18],
+        [950, 22],
+        [1650, 34],
+        [2020, 36],
+        [2850, 32],
+        [3650, 11],
+        [4220, 0],
+        [DURATION, 0],
+      ],
+      "cinematic"
+    );
+
+    // Axial 3D key-bow rotation expressed as perpendicular foreshortening (scaleY 1 -> 0.88)
+    // with a tactile resistance catch at 1500..1760ms before snapping past the detent at 1960ms,
+    // then easing back under the torsion return spring (2480..4100ms).
     const twistDrive = keys(
       [
         [0, 0],
-        [275, 0],
-        [450, 0.58],
-        [505, 0.62],
-        [600, 1.0],
-        [690, 1.0],
-        [1340, 0.22],
-        [DURATION, 0.22],
-      ],
-      "inOut"
-    );
-
-    const wristTension = keys(
-      [
-        [0, 0],
-        [275, 0],
-        [450, 0.58],
-        [505, 0.62],
-        [600, 1.0],
-        [690, 1.0],
-        [1340, 0],
+        [520, -0.12],
+        [950, 0.16],
+        [1520, 0.62],
+        [1760, 0.68],
+        [2010, 1.0],
+        [2480, 0.94],
+        [3350, 0.28],
+        [4100, 0],
         [DURATION, 0],
       ],
-      "inOut"
+      "cinematic"
     );
 
-    // Restrained axial key-turn projection (1.00 -> 0.91 at peak twist so the hand and cuff silhouette
-    // stays solid and never visibly squashes) paired with crisp wrist torque roll (-4.5 deg -> 0 deg).
-    const keyForeshorten = (ms) => 1 - 0.09 * twistDrive(ms);
-    const keyRoll = (ms) => -4.5 * wristTension(ms);
-    const keySkew = (ms) => -3.2 * wristTension(ms);
-
-    // -------------------------------------------------------------------------
-    // Beat 3 (565-1095ms, 40-77%): Crisp Mechanical CLICK & Damped Shackle Pop
-    //   - Tiny torque pre-strain on padlock body during the 55ms detent (445..565ms)
-    //   - At latch release (565ms): crisp, tightly damped mechanical detent click (-2.2 deg / +2.6u,
-    //     130ms period, fast 0.18 decay, 1.25 cycles) — snaps once and stops dead without wobble.
-    //   - U-shackle pops STRAIGHT UP (+46u) along its collar leg axis (at: 570ms) with a critically
-    //     damped mechanical stop (zeta: 0.88), then pivots cleanly open (+6.8 deg CW, zeta: 0.90)
-    //     around its trapped hinge collar once the latch leg clears (at: 675ms).
-    // -------------------------------------------------------------------------
-    const lockPreStrain = keys(
+    // Wrist counter-roll anticipation (+4.0 deg at 520ms -> -1.4 deg load at 950ms),
+    // decisive torque roll (-5.4 deg at release), then 110ms-lagged spring return relaxation.
+    const wristRoll = keys(
       [
         [0, 0],
-        [445, 0],
-        [505, 0.5],
-        [565, 0.6],
-        [585, 0],
+        [520, 4.0],
+        [960, -1.4],
+        [1540, -4.4],
+        [1780, -4.8],
+        [2020, -5.6],
+        [2590, -4.6],
+        [3480, -1.2],
+        [4210, 0],
         [DURATION, 0],
       ],
-      "inOut"
+      "cinematic"
+    );
+
+    const keyForeshorten = (ms) => 1 - 0.11 * Math.max(0, twistDrive(ms));
+    const keySkew = (ms) => -3.0 * twistDrive(ms);
+
+    // Heavy bound journal remains calm and planted (at most 0.4 deg / 1.4u compliant seating).
+    const journalSettleDeg = (ms) =>
+      loopBeat(ms, { at: 1750, out: 340, hold: 380, back: 1350, amp: 0.35, easeOut: "cinematic", easeBack: "cinematic" });
+    const journalSettleY = (ms) =>
+      loopBeat(ms, { at: 1750, out: 320, hold: 380, back: 1350, amp: 1.4, easeOut: "cinematic", easeBack: "cinematic" });
+
+    // Padlock body: gentle compliant preload against the strap in Act I, then crisp damped
+    // mechanical CLICK impulse at 1980ms that settles cleanly without prolonged wobble.
+    const lockPreLoad = keys(
+      [
+        [0, 0],
+        [620, 0.55],
+        [1020, 0.9],
+        [1780, 1.35],
+        [1980, 0],
+        [DURATION, 0],
+      ],
+      "cinematic"
     );
     const lockClickDeg = sum(
-      lockPreStrain,
-      swing({ peak: -2.2, period: 130, decay: 0.18, cycles: 1.25, at: 565 })
+      lockPreLoad,
+      (ms) => loopPendulum(ms, { peak: -2.8, period: 260, decay: 0.24, at: 1960, dur: 820 })
     );
-    const lockClickY = swing({ peak: 2.6, period: 125, decay: 0.18, cycles: 1.25, at: 565 });
-
-    // Heavy bound personal journal stays rock-solid grounded (<= 0.3 deg: 0.25 deg / 1.0u settle).
-    const journalSettleDeg = go(0.25, { at: 590, dur: 540, ease: "out" });
-    const journalSettleY = go(1.0, { at: 590, dur: 540, ease: "out" });
-
-    ctx.track(
-      "base",
-      {
-        y: journalSettleY,
-        rotate: journalSettleDeg,
-      },
-      DURATION
+    const lockClickY = sum(
+      (ms) => loopBeat(ms, { at: 380, out: 620, hold: 780, back: 240, amp: 1.8, easeOut: "cinematic", easeBack: "cinematic" }),
+      (ms) => loopPendulum(ms, { peak: 3.4, period: 250, decay: 0.24, at: 1960, dur: 780 })
     );
 
-    ctx.track(
-      "padlock-body",
-      {
-        y: lockClickY,
-        rotate: lockClickDeg,
-      },
-      DURATION
-    );
+    ctx.track("base", { y: journalSettleY, rotate: journalSettleDeg }, DURATION);
+    ctx.track("padlock-body", { y: lockClickY, rotate: lockClickDeg }, DURATION);
 
-    // Exact world displacement of KEYHOLE_PIVOT through base -> padlock-body, projected into
-    // hand-and-key's shaft-aligned frame so the key tip stays 100% locked inside the keyhole!
+    // Keep the key tip 100% anchored inside KEYHOLE_PIVOT through base -> padlock-body.
     const evalKeyholeLocalDelta = (ms) => {
       const pAfterLock = xformPt(KEYHOLE_PIVOT, PADLOCK_PIVOT, 0, lockClickY(ms), lockClickDeg(ms));
       const pWorld = xformPt(pAfterLock, JOURNAL_PIVOT, 0, journalSettleY(ms), journalSettleDeg(ms));
@@ -462,21 +439,19 @@ export default {
       {
         x: (ms) => keySlide(ms) + evalKeyholeLocalDelta(ms)[0],
         y: (ms) => evalKeyholeLocalDelta(ms)[1],
-        rotate: keyRoll,
+        rotate: wristRoll,
         scaleY: keyForeshorten,
         skewX: keySkew,
       },
       DURATION
     );
 
-    // Sync padlock-left-wall occluder mask hole to the exact hollow key shaft in padlock-body's local frame,
-    // and reveal padlock-left-wall smoothly once the key moves (0.00% rest delta at ms === 0).
     if (wallMaskMover) {
       ctx.track(
         wallMaskMover,
         {
           x: keySlide,
-          rotate: keyRoll,
+          rotate: wristRoll,
           scaleY: keyForeshorten,
           skewX: keySkew,
         },
@@ -484,82 +459,102 @@ export default {
       );
     }
 
+    // Reveal padlock-left-wall only while the key shaft has moved off exact rest (0 at t=0 & t=4400).
     ctx.track(
       "padlock-left-wall",
       {
-        opacity: (ms) => {
-          if (ms <= 24) return 0;
-          return smooth(clamp01((ms - 24) / 96));
-        },
+        opacity: (ms) => loopEnvelope(ms, 20, 4240, 140, 180),
       },
       DURATION
     );
 
-    // U-shackle: pops STRAIGHT UP (+46u along collar leg axis to a crisp damped mechanical stop),
-    // then pivots +6.8 deg CW open cleanly around its trapped hinge collar (105ms after pop launch).
-    const shacklePop = go(46, {
-      at: 570,
-      spring: { freq: 3.2, zeta: 0.88 },
-      within: 340,
-    });
-    const shacklePivot = go(6.8, {
-      at: 675,
-      spring: { freq: 2.3, zeta: 0.90 },
-      within: 420,
-    });
+    // Shackle travel along inclined guide:
+    // - Act I (380..1120ms): compresses -6.5u along its spring guide (never closing).
+    // - Act II (1990..2360ms): springs briskly +44u to open stop + one crisp 4u metallic rebound.
+    // - Act III (2820..4180ms): eases gracefully from open stop back to the exact illustrated open gap.
+    const shackleTravel = sum(
+      keys(
+        [
+          [0, 0],
+          [380, -2.8],
+          [980, -6.8],
+          [1650, -5.2],
+          [1980, -3.5],
+          [2240, 45.0],
+          [2460, 41.0],
+          [2680, 43.2],
+          [2950, 42.0],
+          [3620, 14.0],
+          [4180, 0],
+          [DURATION, 0],
+        ],
+        "cinematic"
+      ),
+      (ms) => loopPendulum(ms, { peak: 3.8, period: 310, decay: 0.28, at: 2200, dur: 900 })
+    );
+
+    // Captive-leg open swivel lags 65ms behind shackle launch, peaking at +6.6 deg at the open stop.
+    const shackleSwivel = keys(
+      [
+        [0, 0],
+        [980, -0.8],
+        [2040, -0.4],
+        [2420, 6.6],
+        [2780, 5.8],
+        [3120, 5.4],
+        [3780, 1.5],
+        [4220, 0],
+        [DURATION, 0],
+      ],
+      "cinematic"
+    );
 
     ctx.track(
       "shackle",
       {
         x: (ms) => {
-          const d = shacklePop(ms);
-          const a = LEG_ALPHA0_RAD + (shacklePivot(ms) * Math.PI) / 180;
+          const d = shackleTravel(ms);
+          const a = LEG_ALPHA0_RAD + (shackleSwivel(ms) * Math.PI) / 180;
           return d * Math.sin(a);
         },
         y: (ms) => {
-          const d = shacklePop(ms);
-          const a = LEG_ALPHA0_RAD + (shacklePivot(ms) * Math.PI) / 180;
+          const d = shackleTravel(ms);
+          const a = LEG_ALPHA0_RAD + (shackleSwivel(ms) * Math.PI) / 180;
           return -d * Math.cos(a);
         },
-        rotate: shacklePivot,
+        rotate: shackleSwivel,
       },
       DURATION
     );
 
-    // -------------------------------------------------------------------------
-    // Quiet Radial Click Ticks beside popped shackle (595-965ms)
-    //   Three crisp, realistically damped radial clicks (~18-24u, <= 4 deg, steady opacity: 1)
-    //   right beside the latch — calm, balanced spacing, and cleanly clear of the popped shackle.
-    // -------------------------------------------------------------------------
-    const tickSpring = { freq: 2.8, zeta: 0.90 };
+    // Three existing release rays: subtle inward draw during Act I tension, then brisk staggered
+    // outward flare on the 2020ms CLICK (top -> mid -> low, 75ms apart), settling smoothly home.
+    const rayTrack = ({ antX, antY, flareX, flareY, rot, at, backLag }) => ({
+      x: sum(
+        (ms) => loopBeat(ms, { at: 360, out: 620, hold: 780, back: 280, amp: antX, easeOut: "cinematic", easeBack: "cinematic" }),
+        (ms) => loopBeat(ms, { at, out: 280, hold: 560, back: 1050 + backLag, amp: flareX, easeOut: "soft", easeBack: "cinematic" })
+      ),
+      y: sum(
+        (ms) => loopBeat(ms, { at: 360, out: 620, hold: 780, back: 280, amp: antY, easeOut: "cinematic", easeBack: "cinematic" }),
+        (ms) => loopBeat(ms, { at, out: 280, hold: 560, back: 1050 + backLag, amp: flareY, easeOut: "soft", easeBack: "cinematic" })
+      ),
+      rotate: (ms) =>
+        loopBeat(ms, { at, out: 280, hold: 560, back: 1050 + backLag, amp: rot, easeOut: "soft", easeBack: "cinematic" }),
+    });
 
     ctx.track(
       "click-tick-top",
-      {
-        x: go(21, { at: 595, spring: tickSpring, within: 330 }),
-        y: go(-11, { at: 595, spring: tickSpring, within: 330 }),
-        rotate: go(-4, { at: 595, spring: tickSpring, within: 330 }),
-      },
+      rayTrack({ antX: -6, antY: 4, flareX: 28, flareY: -16, rot: -5.5, at: 2010, backLag: 140 }),
       DURATION
     );
-
     ctx.track(
       "click-tick-mid",
-      {
-        x: go(22, { at: 615, spring: tickSpring, within: 330 }),
-        y: go(-4, { at: 615, spring: tickSpring, within: 330 }),
-        rotate: go(1.5, { at: 615, spring: tickSpring, within: 330 }),
-      },
+      rayTrack({ antX: -7, antY: 1, flareX: 30, flareY: -5, rot: 2.0, at: 2085, backLag: 70 }),
       DURATION
     );
-
     ctx.track(
       "click-tick-low",
-      {
-        x: go(17, { at: 635, spring: tickSpring, within: 330 }),
-        y: go(4, { at: 635, spring: tickSpring, within: 330 }),
-        rotate: go(4, { at: 635, spring: tickSpring, within: 330 }),
-      },
+      rayTrack({ antX: -6, antY: -2, flareX: 24, flareY: 6, rot: 5.5, at: 2160, backLag: 0 }),
       DURATION
     );
   },
