@@ -1,49 +1,16 @@
-import {
-  curvedSway,
-  hoist,
-  keys,
-  rotatePt,
-  smooth,
-  sum,
-} from "../../../../animation/engine/physics.mjs";
+import { ZERO, clamp01, loopWave, smooth } from "../../../../animation/engine/physics.mjs";
+import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1660;
+const DURATION = 5400;
 
-let maskUid = 0;
+// The hips of the paperclip, and the point on which the pencil stands
+const CLIP_PIVOT = [300, 730];
+const PENCIL_PIVOT = [1040, 866];
+const WORK_PIVOT = [741, 633];
+const CLIP_UPPER_PIVOT = [433, 453];
+const PENCIL_UPPER_PIVOT = [1048, 426];
 
-// Exact bold brush-pen wrist-coupled kinematic geometry measured on 10px super-zooms
-// of collaboration-v3.svg (1448x1086):
-// - Paperclip pivots around CLIP_PIVOT = [315, 620] (+9.2 deg joyful elastic poise) and
-//   Pencil pivots around PENCIL_PIVOT = [1135, 580] (-9.2 deg joyful elastic poise).
-// - Both characters rise along buoyant curved arcs (paperclip leads 0-42%, pencil answers
-//   150ms later 15-58%), share a living weightless apex breath (L-61), and land with staggered
-//   foot touchdowns (60-96%)!
-// - Exact rotated wrist anchors CLIP_WRIST = [398, 658] and PENCIL_WRIST = [1084, 608] plus
-//   airborne-weighted rigid-span horizontal coupling keep dist(L, R) === BASE_SPAN to 0.000px
-//   across every millisecond — zero Z-kink!
-// - Theme-agnostic dynamic SVG <mask>s keep telescopic upper-arm continuations AND the pencil's
-//   left barrel continuation cleanly tucked behind the opaque sheet & character interiors (0.00% rest delta).
-// Ground-anchored sneaker pivots so BOTH characters stay planted on their soles (y=895, zero levitation!)
-// while pivoting proudly through their cooperative showcase rock, lifting the shared sheet along true circular arcs.
-const CLIP_PIVOT = [305, 895];
-const PENCIL_PIVOT = [1130, 895];
-const CLIP_WRIST = [398, 658];
-const PENCIL_WRIST = [1084, 608];
-const WORK_PIVOT = [
-  (CLIP_WRIST[0] + PENCIL_WRIST[0]) / 2,
-  (CLIP_WRIST[1] + PENCIL_WRIST[1]) / 2,
-]; // [741, 633]
-
-const BASE_DX = PENCIL_WRIST[0] - CLIP_WRIST[0]; // 686
-const BASE_DY = PENCIL_WRIST[1] - CLIP_WRIST[1]; // -50
-const BASE_SPAN = Math.hypot(BASE_DX, BASE_DY);
-const BASE_SPAN_ANGLE = Math.atan2(BASE_DY, BASE_DX);
-
-const CLIP_UPPER_ARM = { A0: [386, 488], B0: [480, 418], w: 0.5 };
-const PENCIL_UPPER_ARM = { A0: [1092, 456], B0: [1004, 396], w: 0.5 };
-
-// Interior occluder polygons (strictly along border centerlines => 0.00% rest delta in light & dark)
+// Inside the borders of the sheet and of its four hands: what is behind them stays hidden
 const SHEET_INTERIOR_MASK = [
   [474, 430],
   [472, 408],
@@ -90,130 +57,143 @@ const PENCIL_INTERIOR_MASK = [
   [1092, 456],
 ];
 
-function polyStr(pts) {
-  return pts.map(([x, y]) => `${x},${y}`).join(" ");
-}
-
-function makeMaskMover(doc, pivot, polygon) {
-  const outer = doc.createElementNS(SVG_NS, "g");
-  outer.setAttribute("transform", `translate(${pivot[0]}, ${pivot[1]})`);
-  const mover = doc.createElementNS(SVG_NS, "g");
-  if (mover?.style) mover.style.transformOrigin = "0px 0px";
-  const inner = doc.createElementNS(SVG_NS, "g");
-  inner.setAttribute("transform", `translate(${-pivot[0]}, ${-pivot[1]})`);
-  const poly = doc.createElementNS(SVG_NS, "polygon");
-  poly.setAttribute("points", polyStr(polygon));
-  poly.setAttribute("fill", "#000000");
-  inner.append(poly);
-  mover.append(inner);
-  outer.append(mover);
-  return { outer, mover };
-}
-
-function wrapInMaskHolder(doc, targetEl, maskId) {
-  const parent = targetEl?.parentElement;
-  if (!parent) return;
-  // Un-transformed wrapper keeps maskUnits="userSpaceOnUse" in exact SVG viewBox coordinates!
-  const holder = doc.createElementNS(SVG_NS, "g");
-  holder.setAttribute("mask", `url(#${maskId})`);
-  parent.insertBefore(holder, targetEl);
-  holder.append(targetEl);
-}
-
-function mountDynamicMasks(stage) {
-  const doc = stage.svg?.ownerDocument;
-  const defs = stage.svg?.querySelector?.("defs");
-  const clipArmOuter = stage.actors?.get?.("clip-upper-arm")?.parentElement;
-  const pencilArmOuter = stage.actors?.get?.("pencil-upper-arm")?.parentElement;
-  const pencilOuter = stage.actors?.get?.("pencil")?.parentElement;
-  if (!doc || !defs || !clipArmOuter || !pencilArmOuter || !pencilOuter) return null;
-
-  const uid = ++maskUid;
-
-  // Mask 1: hides telescopic upper-arm ends behind the sheet + both character barrels
-  const armMaskId = `oi-col-armmask-${uid}`;
-  const armMask = doc.createElementNS(SVG_NS, "mask");
-  armMask.setAttribute("id", armMaskId);
-  armMask.setAttribute("maskUnits", "userSpaceOnUse");
-  armMask.setAttribute("x", "0");
-  armMask.setAttribute("y", "0");
-  armMask.setAttribute("width", String(stage.width));
-  armMask.setAttribute("height", String(stage.height));
-
-  const armBg = doc.createElementNS(SVG_NS, "rect");
-  armBg.setAttribute("x", "0");
-  armBg.setAttribute("y", "0");
-  armBg.setAttribute("width", String(stage.width));
-  armBg.setAttribute("height", String(stage.height));
-  armBg.setAttribute("fill", "#ffffff");
-  armMask.append(armBg);
-
-  const workOcc1 = makeMaskMover(doc, WORK_PIVOT, SHEET_INTERIOR_MASK);
-  const clipOcc = makeMaskMover(doc, CLIP_PIVOT, CLIP_INTERIOR_MASK);
-  const pencilOcc = makeMaskMover(doc, PENCIL_PIVOT, PENCIL_INTERIOR_MASK);
-  armMask.append(workOcc1.outer, clipOcc.outer, pencilOcc.outer);
-  defs.append(armMask);
-
-  wrapInMaskHolder(doc, clipArmOuter, armMaskId);
-  wrapInMaskHolder(doc, pencilArmOuter, armMaskId);
-
-  // Mask 2: hides pencil's occluded left barrel continuation strictly behind the sheet & lower gripping hand
-  const pencilMaskId = `oi-col-pencilmask-${uid}`;
-  const pencilMask = doc.createElementNS(SVG_NS, "mask");
-  pencilMask.setAttribute("id", pencilMaskId);
-  pencilMask.setAttribute("maskUnits", "userSpaceOnUse");
-  pencilMask.setAttribute("x", "0");
-  pencilMask.setAttribute("y", "0");
-  pencilMask.setAttribute("width", String(stage.width));
-  pencilMask.setAttribute("height", String(stage.height));
-
-  const pBg = doc.createElementNS(SVG_NS, "rect");
-  pBg.setAttribute("x", "0");
-  pBg.setAttribute("y", "0");
-  pBg.setAttribute("width", String(stage.width));
-  pBg.setAttribute("height", String(stage.height));
-  pBg.setAttribute("fill", "#ffffff");
-  pencilMask.append(pBg);
-
-  const workOcc2 = makeMaskMover(doc, WORK_PIVOT, SHEET_INTERIOR_MASK);
-  pencilMask.append(workOcc2.outer);
-  defs.append(pencilMask);
-
-  wrapInMaskHolder(doc, pencilOuter, pencilMaskId);
-
-  return {
-    workMaskMovers: [workOcc1.mover, workOcc2.mover],
-    clipMaskMover: clipOcc.mover,
-    pencilMaskMover: pencilOcc.mover,
+/** Poses joined by quintic curves: a pose that the motion only passes keeps its speed, and speed and acceleration never jump. */
+function flow(poses) {
+  const last = poses.length - 1;
+  const slope = (i) => (poses[i + 1][1] - poses[i][1]) / (poses[i + 1][0] - poses[i][0]);
+  const speeds = poses.map((_, i) => {
+    if (i === 0 || i === last) return 0;
+    const [a, b] = [slope(i - 1), slope(i)];
+    return a * b > 0 ? (2 * a * b) / (a + b) : 0;
+  });
+  return (ms) => {
+    if (ms <= poses[0][0]) return poses[0][1];
+    if (ms >= poses[last][0]) return poses[last][1];
+    const i = poses.findIndex(([at]) => at > ms) - 1;
+    const span = poses[i + 1][0] - poses[i][0];
+    const u = (ms - poses[i][0]) / span;
+    const s = u * u * u * (u * (u * 6 - 15) + 10);
+    const leave = u - u ** 3 * (6 - 8 * u + 3 * u * u);
+    const arrive = -(u ** 3) * (4 - 7 * u + 3 * u * u);
+    return poses[i][1] + (poses[i + 1][1] - poses[i][1]) * s + span * (speeds[i] * leave + speeds[i + 1] * arrive);
   };
 }
 
-function lerpPt(A, B, w) {
-  return [w * A[0] + (1 - w) * B[0], w * A[1] + (1 - w) * B[1]];
+/** Moves a whole actor, or the mover of an occluder. It is drawn in one layer with the rest, so at rest it is the drawing to the pixel. */
+function drive(ctx, target, { x = ZERO, y = ZERO, rotate = ZERO }) {
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const node = typeof target === "string" ? ctx.actor(target) : target;
+      const move = [x(ms), y(ms), rotate(ms)];
+      if (move.every((value) => Math.abs(value) < 1e-6)) node?.removeAttribute("transform");
+      else node?.setAttribute("transform", `translate(${move[0].toFixed(2)} ${move[1].toFixed(2)}) rotate(${move[2].toFixed(3)})`);
+    },
+  });
 }
 
-function linkTracks({ A0, B0, w }, evalA, evalB) {
-  const M0 = lerpPt(A0, B0, w);
-  const a0 = Math.atan2(B0[1] - A0[1], B0[0] - A0[0]);
-  const solve = (ms) => {
-    const A = evalA(ms);
-    const B = evalB(ms);
-    const mx = w * A[0] + (1 - w) * B[0];
-    const my = w * A[1] + (1 - w) * B[1];
-    let da = ((Math.atan2(B[1] - A[1], B[0] - A[0]) - a0) * 180) / Math.PI;
-    if (da > 180) da -= 360;
-    if (da < -180) da += 360;
-    return [mx - M0[0], my - M0[1], da];
-  };
-  return {
-    x: (ms) => solve(ms)[0],
-    y: (ms) => solve(ms)[1],
-    rotate: (ms) => solve(ms)[2],
-  };
+/** At both ends of the loop the stage shows the drawing uncut: no edge of a cut or a mask is left in the picture at rest. */
+function restUncut(stage, ctx) {
+  const rigged = stage.layers?.base?.parentNode;
+  if (!rigged) return;
+  const islands = new Map();
+  for (const path of rigged.querySelectorAll("path[data-island]")) islands.set(path.getAttribute("data-island"), path.getAttribute("d"));
+  const drawing = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
+  drawing.setAttribute("fill", "currentColor");
+  drawing.setAttribute("fill-rule", "evenodd");
+  drawing.setAttribute("d", [...islands.values()].join(" "));
+  stage.svg.append(drawing);
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const atRest = ms <= 0 || ms >= DURATION;
+      drawing.style.display = atRest ? "" : "none";
+      rigged.style.display = atRest ? "none" : "";
+    },
+  });
 }
 
-const CLIP_UPPER_PIVOT = lerpPt(CLIP_UPPER_ARM.A0, CLIP_UPPER_ARM.B0, CLIP_UPPER_ARM.w);
-const PENCIL_UPPER_PIVOT = lerpPt(PENCIL_UPPER_ARM.A0, PENCIL_UPPER_ARM.B0, PENCIL_UPPER_ARM.w);
+const POINT = /(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g;
+
+/**
+ * Bends the drawn material itself. Each point of the actor's own ink, of its cut and of `polygons` moves by the sum of
+ * `amount(ms) * shape(x, y)`, so printed marks stay on their surface and lines keep their weight.
+ */
+function bendArt(stage, ctx, name, modes, polygons = []) {
+  const inner = stage.frames?.get?.(name)?.inner;
+  const own = [...(inner?.children ?? [])].filter((node) => !node.hasAttribute("data-actor") && !node.querySelector("[data-actor]"));
+  // The clip of a cut, or for the base the holes that the cuts left in it.
+  const outlines = !inner ? [] : stage.svg.querySelectorAll(`[id="${stage.uid}-cut-${name}"] polygon${name === "base" ? `, [id^="${stage.uid}-m-isl-"] polygon` : ""}`);
+  const bent = [];
+  const bind = (node, attr) => {
+    const text = node.getAttribute(attr);
+    const out = [];
+    const points = [];
+    let from = 0;
+    for (const match of text.matchAll(POINT)) {
+      const [x, y] = [Number(match[1]), Number(match[2])];
+      const reach = modes.map(({ shape }) => shape(x, y));
+      if (reach.every(([rx, ry]) => Math.abs(rx) + Math.abs(ry) < 0.002)) continue;
+      out.push(text.slice(from, match.index), match[0]);
+      points.push([out.length - 1, x, y, reach]);
+      from = match.index + match[0].length;
+    }
+    out.push(text.slice(from));
+    if (points.length) bent.push({ node, attr, text, out, points });
+  };
+  for (const node of own) {
+    for (const path of node.tagName === "path" ? [node] : node.querySelectorAll("path")) bind(path, "d");
+  }
+  for (const polygon of inner ? [...outlines, ...polygons] : []) if (polygon) bind(polygon, "points");
+  ctx.tween({
+    onUpdate: (_u, ms) => {
+      const amounts = modes.map(({ amount }) => amount(ms));
+      const still = amounts.every((value) => Math.abs(value) < 1e-6);
+      for (const { node, attr, text, out, points } of bent) {
+        if (!still) {
+          for (const [i, x, y, reach] of points) {
+            let [px, py] = [x, y];
+            for (let m = 0; m < reach.length; m++) {
+              px += amounts[m] * reach[m][0];
+              py += amounts[m] * reach[m][1];
+            }
+            out[i] = `${px.toFixed(1)},${py.toFixed(1)}`;
+          }
+        }
+        node.setAttribute(attr, still ? text : out.join(""));
+      }
+    },
+  });
+}
+
+/** Bend modes that carry ink along with a part that moves by `x`, `y` and turns by `rotate` around `pivot`, `weight(x, y)` of the way. */
+function carried([px, py], { x, y, rotate }, weight) {
+  const rad = (ms) => (rotate(ms) * Math.PI) / 180;
+  const by = (shape) => (qx, qy) => {
+    const w = weight(qx, qy);
+    const [sx, sy] = shape(qx - px, qy - py);
+    return [w * sx, w * sy];
+  };
+  return [
+    { amount: x, shape: by(() => [1, 0]) },
+    { amount: y, shape: by(() => [0, 1]) },
+    { amount: (ms) => Math.cos(rad(ms)) - 1, shape: by((dx, dy) => [dx, dy]) },
+    { amount: (ms) => Math.sin(rad(ms)), shape: by((dx, dy) => [-dy, dx]) },
+  ];
+}
+
+const band = (value, from, to, soft) => smooth((value - from) / soft) * smooth((to - value) / soft);
+/** The wire body is stiff, its legs give, its shoes stay. */
+const clipBody = (_x, y) => 1 - smooth((y - 738) / 84);
+const clipKnee = (_x, y) => Math.sin(Math.PI * clamp01((y - 738) / 90)) ** 2;
+/** The lower arm of the paperclip, from the wire to the wrist. */
+const clipForearm = (x, y) => smooth((x - 352) / 44) * band(y + (x - 345) * 0.31, 648 - (x - 352) * 0.35, 698 + (x - 352) * 0.3, 9);
+/** The pencil is stiff down to its cone; its free leg gives from the hip to the shoe. */
+const pencilLeg = (x, y) => smooth((x - (1150 - (y - 700) * 0.45)) / 14) * smooth((y - 672) / 20);
+const pencilBody = (x, y) => {
+  const leg = pencilLeg(x, y);
+  return (1 - leg) * (1 - smooth((y - 786) / 78)) + leg * (1 - smooth((y - 700) / 92));
+};
+/** 0 at the left pair of hands, 1 at the right one. */
+const across = (x) => clamp01((x - 500) / 490);
 
 export default {
   key: "ink/collaboration",
@@ -225,33 +205,26 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "Every moving actor exists in the bold brush-pen artwork: the paperclip character, the pencil character, both jointed upper arms, the shared illustrated work sheet with all four gripping hands, and both pairs of celebratory ticks. Grounded weight-load anticipation, staggered cooperative lift, exact rigid-span wrist coupling (zero drift), supported climax poise, and cushioned landing absorption bring authentic Disney character weight with zero rigid-cutout levitation.",
+    "Rung 1 acts with the drawn ink alone: a small quick paperclip and a tall slow pencil bend their own legs and arms over planted shoes, and the sheet between them tilts, sags and straightens with its picture. Only hidden arm and barrel ends are added behind the sheet and the bodies.",
   means:
-    "Paperclip and pencil characters standing together holding one shared illustrated sheet: the paperclip loads weight and lifts its side first, 130 ms later the pencil answers to raise the shared work cleanly into a proud, supported climax hold, and both set it down in staggered sequence with soft landing absorption.",
+    "A paperclip and a pencil carry one sheet. First they pull at different times and it tips and sags; then they crouch together, lift it on one beat and hold it up, level and taut.",
   says:
-    "Paperclip loads weight and lifts its side of the shared work first, then the pencil answers 130 ms later so both partners hoist the shared sheet high into a poised supported climax and lower it back in staggered sequence.",
-  trigger: "hover",
+    "The paperclip pulls too early and the tall pencil answers late; they crouch, find one rhythm and raise the shared sheet together.",
+  trigger: "hover+click",
   holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
-    "Static SVG fallback with no transforms; the paperclip, pencil, and shared illustrated work sheet remain clear with motion off.",
+    "Static SVG fallback with no transforms; the paperclip, the pencil and the shared illustrated sheet remain clear with motion off.",
   beats: [
-    {
-      at: 0,
-      label: "Grounded anticipation & lead lift (0–38%): paperclip stays planted on its sneakers (sole pivot y=895), leans subtly inward (+1.5° load), then pivots proudly outward (-7.5°) lifting the left wrist along a circular arc",
-    },
-    {
-      at: 130,
-      label: "Cooperative answer (8–48%): pencil stays planted on its sneakers and answers 130 ms later (-1.5° load -> +7.5° proud tilt) raising the shared sheet cleanly into balanced showcase height",
-    },
-    {
-      at: 640,
-      label: "Supported climax poise (39–58%): partners hold the lifted work proudly over planted feet while quiet celebratory ticks breathe ~20u above their owners",
-    },
-    {
-      at: 980,
-      label: "Staggered lowering & grounded settle (59–96%): paperclip eases home first and pencil follows 130 ms later with a gentle settling cushion (+1.2° / -1.2°) back to exact rest",
-    },
+    { at: 0, label: "Two different partners, four hands, one sheet" },
+    { at: 200, label: "The paperclip starts early: the sheet tips and the eraser of the pencil drifts behind" },
+    { at: 1200, label: "Both crouch and take up the slack" },
+    { at: 1600, label: "Up together: the lift passes from left to right as a wave in the paper" },
+    { at: 3050, label: "The work stands high and nearly level; the four accents answer each other" },
+    { at: 3600, label: "The pencil checks its weight while the paperclip takes the load down" },
+    { at: 4250, label: "Knees cushion the landing and the sheet finds its soft sag again" },
+    { at: 5280, label: "Shoes, grips and paper are back in the drawn pose" },
   ],
   rig: {
     basePivot: [724, 900],
@@ -337,8 +310,8 @@ export default {
           [414, 286],
           [408, 444],
           [386, 488],
-          [388, 520],
-          [360, 646],
+          [396, 520],
+          [382, 640],
           [398, 636],
           [398, 682],
           [372, 690],
@@ -352,11 +325,11 @@ export default {
           [416, 284],
           [410, 444],
           [386, 488],
-          [388, 520],
-          [360, 646],
-          [398, 636],
-          [398, 682],
-          [372, 690],
+          [398, 520],
+          [386, 636],
+          [403, 634],
+          [403, 684],
+          [372, 692],
           [392, 768],
           [482, 820],
           [482, 914],
@@ -378,16 +351,28 @@ export default {
           [1306, 912],
           [944, 912],
           [944, 790],
-          [1022, 750],
+          [1012, 752],
           [1082, 746],
           [1082, 670],
-          [1068, 665],
+          [1066, 667],
           [1070, 650],
           [1078, 646],
           [1084, 636],
-          [1084, 586],
-          [1054, 574],
-          [1092, 466],
+          [1091, 632],
+          [1097, 617],
+          [1128, 608],
+          [1160, 599],
+          [1173, 592],
+          [1163, 572],
+          [1152, 576],
+          [1130, 582],
+          [1100, 589],
+          [1092, 589],
+          [1083, 575],
+          [1070, 567],
+          [1058, 565],
+          [1046, 570],
+          [1084, 474],
           [1094, 434],
         ],
         baseExcludePolygon: [
@@ -396,24 +381,41 @@ export default {
           [1308, 914],
           [942, 914],
           [942, 790],
-          [1022, 750],
+          [1012, 752],
           [1082, 746],
           [1082, 670],
-          [1068, 665],
+          [1066, 667],
           [1070, 650],
           [1078, 646],
           [1084, 636],
-          [1084, 586],
-          [1054, 574],
-          [1092, 466],
+          [1091, 632],
+          [1097, 617],
+          [1128, 608],
+          [1160, 599],
+          [1173, 592],
+          [1163, 572],
+          [1152, 576],
+          [1130, 582],
+          [1100, 589],
+          [1092, 589],
+          [1083, 575],
+          [1070, 567],
+          [1058, 565],
+          [1046, 570],
+          [1084, 474],
           [1094, 434],
         ],
         attachPaths: [
           {
             // Left pencil barrel wall continuation tucked behind the opaque lower gripping hand & sheet corner (0.00% rest delta)
-            d: "M 1060 580 L 1030 748",
-            strokeWidth: 13,
+            d: "M 1068 556 L 1029 761",
+            strokeWidth: 11,
           },
+          // The inner line of the barrel goes on behind the lower hand and the corner of the sheet
+          { d: "M 1086 603 L 1074 642", strokeWidth: 5 },
+          { d: "M 1068 666 L 1046 736", strokeWidth: 5 },
+          // The right edge of the barrel goes on behind the lower arm
+          { d: "M 1172 572 L 1163 616", strokeWidth: 12 },
         ],
         includeIslands: [2, 3, 13, 14, 15, 17, 23],
         pivot: PENCIL_PIVOT,
@@ -429,13 +431,22 @@ export default {
           [402, 360],
           [1018, 344],
           [1016, 424],
-          [1048, 568],
-          [1084, 586],
-          [1084, 636],
+          [1048, 562],
+          [1058, 566],
+          [1070, 568],
+          [1083, 576],
+          [1092, 591],
+          [1088, 612],
+          [1086, 636],
           [1068, 662],
-          [1080, 748],
-          [750, 796],
-          [398, 756],
+          [1080, 745],
+          [1040, 748],
+          [1022, 751],
+          [1010, 756],
+          [960, 768],
+          [880, 786],
+          [750, 808],
+          [398, 760],
           [416, 682],
           [398, 682],
           [398, 636],
@@ -447,15 +458,23 @@ export default {
           [400, 358],
           [1020, 342],
           [1018, 424],
-          [1050, 568],
-          [1084, 586],
-          [1084, 636],
-          [1068, 662],
-          [1080, 748],
-          [750, 798],
-          [396, 758],
-          [416, 682],
-          [398, 682],
+          [1048, 562],
+          [1058, 566],
+          [1070, 568],
+          [1083, 576],
+          [1092, 591],
+          [1088, 612],
+          [1086, 636],
+          [1074, 662],
+          [1084, 750],
+          [1040, 753],
+          [1014, 758],
+          [960, 772],
+          [880, 790],
+          [750, 812],
+          [394, 764],
+          [420, 690],
+          [394, 690],
           [398, 636],
           [416, 594],
           [462, 444],
@@ -477,173 +496,151 @@ export default {
         pivot: WORK_PIVOT,
         layer: "front",
       },
+      {
+        // The lower arm of the pencil crosses in front of its barrel, so it is a layer of its own.
+        name: "pencil-forearm",
+        fromIsland: 0,
+        polygon: [
+          [1080, 588],
+          [1100, 589],
+          [1130, 582],
+          [1152, 576],
+          [1163, 572],
+          [1173, 592],
+          [1160, 599],
+          [1128, 608],
+          [1097, 617],
+          [1091, 632],
+          [1084, 636],
+          [1080, 634],
+        ],
+        baseExcludePolygon: [
+          [1080, 588],
+          [1100, 589],
+          [1130, 582],
+          [1152, 576],
+          [1163, 572],
+          [1173, 592],
+          [1160, 599],
+          [1128, 608],
+          [1097, 617],
+          [1091, 632],
+          [1084, 636],
+          [1080, 634],
+        ],
+        pivot: [1124, 602],
+        layer: "front",
+      },
     ],
     extras: [],
   },
   animate(stage, ctx) {
-    // -------------------------------------------------------------------------
-    // Disney 12-Principles Ground-Anchored Cooperative Showcase (1660 ms, holds: false):
-    //   Both characters pivot strictly around their planted sneaker soles (`y = 895`, `y_offset = 0`,
-    //   ZERO airborne levitation!):
-    //   1. Grounded Anticipation & Lead Lift (0..600 ms): Paperclip leans subtly inward (+1.8° load)
-    //      then tilts proudly back (-7.8° around its planted soles), sweeping the left wrist upward along a true arc.
-    //   2. Cooperative Answer (130..730 ms): Pencil answers 130 ms later (-1.8° load -> +7.8° proud tilt).
-    //   3. Supported Climax Poise (640..980 ms): Shared sheet sits taut and elevated between coupled wrists.
-    //   4. Staggered Return & Settle (980..1580 ms): Paperclip settles first (1440 ms), pencil follows 130 ms later (1570 ms).
-    // -------------------------------------------------------------------------
+    restUncut(stage, ctx);
 
-    const clipY = () => 0;
-    const clipRotate = keys(
+    // Compact and quick: the paperclip is always first.
+    const clip = {
+      x: flow([[0, 0], [560, -9], [1200, 9], [2100, -3], [3050, -9], [4180, 7], [4700, 1], [5200, 0]]),
+      y: flow([[0, 0], [540, -8], [1200, 27], [2080, -17], [2700, -14], [3060, -23], [3480, -13], [4160, 15], [4640, 2], [5200, 0]]),
+      rotate: flow([[0, 0], [540, -6.5], [1180, 4], [2100, -4], [3040, -6.5], [4140, 3], [4640, -0.7], [5200, 0]]),
+    };
+    // Tall and top-heavy: the pencil answers 130 ms late, and its eraser goes on after the rest has stopped.
+    const pencil = {
+      x: flow([[0, 0], [700, 2], [1320, -8], [2260, 3], [3100, 5], [4300, -6], [5280, 0]]),
+      y: flow([[0, 0], [760, 2], [1320, 13], [2260, -8], [3090, -12], [3640, -7], [4300, 8], [4840, 1], [5280, 0]]),
+      rotate: flow([[0, 0], [420, -1.6], [960, 4.6], [1420, -3.4], [2360, 3.2], [3200, 5.8], [3640, 5], [4340, -3], [4840, 1.1], [5280, 0]]),
+    };
+    // What each pair of hands does to its side of the sheet
+    const left = {
+      x: flow([[0, 0], [560, -14], [1220, 13], [2100, -3], [3050, -8], [4180, 9], [5240, 0]]),
+      y: flow([[0, 0], [540, -40], [1220, 25], [2080, -64], [2700, -60], [3060, -72], [3480, -54], [4180, 17], [4700, 3], [5240, 0]]),
+    };
+    const right = {
+      x: flow([[0, 0], [620, -9], [1320, -11], [2300, 2], [3080, 7], [4280, -8], [5260, 0]]),
+      y: flow([[0, 0], [460, 7], [900, -12], [1340, 25], [2340, -60], [2720, -58], [3080, -80], [3620, -62], [4320, 19], [4820, 3], [5260, 0]]),
+    };
+    const sag = flow([[0, 0], [640, 20], [1280, 34], [2260, -8], [3120, -24], [3660, -8], [4340, 28], [4820, -6], [5260, 0]]);
+
+    const belly = (x) => Math.sin(Math.PI * across(x));
+    const ripple = (ms) => loopWave(ms, { amp: 15, cycles: 0, phase: Math.PI / 2, at: 1250, dur: 2500, fadeIn: 700, fadeOut: 1100 });
+    const phase = (ms) => (ms - 1250) / 250;
+    const wave = (x) => (across(x) * 3 * Math.PI) / 2;
+    const paper = [
+      { amount: left.x, shape: (x) => [1 - across(x), 0] },
+      { amount: left.y, shape: (x) => [0, 1 - across(x)] },
+      { amount: right.x, shape: (x) => [across(x), 0] },
+      { amount: right.y, shape: (x) => [0, across(x)] },
+      { amount: sag, shape: (x, y) => [0, belly(x) * (0.72 + 0.28 * smooth((y - 420) / 330))] },
+      { amount: (ms) => ripple(ms) * Math.sin(phase(ms)), shape: (x) => [0, belly(x) * Math.cos(wave(x))] },
+      { amount: (ms) => -ripple(ms) * Math.cos(phase(ms)), shape: (x) => [0, belly(x) * Math.sin(wave(x))] },
+    ];
+    const held = (modes, weight) =>
+      modes.map(({ amount, shape }) => ({
+        amount,
+        shape: (x, y) => {
+          const w = weight(x, y);
+          return w ? shape(x, y).map((reach) => w * reach) : [0, 0];
+        },
+      }));
+    const leftHands = paper.slice(0, 2);
+    const rightHands = paper.slice(2, 4);
+
+    const mask = (name, polygon, targets) =>
+      mountOccluder(stage, { name, targets: targets.map((actor) => ({ actor })), pivot: null, polygon })?.poly;
+    const sheetMask = mask("sheet", SHEET_INTERIOR_MASK, ["clip-upper-arm", "pencil-upper-arm", "pencil"]);
+    const clipMask = mask("clip", CLIP_INTERIOR_MASK, ["clip-upper-arm"]);
+    const pencilMask = mask("pencil", PENCIL_INTERIOR_MASK, ["pencil-upper-arm"]);
+
+    bendArt(stage, ctx, "shared-work", paper, [sheetMask]);
+    // Knees go out while a body is low, and in while it stretches.
+    bendArt(
+      stage,
+      ctx,
+      "paperclip",
       [
-        [0, 0],
-        [120, 1.8],
-        [560, -7.8],
-        [900, -7.4],
-        [1300, 0.9],
-        [1410, 0],
-        [DURATION, 0],
+        ...carried(CLIP_PIVOT, clip, (x, y) => clipBody(x, y) * (1 - clipForearm(x, y))),
+        ...held(leftHands, clipForearm),
+        { amount: clip.y, shape: (x, y) => [clipKnee(x, y) * (x > 300 ? 0.75 : -0.55), 0] },
       ],
-      "inOut"
+      [clipMask]
     );
-
-    const pencilY = () => 0;
-    const pencilRotate = keys(
+    bendArt(
+      stage,
+      ctx,
+      "pencil",
       [
-        [0, 0],
-        [130, 0],
-        [250, -1.8],
-        [690, 7.8],
-        [1030, 7.4],
-        [1430, -0.9],
-        [1540, 0],
-        [DURATION, 0],
+        ...carried(PENCIL_PIVOT, pencil, pencilBody),
+        { amount: pencil.y, shape: (x, y) => [0.6 * pencilLeg(x, y) * Math.sin(Math.PI * clamp01((y - 700) / 92)) ** 2, 0] },
       ],
-      "inOut"
+      [pencilMask]
     );
+    // An arm belongs to its body at one end and to the sheet at the other.
+    const toLeftHand = (x) => smooth((x - 388) / 88);
+    const toRightHand = (x) => smooth((1094 - x) / 88);
+    bendArt(stage, ctx, "clip-upper-arm", [
+      ...carried(CLIP_PIVOT, clip, (x) => 1 - toLeftHand(x)),
+      ...held(leftHands, toLeftHand),
+    ]);
+    bendArt(stage, ctx, "pencil-upper-arm", [
+      ...carried(PENCIL_PIVOT, pencil, (x) => 1 - toRightHand(x)),
+      ...held(rightHands, toRightHand),
+    ]);
 
-    // Exact rigid-span coupling with symmetric ground-minimal lateral adjustment so dist(L, R) === BASE_SPAN
-    // while both pairs of sneakers stay grounded at y = 895 on every frame (zero vertical levitation!).
-    const solvePartnerX = (ms) => {
-      const [lx0, ly] = rotatePt(CLIP_WRIST, CLIP_PIVOT, clipRotate(ms));
-      const [rx0, ry] = rotatePt(PENCIL_WRIST, PENCIL_PIVOT, pencilRotate(ms));
-      const dy = ry - ly;
-      const dxTarget = Math.sqrt(Math.max(1, BASE_SPAN * BASE_SPAN - dy * dy));
-      const currentDx = rx0 - lx0;
-      const adjust = (currentDx - dxTarget) * 0.5;
-      return [adjust, -adjust];
-    };
-    const clipX = (ms) => solvePartnerX(ms)[0];
-    const pencilX = (ms) => solvePartnerX(ms)[1];
+    const toLowerHand = (x) => smooth((1164 - x) / 78);
+    bendArt(stage, ctx, "pencil-forearm", [
+      ...carried(PENCIL_PIVOT, pencil, (x) => 1 - toLowerHand(x)),
+      ...held(rightHands, toLowerHand),
+    ]);
 
-    ctx.track("paperclip", { x: clipX, y: clipY, rotate: clipRotate }, DURATION);
-    ctx.track("pencil", { x: pencilX, y: pencilY, rotate: pencilRotate }, DURATION);
-
-    // Exact rotated wrist anchors for shared-work (zero vertical billow offset breaking wrist contact!)
-    const evalLeftAnchor = (ms) => {
-      const [rx, ry] = rotatePt(CLIP_WRIST, CLIP_PIVOT, clipRotate(ms));
-      return [rx + clipX(ms), ry + clipY(ms)];
-    };
-    const evalRightAnchor = (ms) => {
-      const [rx, ry] = rotatePt(PENCIL_WRIST, PENCIL_PIVOT, pencilRotate(ms));
-      return [rx + pencilX(ms), ry + pencilY(ms)];
-    };
-
-    const workX = (ms) => {
-      const L = evalLeftAnchor(ms);
-      const R = evalRightAnchor(ms);
-      return (L[0] + R[0]) * 0.5 - WORK_PIVOT[0];
-    };
-    const workY = (ms) => {
-      const L = evalLeftAnchor(ms);
-      const R = evalRightAnchor(ms);
-      return (L[1] + R[1]) * 0.5 - WORK_PIVOT[1];
-    };
-    const workRotate = (ms) => {
-      const L = evalLeftAnchor(ms);
-      const R = evalRightAnchor(ms);
-      return ((Math.atan2(R[1] - L[1], R[0] - L[0]) - BASE_SPAN_ANGLE) * 180) / Math.PI;
-    };
-
-    ctx.track("shared-work", { x: workX, y: workY, rotate: workRotate }, DURATION);
-
-    // Dynamic theme-agnostic SVG <mask>s for telescopic upper arms & pencil barrel behind lower hand
-    const masks = mountDynamicMasks(stage);
-    if (masks) {
-      for (const wm of masks.workMaskMovers) {
-        ctx.track(wm, { x: workX, y: workY, rotate: workRotate }, DURATION);
-      }
-      ctx.track(masks.clipMaskMover, { x: clipX, y: clipY, rotate: clipRotate }, DURATION);
-      ctx.track(masks.pencilMaskMover, { x: pencilX, y: pencilY, rotate: pencilRotate }, DURATION);
+    // Each pair of accents rides with its hand. The left one speaks first, and at the top both agree.
+    const accents = [
+      { name: "clip-tick-low", hand: left, first: 1, at: 2820, dx: -16, dy: -7 },
+      { name: "clip-tick-top", hand: left, first: 0.9, at: 2880, dx: -7, dy: -18 },
+      { name: "pencil-tick-top", hand: right, first: 0.35, at: 2950, dx: 1, dy: -19 },
+      { name: "pencil-tick-out", hand: right, first: 0.3, at: 3010, dx: 15, dy: -14 },
+    ];
+    for (const { name, hand, first, at, dx, dy } of accents) {
+      const pop = flow([[0, 0], [600, first * 0.8], [1240, -0.4], [2000, 0], [at + 200, 1.15], [at + 700, 0.8], [4500, 0]]);
+      drive(ctx, name, { x: (ms) => hand.x(ms) + dx * pop(ms), y: (ms) => hand.y(ms) + dy * pop(ms) });
     }
-
-    // Exact 2-point kinematic tracks for both bold upper arms
-    const evalWorkPt = (pt) => (ms) => {
-      const [rx, ry] = rotatePt(pt, WORK_PIVOT, workRotate(ms));
-      return [rx + workX(ms), ry + workY(ms)];
-    };
-
-    ctx.track(
-      "clip-upper-arm",
-      linkTracks(
-        CLIP_UPPER_ARM,
-        (ms) => {
-          const [rx, ry] = rotatePt(CLIP_UPPER_ARM.A0, CLIP_PIVOT, clipRotate(ms));
-          return [rx + clipX(ms), ry + clipY(ms)];
-        },
-        evalWorkPt(CLIP_UPPER_ARM.B0)
-      ),
-      DURATION
-    );
-
-    ctx.track(
-      "pencil-upper-arm",
-      linkTracks(
-        PENCIL_UPPER_ARM,
-        (ms) => {
-          const [rx, ry] = rotatePt(PENCIL_UPPER_ARM.A0, PENCIL_PIVOT, pencilRotate(ms));
-          return [rx + pencilX(ms), ry + pencilY(ms)];
-        },
-        evalWorkPt(PENCIL_UPPER_ARM.B0)
-      ),
-      DURATION
-    );
-
-    // Restrained celebratory ticks coupled to each partner's rise (~18–22u local breath, never out-traveling the characters!)
-    ctx.track(
-      "clip-tick-low",
-      {
-        x: sum(clipX, hoist(-10, { at: 140, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" })),
-        y: sum(clipY, hoist(-18, { at: 140, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" })),
-        rotate: hoist(-5, { at: 140, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" }),
-      },
-      DURATION
-    );
-    ctx.track(
-      "clip-tick-top",
-      {
-        x: sum(clipX, hoist(8, { at: 190, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" })),
-        y: sum(clipY, hoist(-22, { at: 190, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" })),
-        rotate: hoist(6, { at: 190, out: 340, hold: 360, back: 480, easeOut: "soft", easeBack: "inOut" }),
-      },
-      DURATION
-    );
-    ctx.track(
-      "pencil-tick-top",
-      {
-        x: sum(pencilX, hoist(-10, { at: 270, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" })),
-        y: sum(pencilY, hoist(-20, { at: 270, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" })),
-        rotate: hoist(-6, { at: 270, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" }),
-      },
-      DURATION
-    );
-    ctx.track(
-      "pencil-tick-out",
-      {
-        x: sum(pencilX, hoist(8, { at: 320, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" })),
-        y: sum(pencilY, hoist(-18, { at: 320, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" })),
-        rotate: hoist(5, { at: 320, out: 340, hold: 360, back: 500, easeOut: "soft", easeBack: "inOut" }),
-      },
-      DURATION
-    );
   },
 };
