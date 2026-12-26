@@ -1,40 +1,38 @@
 import {
-  go,
-  lunge,
-  arc,
-  followThrough,
+  keys,
+  loopArc,
+  loopBeat,
+  rotatePt,
   sum,
+  xformPt,
 } from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1660;
+const DURATION = 5200;
 const DEG = Math.PI / 180;
 let ccMaskUid = 0;
 
 // Skeletal joint coordinates (exact SVG viewBox space):
-// - Left presenter: ground-locked trousers (`presenter-lower` + `presenter-lower-shin`, masked
-//   behind the stationary tabletop & front-left table leg) shift weight smoothly forward from her
-//   planted ankles [245, 850] via calm skewX (-3.0 deg), then relax gently to -1.6 deg in closure.
-//   `presenter-torso` tracks the exact waist displacement of `presenter-lower` while adding a smooth
-//   +5.2 deg waist lean around [290, 550] (settling to +2.8 deg), keeping waist contours seamless.
-//   `presenter-gesture` offers the wireframe page outward along a calm curved arc, then relaxes back
-//   toward a poised reading/listening hold in Beat 3.
+// - Presenter: `presenter-lower` and its shin skew over the planted ankles behind the still table, the torso
+//   rides on the waist, and the pointing hand slides out of its cuff over the page that the other arm holds.
+// - Colleague: `colleague-lower` skews the same way. The elbow stays on the table rim, the chin hand turns with
+//   the head, and the free hand turns at the wrist to tap the notebook.
 const PRESENTER_ANKLE = [245, 850];
 const PRESENTER_WAIST = [290, 550];
 const PRESENTER_NECK = [316, 336];
 const PRESENTER_CUFF = [404, 444];
+const POINTING_CUFF = [414, 424];
+const POINTING_TIP = [497, 376];
+const PRESENTER_EYE = [363, 271];
 
-// - Right colleague: ground-locked white trousers (`colleague-lower`, masked behind the stationary
-//   tabletop & back-right table leg) shift weight smoothly forward from her planted ankles
-//   [1210, 848] via calm skewX (+2.7 deg). `colleague-torso` leans -5.4 deg around her planted left
-//   wrist [1105, 576] with exact ratio-matched forward roll onto her palm so her back-waist contour
-//   stays tangent-smooth with zero V-kink. Her chin-supporting right forearm (`colleague-right-arm`,
-//   child of torso) counter-lifts cleanly so every pixel of her elbow rests calmly on/above the
-//   tabletop rim (y <= 546), leaving the desk edge 100% intact.
 const COLLEAGUE_ANKLE = [1210, 848];
 const COLLEAGUE_WAIST = [1105, 576];
 const COLLEAGUE_ELBOW = [1036, 546];
 const COLLEAGUE_CHIN_PIVOT = [1066, 408];
+const COLLEAGUE_WRIST = [1102, 590];
+const COLLEAGUE_BUN = [1151, 284];
+const COLLEAGUE_TAIL = [1163, 350];
+const COLLEAGUE_EYE = [1053, 309];
 
 const BUBBLE_LEFT_PIVOT = [664, 188];
 const BUBBLE_RIGHT_PIVOT = [808, 236];
@@ -45,7 +43,8 @@ const BUBBLE_RIGHT_PIVOT = [808, 236];
 const BUBBLE_LEFT_OCCLUDER = [
   [580, 126],
   [748, 114],
-  [752, 222],
+  [754, 178],
+  [756, 222],
   [688, 229],
   [650, 262],
   [648, 233],
@@ -109,11 +108,58 @@ const COLLEAGUE_CHIN_HAND_OCCLUDER = [
   [1018, 415],
 ];
 
-// Critically damped conversational springs (calm, grounded buoyancy with zero rebound).
-const CALM_BODY_SPRING = { freq: 1.35, zeta: 0.90 };
-const CALM_SETTLE_SPRING = { freq: 1.25, zeta: 0.92 };
-const BUBBLE_LEFT_SPRING = { freq: 1.32, zeta: 0.90 };
-const BUBBLE_RIGHT_SPRING = { freq: 1.32, zeta: 0.90 };
+// The pointing hand, inside its outline and up to the middle of the page edge. It hides the page behind it.
+const POINTING_HAND_OCCLUDER = [
+  [410, 407],
+  [446, 379],
+  [484, 369],
+  [495, 370],
+  [498, 376],
+  [492, 384],
+  [484, 389],
+  [478.6, 410],
+  [472, 434],
+  [452, 446],
+  [434, 451],
+  [424, 440],
+];
+
+// The rolled sleeve of the presenter. The wrist of the pointing hand is hidden in it.
+const PRESENTER_SLEEVE_OCCLUDER = [
+  [300, 440],
+  [396, 408],
+  [405, 407],
+  [423, 445],
+  [426, 454],
+  [392, 484],
+  [300, 500],
+];
+
+// The free hand of the colleague, inside its outline. It hides the notebook corner behind it.
+const NOTEBOOK_HAND_OCCLUDER = [
+  [1024, 600],
+  [1032, 585],
+  [1052, 575],
+  [1080, 571],
+  [1108, 583],
+  [1114, 596],
+  [1100, 609],
+  [1076, 607],
+  [1060, 614],
+  [1036, 611],
+];
+
+// The sleeve on the table side of the colleague, from the middle of its left line. It hides the rim behind it.
+const COLLEAGUE_SLEEVE_OCCLUDER = [
+  [1074, 557],
+  [1080, 543],
+  [1092, 518],
+  [1104, 488],
+  [1160, 488],
+  [1150, 545],
+  [1128, 590],
+  [1090, 572],
+];
 
 function makePoly(doc, polygon) {
   const poly = doc.createElementNS(SVG_NS, "polygon");
@@ -244,6 +290,51 @@ function mountChatsOccluders(stage, ctx) {
     colleagueHandMover = occ.mover;
   }
 
+  // 5. The page behind the pointing hand, and the wrist of that hand inside the rolled sleeve.
+  let pointingMover = null;
+  const pageEl = stage.svg.querySelector('[data-actor="presenter-gesture"]');
+  if (pageEl) {
+    const id = `oi-cc-page-occ-${uid}`;
+    const mask = makeMask(id);
+    const occ = createOccluderMover(doc, POINTING_CUFF, POINTING_HAND_OCCLUDER);
+    mask.append(occ.outer);
+    defs.append(mask);
+    addedMasks.push(mask);
+    const w = wrapWithMask(doc, pageEl, id);
+    if (w) wrappedPairs.push({ wrapper: w, actorEl: pageEl });
+    pointingMover = occ.mover;
+  }
+  const pointingEl = stage.svg.querySelector('[data-actor="presenter-hand"]');
+  if (pointingEl) {
+    const id = `oi-cc-sleeve-occ-${uid}`;
+    const mask = makeMask(id);
+    mask.append(makePoly(doc, PRESENTER_SLEEVE_OCCLUDER));
+    defs.append(mask);
+    addedMasks.push(mask);
+    const w = wrapWithMask(doc, pointingEl, id);
+    if (w) wrappedPairs.push({ wrapper: w, actorEl: pointingEl });
+  }
+
+  // 6. The notebook and the table behind the free hand of the colleague, which rides on her torso.
+  const notebookTorsoMovers = [];
+  const notebookHandMovers = [];
+  for (const layer of ["back", "base"]) {
+    const layerEl = stage.svg.querySelector(`[data-layer-order="${layer}"]`);
+    if (!layerEl) continue;
+    const id = `oi-cc-nbhand-${layer}-${uid}`;
+    const mask = makeMask(id);
+    const torso = createOccluderMover(doc, COLLEAGUE_WAIST, COLLEAGUE_SLEEVE_OCCLUDER);
+    const hand = createOccluderMover(doc, COLLEAGUE_WRIST, NOTEBOOK_HAND_OCCLUDER);
+    torso.mover.firstElementChild.append(hand.outer);
+    mask.append(torso.outer);
+    defs.append(mask);
+    addedMasks.push(mask);
+    const w = wrapWithMask(doc, layerEl, id);
+    if (w) wrappedPairs.push({ wrapper: w, actorEl: layerEl });
+    notebookTorsoMovers.push(torso.mover);
+    notebookHandMovers.push(hand.mover);
+  }
+
   if (Array.isArray(ctx.cleanups)) {
     ctx.cleanups.push(() => {
       for (const { wrapper, actorEl } of wrappedPairs) {
@@ -256,7 +347,39 @@ function mountChatsOccluders(stage, ctx) {
     });
   }
 
-  return { bubbleMover, presenterTorsoMover, colleagueTorsoMover, colleagueHandMover };
+  return { bubbleMover, presenterTorsoMover, colleagueTorsoMover, colleagueHandMover, pointingMover, notebookTorsoMovers, notebookHandMovers };
+}
+
+/** Move every edge of a polygon out by `by`. */
+function grown(polygon, by) {
+  const n = polygon.length;
+  const area = polygon.reduce((all, [x, y], i) => all + x * polygon[(i + 1) % n][1] - polygon[(i + 1) % n][0] * y, 0);
+  const side = area > 0 ? 1 : -1;
+  const normal = ([ax, ay], [bx, cy]) => {
+    const len = Math.hypot(bx - ax, cy - ay) || 1;
+    return [(side * (cy - ay)) / len, (side * (ax - bx)) / len];
+  };
+  return polygon.map((pt, i) => {
+    const [a, b] = [normal(polygon[(i + n - 1) % n], pt), normal(pt, polygon[(i + 1) % n])];
+    const [mx, my] = [a[0] + b[0], a[1] + b[1]];
+    const k = by / Math.max(0.5, (mx * mx + my * my) / 2);
+    return [Number((pt[0] + mx * k).toFixed(2)), Number((pt[1] + my * k).toFixed(2))];
+  });
+}
+
+/** Each cut takes a hair more than the base gives up, so no soft edge shows between two parts at rest. */
+const withOverlap = (cuts) =>
+  cuts.map((cut) => (cut.polygon ? { ...cut, polygon: grown(cut.polygon, 0.6), baseExcludePolygon: cut.baseExcludePolygon ?? cut.polygon } : cut));
+
+/** The strokes that bridge the joints show only while the joints move. At rest, only the drawn ink is there. */
+function showBridgesInMotion(stage, ctx) {
+  for (const { inner } of stage.frames?.values?.() ?? []) {
+    for (const node of inner?.children ?? []) {
+      if (!node.getAttribute("stroke") || node.style.opacity) continue;
+      const frames = [[0, 0], [90, 1], [DURATION - 90, 1], [DURATION, 0]].map(([at, opacity]) => ({ offset: at / DURATION, opacity }));
+      ctx.waapi(node, frames, { duration: DURATION, easing: "linear", fill: "forwards" });
+    }
+  }
 }
 
 export default {
@@ -269,32 +392,43 @@ export default {
   format: "canvas",
   rung: 1,
   rungWhy:
-    "Act with what is already drawn (L-31): critically damped weight shifts from planted ankles, seamless waist-to-torso follow-through, an outward wireframe presentation arc that relaxes into a poised reading hold, and a single unhurried understanding nod give the studio review calm physical closure while every desk prop remains completely grounded.",
+    "Act with what is already drawn (L-31): two jointed people, one page and one notebook carry the whole exchange. The finger, the look and the tap hand the conversation over, and the two bubbles only show whose turn it is.",
   means:
-    "Two colleagues across a studio worktable in a calm, grounded call-and-response design review with complete physical closure: first the left presenter shifts weight smoothly forward from her planted ankles through a seamless waist lean and gently offers the wireframe page outward toward her colleague along a curved arc as her speech bubble lifts with critically-damped buoyancy; next the right colleague shifts smoothly forward from her planted ankles with her elbow resting calmly on the tabletop rim and completes one unhurried understanding nod as her reply bubble glides gently up in quiet counterpoint; finally the left presenter relaxes her presenting arm and page back toward a poised reading hold while both colleagues settle into quiet, attentive equilibrium with zero unmotivated desk prop motion.",
+    "A presenter draws the finger back, turns the page towards the colleague and points along one line and then the next. The colleague follows with chin in hand, lights up, straightens and taps the matching place in the notebook while the presenter holds still to listen. One warm nod answers, the presenter relaxes, and both return to the first line.",
   says:
-    "The left presenter shifts weight smoothly from planted ankles and gently offers the wireframe page outward as her speech bubble lifts; the right colleague shifts forward with elbow resting calmly on the desk rim and completes one unhurried understanding nod as her reply bubble glides up; then the presenter relaxes her arm back into a poised reading hold as both colleagues settle into quiet, attentive equilibrium.",
-  trigger: "hover",
-  holds: true,
+    "The presenter points out two lines on the page, the colleague finds the matching place in the notebook and taps it, and one warm nod brings both back to the first line.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
     "Static SVG fallback with no transforms; both colleagues, the wireframe page, floating speech bubbles, and studio worktable stay legible with motion off.",
   beats: [
-    {
-      at: 0,
-      label: "Presenter shares a point: left presenter shifts weight smoothly from planted ankles and gently offers the wireframe page outward along a calm curved arc as the left speech bubble lifts gently",
-    },
-    {
-      at: 560,
-      label: "Colleague listens and understands: right colleague shifts smoothly forward from planted ankles with elbow resting calmly on the tabletop rim and completes one unhurried understanding nod as the reply bubble glides up",
-    },
-    {
-      at: 1020,
-      label: "True closure: left presenter relaxes her presenting arm and page slightly back toward a poised reading hold as both colleagues settle into quiet, attentive equilibrium",
-    },
+    { at: 0, label: "The presenter points at the page; the colleague listens with chin in hand" },
+    { at: 520, label: "Anticipation: the finger draws back, the presenter breathes in and the colleague sinks into her palm" },
+    { at: 1320, label: "The presenter leans in, turns the page to the colleague and touches the first line" },
+    { at: 2160, label: "The finger drops to the next line while the eyes and the head of the colleague follow" },
+    { at: 2880, label: "Recognition: the colleague straightens and taps the notebook; the presenter holds still to listen" },
+    { at: 3900, label: "One nod runs from the head through the bun and the ponytail; the presenter eases back" },
+    { at: 4640, label: "The page returns to its first angle and both bubbles sink home" },
+    { at: 5200, label: "The finger is on the first line again, as drawn" },
   ],
   rig: {
     actors: [
+      {
+        name: "presenter-eye",
+        islands: [38],
+        pivot: PRESENTER_EYE,
+        parent: "presenter-head",
+        layer: "front",
+      },
+      {
+        name: "colleague-eye",
+        islands: [40],
+        pivot: COLLEAGUE_EYE,
+        parent: "colleague-head-hand",
+        layer: "front",
+      },
       {
         // Two quiet speech ticks beside the left presenter's face, mounted to her skeletal head.
         name: "presenter-ticks",
@@ -312,7 +446,7 @@ export default {
         layer: "front",
       },
     ],
-    cuts: [
+    cuts: withOverlap([
       {
         // Left presenter's dark trousers (left leg + both upper thighs above the slanted tabletop rim),
         // anchored at planted ankles [245, 850] in `back` and masked behind the stationary tabletop.
@@ -395,11 +529,21 @@ export default {
         fromIsland: 0,
         polygon: [
           [174, 336],
-          [372, 332],
-          [408, 380],
-          [408, 406],
-          [426, 442],
-          [432, 460],
+          [232, 330],
+          [262, 326],
+          [280, 322.5],
+          [291.5, 322.5],
+          [296, 331],
+          [300, 334],
+          [336, 332],
+          [347.5, 329],
+          [372, 328],
+          [410, 380],
+          [413, 398.5],
+          [409.5, 411],
+          [422.5, 436],
+          [427, 446],
+          [429, 456],
           [412, 482],
           [390, 492],
           [383, 498],
@@ -443,8 +587,15 @@ export default {
           [232, 188],
           [402, 188],
           [402, 332],
-          [372, 332],
-          [232, 336],
+          [372, 328],
+          [347.5, 329],
+          [336, 332],
+          [300, 334],
+          [296, 331],
+          [291.5, 322.5],
+          [280, 322.5],
+          [262, 326],
+          [232, 330],
         ],
         baseExcludePolygon: [
           [230, 186],
@@ -453,10 +604,9 @@ export default {
           [372, 336],
           [230, 340],
         ],
-        includeIslands: [38],
         attachPaths: [
-          { d: "M 297 332 L 301 345", strokeWidth: 8.5, strokeLinecap: "round" },
-          { d: "M 336 330 L 333 343", strokeWidth: 8.5, strokeLinecap: "round" },
+          { d: "M 293.5 328 L 297 341", strokeWidth: 8, strokeLinecap: "round" },
+          { d: "M 342 328 L 339.5 342", strokeWidth: 8, strokeLinecap: "round" },
         ],
         pivot: PRESENTER_NECK,
         layer: "front",
@@ -469,8 +619,7 @@ export default {
         fromIsland: 0,
         parent: "presenter-torso",
         polygon: [
-          [408, 380],
-          [440, 358],
+          [480, 357],
           [478, 282],
           [634, 282],
           [634, 360],
@@ -482,8 +631,18 @@ export default {
           [390, 492],
           [412, 482],
           [432, 460],
-          [426, 442],
-          [408, 406],
+          [440, 459],
+          [456, 452],
+          [463, 441],
+          [471, 436],
+          [478.6, 410],
+          [484, 390],
+          [486, 385.5],
+          [494, 388],
+          [502, 383],
+          [502, 370],
+          [495, 365],
+          [487, 363],
         ],
         baseExcludePolygon: [
           [404, 378],
@@ -506,11 +665,45 @@ export default {
         attachPaths: [
           // Rest-hidden ink tucks strictly inside existing solid cuff & forearm strokes so her
           // outward along-sleeve presentation reach (+10px, -4.5px) stays 100% sealed (0.00% restΔ).
-          { d: "M 392 411 L 413 402", strokeWidth: 7.8, strokeLinecap: "round" },
-          { d: "M 412 444 L 434 439", strokeWidth: 6.6, strokeLinecap: "round" },
-          { d: "M 358 483 Q 382 495 408 503", strokeWidth: 7.6, strokeLinecap: "round" },
+          { d: "M 492.5 358 L 468.5 448", strokeWidth: 6.6, strokeLinecap: "round" },
+          { d: "M 385 491 Q 398 497.5 412 502", strokeWidth: 9, strokeLinecap: "round" },
         ],
         pivot: PRESENTER_CUFF,
+        layer: "front",
+      },
+      {
+        // The pointing hand, in front of the page. Its wrist runs on inside the rolled sleeve.
+        name: "presenter-hand",
+        fromIsland: 0,
+        parent: "presenter-torso",
+        maskOutFromBase: false,
+        polygon: [
+          [414, 398.4],
+          [425, 380],
+          [446, 362],
+          [480, 357],
+          [487, 363],
+          [495, 365],
+          [502, 370],
+          [502, 383],
+          [494, 388],
+          [486, 385.5],
+          [484, 390],
+          [478.6, 410],
+          [471, 436],
+          [463, 441],
+          [456, 452],
+          [440, 459],
+          [431, 459],
+          [428.2, 446],
+          [423.8, 436],
+          [410.8, 411],
+        ],
+        attachPaths: [
+          { d: "M 416 401 L 366 440", strokeWidth: 7.4, strokeLinecap: "round" },
+          { d: "M 432 438.5 L 380 458", strokeWidth: 6.4, strokeLinecap: "round" },
+        ],
+        pivot: POINTING_CUFF,
         layer: "front",
       },
       {
@@ -519,9 +712,16 @@ export default {
         fromIsland: 1,
         polygon: [
           [568, 104],
-          [758, 104],
-          [758, 224],
-          [718, 232],
+          [750, 104],
+          [753, 150],
+          [754.2, 163.5],
+          [754.9, 170],
+          [757, 190],
+          [759.2, 212],
+          [759, 221],
+          [752, 227.6],
+          [728, 230.6],
+          [721, 232],
           [685, 280],
           [568, 280],
         ],
@@ -541,12 +741,19 @@ export default {
         name: "bubble-right",
         fromIsland: 1,
         polygon: [
-          [760, 155],
+          [755.6, 155],
           [904, 155],
           [904, 326],
           [712, 326],
-          [712, 234],
-          [760, 234],
+          [712, 234.5],
+          [721, 233.4],
+          [728, 231.8],
+          [752.4, 229],
+          [760.3, 221.6],
+          [760.4, 212],
+          [758.2, 190],
+          [756.1, 170],
+          [755.4, 163.5],
         ],
         baseExcludePolygon: [
           [564, 100],
@@ -557,8 +764,8 @@ export default {
         includeIslands: [11, 12],
         attachPaths: [
           {
-            d: "M 722 236 L 725 166 Q 726 161 732 162 L 762 167",
-            strokeWidth: 9.0,
+            d: "M 723.4 246 L 727 176 Q 727.5 164 738 165 L 762 167.4",
+            strokeWidth: 6.2,
             strokeLinecap: "round",
             strokeLinejoin: "round",
           },
@@ -572,9 +779,14 @@ export default {
         name: "colleague-lower",
         fromIsland: 0,
         polygon: [
-          [1144, 562],
-          [1218, 530],
-          [1236, 523],
+          [1146, 573.4],
+          [1152, 569.8],
+          [1158, 569.4],
+          [1180, 563.8],
+          [1200, 555.8],
+          [1219, 545.8],
+          [1229, 539.4],
+          [1236, 531.4],
           [1318, 825],
           [1304, 842],
           [1284, 844],
@@ -584,6 +796,7 @@ export default {
           [1128, 838],
           [1128, 636],
           [1146, 608],
+          [1143, 582],
         ],
         baseExcludePolygon: [
           [1143, 561],
@@ -600,6 +813,11 @@ export default {
           [1146, 608],
         ],
         includeIslands: [31, 33, 44, 45, 46, 51, 53, 55, 58, 59, 61, 62, 66, 68, 69],
+        // Both trouser lines run on inside the ink of the sweater, which hides them.
+        attachPaths: [
+          { d: "M 1232 556 L 1222 520", strokeWidth: 9, strokeLinecap: "round" },
+          { d: "M 1149 586 L 1153 556", strokeWidth: 7, strokeLinecap: "round" },
+        ],
         pivot: COLLEAGUE_ANKLE,
         layer: "back",
       },
@@ -613,15 +831,35 @@ export default {
           [1066, 424],
           [1068, 404],
           [1074, 396],
-          [1112, 382],
-          [1166, 410],
+          [1084, 390],
+          [1104, 378],
+          [1112.8, 371.4],
+          [1125.1, 373.4],
+          [1139.6, 377.4],
+          [1151.6, 383.4],
+          [1162.6, 396.4],
+          [1172, 410],
           [1183, 422],
           [1224, 426],
-          [1234, 524],
-          [1218, 530],
-          [1144, 562],
-          [1128, 590],
-          [1106, 583],
+          [1236, 500],
+          [1236, 530.4],
+          [1229, 538.4],
+          [1219, 544.8],
+          [1200, 554.8],
+          [1180, 562.8],
+          [1158, 568.4],
+          [1152, 568.8],
+          [1146, 572.4],
+          [1142, 580],
+          [1140, 587],
+          [1128, 600.5],
+          [1117, 603],
+          [1112.4, 599],
+          [1112, 591],
+          [1108, 584.6],
+          [1094, 577],
+          [1080, 572.6],
+          [1064, 571.6],
           [1062, 568],
           [1062, 547],
           [1068, 547],
@@ -630,31 +868,61 @@ export default {
           [1065, 422],
           [1068, 402],
           [1074, 394],
-          [1112, 380],
-          [1166, 408],
+          [1112, 368],
+          [1166, 396],
           [1183, 420],
           [1226, 424],
-          [1236, 525],
-          [1218, 531],
-          [1144, 563],
-          [1128, 590],
-          [1106, 583],
-          [1062, 568],
+          [1238, 500],
+          [1238, 532],
+          [1218, 548],
+          [1144, 574],
+          [1142, 581],
+          [1140, 588],
+          [1128, 601.5],
+          [1122, 605],
+          [1114, 613],
+          [1106, 606],
+          [1106, 592],
+          [1062, 570],
           [1062, 546],
           [1069, 546],
         ],
         attachPaths: [
+          // Rest-hidden end of the cuff under the free hand.
+          { d: "M 1082 571 L 1122 594", strokeWidth: 7, strokeLinecap: "round" },
           // Rest-hidden upward back-shoulder continuation tucked strictly inside solid black ponytail.
           { d: "M 1184 432 Q 1175 402 1162 374", strokeWidth: 9.4, strokeLinecap: "round" },
           // Rest-hidden upward collar continuation tucked strictly inside right collar & hair ink.
-          { d: "M 1106 392 L 1118 368", strokeWidth: 8.6, strokeLinecap: "round" },
-          // Rest-hidden downward outer back-waist root tucked strictly inside right trouser contour,
-          // length-tuned so its tip lands dead-on the skewed trouser edge (0.8px accuracy, zero V-kink).
-          { d: "M 1225 524 L 1230 544", strokeWidth: 7.6, strokeLinecap: "round" },
-          // Rest-hidden inner waist-hip root strictly inside inner trouser contour.
-          { d: "M 1143 560 L 1145 574", strokeWidth: 7.4, strokeLinecap: "round" },
+          { d: "M 1108 386 L 1123 361", strokeWidth: 8, strokeLinecap: "round" },
         ],
         pivot: COLLEAGUE_WAIST,
+        layer: "front",
+      },
+      {
+        // The free hand on the notebook, which turns at the wrist to tap the page.
+        name: "colleague-hand",
+        fromIsland: 0,
+        parent: "colleague-torso",
+        polygon: [
+          [1012, 588],
+          [1026, 583.5],
+          [1036, 576],
+          [1050, 570],
+          [1064, 570.6],
+          [1080, 571.6],
+          [1094, 576],
+          [1108, 583.6],
+          [1113, 591],
+          [1113.4, 599],
+          [1110, 612],
+          [1100, 620],
+          [1064, 619],
+          [1054, 618.5],
+          [1046, 616.5],
+          [1024, 613],
+          [1012, 604],
+        ],
+        pivot: COLLEAGUE_WRIST,
         layer: "front",
       },
       {
@@ -666,9 +934,13 @@ export default {
         fromIsland: 0,
         parent: "colleague-torso",
         polygon: [
-          [978, 416],
-          [1022, 418],
-          [1068, 424],
+          [978, 410],
+          [1015, 410],
+          [1023, 411],
+          [1032.5, 414.5],
+          [1054, 419.5],
+          [1066, 418],
+          [1069, 424],
           [1069, 547],
           [978, 547],
         ],
@@ -681,7 +953,7 @@ export default {
         ],
         attachPaths: [
           // Rest-hidden rounded elbow bottom curve strictly inside existing elbow ink (y <= 546 at climax).
-          { d: "M 1015 544 C 1023 549 1049 549 1057 544", strokeWidth: 7.2, strokeLinecap: "round" },
+          { d: "M 1013 545 C 1024 554 1048 554 1064 543", strokeWidth: 5.6, strokeLinecap: "round" },
         ],
         pivot: COLLEAGUE_ELBOW,
         layer: "back",
@@ -694,16 +966,28 @@ export default {
         parent: "colleague-torso",
         polygon: [
           [995, 232],
-          [1224, 232],
-          [1224, 426],
-          [1183, 422],
-          [1166, 410],
-          [1112, 382],
+          [1141, 232],
+          [1141, 262],
+          [1158, 286],
+          [1161, 301],
+          [1164, 326],
+          [1172, 333],
+          [1177, 356],
+          [1163, 395],
+          [1152, 382],
+          [1140, 376],
+          [1125.5, 372],
+          [1112.5, 370.5],
+          [1104, 378],
+          [1084, 390],
           [1074, 396],
           [1068, 404],
-          [1066, 425],
-          [1022, 418],
-          [995, 416],
+          [1066, 416.8],
+          [1054, 418.3],
+          [1032.5, 413.3],
+          [1023, 409.8],
+          [1015, 408.8],
+          [995, 409.8],
         ],
         baseExcludePolygon: [
           [993, 230],
@@ -718,184 +1002,223 @@ export default {
           [1022, 420],
           [993, 418],
         ],
-        includeIslands: [40],
         attachPaths: [
           // Tiny ink-tuck roots strictly inside the solid cuff band & collar strokes (0% restΔ).
-          { d: "M 1026 410 L 1026 426", strokeWidth: 8.0, strokeLinecap: "round" },
-          { d: "M 1061 412 L 1062 428", strokeWidth: 8.0, strokeLinecap: "round" },
-          { d: "M 1072 388 L 1077 402", strokeWidth: 8.2, strokeLinecap: "round" },
-          { d: "M 1114 374 L 1105 392", strokeWidth: 8.4, strokeLinecap: "round" },
+          { d: "M 1028 404 L 1028 416", strokeWidth: 7.4, strokeLinecap: "round" },
+          { d: "M 1061 409 L 1063 422", strokeWidth: 7, strokeLinecap: "round" },
+          { d: "M 1077.5 384 L 1082 395", strokeWidth: 8, strokeLinecap: "round" },
         ],
         pivot: COLLEAGUE_CHIN_PIVOT,
         layer: "front",
       },
+      {
+        // The bun is pinned to the head at one edge and settles after every nod.
+        name: "colleague-bun",
+        fromIsland: 0,
+        maskOutFromBase: false,
+        parent: "colleague-head-hand",
+        polygon: [
+          [1136, 236],
+          [1204, 236],
+          [1204, 308],
+          [1161.5, 306],
+          [1161, 300.5],
+          [1146, 300],
+          [1132, 276],
+          [1141, 261.5],
+          [1141, 250],
+        ],
+        pivot: COLLEAGUE_BUN,
+        layer: "front",
+      },
+      {
+        // The ponytail hangs from the nape and drags behind the head.
+        name: "colleague-tail",
+        fromIsland: 0,
+        maskOutFromBase: false,
+        parent: "colleague-head-hand",
+        polygon: [
+          [1150, 334],
+          [1163, 326],
+          [1224, 318],
+          [1224, 428],
+          [1186, 420],
+          [1183, 422],
+          [1166, 410],
+          [1150, 390],
+          [1144, 372],
+        ],
+        pivot: COLLEAGUE_TAIL,
+        layer: "front",
+      },
+    ]),
+    extras: [
+      {
+        // The table rim behind the sleeve of the colleague.
+        name: "table-rim",
+        d: "M 1062 552.4 L 1078 552.4",
+        strokeWidth: 5.4,
+        strokeLinecap: "butt",
+        pivot: [1070, 552],
+        layer: "back",
+      },
+      {
+        // The top edge and the corner of the notebook, hidden under the free hand at rest.
+        name: "notebook-corner",
+        d: "M 1026 581.5 Q 1046 586 1066 588 L 1057 620",
+        strokeWidth: 6.4,
+        strokeLinecap: "round",
+        pivot: [1060, 600],
+        layer: "back",
+      },
     ],
-    extras: [],
   },
   animate(stage, ctx) {
-    const D = this.duration;
+    showBridgesInMotion(stage, ctx);
 
-    // Beat 1 (0–46%): Presenter shares a point — left presenter shifts weight smoothly forward
-    // from planted ankles (`skewX: -3.0 deg`) through a seamless +5.2 deg waist lean, offering
-    // the wireframe page outward along a calm curved arc as her speech bubble lifts gently (~25u).
-    // Beat 3 (62–96%): True closure — presenter relaxes weight & presenting arm back toward a
-    // poised reading/listening hold (`skewX: -1.6 deg`, waist `+2.8 deg`) as both colleagues
-    // settle into quiet, attentive equilibrium.
-    const presenterSkewFn = sum(
-      go(-3.0, { at: 0, spring: CALM_BODY_SPRING, within: 740 }),
-      go(1.5, { at: 1000, spring: CALM_SETTLE_SPRING, within: 560 })
-    );
-    const presenterLowerTrack = { skewX: presenterSkewFn };
+    const D = this.duration;
+    // Poses at the extremes, with a C2 ease between them, so no part stops on the way.
+    const pose = (points) => keys(points, "cinematic");
+    /** What a loose part does when `driver` turns: it stays behind by `lag` ms, then catches up. */
+    const drag = (driver, lag, gain) => (ms) => gain * (driver(ms - lag) - driver(ms));
+
+    // -------------------------------------------------------------------------
+    // Presenter: breathe in, lean and explain, hold still to listen, ease back.
+    // -------------------------------------------------------------------------
+    const offer = pose([[0, 0], [540, -0.42], [1500, 1], [2300, 1.08], [2980, 1.08], [4060, -0.24], [4980, 0]]);
+    const presenterSkew = (ms) => -3.3 * offer(ms);
+    const presenterLowerTrack = { skewX: presenterSkew };
     ctx.track("presenter-lower", presenterLowerTrack, D);
     ctx.track("presenter-lower-shin", presenterLowerTrack, D);
-
-    // Exact horizontal waist translation induced by `presenter-lower` skewing around ankle y=850
-    // so waist contours remain 100% seamless across forward offer and Beat 3 relaxation.
-    const presenterWaistDy = PRESENTER_WAIST[1] - PRESENTER_ANKLE[1]; // -300
     const presenterTorsoTrack = {
-      x: (ms) => presenterWaistDy * Math.tan(presenterSkewFn(ms) * DEG),
-      rotate: sum(
-        go(5.2, { at: 0, spring: CALM_BODY_SPRING, within: 740 }),
-        go(-2.6, { at: 1000, spring: CALM_SETTLE_SPRING, within: 560 })
-      ),
+      x: (ms) => (PRESENTER_WAIST[1] - PRESENTER_ANKLE[1]) * Math.tan(presenterSkew(ms) * DEG),
+      rotate: (ms) => 5.4 * offer(ms - 40),
     };
     ctx.track("presenter-torso", presenterTorsoTrack, D);
 
+    // Page, colleague, page, and then a long look while the colleague answers.
     ctx.track(
       "presenter-head",
+      { rotate: pose([[0, 0], [600, -3.5], [1420, 4], [2240, 5], [2860, -5.5], [3420, -5.5], [3900, 2.5], [4380, -1.5], [5060, 0]]) },
+      D
+    );
+    ctx.track(
+      "presenter-eye",
       {
-        rotate: sum(
-          followThrough(3.6, { at: 0, lag: 85, freq: 1.35, zeta: 0.90, within: 720 }),
-          go(-2.5, { at: 1040, spring: CALM_SETTLE_SPRING, within: 520 })
-        ),
+        x: pose([[0, 0], [420, 2.5], [1300, 1.5], [2200, 0.5], [2700, 3.5], [3420, 3.5], [4500, 0]]),
+        y: pose([[0, 0], [420, -1.5], [1300, 4], [2200, 5], [2700, -1.5], [3420, -1.5], [4500, 0]]),
+        scaleY: (ms) => 1 - loopBeat(ms, { at: 2540, out: 80, hold: 24, back: 110, amp: 0.86 }) - loopBeat(ms, { at: 4180, out: 80, hold: 24, back: 110, amp: 0.86 }),
       },
       D
     );
-
-    // Quiet, subtle speech ticks (~11u gentle breath, steady opacity: 1) easing back slightly in Beat 3.
-    const pTickOut = arc(-6.5, -8.5, {
-      bow: -3.5,
-      at: 120,
-      dur: 620,
-      spring: { freq: 1.45, zeta: 0.90 },
-      within: 640,
-    });
-    const pTickSettle = arc(2.5, 3.5, {
-      bow: 1.5,
-      at: 1020,
-      dur: 520,
-      spring: { freq: 1.3, zeta: 0.92 },
-      within: 540,
-    });
+    const presenterTicks = loopArc(-7, -10, { bow: -4, at: 760, out: 700, hold: 1000, back: 1000 });
     ctx.track(
       "presenter-ticks",
-      {
-        x: sum(pTickOut.x, pTickSettle.x),
-        y: sum(pTickOut.y, pTickSettle.y),
-        rotate: sum(
-          go(-3.5, { at: 120, spring: { freq: 1.45, zeta: 0.90 }, within: 640 }),
-          go(1.5, { at: 1020, spring: { freq: 1.3, zeta: 0.92 }, within: 540 })
-        ),
-      },
+      { ...presenterTicks, rotate: (ms) => loopBeat(ms, { at: 760, out: 700, hold: 1000, back: 1000, amp: -7 }) },
       D
     );
 
-    // Calm outward wireframe presentation arc (Beat 1), then relaxing back toward a poised reading
-    // hold (Beat 3) so the presenter clearly finishes making her point and listens calmly.
-    const gestureOffer = arc(8.0, -5.5, {
-      bow: -6.5,
-      at: 30,
-      dur: 720,
-      spring: { freq: 1.38, zeta: 0.90 },
-      within: 730,
-    });
-    const gestureRelax = arc(-6.0, 4.2, {
-      bow: 3.5,
-      at: 990,
-      dur: 560,
-      spring: CALM_SETTLE_SPRING,
-      within: 570,
-    });
-    ctx.track(
-      "presenter-gesture",
-      {
-        x: sum(gestureOffer.x, gestureRelax.x),
-        y: sum(gestureOffer.y, gestureRelax.y),
-        rotate: sum(
-          go(-2.8, { at: 30, spring: { freq: 1.38, zeta: 0.90 }, within: 730 }),
-          go(2.0, { at: 990, spring: CALM_SETTLE_SPRING, within: 570 })
-        ),
-      },
-      D
-    );
-
-    // Left speech bubble lifts gently (~24.7u critically-damped buoyancy, zero bounce or jiggle).
-    const leftBubbleArc = arc(-7.5, -23.5, {
-      bow: -4.0,
-      at: 70,
-      dur: 760,
-      spring: BUBBLE_LEFT_SPRING,
-      within: 780,
-    });
-    const leftBubbleTrack = {
-      x: leftBubbleArc.x,
-      y: leftBubbleArc.y,
-      rotate: go(-2.8, { at: 70, spring: BUBBLE_LEFT_SPRING, within: 780 }),
+    // The page: a counter-turn, then towards the colleague, and home on a lower arc.
+    const page = {
+      x: pose([[0, 0], [560, -3.5], [1560, 5], [2900, 5], [4100, -2.5], [4760, 0]]),
+      y: pose([[0, 0], [620, 4.5], [1500, -8], [2160, -5], [3000, -6.5], [4060, 3], [4760, 0]]),
+      rotate: pose([[0, 0], [600, 3.4], [1520, -4.6], [2180, -3], [2960, -3.8], [4160, 1.8], [4760, 0]]),
     };
-    ctx.track("bubble-left", leftBubbleTrack, D);
+    ctx.track("presenter-gesture", page, D);
 
-    // Beat 2 (34–82%): Colleague listens and understands — right colleague shifts smoothly forward
-    // from planted ankles (`skewX: +2.7 deg`) with her torso leaning a matched -5.4 deg around her
-    // planted desk hand, elbow resting calmly ON the tabletop rim (y <= 546), completing one
-    // natural, unhurried understanding nod as the right reply bubble glides gently up (~23.7u).
-    const colleagueSkewFn = go(2.7, {
-      at: 560,
-      spring: { freq: 1.32, zeta: 0.90 },
-      within: 780,
-    });
-    ctx.track("colleague-lower", { skewX: colleagueSkewFn }, D);
+    // The fingertip in the page: back, along the first line, down to the next, and home. The hand turns at the cuff.
+    const tipOnPage = {
+      x: pose([[0, 0], [520, -10], [1240, 13], [1800, 22], [2140, 11], [2620, 18], [3080, 16], [4020, -6], [4860, 0]]),
+      y: pose([[0, 0], [600, 3], [1240, -2], [1760, 0], [2180, 22], [2660, 24], [3080, 23], [4000, 7], [4860, 0]]),
+    };
+    const pointingAt = (ms) => {
+      const onPage = [POINTING_TIP[0] + tipOnPage.x(ms), POINTING_TIP[1] + tipOnPage.y(ms)];
+      const tip = xformPt(onPage, PRESENTER_CUFF, page.x(ms), page.y(ms), page.rotate(ms));
+      const angle = ([x, y]) => Math.atan2(y - POINTING_CUFF[1], x - POINTING_CUFF[0]) / DEG;
+      const rotate = angle(tip) - angle(POINTING_TIP);
+      const turned = rotatePt(POINTING_TIP, POINTING_CUFF, rotate);
+      return { x: tip[0] - turned[0], y: tip[1] - turned[1], rotate };
+    };
+    const pointingTrack = {
+      x: (ms) => pointingAt(ms).x,
+      y: (ms) => pointingAt(ms).y,
+      rotate: (ms) => pointingAt(ms).rotate,
+    };
+    ctx.track("presenter-hand", pointingTrack, D);
 
-    const colleagueLeanFn = go(-5.4, {
-      at: 560,
-      spring: { freq: 1.32, zeta: 0.90 },
-      within: 780,
-    });
+    // -------------------------------------------------------------------------
+    // Colleague: sink into the palm, follow, straighten and tap, nod.
+    // -------------------------------------------------------------------------
+    const listen = pose([[0, 0], [600, 0.42], [1240, 0.2], [2220, 1.05], [2860, -0.5], [3260, -0.5], [3860, 0.85], [5000, 0]]);
+    ctx.track("colleague-lower", { skewX: (ms) => 2.7 * listen(ms) }, D);
+    const colleagueLean = (ms) => -5.4 * listen(ms);
     const colleagueTorsoTrack = {
-      x: (ms) => (colleagueSkewFn(ms) / 3.1) * -10.5,
-      y: (ms) => (colleagueSkewFn(ms) / 3.1) * -1.0,
-      rotate: colleagueLeanFn,
+      x: (ms) => -9.1 * listen(ms),
+      y: (ms) => -0.9 * Math.max(0, listen(ms)),
+      rotate: colleagueLean,
     };
     ctx.track("colleague-torso", colleagueTorsoTrack, D);
-
-    // Counter-lift `colleague-right-arm` strictly in sync with `colleague-torso`'s forward lean
-    // so every pixel of her elbow rests calmly on/above the tabletop rim (y <= 546) without cutting it.
+    // The elbow keeps its height on the table rim.
     ctx.track(
       "colleague-right-arm",
       {
         y: (ms) => {
-          const lean = colleagueLeanFn(ms);
-          return lean < 0 ? (lean / -6.2) * -8.6 : 0;
+          const lean = colleagueLean(ms);
+          return lean < 0 ? 1.39 * lean : (COLLEAGUE_WAIST[0] - COLLEAGUE_ELBOW[0]) * Math.sin(lean * DEG);
         },
       },
       D
     );
 
-    const colleagueHeadTrack = {
-      rotate: sum(
-        // Calm attentive forward gaze settle into equilibrium
-        go(-1.4, { at: 580, spring: { freq: 1.28, zeta: 0.92 }, within: 760 }),
-        // Single natural, unhurried understanding nod completing cleanly before 96%
-        lunge(-5.0, {
-          at: 710,
-          out: 300,
-          hold: 80,
-          ease: "inOut",
-          spring: { freq: 1.45, zeta: 0.92 },
-          backWithin: 420,
-        })
-      ),
-    };
+    // The head follows the finger, lifts at the discovery, and gives one full nod.
+    const headTurn = pose([[0, 0], [640, -2.5], [1360, 1.5], [2280, -4], [2820, 6], [3300, 6], [3860, -6.5], [4360, 2.2], [4980, 0]]);
+    const colleagueHeadTrack = { rotate: headTurn };
     ctx.track("colleague-head-hand", colleagueHeadTrack, D);
+    const headInRoom = (ms) => headTurn(ms) + colleagueLean(ms);
+    ctx.track("colleague-bun", { rotate: drag(headInRoom, 110, 1.7) }, D);
+    ctx.track("colleague-tail", { rotate: sum(drag(headInRoom, 130, 1.5), (ms) => -0.35 * headInRoom(ms - 60)) }, D);
+    ctx.track(
+      "colleague-eye",
+      {
+        x: pose([[0, 0], [420, -3], [1200, -3.5], [2060, -3], [2560, 1], [3300, -3], [3760, -2], [4500, 0]]),
+        y: pose([[0, 0], [420, -1.5], [1200, 1], [2060, 2.5], [2440, 6], [2860, 6], [3300, -2], [3900, 1.5], [4500, 0]]),
+        scaleY: (ms) => 1 - loopBeat(ms, { at: 1500, out: 80, hold: 24, back: 110, amp: 0.86 }) - loopBeat(ms, { at: 3600, out: 90, hold: 130, back: 140, amp: 0.86 }),
+      },
+      D
+    );
+    const colleagueTicks = loopArc(-9, -10, { bow: -4, at: 2420, out: 420, hold: 460, back: 1100 });
+    ctx.track(
+      "colleague-ticks",
+      { ...colleagueTicks, rotate: (ms) => loopBeat(ms, { at: 2420, out: 420, hold: 460, back: 1100, amp: -8 }) },
+      D
+    );
+
+    // The free hand stays level while she leans, lifts, and taps the notebook twice.
+    const tap = pose([[0, 0], [2060, 0], [2460, 13], [2680, -1], [2900, 9], [3100, -1.5], [3520, -1.5], [4100, 4], [4760, 0]]);
+    const notebookHandTrack = {
+      x: pose([[0, 0], [2060, 0], [2620, -7], [3440, -8], [4300, 2], [4880, 0]]),
+      rotate: (ms) => tap(ms) - colleagueLean(ms),
+    };
+    ctx.track("colleague-hand", notebookHandTrack, D);
+
+    // -------------------------------------------------------------------------
+    // The bubbles show whose turn it is: the left one rises first, then hands over.
+    // -------------------------------------------------------------------------
+    const leftRise = { at: 640, out: 860, hold: 760, back: 1300 };
+    const leftBubbleTrack = {
+      ...loopArc(-8, -24, { bow: -5, ...leftRise }),
+      rotate: (ms) => loopBeat(ms, { ...leftRise, at: 720, amp: -3.4 }),
+    };
+    ctx.track("bubble-left", leftBubbleTrack, D);
+    const rightRise = { at: 2280, out: 760, hold: 620, back: 1320 };
+    ctx.track(
+      "bubble-right",
+      {
+        ...loopArc(9, -24, { bow: 5, ...rightRise }),
+        rotate: (ms) => loopBeat(ms, { ...rightRise, at: 2360, amp: 3.6 }),
+      },
+      D
+    );
 
     const occluders = mountChatsOccluders(stage, ctx);
     if (occluders) {
@@ -903,42 +1226,9 @@ export default {
       if (occluders.presenterTorsoMover) ctx.track(occluders.presenterTorsoMover, presenterTorsoTrack, D);
       if (occluders.colleagueTorsoMover) ctx.track(occluders.colleagueTorsoMover, colleagueTorsoTrack, D);
       if (occluders.colleagueHandMover) ctx.track(occluders.colleagueHandMover, colleagueHeadTrack, D);
+      if (occluders.pointingMover) ctx.track(occluders.pointingMover, pointingTrack, D);
+      for (const m of occluders.notebookTorsoMovers) ctx.track(m, colleagueTorsoTrack, D);
+      for (const m of occluders.notebookHandMovers) ctx.track(m, notebookHandTrack, D);
     }
-
-    // Quiet, subtle attentive ticks (~11.3u gentle breath, steady opacity: 1).
-    const cTickArc = arc(-8.0, -8.0, {
-      bow: -3.5,
-      at: 660,
-      dur: 640,
-      spring: { freq: 1.4, zeta: 0.90 },
-      within: 660,
-    });
-    ctx.track(
-      "colleague-ticks",
-      {
-        x: cTickArc.x,
-        y: cTickArc.y,
-        rotate: go(-4.0, { at: 660, spring: { freq: 1.4, zeta: 0.90 }, within: 660 }),
-      },
-      D
-    );
-
-    // Right reply bubble glides gently up in quiet counterpoint (~23.7u critically-damped buoyancy).
-    const rightBubbleArc = arc(7.5, -22.5, {
-      bow: -4.0,
-      at: 600,
-      dur: 760,
-      spring: BUBBLE_RIGHT_SPRING,
-      within: 780,
-    });
-    ctx.track(
-      "bubble-right",
-      {
-        x: rightBubbleArc.x,
-        y: rightBubbleArc.y,
-        rotate: go(2.8, { at: 600, spring: BUBBLE_RIGHT_SPRING, within: 780 }),
-      },
-      D
-    );
   },
 };

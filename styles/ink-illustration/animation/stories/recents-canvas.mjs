@@ -1,28 +1,25 @@
 import {
   PHYSICS_STEP_MS,
   clamp01,
-  go,
-  swing,
-  sum,
-  arc,
   keys,
+  loopBeat,
+  loopPendulum,
 } from "../../../../animation/engine/physics.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 1720;
+const DURATION = 5600;
 let recentsCanvasUid = 0;
 
 // Exact 3D spine hinge for the bold brush-pen upright project binder cover:
 // Spine runs from front outer spine corner A(565, 558) to back inner crease B(732, 480).
-// Exact 2x2 affine hinge locks BOTH A and B to <0.001px drift while opening the cover
-// -15 deg CCW so COVER_TL keeps 15px clearance from the stationary upright folder rack
-// (scaleY = 0.900, preserving constant bold brush-pen weight, L-33).
+// An exact 2x2 affine hinge keeps A and B in place while the cover opens 13 deg outwards, so its far corner stays
+// clear of the folder rack and the ink keeps its weight (L-33).
 const SPINE_A = [565, 558];
 const SPINE_B = [732, 480];
 const COVER_TL = [501, 381];
 const COVER_GRIP = [695, 326];
 const RIBBON_PIVOT = [560, 360];
-const COVER_OPEN_DEG = -15;
+const COVER_OPEN_DEG = -13;
 
 // Hierarchical skeletal pivots for the seated person:
 // person-torso (lower-back/desk hinge) -> person-head (neck)
@@ -35,11 +32,12 @@ const LEFT_SHOULDER = [1034, 376];
 // so both concentric elbow attachPaths stay seamlessly tangent across all forearm angles.
 const LEFT_ELBOW = [1050, 498];
 const LEFT_HAND_TIP = [892, 535];
+const EYE_PIVOT = [877, 280];
+// The two ends of the underside of the left elbow: on the upper arm and on the forearm.
+const ELBOW_UNDER_UPPER = [1060, 542.8];
+const ELBOW_UNDER_FORE = [1018, 547.6];
 const LEFT_ARM_L1 = Math.hypot(LEFT_ELBOW[0] - LEFT_SHOULDER[0], LEFT_ELBOW[1] - LEFT_SHOULDER[1]);
 const LEFT_ARM_L2 = Math.hypot(LEFT_HAND_TIP[0] - LEFT_ELBOW[0], LEFT_HAND_TIP[1] - LEFT_ELBOW[1]);
-const NB_PIVOT = [1043, 666];
-const NB_CONTACT_LOCAL = [956, 614];
-const LEFT_HAND_SETTLE = [914, 560];
 const RIGHT_SHOULDER = [886, 360];
 const RIGHT_ELBOW = [796, 418];
 const ARM_L1 = Math.hypot(RIGHT_ELBOW[0] - RIGHT_SHOULDER[0], RIGHT_ELBOW[1] - RIGHT_SHOULDER[1]);
@@ -89,9 +87,10 @@ const TORSO_OCCLUDER = [
   [994, 318],
   [1002, 318],
   [1046, 354],
-  [1068, 384],
-  [1072, 456],
-  [1064, 540],
+  [1066, 388],
+  [1081, 440],
+  [1083, 500],
+  [1078, 541],
   [994, 540],
 ];
 
@@ -129,6 +128,34 @@ const LEFT_FOREARM_OCCLUDER = [
   [922, 547],
   [910, 551],
   [898, 545],
+];
+
+// The sleeve of the right arm, inside its outline. It hides the desk and the book when the lean lowers it.
+const RIGHT_UPPER_OCCLUDER = [
+  [798, 378],
+  [872, 336],
+  [870, 426],
+  [850, 438],
+  [820, 452],
+  [798, 457],
+];
+const RIGHT_FOREARM_OCCLUDER = [
+  [722, 392],
+  [744, 382],
+  [760, 356],
+  [800, 380],
+  [800, 457],
+  [772, 450],
+  [744, 428],
+];
+
+// The right half of the cover below the gripping fingers. It hides the sleeve that passes behind it.
+const COVER_OVER_ARM_OCCLUDER = [
+  [600, 440],
+  [692, 356],
+  [702, 356],
+  [733, 478],
+  [569, 554],
 ];
 
 // Opaque interior occluder in person-torso local coordinates masking right-upper-arm's deep
@@ -183,17 +210,24 @@ const UPPER_ARM_OCCLUDER = [
 // Exact disjoint cut polygons (baseExcludePolygon covers every moving region with zero ghost slivers)
 const POLY_BINDER_COVER = [
   [486, 378],
-  [534, 362],
-  [543, 377],
+  [535, 365],
+  [544.5, 367.5],
+  [547, 373.4],
   [554, 440],
-  [591, 429],
-  [582, 356],
-  [582, 344],
+  [592, 429],
+  [584, 385],
+  [577.5, 363],
+  [574.5, 356],
+  [571, 351],
+  [572, 344],
   [644, 326],
   [652, 336],
   [688, 331],
-  [696, 332],
-  [736, 478],
+  [698.4, 331],
+  [703.4, 352.5],
+  [709, 366],
+  [716, 392],
+  [737, 478],
   [727, 483],
   [566, 558],
   [555, 559],
@@ -202,31 +236,44 @@ const POLY_BINDER_COVER = [
 ];
 
 const POLY_RIBBON = [
-  [531, 344],
-  [583, 344],
-  [591, 429],
+  [536, 356],
+  [566, 348],
+  [571, 351],
+  [574.5, 356],
+  [577.5, 363],
+  [584, 385],
+  [592, 429],
   [554, 440],
-  [543, 377],
-  [534, 362],
+  [547, 373.4],
+  [544.5, 367.5],
+  [535, 365],
 ];
 
 // Seated person's torso (collar, chest, upper left shoulder cap), carved cleanly clear of
 // left-upper-arm, left-forearm-hand, and stationary chair/open flat binder top border.
 const POLY_TORSO = [
-  [876, 316],
-  [918, 316],
+  [876, 327.2],
+  [885, 323.2],
+  [900, 323],
+  [912, 323.2],
+  [917, 325],
+  [921, 331],
+  [929, 335],
   [945, 326],
   [974, 304],
   [1024, 304],
   [1066, 346],
   [1078, 388],
   [1004, 396],
-  [1004, 462],
-  [995, 474],
-  [956, 496],
-  [920, 497],
-  [906, 499],
-  [872, 494],
+  [1004, 471],
+  [990, 475],
+  [967, 481.5],
+  [958, 486],
+  [946, 493.6],
+  [930, 493.4],
+  [914, 495],
+  [905, 501.5],
+  [872, 495.5],
   [864, 493],
   [864, 468],
   [867, 436],
@@ -241,8 +288,14 @@ const POLY_HEAD = [
   [1035, 304],
   [974, 304],
   [945, 326],
-  [918, 316],
-  [856, 316],
+  [929, 335],
+  [921, 331],
+  [917, 325],
+  [912, 323.2],
+  [900, 323],
+  [885, 323.2],
+  [868, 330.6],
+  [850, 330],
   [788, 286],
 ];
 
@@ -253,9 +306,9 @@ const POLY_HEAD_BASE_EXCLUDE = [
   [1035, 150],
   [1035, 305.5],
   [974, 305.5],
-  [945, 327.5],
-  [918, 317.5],
-  [856, 317.5],
+  [945, 328],
+  [929, 337],
+  [860, 334],
   [788, 286],
 ];
 
@@ -301,11 +354,14 @@ const POLY_LEFT_UPPER_BASE_EXCLUDE = [
 // of sp#65 right outside her fingertips so 100% of her finger outlines move with her hand (zero
 // ghost fingertip slivers left on the open book) while keeping the open-book border & inner box intact.
 const POLY_LEFT_FOREARM = [
-  [903, 506],
-  [920, 497],
-  [956, 496],
-  [995, 474],
-  [1004, 462],
+  [905, 502.5],
+  [914, 496],
+  [930, 494.4],
+  [946, 494.6],
+  [958, 487],
+  [967, 482.5],
+  [990, 476],
+  [1004, 472],
   [1011, 469],
   [1016, 478],
   [1050, 498],
@@ -324,10 +380,13 @@ const POLY_LEFT_FOREARM = [
 ];
 
 const POLY_LEFT_FOREARM_BASE_EXCLUDE = [
-  [903, 506],
-  [920, 497],
-  [956, 496],
-  [995, 472.5],
+  [903, 505],
+  [912, 493.5],
+  [930, 492],
+  [946, 492],
+  [957, 484.5],
+  [967, 480],
+  [990, 473.5],
   [1004, 460.5],
   [1012.2, 468.0],
   [1017.2, 477.0],
@@ -339,16 +398,18 @@ const POLY_LEFT_FOREARM_BASE_EXCLUDE = [
   [914, 557],
   [901, 555],
   [889, 549],
-  [886, 543],
-  [884, 535],
-  [885, 528],
-  [890, 520],
-  [894, 512],
+  [884.5, 543.5],
+  [882.4, 535],
+  [883, 528],
+  [888, 519],
+  [892, 511],
 ];
 
 const POLY_RIGHT_UPPER = [
   [796, 336],
-  [876, 316],
+  [850, 330],
+  [868, 330.6],
+  [876, 327.2],
   [876, 336],
   [870, 380],
   [869, 424],
@@ -368,12 +429,93 @@ const POLY_RIGHT_FORE_HAND = [
   [791, 380],
   [796, 418],
   [796, 468],
-  [730, 460],
-  [696, 332],
+  [733, 460],
+  [717, 392],
+  [710, 366],
+  [704.4, 352.5],
+  [699.4, 333],
+  [688, 334.5],
+  [652, 338],
+  [643, 328],
+  [628, 326],
+];
+
+// What the base layer loses: every cut above and a little of the white around it, so no soft edge of it stays behind.
+const POLY_BINDER_COVER_BASE_EXCLUDE = [
+  [482, 378],
+  [534, 356],
+  [566, 345],
+  [580, 344],
+  [644, 326],
+  [652, 336],
+  [688, 331],
+  [698, 331],
+  [738, 478],
+  [727, 483],
+  [566, 558],
+  [553, 559],
+  [534.4, 501],
+  [532.4, 487],
+];
+
+const POLY_TORSO_BASE_EXCLUDE = [
+  [874, 326],
+  [884, 321],
+  [917, 321],
+  [929, 333],
+  [945, 324],
+  [973, 299],
+  [1027, 299],
+  [1071, 342],
+  [1082, 388],
+  [1004, 398],
+  [1004, 472],
+  [990, 476],
+  [967, 482.5],
+  [958, 487],
+  [946, 494.6],
+  [930, 494.4],
+  [914, 496],
+  [905, 502.5],
+  [872, 496],
+  [864, 493],
+  [863, 468],
+  [866, 436],
+  [868, 424],
+  [869, 380],
+  [874, 336],
+];
+
+const POLY_RIGHT_UPPER_BASE_EXCLUDE = [
+  [794.5, 333],
+  [850, 327],
+  [868, 328],
+  [877.5, 325],
+  [877.5, 336],
+  [871.5, 380],
+  [870.5, 424],
+  [868.5, 436],
+  [865.5, 472],
+  [794.5, 472],
+  [794.5, 418],
+  [789.5, 380],
+  [794.5, 372],
+];
+
+const POLY_RIGHT_FORE_HAND_BASE_EXCLUDE = [
+  [625, 273],
+  [744, 273],
+  [797.5, 333],
+  [797.5, 372],
+  [792.5, 380],
+  [797.5, 418],
+  [797.5, 472],
+  [730, 464],
+  [694, 332],
   [688, 331],
   [652, 336],
   [644, 326],
-  [628, 326],
+  [625, 326],
 ];
 
 function solveHingeMatrix(angleDeg) {
@@ -532,13 +674,11 @@ function wrapChildWithStaticMask(doc, defs, childOuter, parentInner, maskId, pol
 
 /**
  * Mount theme-neutral pure-black-on-white SVG occlusion masks (strictly guarded for Node dry-runs):
- * 1) Base & back layer occluded behind opening binder cover, leaning torso, and 2-link left arm/hand
- * 2) Working sheets & right notebook occluded behind the sweeping left forearm & hand (zero bleed-through!)
- * 3) Person-torso's own ink occluded behind the stationary flat open book
- * 4) Person-torso's rest-hidden torso-back-bridge occluded behind the swinging left upper arm
- * 5) Right-upper-arm & left-upper-arm shoulder continuations occluded inside person-torso
- * 6) Right-forearm-hand & left-forearm-hand elbow continuations occluded inside their parent upper arms
- * 7) Binder-cover's rest-hidden top-edge bridge occluded behind the swinging silk ribbon fold
+ * 1) Base & back layer behind the cover, the leaning torso and both jointed arms
+ * 2) The whole person behind the right half of the cover, where the sleeve passes it
+ * 3) The chest behind the open book, and both shoulder continuations inside the torso
+ * 4) Both elbow continuations inside their upper arms
+ * 5) The top edge of the cover behind the fold of the ribbon
  */
 function mountOcclusionMasks(stage) {
   const doc = stage?.svg?.ownerDocument;
@@ -549,6 +689,7 @@ function mountOcclusionMasks(stage) {
   const baseLayer = baseMover?.parentElement?.parentElement;
   const backLayer = stage.svg.querySelector?.('[data-layer-order="back"]');
   const out = {
+    coverMasks: [],
     torsoMasks: [],
     leftUpperMasks: [],
     leftForearmMasks: [],
@@ -562,36 +703,34 @@ function mountOcclusionMasks(stage) {
     const torsoPart = buildMaskMover(doc, TORSO_PIVOT, TORSO_OCCLUDER);
     const leftUpPart = buildMaskMover(doc, LEFT_SHOULDER, LEFT_UPPER_OCCLUDER);
     const leftFoPart = buildMaskMover(doc, LEFT_ELBOW, LEFT_FOREARM_OCCLUDER);
+    const rightUpPart = buildMaskMover(doc, RIGHT_SHOULDER, RIGHT_UPPER_OCCLUDER);
+    const rightFoPart = buildMaskMover(doc, RIGHT_ELBOW, RIGHT_FOREARM_OCCLUDER);
     leftUpPart.inner.append(leftFoPart.outer);
-    torsoPart.inner.append(leftUpPart.outer);
+    rightUpPart.inner.append(rightFoPart.outer);
+    torsoPart.inner.append(leftUpPart.outer, rightUpPart.outer);
     mask.append(coverPart.outer, torsoPart.outer);
     baseLayer.setAttribute("mask", `url(#${id})`);
     if (backLayer) backLayer.setAttribute("mask", `url(#${id})`);
-    out.coverBaseMask = coverPart.mover;
+    out.coverMasks.push(coverPart.mover);
+    out.rightUpperMask = rightUpPart.mover;
+    out.rightForearmMask = rightFoPart.mover;
     out.torsoMasks.push(torsoPart.mover);
     out.leftUpperMasks.push(leftUpPart.mover);
     out.leftForearmMasks.push(leftFoPart.mover);
   }
 
-  // 2) Occlude foreground open notebook (notebook-right) cleanly behind the sweeping left hand
-  const paperMaskId = `oi-recents-hand-over-papers-${++recentsCanvasUid}`;
-  const paperMask = makeMask(doc, defs, paperMaskId, stage.width, stage.height);
-  const pTorso = buildMaskMover(doc, TORSO_PIVOT, null);
-  const pLeftUp = buildMaskMover(doc, LEFT_SHOULDER, null);
-  const pLeftFo = buildMaskMover(doc, LEFT_ELBOW, LEFT_FOREARM_OCCLUDER);
-  pLeftUp.inner.append(pLeftFo.outer);
-  pTorso.inner.append(pLeftUp.outer);
-  paperMask.append(pTorso.outer);
-  out.torsoMasks.push(pTorso.mover);
-  out.leftUpperMasks.push(pLeftUp.mover);
-  out.leftForearmMasks.push(pLeftFo.mover);
-
-  const notebookOuter = stage.actors.get("notebook-right")?.parentElement;
-  if (notebookOuter?.parentElement) {
+  // 2) The right sleeve passes behind the open cover. The mask is in the space of the stage, around the whole person.
+  const personOuter = stage.actors.get("person-torso")?.parentElement;
+  if (personOuter?.parentElement) {
+    const id = `oi-recents-cover-over-arm-${++recentsCanvasUid}`;
+    const mask = makeMask(doc, defs, id, stage.width, stage.height);
+    const coverPart = buildMaskMover(doc, SPINE_A, COVER_OVER_ARM_OCCLUDER);
+    mask.append(coverPart.outer);
     const holder = doc.createElementNS(SVG_NS, "g");
-    holder.setAttribute("mask", `url(#${paperMaskId})`);
-    notebookOuter.parentElement.insertBefore(holder, notebookOuter);
-    holder.append(notebookOuter);
+    holder.setAttribute("mask", `url(#${id})`);
+    personOuter.parentElement.insertBefore(holder, personOuter);
+    holder.append(personOuter);
+    out.coverMasks.push(coverPart.mover);
   }
 
   // 3) Person-torso internal masks: chest tucked behind open book + shoulder seam masks + torso-back-bridge mask
@@ -611,6 +750,17 @@ function mountOcclusionMasks(stage) {
       torsoInner.insertBefore(holder, ownNodes[0]);
       for (const n of ownNodes) holder.append(n);
       out.chestInvMask = invBook.mover;
+    }
+
+    // The back line shows only where the sleeve has left it.
+    const backLineOuter = stage.actors.get("torso-back-line")?.parentElement;
+    if (backLineOuter?.parentElement === torsoInner) {
+      const id = `oi-recents-back-line-${++recentsCanvasUid}`;
+      const mask = makeMask(doc, defs, id, stage.width, stage.height);
+      const upPart = buildMaskMover(doc, LEFT_SHOULDER, LEFT_UPPER_OCCLUDER);
+      mask.append(upPart.outer);
+      backLineOuter.setAttribute("mask", `url(#${id})`);
+      out.leftUpperMasks.push(upPart.mover);
     }
 
     const rightUpperOuter = stage.actors.get("right-upper-arm")?.parentElement;
@@ -699,6 +849,38 @@ function animateExtraOpacity(ctx, name, opFn, duration) {
   ctx.waapi(pathEl, frames, { duration, easing: "linear", fill: "forwards" });
 }
 
+/** Move every edge of a polygon out by `by`. */
+function grown(polygon, by) {
+  const n = polygon.length;
+  const area = polygon.reduce((all, [x, y], i) => all + x * polygon[(i + 1) % n][1] - polygon[(i + 1) % n][0] * y, 0);
+  const side = area > 0 ? 1 : -1;
+  const normal = ([ax, ay], [bx, cy]) => {
+    const len = Math.hypot(bx - ax, cy - ay) || 1;
+    return [(side * (cy - ay)) / len, (side * (ax - bx)) / len];
+  };
+  return polygon.map((pt, i) => {
+    const [a, b] = [normal(polygon[(i + n - 1) % n], pt), normal(pt, polygon[(i + 1) % n])];
+    const [mx, my] = [a[0] + b[0], a[1] + b[1]];
+    const k = by / Math.max(0.5, (mx * mx + my * my) / 2);
+    return [Number((pt[0] + mx * k).toFixed(2)), Number((pt[1] + my * k).toFixed(2))];
+  });
+}
+
+/** Each cut takes a hair more than the base gives up, so no soft edge shows between two parts at rest. */
+const withOverlap = (cuts) =>
+  cuts.map((cut) => (cut.polygon ? { ...cut, polygon: grown(cut.polygon, 0.6), baseExcludePolygon: cut.baseExcludePolygon ?? cut.polygon } : cut));
+
+/** The strokes that bridge the joints show only while the joints move. At rest, only the drawn ink is there. */
+function showBridgesInMotion(stage, ctx) {
+  for (const { inner } of stage.frames?.values?.() ?? []) {
+    for (const node of inner?.children ?? []) {
+      if (!node.getAttribute("stroke") || node.style.opacity) continue;
+      const frames = [[0, 0], [90, 1], [DURATION - 90, 1], [DURATION, 0]].map(([at, opacity]) => ({ offset: at / DURATION, opacity }));
+      ctx.waapi(node, frames, { duration: DURATION, easing: "linear", fill: "forwards" });
+    }
+  }
+}
+
 export default {
   key: "ink/recents-canvas",
   style: "ink",
@@ -709,52 +891,46 @@ export default {
   format: "canvas",
   rung: 1,
   rungWhy:
-    "Act with what is already drawn (L-31): a calm, critically damped seated reopening sequence with 100% physical contact and complete closure—warm forward torso lean as her articulated right arm hinges the spine-locked bookmarked binder smoothly open while its silk ribbon settles in one weighted swing, an articulated 2-link IK left arm sweeping across the desk to plant squarely on the open working notebook and slide it neatly into place, followed by true closure as her left hand relaxes back beside the page, her torso eases into comfortable seated focus, and her head settles in a quiet downward look.",
+    "Act with what is already drawn (L-31): the seated reader, the bookmarked cover and the ribbon tell the return to a project. The cover opens around its drawn spine, the ribbon follows late, and the free hand finds the next task. The papers stay where they lie.",
   means:
-    "A seated person calmly reopening a bookmarked project at a studio desk: they lean warmly forward as their right arm hinges the upright binder cover smoothly open and its silk ribbon settles in one weighted swing, then sweep their left hand onto the open notebook to guide it neatly into place before relaxing their hand back beside the page and settling into quiet, focused posture.",
+    "A seated reader spots the ribbon, grips the cover and braces a palm on the page. The cover opens wider around its spine and the ribbon swings after it while the palm smooths the page to its outer edge. The reader leans across to the first line of the checklist, stops there and nods. Then the hand comes home around the book, and the cover rises to its reading angle with one last swing of the ribbon.",
   says:
-    "The seated person leans forward to hinge the bookmarked binder smoothly open while its silk ribbon settles in one calm swing, guides the open notebook neatly into place with her left hand, then relaxes her hand back beside the page into quiet seated focus.",
-  trigger: "hover",
-  holds: true,
+    "The reader opens the bookmarked cover wider, smooths the page and reaches across to the next item on the checklist, then brings the cover home as the ribbon swings to rest.",
+  trigger: "hover+click",
+  holds: false,
+  loop: true,
   duration: DURATION,
   reducedMotion:
     "Static SVG fallback with no transforms; the seated person, bookmarked project binder, notched silk ribbon, folder rack, loose working pages, and open notebook stay legible with motion off.",
   beats: [
-    {
-      at: 0,
-      label: "Beat 1 Calm Binder Open (0-46%): seated person leans warmly forward from the lower back (-9.8 deg) as her 2-link IK right arm hinges the upright bookmarked binder smoothly open (-15 deg, both spine corners locked, critically damped weight)",
-    },
-    {
-      at: 120,
-      label: "Silk ribbon follow-through: child notched silk ribbon bookmark trails smoothly from inertia on the opening cover and settles into gravity hang with one calm weighted swing (1.35 damped cycles)",
-    },
-    {
-      at: 440,
-      label: "Beat 2 Causal Left-Hand Page Layout (26-65%): articulated 2-link IK left arm sweeps across the desk, plants fingertips squarely on the open working notebook (640ms), and slides it neatly inward (-34px, +3.2 deg) in continuous physical contact while untouched sheets stay still",
-    },
-    {
-      at: 1110,
-      label: "Beat 3 True Closure (65-95%): left hand releases the notebook and glides calmly back to a natural bent-elbow resting pose beside the page, torso eases softly back (-8.0 deg) into comfortable seated focus, and head settles in a quiet downward look over the ready workspace",
-    },
+    { at: 0, label: "The reader sits behind the open project with one hand on the cover and one on the page" },
+    { at: 640, label: "Anticipation: the eye finds the ribbon, the cover lifts a little and the palm braces the page" },
+    { at: 1480, label: "The cover opens outwards around the spine, and the ribbon stays behind for a moment" },
+    { at: 2360, label: "The cover is wide open; the ribbon swings down while the palm smooths the page outwards" },
+    { at: 3260, label: "Discovery: the reader leans across and the hand stops above the first line of the checklist" },
+    { at: 3920, label: "A small nod, and the hand returns around the outside of the book" },
+    { at: 4560, label: "The cover rises to its reading angle and the ribbon overshoots once" },
+    { at: 5600, label: "Hands, cover, ribbon and eye are back at the drawn pose" },
   ],
   rig: {
     basePivot: [724, 543],
     actors: [
       {
-        // Right foreground open working notebook with pen + interior text lines (12 islands)
-        name: "notebook-right",
-        islands: [1, 14, 17, 18, 23, 27, 28, 31, 32, 33, 46, 49],
-        pivot: NB_PIVOT,
+        // The eye leads every look by a few frames.
+        name: "person-eye",
+        islands: [54],
+        pivot: EYE_PIVOT,
+        parent: "person-head",
         layer: "front",
       },
     ],
-    cuts: [
+    cuts: withOverlap([
       {
         // Upright bookmarked project binder cover + interior diagram card (#7, #15, #16).
         name: "binder-cover",
         fromIsland: 0,
         polygon: POLY_BINDER_COVER,
-        baseExcludePolygon: POLY_BINDER_COVER,
+        baseExcludePolygon: POLY_BINDER_COVER_BASE_EXCLUDE,
         includeIslands: [7, 15, 16],
         pivot: SPINE_A,
         layer: "front",
@@ -775,7 +951,12 @@ export default {
         name: "person-torso",
         fromIsland: 0,
         polygon: POLY_TORSO,
-        baseExcludePolygon: POLY_TORSO,
+        baseExcludePolygon: POLY_TORSO_BASE_EXCLUDE,
+        // The shoulder line under the jaw, and the side of the chest behind the open book.
+        attachPaths: [
+          { d: "M 874 331 Q 892 322.4 913 322.2", strokeWidth: 7.4 },
+          { d: "M 871 478 L 868 516", strokeWidth: 7.4 },
+        ],
         pivot: TORSO_PIVOT,
         layer: "front",
       },
@@ -786,10 +967,16 @@ export default {
         fromIsland: 0,
         polygon: POLY_HEAD,
         baseExcludePolygon: POLY_HEAD_BASE_EXCLUDE,
-        includeIslands: [54],
         attachPaths: [
           {
-            d: "M 917,315 L 919,330",
+            d: "M 888,319.4 Q 902,321.4 918,320.6",
+            fill: "none",
+            stroke: "currentColor",
+            strokeWidth: 6.6,
+            strokeLinecap: "round",
+          },
+          {
+            d: "M 917,319 L 919,330",
             fill: "none",
             stroke: "currentColor",
             strokeWidth: 7,
@@ -817,7 +1004,7 @@ export default {
         // TORSO_LEFT_SH_OCCLUDER for 0.00% rest delta and seamless forward shoulder reach.
         attachPaths: [
           {
-            d: "M 1077,396 Q 1068,366 1050,340 Q 1034,324 1012,316",
+            d: "M 1074.4,398 Q 1066,370 1050,344 Q 1034,326 1012,318",
             fill: "none",
             stroke: "currentColor",
             strokeWidth: 7.0,
@@ -838,7 +1025,7 @@ export default {
         // strictly masked inside LEFT_UPPER_ELBOW_OCCLUDER for 0.00% rest delta and zero elbow spike.
         attachPaths: [
           {
-            d: "M 1002,477 Q 1010,475 1016,474 Q 1030,460 1050,456",
+            d: "M 1002,477 Q 1010,475 1016,474 Q 1024,467 1032,463",
             fill: "none",
             stroke: "currentColor",
             strokeWidth: 6.4,
@@ -861,7 +1048,7 @@ export default {
         parent: "person-torso",
         fromIsland: 0,
         polygon: POLY_RIGHT_UPPER,
-        baseExcludePolygon: POLY_RIGHT_UPPER,
+        baseExcludePolygon: POLY_RIGHT_UPPER_BASE_EXCLUDE,
         // Deep round-capped shoulder-top & armpit continuations (>= 36px into person-torso interior),
         // masked cleanly by TORSO_SHOULDER_OCCLUDER for 0.00% rest delta and 100% sealed rotation.
         attachPaths: [
@@ -889,7 +1076,7 @@ export default {
         parent: "right-upper-arm",
         fromIsland: 0,
         polygon: POLY_RIGHT_FORE_HAND,
-        baseExcludePolygon: POLY_RIGHT_FORE_HAND,
+        baseExcludePolygon: POLY_RIGHT_FORE_HAND_BASE_EXCLUDE,
         // Deep round-capped inner-elbow & outer-elbow continuations (>= 32px into right-upper-arm),
         // masked cleanly by UPPER_ARM_OCCLUDER for 0.00% rest delta and zero elbow stub/kink.
         attachPaths: [
@@ -911,14 +1098,14 @@ export default {
         pivot: RIGHT_ELBOW,
         layer: "front",
       },
-    ],
+    ]),
     extras: [
       {
         // Rest-hidden top-edge bridge on binder-cover revealed cleanly behind the swinging silk ribbon.
         name: "cover-top-bridge",
         parent: "binder-cover",
-        d: "M 534,369 L 584,355 M 538,375 L 584,361",
-        strokeWidth: 4.5,
+        d: "M 534,368.6 L 584,350.6 M 540,374.2 L 584,360.6",
+        strokeWidth: 3.8,
         strokeLinecap: "round",
         initialOpacity: 0,
         pivot: RIBBON_PIVOT,
@@ -938,10 +1125,42 @@ export default {
         layer: "back",
       },
       {
-        // Rest-hidden chair backrest upper-left continuation revealed behind her leaning back.
+        // Her back, hidden under the left sleeve until the arm reaches forward.
+        name: "torso-back-line",
+        parent: "person-torso",
+        d: "M 1070,388 Q 1086,440 1086,500 Q 1085,526 1079,546",
+        strokeWidth: 7,
+        strokeLinecap: "round",
+        initialOpacity: 0,
+        pivot: [0, 0],
+        layer: "back",
+      },
+      {
+        // The underside of the elbow, stretched between its two moving ends.
+        name: "elbow-under",
+        parent: "person-torso",
+        d: "M 1060,542.8 L 1018,547.6",
+        strokeWidth: 6.2,
+        strokeLinecap: "round",
+        pivot: ELBOW_UNDER_UPPER,
+        layer: "front",
+      },
+      {
+        // The corner of the drawn box on the page, hidden under the fingertips at rest.
+        name: "page-box-bridge",
+        d: "M 884 522.4 L 896 524.8 L 880 545",
+        strokeWidth: 3,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        initialOpacity: 0,
+        pivot: [888, 534],
+        layer: "back",
+      },
+      {
+        // The left edge of the chair back, hidden under the drawn sleeve at rest.
         name: "chair-back-bridge",
-        d: "M 1082,402 Q 1046,396 1004,392",
-        strokeWidth: 6.5,
+        d: "M 1088,402.4 Q 1079,400 1080.5,409 L 1093,460 L 1100.5,506 L 1107.6,547",
+        strokeWidth: 7.4,
         strokeLinecap: "round",
         initialOpacity: 0,
         pivot: [1060, 400],
@@ -950,8 +1169,8 @@ export default {
       {
         // Rest-hidden back-right desk edge continuation revealed behind her lower back.
         name: "desk-back-right-bridge",
-        d: "M 1116,552 L 1026,538",
-        strokeWidth: 6.0,
+        d: "M 1118,550.6 L 1084,545.4",
+        strokeWidth: 4.8,
         strokeLinecap: "round",
         initialOpacity: 0,
         pivot: [1090, 546],
@@ -960,29 +1179,24 @@ export default {
     ],
   },
   animate(stage, ctx) {
+    showBridgesInMotion(stage, ctx);
+
+    // Poses at the extremes, with a C2 ease between them, so no part stops on the way.
+    const pose = (points) => keys(points, "cinematic");
+
     // -------------------------------------------------------------------------
-    // BEAT 1 (0..790ms, 0..46%): Calm Forward Lean + Spine-Locked Binder Open
+    // The seated lean: a breath in, over the book, across to the checklist, and back into the chair.
     // -------------------------------------------------------------------------
-    // Critically damped forward torso lean (-9.8 deg by 790ms) from the lower back,
-    // then easing gently back (+1.8 deg -> -8.0 deg) during Beat 3 into comfortable
-    // seated focus. Zero stacked sine waves or backward anticipation jerk.
-    const torsoRot = sum(
-      go(-9.8, { at: 0, spring: { freq: 0.92, zeta: 0.94 }, within: 790 }),
-      go(1.8, { at: 1080, spring: { freq: 1.05, zeta: 0.95 }, within: 560 })
-    );
+    const torsoRot = pose([[0, 0], [660, 1.7], [2260, -6.5], [3260, -12.6], [3640, -12.6], [4900, 0.9], [5460, 0]]);
     const torsoTrack = { rotate: torsoRot };
     ctx.track("person-torso", torsoTrack, DURATION);
 
-    // Spine-locked upright binder cover hinges smoothly open to -15.0 deg with
-    // critically damped weight (both spine corners A & B locked to <0.001px drift).
-    const coverDegAt = go(COVER_OPEN_DEG, {
-      at: 0,
-      spring: { freq: 0.96, zeta: 0.93 },
-      within: 790,
-    });
+    // -------------------------------------------------------------------------
+    // The cover: a 2 deg lift, a weighted opening, and a slower lift home. Both spine corners stay in place.
+    // -------------------------------------------------------------------------
+    const coverDegAt = pose([[0, 0], [640, 2], [2360, COVER_OPEN_DEG], [3640, COVER_OPEN_DEG], [5080, 0]]);
     const coverMatAt = (ms) => solveHingeMatrix(coverDegAt(ms));
     const coverDecAt = (ms) => decompose2x2(coverMatAt(ms));
-
     const coverTrack = {
       rotate: (ms) => coverDecAt(ms).rotate,
       skewX: (ms) => coverDecAt(ms).skewX,
@@ -991,44 +1205,29 @@ export default {
     };
     ctx.track("binder-cover", coverTrack, DURATION);
 
-    // Exact 2-link analytical IK for the right arm (person-torso -> right-upper-arm -> right-forearm-hand)
-    // hinging the binder cover open, then gently relaxing at the elbow as the torso eases back
-    // into seated focus while her fingers rest comfortably on the opened cover's top corner.
+    // The right hand stays on the corner of the cover: shoulder and elbow are solved from the lean and the hinge.
     const armAnglesAt = (ms) => {
-      if (ms <= 0) return { upRel: 0, foRel: 0 };
       const tDeg = torsoRot(ms);
-      const shW = rotPt(RIGHT_SHOULDER, TORSO_PIVOT, tDeg);
-      const gripW = apply2x2(coverMatAt(ms), COVER_GRIP, SPINE_A);
-      const ik = solveRightArmIK(shW, gripW);
+      const ik = solveRightArmIK(rotPt(RIGHT_SHOULDER, TORSO_PIVOT, tDeg), apply2x2(coverMatAt(ms), COVER_GRIP, SPINE_A));
       const upWorld = wrapDeg(ik.a1Deg - IK_REST.a1Deg);
       const foWorld = wrapDeg(ik.a2Deg - IK_REST.a2Deg);
-      return {
-        upRel: wrapDeg(upWorld - tDeg),
-        foRel: wrapDeg(foWorld - upWorld),
-      };
+      return { upRel: wrapDeg(upWorld - tDeg), foRel: wrapDeg(foWorld - upWorld) };
     };
+    const rightUpperTrack = { rotate: (ms) => armAnglesAt(ms).upRel };
+    const rightForearmTrack = { rotate: (ms) => armAnglesAt(ms).foRel };
+    ctx.track("right-upper-arm", rightUpperTrack, DURATION);
+    ctx.track("right-forearm-hand", rightForearmTrack, DURATION);
 
-    ctx.track(
-      "right-upper-arm",
-      { rotate: (ms) => armAnglesAt(ms).upRel },
-      DURATION
-    );
-    ctx.track(
-      "right-forearm-hand",
-      { rotate: (ms) => armAnglesAt(ms).foRel },
-      DURATION
-    );
-
-    // Overlapping Follow-Through (120..1080ms):
-    // Child notched silk ribbon trails smoothly from inertia on the opening cover and
-    // settles into a natural gravity hang with ONE calm weighted swing (1.35 damped cycles).
-    const ribbonWorldDeg = sum(
-      go(8.5, { at: 140, spring: { freq: 0.95, zeta: 0.9 }, within: 940 }),
-      swing({ peak: -11.5, period: 640, decay: 0.38, cycles: 1.35, at: 120 })
-    );
-    const ribbonLocalDecAt = (ms) =>
-      decompose2x2(mul2x2(invert2x2(coverMatAt(ms)), rotMat(ribbonWorldDeg(ms))));
-
+    // The ribbon hangs in the room, not in the cover: 90 ms late, with one clear swing after each move of the cover.
+    // Its loose end is 60 ms later still, which bends it.
+    const ribbonWorldDeg = (ms) =>
+      -0.45 * coverDegAt(ms - 90) +
+      loopPendulum(ms, { peak: 12, period: 700, decay: 0.42, at: 1160, dur: 2000 }) +
+      loopPendulum(ms, { peak: -12.5, period: 700, decay: 0.4, at: 3980, dur: 1400 });
+    const ribbonLocalDecAt = (ms) => {
+      const bend = Math.tan((0.5 * (ribbonWorldDeg(ms) - ribbonWorldDeg(ms - 60)) * Math.PI) / 180);
+      return decompose2x2(mul2x2(invert2x2(coverMatAt(ms)), mul2x2(rotMat(ribbonWorldDeg(ms)), [1, bend, 0, 1])));
+    };
     const ribbonTrack = {
       rotate: (ms) => ribbonLocalDecAt(ms).rotate,
       skewX: (ms) => ribbonLocalDecAt(ms).skewX,
@@ -1038,121 +1237,80 @@ export default {
     ctx.track("ribbon-bookmark", ribbonTrack, DURATION);
 
     // -------------------------------------------------------------------------
-    // BEAT 2 (380..1110ms, 22..65%): Causal 2-Link IK Left-Hand Notebook Layout
+    // The left hand: brace, smooth the page from the fold to the edge, reach to the checklist, come home around it.
     // -------------------------------------------------------------------------
-    // Open working notebook (notebook-right) stays completely stationary until her left
-    // fingertips visibly plant on NB_CONTACT_LOCAL at 640ms, then slides neatly inward-left
-    // (-34px, +3px, +3.2 deg) with critically damped desk friction and zero flutter.
-    const NB_DX = -34;
-    const NB_DY = 3;
-    const NB_ROT_DEG = 3.2;
-    const nbArc = arc(NB_DX, NB_DY, {
-      bow: -4,
-      at: 640,
-      dur: 470,
-      spring: { freq: 1.3, zeta: 0.94 },
-    });
-    const nbRot = go(NB_ROT_DEG, {
-      at: 640,
-      spring: { freq: 1.3, zeta: 0.94 },
-      within: 470,
-    });
-    ctx.track(
-      "notebook-right",
-      {
-        x: nbArc.x,
-        y: nbArc.y,
-        rotate: nbRot,
-      },
-      DURATION
-    );
-
-    // -------------------------------------------------------------------------
-    // BEAT 2 & 3 Left Arm Choreography (Exact 2-Link IK with True Closure):
-    // 1) 0..380ms: stays grounded near the open binder edge, gliding softly with the torso lean.
-    // 2) 380..640ms: smooth curved sweep onto NB_CONTACT_LOCAL [956, 614].
-    // 3) 640..1110ms: 0.00px contact lock guiding notebook-right neatly into place.
-    // 4) 1110..1630ms (Beat 3 Closure): releases the notebook and glides calmly back along a
-    //    natural arc to LEFT_HAND_SETTLE [914, 560] beside the page with a relaxed bent elbow.
-    // -------------------------------------------------------------------------
-    const driftX = go(4, { at: 0, dur: 380, ease: "inOut" });
-    const driftY = go(13, { at: 0, dur: 380, ease: "inOut" });
-    const reachArc = arc(
-      NB_CONTACT_LOCAL[0] - (LEFT_HAND_TIP[0] + 4),
-      NB_CONTACT_LOCAL[1] - (LEFT_HAND_TIP[1] + 13),
-      { bow: 12, at: 380, dur: 260, ease: "inOut" }
-    );
-    const nbFinalRot = rotPt(NB_CONTACT_LOCAL, NB_PIVOT, NB_ROT_DEG);
-    const nbFinalTip = [nbFinalRot[0] + NB_DX, nbFinalRot[1] + NB_DY];
-    const leftRelaxArc = arc(
-      LEFT_HAND_SETTLE[0] - nbFinalTip[0],
-      LEFT_HAND_SETTLE[1] - nbFinalTip[1],
-      { bow: 5, at: 1110, dur: 520, spring: { freq: 1.25, zeta: 0.94 } }
-    );
-
+    const handX = pose([[0, 0], [620, 7], [1420, -46], [2260, -10], [3180, -76], [3640, -76], [4480, 9], [5180, 0]]);
+    const handY = pose([[0, 0], [620, 4], [1300, -2], [2300, 34], [2720, 26], [3260, 66], [3640, 66], [4300, 40], [5180, 0]]);
     const leftArmAnglesAt = (ms) => {
-      if (ms <= 0) return { upRel: 0, foRel: 0 };
       const tDeg = torsoRot(ms);
-      const shW = rotPt(LEFT_SHOULDER, TORSO_PIVOT, tDeg);
-      const nbContactRot = rotPt(NB_CONTACT_LOCAL, NB_PIVOT, nbRot(ms));
-      const nbDx = nbContactRot[0] + nbArc.x(ms) - NB_CONTACT_LOCAL[0];
-      const nbDy = nbContactRot[1] + nbArc.y(ms) - NB_CONTACT_LOCAL[1];
-      const tipW = [
-        LEFT_HAND_TIP[0] + driftX(ms) + reachArc.x(ms) + nbDx + leftRelaxArc.x(ms),
-        LEFT_HAND_TIP[1] + driftY(ms) + reachArc.y(ms) + nbDy + leftRelaxArc.y(ms),
-      ];
-      const ik = solveLeftArmIK(shW, tipW);
+      const tip = [LEFT_HAND_TIP[0] + handX(ms), LEFT_HAND_TIP[1] + handY(ms)];
+      const ik = solveLeftArmIK(rotPt(LEFT_SHOULDER, TORSO_PIVOT, tDeg), tip);
       const upWorld = wrapDeg(ik.a1Deg - LEFT_IK_REST.a1Deg);
       const foWorld = wrapDeg(ik.a2Deg - LEFT_IK_REST.a2Deg);
-      return {
-        upRel: wrapDeg(upWorld - tDeg),
-        foRel: wrapDeg(foWorld - upWorld),
-      };
+      return { upRel: wrapDeg(upWorld - tDeg), foRel: wrapDeg(foWorld - upWorld) };
     };
-
     const leftUpperTrack = { rotate: (ms) => leftArmAnglesAt(ms).upRel };
     const leftForearmTrack = { rotate: (ms) => leftArmAnglesAt(ms).foRel };
     ctx.track("left-upper-arm", leftUpperTrack, DURATION);
     ctx.track("left-forearm-hand", leftForearmTrack, DURATION);
 
-    // -------------------------------------------------------------------------
-    // BEAT 3 (1080..1640ms, 63..95%): Quiet, Settled Downward Gaze
-    // -------------------------------------------------------------------------
-    // Head trails the forward lean naturally while watching the binder open, then lowers
-    // smoothly with critically damped weight into a quiet, settled downward look (-6.8 deg
-    // relative; -14.8 deg world) over her open workspace with zero bounce.
+    // The link under the elbow: its length changes along the line, so the ink keeps its weight.
+    const [linkX, linkY] = [ELBOW_UNDER_FORE[0] - ELBOW_UNDER_UPPER[0], ELBOW_UNDER_FORE[1] - ELBOW_UNDER_UPPER[1]];
+    const elbowUnderAt = (ms) => {
+      const { upRel, foRel } = leftArmAnglesAt(ms);
+      const from = rotPt(ELBOW_UNDER_UPPER, LEFT_SHOULDER, upRel);
+      const to = rotPt(rotPt(ELBOW_UNDER_FORE, LEFT_ELBOW, foRel), LEFT_SHOULDER, upRel);
+      const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+      const scaleX = Math.sqrt(Math.max(1, dx * dx + dy * dy - linkY * linkY)) / Math.abs(linkX);
+      const turn = Math.atan2(dy, dx) - Math.atan2(linkY, linkX * scaleX);
+      return { x: from[0] - ELBOW_UNDER_UPPER[0], y: from[1] - ELBOW_UNDER_UPPER[1], rotate: wrapDeg((turn * 180) / Math.PI), scaleX };
+    };
     ctx.track(
-      "person-head",
+      "elbow-under",
       {
-        rotate: sum(
-          go(-3.2, { at: 40, spring: { freq: 0.95, zeta: 0.92 }, within: 750 }),
-          go(-3.6, { at: 520, spring: { freq: 0.9, zeta: 0.93 }, within: 1080 })
-        ),
+        x: (ms) => elbowUnderAt(ms).x,
+        y: (ms) => elbowUnderAt(ms).y,
+        rotate: (ms) => elbowUnderAt(ms).rotate,
+        scaleX: (ms) => elbowUnderAt(ms).scaleX,
       },
       DURATION
     );
 
     // -------------------------------------------------------------------------
-    // Theme-neutral SVG occlusion masks & rest-hidden seam bridge reveals
+    // The look: ribbon, page, checklist, one nod, and back to the bookmark.
     // -------------------------------------------------------------------------
+    ctx.track(
+      "person-head",
+      {
+        rotate: pose([[0, 0], [560, 4], [1500, 1], [2300, -5.5], [3140, -7], [3440, -4], [3820, -11.5], [4300, 1.5], [4760, 3], [5400, 0]]),
+      },
+      DURATION
+    );
+    ctx.track(
+      "person-eye",
+      {
+        x: pose([[0, 0], [380, -4.5], [1500, -4], [2200, -1], [2960, -4], [3700, -4], [4500, -3], [5300, 0]]),
+        y: pose([[0, 0], [380, 1.5], [1500, 2.5], [2200, 5], [2960, 6.5], [3700, 6.5], [4500, 1], [5300, 0]]),
+        scaleY: (ms) => 1 - loopBeat(ms, { at: 1980, out: 80, hold: 24, back: 110, amp: 0.86 }) - loopBeat(ms, { at: 3680, out: 90, hold: 130, back: 140, amp: 0.86 }),
+      },
+      DURATION
+    );
+
+    // Theme-neutral masks, and the drawn lines that the moving parts uncover.
     const occ = mountOcclusionMasks(stage);
     if (occ) {
-      if (occ.coverBaseMask) ctx.track(occ.coverBaseMask, coverTrack, DURATION);
+      for (const m of occ.coverMasks) ctx.track(m, coverTrack, DURATION);
+      if (occ.rightUpperMask) ctx.track(occ.rightUpperMask, rightUpperTrack, DURATION);
+      if (occ.rightForearmMask) ctx.track(occ.rightForearmMask, rightForearmTrack, DURATION);
       for (const m of occ.torsoMasks) ctx.track(m, torsoTrack, DURATION);
       for (const m of occ.leftUpperMasks) ctx.track(m, leftUpperTrack, DURATION);
       for (const m of occ.leftForearmMasks) ctx.track(m, leftForearmTrack, DURATION);
-      if (occ.chestInvMask) {
-        ctx.track(occ.chestInvMask, { rotate: (ms) => -torsoRot(ms) }, DURATION);
-      }
+      if (occ.chestInvMask) ctx.track(occ.chestInvMask, { rotate: (ms) => -torsoRot(ms) }, DURATION);
       if (occ.ribbonLocalMask) ctx.track(occ.ribbonLocalMask, ribbonTrack, DURATION);
     }
-
-    const revealEarly = keys([[0, 0], [15, 0], [90, 1], [DURATION, 1]], "out");
-    animateExtraOpacity(ctx, "cover-top-bridge", revealEarly, DURATION);
-    animateExtraOpacity(ctx, "chair-back-bridge", revealEarly, DURATION);
-    animateExtraOpacity(ctx, "desk-back-right-bridge", revealEarly, DURATION);
-
-    const revealBookEdge = keys([[0, 0], [35, 0], [115, 1], [DURATION, 1]], "out");
-    animateExtraOpacity(ctx, "open-book-right-edge-bridge", revealBookEdge, DURATION);
+    const uncovered = keys([[0, 0], [15, 0], [110, 1], [DURATION - 260, 1], [DURATION - 120, 0]], "out");
+    for (const name of ["cover-top-bridge", "chair-back-bridge", "desk-back-right-bridge", "open-book-right-edge-bridge", "page-box-bridge", "torso-back-line"]) {
+      animateExtraOpacity(ctx, name, uncovered, DURATION);
+    }
   },
 };
