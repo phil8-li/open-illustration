@@ -1,67 +1,33 @@
-import {
-  PHYSICS_STEP_MS,
-  clamp01,
-  keys,
-  lerpPt,
-  loopArc,
-  loopBeat,
-  loopPendulum,
-  rotatePt,
-  shortestAngleDeg,
-  twoBoneIK,
-} from "../../../../animation/engine/physics.mjs";
+import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { blink, eyeDart, followChain, mountContactShadow, smear } from "../../../../animation/engine/cinema-fx.mjs";
+import { invXformPt, loopArc, loopPendulum, shortestAngleDeg, smooth, twoBoneIK, xformPt } from "../../../../animation/engine/physics.mjs";
+import { createUserSpaceMask, wrapPivot } from "../../../../animation/engine/svg-rig.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const DURATION = 5400;
-let automationsCanvasUid = 0;
 
-// Full-body hierarchical skeletal pivots for the standing person (front shoe planted flat on floor):
-// person-legs (front ankle) -> person-back-shoe (back ankle, heel lift over a still toe)
-//                           -> person-torso (waist hem)
-//                              -> person-head (neck) -> person-eye
-//                              -> reaching-upper-arm (shoulder) -> reaching-forearm (elbow), solved to the note
-//                              -> clipboard-and-hand (left wrist)
-// sticky-note: turns around its black pin, which never moves. The hand passes in front of it.
-const FRONT_ANKLE_PIVOT = [1034, 928];
-const BACK_ANKLE_PIVOT = [1218, 910];
-const WAIST_PIVOT = [1045, 602];
-const HEAD_PIVOT = [982, 324];
-const SHOULDER_PIVOT = [945, 355];
-const ELBOW_PIVOT = [824.5, 324.5];
-const FINGERTIP_PIVOT = [686, 224];
-const WRIST_PIVOT = [1076, 574];
+// Joints of the standing person, from the floor up. The legs, the sweater and the reaching sleeve bend like cloth
+// between them; the head, the checklist and the back shoe are rigid.
+const BACK_TOE = [1186, 984];
+const HIPS = [1045, 602];
+const SPINE = [1070, 600];
+const NECK = [982, 324];
+const SHOULDER = [945, 355];
+const ELBOW = [824.5, 324.5];
+const FINGERTIP = [686, 224];
+const WRIST = [1076, 574];
 const NOTE_PIN = [637, 200];
+const NOTE_CORNER = [698, 291];
 const EYE_PIVOT = [940, 259];
-const armBone = ([ax, ay], [bx, by]) => Math.hypot(bx - ax, by - ay);
-const UPPER_ARM_LEN = armBone(SHOULDER_PIVOT, ELBOW_PIVOT);
-const FOREARM_LEN = armBone(ELBOW_PIVOT, FINGERTIP_PIVOT);
-// The two ends of the inner side of the elbow: on the upper arm and on the forearm.
-const ELBOW_INNER_UPPER = [852, 298.2];
-const ELBOW_INNER_FORE = [834, 287.6];
-const solveArm = (target, root = SHOULDER_PIVOT) =>
-  twoBoneIK({ root, target, upperLen: UPPER_ARM_LEN, lowerLen: FOREARM_LEN, bend: -1 });
-const ARM_REST = solveArm(FINGERTIP_PIVOT);
+const UPPER_ARM_LEN = Math.hypot(SHOULDER[0] - ELBOW[0], SHOULDER[1] - ELBOW[1]);
+const FOREARM_LEN = Math.hypot(ELBOW[0] - FINGERTIP[0], ELBOW[1] - FINGERTIP[1]);
+const solveArm = (root, target) => twoBoneIK({ root, target, upperLen: UPPER_ARM_LEN, lowerLen: FOREARM_LEN, bend: -1 });
+const ARM_REST = solveArm(SHOULDER, FINGERTIP);
 
-// Inset opaque interior silhouettes of reaching-upper-arm & reaching-forearm (strictly inside sleeve
-// & hand contours so 0 static base pixels are masked at rest; occlude calendar borders behind arm).
-const UPPER_ARM_OCCLUDER = [
-  [844, 294],
-  [908, 322],
-  [920, 360],
-  [908, 404],
-  [856, 382],
-  [805, 355],
-];
-
-const FOREARM_OCCLUDER = [
-  [706, 214],
-  [742, 206],
-  [772, 236],
-  [844, 294],
-  [805, 355],
-  [774, 324],
-  [736, 274],
-  [708, 250],
+// The reaching sleeve, up to the middle of its outline. It hides the calendar behind it.
+const ARM_OCCLUDER = [
+  [706, 214], [742, 206], [757, 240], [776, 250], [800, 268], [826, 287], [848, 299], [874, 311], [905, 320], [934, 325], [934, 372], [912, 386],
+  [910, 408], [880, 395], [852, 382], [826, 367], [800, 350], [775, 328], [755, 304], [738, 278], [742, 262], [730, 254], [708, 250],
 ];
 
 // The hand and its fingers, inside their outline. They hide the note and the calendar behind them.
@@ -109,66 +75,25 @@ const CLIP_HAND_OCCLUDER = [
   [1012, 588],
 ];
 
-// Inset opaque lower-torso sweater silhouette masking pant-hip continuations on person-legs right
-// down to the sweater hem line (y=604) so zero notch, step, or double-line opens at front or back waist.
+// The sweater above its hem. It hides the ends of the trouser lines.
 const TORSO_HEM_OCCLUDER = [
-  [950, 536],
-  [1150, 536],
-  [1148, 600],
-  [1136, 603],
-  [1078, 604],
-  [1002, 604],
-  [978, 604],
-  [956, 602],
+  [950, 536], [1150, 536], [1148, 596], [1136, 598], [1078, 599], [1002, 599], [978, 598], [956, 596],
 ];
 
 // Inset opaque front pant leg silhouette on baseLayer so the desk right edge can never bleed through
 // the hollow white pant leg if the person shifts forward near the desk corner.
 const LEGS_OCCLUDER = [
-  [974, 616],
-  [1060, 616],
-  [1078, 912],
-  [986, 912],
+  [972, 616], [1060, 616], [1066, 690], [1071, 764], [1075, 838], [1080, 912], [986, 912], [982, 838], [978, 764], [974, 690],
 ];
 
-// Opaque interior occluder in person-torso local coordinates masking reaching-upper-arm's deep
-// shoulder-cap arc at rest AND cleanly tucking the inner side of the lowered far sleeve behind her
-// front sweater chest wall centerline (0.00% rest delta, zero crossing strokes).
+// The chest. The far sleeve goes behind it when the arm comes down.
 const TORSO_BODY_OCCLUDER = [
-  [936, 300],
-  [1220, 300],
-  [1220, 604],
-  [945, 604],
-  [938, 581],
-  [927, 497],
-  [922, 445],
-  [920, 418],
-  [922, 384],
-  [936, 376],
+  [936, 300], [1220, 300], [1220, 604], [945, 604], [938, 581], [927, 497], [922, 445], [920, 418], [922, 384], [936, 376],
 ];
 
-// Interior of the upper sleeve, in reaching-upper-arm coordinates. Its top edge follows the middle of the
-// drawn sleeve line, so the bent forearm runs down to that line and stops there.
-const UPPER_ARM_ELBOW_OCCLUDER = [
-  [843, 299],
-  [850, 300],
-  [862, 304],
-  [885, 311.5],
-  [912, 318.5],
-  [946, 324],
-  [946, 428],
-  [800, 371],
-];
-
-// Opaque interior occluder in person-legs local coordinates following the sloped back pant cuff
-// bottom so person-back-shoe's upward ankle continuations tuck cleanly inside the cuff (0.00% rest delta).
+// The cuff of the back trouser leg. It hides the ankle inside it.
 const BACK_CUFF_OCCLUDER = [
-  [1152, 862],
-  [1252, 862],
-  [1246, 878],
-  [1214, 898],
-  [1188, 912],
-  [1152, 912],
+  [1152, 862], [1252, 862], [1246, 878], [1214, 898], [1188, 912], [1152, 912],
 ];
 
 // Exact disjoint cut polygons (baseExcludePolygon === polygon so zero ghost slivers stay in base)
@@ -273,74 +198,24 @@ const POLY_HEAD = [
   [886, 286],
 ];
 
-const POLY_UPPER_ARM = [
-  [856, 275.4],
-  [918, 310],
-  [934, 314.3],
-  [934, 376],
-  [907, 384],
-  [907, 402],
-  [911, 418],
-  [890, 422],
-  [844, 396],
-  [796, 369.1],
+const POLY_ARM = [
+  [690, 190], [736, 191], [748, 200], [758, 215], [769, 233], [779.5, 240.5], [800, 252], [825, 268], [850, 285], [875, 297], [900, 305], [918, 309],
+  [934, 313.5], [934, 376], [907, 384], [907, 402], [911, 419], [890, 414], [870, 404], [850, 394], [830, 383], [815, 375], [800, 365], [790, 355],
+  [780, 341.5], [771, 331], [760, 318], [744, 299], [726, 282], [726, 262], [704, 258], [697.6, 248.6], [693.6, 245.6], [690.6, 239], [687, 231],
+  [684.4, 226.4], [679.4, 221.4], [674.4, 216.4], [672.6, 212], [673, 208.5], [677, 202.6], [680.5, 200.5], [684.6, 197.2],
 ];
 
-const POLY_FOREARM = [
-  [690, 190],
-  [736, 191],
-  [748, 200],
-  [772, 226],
-  [772, 237],
-  [779.8, 241.6],
-  [782, 240],
-  [857, 275.8],
-  [797, 369.7],
-  [780, 350],
-  [779, 340.4],
-  [773, 335.6],
-  [770, 338],
-  [758, 324],
-  [744, 306],
-  [726, 282],
-  [726, 262],
-  [704, 258],
-  [697.6, 248.6],
-  [693.6, 245.6],
-  [690.6, 239],
-  [687, 231],
-  [684.4, 226.4],
-  [679.4, 221.4],
-  [674.4, 216.4],
-  [672.6, 212],
-  [673, 208.5],
-  [677, 202.6],
-  [680.5, 200.5],
-  [684.6, 197.2],
+// What the base layer loses for the arm: a little more than the arm, so no soft edge of the sleeve stays behind.
+const ARM_BASE_EXCLUDE = [
+  [688, 188], [736, 189], [750, 199], [772, 226], [772, 237], [779.8, 241.6], [782, 240], [857, 272], [918, 306], [936, 312], [936, 376], [909, 384],
+  [909, 402], [913, 420], [890, 424], [844, 398], [796, 371], [781, 351], [779, 340.6], [772.6, 336], [769.6, 338.6], [757, 325], [742, 307], [724, 283],
+  [724, 262], [704, 258], [697.6, 248.6], [693.6, 245.6], [690.6, 239], [687, 231], [684.4, 226.4], [679.4, 221.4], [674.4, 216.4], [672, 212],
+  [672, 208], [677, 202], [680.5, 199.5], [684, 196],
 ];
 
 const POLY_NOTE = [
-  [576, 188],
-  [682, 188],
-  [684.6, 197.6],
-  [680.4, 201.2],
-  [677.6, 203.2],
-  [673.8, 208.8],
-  [673.4, 212],
-  [675, 215.8],
-  [680, 220.8],
-  [685, 225.8],
-  [687.8, 230.6],
-  [691.6, 231.6],
-  [694, 239],
-  [696.6, 247],
-  [704, 258],
-  [704, 294],
-  [650, 301.6],
-  [618, 303.8],
-  [600, 304.4],
-  [592, 304],
-  [578, 248],
+  [576, 188], [674, 188], [671, 201], [668.5, 209], [669.5, 214], [675, 220], [680, 225], [683, 231], [685, 240], [689, 255], [704, 256],
+  [704, 294], [650, 301.6], [618, 303.8], [600, 304.4], [592, 304], [578, 248],
 ];
 
 // The note and the fingertips on it, without the ink that both share.
@@ -430,232 +305,46 @@ const HEAD_BASE_EXCLUDE = [
 // All 16 dry-brush pant crease & fleck islands strictly enclosed inside POLY_LEGS
 const LEG_ISLANDS = [12, 13, 17, 18, 23, 27, 28, 29, 32, 33, 35, 36, 37, 38, 40, 42];
 
-/** Exact CSS transform-order forward step around pivot (matches transformStr: translate -> rotate -> skewX). */
-function applyLocalTransform(pt, pivot, { x = 0, y = 0, rotate = 0, skewX = 0 }) {
-  const lx = pt[0] - pivot[0];
-  const ly = pt[1] - pivot[1];
-  const sk = (skewX * Math.PI) / 180;
-  const sx = lx + ly * Math.tan(sk);
-  const sy = ly;
-  const rad = (rotate * Math.PI) / 180;
-  const c = Math.cos(rad);
-  const s = Math.sin(rad);
-  const rx = sx * c - sy * s;
-  const ry = sx * s + sy * c;
-  return [pivot[0] + x + rx, pivot[1] + y + ry];
+const boxOf = (text) => {
+  const box = [1e9, 1e9, -1e9, -1e9];
+  text.match(/-?\d*\.?\d+/g).forEach((n, i) => {
+    box[i & 1] = Math.min(box[i & 1], n);
+    box[2 + (i & 1)] = Math.max(box[2 + (i & 1)], n);
+  });
+  return box;
+};
+const cutOf = (stage, holder) => stage.svg.querySelector(`[id="${holder.getAttribute("clip-path").slice(5, -1)}"] polygon`).getAttribute("points");
+
+/** Black shapes that go along with the joints: `[pivot, tracks, polygons, ...children]`. */
+function solid(ctx, doc, [pivot, tracks, polygons, ...children]) {
+  const { outer, mover, inner } = wrapPivot("solid", pivot, [], doc);
+  for (const polygon of polygons) {
+    const node = doc.createElementNS(SVG_NS, "polygon");
+    node.setAttribute("points", polygon.join(" "));
+    node.setAttribute("fill", "#000000");
+    inner.append(node);
+  }
+  inner.append(...children.map((child) => solid(ctx, doc, child)));
+  move(ctx, mover, tracks);
+  return outer;
 }
 
-/** The way back of `applyLocalTransform`. */
-function invLocalTransform(pt, pivot, { x = 0, y = 0, rotate = 0, skewX = 0 }) {
-  const [rx, ry] = rotatePt([pt[0] - x, pt[1] - y], pivot, -rotate);
-  return [rx - (ry - pivot[1]) * Math.tan((skewX * Math.PI) / 180), ry];
-}
-
-function buildMaskMover(doc, pivot, polygon) {
-  const outer = doc.createElementNS(SVG_NS, "g");
-  outer.setAttribute("transform", `translate(${pivot[0]}, ${pivot[1]})`);
-  const mover = doc.createElementNS(SVG_NS, "g");
-  if (mover.style) mover.style.transformOrigin = "0px 0px";
-  const inner = doc.createElementNS(SVG_NS, "g");
-  inner.setAttribute("transform", `translate(${-pivot[0]}, ${-pivot[1]})`);
-  if (polygon) {
-    const poly = doc.createElementNS(SVG_NS, "polygon");
-    poly.setAttribute("points", polygon.map(([x, y]) => `${x},${y}`).join(" "));
-    poly.setAttribute("fill", "#000000");
-    inner.append(poly);
+/** Hide `nodes`, which are neighbours, where the solids are, in light and in dark. Returns the polygons. */
+function behind(stage, ctx, nodes, ...solids) {
+  const made = createUserSpaceMask(stage);
+  if (!made || !nodes.length) return [];
+  made.mask.append(...solids.map((tree) => solid(ctx, made.doc, tree)));
+  const holder = made.doc.createElementNS(SVG_NS, "g");
+  holder.setAttribute("mask", `url(#${made.id})`);
+  nodes[0].parentNode.insertBefore(holder, nodes[0]);
+  holder.append(...nodes);
+  // A mask costs what it covers, so it covers only the cuts that it hides, with room to move.
+  const cuts = [...holder.querySelectorAll("[clip-path]")].map((node) => cutOf(stage, node));
+  if (cuts.length && !holder.querySelector('[data-actor="base"]')) {
+    const [x0, y0, x1, y1] = boxOf(cuts.join(" "));
+    Object.entries({ x: x0 - 160, y: y0 - 160, width: x1 - x0 + 320, height: y1 - y0 + 320 }).forEach(([name, value]) => made.mask.setAttribute(name, value));
   }
-  mover.append(inner);
-  outer.append(mover);
-  return { outer, mover, inner };
-}
-
-function makeMask(doc, defs, id, w, h) {
-  const mask = doc.createElementNS(SVG_NS, "mask");
-  mask.setAttribute("id", id);
-  mask.setAttribute("maskUnits", "userSpaceOnUse");
-  mask.setAttribute("x", "0");
-  mask.setAttribute("y", "0");
-  mask.setAttribute("width", String(w));
-  mask.setAttribute("height", String(h));
-  const bg = doc.createElementNS(SVG_NS, "rect");
-  bg.setAttribute("x", "0");
-  bg.setAttribute("y", "0");
-  bg.setAttribute("width", String(w));
-  bg.setAttribute("height", String(h));
-  bg.setAttribute("fill", "#ffffff");
-  mask.append(bg);
-  defs.append(mask);
-  return mask;
-}
-
-/**
- * Mount hierarchical theme-neutral SVG occlusion masks (strictly guarded for Node dry-runs):
- * 1) Base & back layer occluded by nested legs -> torso -> upper-arm -> forearm AND sticky-note
- * 2) Person-legs own ink occluded behind moving child person-torso sweater hem (clean hip bridges)
- * 3) Person-back-shoe ankle continuations masked behind stationary back pant cuff inside person-legs
- * 4) Person-torso own ink occluded behind child clipboard-and-hand, and far arm tucked cleanly behind
- *    the front torso sweater chest wall & shoulder cap mask
- * 5) Reaching-forearm elbow continuation arcs masked cleanly behind reaching-upper-arm at the elbow
- */
-function mountOcclusionMasks(stage) {
-  const doc = stage?.svg?.ownerDocument;
-  const defs = stage?.svg?.querySelector?.("defs");
-  if (!doc || !defs) return null;
-
-  const baseMover = stage.actors.get("base");
-  const baseLayer = baseMover?.parentElement?.parentElement;
-  const backLayer = stage.svg.querySelector?.('[data-layer-order="back"]');
-  const out = {};
-
-  if (baseLayer) {
-    const id = `oi-auto-cal-occ-${++automationsCanvasUid}`;
-    const mask = makeMask(doc, defs, id, stage.width, stage.height);
-
-    const legsMask = buildMaskMover(doc, FRONT_ANKLE_PIVOT, LEGS_OCCLUDER);
-    const torsoMask = buildMaskMover(doc, WAIST_PIVOT, TORSO_HEM_OCCLUDER);
-    const upperArmMask = buildMaskMover(doc, SHOULDER_PIVOT, UPPER_ARM_OCCLUDER);
-    const forearmMask = buildMaskMover(doc, ELBOW_PIVOT, FOREARM_OCCLUDER);
-    const noteMask = buildMaskMover(doc, NOTE_PIN, NOTE_OCCLUDER);
-    const handPoly = doc.createElementNS(SVG_NS, "polygon");
-    handPoly.setAttribute("points", HAND_OCCLUDER.map(([x, y]) => `${x},${y}`).join(" "));
-    handPoly.setAttribute("fill", "#000000");
-    forearmMask.inner.append(handPoly);
-
-    upperArmMask.inner.append(forearmMask.outer);
-    torsoMask.inner.append(upperArmMask.outer);
-    legsMask.inner.append(torsoMask.outer);
-    mask.append(legsMask.outer);
-    mask.append(noteMask.outer);
-
-    baseLayer.setAttribute("mask", `url(#${id})`);
-    if (backLayer) backLayer.setAttribute("mask", `url(#${id})`);
-    out.legsBaseMask = legsMask.mover;
-    out.torsoBaseMask = torsoMask.mover;
-    out.upperArmBaseMask = upperArmMask.mover;
-    out.forearmBaseMask = forearmMask.mover;
-    out.noteBaseMask = noteMask.mover;
-  }
-
-  // The hand passes in front of the note, so the note is masked by the same chain of joints.
-  const noteOuter = stage.actors.get("sticky-note")?.parentElement;
-  if (noteOuter?.parentElement) {
-    const id = `oi-auto-hand-occ-${++automationsCanvasUid}`;
-    const mask = makeMask(doc, defs, id, stage.width, stage.height);
-    const chain = [
-      buildMaskMover(doc, FRONT_ANKLE_PIVOT, null),
-      buildMaskMover(doc, WAIST_PIVOT, null),
-      buildMaskMover(doc, SHOULDER_PIVOT, null),
-      buildMaskMover(doc, ELBOW_PIVOT, HAND_OCCLUDER),
-    ];
-    chain.reduce((outer, part) => (outer.inner.append(part.outer), part));
-    mask.append(chain[0].outer);
-    const holder = doc.createElementNS(SVG_NS, "g");
-    holder.setAttribute("mask", `url(#${id})`);
-    noteOuter.parentElement.insertBefore(holder, noteOuter);
-    holder.append(noteOuter);
-    [out.legsNoteMask, out.torsoNoteMask, out.upperArmNoteMask, out.forearmNoteMask] = chain.map((part) => part.mover);
-  }
-
-  const legsMover = stage.actors.get("person-legs");
-  const legsInner = legsMover?.firstElementChild;
-  if (legsInner) {
-    const ownLegNodes = [...legsInner.children].filter((ch) => !ch.hasAttribute?.("data-actor"));
-    if (ownLegNodes.length) {
-      const id = `oi-auto-waist-occ-${++automationsCanvasUid}`;
-      const mask = makeMask(doc, defs, id, stage.width, stage.height);
-      const hemPart = buildMaskMover(doc, WAIST_PIVOT, TORSO_HEM_OCCLUDER);
-      mask.append(hemPart.outer);
-      const holder = doc.createElementNS(SVG_NS, "g");
-      holder.setAttribute("mask", `url(#${id})`);
-      legsInner.insertBefore(holder, ownLegNodes[0]);
-      for (const n of ownLegNodes) holder.append(n);
-      out.waistLocalMask = hemPart.mover;
-    }
-
-    const backShoeOuter = stage.actors.get("person-back-shoe")?.parentElement;
-    if (backShoeOuter && backShoeOuter.parentElement === legsInner) {
-      const id = `oi-auto-cuff-occ-${++automationsCanvasUid}`;
-      const mask = makeMask(doc, defs, id, stage.width, stage.height);
-      const poly = doc.createElementNS(SVG_NS, "polygon");
-      poly.setAttribute("points", BACK_CUFF_OCCLUDER.map(([x, y]) => `${x},${y}`).join(" "));
-      poly.setAttribute("fill", "#000000");
-      mask.append(poly);
-      const holder = doc.createElementNS(SVG_NS, "g");
-      holder.setAttribute("mask", `url(#${id})`);
-      legsInner.insertBefore(holder, backShoeOuter);
-      holder.append(backShoeOuter);
-    }
-  }
-
-  const torsoMover = stage.actors.get("person-torso");
-  const torsoInner = torsoMover?.firstElementChild;
-  if (torsoInner) {
-    const ownNodes = [...torsoInner.children].filter((ch) => !ch.hasAttribute?.("data-actor"));
-    if (ownNodes.length) {
-      const id = `oi-auto-clip-occ-${++automationsCanvasUid}`;
-      const mask = makeMask(doc, defs, id, stage.width, stage.height);
-      const clipPart = buildMaskMover(doc, WRIST_PIVOT, CLIPBOARD_OCCLUDER);
-      const hand = doc.createElementNS(SVG_NS, "polygon");
-      hand.setAttribute("points", CLIP_HAND_OCCLUDER.map(([x, y]) => `${x},${y}`).join(" "));
-      hand.setAttribute("fill", "#000000");
-      clipPart.inner.append(hand);
-      mask.append(clipPart.outer);
-      const holder = doc.createElementNS(SVG_NS, "g");
-      holder.setAttribute("mask", `url(#${id})`);
-      torsoInner.insertBefore(holder, ownNodes[0]);
-      for (const n of ownNodes) holder.append(n);
-      out.clipLocalMask = clipPart.mover;
-    }
-
-    const upperArmOuter = stage.actors.get("reaching-upper-arm")?.parentElement;
-    if (upperArmOuter && upperArmOuter.parentElement === torsoInner) {
-      const id = `oi-auto-sh-occ-${++automationsCanvasUid}`;
-      const mask = makeMask(doc, defs, id, stage.width, stage.height);
-      const poly = doc.createElementNS(SVG_NS, "polygon");
-      poly.setAttribute("points", TORSO_BODY_OCCLUDER.map(([x, y]) => `${x},${y}`).join(" "));
-      poly.setAttribute("fill", "#000000");
-      mask.append(poly);
-      const holder = doc.createElementNS(SVG_NS, "g");
-      holder.setAttribute("mask", `url(#${id})`);
-      torsoInner.insertBefore(holder, upperArmOuter);
-      holder.append(upperArmOuter);
-    }
-  }
-
-  const upperArmMover = stage.actors.get("reaching-upper-arm");
-  const upperArmInner = upperArmMover?.firstElementChild;
-  if (upperArmInner) {
-    const forearmOuter = stage.actors.get("reaching-forearm")?.parentElement;
-    if (forearmOuter && forearmOuter.parentElement === upperArmInner) {
-      const id = `oi-auto-el-occ-${++automationsCanvasUid}`;
-      const mask = makeMask(doc, defs, id, stage.width, stage.height);
-      const poly = doc.createElementNS(SVG_NS, "polygon");
-      poly.setAttribute("points", UPPER_ARM_ELBOW_OCCLUDER.map(([x, y]) => `${x},${y}`).join(" "));
-      poly.setAttribute("fill", "#000000");
-      mask.append(poly);
-      const holder = doc.createElementNS(SVG_NS, "g");
-      holder.setAttribute("mask", `url(#${id})`);
-      upperArmInner.insertBefore(holder, forearmOuter);
-      holder.append(forearmOuter);
-    }
-  }
-
-  return out;
-}
-
-function animateExtraOpacity(ctx, name, opFn, duration) {
-  const pathEl = ctx.extra(name);
-  if (!pathEl) return;
-  const steps = Math.max(4, Math.round(duration / PHYSICS_STEP_MS));
-  const frames = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * duration;
-    frames.push({
-      offset: i / steps,
-      opacity: Number(clamp01(opFn(t)).toFixed(4)),
-    });
-  }
-  ctx.waapi(pathEl, frames, { duration, easing: "linear", fill: "forwards" });
+  return [...made.mask.querySelectorAll("polygon")];
 }
 
 /** Move every edge of a polygon out by `by`. */
@@ -679,15 +368,26 @@ function grown(polygon, by) {
 const withOverlap = (cuts) =>
   cuts.map((cut) => (cut.polygon ? { ...cut, polygon: grown(cut.polygon, 0.6), baseExcludePolygon: cut.baseExcludePolygon ?? cut.polygon } : cut));
 
-/** The strokes that bridge the joints show only while the joints move. At rest, only the drawn ink is there. */
-function showBridgesInMotion(stage, ctx) {
+/** Each cut carries its whole island. Keep only the lines near the cut, so there is less to bend and to paint. */
+function trimCuts(stage) {
+  const lines = new Map();
   for (const { inner } of stage.frames?.values?.() ?? []) {
-    for (const node of inner?.children ?? []) {
-      if (!node.getAttribute("stroke") || node.style.opacity) continue;
-      const frames = [[0, 0], [90, 1], [DURATION - 90, 1], [DURATION, 0]].map(([at, opacity]) => ({ offset: at / DURATION, opacity }));
-      ctx.waapi(node, frames, { duration: DURATION, easing: "linear", fill: "forwards" });
+    for (const holder of inner.children) {
+      if (!holder.hasAttribute("clip-path")) continue;
+      const [x0, y0, x1, y1] = boxOf(cutOf(stage, holder));
+      const path = holder.firstChild;
+      const d = path.getAttribute("d");
+      if (!lines.has(d)) lines.set(d, d.split(/(?=M )/).map((text) => [text, boxOf(text)]));
+      path.setAttribute("d", lines.get(d).filter(([, b]) => b[0] < x1 + 60 && b[2] > x0 - 60 && b[1] < y1 + 60 && b[3] > y0 - 60).map(([text]) => text).join(""));
     }
   }
+}
+
+/** Several parts ask for the same pose in one frame. */
+function once(solve) {
+  let at;
+  let pose;
+  return (ms) => (ms === at ? pose : ((at = ms), (pose = solve(ms))));
 }
 
 export default {
@@ -698,31 +398,30 @@ export default {
   title: "Give work a schedule",
   src: "artwork/automations-canvas-v2.svg",
   format: "canvas",
-  rung: 1,
+  rung: 2,
   rungWhy:
-    "Act with what is already drawn (L-31): one careful adjustment of the pinned note links the calendar to the finished list. The note turns only around its pin, the hand solves the rest, and the clock keeps its time, because nobody sets it.",
+    "The drawn person, note and checklist play the whole gag. The extra ink is short: dry speed lines behind the two fast throws of the hand, and floor strokes under the standing foot. They are gone at both ends of the loop.",
   means:
-    "A person glances at the clock, gathers weight and straightens the pinned note on the calendar. The hand smooths the right edge of the paper with three measured presses, lets go and holds back to look. The eyes drop to the three finished entries of the checklist, which gets a small hug. Then the hand returns in a wide arc and turns the note back to its familiar tilt.",
+    "A person sizes up a crooked note on the calendar, coils down and stretches from the toes to press its pin, then smooths the edge straight. The person steps back, proud, to look at the finished list. Behind that look the lower corner of the note peels up. The eye snaps back, the head follows, everything stops. One quick lunge presses the corner flat and holds it there. The hand lets go with care, and the note leans back to its own angle.",
   says:
-    "The person straightens the checked note on the calendar, smooths it with three presses, checks the finished list and gives the note one last careful touch: the routine is set.",
+    "The person stretches up to pin the note, smooths it and turns to the finished list; the corner peels up behind that look, and one firm press settles it.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
   reducedMotion:
-    "Static SVG fallback with no transforms; the wall calendar, checked sticky note, tabletop analog clock, standing person holding a spiral checklist clipboard, and desk result tray stay legible with motion off.",
+    "Static SVG fallback with no transforms; the wall calendar, checked note, desk clock, standing person with the spiral checklist and result tray stay legible with motion off.",
   beats: [
-    { at: 0, label: "The person holds the corner of the checked note, with the checklist under the other arm" },
-    { at: 560, label: "Anticipation: a glance down at the clock, a soft knee, and the checklist comes closer" },
-    { at: 1280, label: "The shoulder reaches and the note turns straight around its black pin" },
-    { at: 1560, label: "First press at the top; the hand slides down the right edge for the second press" },
-    { at: 2600, label: "Third press at the lower corner, small and decisive, and the fingers let go" },
-    { at: 3340, label: "The person looks down at three finished entries and hugs the checklist" },
-    { at: 4220, label: "The hand returns in a wide arc and turns the note back to its own tilt" },
-    { at: 5400, label: "Note, hand, heel and eye are back at the drawn pose" },
+    { at: 0, label: "Hmm: the eye runs over the calendar, and the checked note hangs crooked" },
+    { at: 620, label: "The hand comes off and the whole body coils down into the knees" },
+    { at: 1240, label: "Up from the toes: a long stretch, and two firm presses on the pin" },
+    { at: 2060, label: "One smooth stroke down the edge, and the note is straight" },
+    { at: 2700, label: "A proud step back to check the finished list" },
+    { at: 3120, label: "Behind that look, one corner of the note quietly peels up" },
+    { at: 3420, label: "The take: the eye snaps back, the head follows, and everything stops" },
+    { at: 3920, label: "One quick lunge presses the corner flat. Stay. The note leans back to its own angle" },
   ],
   rig: {
-    basePivot: [724, 543],
     actors: [
       {
         // Upper bold ink excitement tick (#4) beside the person's head
@@ -774,16 +473,8 @@ export default {
             strokeWidth: 7.0,
             strokeLinecap: "round",
           },
-          // Solid front-sock overlap stubs aligned to exact front ankle contours into the planted shoe
-          {
-            d: "M 1011,924 L 1010,938 M 1057,924 L 1059,938",
-            fill: "none",
-            stroke: "currentColor",
-            strokeWidth: 5.8,
-            strokeLinecap: "round",
-          },
         ],
-        pivot: FRONT_ANKLE_PIVOT,
+        pivot: HIPS,
         layer: "front",
       },
       {
@@ -804,23 +495,22 @@ export default {
             strokeLinecap: "round",
           },
         ],
-        pivot: BACK_ANKLE_PIVOT,
+        pivot: BACK_TOE,
         layer: "front",
       },
       {
         // Skeletal child upper torso & left arm mounted inside person-legs at waist hem [1045, 602].
         name: "person-torso",
-        parent: "person-legs",
         fromIsland: 0,
         polygon: POLY_TORSO,
         baseExcludePolygon: BODY_BASE_EXCLUDE,
         attachPaths: [
           {
             // A round end for the shoulder line, inside the ink of the arm at rest.
-            d: "M 935,323 L 950,324.6",
+            d: "M 934.5,322.5 L 948,324.4",
             fill: "none",
             stroke: "currentColor",
-            strokeWidth: 7,
+            strokeWidth: 8.8,
             strokeLinecap: "round",
           },
           {
@@ -832,13 +522,21 @@ export default {
             strokeLinecap: "round",
           },
         ],
-        pivot: WAIST_PIVOT,
+        pivot: HIPS,
+        layer: "front",
+      },
+      {
+        // The rigid frame of the ribs. The head, the reaching arm and the checklist ride on it.
+        name: "person-chest",
+        fromIsland: null,
+        parent: "person-torso",
+        pivot: SPINE,
         layer: "front",
       },
       {
         // Skeletal child head (hair, face, ear, neck + eye #19) mounted inside person-torso.
         name: "person-head",
-        parent: "person-torso",
+        parent: "person-chest",
         fromIsland: 0,
         polygon: POLY_HEAD,
         baseExcludePolygon: HEAD_BASE_EXCLUDE,
@@ -858,71 +556,18 @@ export default {
             strokeLinecap: "round",
           },
         ],
-        pivot: HEAD_PIVOT,
+        pivot: NECK,
         layer: "front",
       },
       {
-        // Skeletal child reaching upper right arm mounted inside person-torso at anatomical shoulder
-        // socket [945, 355]. Compact shoulder cap arc (R=34.12, sloping ~19 deg down from collar
-        // [934, 322.7]) stays hidden behind TORSO_BODY_OCCLUDER at rest and rolls into a soft,
-        // sloped shoulder contour without any boxy horizontal shelf during downward lower.
-        name: "reaching-upper-arm",
-        parent: "person-torso",
+        // The whole reaching arm in one piece. It bends at the shoulder and the elbow, so there is no joint to open.
+        name: "reaching-arm",
+        parent: "person-chest",
         fromIsland: 0,
-        polygon: POLY_UPPER_ARM,
-        baseExcludePolygon: POLY_UPPER_ARM,
+        polygon: POLY_ARM,
+        baseExcludePolygon: ARM_BASE_EXCLUDE,
         includeIslands: [34],
-        attachPaths: [
-          {
-            // Compact shoulder cap arc centered at SHOULDER_PIVOT [945, 355], R=34.12, sweeping CW
-            // (-109..+20 deg) inside TORSO_BODY_OCCLUDER so lowered shoulder slopes softly from collar.
-            d: "M 934.00,322.70 A 34.12,34.12 0 0,1 977.06,366.67",
-            fill: "none",
-            stroke: "currentColor",
-            strokeWidth: 8.2,
-            strokeLinecap: "round",
-          },
-          {
-            // Armpit lower continuation masked behind TORSO_BODY_OCCLUDER at rest for seamless CW reach.
-            d: "M 902,410 Q 924,420 950,432",
-            fill: "none",
-            stroke: "currentColor",
-            strokeWidth: 8.2,
-            strokeLinecap: "round",
-          },
-        ],
-        pivot: SHOULDER_PIVOT,
-        layer: "front",
-      },
-      {
-        // Skeletal child reaching right forearm & hand mounted inside reaching-upper-arm at exact
-        // elbow joint [824.5, 324.5]. Circular elbow arcs (R=36.1) stay hidden behind
-        // UPPER_ARM_ELBOW_OCCLUDER at rest and bridge both upward reach and relaxed downward hang.
-        name: "reaching-forearm",
-        parent: "reaching-upper-arm",
-        fromIsland: 0,
-        polygon: POLY_FOREARM,
-        baseExcludePolygon: POLY_FOREARM,
-        attachPaths: [
-          {
-            // Outer/top elbow circular arc centered at ELBOW_PIVOT [824.5, 324.5], R=36.1.
-            d: "M 840.33,292.05 A 36.1,36.1 0 0,1 860.05,318.23",
-            fill: "none",
-            stroke: "currentColor",
-            strokeWidth: 8.2,
-            strokeLinecap: "round",
-          },
-          {
-            // Inner/bottom elbow circular arc centered at ELBOW_PIVOT [824.5, 324.5], R=36.1 (+129..+32 deg)
-            // hidden behind UPPER_ARM_ELBOW_OCCLUDER at rest to bridge natural CW elbow flexion cleanly.
-            d: "M 801.78,352.55 A 36.1,36.1 0 0,0 855.11,343.63",
-            fill: "none",
-            stroke: "currentColor",
-            strokeWidth: 8.4,
-            strokeLinecap: "round",
-          },
-        ],
-        pivot: ELBOW_PIVOT,
+        pivot: SHOULDER,
         layer: "front",
       },
       {
@@ -938,12 +583,12 @@ export default {
       {
         // Skeletal child spiral checklist clipboard + gripping left hand (#5..#10) at wrist [1076, 574].
         name: "clipboard-and-hand",
-        parent: "person-torso",
+        parent: "person-chest",
         fromIsland: 0,
         polygon: POLY_CLIPBOARD,
         baseExcludePolygon: POLY_CLIPBOARD,
         includeIslands: [5, 6, 7, 8, 9, 10],
-        pivot: WRIST_PIVOT,
+        pivot: WRIST,
         layer: "front",
       },
     ]),
@@ -954,7 +599,6 @@ export default {
         d: "M 776.0,226 L 776.0,352",
         strokeWidth: 6.2,
         strokeLinecap: "round",
-        initialOpacity: 0,
         pivot: [776, 289],
         layer: "back",
       },
@@ -964,7 +608,6 @@ export default {
         d: "M 740.5,186 L 740.5,326",
         strokeWidth: 2.6,
         strokeLinecap: "round",
-        initialOpacity: 0,
         pivot: [740.5, 256],
         layer: "back",
       },
@@ -974,7 +617,6 @@ export default {
         d: "M 616.0,180 L 616.0,312",
         strokeWidth: 2.6,
         strokeLinecap: "round",
-        initialOpacity: 0,
         pivot: [616, 246],
         layer: "back",
       },
@@ -982,172 +624,141 @@ export default {
         // The top-right corner of the note, hidden under the fingers at rest.
         name: "note-corner-complete",
         parent: "sticky-note",
-        d: "M 676,196.8 L 685.2,195.4 L 693,253",
+        d: "M 667,198.2 L 687.4,195.4 L 694.6,256 L 695.4,263",
         strokeWidth: 4.2,
         strokeLinecap: "round",
         strokeLinejoin: "round",
-        initialOpacity: 0,
         pivot: NOTE_PIN,
-        layer: "front",
-      },
-      {
-        // The inner side of the elbow, stretched between its two moving ends.
-        name: "elbow-inner",
-        parent: "person-torso",
-        d: "M 852,298.2 L 834,287.6",
-        strokeWidth: 8,
-        strokeLinecap: "round",
-        pivot: ELBOW_INNER_UPPER,
         layer: "front",
       },
     ],
   },
   animate(stage, ctx) {
-    showBridgesInMotion(stage, ctx);
-
-    // Poses at the extremes, with a C2 ease between them, so no part stops on the way.
-    const pose = (points) => keys(points, "cinematic");
+    restUncut(stage, ctx);
+    trimCuts(stage);
 
     // -------------------------------------------------------------------------
-    // Weight: into the standing leg, towards the calendar, back with a breath, and one small reach home.
+    // Weight: a coil into the knees, a stretch from the toes to the pin, a proud step back, a take, and one lunge.
     // -------------------------------------------------------------------------
-    const reach = pose([[0, 0], [580, -0.4], [1460, 1], [2620, 1.1], [3440, -0.5], [4420, 0.4], [5120, 0]]);
-    const legsTrack = { rotate: (ms) => -1.3 * reach(ms), skewX: (ms) => 2.6 * reach(ms) };
-    ctx.track("person-legs", legsTrack, DURATION);
-    // The heel gives way as the weight leaves it.
-    ctx.track("person-back-shoe", { rotate: (ms) => -6 * reach(ms - 70) }, DURATION);
-
-    const torsoTrack = {
-      y: pose([[0, 0], [560, 4], [1480, -2.5], [2640, -2], [3400, 3.5], [4440, -1], [5120, 0]]),
-      rotate: pose([[0, 0], [600, 1.3], [1520, -3.6], [2680, -4], [3480, 2.4], [4460, -1.2], [5160, 0]]),
-    };
-    ctx.track("person-torso", torsoTrack, DURATION);
-
-    // -------------------------------------------------------------------------
-    // The note turns around its pin only: straightened, pressed three times, and tilted back at the end.
-    // -------------------------------------------------------------------------
-    const PRESSES = [
-      { at: 1400, out: 170, hold: 60, back: 200, amp: 1 },
-      { at: 1920, out: 170, hold: 60, back: 200, amp: 0.85 },
-      { at: 2440, out: 180, hold: 170, back: 240, amp: 0.7 },
+    const hipX = flow([[0, 0], [500, 1], [1060, 20], [1400, -26], [1900, -25], [2440, -12], [2940, 16], [3460, 16], [3700, 12], [3890, 20], [4030, -20], [4420, -19], [4960, 2], [5260, 0]]);
+    const hipY = flow([[0, 0], [500, 0], [1060, 17], [1400, -6], [1900, -5], [2440, 6], [2940, 1], [3460, 2], [3890, 11], [4030, 2], [4420, 4], [5000, 0]]);
+    const knee = flow([[0, 0], [500, 0], [1060, -19], [1400, 5], [1900, 4], [2440, -9], [2940, 2], [3460, 0], [3890, -13], [4030, -6], [4420, -7], [5000, 0]]);
+    const heel = flow([[0, 0], [600, 0], [1060, 4], [1400, -13], [1900, -12], [2600, 0], [3700, 0], [3890, 4], [4030, -13], [4420, -11], [4960, 1], [5260, 0]]);
+    const lean = flow([[0, 0], [420, -1.5], [1060, 8], [1400, -10], [1900, -10], [2440, -7], [2960, 8], [3480, 7.5], [3700, 5], [3890, 9], [4030, -10], [4420, -9], [4980, 1], [5300, 0]]);
+    const legs = (y) => Math.max(0, Math.min(1, (912 - y) / 306));
+    const stance = [
+      { amount: hipX, shape: (_x, y) => [legs(y), 0] },
+      { amount: hipY, shape: (_x, y) => [0, legs(y)] },
+      { amount: knee, shape: (_x, y) => [Math.sin(Math.PI * legs(y)), 0] },
+      // The back cuff goes up with the heel.
+      ...carried(BACK_TOE, { rotate: heel }, (x, y) => smooth((x - 1088) / 14) * smooth((y - 760) / 130)),
     ];
-    const press = (ms) => PRESSES.reduce((all, beat) => all + loopBeat(ms, beat), 0);
-    const noteTurn = pose([[0, 0], [620, -1.6], [1360, 6], [4260, 6], [4940, 0]]);
-    const noteTrack = {
-      rotate: (ms) => noteTurn(ms) + 1.5 * press(ms) + loopPendulum(ms, { peak: -1.8, period: 300, decay: 0.4, at: 2800, dur: 900 }),
-      // The free lower edge curls under the pressure and springs back.
-      skewX: (ms) => -2.6 * press(ms) + loopPendulum(ms, { peak: 2.4, period: 300, decay: 0.4, at: 2760, dur: 900 }),
-    };
-    ctx.track("sticky-note", noteTrack, DURATION);
+    const hips = { x: hipX, y: hipY };
+    const chest = { rotate: lean };
+    const ribs = carried(SPINE, chest, (_x, y) => smooth((598 - y) / 130));
+    move(ctx, "person-back-shoe", { rotate: heel });
+    move(ctx, "person-torso", hips);
+    move(ctx, "person-chest", chest);
 
     // -------------------------------------------------------------------------
-    // The hand: on the corner, down the right edge, away to look, and back to the corner in a wide arc.
+    // The note: straightened, smoothed, betrayed by its lower corner, and pressed flat again.
     // -------------------------------------------------------------------------
-    const alongEdge = {
-      x: pose([[0, 0], [1520, 0], [2560, 7], [3300, 7], [3900, 0], [DURATION, 0]]),
-      y: pose([[0, 0], [1520, 2], [2060, 24], [2600, 46], [3300, 46], [3900, 0], [DURATION, 0]]),
+    const press = flow([[0, 0], [1380, 0], [1450, 1], [1600, 1], [1680, 0.3], [1760, 1], [1880, 1], [2020, 0.5], [2440, 0.9], [2560, 0], [4010, 0], [4050, 1.4], [4420, 1.2], [4640, 0], [DURATION, 0]]);
+    const straight = flow([[0, 0], [1060, 0], [1330, -2], [1480, 7], [4500, 7], [4980, -1.6], [5240, 0]]);
+    const note = {
+      rotate: (ms) => straight(ms) + loopPendulum(ms, { peak: 2.4, period: 210, decay: 0.45, at: 4030, dur: 700 }) + loopPendulum(ms, { peak: -2, period: 260, decay: 0.45, at: 2540, dur: 700 }),
+      skewX: (ms) => -2.4 * press(ms),
     };
-    const awayPath = {
-      x: pose([[0, 0], [2720, 0], [3380, 70], [4160, 0], [DURATION, 0]]),
-      y: pose([[0, 0], [2720, 0], [3300, 62], [3820, -14], [4260, 0], [DURATION, 0]]),
+    move(ctx, "sticky-note", note);
+    // Nothing, nothing, then the corner lifts, pops, and trembles.
+    const curl = flow([[0, 0], [2560, 0], [2700, 3], [2960, 3], [3120, 15], [3190, 14], [3260, 34], [3330, 28], [3420, 32], [3900, 32], [4010, 34], [4050, -4], [4160, 1], [4260, 0], [DURATION, 0]]);
+    const peel = [{ amount: curl, shape: (x, y) => { const w = smooth(1 - Math.hypot(x - NOTE_CORNER[0], y - NOTE_CORNER[1]) / 74); return [-0.45 * w, -0.95 * w]; } }];
+
+    // -------------------------------------------------------------------------
+    // The hand: off the note, up to the pin, down the edge, away to rest in the air, and a jab at the corner.
+    // -------------------------------------------------------------------------
+    const finger = {
+      x: flow([[0, 0], [420, 0], [1060, 84], [1390, -30], [1600, -30], [1680, -16], [1760, -30], [1880, -30], [2060, 8], [2440, 16], [2660, 52], [2980, 104], [3480, 104], [3660, 92], [3890, 126], [4020, 12], [4420, 12], [4680, 40], [5060, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [420, 0], [1060, 40], [1390, -14], [1600, -14], [1680, -22], [1760, -14], [1880, -14], [2060, 2], [2440, 60], [2660, 92], [2980, 116], [3480, 114], [3660, 84], [3890, 74], [4020, 62], [4420, 62], [4680, 34], [5060, 0], [DURATION, 0]]),
     };
-    const away = pose([[0, 0], [2720, 0], [3140, 1], [3560, 1], [4180, 0], [DURATION, 0]]);
-    const fingertipAt = (ms) => {
-      const onNote = [FINGERTIP_PIVOT[0] + alongEdge.x(ms) - 3 * press(ms), FINGERTIP_PIVOT[1] + alongEdge.y(ms)];
-      const held = applyLocalTransform(onNote, NOTE_PIN, { rotate: noteTurn(ms) });
-      const free = [FINGERTIP_PIVOT[0] + awayPath.x(ms) + 14, FINGERTIP_PIVOT[1] + awayPath.y(ms) + 30];
-      return lerpPt(held, free, away(ms));
-    };
-    const armAt = (ms) => {
-      const inLegs = invLocalTransform(fingertipAt(ms), FRONT_ANKLE_PIVOT, { rotate: legsTrack.rotate(ms), skewX: legsTrack.skewX(ms) });
-      const target = invLocalTransform(inLegs, WAIST_PIVOT, { y: torsoTrack.y(ms), rotate: torsoTrack.rotate(ms) });
-      // The shoulder gives a little in its seam when the note is beyond the reach of the arm.
-      const [dx, dy] = [target[0] - SHOULDER_PIVOT[0], target[1] - SHOULDER_PIVOT[1]];
+    const armAt = once((ms) => {
+      const target = invXformPt([FINGERTIP[0] + finger.x(ms), FINGERTIP[1] + finger.y(ms)], SPINE, hipX(ms), hipY(ms), lean(ms));
+      // The shoulder gives a little when the note is beyond the reach of the arm.
+      const [dx, dy] = [target[0] - SHOULDER[0], target[1] - SHOULDER[1]];
       const far = Math.hypot(dx, dy);
       const slide = Math.max(0, far - (UPPER_ARM_LEN + FOREARM_LEN - 1.5)) / far;
-      const [x, y] = [dx * slide, dy * slide];
-      const ik = solveArm(target, [SHOULDER_PIVOT[0] + x, SHOULDER_PIVOT[1] + y]);
-      const upper = shortestAngleDeg(ARM_REST.upperDeg, ik.upperDeg);
-      return { x, y, upper, fore: shortestAngleDeg(ARM_REST.lowerDeg, ik.lowerDeg) - upper };
-    };
-    const upperArmTrack = { x: (ms) => armAt(ms).x, y: (ms) => armAt(ms).y, rotate: (ms) => armAt(ms).upper };
-    const forearmTrack = { rotate: (ms) => armAt(ms).fore };
-    ctx.track("reaching-upper-arm", upperArmTrack, DURATION);
-    ctx.track("reaching-forearm", forearmTrack, DURATION);
-
-    // The link inside the elbow: its length changes along the line, so the ink keeps its weight.
-    // It works when the arm opens. In a bent arm the two sleeve lines cross and need no link.
-    const [linkX, linkY] = [ELBOW_INNER_FORE[0] - ELBOW_INNER_UPPER[0], ELBOW_INNER_FORE[1] - ELBOW_INNER_UPPER[1]];
-    const elbowInnerAt = (ms) => {
-      const { x, y, upper, fore } = armAt(ms);
-      const inTorso = (pt) => applyLocalTransform(pt, SHOULDER_PIVOT, { x, y, rotate: upper });
-      const from = inTorso(ELBOW_INNER_UPPER);
-      const to = inTorso(rotatePt(ELBOW_INNER_FORE, ELBOW_PIVOT, Math.min(fore, 22)));
-      const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
-      const scaleX = Math.sqrt(Math.max(1, dx * dx + dy * dy - linkY * linkY)) / Math.abs(linkX);
-      const turn = ((Math.atan2(dy, dx) - Math.atan2(linkY, linkX * scaleX)) * 180) / Math.PI;
-      return { x: from[0] - ELBOW_INNER_UPPER[0], y: from[1] - ELBOW_INNER_UPPER[1], rotate: shortestAngleDeg(0, turn), scaleX };
-    };
-    ctx.track(
-      "elbow-inner",
-      {
-        x: (ms) => elbowInnerAt(ms).x,
-        y: (ms) => elbowInnerAt(ms).y,
-        rotate: (ms) => elbowInnerAt(ms).rotate,
-        scaleX: (ms) => elbowInnerAt(ms).scaleX,
-      },
-      DURATION
-    );
+      const root = [SHOULDER[0] + dx * slide, SHOULDER[1] + dy * slide];
+      const { upperDeg, lowerDeg } = solveArm(root, target);
+      const upper = shortestAngleDeg(ARM_REST.upperDeg, upperDeg);
+      const elbow = xformPt(ELBOW, SHOULDER, dx * slide, dy * slide, upper);
+      return { x: dx * slide, y: dy * slide, upper, ex: elbow[0] - ELBOW[0], ey: elbow[1] - ELBOW[1], lower: shortestAngleDeg(ARM_REST.lowerDeg, lowerDeg) };
+    });
+    const pastElbow = (x, y) => smooth(((ELBOW[0] - x) * 0.89 + (ELBOW[1] - y) * 0.45 + 34) / 68);
+    const pastShoulder = (x, y) => smooth(((SHOULDER[0] - x) * 0.97 + (SHOULDER[1] - y) * 0.25 - 14) / 60);
+    const arm = [
+      ...carried(SHOULDER, { x: (ms) => armAt(ms).x, y: (ms) => armAt(ms).y, rotate: (ms) => armAt(ms).upper }, (x, y) => pastShoulder(x, y) * (1 - pastElbow(x, y))),
+      ...carried(ELBOW, { x: (ms) => armAt(ms).ex, y: (ms) => armAt(ms).ey, rotate: (ms) => armAt(ms).lower }, (x, y) => pastShoulder(x, y) * pastElbow(x, y)),
+    ];
+    if (stage.layers) smear(stage, ctx, { of: (ms) => [726 + finger.x(ms), 236 + finger.y(ms)], at: 3890, dur: 170, threshold: 0.35, bristles: 4 });
+    if (stage.layers) smear(stage, ctx, { of: (ms) => [726 + finger.x(ms), 236 + finger.y(ms)], at: 1080, dur: 330, threshold: 0.25, bristles: 3 });
 
     // -------------------------------------------------------------------------
-    // The look: clock, note, a beat with each press, the finished list, and up again.
+    // The look: the eye goes first, the head follows, and the curls and the checklist arrive last.
     // -------------------------------------------------------------------------
-    const look = pose([[0, 0], [520, -9], [1300, 6.5], [2700, 5], [3260, -11], [3700, -11], [4360, 4], [5220, 0]]);
-    ctx.track("person-head", { rotate: (ms) => look(ms) - 2.6 * press(ms - 60) }, DURATION);
-    ctx.track(
-      "person-eye",
-      {
-        x: pose([[0, 0], [340, -3], [1160, -3.5], [2620, -3], [3040, 5], [3700, 5], [4200, -2.5], [5100, 0]]),
-        y: pose([[0, 0], [340, 6], [1160, -4], [2620, 0], [3040, 6.5], [3700, 6.5], [4200, -3], [5100, 0]]),
-        scaleY: (ms) => 1 - loopBeat(ms, { at: 860, out: 80, hold: 24, back: 110, amp: 0.86 }) - loopBeat(ms, { at: 3820, out: 90, hold: 130, back: 140, amp: 0.86 }),
-      },
-      DURATION
-    );
+    const look = flow([[0, 0], [260, 0], [540, 9], [1060, -7], [1400, 14], [1900, 11], [2420, -3], [2620, -2], [2940, -17], [3500, -16], [3640, 15], [3870, 12], [4040, 1], [4400, 3], [4640, -5], [4860, 3], [5240, 0]]);
+    move(ctx, "person-head", { rotate: look });
+    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.4, zeta: 0.32, duration: DURATION });
+    bend(stage, ctx, "person-head", [
+      // The neck stays in the collar.
+      ...carried(NECK, { rotate: (ms) => -look(ms) }, (_x, y) => smooth((y - 298) / 20)),
+      { amount: hair, shape: (x, y) => [1.4 * smooth((x - 965) / 70) * smooth((300 - y) / 90), 0.5 * smooth((x - 1000) / 60) * smooth((310 - y) / 60)] },
+    ]);
+    eyeDart(ctx, stage.frames?.get?.("person-eye")?.inner.firstChild ?? null, [[110, -7, -4], [820, -2, 5], [1180, -7, -5], [1980, -6, 4], [2560, 7, 8], [3370, -8, -3], [3900, -7, 1], [4560, 6, 8], [4840, -4, -2], [5080, 0, 0]]);
+    blink(ctx, "person-eye", [620, 2500, 3560, 4460]);
 
-    // The checklist follows the chest by 120 ms: a balance during the reach, then a hug.
-    const clipTrack = {
-      x: pose([[0, 0], [640, 4], [1600, -2], [2760, -1], [3520, 7], [3960, 6], [5200, 0]]),
-      y: pose([[0, 0], [640, -2], [1600, 2], [2760, 1], [3520, -5], [3960, -4], [5200, 0]]),
-      rotate: pose([[0, 0], [680, -4], [1640, 7], [2800, 5.5], [3560, -5.5], [4000, -4.5], [5200, 0]]),
+    const [swing] = followChain((ms) => lean(ms), { joints: 1, lag: 60, freq: 1.9, zeta: 0.35, duration: DURATION });
+    const list = {
+      x: flow([[0, 0], [1060, 6], [1440, -3], [2500, 0], [2980, -7], [3480, -7], [3900, 3], [4500, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [1060, -4], [1440, 5], [2500, 2], [2980, -5], [3480, -5], [3900, 1], [4500, 0], [DURATION, 0]]),
+      rotate: (ms) => 0.9 * swing(ms) + hug(ms),
     };
-    ctx.track("clipboard-and-hand", clipTrack, DURATION);
+    const hug = flow([[0, 0], [2500, 0], [2980, -4], [3480, -4], [3760, 2], [4100, 0], [DURATION, 0]]);
+    move(ctx, "clipboard-and-hand", list);
 
-    // Each press gets one accent, and the last one opens both ticks.
-    const tick = (dx, dy, turn, beats) => {
+    const pop = (dx, dy, beats) => {
       const arcs = beats.map((beat) => loopArc(dx, dy, { bow: -3, ...beat }));
-      return {
-        x: (ms) => arcs.reduce((all, arc) => all + arc.x(ms), 0),
-        y: (ms) => arcs.reduce((all, arc) => all + arc.y(ms), 0),
-        rotate: (ms) => turn * beats.reduce((all, beat) => all + loopBeat(ms, beat), 0),
-      };
+      // The ticks keep clear of the curls.
+      return { x: (ms) => arcs.reduce((all, arc) => all + arc.x(ms), Math.max(0, hipX(ms) + 4 * lean(ms))), y: (ms) => arcs.reduce((all, arc) => all + arc.y(ms), 0) };
     };
-    const last = { at: 2460, out: 300, hold: 520, back: 1100 };
-    ctx.track("tick-top", tick(12, -8, -7, [{ at: 1420, out: 220, hold: 40, back: 420 }, last]), DURATION);
-    ctx.track("tick-bottom", tick(13, 5, 7, [{ at: 1940, out: 200, hold: 40, back: 300 }, { ...last, at: 2520 }]), DURATION);
+    const take = { at: 3540, out: 130, hold: 200, back: 420 };
+    move(ctx, "tick-top", pop(18, -12, [take, { at: 4460, out: 200, hold: 160, back: 520 }]));
+    move(ctx, "tick-bottom", pop(19, 8, [{ ...take, at: 3570 }, { at: 4500, out: 200, hold: 160, back: 480 }]));
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [1014, 981], width: 210, strokes: 2, travel: (ms) => 0.5 * hipX(ms), lift: (ms) => Math.max(0, -heel(ms)) / 40 });
 
-    // Theme-neutral masks, and the drawn lines that the arm and the note uncover.
-    const occ = mountOcclusionMasks(stage);
-    if (occ) {
-      for (const mover of [occ.legsBaseMask, occ.legsNoteMask]) if (mover) ctx.track(mover, legsTrack, DURATION);
-      for (const mover of [occ.torsoBaseMask, occ.torsoNoteMask, occ.waistLocalMask]) if (mover) ctx.track(mover, torsoTrack, DURATION);
-      for (const mover of [occ.upperArmBaseMask, occ.upperArmNoteMask]) if (mover) ctx.track(mover, upperArmTrack, DURATION);
-      for (const mover of [occ.forearmBaseMask, occ.forearmNoteMask]) if (mover) ctx.track(mover, forearmTrack, DURATION);
-      if (occ.noteBaseMask) ctx.track(occ.noteBaseMask, noteTrack, DURATION);
-      if (occ.clipLocalMask) ctx.track(occ.clipLocalMask, clipTrack, DURATION);
+    // The camera goes up with the stretch, and holds still for the corner.
+    const near = flow([[0, 1], [1000, 1], [1500, 1.035], [2100, 1.035], [2900, 1], [3860, 1], [4060, 1.03], [4420, 1.03], [5000, 1], [DURATION, 1]]);
+    move(ctx, stage.layers?.base?.parentNode ?? null, { x: (ms) => 760 * (1 - near(ms)), y: (ms) => 420 * (1 - near(ms)), scaleX: near, scaleY: near });
+
+    // -------------------------------------------------------------------------
+    // What lies in front hides what lies behind.
+    // -------------------------------------------------------------------------
+    const node = (name) => stage.frames?.get?.(name)?.outer;
+    const own = (name) => [...(stage.frames?.get?.(name)?.inner.children ?? [])].filter((child) => !child.hasAttribute("data-actor"));
+    const copies = (shape, polygons) => polygons.filter((polygon) => polygon.getAttribute("points") === shape.join(" "));
+    const still = [[0, 0], {}];
+    const reach = [HIPS, hips, [], [SPINE, chest, [], [...still, [ARM_OCCLUDER, HAND_OCCLUDER]]]];
+    const front = behind(stage, ctx, Object.values(stage.layers ?? {}).slice(0, 2), [...still, [LEGS_OCCLUDER]], reach, [NOTE_PIN, note, [NOTE_OCCLUDER]]);
+    if (node("person-chest")) {
+      front.push(...behind(stage, ctx, [node("sticky-note")], reach));
+      behind(stage, ctx, own("person-legs"), [HIPS, hips, [TORSO_HEM_OCCLUDER]]);
+      const cuffs = behind(stage, ctx, [node("person-back-shoe")], [...still, [BACK_CUFF_OCCLUDER]]);
+      bend(stage, ctx, null, stance, [...cuffs, ...copies(LEGS_OCCLUDER, front)]);
+      behind(stage, ctx, own("person-torso"), [SPINE, chest, [], [WRIST, list, [CLIPBOARD_OCCLUDER, CLIP_HAND_OCCLUDER]]]);
+      behind(stage, ctx, [node("reaching-arm")], [...still, [TORSO_BODY_OCCLUDER]]);
     }
-    const uncovered = keys([[0, 0], [15, 0], [110, 1], [DURATION - 260, 1], [DURATION - 120, 0]], "out");
-    for (const name of ["calendar-border-right", "calendar-inner-right", "calendar-grid-col23", "note-corner-complete"]) {
-      animateExtraOpacity(ctx, name, uncovered, DURATION);
-    }
+    bend(stage, ctx, "person-legs", stance);
+    bend(stage, ctx, "person-torso", ribs);
+    bend(stage, ctx, "reaching-arm", arm, [...copies(ARM_OCCLUDER, front), ...copies(HAND_OCCLUDER, front)]);
+    bend(stage, ctx, "sticky-note", peel, [...copies(NOTE_OCCLUDER, front), stage.layers && ctx.extra("note-corner-complete")]);
   },
 };

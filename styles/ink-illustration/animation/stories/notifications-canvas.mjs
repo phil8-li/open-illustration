@@ -1,18 +1,16 @@
-import {
-  keys,
-  loopArc,
-  loopBeat,
-  shortestAngleDeg,
-  xformPt,
-} from "../../../../animation/engine/physics.mjs";
+import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { blink, eyeDart, followChain, mountContactShadow, particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, loopArc, loopPendulum, shortestAngleDeg, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
+import { createUserSpaceMask, wrapPivot } from "../../../../animation/engine/svg-rig.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const DURATION = 5000;
-let ncMaskUid = 0;
 
 // Skeletal joint coordinates (exact SVG viewBox space):
 const PERSON_ANKLES = [260, 903];
 const PERSON_WAIST = [204, 558];
+// The lean turns around the middle of the hem: the back stretches and the front folds.
+const PERSON_SPINE = [285, 555];
 const PERSON_NECK = [290, 306];
 const LEFT_SHOULDER = [242, 372];
 const CARD_CUFF = [258, 433];
@@ -21,6 +19,7 @@ const RIGHT_SHOULDER = [382, 428];
 const POINTING_WRIST = [507, 436];
 const POINTING_TIP = [599, 432];
 const EYE_PIVOT = [347, 244];
+const BELL_FOOT = [1004, 604];
 
 // The pointing sleeve and the pointing hand, each inside its outline. They hide the folio behind them.
 const POINTING_ARM_OCCLUDER = [
@@ -54,6 +53,8 @@ const POINTING_HAND_OCCLUDER = [
 // The chest, up to the middle of its right side line. The root of the pointing sleeve is hidden in it.
 const CHEST_OCCLUDER = [
   [300, 330],
+  [378, 330],
+  [380, 372],
   [364, 418],
   [365, 450],
   [367, 480],
@@ -65,15 +66,7 @@ const CHEST_OCCLUDER = [
 // space, driven by left-arm) so `left-torso-bridge` stays 100% hidden at t=0 (0.00% restΔ) and
 // torso lines never bleed through her swinging forearm sleeve.
 const LEFT_ARM_OCCLUDER = [
-  [156, 445],
-  [164, 492],
-  [186, 509],
-  [214, 504],
-  [244, 486],
-  [264, 466],
-  [250, 412],
-  [220, 422],
-  [180, 436],
+  [244, 320], [206, 346], [178, 386], [160, 430], [159, 470], [168, 494], [186, 508], [214, 503], [244, 486], [266, 466], [256, 412], [240, 404], [240, 360],
 ];
 
 // Opaque interior silhouette strictly inside the gripping hand + held update card (in left-arm ->
@@ -92,6 +85,11 @@ const CARD_AND_HAND_OCCLUDER = [
   [262, 446],
 ];
 
+// The root of the pointing sleeve, right of the side of the chest. It hides the end of the shoulder line of the sweater.
+const SLEEVE_ROOT_OCCLUDER = [
+  [386, 352], [421, 393], [440, 404], [424, 466], [386, 454], [384, 400],
+];
+
 // Opaque interior silhouette strictly inside the lower sweater hem (above the waist cut line at
 // t=0 so 0.00% restΔ), masking any upper trouser ink behind her dipping sweater hem during lean.
 const SWEATER_HEM_OCCLUDER = [
@@ -103,200 +101,51 @@ const SWEATER_HEM_OCCLUDER = [
   [202, 559],
 ];
 
-function createMaskPivot(doc, pivot) {
-  const [px, py] = pivot;
-  const outer = doc.createElementNS(SVG_NS, "g");
-  outer.setAttribute("transform", `translate(${px}, ${py})`);
-  const mover = doc.createElementNS(SVG_NS, "g");
-  if (mover?.style) mover.style.transformOrigin = "0px 0px";
-  const inner = doc.createElementNS(SVG_NS, "g");
-  inner.setAttribute("transform", `translate(${-px}, ${-py})`);
-  mover.append(inner);
-  outer.append(mover);
-  return { outer, mover, inner };
-}
+// The bell, up to the middle of its outline. The sound rings come out from behind it.
+const BELL_OCCLUDER = [
+  [997, 540], [990, 526], [1004, 519], [1016, 526], [1011, 540], [1036, 556], [1044, 580], [1050, 600], [1004, 612], [956, 600], [962, 580], [972, 556],
+];
 
-function makeMaskPoly(doc, polygon) {
-  const poly = doc.createElementNS(SVG_NS, "polygon");
-  poly.setAttribute("points", polygon.map(([x, y]) => `${x},${y}`).join(" "));
-  poly.setAttribute("fill", "#000000");
-  return poly;
-}
+const boxOf = (text) => {
+  const box = [1e9, 1e9, -1e9, -1e9];
+  text.match(/-?\d*\.?\d+/g).forEach((n, i) => {
+    box[i & 1] = Math.min(box[i & 1], n);
+    box[2 + (i & 1)] = Math.max(box[2 + (i & 1)], n);
+  });
+  return box;
+};
+const cutOf = (stage, holder) => stage.svg.querySelector(`[id="${holder.getAttribute("clip-path").slice(5, -1)}"] polygon`).getAttribute("points");
 
-function createMaskMover(doc, pivot, polygon) {
-  const node = createMaskPivot(doc, pivot);
-  node.inner.append(makeMaskPoly(doc, polygon));
-  return node;
-}
-
-function createNestedMaskPair(doc, parentPivot, childPivot, childPolygon, parentPolygon = null) {
-  const parent = createMaskPivot(doc, parentPivot);
-  if (parentPolygon) parent.inner.append(makeMaskPoly(doc, parentPolygon));
-  const child = createMaskMover(doc, childPivot, childPolygon);
-  parent.inner.append(child.outer);
-  return {
-    outer: parent.outer,
-    parentMover: parent.mover,
-    childMover: child.mover,
-    childInner: child.inner,
-  };
-}
-
-/** Torso, pointing sleeve and pointing hand as one chain, as in the rig. */
-function createPointingChain(doc) {
-  const chain = createNestedMaskPair(doc, PERSON_WAIST, RIGHT_SHOULDER, POINTING_ARM_OCCLUDER);
-  const hand = createMaskMover(doc, POINTING_WRIST, POINTING_HAND_OCCLUDER);
-  chain.childInner.append(hand.outer);
-  return { ...chain, handMover: hand.mover };
-}
-
-/**
- * Mount theme-neutral (#000000 holes on #ffffff) SVG masks:
- * - `base` and `back`: the folio and the desk behind the pointing sleeve and hand
- * - the torso, the pointing sleeve and the torso bridges: behind the bent left arm and the update card
- * - the root of the pointing sleeve: inside the chest
- * - `person-lower`: behind the hem of the sweater
- * Guarded for Node dry-runs.
- */
-function mountNotificationsOccluders(stage, ctx) {
-  const doc = stage.svg?.ownerDocument;
-  const defs = stage.svg?.querySelector?.("defs");
-  const backLayer = stage.svg?.querySelector?.('[data-layer-order="back"]');
-  const midLayer = stage.svg?.querySelector?.('[data-layer-order="base"]');
-  if (!doc || !defs || !backLayer || !midLayer) return null;
-
-  const uid = ++ncMaskUid;
-  const W = String(stage.width ?? 1448);
-  const H = String(stage.height ?? 1086);
-
-  function makeMask(id) {
-    const mask = doc.createElementNS(SVG_NS, "mask");
-    mask.setAttribute("id", id);
-    mask.setAttribute("maskUnits", "userSpaceOnUse");
-    mask.setAttribute("x", "0");
-    mask.setAttribute("y", "0");
-    mask.setAttribute("width", W);
-    mask.setAttribute("height", H);
-    const bg = doc.createElementNS(SVG_NS, "rect");
-    bg.setAttribute("x", "0");
-    bg.setAttribute("y", "0");
-    bg.setAttribute("width", W);
-    bg.setAttribute("height", H);
-    bg.setAttribute("fill", "#ffffff");
-    mask.append(bg);
-    return mask;
+/** Black shapes that go along with the joints: `[pivot, tracks, polygons, ...children]`. */
+function solid(ctx, doc, [pivot, tracks, polygons, ...children]) {
+  const { outer, mover, inner } = wrapPivot("solid", pivot, [], doc);
+  for (const polygon of polygons) {
+    const node = doc.createElementNS(SVG_NS, "polygon");
+    node.setAttribute("points", polygon.join(" "));
+    node.setAttribute("fill", "#000000");
+    inner.append(node);
   }
+  inner.append(...children.map((child) => solid(ctx, doc, child)));
+  move(ctx, mover, tracks);
+  return outer;
+}
 
-  // 1. The folio, the desk and the folio bridges behind the pointing sleeve and hand.
-  const midMaskId = `oi-nc-mid-occ-${uid}`;
-  const midMask = makeMask(midMaskId);
-  const midChain = createPointingChain(doc);
-  midMask.append(midChain.outer);
-  defs.append(midMask);
-  midLayer.setAttribute("mask", `url(#${midMaskId})`);
-
-  // 2. The same for the back layer.
-  const backMaskId = `oi-nc-back-occ-${uid}`;
-  const backMask = makeMask(backMaskId);
-  const backChain = createPointingChain(doc);
-  backMask.append(backChain.outer);
-  defs.append(backMask);
-  backLayer.setAttribute("mask", `url(#${backMaskId})`);
-
-  // 3. Left-arm + held-card mask inside `person-upper` local space: masks person-upper's own torso,
-  //    pointing-arm, and hidden torso/shoulder bridges without touching person-head or left-arm.
-  const cardMaskId = `oi-nc-card-occ-${uid}`;
-  const cardMask = makeMask(cardMaskId);
-  const leftCardOcc = createNestedMaskPair(
-    doc,
-    LEFT_SHOULDER,
-    CARD_CUFF,
-    CARD_AND_HAND_OCCLUDER,
-    LEFT_ARM_OCCLUDER
-  );
-  cardMask.append(leftCardOcc.outer);
-  defs.append(cardMask);
-
-  const chestMaskId = `oi-nc-chest-occ-${uid}`;
-  const chestMask = makeMask(chestMaskId);
-  chestMask.append(makeMaskPoly(doc, CHEST_OCCLUDER));
-  defs.append(chestMask);
-
-  const cardMaskedNodes = [];
-  let pointingWrap = null;
-  let pointingOuter = null;
-  const personUpperMover =
-    stage.actors?.get?.("person-upper") ??
-    stage.svg?.querySelector?.('[data-mover="person-upper"]');
-  const personUpperInner = personUpperMover?.firstElementChild;
-  if (personUpperInner?.children) {
-    for (const child of [...personUpperInner.children]) {
-      const actorName = child.getAttribute?.("data-actor");
-      if (actorName === "person-head" || actorName === "left-arm" || actorName === "held-card-arm") {
-        continue;
-      }
-      if (actorName === "pointing-arm") {
-        // Wrap pointing-arm outer (which has translate(RIGHT_SHOULDER)) in an unshifted group so
-        // cardMask applies in exact person-upper viewBox coordinates.
-        pointingOuter = child;
-        pointingWrap = doc.createElementNS(SVG_NS, "g");
-        pointingWrap.setAttribute("mask", `url(#${cardMaskId})`);
-        personUpperInner.insertBefore(pointingWrap, child);
-        const chestWrap = doc.createElementNS(SVG_NS, "g");
-        chestWrap.setAttribute("mask", `url(#${chestMaskId})`);
-        pointingWrap.append(chestWrap);
-        chestWrap.append(child);
-        continue;
-      }
-      child.setAttribute("mask", `url(#${cardMaskId})`);
-      cardMaskedNodes.push(child);
-    }
+/** Hide `nodes`, which are neighbours, where the solids are, in light and in dark. Returns the polygons. */
+function behind(stage, ctx, nodes, ...solids) {
+  const made = createUserSpaceMask(stage);
+  if (!made || !nodes.length) return [];
+  made.mask.append(...solids.map((tree) => solid(ctx, made.doc, tree)));
+  const holder = made.doc.createElementNS(SVG_NS, "g");
+  holder.setAttribute("mask", `url(#${made.id})`);
+  nodes[0].parentNode.insertBefore(holder, nodes[0]);
+  holder.append(...nodes);
+  // A mask costs what it covers, so it covers only the cuts that it hides, with room to move.
+  const cuts = [...holder.querySelectorAll("[clip-path]")].map((node) => cutOf(stage, node));
+  if (cuts.length && !holder.querySelector('[data-actor="base"]')) {
+    const [x0, y0, x1, y1] = boxOf(cuts.join(" "));
+    Object.entries({ x: x0 - 160, y: y0 - 160, width: x1 - x0 + 320, height: y1 - y0 + 320 }).forEach(([name, value]) => made.mask.setAttribute(name, value));
   }
-
-  // 4. Waist mask over `person-lower`: hides upper trouser ink behind the dipping sweater hem.
-  const waistMaskId = `oi-nc-waist-occ-${uid}`;
-  const waistMask = makeMask(waistMaskId);
-  const waistOcc = createMaskMover(doc, PERSON_WAIST, SWEATER_HEM_OCCLUDER);
-  waistMask.append(waistOcc.outer);
-  defs.append(waistMask);
-
-  let lowerWrap = null;
-  const lowerOuter = stage.svg?.querySelector?.('[data-actor="person-lower"]');
-  if (lowerOuter?.parentNode) {
-    lowerWrap = doc.createElementNS(SVG_NS, "g");
-    lowerWrap.setAttribute("mask", `url(#${waistMaskId})`);
-    lowerOuter.parentNode.insertBefore(lowerWrap, lowerOuter);
-    lowerWrap.append(lowerOuter);
-  }
-
-  if (Array.isArray(ctx.cleanups)) {
-    ctx.cleanups.push(() => {
-      midLayer.removeAttribute("mask");
-      backLayer.removeAttribute("mask");
-      for (const n of cardMaskedNodes) n.removeAttribute("mask");
-      if (pointingWrap?.parentNode && pointingOuter) {
-        pointingWrap.parentNode.insertBefore(pointingOuter, pointingWrap);
-        pointingWrap.remove();
-      }
-      if (lowerWrap?.parentNode && lowerOuter) {
-        lowerWrap.parentNode.insertBefore(lowerOuter, lowerWrap);
-        lowerWrap.remove();
-      }
-      midMask.remove();
-      backMask.remove();
-      cardMask.remove();
-      chestMask.remove();
-      waistMask.remove();
-    });
-  }
-
-  return {
-    torsoMovers: [midChain.parentMover, backChain.parentMover, waistOcc.mover],
-    pointingMovers: [midChain.childMover, backChain.childMover],
-    handMovers: [midChain.handMover, backChain.handMover],
-    leftArmMover: leftCardOcc.parentMover,
-    cardMover: leftCardOcc.childMover,
-  };
+  return [...made.mask.querySelectorAll("polygon")];
 }
 
 /** Move every edge of a polygon out by `by`. */
@@ -320,15 +169,26 @@ function grown(polygon, by) {
 const withOverlap = (cuts) =>
   cuts.map((cut) => (cut.polygon ? { ...cut, polygon: grown(cut.polygon, 0.6), baseExcludePolygon: cut.baseExcludePolygon ?? cut.polygon } : cut));
 
-/** The strokes that bridge the joints show only while the joints move. At rest, only the drawn ink is there. */
-function showBridgesInMotion(stage, ctx) {
+/** Each cut carries its whole island. Keep only the lines near the cut, so there is less to bend and to paint. */
+function trimCuts(stage) {
+  const lines = new Map();
   for (const { inner } of stage.frames?.values?.() ?? []) {
-    for (const node of inner?.children ?? []) {
-      if (!node.getAttribute("stroke") || node.style.opacity) continue;
-      const frames = [[0, 0], [90, 1], [DURATION - 90, 1], [DURATION, 0]].map(([at, opacity]) => ({ offset: at / DURATION, opacity }));
-      ctx.waapi(node, frames, { duration: DURATION, easing: "linear", fill: "forwards" });
+    for (const holder of inner.children) {
+      if (!holder.hasAttribute("clip-path")) continue;
+      const [x0, y0, x1, y1] = boxOf(cutOf(stage, holder));
+      const path = holder.firstChild;
+      const d = path.getAttribute("d");
+      if (!lines.has(d)) lines.set(d, d.split(/(?=M )/).map((text) => [text, boxOf(text)]));
+      path.setAttribute("d", lines.get(d).filter(([, b]) => b[0] < x1 + 60 && b[2] > x0 - 60 && b[1] < y1 + 60 && b[3] > y0 - 60).map(([text]) => text).join(""));
     }
   }
+}
+
+/** Several parts ask for the same pose in one frame. */
+function once(solve) {
+  let at;
+  let pose;
+  return (ms) => (ms === at ? pose : ((at = ms), (pose = solve(ms))));
 }
 
 export default {
@@ -339,28 +199,28 @@ export default {
   title: "From update to understanding",
   src: "artwork/notifications-canvas-v2.svg",
   format: "canvas",
-  rung: 1,
+  rung: 2,
   rungWhy:
-    "Act with what is already drawn (L-31): one jointed reader, the update card and the open folio are enough. The finger finds the detail, the look crosses to the notes and back to the card, and the pinned check on the wall answers. The bell and the inbox stay still, because nobody touches them.",
+    "The drawn reader, card, folio and bell do all the acting. A few extra ink marks carry what a still drawing cannot show: two sound rings that wake the scene, dry speed lines behind the thrown finger, and floor strokes under the feet that take the weight. They are gone at both ends of the loop.",
   means:
-    "A reader glances up at the pinned check, lifts the update card to read it, then leans over the open folio and points under the circle and along to the triangle. The look crosses to the clipped notes and back to the card, and a satisfied nod follows. The card returns to the chest and the hand comes home on a low, relaxed arc.",
+    "The desk bell rings. A reader looks up, pulls the update card close to the face and sinks back on the heels, then folds deep over the open folio and throws a finger at the circle. The finger follows the circle, stops, and jumps to the triangle. The answer lands: the reader springs upright with the finger still out, holds the card up to compare, and nods. The hand comes home on a low arc and the card settles against the chest.",
   says:
-    "The reader lifts the update card, leans in to trace the circle and the triangle in the folio, checks the card once more and nods: now the message makes sense.",
+    "The bell rings, the reader checks the card, folds over the folio to trace the circle and the triangle, springs upright as it clicks, compares the card once more and nods.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
   reducedMotion:
-    "Static SVG fallback with no transforms; the standing person, update card, open two-page folio, desk bell, inbox tray, and wall-pinned checkmark summary remain legible with motion off.",
+    "Static SVG fallback with no transforms; the standing reader, update card, open folio, desk bell, inbox tray and pinned check stay legible with motion off.",
   beats: [
-    { at: 0, label: "The reader holds the update card and points at the open folio" },
-    { at: 480, label: "Anticipation: a glance up at the pinned check while the finger draws back and the card rises" },
-    { at: 1240, label: "The card turns to the face, and the weight moves forward over the planted feet" },
-    { at: 1760, label: "The finger lands under the circle and glides along to the triangle" },
-    { at: 2480, label: "The finger rests at the detail while the look crosses the folio to the clipped notes" },
-    { at: 2840, label: "Double take: back to the card, up to the check, and a clear nod" },
-    { at: 3860, label: "The card settles against the chest and the hand comes home on a low arc" },
-    { at: 5000, label: "Card, finger and eye are back at the drawn pose" },
+    { at: 0, label: "Ding: the desk bell rocks on its foot and the eye darts towards it" },
+    { at: 700, label: "The reader pulls the update card close and sinks back on the heels to read it" },
+    { at: 1300, label: "Of course, the folio: the whole body folds forward behind one thrown finger" },
+    { at: 1900, label: "The finger follows the circle, stops, then jumps to the triangle and taps twice" },
+    { at: 2960, label: "It clicks: the reader springs upright, chin up, with the finger still pointing" },
+    { at: 3300, label: "Double check: the card comes up to the eye while the arm drops away" },
+    { at: 3780, label: "A blink and one clear nod, and the pinned check on the wall agrees" },
+    { at: 4400, label: "The card settles against the chest and the finger is back on the folio" },
   ],
   rig: {
     actors: [
@@ -381,6 +241,12 @@ export default {
         layer: "front",
       },
       {
+        name: "bell-ticks",
+        islands: [15, 17],
+        pivot: [1056, 498],
+        layer: "front",
+      },
+      {
         // Subtle graphic confirmation ticks beside the stationary wall-pinned checkmark sheet.
         name: "wall-ticks",
         islands: [16, 22],
@@ -389,6 +255,20 @@ export default {
       },
     ],
     cuts: withOverlap([
+      {
+        // The dome and the button of the bell. The cut runs through the black foot, which stays.
+        name: "bell-dome",
+        fromIsland: 0,
+        polygon: [
+          [966, 512], [1044, 512], [1046, 572], [1050, 590], [1054, 600], [1040, 607], [1004, 610], [968, 607], [955, 600], [959, 588], [964, 572],
+        ],
+        baseExcludePolygon: [
+          [966, 512], [1044, 512], [1046, 572], [1050, 590], [1052, 598], [1004, 602], [957, 598], [959, 588], [964, 572],
+        ],
+        includeIslands: [40, 44],
+        pivot: BELL_FOOT,
+        layer: "front",
+      },
       {
         // Standing person's lower body / trousers carved cleanly between the waist hem and both
         // planted ankle lines (y=903). Pivoting `skewX` at y=903 shifts her hips cleanly forward
@@ -420,11 +300,7 @@ export default {
           [120, 903],
         ],
         attachPaths: [
-          // Rest-hidden ankle & waist overlaps tucked strictly inside existing dark ink strokes.
-          { d: "M 151 899 L 148 906", strokeWidth: 6.2, strokeLinecap: "round" },
-          { d: "M 200 899 L 201 906", strokeWidth: 6.2, strokeLinecap: "round" },
-          { d: "M 311 899 L 311 907", strokeWidth: 6.2, strokeLinecap: "round" },
-          { d: "M 360 898 L 361 906", strokeWidth: 6.2, strokeLinecap: "round" },
+          // The side lines run on inside the hem of the sweater.
           { d: "M 204 582 L 209 552", strokeWidth: 9, strokeLinecap: "round" },
           { d: "M 361 582 L 358 546", strokeWidth: 8.6, strokeLinecap: "round" },
         ],
@@ -454,8 +330,8 @@ export default {
           [255, 436],
           [268, 463],
           [326, 446],
-          [333, 437],
-          [368, 434],
+          [333, 431.6],
+          [368, 432.4],
           [368, 462],
           [377, 544],
           [374, 552],
@@ -469,9 +345,11 @@ export default {
           [201, 569],
           [192, 567],
           [184, 562],
-          [193, 514],
-          [232, 498],
-          [273, 468],
+          [193, 516],
+          [204, 513],
+          [228, 503.5],
+          [252, 489],
+          [276, 473],
           [268, 463],
           [255, 436],
           [251, 405],
@@ -492,16 +370,24 @@ export default {
         layer: "front",
       },
       {
+        // The rigid frame of the ribs. The head and both arms ride on it, and the sweater bends towards it.
+        name: "person-chest",
+        fromIsland: null,
+        parent: "person-upper",
+        pivot: PERSON_SPINE,
+        layer: "front",
+      },
+      {
         // Articulated pointing right arm + hand (mounted to `person-upper`, pivoting at right
         // shoulder [382, 428]) so her pointing finger stays leveled on the folio diagram during
         // her forward lean instead of plunging rigidly downward with the torso.
         name: "pointing-arm",
         fromIsland: 0,
-        parent: "person-upper",
+        parent: "person-chest",
         polygon: [
-          [368, 434],
-          [405, 439],
-          [416, 384],
+          [368, 432.4],
+          [408, 434.8],
+          [419, 385],
           [420, 378],
           [432, 382],
           [506, 400],
@@ -579,7 +465,7 @@ export default {
         // Skeletal child head mounted on `person-upper`, pivoting cleanly at her neck [290, 306].
         name: "person-head",
         fromIsland: 0,
-        parent: "person-upper",
+        parent: "person-chest",
         polygon: [
           [200, 150],
           [385, 150],
@@ -613,7 +499,7 @@ export default {
         // sweep boldly forward along a graceful circular arc with zero shoulder kink.
         name: "left-arm",
         fromIsland: 0,
-        parent: "person-upper",
+        parent: "person-chest",
         polygon: [
           [140, 305],
           [236, 302],
@@ -622,9 +508,11 @@ export default {
           [251, 405],
           [255, 436],
           [268, 463],
-          [273, 468],
-          [232, 498],
-          [193, 514],
+          [276, 473],
+          [252, 489],
+          [228, 503.5],
+          [204, 513],
+          [193, 516],
           [140, 520],
         ],
         baseExcludePolygon: [
@@ -635,15 +523,21 @@ export default {
           [251, 405],
           [255, 436],
           [268, 463],
-          [273, 468],
-          [232, 498],
-          [193, 514],
+          [276, 473],
+          [252, 489],
+          [228, 503.5],
+          [204, 513],
+          [193, 516],
           [138, 520],
         ],
-        attachPaths: [
-          // Rest-hidden outer shoulder overlap tucked strictly inside the dark shoulder stroke.
-          { d: "M 229 311 Q 239 307.4 249 305.4", strokeWidth: 8, strokeLinecap: "round" },
-        ],
+        pivot: LEFT_SHOULDER,
+        layer: "front",
+      },
+      {
+        // The rigid frame of the left forearm. The sleeve bends towards it from the shoulder down.
+        name: "left-reach",
+        fromIsland: null,
+        parent: "person-chest",
         pivot: LEFT_SHOULDER,
         layer: "front",
       },
@@ -653,7 +547,7 @@ export default {
         // through so the card traces a bold curved arc forward toward the open folio.
         name: "held-card-arm",
         fromIsland: 0,
-        parent: "left-arm",
+        parent: "left-reach",
         polygon: [
           [251, 405],
           [292, 378],
@@ -661,9 +555,9 @@ export default {
           [372, 326],
           [446, 326],
           [420, 384],
-          [405, 439],
-          [362, 435],
-          [333, 437],
+          [404, 434.2],
+          [362, 431.8],
+          [333, 431],
           [326, 446],
           [268, 463],
           [255, 436],
@@ -686,7 +580,7 @@ export default {
         attachPaths: [
           // Rest-hidden top & bottom sleeve overlaps tucked strictly inside dark cuff/sleeve ink.
           { d: "M 230 421 L 244 414.6 L 256 411", strokeWidth: 8, strokeLinecap: "round" },
-          { d: "M 250 485 L 262 475 L 272 464", strokeWidth: 9, strokeLinecap: "round" },
+          { d: "M 259 477.5 L 271 465", strokeWidth: 8.4, strokeLinecap: "round" },
         ],
         pivot: CARD_CUFF,
         layer: "front",
@@ -698,7 +592,7 @@ export default {
         // at t=0 (masked by POINTING_ARM_OCCLUDER so 0.00% restΔ, revealing cleanly as she leans).
         name: "folio-left-bridge",
         d: "M 577.4 406 L 556.6 484",
-        strokeWidth: 8,
+        strokeWidth: 6.6,
         strokeLinecap: "round",
         pivot: [564, 446],
         layer: "back",
@@ -716,7 +610,7 @@ export default {
         // Smooth convex right-shoulder & vertical torso-side continuations hidden behind the held
         // update card at t=0 (pivot [0, 0] keeps identity coords matching userSpaceOnUse cardMask).
         name: "card-torso-bridge",
-        d: "M 362 326 Q 388 341 402 362 M 361.5 388 L 364.6 436",
+        d: "M 362 326 Q 388 341 405 383 M 358.5 408 L 361.4 440",
         strokeWidth: 7.6,
         strokeLinecap: "round",
         parent: "person-upper",
@@ -727,7 +621,7 @@ export default {
         // Left torso side continuation strictly hidden behind her bent forearm at t=0 (masked by
         // LEFT_ARM_OCCLUDER for 0.00% restΔ, revealing cleanly as her left elbow swings forward).
         name: "left-torso-bridge",
-        d: "M 194 508 Q 199 480 208 448",
+        d: "M 196 526 Q 199.5 492 208 462",
         strokeWidth: 8.0,
         strokeLinecap: "round",
         parent: "person-upper",
@@ -737,117 +631,114 @@ export default {
     ],
   },
   animate(stage, ctx) {
-    showBridgesInMotion(stage, ctx);
-
-    const D = this.duration;
-    // Poses at the extremes, with a C2 ease between them, so no part stops on the way.
-    const pose = (points) => keys(points, "cinematic");
+    restUncut(stage, ctx);
+    trimCuts(stage);
 
     // -------------------------------------------------------------------------
-    // Weight: back a little, then forward over both planted soles, and home with a small settle.
+    // The bell calls: the dome rocks on its foot, and the sound opens in rings.
     // -------------------------------------------------------------------------
-    const reach = pose([[0, 0], [500, -0.26], [1960, 1], [2500, 1.04], [3080, 0.72], [3920, -0.16], [4780, 0]]);
-    const hipSkew = (ms) => -5.2 * reach(ms);
-    const hipDrop = (ms) => 3 * Math.max(0, reach(ms));
-    ctx.track("person-lower", { y: hipDrop, skewX: hipSkew }, D);
-    const waistHeight = PERSON_WAIST[1] - PERSON_ANKLES[1];
-    const personUpperTrack = {
-      x: (ms) => waistHeight * Math.tan((hipSkew(ms) * Math.PI) / 180),
-      y: hipDrop,
-      rotate: pose([[0, 0], [560, -2], [2020, 7.4], [2540, 7.8], [3140, 4.6], [3980, -1.5], [4840, 0]]),
-    };
-    ctx.track("person-upper", personUpperTrack, D);
+    move(ctx, "bell-dome", { rotate: (ms) => loopPendulum(ms, { peak: 6, period: 170, decay: 0.72, at: 40, dur: 1100 }) });
+    const ring = loopArc(12, -12, { bow: -3, at: 60, out: 240, hold: 260, back: 900 });
+    move(ctx, "bell-ticks", ring);
+    const rings = !stage.layers ? [] : particles(stage, ctx, { preset: "chime", origin: [1004, 580], spread: [0, 0], count: 3, birth: 20, life: 720, seed: 5 });
 
     // -------------------------------------------------------------------------
-    // The card: up to be read, aside for the folio, up again for the double take, then hugged to the chest.
+    // Weight: up to listen, down into the heels, a full fold over the folio, and a quick recoil.
     // -------------------------------------------------------------------------
-    const leftArmTrack = {
-      rotate: pose([[0, 0], [520, -4], [1240, -12], [2080, -5], [2860, -12.5], [3160, -12.5], [3900, 3], [4560, 0]]),
-    };
-    ctx.track("left-arm", leftArmTrack, D);
-    // The wrist is 90 ms behind the elbow.
-    const heldCardTrack = {
-      rotate: pose([[0, 0], [610, -3], [1330, 5.5], [2180, -1.5], [2950, 6], [3250, 5], [3990, -3], [4640, 0]]),
-    };
-    ctx.track("held-card-arm", heldCardTrack, D);
+    const hipX = flow([[0, 0], [460, 3], [1180, -15], [1720, 13], [2760, 18], [3180, -6], [3700, -4], [4300, 1.5], [4760, 0]]);
+    const hipY = flow([[0, 0], [460, -2], [1180, 11], [1480, 3], [1820, 10], [2760, 13], [3140, -3], [3640, 2], [4200, 0]]);
+    const knee = flow([[0, 0], [460, -3], [1180, 13], [1500, 5], [1840, 15], [2760, 18], [3140, -3], [3640, 3], [4300, 0]]);
+    const lean = flow([[0, 0], [440, -3], [1180, -6.5], [1740, 18], [2100, 19.5], [2780, 21], [2900, 21], [3200, -4], [3420, -5], [3960, 2], [4640, 0]]);
+    const legs = (y) => clamp01((897 - y) / 330);
+    bend(stage, ctx, "person-lower", [
+      { amount: hipX, shape: (_x, y) => [legs(y), 0] },
+      { amount: hipY, shape: (_x, y) => [0, legs(y)] },
+      { amount: knee, shape: (_x, y) => [Math.sin(Math.PI * legs(y)), 0] },
+    ]);
+    const upper = { x: hipX, y: hipY };
+    const chest = { rotate: lean };
+    move(ctx, "person-upper", upper);
+    move(ctx, "person-chest", chest);
 
     // -------------------------------------------------------------------------
-    // The pointing finger follows a path on the folio, and the arm is solved from the shoulder to it.
+    // The card: up to the face, aside for the folio, up again to compare, then hugged to the chest.
     // -------------------------------------------------------------------------
-    const fingertip = {
-      x: pose([[0, 0], [500, -13], [1640, 48], [1840, 50], [2280, 71], [2900, 71], [3900, -7], [4720, 0]]),
-      y: pose([[0, 0], [560, -5], [1200, 9], [1660, 18], [2000, 21], [2300, 14], [2900, 15], [3560, 40], [4160, 11], [4720, 0]]),
+    const leftArm = { rotate: flow([[0, 0], [420, 3], [1160, -25], [1420, -22], [1900, 3], [2860, 2], [3320, -24], [3860, -21], [4320, 4], [4800, 0]]) };
+    const heldCard = { rotate: flow([[0, 0], [500, 3], [1240, 11], [1500, 8], [2000, -7], [2900, -5], [3400, 10], [3900, 8], [4400, -4], [4860, 0]]) };
+    move(ctx, "left-reach", leftArm);
+    const upperSleeve = carried(LEFT_SHOULDER, leftArm, (_x, y) => smooth((y - 306) / 105));
+    move(ctx, "held-card-arm", heldCard);
+    // The end of the sleeve goes along with the wrist.
+    bend(stage, ctx, "left-arm", [...upperSleeve, ...carried(CARD_CUFF, heldCard, (x, y) => smooth(1.25 - Math.hypot(x - 262, y - 440) / 60))]);
+    const [flutter] = followChain((ms) => leftArm.rotate(ms) + heldCard.rotate(ms) + lean(ms), { joints: 1, lag: 30, freq: 3, zeta: 0.3, duration: DURATION });
+    const paper = { amount: flutter, shape: (x, y) => { const far = smooth((Math.hypot(x - 325, y - 420) - 34) / 90); return [-0.35 * far, 0.8 * far]; } };
+
+    // -------------------------------------------------------------------------
+    // The finger: withdrawn, thrown at the circle, around it, a stop, then straight to the triangle.
+    // -------------------------------------------------------------------------
+    const finger = {
+      x: flow([[0, 0], [420, -6], [1220, -34], [1680, 24], [1900, 44], [2080, 60], [2300, 60], [2440, 80], [2660, 92], [3080, 90], [3700, 8], [4060, -10], [4700, 0]]),
+      y: flow([[0, 0], [420, -6], [1220, 14], [1680, 14], [1900, 26], [2080, 16], [2300, 16], [2440, 8], [2660, 18], [3080, 18], [3560, 48], [4060, 14], [4700, 0]]),
     };
-    const armAt = (ms) => {
-      const lean = [personUpperTrack.x(ms), personUpperTrack.y(ms), personUpperTrack.rotate(ms)];
-      const shoulder = xformPt(RIGHT_SHOULDER, PERSON_WAIST, ...lean);
-      const target = [POINTING_TIP[0] + fingertip.x(ms), POINTING_TIP[1] + fingertip.y(ms)];
-      const at = ([ax, ay], [bx, by]) => ({
-        far: Math.hypot(bx - ax, by - ay),
-        deg: (Math.atan2(by - ay, bx - ax) * 180) / Math.PI,
-      });
-      const rest = at(RIGHT_SHOULDER, POINTING_TIP);
-      const now = at(shoulder, target);
+    const armAt = once((ms) => {
+      const shoulder = xformPt(RIGHT_SHOULDER, PERSON_SPINE, hipX(ms), hipY(ms), lean(ms));
+      const line = ([ax, ay], [bx, by]) => [Math.hypot(bx - ax, by - ay), (Math.atan2(by - ay, bx - ax) * 180) / Math.PI];
+      const [restFar, restDeg] = line(RIGHT_SHOULDER, POINTING_TIP);
+      const [far, deg] = line(shoulder, [POINTING_TIP[0] + finger.x(ms), POINTING_TIP[1] + finger.y(ms)]);
       // What the lean does not reach, the shoulder gives: it slides out from behind the card.
-      const slide = Math.max(-16, Math.min(15, now.far - rest.far));
-      const along = ((now.deg - lean[2]) * Math.PI) / 180;
-      return { x: slide * Math.cos(along), y: slide * Math.sin(along), rotate: shortestAngleDeg(rest.deg, now.deg) - lean[2] };
-    };
-    const pointingArmTrack = {
-      x: (ms) => armAt(ms).x,
-      y: (ms) => armAt(ms).y,
-      rotate: (ms) => armAt(ms).rotate,
-    };
-    ctx.track("pointing-arm", pointingArmTrack, D);
-    // The wrist cocks before the reach, drops on the detail with two small taps, and trails on the way home.
-    const pointingHandTrack = {
-      rotate: pose([[0, 0], [520, -7], [1500, 5], [1960, -3], [2320, 2.5], [2480, -4], [2640, 3], [2860, 0], [3480, 11], [4120, -4], [4800, 0]]),
-    };
-    ctx.track("pointing-hand", pointingHandTrack, D);
+      const slide = Math.max(-26, Math.min(26, far - restFar));
+      const along = ((deg - lean(ms)) * Math.PI) / 180;
+      return { x: slide * Math.cos(along), y: slide * Math.sin(along), rotate: shortestAngleDeg(restDeg, deg) - lean(ms) };
+    });
+    const pointingArm = { x: (ms) => armAt(ms).x, y: (ms) => armAt(ms).y, rotate: (ms) => armAt(ms).rotate };
+    // The wrist cocks, drops on the detail, taps twice at the triangle, and trails on the way home.
+    const pointingHand = { rotate: flow([[0, 0], [1200, -14], [1560, 9], [1900, -4], [2300, 3], [2440, -7], [2580, 5], [2700, -4], [2820, 3], [3100, 0], [3600, 14], [4140, -6], [4760, 0]]) };
+    move(ctx, "pointing-arm", pointingArm);
+    move(ctx, "pointing-hand", pointingHand);
+    if (stage.layers) smear(stage, ctx, { of: (ms) => [560 + finger.x(ms), 452 + finger.y(ms)], at: 1260, dur: 460, threshold: 0.12, bristles: 3 });
 
     // -------------------------------------------------------------------------
-    // The look: check, card, folio, notes, card, check, nod.
+    // The look: every thought starts in the eye, and the head follows.
     // -------------------------------------------------------------------------
-    ctx.track(
-      "person-head",
-      {
-        rotate: pose([[0, 0], [440, -7], [1200, 7], [1880, 1.5], [2420, -3.5], [2820, 6], [3160, -8.5], [3520, 7.5], [3960, -2], [4840, 0]]),
-      },
-      D
-    );
-    ctx.track(
-      "person-eye",
-      {
-        x: pose([[0, 0], [340, 3.5], [1060, -1], [1740, 4], [2280, 5], [2700, -1.5], [3040, 4.5], [3600, 2], [4500, 0]]),
-        y: pose([[0, 0], [340, -4], [1060, 5.5], [1740, 4], [2280, 2], [2700, 6], [3040, -4.5], [3600, 1], [4500, 0]]),
-        scaleY: (ms) => 1 - loopBeat(ms, { at: 800, out: 80, hold: 24, back: 110, amp: 0.86 }) - loopBeat(ms, { at: 3360, out: 90, hold: 120, back: 140, amp: 0.86 }),
-      },
-      D
-    );
-    const notice = { at: 2560, out: 520, hold: 420, back: 1100 };
-    ctx.track(
-      "person-ticks",
-      {
-        ...loopArc(9, -8, { bow: -4, ...notice }),
-        rotate: (ms) => loopBeat(ms, { at: 60, out: 420, hold: 0, back: 600, amp: -5, easeOut: "cinematic" }) + loopBeat(ms, { ...notice, amp: 6 }),
-      },
-      D
-    );
-    // The pinned check answers the nod.
-    const answer = { at: 3020, out: 480, hold: 220, back: 1040 };
-    ctx.track(
-      "wall-ticks",
-      { ...loopArc(11, -6, { bow: -3, ...answer }), rotate: (ms) => loopBeat(ms, { ...answer, amp: 7 }) },
-      D
-    );
+    const headTurn = flow([[0, 0], [260, 0], [520, -8], [760, -7], [1140, 13], [1400, 11], [1760, 3], [2200, 5], [2420, 0], [2860, 1], [3080, -16], [3260, -15], [3500, 10], [3700, -9], [3920, 9], [4220, -3], [4760, 0]]);
+    move(ctx, "person-head", { rotate: headTurn });
+    // The curls and the free corner of the card arrive late.
+    const [hair] = followChain((ms) => headTurn(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.4, zeta: 0.32, duration: DURATION });
+    bend(stage, ctx, "person-head", [
+      // The neck stays in the collar.
+      ...carried(PERSON_NECK, { rotate: (ms) => -headTurn(ms) }, (_x, y) => smooth((y - 282) / 20)),
+      { amount: hair, shape: (x, y) => [1.5 * smooth((296 - y) / 120) * smooth((350 - x) / 80), -0.5 * smooth((330 - x) / 90) * smooth((296 - y) / 60)] },
+    ]);
+    const eyeInk = stage.frames?.get?.("person-eye")?.inner.firstChild ?? null;
+    eyeDart(ctx, eyeInk, [[120, 7, 3], [860, -4, 7], [1240, 7, 4], [2160, 9, 1], [2960, 6, -6], [3260, -5, 7], [3600, 7, 0], [3980, 0, 0]]);
+    blink(ctx, "person-eye", [300, 1330, 3040, 3800]);
 
-    const occluders = mountNotificationsOccluders(stage, ctx);
-    if (occluders) {
-      for (const m of occluders.torsoMovers) ctx.track(m, personUpperTrack, D);
-      for (const m of occluders.pointingMovers) ctx.track(m, pointingArmTrack, D);
-      for (const m of occluders.handMovers) ctx.track(m, pointingHandTrack, D);
-      ctx.track(occluders.leftArmMover, leftArmTrack, D);
-      ctx.track(occluders.cardMover, heldCardTrack, D);
+    move(ctx, "person-ticks", loopArc(16, -14, { bow: -4, at: 2960, out: 200, hold: 420, back: 900 }));
+    move(ctx, "wall-ticks", loopArc(14, -8, { bow: -3, at: 3720, out: 240, hold: 200, back: 800 }));
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [342, 961], width: 200, travel: (ms) => 0.6 * hipX(ms), strokes: 2 });
+
+    // The camera leans in with the reader. It takes the whole picture along, so nothing comes apart.
+    const near = flow([[0, 1], [1200, 1], [2100, 1.045], [2800, 1.05], [3500, 1.005], [4300, 1], [DURATION, 1]]);
+    move(ctx, stage.layers?.base?.parentNode ?? null, { x: (ms) => 620 * (1 - near(ms)), y: (ms) => 470 * (1 - near(ms)), scaleX: near, scaleY: near });
+
+    // -------------------------------------------------------------------------
+    // What lies in front hides what lies behind.
+    // -------------------------------------------------------------------------
+    const cardShape = [[0, 0], {}, [LEFT_ARM_OCCLUDER], [LEFT_SHOULDER, leftArm, [], [CARD_CUFF, heldCard, [CARD_AND_HAND_OCCLUDER]]]];
+    const copies = (shape, polygons) => polygons.filter((polygon) => polygon.getAttribute("points") === shape.join(" "));
+    const node = (name) => stage.frames?.get?.(name)?.outer;
+    const sweater = [...(stage.frames?.get?.("person-upper")?.inner.children ?? [])].filter((child) => child !== node("person-chest"));
+    behind(stage, ctx, Object.values(stage.layers ?? {}).slice(0, 2), [PERSON_WAIST, upper, [], [PERSON_SPINE, chest, [], [RIGHT_SHOULDER, pointingArm, [POINTING_ARM_OCCLUDER], [POINTING_WRIST, pointingHand, [POINTING_HAND_OCCLUDER]]]]]);
+    const cards = behind(stage, ctx, sweater, [PERSON_SPINE, chest, [], cardShape, [RIGHT_SHOULDER, pointingArm, [SLEEVE_ROOT_OCCLUDER]]]);
+    if (sweater.length) {
+      behind(stage, ctx, rings, [BELL_FOOT, {}, [BELL_OCCLUDER]]);
+      cards.push(...behind(stage, ctx, [node("pointing-arm")], cardShape, [[0, 0], {}, [CHEST_OCCLUDER]]));
+      behind(stage, ctx, [node("person-lower")], [PERSON_WAIST, upper, [SWEATER_HEM_OCCLUDER]]);
     }
+
+    bend(stage, ctx, "held-card-arm", [paper], copies(CARD_AND_HAND_OCCLUDER, cards));
+    bend(stage, ctx, null, upperSleeve, copies(LEFT_ARM_OCCLUDER, cards));
+    const ribs = (x, y) => smooth((562 - 0.1 * (x - 190) - y) / 95);
+    bend(stage, ctx, "person-upper", carried(PERSON_SPINE, chest, ribs), [stage.layers && ctx.extra("card-torso-bridge"), stage.layers && ctx.extra("left-torso-bridge")]);
   },
 };
