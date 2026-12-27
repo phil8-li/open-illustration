@@ -1,6 +1,6 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
-import { clamp01, loopBeat, loopEnvelope, loopPendulum, sum } from "../../../../animation/engine/physics.mjs";
+import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, loopBeat, loopEnvelope } from "../../../../animation/engine/physics.mjs";
 
 const DURATION = 4400;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -42,7 +42,7 @@ function polyStr(pts) {
 
 /**
  * Aligns an actor's wrapPivot outer/inner <g> to the key shaft axis so local x runs straight
- * into the keyhole and local scaleY foreshortens perpendicular to the shaft axis.
+ * into the keyhole without scaling or skewing the hand.
  */
 function alignActorToShaft(mover, pivot, angleDeg) {
   const outer = mover?.parentElement;
@@ -116,11 +116,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Drives a tactile 3-act unlocking performance on existing ink actors with cuff cloth drag, rest-hidden shackle-leg and padlock-wall continuations, plus temporary monochrome spark marks at the latch release and grounded ink contact strokes beneath the journal.",
+    "Drives steady wrist torque on the undeformed hand and key, a crisp damped release on the padlock shackle with rest-hidden leg continuations, and a quiet return while the bound journal stays still.",
   means:
-    "A confident hand tests the engaged skeleton key against a stubborn spring detent, backs off to coil its wrist, drives the key axially through resistance until the latch snaps free with a tiny spark and popping shackle, then recoils in relief before easing smoothly to rest.",
+    "A steady hand seats the skeleton key, applies calm wrist pressure against the padlock detent until the latch releases and the shackle rises cleanly to its stop, then eases both key and shackle back to rest.",
   says:
-    "Hand tests the key against a stubborn detent, coils its wrist into full axial torque, and snaps the padlock latch free with a crisp mechanical spark and popping shackle before settling smoothly back to rest.",
+    "With steady wrist pressure and zero distortion, the hand turns the key until the padlock shackle lifts cleanly to a single damped stop while the journal stays still, then eases home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -130,31 +130,27 @@ export default {
   beats: [
     {
       at: 0,
-      label: "On the threshold — skeleton key engaged, padlock seated on the bound journal at exact rest.",
+      label: "Skeleton key engaged in the padlock over the still bound journal at rest.",
     },
     {
-      at: 520,
-      label: "Tentative test — hand takes up keyway slack and tries a casual twist, meeting stubborn spring resistance.",
+      at: 420,
+      label: "Steady torque — hand guides the key inward and applies measured wrist pressure.",
     },
     {
-      at: 1180,
-      label: "Coil & regroup — shackle compresses along its guide while the wrist winds back into a deep anticipation curve.",
+      at: 1620,
+      label: "Latch release — brass body checks softly and the shackle rises cleanly to its open stop.",
     },
     {
-      at: 1740,
-      label: "Full torque — sleeve cuff bunches behind the forearm as the key bow foreshortens deeply into the cylinder.",
+      at: 2300,
+      label: "Poised open hold — shackle rests cleanly at its stop while wrist tension eases.",
     },
     {
-      at: 1980,
-      label: "SNAP! — latch breaks free with a crisp mechanical spark, rocking the brass body and popping the shackle to its open stop.",
-    },
-    {
-      at: 2820,
-      label: "Relieved recoil — grip loosens as the shackle finishes a metallic rebound and the cuff settles late.",
+      at: 2800,
+      label: "Calm return — shackle and key glide smoothly back to exact rest.",
     },
     {
       at: 4400,
-      label: "Original open-shackle gap, key, cuffed hand, journal, and three release rays restored in exact stillness.",
+      label: "Original padlock, shackle gap, key, hand, and still journal restored.",
     },
   ],
   rig: {
@@ -315,99 +311,47 @@ export default {
     alignActorToShaft(handMover, KEYHOLE_PIVOT, SHAFT_ANGLE_DEG);
     const wallMaskMover = attachWallShaftMask(stage);
 
-    // -------------------------------------------------------------------------
-    // Act I (0..1360 ms): Test keyway play -> hit stubborn detent -> back off & coil.
-    // Act II (1360..2480 ms): Deep axial torque -> explosive 1980 ms SNAP & overshoot.
-    // Act III (2480..4220 ms): Relieved recoil & smooth spring return to exact rest.
-    // -------------------------------------------------------------------------
+    // Steady wrist pressure & axial key engagement (NEVER scale or skew the hand!).
     const keySlide = flow([
       [0, 0],
-      [480, 22],
-      [880, 26],
-      [1260, 14],
-      [1760, 40],
-      [1970, 42],
-      [2120, 48],
-      [2560, 34],
-      [3380, 12],
-      [4200, 0],
+      [260, 0],
+      [1460, 26],
+      [1720, 30],
+      [2460, 26],
+      [3200, 9],
+      [3760, 0],
       [DURATION, 0],
     ]);
 
-    // Axial 3D key-bow rotation: first casual attempt stalls at 0.44, coils back to -0.18,
-    // drives hard to 0.88 resistance catch, then snaps cleanly through 1.0 overshoot!
-    const twistDrive = flow([
-      [0, 0],
-      [460, 0.36],
-      [820, 0.44],
-      [1220, -0.18],
-      [1740, 0.82],
-      [1910, 0.86],
-      [2040, 1.12],
-      [2340, 0.86],
-      [2960, 0.42],
-      [3680, 0.1],
-      [4180, 0],
-      [DURATION, 0],
-    ]);
-
-    // Pronounced wrist roll: tentative test (-4.2 deg), deep anticipation coil (+10.0 deg),
-    // strained drive (-9.8 deg), sharp release overshoot (-13.6 deg -> recoil -4.6 deg).
     const wristRoll = flow([
       [0, 0],
-      [460, -4.4],
-      [820, -5.0],
-      [1240, 10.0],
-      [1740, -9.6],
-      [1920, -10.2],
-      [2050, -13.6],
-      [2320, -4.6],
-      [2880, -5.8],
-      [3620, -1.6],
-      [4200, 0],
+      [300, 0],
+      [1480, -6.2],
+      [1760, -7.8],
+      [2460, -5.8],
+      [3200, -2.0],
+      [3760, 0],
       [DURATION, 0],
     ]);
 
-    const keyForeshorten = (ms) => 1 - 0.2 * Math.max(0, twistDrive(ms));
-    const keySkew = (ms) => -5.8 * twistDrive(ms);
-
-    // Journal stays heavy and grounded, taking a crisp 3.4u cushion on the 1980ms lock impact.
-    const journalSettleDeg = sum(
-      (ms) => loopBeat(ms, { at: 1380, out: 480, hold: 120, back: 240, amp: 0.9, easeOut: "cinematic", easeBack: "cinematic" }),
-      (ms) => loopPendulum(ms, { peak: -1.4, period: 360, decay: 0.25, at: 1980, dur: 960 })
-    );
-    const journalSettleY = sum(
-      (ms) => loopBeat(ms, { at: 1380, out: 480, hold: 120, back: 240, amp: 2.2, easeOut: "cinematic", easeBack: "cinematic" }),
-      (ms) => loopBeat(ms, { at: 1970, out: 120, hold: 60, back: 560, amp: 4.5, easeOut: "soft", easeBack: "cinematic" })
-    );
-
-    // Padlock body stays rigid brass: loads against torque (+2.8 deg), then rocks violently (-6.4 deg) on SNAP.
-    const lockPreLoad = flow([
+    // Heavy journal (`base`) stays completely still on the table.
+    // Rigid brass padlock body takes a brief torque load (+1.6 deg) and one crisp damped check (-1.8 deg).
+    const lockClickDeg = flow([
       [0, 0],
-      [480, 1.1],
-      [860, 1.5],
-      [1240, -0.6],
-      [1820, 2.9],
-      [1960, 3.1],
-      [2040, 0],
+      [360, 0],
+      [1480, 1.6],
+      [1760, -1.8],
+      [2260, -0.3],
+      [2680, 0],
       [DURATION, 0],
     ]);
-    const lockClickDeg = sum(
-      lockPreLoad,
-      (ms) => loopPendulum(ms, { peak: -6.4, period: 280, decay: 0.28, at: 1970, dur: 1120 })
-    );
-    const lockClickY = sum(
-      (ms) => loopBeat(ms, { at: 320, out: 560, hold: 880, back: 240, amp: 3.0, easeOut: "cinematic", easeBack: "cinematic" }),
-      (ms) => loopPendulum(ms, { peak: 7.5, period: 270, decay: 0.26, at: 1970, dur: 1020 })
-    );
+    const lockClickY = (ms) => loopBeat(ms, { at: 1580, out: 160, hold: 80, back: 460, amp: 2.6, easeOut: "soft", easeBack: "cinematic" });
 
-    move(ctx, "base", { y: journalSettleY, rotate: journalSettleDeg });
     move(ctx, "padlock-body", { y: lockClickY, rotate: lockClickDeg });
 
-    // Keep the key tip anchored inside KEYHOLE_PIVOT through base -> padlock-body.
+    // Keep the key tip anchored inside KEYHOLE_PIVOT through padlock-body.
     const evalKeyholeLocalDelta = (ms) => {
-      const pAfterLock = xformPt(KEYHOLE_PIVOT, PADLOCK_PIVOT, 0, lockClickY(ms), lockClickDeg(ms));
-      const pWorld = xformPt(pAfterLock, JOURNAL_PIVOT, 0, journalSettleY(ms), journalSettleDeg(ms));
+      const pWorld = xformPt(KEYHOLE_PIVOT, PADLOCK_PIVOT, 0, lockClickY(ms), lockClickDeg(ms));
       const wx = pWorld[0] - KEYHOLE_PIVOT[0];
       const wy = pWorld[1] - KEYHOLE_PIVOT[1];
       return [wx * COS_SHAFT + wy * SIN_SHAFT, -wx * SIN_SHAFT + wy * COS_SHAFT];
@@ -417,18 +361,16 @@ export default {
       x: (ms) => keySlide(ms) + evalKeyholeLocalDelta(ms)[0],
       y: (ms) => evalKeyholeLocalDelta(ms)[1],
       rotate: wristRoll,
-      scaleY: keyForeshorten,
-      skewX: keySkew,
     });
 
-    // Lagging cuff & forearm cloth drag (rigid key x > 440 stays 100% undeformed).
-    const [, cuffLag] = followChain(wristRoll, { joints: 2, lag: 52, freq: 2.8, zeta: 0.44, duration: DURATION, fade: 220 });
+    // Well-damped sleeve cuff drag only (hand, fingers, and key x > 410 stay 100% rigid).
+    const [, cuffLag] = followChain(wristRoll, { joints: 2, lag: 56, freq: 2.3, zeta: 0.78, duration: DURATION, fade: 220 });
     bend(stage, ctx, "hand-and-key", [
       {
         amount: cuffLag,
         shape: (x, y) => {
           const w = clamp01((410 - x) / 210);
-          return w > 0 ? [w * w * ((y - 520) * 0.045), -w * w * 2.1] : [0, 0];
+          return w > 0 ? [w * w * ((y - 520) * 0.03), -w * w * 1.1] : [0, 0];
         },
       },
     ]);
@@ -437,44 +379,33 @@ export default {
       move(ctx, wallMaskMover, {
         x: keySlide,
         rotate: wristRoll,
-        scaleY: keyForeshorten,
-        skewX: keySkew,
       });
     }
 
     move(ctx, "padlock-left-wall", {
-      opacity: (ms) => loopEnvelope(ms, 20, 4220, 120, 160),
+      opacity: (ms) => loopEnvelope(ms, 220, 3800, 140, 180),
     });
 
-    // Shackle compresses visibly (-22u) under spring preload, then POPS explosively (+64u) on SNAP!
-    const shackleTravel = sum(
-      flow([
-        [0, 0],
-        [480, -8],
-        [860, -14],
-        [1240, -6],
-        [1760, -21],
-        [1950, -23],
-        [2110, 64],
-        [2320, 52],
-        [2540, 58],
-        [2920, 54],
-        [3560, 18],
-        [4180, 0],
-        [DURATION, 0],
-      ]),
-      (ms) => loopPendulum(ms, { peak: 6.0, period: 300, decay: 0.3, at: 2100, dur: 1080 })
-    );
+    // Padlock shackle opens cleanly 32u with one damped stop, holds briefly, then lowers monotonically to rest.
+    const shackleTravel = flow([
+      [0, 0],
+      [460, 0],
+      [1480, -6],
+      [1860, 32],
+      [2120, 29],
+      [2520, 29],
+      [3220, 10],
+      [3760, 0],
+      [DURATION, 0],
+    ]);
 
     const shackleSwivel = flow([
       [0, 0],
-      [860, -1.6],
-      [1960, -2.2],
-      [2260, 11.5],
-      [2560, 7.2],
-      [2920, 8.4],
-      [3640, 2.2],
-      [4200, 0],
+      [1480, -0.6],
+      [1900, 4.8],
+      [2520, 4.4],
+      [3220, 1.4],
+      [3760, 0],
       [DURATION, 0],
     ]);
 
@@ -492,43 +423,29 @@ export default {
       rotate: shackleSwivel,
     });
 
-    // Existing release rays pull tight during preload, then flare sharply on the 1980ms SNAP.
-    const rayTrack = ({ antX, antY, flareX, flareY, rot, at, backLag }) => ({
-      x: sum(
-        (ms) => loopBeat(ms, { at: 320, out: 580, hold: 880, back: 200, amp: antX, easeOut: "cinematic", easeBack: "cinematic" }),
-        (ms) => loopBeat(ms, { at, out: 170, hold: 540, back: 1080 + backLag, amp: flareX, easeOut: "soft", easeBack: "cinematic" })
-      ),
-      y: sum(
-        (ms) => loopBeat(ms, { at: 320, out: 580, hold: 880, back: 200, amp: antY, easeOut: "cinematic", easeBack: "cinematic" }),
-        (ms) => loopBeat(ms, { at, out: 170, hold: 540, back: 1080 + backLag, amp: flareY, easeOut: "soft", easeBack: "cinematic" })
-      ),
-      rotate: (ms) =>
-        loopBeat(ms, { at, out: 170, hold: 540, back: 1080 + backLag, amp: rot, easeOut: "soft", easeBack: "cinematic" }),
+    // One tight <=5u acoustic click pulse right on latch release (completed before 65%).
+    move(ctx, "click-tick-top", {
+      x: (ms) => loopBeat(ms, { at: 1640, out: 140, hold: 100, back: 460, amp: 4.4, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 1640, out: 140, hold: 100, back: 460, amp: -2.6, easeOut: "soft", easeBack: "cinematic" }),
+    });
+    move(ctx, "click-tick-mid", {
+      x: (ms) => loopBeat(ms, { at: 1680, out: 140, hold: 100, back: 460, amp: 4.8, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 1680, out: 140, hold: 100, back: 460, amp: -0.8, easeOut: "soft", easeBack: "cinematic" }),
+    });
+    move(ctx, "click-tick-low", {
+      x: (ms) => loopBeat(ms, { at: 1720, out: 140, hold: 100, back: 460, amp: 4.0, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 1720, out: 140, hold: 100, back: 460, amp: 1.4, easeOut: "soft", easeBack: "cinematic" }),
     });
 
-    move(ctx, "click-tick-top", rayTrack({ antX: -12, antY: 8, flareX: 44, flareY: -26, rot: -9.5, at: 1975, backLag: 130 }));
-    move(ctx, "click-tick-mid", rayTrack({ antX: -14, antY: 2, flareX: 48, flareY: -8, rot: 3.5, at: 2025, backLag: 65 }));
-    move(ctx, "click-tick-low", rayTrack({ antX: -12, antY: -4, flareX: 38, flareY: 10, rot: 9.0, at: 2075, backLag: 0 }));
-
-    // Living ink accents: crisp mechanical spark burst in the open shackle gap + grounded journal shadow.
+    // Subtle grounded contact shadow beneath the still journal/padlock (no spark particles).
     if (stage.svg?.ownerDocument) {
-      particles(stage, ctx, {
-        preset: "spark",
-        origin: [852, 355],
-        spread: [46, 34],
-        count: 7,
-        birth: 1975,
-        life: 520,
-        duration: DURATION,
-        seed: 9,
-      });
       mountContactShadow(stage, ctx, {
         at: [795, 964],
-        width: 260,
+        width: 255,
         strokes: 2,
-        lift: (ms) => clamp01(-lockClickY(ms) / 14),
-        travel: (ms) => -lockClickDeg(ms) * 1.4,
-        show: (ms) => loopEnvelope(ms, 180, 4160, 260, 320) * 0.72,
+        lift: () => 0.08,
+        travel: (ms) => -lockClickDeg(ms) * 0.9,
+        show: (ms) => loopEnvelope(ms, 340, 3760, 240, 280) * 0.58,
         duration: DURATION,
       });
     }

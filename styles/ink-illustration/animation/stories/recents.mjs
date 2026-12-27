@@ -1,6 +1,6 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, mountContactShadow, smear } from "../../../../animation/engine/cinema-fx.mjs";
-import { clamp01, loopArc, loopBeat, loopEnvelope, sum } from "../../../../animation/engine/physics.mjs";
+import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, loopEnvelope } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder, mountSelfArtMask } from "../../../../animation/engine/svg-rig.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -56,33 +56,6 @@ function appendMiddleFolderContinuations(stage) {
   }
 }
 
-/** Couple a tab emphasis tick rigidly to the moving front folder + staggered outward breath. */
-function coupledTabTick(pivot, fx, fy, frot, { bloomX, bloomY, tiltDeg, at, regripAt }) {
-  const rx = pivot[0] - FOLDER_PIVOT[0];
-  const ry = pivot[1] - FOLDER_PIVOT[1];
-  const bx = sum(
-    (ms) => loopBeat(ms, { at: regripAt, out: 220, hold: 100, back: 300, amp: bloomX * 0.5, easeOut: "soft", easeBack: "cinematic" }),
-    (ms) => loopBeat(ms, { at, out: 440, hold: 740, back: 1120, amp: bloomX, easeOut: "soft", easeBack: "cinematic" })
-  );
-  const by = sum(
-    (ms) => loopBeat(ms, { at: regripAt, out: 220, hold: 100, back: 300, amp: bloomY * 0.5, easeOut: "soft", easeBack: "cinematic" }),
-    (ms) => loopBeat(ms, { at, out: 440, hold: 740, back: 1120, amp: bloomY, easeOut: "soft", easeBack: "cinematic" })
-  );
-  const bt = (ms) =>
-    loopBeat(ms, { at, out: 440, hold: 740, back: 1120, amp: tiltDeg, easeOut: "soft", easeBack: "cinematic" });
-  return {
-    x: (ms) => {
-      const rad = (frot(ms) * Math.PI) / 180;
-      return fx(ms) + rx * (Math.cos(rad) - 1) - ry * Math.sin(rad) + bx(ms);
-    },
-    y: (ms) => {
-      const rad = (frot(ms) * Math.PI) / 180;
-      return fy(ms) + rx * Math.sin(rad) + ry * (Math.cos(rad) - 1) + by(ms);
-    },
-    rotate: (ms) => frot(ms) * 0.4 + bt(ms),
-  };
-}
-
 export default {
   key: "ink/recents",
   style: "ink",
@@ -93,11 +66,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Drives the existing three-folder stack, bookmarked front cover, cuffed hand, notched silk ribbon, and tab ticks with cardstock planar flex, multi-joint traveling silk ribbon wave deformation, rear-folder friction recoil, plus subtle grounded contact shadow strokes and a brief extraction smear.",
+    "Drives a subtle fingertip settle onto the bookmarked folder, a smooth diagonal draw out of the three-folder stack with a single damped rear-stack shift, gentle silk ribbon follow-through, and a calm return to rest.",
   means:
-    "A hand pauses in warm recognition on its bookmarked folder, draws the cover cleanly out of the stack along a bold diagonal while the rear folders fan back from friction and the silk bookmark trails in a traveling wave, holds a quiet moment of rediscovery, then guides the cover home bottom-edge first.",
+    "Fingertips settle lightly on the bookmarked folder and draw it diagonally out of the stack as the rear folders shift once and the silk ribbon trails softly; after a quiet pause, the cover slides smoothly home.",
   says:
-    "Hand recognizes its bookmarked folder and draws it diagonally out of the fanning stack as the silk bookmark ribbon ripples in a delayed traveling wave, pauses in quiet rediscovery, and seats the cover back home bottom-edge first.",
+    "Fingertips settle lightly on the tab and draw the bookmarked folder diagonally from the stack while the rear folders shift once and the ribbon trails softly, then ease it calmly home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -107,31 +80,27 @@ export default {
   beats: [
     {
       at: 0,
-      label: "Three-folder stack, notched silk bookmark, tab, and cuffed hand registered exactly to rest.",
+      label: "Three-folder stack, notched silk bookmark, tab, and cuffed hand at rest.",
     },
     {
-      at: 560,
-      label: "Recognition — fingertips settle down-left onto the tab as the stack shifts slightly under friction.",
+      at: 380,
+      label: "Light settle — fingertips register softly onto the folder tab.",
     },
     {
-      at: 1120,
-      label: "Firm regrip — thumb seats onto the bookmark tab and both accent strokes perk ahead of breakout.",
+      at: 1180,
+      label: "Diagonal draw — front folder glides smoothly out while the rear stack slips once under friction.",
     },
     {
-      at: 1960,
-      label: "Found it — cover extracts boldly upward and rightward while rear folders slip free and the silk ribbon trails behind.",
+      at: 2350,
+      label: "Quiet hold — cover pauses cleanly clear of the stack as the silk ribbon finishes trailing.",
     },
     {
-      at: 2680,
-      label: "Quiet rediscovery — hand holds still at full reveal while the silk ribbon curls forward in a traveling wave.",
-    },
-    {
-      at: 3820,
-      label: "Bottom-first seating — cover glides home along a shallower lower arc as the stack closes gently around it.",
+      at: 3100,
+      label: "Calm return — folder eases directly back into the stack with no rebound.",
     },
     {
       at: 5000,
-      label: "Original folder spacing, label, ribbon notch, tab grip, and all brush marks restored in complete stillness.",
+      label: "Original stack alignment, ribbon notch, tab grip, and marks restored in stillness.",
     },
   ],
   rig: {
@@ -235,121 +204,108 @@ export default {
       polygon: RIBBON_OCCLUDER,
     });
 
-    // -------------------------------------------------------------------------
-    // Rear folder stack (base): reacts to cardstock friction — initially tugs
-    // slightly with the front folder, slips free and fans back, then closes softly.
-    // -------------------------------------------------------------------------
+    // Rear folder stack (base): shifts subtly once as the front cover draws free, then returns monotonically.
     const baseRot = flow([
       [0, 0],
-      [620, -0.9],
-      [1480, 1.8],
-      [2180, -3.2],
-      [3080, -2.4],
-      [4140, 0.9],
-      [4720, 0],
+      [960, 0],
+      [1960, -1.9],
+      [2880, -1.6],
+      [3680, -0.5],
+      [4240, 0],
       [DURATION, 0],
     ]);
     const baseX = flow([
       [0, 0],
-      [1460, 10],
-      [2220, -16],
-      [3100, -12],
-      [4160, 4],
-      [4720, 0],
+      [960, 0],
+      [1960, -10],
+      [2880, -8.5],
+      [3680, -2.5],
+      [4240, 0],
       [DURATION, 0],
     ]);
     move(ctx, "base", { x: baseX, rotate: baseRot });
 
-    // -------------------------------------------------------------------------
-    // Front folder + hand (0..4760 ms):
-    // - Act I (0..1120 ms): recognition softening (-18u, +18u, -3.2 deg) & regrip
-    // - Act II (1120..3060 ms): bold diagonal extraction (+104u, -138u, bow +34,
-    //   +11.2 deg turn, +4.5% perspective approach) into a quiet recognition hold
-    // - Act III (3060..4760 ms): shallower lower return (returnBow -36), seating
-    //   bottom-edge first (-3.6 deg roll) into exact rest.
-    // -------------------------------------------------------------------------
-    const antX = (ms) => loopBeat(ms, { at: 0, out: 580, hold: 220, back: 340, amp: -16, easeOut: "cinematic", easeBack: "cinematic" });
-    const antY = (ms) => loopBeat(ms, { at: 0, out: 580, hold: 220, back: 340, amp: 16, easeOut: "cinematic", easeBack: "cinematic" });
-    const extractArc = loopArc(94, -126, {
-      bow: 30,
-      returnBow: -32,
-      at: 1100,
-      out: 1240,
-      hold: 680,
-      back: 1580,
-      easeOut: "soft",
-      easeBack: "cinematic",
-    });
-
-    const folderX = sum(antX, extractArc.x);
-    const folderY = sum(antY, extractArc.y);
-    const folderRot = flow([
+    // Front folder + hand: 3-5u fingertip settle, smooth diagonal extraction (no scale swell), calm return.
+    const folderX = flow([
       [0, 0],
-      [580, -3.2],
-      [1140, -1.2],
-      [2460, 11.2],
-      [3040, 11.0],
-      [4020, -3.6],
-      [4460, 0.8],
-      [4760, 0],
+      [420, -4],
+      [680, -4],
+      [1980, 74],
+      [2460, 76],
+      [2920, 72],
+      [3720, 24],
+      [4300, 0],
       [DURATION, 0],
     ]);
-    const approach = (ms) =>
-      loopBeat(ms, { at: 1240, out: 1120, hold: 640, back: 1480, amp: 0.045, easeOut: "soft", easeBack: "cinematic" });
+    const folderY = flow([
+      [0, 0],
+      [420, 4],
+      [680, 4],
+      [1980, -98],
+      [2460, -102],
+      [2920, -96],
+      [3720, -32],
+      [4300, 0],
+      [DURATION, 0],
+    ]);
+    const folderRot = flow([
+      [0, 0],
+      [440, -0.8],
+      [700, -0.7],
+      [2020, 7.2],
+      [2480, 7.6],
+      [2940, 7.0],
+      [3720, 2.2],
+      [4300, 0],
+      [DURATION, 0],
+    ]);
 
     const folderTracks = {
       x: folderX,
       y: folderY,
       rotate: folderRot,
-      scaleX: (ms) => 1 + approach(ms),
-      scaleY: (ms) => 1 + approach(ms),
     };
     move(ctx, "front-folder", folderTracks);
     if (folderOcc?.mover) move(ctx, folderOcc.mover, folderTracks);
 
-    // Cardstock planar flex (lower-left corner lags the upper-right tab grip) + sleeve cuff drag.
-    const [, cardLagX] = followChain(folderX, { joints: 2, lag: 54, freq: 2.8, zeta: 0.44, duration: DURATION, fade: 220 });
-    const [, cardLagY] = followChain(folderY, { joints: 2, lag: 60, freq: 2.6, zeta: 0.44, duration: DURATION, fade: 220 });
+    // Subtle cardstock lag and sleeve cuff follow-through (well-damped, zeta >= 0.78).
+    const [, cardLagX] = followChain(folderX, { joints: 2, lag: 54, freq: 2.5, zeta: 0.78, duration: DURATION, fade: 220 });
+    const [, cardLagY] = followChain(folderY, { joints: 2, lag: 60, freq: 2.3, zeta: 0.8, duration: DURATION, fade: 220 });
     bend(
       stage,
       ctx,
       "front-folder",
       [
         {
-          amount: (ms) => cardLagX(ms) * 0.24,
+          amount: (ms) => cardLagX(ms) * 0.14,
           shape: (x, y) => {
             const w = clamp01((760 - x) / 360) * clamp01((y - 460) / 440);
-            return w > 0 ? [w * w * 0.9, w * w * 0.35] : [0, 0];
+            return w > 0 ? [w * w * 0.85, w * w * 0.3] : [0, 0];
           },
         },
         {
-          amount: (ms) => cardLagY(ms) * 0.24,
+          amount: (ms) => cardLagY(ms) * 0.14,
           shape: (x) => {
             const w = clamp01((x - 1060) / 220);
-            return w > 0 ? [0, w * w * 0.85] : [0, 0];
+            return w > 0 ? [0, w * w * 0.75] : [0, 0];
           },
         },
       ],
       folderOcc?.poly ? [folderOcc.poly] : []
     );
 
-    // -------------------------------------------------------------------------
-    // Silky bookmark ribbon (parent: "front-folder"):
-    // 3-joint followChain behind folder acceleration drives BOTH the root swing
-    // AND a true traveling S-wave curvature down to the split-notch tip, giving
-    // the ribbon graceful secondary life while the hand pauses in recognition!
-    // -------------------------------------------------------------------------
-    const ribbonDriver = (ms) => folderX(ms) * 0.36 - folderY(ms) * 0.22 + folderRot(ms) * 2.2;
+    // Well-damped silk bookmark ribbon (zeta: 0.76) trailing the folder's diagonal draw and settling cleanly.
+    const ribbonDriver = (ms) => folderX(ms) * 0.32 - folderY(ms) * 0.2 + folderRot(ms) * 1.8;
     const [ribRoot, ribMid, ribTip] = followChain(ribbonDriver, {
       joints: 3,
-      lag: 62,
-      freq: 2.05,
-      zeta: 0.33,
+      lag: 56,
+      freq: 2.1,
+      zeta: 0.76,
       duration: DURATION,
       fade: 240,
     });
     const ribbonTracks = {
-      rotate: (ms) => Math.max(-28, Math.min(32, -ribRoot(ms) * 0.72)),
+      rotate: (ms) => Math.max(-16, Math.min(18, -ribRoot(ms) * 0.45)),
     };
     move(ctx, "bookmark-ribbon", ribbonTracks);
     if (ribbonOcc?.mover) move(ctx, ribbonOcc.mover, ribbonTracks);
@@ -360,65 +316,34 @@ export default {
       "bookmark-ribbon",
       [
         {
-          amount: (ms) => -ribMid(ms) * 0.55,
+          amount: (ms) => -ribMid(ms) * 0.35,
           shape: (_x, y) => {
             const u = clamp01((y - 420) / 132);
-            return u > 0 ? [u * u * 1.15, -u * u * 0.22] : [0, 0];
+            return u > 0 ? [u * u * 1.0, -u * u * 0.18] : [0, 0];
           },
         },
         {
-          amount: (ms) => -ribTip(ms) * 0.65,
+          amount: (ms) => -ribTip(ms) * 0.4,
           shape: (_x, y) => {
             const u = clamp01((y - 455) / 100);
-            return u > 0 ? [u * u * u * 1.4, -u * u * 0.18] : [0, 0];
+            return u > 0 ? [u * u * u * 1.15, -u * u * 0.14] : [0, 0];
           },
         },
       ],
       ribbonOcc?.poly ? [ribbonOcc.poly] : []
     );
 
-    // Tab emphasis ticks perk on regrip and fan warmly during presentation.
-    move(
-      ctx,
-      "tab-tick-left",
-      coupledTabTick([744, 269], folderX, folderY, folderRot, {
-        bloomX: -20,
-        bloomY: -20,
-        tiltDeg: -6.8,
-        regripAt: 920,
-        at: 1480,
-      })
-    );
-    move(
-      ctx,
-      "tab-tick-right",
-      coupledTabTick([782, 244], folderX, folderY, folderRot, {
-        bloomX: 22,
-        bloomY: -22,
-        tiltDeg: 6.8,
-        regripAt: 990,
-        at: 1550,
-      })
-    );
+    // Tab accent marks remain quietly at rest so focus stays on the folder draw and ribbon.
 
-    // Subtle grounded shadow under the folder stack + brief ribbon trailing smear at peak pull.
+    // Subtle grounded contact shadow beneath the folder stack.
     if (stage.svg?.ownerDocument) {
       mountContactShadow(stage, ctx, {
         at: [665, 964],
-        width: 310,
+        width: 300,
         strokes: 2,
         lift: (ms) => clamp01(-folderY(ms) / 220),
-        travel: (ms) => folderX(ms) * 0.28,
-        show: (ms) => loopEnvelope(ms, 240, 4660, 280, 320) * 0.68,
-        duration: DURATION,
-      });
-      smear(stage, ctx, {
-        of: (ms) => [515 + folderX(ms), 530 + folderY(ms)],
-        at: 1280,
-        dur: 860,
-        bristles: 2,
-        threshold: 0.24,
-        colorOpacity: 0.65,
+        travel: (ms) => folderX(ms) * 0.24,
+        show: (ms) => loopEnvelope(ms, 280, 4280, 260, 300) * 0.62,
         duration: DURATION,
       });
     }
