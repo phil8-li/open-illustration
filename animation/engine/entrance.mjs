@@ -1,14 +1,15 @@
 /**
- * The entrance of a scene: the anchor lands, the hero arcs in, then the accents flick, and the drawing is left exactly
- * as it rests. Ink is never scaled, and there is no WAAPI, filter or second clock. Loads only when an entrance is asked
- * for, and fetches no story. Every failure leaves the static picture in view.
+ * The entrance of a scene: a pen follows the real contours of the drawing, long outlines first, then the inner lines,
+ * then the details, and the ink floods the solid shapes from their edges. Nothing moves, turns, scales or fades, and
+ * there is no WAAPI, filter or second clock. Loads only when an entrance is asked for, and fetches no story. Every
+ * failure leaves the static picture in view.
  */
 
 import { IllustrationRun } from "./player.mjs";
 import { StageOverlay, fetchJsonCached, fetchTextCached } from "./svg-rig.mjs";
 import { clamp01, smooth } from "./timeline.mjs";
 
-export const FORMAT_DURATIONS = { "micro-spot": 520, compact: 740, canvas: 940 };
+export const FORMAT_DURATIONS = { "micro-spot": 300, compact: 380, canvas: 460 };
 
 const NS = "http://www.w3.org/2000/svg";
 const SEGMENT = /([MZLHVCSQTA])([^MZLHVCSQTA]*)/gi;
@@ -56,6 +57,51 @@ export function splitSubpaths(d) {
   }
   if (part) parts.push(part.trim());
   return parts;
+}
+
+/** Control polygon length of one ink contour. Its lines and Bézier curves fit inside one dash, without a layout read. */
+export function contourLength(part) {
+  let x = 0, y = 0;
+  let startX = 0, startY = 0;
+  let controlX = 0, controlY = 0;
+  let previous = "";
+  let length = 0;
+  const to = (nextX, nextY) => {
+    length += Math.hypot(nextX - x, nextY - y);
+    x = nextX;
+    y = nextY;
+  };
+  for (const [, command, args] of part.matchAll(SEGMENT)) {
+    const name = command.toUpperCase();
+    const relative = command !== name;
+    const values = args.match(NUMBER)?.map(Number) ?? [];
+    const step = STEP[name] ?? 2;
+    if (name === "Z") {
+      to(startX, startY);
+      previous = name;
+    }
+    for (let i = 0; i < values.length; i += step) {
+      const baseX = relative ? x : 0;
+      const baseY = relative ? y : 0;
+      if (name === "H") to(baseX + values[i], y);
+      else if (name === "V") to(x, baseY + values[i]);
+      else if (name === "M" && !i) {
+        startX = x = baseX + values[i];
+        startY = y = baseY + values[i + 1];
+      } else {
+        // Optimized files omit the first control of a smooth curve. Reflect the previous one in the joint.
+        if ((name === "S" && /[CS]/.test(previous)) || (name === "T" && /[QT]/.test(previous))) {
+          to(2 * x - controlX, 2 * y - controlY);
+        }
+        for (let k = 0; k < step - 2 && name !== "A"; k += 2) to(baseX + values[i + k], baseY + values[i + k + 1]);
+        controlX = x;
+        controlY = y;
+        to(baseX + values[i + step - 2], baseY + values[i + step - 1]);
+      }
+      previous = name;
+    }
+  }
+  return length;
 }
 
 /** Ink box and ink-weighted centre of some islands. */
@@ -127,31 +173,8 @@ export function classifyTopology(topology, override = {}) {
   return { mode, anchor: of("anchor"), hero, secondary: of("secondary"), accents, brushDir };
 }
 
-const outQuart = (u) => 1 - (1 - u) ** 4;
-const brush = (u) => 0.25 * u + 0.75 * (1 - (1 - u) ** 2.6);
-
-/** A damped spring that is exactly 0 at 0 and 1 at 1, with one small overshoot on the way. */
-export function easeSettle(b) {
-  if (b <= 0) return 0;
-  if (b >= 1) return 1;
-  const raw = 1 - Math.exp(-3.7 * b) * (Math.cos(4.4 * b) + 0.84 * Math.sin(4.4 * b));
-  return raw + (1 - raw) * smooth((b - 0.88) / 0.12);
-}
-
-/** The part of `box` that a slanted brush has passed at progress `p`. */
-function swept([x0, y0, x1, y1], direction, p) {
-  const flat = direction === "ltr" || direction === "rtl";
-  const back = direction === "rtl" || direction === "btt";
-  const [from, to, side0, side1] = flat ? [x0 - 4, x1 + 4, y0 - 4, y1 + 4] : [y0 - 4, y1 + 4, x0 - 4, x1 + 4];
-  const slant = (side1 - side0) / 8;
-  const edge = -slant + p * (to - from + 2 * slant);
-  return [[-slant - 4, side0], [edge + slant, side0], [edge - slant, side1], [-slant - 4, side1]]
-    .map(([a, c]) => {
-      const along = round(back ? to - a : from + a);
-      return flat ? `${along},${c}` : `${c},${along}`;
-    })
-    .join(" ");
-}
+/** Rises from exactly 0 to exactly 1 and never passes it. */
+export const easeSettle = (u) => 1 - (1 - clamp01(u)) ** 3;
 
 function node(tag, attrs, parent) {
   const element = document.createElementNS(NS, tag);
@@ -171,17 +194,12 @@ function writer(element, name) {
   };
 }
 
-const pose = (x, y, turn = 0, [px, py] = [0, 0]) => {
-  const [a, b, c] = [round(x), round(y), round(turn)];
-  return (a || b ? `translate(${a} ${b})` : "") + (c ? `rotate(${c} ${px} ${py})` : "");
-};
-
 /** The `d` of the drawing that the host already shows, or of the lightest file that has it. */
 async function drawing(picture, root, name, topology) {
   const svg = /^svg$/i.test(picture?.tagName) ? picture : picture?.querySelector?.("svg");
   const fits = (d) => {
     const parts = d && splitSubpaths(d);
-    return parts?.length === topology.subpathCount && parts;
+    return parts?.length === topology.subpathCount && { d, parts };
   };
   const ours = [name, undefined].includes(picture?.dataset?.illustration) && svg?.getAttribute("viewBox") === `0 0 ${topology.width} ${topology.height}`;
   const inline = ours && fits(svg.querySelector("path")?.getAttribute("d"));
@@ -193,8 +211,8 @@ async function drawing(picture, root, name, topology) {
   for (const url of [linked, `${root}/variants/svg/${file}`, `${root}/artwork/${file}`]) {
     if (!url) continue;
     try {
-      const parts = fits((await fetchTextCached(url)).match(/\sd="([^"]+)"/)?.[1]);
-      if (parts) return parts;
+      const match = fits((await fetchTextCached(url)).match(/\sd="([^"]+)"/)?.[1]);
+      if (match) return match;
     } catch (err) {
       failure = err;
     }
@@ -202,123 +220,63 @@ async function drawing(picture, root, name, topology) {
   throw failure ?? new Error(`No SVG matches the topology of ${name}`);
 }
 
+/** The pen: `[share of the longest contour or units, first u, last u]`. Tiny specks arrive with the fill. */
+const PASSES = [[0.35, 0, 0.6], [260, 0.14, 0.7], [90, 0.32, 0.8]];
+const FLOOD = [0.5, 0.88];
+const LINE = 26;
+const SOLID = 230;
+
 /**
- * The stage of one entrance, with at most 10 animated groups. `stage.story` is what an `IllustrationRun` plays.
- * `story` is the loaded story of the scene, if any: only its `format` and `entrance` are read.
+ * The stage of one entrance: the drawing, and up to 3 strokes of it that only show inside its own ink.
+ * `stage.story` is what an `IllustrationRun` plays. `story` is the loaded story of the scene, if any: only its `format`
+ * and `entrance.duration` are read.
  */
 export async function buildEntranceStage(storyKey, { baseUrl = ".", picture, story, override } = {}) {
   const name = storyKey.slice(storyKey.indexOf("/") + 1);
   const root = `${baseUrl.replace(/\/$/, "")}/styles/ink-illustration`;
   const topology = await fetchJsonCached(`${root}/animation/topology/${name}.json`);
   if (!topology?.islands?.length) throw new Error(`Invalid topology for ${name}`);
-  const parts = await drawing(picture, root, name, topology);
-  const options = { ...story?.entrance, ...override };
+  const { d, parts } = await drawing(picture, root, name, topology);
   const format = story?.format ?? (name.endsWith("-micro") ? "micro-spot" : name.endsWith("-canvas") ? "canvas" : "compact");
-  const duration = options.duration ?? FORMAT_DURATIONS[format] ?? FORMAT_DURATIONS.compact;
-  const size = format === "micro-spot" ? 0 : format === "canvas" ? 1 : 0.5;
-  const travel = 12 + 8 * size;
-  const tilt = 2 + 1.2 * size;
+  const duration = override?.duration ?? story?.entrance?.duration ?? FORMAT_DURATIONS[format] ?? FORMAT_DURATIONS.compact;
   const { width: W, height: H } = topology;
-  const plan = classifyTopology(topology, options);
-  const { mode, brushDir } = plan;
 
   const svg = node("svg", { viewBox: `0 0 ${W} ${H}`, "aria-hidden": "true", "data-rig-story": name, "data-entrance": "" });
   const defs = node("defs", {}, svg);
-  const ink = node("g", { fill: "currentColor" }, svg);
-  const steps = []; // (u, ms) => void
+  const id = `ent${++uid}`;
+  node("path", { d, "clip-rule": "evenodd" }, node("clipPath", { id }, defs));
+  const fill = node("path", { d, fill: "currentColor", "fill-rule": "evenodd" }, svg);
+  const pen = node("g", { fill: "none", stroke: "currentColor", "stroke-linejoin": "round", "clip-path": `url(#${id})` }, svg);
+  const showFill = writer(fill, "display");
+  const showPen = writer(pen, "display");
+  const widen = writer(pen, "stroke-width");
 
-  const clipFor = (box) => {
-    const id = `ent${++uid}`;
-    const shape = node("polygon", {}, node("clipPath", { id }, defs));
-    return { id, box, set: writer(shape, "points") };
-  };
-  const group = (beat, islands, clip) => {
-    const outer = node("g", { "data-ent": beat }, ink);
-    const d = islands.flatMap((island) => island.subpaths.map((i) => parts[i])).join(" ");
-    node("path", { "fill-rule": "evenodd", "clip-path": `url(#${clip.id})`, d }, outer);
-    return writer(outer, "transform");
-  };
-
-  const { box, x } = measure(plan.hero);
-  const pivot = [round((box[0] + box[2]) / 2), round(box[3])];
-  const ground = plan.anchor.length ? measure(plan.anchor).box : box;
-
-  if (options.shadow !== false) {
-    const shadow = node("g", { fill: "none", stroke: "currentColor", "stroke-width": 7, "stroke-linecap": "round" }, ink);
-    const half = 0.275 * (ground[2] - ground[0]);
-    const middle = (ground[0] + ground[2]) / 2;
-    for (let i = 0; i < 3; i++) {
-      const reach = half * (1 - 0.25 * i);
-      node("path", { d: `M ${round(middle - reach + 12 * i)} ${round(ground[3] + 10 + 14 * i)}q ${round(reach)} 5 ${round(2 * reach)} 0` }, shadow);
-    }
-    const show = writer(shadow, "opacity");
-    shadow.setAttribute("opacity", "0");
-    steps.push((u) => show(String(round(0.22 * smooth((u - 0.08) / 0.12) * (1 - smooth((u - 0.32) / 0.4))))));
-  }
-
-  if (plan.anchor.length) {
-    const clip = clipFor(ground);
-    const move = group("anchor", plan.anchor, clip);
-    steps.push((u) => {
-      const b = clamp01(u / 0.35);
-      clip.set(swept(clip.box, brushDir, brush(b)));
-      move(pose(0, (4 + 3 * size) * (1 - outQuart(b))));
-    });
-  }
-
-  // The secondary ink shares the brush of the hero, so the brush covers both.
-  const body = measure([...plan.hero, ...plan.secondary]).box;
-  const clip = clipFor(body);
-  const hero = group("hero", plan.hero, clip);
-  const side = x < W / 2 ? 1 : -1;
-  const arc = options.heroArc ?? {};
-  const at = (u) => {
-    const b = clamp01((u - 0.18) / 0.57);
-    const left = 1 - easeSettle(b);
-    return pose(
-      (arc.dx ?? -side * travel * 0.6) * left + side * 4 * 4 * b * (1 - b),
-      (arc.dy ?? travel * 0.8) * left,
-      (arc.tilt ?? -side * tilt) * left,
-      arc.pivot ?? pivot
-    );
-  };
-  // One contour is one body: the brush first unrolls its base, then the rest while it arrives.
-  const sweep =
-    mode === "multi-island"
-      ? (u) => swept(body, brushDir, brush(clamp01((u - 0.18) / 0.33)))
-      : (u) => swept(body, options.direction ?? "btt", 0.36 * brush(clamp01(u / 0.35)) + 0.64 * brush(clamp01((u - 0.18) / 0.44)));
-  steps.push((u) => {
-    clip.set(sweep(u));
-    hero(at(u));
+  const lengths = parts.map(contourLength);
+  const longest = Math.max(...lengths);
+  let above = Infinity;
+  const strokes = PASSES.flatMap(([least, from, to]) => {
+    const floor = least < 1 ? least * longest : Math.min(least, above);
+    const ids = lengths.flatMap((length, i) => length >= floor && length < above ? [i] : []);
+    above = floor;
+    if (!ids.length) return [];
+    const reach = Math.ceil(Math.max(...ids.map((i) => lengths[i])));
+    const line = node("path", { "data-ent": "pen", d: ids.map((i) => parts[i]).join(" "), "stroke-dasharray": reach }, pen);
+    const offset = writer(line, "stroke-dashoffset");
+    return (u) => offset(String(round(reach * (1 - easeSettle((u - from) / (to - from))))));
   });
 
-  if (plan.secondary.length) {
-    const move = group("secondary", plan.secondary, clip);
-    steps.push((u) => {
-      const late = u - 65 / duration;
-      move(at(late) + pose(0, (5 + 3 * size) * (1 - easeSettle(clamp01((late - 0.18) / 0.57)))));
-    });
-  }
+  const step = (ms) => {
+    // Compare on the clock: at 334.4 ms a compact entrance is dry, though 334.4 / 380 rounds down.
+    const dry = ms >= duration * FLOOD[1];
+    showFill(dry ? "" : "none");
+    showPen(dry ? "none" : "");
+    if (dry) return;
+    const u = ms / duration;
+    for (const draw of strokes) draw(u);
+    widen(String(round(LINE + (SOLID - LINE) * smooth((u - FLOOD[0]) / (FLOOD[1] - FLOOD[0])))));
+  };
 
-  const gap = Math.min(80 / duration, 0.2 / Math.max(1, plan.accents.length - 1));
-  plan.accents.forEach((islands, i) => {
-    const { box: own, x: cx, y: cy } = measure(islands);
-    const flick = clipFor(own);
-    const move = group("accent", islands, flick);
-    const start = 0.58 + i * gap;
-    const span = Math.min(170 / duration, 0.98 - start);
-    const axis = own[2] - own[0] > own[3] - own[1] ? (cx < W / 2 ? "rtl" : "ltr") : "btt";
-    const away = Math.hypot(cx - W / 2, cy - H / 2) || 1;
-    const dx = ((cx - W / 2) / away) * 6;
-    const dy = ((cy - H / 2) / away) * 6;
-    steps.push((u) => {
-      const b = clamp01((u - start) / span);
-      const left = 1 - outQuart(b);
-      flick.set(swept(flick.box, axis, brush(b)));
-      move(pose(dx * left, dy * left, (i % 2 ? -2.6 : 2.6) * left, [round(cx), round(cy)]));
-    });
-  });
-
+  step(0);
   return {
     svg,
     defs,
@@ -335,9 +293,7 @@ export async function buildEntranceStage(storyKey, { baseUrl = ".", picture, sto
       animate(stage, run) {
         run.tween({
           duration,
-          onUpdate(_u, ms) {
-            for (const step of steps) step(ms / duration, ms);
-          },
+          onUpdate: (_u, ms) => step(ms),
         });
       },
     },
@@ -372,7 +328,7 @@ function handOff(run) {
  * Play the entrance of the scene on a slot, or show it at `seekMs`. Returns the run, or `null` when the rules of the
  * player forbid it, a scene already plays there, or the files cannot be loaded.
  */
-export async function playEntrance(player, slot, { seekMs = null, delay = 0, replay = true, duration, direction } = {}) {
+export async function playEntrance(player, slot, { seekMs = null, delay = 0, replay = true, duration } = {}) {
   const seek = seekMs !== null;
   if (!player._mayPlay(slot, seek) || (!replay && slot._oiEntered)) return null;
   const current = player.activeRuns.get(slot);
@@ -397,7 +353,6 @@ export async function playEntrance(player, slot, { seekMs = null, delay = 0, rep
   try {
     const override = {};
     if (duration) override.duration = duration;
-    if (direction) override.direction = direction;
     stage = await buildEntranceStage(storyKey, { baseUrl: player.baseUrl, picture: player._pictureOf(slot), story: player.stories[storyKey], override });
   } catch (err) {
     if (isCurrent()) {
@@ -439,7 +394,7 @@ export async function playEntrance(player, slot, { seekMs = null, delay = 0, rep
 }
 
 /** Top to bottom, then left to right, one `staggerMs` apart, at most `maxConcurrent` at a time. The rest stay at rest. */
-function cascade(jobs, { staggerMs = 65, maxConcurrent = 8 } = {}) {
+function cascade(jobs, { staggerMs = 35, maxConcurrent = 8 } = {}) {
   return Promise.all(
     jobs
       .map((job) => [job, job.slot.getBoundingClientRect?.() ?? { top: 0, left: 0 }])
