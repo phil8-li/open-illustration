@@ -6,6 +6,7 @@ import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 const DURATION = 5400;
 
 const WAIST = [300, 508];
+const CHEST = [332, 415];
 const NECK = [346, 318];
 const UPPER_ARM = { root: [404, 332], tip: [545, 206] };
 const LOWER_ARM = { root: [312, 436], tip: [470, 458] };
@@ -63,6 +64,7 @@ const onFront = (x, y) => {
 };
 const onBody = (x, y) => (x >= 545 ? 0 : 1 - Math.max(inUpperArm(x, y), inLowerArm(x, y)));
 const standing = (y) => 1 - smooth((y - 516) / 286);
+const upperChest = (x, y) => onBody(x, y) * smooth((470 - y) / 90);
 const knees = (y) => Math.sin(Math.PI * clamp01((y - 530) / 275)) ** 2;
 const isHead = (_x, y) => 1 - smooth((y - 296) / 36);
 
@@ -76,11 +78,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Rung 2 adds only short contact strokes under the shoes, drawn while the legs press down. The acting is the drawn ink: the person squats and strains against a cover that will not move, is thrown up with it when it gives, and the first sheet rises between the two covers. Only the hidden sides of the sheet are added inside the pocket.",
+    "Rung 2 adds only subtle contact strokes under the planted shoes as weight settles. Grounded hips and knees absorb the effort, tension travels smoothly through the spine and arms, the folder opens cleanly so the first sheet rises into view, and the cover lowers once without rebound.",
   means:
-    "A small person puts everything into opening a folder that is almost as big as they are. It refuses, then gives all at once. One first sheet stands up in all that space, and the effort is forgotten.",
+    "A small person grounds their stance and draws open a heavy folder with steady effort. The cover opens smoothly, the first sheet rises while their gaze follows it, and they lower the cover gently back into place.",
   says:
-    "A small person squats and strains at a huge folder until it flies open, forgets the struggle as the first sheet rises, and lowers the cover with care.",
+    "A small person grounds their weight and draws open a heavy folder; the first sheet rises smoothly as their gaze follows it, then the cover lowers once calmly to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -88,14 +90,13 @@ export default {
   reducedMotion:
     "Static SVG fallback with no transforms; the person, the open folder, its first sheet and the three rays remain clear with motion off.",
   beats: [
-    { at: 0, label: "A small person holds a huge folder" },
-    { at: 120, label: "Deep into the knees: this one is heavy" },
-    { at: 720, label: "Pull... the legs shake and the cover only bows" },
-    { at: 1440, label: "It gives! The cover flies up and takes the person along" },
-    { at: 1960, label: "Caught it. And inside, the very first sheet rises" },
-    { at: 2900, label: "Leaning in for a long look at a small beginning" },
-    { at: 3660, label: "Careful now: the cover comes down on bent knees" },
-    { at: 4500, label: "The sheet sits back in its pocket; bun and corner settle last" },
+    { at: 0, label: "A small person stands grounded holding the large folder" },
+    { at: 420, label: "Knees soften and hips sink slightly as steady tension gathers through back and arms" },
+    { at: 1080, label: "The rear cover yields and opens upward smoothly while the front cover tips clear" },
+    { at: 1860, label: "The first sheet rises cleanly from the pocket into the open space" },
+    { at: 2220, label: "Head and gaze follow the rising sheet, holding in quiet attention" },
+    { at: 3500, label: "The sheet glides back into the pocket as the cover lowers in one controlled descent" },
+    { at: 4720, label: "Posture, cover, and hair bun ease softly into exact rest" },
   ],
   rig: {
     basePivot: [724, 680],
@@ -155,44 +156,46 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // The legs shake while the cover will not move. The shake is in the person first and in the paper much less.
-    const strain = flow([[620, 0], [900, 0.6], [1300, 1], [1480, 0]]);
-    const shake = (ms) => strain(ms) * Math.sin(ms / 17);
-    // Down to load, a pull that gets nowhere, thrown up with the cover, back on the heels, in to look, down to catch it.
+    // Grounded effort: knees and hips take the weight (drop <= 13 u, shift <= 11 u), no shake, no launch.
     const pull = {
-      x: flow([[0, 0], [560, -34], [900, -30], [1400, -44], [1720, 22], [2060, -12], [2380, 2], [3060, 7], [3560, 6], [4260, -14], [4800, 3], [5240, 0]]),
-      y: flow([[0, 0], [160, -5], [600, 66], [900, 58], [1400, 48], [1720, -40], [2080, 16], [2380, -10], [3060, 26], [3560, 22], [4260, 52], [4760, -5], [5240, 0]]),
-      rotate: flow([[0, 0], [560, -5], [900, -9], [1400, -15], [1720, 10], [2060, -7], [2400, -2], [3060, 9.5], [3560, 8.5], [4260, -5], [4820, 1.4], [5240, 0]]),
+      x: flow([[0, 0], [560, -8], [1020, -11], [1980, 4], [2960, 6], [3500, 5.5], [4300, 2], [4740, 0.4], [5120, 0]]),
+      y: flow([[0, 0], [560, 10], [1020, 13], [1980, 3], [2960, 4], [3500, 4], [4300, 2], [4740, 0.4], [5120, 0]]),
+      rotate: flow([[0, 0], [560, -3.5], [1020, -5.2], [2000, 2.5], [2980, 3.8], [3500, 3.5], [4300, 1.3], [4740, 0.2], [5120, 0]]),
     };
-    const body = { x: (ms) => pull.x(ms) + 2.6 * shake(ms), y: pull.y, rotate: (ms) => pull.rotate(ms) + 0.5 * shake(ms) };
-    // Chin down to push, thrown back by the release, then the head finds the sheet before the shoulders do.
-    const nod = flow([[0, 0], [240, -9], [620, 13], [1380, 17], [1740, -17], [2100, 9], [2440, -9], [2760, -4], [3100, 10], [3380, 7], [3500, 15], [3660, 7], [4300, -7], [4880, 3], [5300, 0]]);
+    // Upper chest spreads the tension through the spine rather than pivoting rigidly at the waist.
+    const chest = flow([[0, 0], [620, -1.8], [1080, -2.4], [2080, 1.4], [3020, 2.2], [3520, 2], [4320, 0.7], [4740, 0.1], [5120, 0]]);
+    // Gaze steadies on the grip, then lifts naturally to follow the rising page before easing home.
+    const nod = flow([[0, 0], [480, 4.5], [1020, 5], [1960, -4.5], [2860, -6.5], [3460, -5.5], [4280, -2], [4740, -0.3], [5120, 0]]);
 
-    // The near corner of the rear cover follows the hand. The far corner is heavy: it comes 110 ms later and swings on.
+    // Rear cover opens smoothly once; the far corner trails 110 ms behind. Lowered once calmly with zero slam.
     const near = {
-      x: flow([[0, 0], [600, -14], [1400, -22], [1740, 20], [2060, 6], [2420, 14], [3100, 24], [3560, 20], [4320, -6], [4840, 1], [5260, 0]]),
-      y: flow([[0, 0], [600, 24], [900, 14], [1400, -4], [1740, -116], [2060, -82], [2400, -98], [3100, -90], [3560, -88], [4320, 18], [4620, -8], [4900, 3], [5260, 0]]),
+      x: flow([[0, 0], [940, -5], [2120, 10], [3500, 10], [4320, 3.5], [4740, 0.6], [5120, 0]]),
+      y: flow([[0, 0], [940, 6], [2120, -58], [3500, -56], [4320, -18], [4740, -2.5], [5120, 0]]),
     };
     const far = {
-      x: flow([[0, 0], [700, -7], [1440, -4], [1860, 36], [2200, 14], [2560, 24], [3560, 20], [4420, -7], [4940, 2], [5320, 0]]),
-      y: flow([[0, 0], [700, 12], [1440, 6], [1860, -98], [2200, -56], [2560, -78], [3240, -66], [3620, -68], [4430, 17], [4720, -8], [5000, 3], [5320, 0]]),
+      x: flow([[0, 0], [1020, -3], [2240, 13], [3540, 12], [4360, 4.2], [4760, 0.7], [5160, 0]]),
+      y: flow([[0, 0], [1020, 4], [2240, -48], [3540, -46], [4360, -15], [4760, -2], [5160, 0]]),
     };
-    // While the hand pulls, the middle of the cover hangs back, and bellies out the moment it is free.
-    const bow = flow([[0, 0], [640, 8], [1420, 30], [1760, -26], [2040, 13], [2360, -6], [2700, 0], [3700, 0], [4240, -14], [4480, 10], [4800, 0]]);
-    // The front cover is stiff at its fold: it comes back by itself until the lower hand catches it.
+    // Subtle paper resistance as tension builds, then gentle release — no rebound waves.
+    const bow = flow([[0, 0], [980, 9], [1640, -5], [2240, 0], [3500, 0], [4120, -4], [4700, 0]]);
+    // Front cover tips open smoothly to clear the pocket, then closes once without bounce.
     const front = {
-      x: flow([[0, 0], [600, -6], [1400, -4], [1760, -18], [3100, -16], [3600, -12], [4280, 4], [5240, 0]]),
-      y: flow([[0, 0], [600, 12], [1400, 8], [1760, 78], [2040, 56], [2400, 66], [3100, 72], [3600, 62], [4260, -10], [4600, 7], [4900, -2], [5260, 0]]),
+      x: flow([[0, 0], [940, -3], [2140, -9], [3500, -8.5], [4320, -3], [4740, -0.5], [5120, 0]]),
+      y: flow([[0, 0], [940, 4], [2140, 38], [3500, 36], [4320, 12], [4740, 1.8], [5120, 0]]),
     };
     const share = (x) => clamp01((x - 560) / 620);
-    const inBody = (point) => (ms) => xformPt(point, WAIST, body.x(ms), body.y(ms), body.rotate(ms));
+    const inBody = (point) => (ms) => {
+      const w = xformPt(point, WAIST, pull.x(ms), pull.y(ms), pull.rotate(ms));
+      const c = xformPt(CHEST, WAIST, pull.x(ms), pull.y(ms), pull.rotate(ms));
+      return rotatePt(w, c, chest(ms) * smooth((470 - point[1]) / 90));
+    };
     const arm = ({ root, tip }, cover, grip, weight) => {
       const hold = grip(...tip);
       return limb(root, tip, inBody(root), (ms) => [tip[0] + cover.x(ms) * hold, tip[1] + cover.y(ms) * hold], weight);
     };
-    // The bun is thrown the other way at every start and flies on at every stop.
-    const [, bunUp] = followChain((ms) => pull.y(ms) + 1.4 * nod(ms), { joints: 2, lag: 48, freq: 2.7, zeta: 0.36, duration: DURATION, fade: 360 });
-    const [, bunBack] = followChain((ms) => pull.x(ms) + 3 * pull.rotate(ms), { joints: 2, lag: 48, freq: 2.5, zeta: 0.4, duration: DURATION, fade: 360 });
+    // Critically damped hair bun follow-through (zeta >= 0.72), restrained amplitude.
+    const [, bunUp] = followChain((ms) => pull.y(ms) + 1.2 * nod(ms), { joints: 2, lag: 56, freq: 2.2, zeta: 0.74, duration: DURATION, fade: 360 });
+    const [, bunBack] = followChain((ms) => pull.x(ms) + 2.2 * pull.rotate(ms), { joints: 2, lag: 56, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 360 });
     const inBun = (x, y) => (x < 335 ? smooth((262 - y) / 40) * smooth((335 - x) / 40) : 0);
 
     const pocket = mountOccluder(stage, { name: "pocket", targets: [{ actor: "inner-page" }], pivot: null, polygon: POCKET_OCCLUDER })?.poly;
@@ -201,11 +204,12 @@ export default {
       ctx,
       "base",
       [
-        ...carried(WAIST, body, (x, y) => onBody(x, y) * standing(y)),
+        ...carried(WAIST, pull, (x, y) => onBody(x, y) * standing(y)),
+        ...carried(CHEST, { x: ZERO, y: ZERO, rotate: chest }, upperChest),
         ...carried(NECK, { x: ZERO, y: ZERO, rotate: nod }, (x, y) => onBody(x, y) * isHead(x, y)),
-        { amount: body.y, shape: (x, y) => [0.66 * onBody(x, y) * knees(y), 0] },
-        { amount: bunUp, shape: (x, y) => [0, 0.34 * inBun(x, y)] },
-        { amount: bunBack, shape: (x, y) => [0.2 * inBun(x, y), 0] },
+        { amount: pull.y, shape: (x, y) => [0.36 * onBody(x, y) * knees(y), 0] },
+        { amount: bunUp, shape: (x, y) => [0, 0.16 * inBun(x, y)] },
+        { amount: bunBack, shape: (x, y) => [0.1 * inBun(x, y), 0] },
         ...arm(UPPER_ARM, near, (x, y) => onLid(x + 1, y), (x, y) => inUpperArm(x, y) * (1 - upperGrip(x, y))),
         ...arm(LOWER_ARM, front, onFront, (x, y) => (x < 545 && !isFrontEdge(x, y) ? inLowerArm(x, y) * (1 - lowerGrip(x)) : 0)),
         { amount: near.x, shape: (x, y) => [onLid(x, y) * (1 - share(x)), 0] },
@@ -219,30 +223,32 @@ export default {
       [pocket]
     );
 
-    // The sheet is late: the covers are open before it stands up, all the way, and sways once.
+    // Once the covers open, the first sheet rises smoothly into view, holds calmly, and glides back without overshoot.
     const page = {
-      x: flow([[0, 0], [1500, 0], [2460, 16], [3240, 18], [3760, 12], [4480, -1], [5260, 0]]),
-      y: flow([[0, 0], [700, 7], [1420, 4], [1700, 10], [2420, -138], [2720, -116], [3240, -126], [3640, -116], [4440, 14], [4760, -4], [5280, 0]]),
-      rotate: flow([[0, 0], [1500, 0.6], [2300, -5], [2680, 2.4], [3040, -1], [3700, -1.6], [4420, 1.4], [4860, -0.4], [5280, 0]]),
+      x: flow([[0, 0], [1680, 0], [2860, 8], [3460, 7.5], [4280, 2.5], [4720, 0.4], [5080, 0]]),
+      y: flow([[0, 0], [1680, 0], [2860, -52], [3460, -50], [4280, -16], [4720, -2], [5080, 0]]),
+      rotate: flow([[0, 0], [1680, 0], [2780, -1.8], [3460, -1.6], [4280, -0.5], [4720, -0.1], [5080, 0]]),
     };
-    // Its free edge answers 180 ms after the sheet.
-    const flick = flow([[0, 0], [1600, 4], [2000, 24], [2540, -30], [2840, 16], [3160, -8], [3480, 3], [4060, -14], [4540, 12], [4900, -4], [5300, 0]]);
+    const flick = flow([[0, 0], [1800, 0], [2500, -7], [3060, -2], [3500, -1.5], [4280, 0]]);
     bend(stage, ctx, "inner-page", [
       ...carried(PAGE_PIVOT, page, () => 1),
       { amount: flick, shape: (x, y) => [0, smooth((460 - y) / 90) * Math.max(0, (x - 800) / 290) ** 2] },
     ]);
 
-    const rays = [
-      { name: "reveal-tick-left", at: 2440, dx: -26, dy: -126 },
-      { name: "reveal-tick-mid", at: 2510, dx: 4, dy: -120 },
-      { name: "reveal-tick-right", at: 2580, dx: 36, dy: -122 },
-    ];
-    for (const { name, at, dx, dy } of rays) {
-      const rise = flow([[0, 0], [700, -0.09], [1500, -0.05], [1720, -0.02], [at, 1.1], [at + 300, 0.86], [at + 760, 1], [at + 1140, 0.9], [at + 1900, -0.08], [at + 2300, 0]]);
-      drive(ctx, name, { x: (ms) => dx * rise(ms), y: (ms) => dy * rise(ms), rotate: (ms) => dx * 0.2 * rise(ms) });
+    // The three drawn rays clear the rising sheet smoothly without outward bursting, rotation, or overshoot.
+    for (const name of ["reveal-tick-left", "reveal-tick-mid", "reveal-tick-right"]) {
+      drive(ctx, name, { y: (ms) => 0.84 * page.y(ms) });
     }
 
-    // A dry run has no layers to draw in.
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [312, 906], width: 400, strokes: 2, show: (ms) => (pull.y(ms) - 14) / 30, travel: (ms) => pull.x(ms) * 0.2 });
+    // Grounded contact strokes under the planted shoes as weight shifts into the legs.
+    if (stage.layers) {
+      mountContactShadow(stage, ctx, {
+        at: [312, 906],
+        width: 400,
+        strokes: 2,
+        show: (ms) => clamp01(pull.y(ms) / 13) * 0.65 * smooth(ms / 240) * smooth((DURATION - ms) / 360),
+        travel: (ms) => pull.x(ms) * 0.16,
+      });
+    }
   },
 };
