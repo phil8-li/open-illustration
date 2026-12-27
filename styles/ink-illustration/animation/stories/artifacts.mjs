@@ -1,14 +1,18 @@
-import { ZERO, invXformPt, loopWave, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
+import { bend, carried, drive, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { followChain, inkStroke, particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, invXformPt, loopWave, rotatePt, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
-const DURATION = 4760;
+const DURATION = 5000;
 
 // The foot of the wire paperclip, behind the top edge of the sheet
 const BODY_PIVOT = [865, 595];
-// Between the two gripping hands
-const SHEET_PIVOT = [850, 620];
-const LEFT_WRIST = [642, 472];
-const RIGHT_WRIST = [1074, 512];
+// The right hand never lets go: the sheet swings around it
+const SHEET_PIVOT = [1040, 600];
+// The left hand on the top corner of the sheet
+const HAND_PIVOT = [598, 502];
+const LEFT_ARM = { root: [815, 378], tip: [642, 472] };
+const RIGHT_ARM = { root: [996, 434], tip: [1074, 512] };
 // Where the curled ribbon leaves the right wrist
 const RIBBON_PIVOT = [1088, 603];
 
@@ -37,6 +41,11 @@ const SHEET_OCCLUDER = [
   [445, 558],
 ];
 
+// Inside the outline of the left hand, which hides the corner of the sheet
+const HAND_OCCLUDER = [
+  [548, 495], [555, 476], [575, 462], [600, 457], [622, 463], [636, 478], [642, 495], [638, 512], [628, 522], [612, 530], [600, 543], [582, 543], [568, 533], [556, 522], [546, 517],
+];
+
 // The hollow of the paperclip, which hides the shoulder ends of both arms
 const TORSO_INTERIOR_OCCLUDER = [
   [828, 175],
@@ -47,126 +56,19 @@ const TORSO_INTERIOR_OCCLUDER = [
   [818, 385],
 ];
 
-/** Poses joined by quintic curves: a pose that the motion only passes keeps its speed, and speed and acceleration never jump. */
-function flow(poses) {
-  const last = poses.length - 1;
-  const slope = (i) => (poses[i + 1][1] - poses[i][1]) / (poses[i + 1][0] - poses[i][0]);
-  const speeds = poses.map((_, i) => {
-    if (i === 0 || i === last) return 0;
-    const [a, b] = [slope(i - 1), slope(i)];
-    return a * b > 0 ? (2 * a * b) / (a + b) : 0;
-  });
-  return (ms) => {
-    if (ms <= poses[0][0]) return poses[0][1];
-    if (ms >= poses[last][0]) return poses[last][1];
-    const i = poses.findIndex(([at]) => at > ms) - 1;
-    const span = poses[i + 1][0] - poses[i][0];
-    const u = (ms - poses[i][0]) / span;
-    const s = u * u * u * (u * (u * 6 - 15) + 10);
-    const leave = u - u ** 3 * (6 - 8 * u + 3 * u * u);
-    const arrive = -(u ** 3) * (4 - 7 * u + 3 * u * u);
-    return poses[i][1] + (poses[i + 1][1] - poses[i][1]) * s + span * (speeds[i] * leave + speeds[i + 1] * arrive);
+/** Bend modes for an arm: it turns as a whole from `rootAt(ms)` to `tipAt(ms)`, and only the rest of the reach stretches it. */
+function limb({ root, tip }, rootAt, tipAt) {
+  const [dx, dy] = [tip[0] - root[0], tip[1] - root[1]];
+  const along = (x, y) => clamp01(((x - root[0]) * dx + (y - root[1]) * dy) / (dx * dx + dy * dy));
+  const turn = (ms) => {
+    const [[ax, ay], [bx, by]] = [rootAt(ms), tipAt(ms)];
+    return ((Math.atan2(by - ay, bx - ax) - Math.atan2(dy, dx)) * 180) / Math.PI;
   };
-}
-
-/** Moves a whole actor, or the mover of an occluder. It is drawn in one layer with the rest, so at rest it is the drawing to the pixel. */
-function drive(ctx, target, { x = ZERO, y = ZERO, rotate = ZERO }) {
-  ctx.tween({
-    onUpdate: (_u, ms) => {
-      const node = typeof target === "string" ? ctx.actor(target) : target;
-      const move = [x(ms), y(ms), rotate(ms)];
-      if (move.every((value) => Math.abs(value) < 1e-6)) node?.removeAttribute("transform");
-      else node?.setAttribute("transform", `translate(${move[0].toFixed(2)} ${move[1].toFixed(2)}) rotate(${move[2].toFixed(3)})`);
-    },
-  });
-}
-
-/** At both ends of the loop the stage shows the drawing uncut: no edge of a cut or a mask is left in the picture at rest. */
-function restUncut(stage, ctx) {
-  const rigged = stage.layers?.base?.parentNode;
-  if (!rigged) return;
-  const islands = new Map();
-  for (const path of rigged.querySelectorAll("path[data-island]")) islands.set(path.getAttribute("data-island"), path.getAttribute("d"));
-  const drawing = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
-  drawing.setAttribute("fill", "currentColor");
-  drawing.setAttribute("fill-rule", "evenodd");
-  drawing.setAttribute("d", [...islands.values()].join(" "));
-  stage.svg.append(drawing);
-  ctx.tween({
-    onUpdate: (_u, ms) => {
-      const atRest = ms <= 0 || ms >= DURATION;
-      drawing.style.display = atRest ? "" : "none";
-      rigged.style.display = atRest ? "none" : "";
-    },
-  });
-}
-
-const POINT = /(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g;
-
-/**
- * Bends the drawn material itself. Each point of the actor's own ink, of its cut and of `polygons` moves by the sum of
- * `amount(ms) * shape(x, y)`, so printed marks stay on their surface and lines keep their weight.
- */
-function bendArt(stage, ctx, name, modes, polygons = []) {
-  const inner = stage.frames?.get?.(name)?.inner;
-  const own = [...(inner?.children ?? [])].filter((node) => !node.hasAttribute("data-actor") && !node.querySelector("[data-actor]"));
-  // The clip of a cut, or for the base the holes that the cuts left in it.
-  const outlines = !inner ? [] : stage.svg.querySelectorAll(`[id="${stage.uid}-cut-${name}"] polygon${name === "base" ? `, [id^="${stage.uid}-m-isl-"] polygon` : ""}`);
-  const bent = [];
-  const bind = (node, attr) => {
-    const text = node.getAttribute(attr);
-    const out = [];
-    const points = [];
-    let from = 0;
-    for (const match of text.matchAll(POINT)) {
-      const [x, y] = [Number(match[1]), Number(match[2])];
-      const reach = modes.map(({ shape }) => shape(x, y));
-      if (reach.every(([rx, ry]) => Math.abs(rx) + Math.abs(ry) < 0.002)) continue;
-      out.push(text.slice(from, match.index), match[0]);
-      points.push([out.length - 1, x, y, reach]);
-      from = match.index + match[0].length;
-    }
-    out.push(text.slice(from));
-    if (points.length) bent.push({ node, attr, text, out, points });
-  };
-  for (const node of own) {
-    for (const path of node.tagName === "path" ? [node] : node.querySelectorAll("path")) bind(path, "d");
-  }
-  for (const polygon of inner ? [...outlines, ...polygons] : []) if (polygon) bind(polygon, "points");
-  ctx.tween({
-    onUpdate: (_u, ms) => {
-      const amounts = modes.map(({ amount }) => amount(ms));
-      const still = amounts.every((value) => Math.abs(value) < 1e-6);
-      for (const { node, attr, text, out, points } of bent) {
-        if (!still) {
-          for (const [i, x, y, reach] of points) {
-            let [px, py] = [x, y];
-            for (let m = 0; m < reach.length; m++) {
-              px += amounts[m] * reach[m][0];
-              py += amounts[m] * reach[m][1];
-            }
-            out[i] = `${px.toFixed(1)},${py.toFixed(1)}`;
-          }
-        }
-        node.setAttribute(attr, still ? text : out.join(""));
-      }
-    },
-  });
-}
-
-/** Bend modes that carry ink along with a part that moves by `x`, `y` and turns by `rotate` around `pivot`, `weight(x, y)` of the way. */
-function carried([px, py], { x, y, rotate }, weight) {
-  const rad = (ms) => (rotate(ms) * Math.PI) / 180;
-  const by = (shape) => (qx, qy) => {
-    const w = weight(qx, qy);
-    const [sx, sy] = shape(qx - px, qy - py);
-    return [w * sx, w * sy];
-  };
+  const left = (axis) => (ms) => tipAt(ms)[axis] - rootAt(ms)[axis] - (rotatePt(tip, root, turn(ms))[axis] - root[axis]);
   return [
-    { amount: x, shape: by(() => [1, 0]) },
-    { amount: y, shape: by(() => [0, 1]) },
-    { amount: (ms) => Math.cos(rad(ms)) - 1, shape: by((dx, dy) => [dx, dy]) },
-    { amount: (ms) => Math.sin(rad(ms)), shape: by((dx, dy) => [-dy, dx]) },
+    ...carried(root, { x: (ms) => rootAt(ms)[0] - root[0], y: (ms) => rootAt(ms)[1] - root[1], rotate: turn }, () => 1),
+    { amount: left(0), shape: (x, y) => [along(x, y), 0] },
+    { amount: left(1), shape: (x, y) => [0, along(x, y)] },
   ];
 }
 
@@ -186,13 +88,13 @@ export default {
   title: "Give an idea a shape",
   src: "artwork/artifacts-v3.svg",
   format: "compact",
-  rung: 1,
+  rung: 2,
   rungWhy:
-    "Rung 1 acts with the drawn ink alone: the sheet bends between two fixed grips, the wire paperclip leans into the load on two arms that follow their wrists, and the ribbon and the four ticks answer late. Only hidden wire and shoulder ends are added behind the opaque paper and torso.",
+    "Rung 2 adds only two short-lived ink accents: strokes of wind while the gust comes in, and dry-brush speed lines behind the hand that dives after the page. The acting is the drawn ink: the sheet swings like a sail from the right grip, the left hand is torn off it and catches it again, and the wire bends through its whole height.",
   means:
-    "A breath of air lifts the free corner of a drafted sheet. The paperclip leans in, takes the load with one hand and then the other, and presses the picture and its three lines flat again.",
+    "A gust tears one side of a drafted sheet out of the hand of a small serious paperclip. It hangs on with the other hand, dives after the page, slaps it down and smooths the idea flat.",
   says:
-    "A breath of air billows the loose corner of the page; the paperclip leans in, catches it hand after hand and smooths the idea flat again.",
+    "A gust rips the page out of one hand; the paperclip hangs on with the other, coils, dives, slaps the sheet down and pats the last corner flat.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -201,19 +103,20 @@ export default {
     "Static SVG fallback with no transforms; the upright wire paperclip, drafted sheet with its diagram and lines, wrist ribbon and ticks stay clear with motion off.",
   beats: [
     { at: 0, label: "The paperclip holds the drafted sheet in both hands" },
-    { at: 280, label: "The free left corner peels up and its edge follows with a small ripple" },
-    { at: 1360, label: "The page banks into a sail; the paperclip notices and leans toward the load" },
-    { at: 2130, label: "Widest billow: the left grip takes the load and the wire bows over it" },
-    { at: 2860, label: "The right hand braces and a flattening wave runs under picture and writing" },
-    { at: 3680, label: "A small answering flutter; the wire crown and the ribbon finish late" },
-    { at: 4640, label: "Page, wire and hands are back in the drawn pose" },
+    { at: 160, label: "The loose corner twitches. Did you see that?" },
+    { at: 560, label: "The gust gets under the page and the wire braces against it" },
+    { at: 1000, label: "One hand is torn off! The page swings up like a sail" },
+    { at: 1500, label: "The wire coils, dives across and slaps the corner down" },
+    { at: 2500, label: "Full weight on both hands: a flattening wave runs to the edge" },
+    { at: 3260, label: "One corner pokes up again. Pat" },
+    { at: 3900, label: "Straight, composed, as if nothing happened" },
   ],
   rig: {
     basePivot: BODY_PIVOT,
     actors: [
-      // Four bold accent motion ticks flanking the gripping hands (riding `sheet-and-hands` + cohesive outward breath)
-      { name: "tick-left-low", islands: [7], pivot: [492, 480], parent: "sheet-and-hands", layer: "front" },
-      { name: "tick-left-high", islands: [8], pivot: [512, 464], parent: "sheet-and-hands", layer: "front" },
+      // Four accents: the left pair goes with the left hand, the right pair with the sheet
+      { name: "tick-left-low", islands: [7], pivot: [492, 480], layer: "front" },
+      { name: "tick-left-high", islands: [8], pivot: [512, 464], layer: "front" },
       { name: "tick-right-low", islands: [9], pivot: [1096, 684], parent: "sheet-and-hands", layer: "front" },
       { name: "tick-right-high", islands: [10], pivot: [1106, 672], parent: "sheet-and-hands", layer: "front" },
     ],
@@ -276,16 +179,26 @@ export default {
         layer: "back",
       },
       {
-        // Billowing drafted sheet + both gripping hands + tight wrist ribbon loop + all 6 drawn diagram/line
+        // Billowing drafted sheet + right gripping hand + tight wrist ribbon loop + all 6 drawn diagram/line
         // islands (#1..#6, locked rigidly to the paper) + all 8 sheet dry-brush flecks (#11,#12,#15,#16,#17,#18,#19,#23).
         // Paperclip dry-brush flecks stay cleanly on `base`.
         name: "sheet-and-hands",
         fromIsland: 0,
         polygon: [
           [140, 445],
-          [642, 445],
-          [642, 497],
-          [652, 497],
+          [500, 445],
+          [540, 486],
+          [540, 506],
+          [545, 526],
+          [562, 529],
+          [564, 542],
+          [578, 551],
+          [602, 551],
+          [614, 541],
+          [634, 546],
+          [624, 531],
+          [631, 531],
+          [643, 521],
           [652, 520],
           [756, 560],
           [860, 584],
@@ -331,8 +244,39 @@ export default {
           [985, 975],
           [140, 975],
         ],
+        // The corner of the sheet goes on behind the left hand
+        attachPaths: [{ d: "M 522 507 L 543 496 Q 566 481 586 495 T 641 525 L 654 531", strokeWidth: 11 }],
         includeIslands: [1, 2, 3, 4, 5, 6, 11, 12, 15, 16, 17, 18, 19, 23],
         pivot: SHEET_PIVOT,
+        layer: "front",
+      },
+      {
+        // The left hand, which the gust tears off the sheet. The base has no ink of it: the hole of the sheet covers it.
+        name: "left-hand",
+        fromIsland: 0,
+        maskOutFromBase: false,
+        polygon: [
+          [540, 506],
+          [540, 486],
+          [550, 468],
+          [574, 452],
+          [600, 448],
+          [626, 456],
+          [642, 456],
+          [642, 497],
+          [652, 497],
+          [643, 521],
+          [631, 531],
+          [624, 531],
+          [634, 546],
+          [614, 541],
+          [602, 551],
+          [578, 551],
+          [564, 542],
+          [562, 529],
+          [545, 526],
+        ],
+        pivot: HAND_PIVOT,
         layer: "front",
       },
       {
@@ -371,57 +315,84 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // The body notices the wind after the corner does, leans over the left grip, then straightens against the load.
-    const bodyDeg = flow([[0, 0], [420, 0.7], [900, -0.8], [2080, -5.2], [2960, 2.6], [3560, -0.9], [4100, 0.35], [4600, 0]]);
-    const bodyX = flow([[0, 0], [1000, -3], [2100, -13], [3000, 5], [3700, -1], [4600, 0]]);
-    const bodyY = flow([[0, 0], [500, 3], [1500, 2], [2150, 9], [3060, -15], [3800, -5], [4600, 0]]);
-
-    // The sheet hangs from two hands: the left one gives first, the right one takes over 90 ms later.
-    const sheetX = flow([[0, 0], [700, -3], [2180, -11], [3060, 7], [3780, -1], [4600, 0]]);
-    const sheetY = flow([[0, 0], [600, 4], [1500, -5], [2240, 9], [3140, -24], [3860, -7], [4620, 0]]);
-    const sheetDeg = flow([[0, 0], [560, 0.6], [1500, 1.5], [2220, 3], [3080, -1.9], [3720, 0.6], [4560, 0]]);
-
-    const bodyTracks = { x: bodyX, y: bodyY, rotate: bodyDeg };
-    const sheetTracks = { x: sheetX, y: sheetY, rotate: sheetDeg };
-    drive(ctx, "base", bodyTracks);
-    drive(ctx, "sheet-and-hands", sheetTracks);
-
-    const paper = mountOccluder(stage, {
-      name: "sheet",
-      targets: [{ layer: "base" }],
-      pivot: SHEET_PIVOT,
-      polygon: SHEET_OCCLUDER,
-    });
-    if (paper) drive(ctx, paper.mover, sheetTracks);
-    // The arms are children of the body, so this mask needs no track of its own.
-    mountOccluder(stage, {
-      name: "torso",
-      targets: [{ actor: "left-arm" }, { actor: "right-arm" }],
-      pivot: null,
-      polygon: TORSO_INTERIOR_OCCLUDER,
-    });
-
-    // How the sheet moves as seen from the body, for a point that both touch.
-    const onSheet = (point) => {
-      const inBody = (ms) =>
-        invXformPt(xformPt(point, SHEET_PIVOT, sheetX(ms), sheetY(ms), sheetDeg(ms)), BODY_PIVOT, bodyX(ms), bodyY(ms), bodyDeg(ms));
-      return {
-        x: (ms) => inBody(ms)[0] - point[0],
-        y: (ms) => inBody(ms)[1] - point[1],
-        rotate: (ms) => sheetDeg(ms) - bodyDeg(ms),
-      };
+    // Notice, brace, get pulled up, coil, dive over the page, press twice, pat, and stand as if nothing had happened.
+    const body = {
+      x: flow([[0, 0], [300, -6], [820, 12], [1240, -6], [1660, 18], [1980, -34], [2300, -26], [2700, -16], [3200, 4], [3560, -10], [4100, 2], [4800, 0]]),
+      y: flow([[0, 0], [820, 8], [1280, -26], [1660, 20], [1880, -22], [2140, 22], [2420, 6], [2660, 20], [3180, -6], [3540, 8], [4100, -3], [4800, 0]]),
+      rotate: flow([[0, 0], [300, -2.4], [560, -1.6], [860, 3.5], [1280, -3.5], [1680, 4.5], [2000, -7], [2300, -4], [2680, -5], [3200, 2], [3560, -2.6], [4100, 1], [4800, 0]]),
     };
-    // Each arm is anchored in the torso and bends all the way to its wrist on the sheet, so no joint can open.
-    bendArt(stage, ctx, "left-arm", carried(LEFT_WRIST, onSheet(LEFT_WRIST), (x) => smooth((816 - x) / 160)));
-    bendArt(stage, ctx, "right-arm", carried(RIGHT_WRIST, onSheet(RIGHT_WRIST), (x, y) => smooth((x - 992 + (y - 430)) / 135)));
+    // Around the grip of the right hand: up like a sail, a held flap, and down with a slap.
+    const sheet = {
+      x: flow([[0, 0], [860, 6], [1360, -12], [1960, -6], [2260, -4], [2700, 6], [3300, 0], [4700, 0]]),
+      y: flow([[0, 0], [860, 6], [1360, -16], [1960, -10], [2260, 16], [2440, 4], [2700, 14], [3240, -8], [3800, 0], [4700, 0]]),
+      rotate: flow([[0, 0], [300, 0.7], [500, 0.2], [900, 3.6], [1400, 15], [1640, 12.4], [1900, 14.6], [2220, -3.6], [2420, 1.2], [2700, -1.6], [3240, 0.8], [3700, 0], [4700, 0]]),
+    };
+    const on = (point, pivot, pose) => (ms) => xformPt(point, pivot, pose.x(ms), pose.y(ms), pose.rotate(ms));
 
-    // Air under the page. The corner lifts first, the ripple runs from it to the right-hand grip, and the wave that
-    // flattens the page runs back from the grips to the free lower edge.
-    const lift = flow([[0, 0], [430, 0.3], [820, 0.24], [2080, 1], [2960, -0.16], [3420, 0.1], [3900, -0.04], [4560, 0]]);
-    const belly = flow([[0, 0], [900, 0.25], [2200, 1], [3100, -0.35], [3640, 0.18], [4600, 0]]);
-    const rippleSize = flow([[0, 0], [600, 8], [1700, 17], [2500, 15], [3200, 9], [4500, 0]]);
-    const phase = (ms) => (ms / 1000) * 5.2;
-    bendArt(
+    // The left hand: held by the page, torn off, thrown up, and back over the corner in one arc.
+    const gripped = on(HAND_PIVOT, SHEET_PIVOT, sheet);
+    const loose = flow([[0, 0], [960, 0], [1180, 1], [1800, 1], [1990, 0], [5000, 0]]);
+    const free = {
+      x: flow([[960, 10], [1300, -24], [1480, -38], [1680, 22], [1850, -30], [1990, 26]]),
+      y: flow([[960, -40], [1290, -226], [1480, -190], [1680, -168], [1850, -262], [1990, -112]]),
+      rotate: flow([[960, 6], [1300, 52], [1480, 34], [1680, 58], [1850, 30], [1990, 10]]),
+    };
+    const mix = (free, held) => (ms) => {
+      const w = loose(ms);
+      return w * free(ms) + (1 - w) * held(ms);
+    };
+    const hand = {
+      x: mix(free.x, (ms) => gripped(ms)[0] - HAND_PIVOT[0]),
+      y: mix(free.y, (ms) => gripped(ms)[1] - HAND_PIVOT[1]),
+      rotate: mix(free.rotate, sheet.rotate),
+    };
+    drive(ctx, "base", body);
+    drive(ctx, "sheet-and-hands", sheet);
+    drive(ctx, "left-hand", hand);
+
+    const paper = mountOccluder(stage, { name: "sheet", targets: [{ layer: "base" }], pivot: SHEET_PIVOT, polygon: SHEET_OCCLUDER });
+    if (paper) drive(ctx, paper.mover, sheet);
+    const palm = mountOccluder(stage, { name: "palm", targets: [{ actor: "sheet-and-hands" }], pivot: HAND_PIVOT, polygon: HAND_OCCLUDER });
+    if (palm) drive(ctx, palm.mover, hand);
+    // The arms are children of the body, so this mask needs no track of its own.
+    mountOccluder(stage, { name: "torso", targets: [{ actor: "left-arm" }, { actor: "right-arm" }], pivot: null, polygon: TORSO_INTERIOR_OCCLUDER });
+
+    // How a point of another part moves as seen from the body
+    const seen = (point, pivot, pose) => {
+      const world = on(point, pivot, pose);
+      return (ms) => invXformPt(world(ms), BODY_PIVOT, body.x(ms), body.y(ms), body.rotate(ms));
+    };
+
+    // Spring steel bends through its whole height. It stores the brace, the coil and the dive, and swings past each.
+    const spine = flow([[0, 0], [320, -16], [560, -10], [860, 52], [1300, -56], [1700, 84], [2020, -108], [2320, -44], [2680, -84], [3180, 38], [3420, -6], [3620, -26], [4060, 14], [4400, -5], [4860, 0]]);
+    const [, whip] = followChain(spine, { joints: 2, lag: 32, freq: 3.6, zeta: 0.32, duration: DURATION, fade: 300 });
+    const crown = (ms) => spine(ms) + 0.5 * whip(ms);
+    const curve = (x, y) => {
+      // The holes of the sheet and of the hands in this layer reach far beyond the wire and stay as they are.
+      const h = Math.max(0, (540 - y) / 410) * smooth((x - 690) / 60);
+      return [h * h, ((x - 993 + y * 0.22) * 2 * h) / 410];
+    };
+    // Each arm is anchored in the torso and turns to its wrist, so no joint can open.
+    const shoulder = ({ root }) => {
+      const [cx, cy] = curve(...root);
+      return (ms) => [root[0] + crown(ms) * cx, root[1] + crown(ms) * cy];
+    };
+    bend(stage, ctx, "left-arm", limb(LEFT_ARM, shoulder(LEFT_ARM), seen(LEFT_ARM.tip, HAND_PIVOT, hand)));
+    bend(stage, ctx, "right-arm", limb(RIGHT_ARM, shoulder(RIGHT_ARM), seen(RIGHT_ARM.tip, SHEET_PIVOT, sheet)));
+    // The foot of the wire stays level behind the edge of the sheet. Where the sheet rises, the paper covers it.
+    const edge = seen(BODY_PIVOT, SHEET_PIVOT, sheet);
+    const foot = { x: (ms) => 0.5 * (edge(ms)[0] - BODY_PIVOT[0]), y: (ms) => Math.max(0, edge(ms)[1] - BODY_PIVOT[1]), rotate: (ms) => -body.rotate(ms) };
+    bend(stage, ctx, "base", [
+      ...carried(BODY_PIVOT, foot, (x, y) => smooth((y - 400) / 165) * smooth((1010 - x) / 40)),
+      { amount: crown, shape: curve },
+    ]);
+
+    // Air under the page: a twitch, the sail, a slap, and one corner that will not lie down until it is patted.
+    const lift = flow([[0, 0], [260, 0.34], [470, 0.04], [900, 0.4], [1420, 1], [1640, 0.8], [1900, 1.04], [2240, -0.2], [2460, 0.24], [2800, -0.05], [3260, 0.3], [3460, 0.26], [3620, -0.05], [3900, 0], [4700, 0]]);
+    const belly = flow([[0, 0], [560, 0.1], [1000, 0.8], [1420, 0.5], [1660, 1], [1960, 0.4], [2300, -0.6], [2620, 0.4], [3000, -0.16], [3600, 0], [4700, 0]]);
+    const rippleSize = flow([[0, 0], [500, 6], [1100, 24], [1800, 28], [2300, 16], [3100, 8], [4500, 0]]);
+    const phase = (ms) => (ms / 1000) * 9;
+    bend(
       stage,
       ctx,
       "sheet-and-hands",
@@ -430,14 +401,14 @@ export default {
           amount: lift,
           shape: (x, y) => {
             const w = slack(x, y) * towardCorner(x, y) ** 2;
-            return [52 * w, -112 * w];
+            return [96 * w, -150 * w];
           },
         },
         {
           amount: belly,
           shape: (x, y) => {
             const w = slack(x, y) * (1 - towardCorner(x, y) ** 2);
-            return [10 * w, -34 * w];
+            return [12 * w, -56 * w];
           },
         },
         {
@@ -452,35 +423,41 @@ export default {
       [paper?.poly]
     );
 
-    // Spring steel: the foot of the wire stays at the edge of the paper, and the high loop bends on after the body has
-    // stopped, 100 ms behind the loaded hand.
-    const crown = flow([[0, 0], [560, 4], [1100, 2], [2200, -26], [3080, 17], [3540, -8], [4000, 3.5], [4600, 0]]);
-    const height = (y) => Math.max(0, (430 - y) / 300) ** 2;
-    bendArt(stage, ctx, "base", [
-      ...carried(BODY_PIVOT, onSheet(BODY_PIVOT), (x, y) => smooth((y - 440) / 125) * smooth((1010 - x) / 40)),
-      { amount: crown, shape: (x, y) => [height(y), (height(y) * (x - 930)) / 620] },
-    ]);
-
-    // The ribbon tightens with the right arm and unrolls 130 ms after it.
-    const ribbonDeg = flow([[0, 0], [620, -4], [1500, 5], [2320, -11], [3200, 15], [3760, -7], [4220, 3], [4660, 0]]);
+    // The ribbon streams in the wind and is the last thing to come to rest.
+    const ribbonDeg = flow([[0, 0], [420, -5], [1000, -20], [1500, -34], [1900, -24], [2380, 20], [2860, -10], [3400, 8], [3960, -4], [4400, 2], [4900, 0]]);
     drive(ctx, "ribbon-tail", { rotate: ribbonDeg });
-    bendArt(stage, ctx, "ribbon-tail", [
+    bend(stage, ctx, "ribbon-tail", [
       {
-        amount: (ms) => loopWave(ms, { amp: 15, cycles: 4, at: 200, dur: 4400, fadeIn: 700, fadeOut: 900 }),
+        amount: (ms) => loopWave(ms, { amp: 22, cycles: 5, at: 200, dur: 4600, fadeIn: 700, fadeOut: 1400 }),
         shape: (x) => [0, smooth((x - 1110) / 190) * Math.sin((x - 1110) / 48)],
       },
     ]);
 
-    // Each pair of accents answers its own grip: left at the catch, right at the brace.
+    // Each pair of accents belongs to its own hand: left at the catch, right when the weight comes down.
     const accents = [
-      { name: "tick-left-low", at: 1500, dx: -17, dy: -10 },
-      { name: "tick-left-high", at: 1580, dx: -11, dy: -18 },
-      { name: "tick-right-high", at: 2380, dx: 19, dy: 4 },
-      { name: "tick-right-low", at: 2460, dx: 13, dy: 16 },
+      { name: "tick-left-low", at: 2160, dx: -26, dy: -14, hold: hand },
+      { name: "tick-left-high", at: 2190, dx: -16, dy: -26, hold: hand },
+      { name: "tick-right-high", at: 2280, dx: 24, dy: 5 },
+      { name: "tick-right-low", at: 2310, dx: 17, dy: 20 },
     ];
-    for (const { name, at, dx, dy } of accents) {
-      const pop = flow([[at - 700, 0], [at - 250, -0.3], [at + 560, 1], [at + 1100, 0.75], [at + 2000, 0]]);
-      drive(ctx, name, { x: (ms) => dx * pop(ms), y: (ms) => dy * pop(ms) });
+    for (const { name, at, dx, dy, hold } of accents) {
+      const pop = flow([[0, 0], [300, 0.5], [700, 0], [at - 200, -0.4], [at + 90, 1.3], [at + 460, 0.7], [at + 1500, 0]]);
+      drive(ctx, name, { x: (ms) => dx * pop(ms) + (hold?.x(ms) ?? 0), y: (ms) => dy * pop(ms) + (hold?.y(ms) ?? 0) });
     }
+
+    // A dry run has no layers to draw in.
+    if (!stage.layers) return;
+    // The wind is there just before the page answers it.
+    particles(stage, ctx, { count: 7, preset: "gust", origin: [120, 560], spread: [140, 420], wind: 900, birth: 520, life: 620, seed: 5 });
+    for (const [at, y, size] of [[520, 452, 1], [640, 668, 0.86]]) {
+      let [px, py] = [16, y];
+      const curl = Array.from({ length: 48 }, (_, i) => {
+        const heading = 0.22 * Math.sin(i / 7) - 5.4 * Math.max(0, (i - 31) / 16) ** 1.4;
+        return [(px += 9.5 * size * Math.cos(heading)), (py += 9.5 * size * Math.sin(heading))];
+      });
+      inkStroke(stage, ctx, { points: curl, widths: [2, 9, 11, 8, 3], at, dur: 360, hold: 30, fadeDur: 380 });
+    }
+    // Behind the hand and not on it
+    smear(stage, ctx, { of: (ms) => [HAND_PIVOT[0] + hand.x(ms - 56), HAND_PIVOT[1] + hand.y(ms - 56)], at: 1720, dur: 440, threshold: 0.5 });
   },
 };

@@ -1,4 +1,6 @@
-import { ZERO, clamp01, loopWave, smooth } from "../../../../animation/engine/physics.mjs";
+import { bend, carried, drive, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, loopWave, smooth } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 5400;
@@ -57,129 +59,6 @@ const PENCIL_INTERIOR_MASK = [
   [1092, 456],
 ];
 
-/** Poses joined by quintic curves: a pose that the motion only passes keeps its speed, and speed and acceleration never jump. */
-function flow(poses) {
-  const last = poses.length - 1;
-  const slope = (i) => (poses[i + 1][1] - poses[i][1]) / (poses[i + 1][0] - poses[i][0]);
-  const speeds = poses.map((_, i) => {
-    if (i === 0 || i === last) return 0;
-    const [a, b] = [slope(i - 1), slope(i)];
-    return a * b > 0 ? (2 * a * b) / (a + b) : 0;
-  });
-  return (ms) => {
-    if (ms <= poses[0][0]) return poses[0][1];
-    if (ms >= poses[last][0]) return poses[last][1];
-    const i = poses.findIndex(([at]) => at > ms) - 1;
-    const span = poses[i + 1][0] - poses[i][0];
-    const u = (ms - poses[i][0]) / span;
-    const s = u * u * u * (u * (u * 6 - 15) + 10);
-    const leave = u - u ** 3 * (6 - 8 * u + 3 * u * u);
-    const arrive = -(u ** 3) * (4 - 7 * u + 3 * u * u);
-    return poses[i][1] + (poses[i + 1][1] - poses[i][1]) * s + span * (speeds[i] * leave + speeds[i + 1] * arrive);
-  };
-}
-
-/** Moves a whole actor, or the mover of an occluder. It is drawn in one layer with the rest, so at rest it is the drawing to the pixel. */
-function drive(ctx, target, { x = ZERO, y = ZERO, rotate = ZERO }) {
-  ctx.tween({
-    onUpdate: (_u, ms) => {
-      const node = typeof target === "string" ? ctx.actor(target) : target;
-      const move = [x(ms), y(ms), rotate(ms)];
-      if (move.every((value) => Math.abs(value) < 1e-6)) node?.removeAttribute("transform");
-      else node?.setAttribute("transform", `translate(${move[0].toFixed(2)} ${move[1].toFixed(2)}) rotate(${move[2].toFixed(3)})`);
-    },
-  });
-}
-
-/** At both ends of the loop the stage shows the drawing uncut: no edge of a cut or a mask is left in the picture at rest. */
-function restUncut(stage, ctx) {
-  const rigged = stage.layers?.base?.parentNode;
-  if (!rigged) return;
-  const islands = new Map();
-  for (const path of rigged.querySelectorAll("path[data-island]")) islands.set(path.getAttribute("data-island"), path.getAttribute("d"));
-  const drawing = stage.svg.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "path");
-  drawing.setAttribute("fill", "currentColor");
-  drawing.setAttribute("fill-rule", "evenodd");
-  drawing.setAttribute("d", [...islands.values()].join(" "));
-  stage.svg.append(drawing);
-  ctx.tween({
-    onUpdate: (_u, ms) => {
-      const atRest = ms <= 0 || ms >= DURATION;
-      drawing.style.display = atRest ? "" : "none";
-      rigged.style.display = atRest ? "none" : "";
-    },
-  });
-}
-
-const POINT = /(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g;
-
-/**
- * Bends the drawn material itself. Each point of the actor's own ink, of its cut and of `polygons` moves by the sum of
- * `amount(ms) * shape(x, y)`, so printed marks stay on their surface and lines keep their weight.
- */
-function bendArt(stage, ctx, name, modes, polygons = []) {
-  const inner = stage.frames?.get?.(name)?.inner;
-  const own = [...(inner?.children ?? [])].filter((node) => !node.hasAttribute("data-actor") && !node.querySelector("[data-actor]"));
-  // The clip of a cut, or for the base the holes that the cuts left in it.
-  const outlines = !inner ? [] : stage.svg.querySelectorAll(`[id="${stage.uid}-cut-${name}"] polygon${name === "base" ? `, [id^="${stage.uid}-m-isl-"] polygon` : ""}`);
-  const bent = [];
-  const bind = (node, attr) => {
-    const text = node.getAttribute(attr);
-    const out = [];
-    const points = [];
-    let from = 0;
-    for (const match of text.matchAll(POINT)) {
-      const [x, y] = [Number(match[1]), Number(match[2])];
-      const reach = modes.map(({ shape }) => shape(x, y));
-      if (reach.every(([rx, ry]) => Math.abs(rx) + Math.abs(ry) < 0.002)) continue;
-      out.push(text.slice(from, match.index), match[0]);
-      points.push([out.length - 1, x, y, reach]);
-      from = match.index + match[0].length;
-    }
-    out.push(text.slice(from));
-    if (points.length) bent.push({ node, attr, text, out, points });
-  };
-  for (const node of own) {
-    for (const path of node.tagName === "path" ? [node] : node.querySelectorAll("path")) bind(path, "d");
-  }
-  for (const polygon of inner ? [...outlines, ...polygons] : []) if (polygon) bind(polygon, "points");
-  ctx.tween({
-    onUpdate: (_u, ms) => {
-      const amounts = modes.map(({ amount }) => amount(ms));
-      const still = amounts.every((value) => Math.abs(value) < 1e-6);
-      for (const { node, attr, text, out, points } of bent) {
-        if (!still) {
-          for (const [i, x, y, reach] of points) {
-            let [px, py] = [x, y];
-            for (let m = 0; m < reach.length; m++) {
-              px += amounts[m] * reach[m][0];
-              py += amounts[m] * reach[m][1];
-            }
-            out[i] = `${px.toFixed(1)},${py.toFixed(1)}`;
-          }
-        }
-        node.setAttribute(attr, still ? text : out.join(""));
-      }
-    },
-  });
-}
-
-/** Bend modes that carry ink along with a part that moves by `x`, `y` and turns by `rotate` around `pivot`, `weight(x, y)` of the way. */
-function carried([px, py], { x, y, rotate }, weight) {
-  const rad = (ms) => (rotate(ms) * Math.PI) / 180;
-  const by = (shape) => (qx, qy) => {
-    const w = weight(qx, qy);
-    const [sx, sy] = shape(qx - px, qy - py);
-    return [w * sx, w * sy];
-  };
-  return [
-    { amount: x, shape: by(() => [1, 0]) },
-    { amount: y, shape: by(() => [0, 1]) },
-    { amount: (ms) => Math.cos(rad(ms)) - 1, shape: by((dx, dy) => [dx, dy]) },
-    { amount: (ms) => Math.sin(rad(ms)), shape: by((dx, dy) => [-dy, dx]) },
-  ];
-}
-
 const band = (value, from, to, soft) => smooth((value - from) / soft) * smooth((to - value) / soft);
 /** The wire body is stiff, its legs give, its shoes stay. */
 const clipBody = (_x, y) => 1 - smooth((y - 738) / 84);
@@ -187,7 +66,7 @@ const clipKnee = (_x, y) => Math.sin(Math.PI * clamp01((y - 738) / 90)) ** 2;
 /** The lower arm of the paperclip, from the wire to the wrist. */
 const clipForearm = (x, y) => smooth((x - 352) / 44) * band(y + (x - 345) * 0.31, 648 - (x - 352) * 0.35, 698 + (x - 352) * 0.3, 9);
 /** The pencil is stiff down to its cone; its free leg gives from the hip to the shoe. */
-const pencilLeg = (x, y) => smooth((x - (1150 - (y - 700) * 0.45)) / 14) * smooth((y - 672) / 20);
+const pencilLeg = (x, y) => smooth((x - (y < 714 ? 1150 - (y - 700) * 0.45 : 1143 + (y - 714) * 0.17)) / 14) * smooth((y - 672) / 20);
 const pencilBody = (x, y) => {
   const leg = pencilLeg(x, y);
   return (1 - leg) * (1 - smooth((y - 786) / 78)) + leg * (1 - smooth((y - 700) / 92));
@@ -203,13 +82,13 @@ export default {
   title: "Different things, useful together",
   src: "artwork/collaboration-v3.svg",
   format: "compact",
-  rung: 1,
+  rung: 2,
   rungWhy:
-    "Rung 1 acts with the drawn ink alone: a small quick paperclip and a tall slow pencil bend their own legs and arms over planted shoes, and the sheet between them tilts, sags and straightens with its picture. Only hidden arm and barrel ends are added behind the sheet and the bodies.",
+    "Rung 2 adds only short contact strokes under the shoes, drawn while a body presses down. The acting is the drawn ink: a small quick paperclip and a tall slow pencil bend their own legs and arms, the pencil is pulled off one foot, and the sheet between them tilts, sags and straightens with its picture.",
   means:
-    "A paperclip and a pencil carry one sheet. First they pull at different times and it tips and sags; then they crouch together, lift it on one beat and hold it up, level and taut.",
+    "A paperclip and a pencil carry one sheet. The paperclip yanks too early and pulls the pencil off its foot; they stop and look at each other, then crouch together and lift it high on one beat.",
   says:
-    "The paperclip pulls too early and the tall pencil answers late; they crouch, find one rhythm and raise the shared sheet together.",
+    "The paperclip yanks too early and hauls the tall pencil off its foot; they stop, share a look, crouch as one and raise the sheet together.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -218,13 +97,13 @@ export default {
     "Static SVG fallback with no transforms; the paperclip, the pencil and the shared illustrated sheet remain clear with motion off.",
   beats: [
     { at: 0, label: "Two different partners, four hands, one sheet" },
-    { at: 200, label: "The paperclip starts early: the sheet tips and the eraser of the pencil drifts behind" },
-    { at: 1200, label: "Both crouch and take up the slack" },
-    { at: 1600, label: "Up together: the lift passes from left to right as a wave in the paper" },
-    { at: 3050, label: "The work stands high and nearly level; the four accents answer each other" },
-    { at: 3600, label: "The pencil checks its weight while the paperclip takes the load down" },
-    { at: 4250, label: "Knees cushion the landing and the sheet finds its soft sag again" },
-    { at: 5280, label: "Shoes, grips and paper are back in the drawn pose" },
+    { at: 140, label: "The paperclip coils. Too eager to wait" },
+    { at: 420, label: "It yanks! The sheet tips and the pencil comes off its foot" },
+    { at: 1080, label: "The pencil hauls back, and now the paperclip is dragged along" },
+    { at: 1640, label: "Both let go of the tension; the sheet slumps, and they share a look" },
+    { at: 2440, label: "Down together: the paperclip gets there first, and waits" },
+    { at: 2900, label: "One beat, one lift: high, level and taut" },
+    { at: 4240, label: "Knees cushion the way down; the eraser and the wire settle last" },
   ],
   rig: {
     basePivot: [724, 900],
@@ -347,9 +226,9 @@ export default {
         fromIsland: 0,
         polygon: [
           [1100, 178],
-          [1306, 178],
-          [1306, 912],
-          [944, 912],
+          [1330, 178],
+          [1330, 960],
+          [944, 960],
           [944, 790],
           [1012, 752],
           [1082, 746],
@@ -536,33 +415,41 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
+    // Every part of the big island is in some cut. Without the copy in the base, no hairline stays along the cuts and no mask is painted.
+    stage.frames?.get("base").inner.querySelector('[data-island="0"]')?.remove();
 
-    // Compact and quick: the paperclip is always first.
+    // Compact and quick: the paperclip is always first, stops hard and bounces once.
     const clip = {
-      x: flow([[0, 0], [560, -9], [1200, 9], [2100, -3], [3050, -9], [4180, 7], [4700, 1], [5200, 0]]),
-      y: flow([[0, 0], [540, -8], [1200, 27], [2080, -17], [2700, -14], [3060, -23], [3480, -13], [4160, 15], [4640, 2], [5200, 0]]),
-      rotate: flow([[0, 0], [540, -6.5], [1180, 4], [2100, -4], [3040, -6.5], [4140, 3], [4640, -0.7], [5200, 0]]),
+      x: flow([[0, 0], [260, 14], [640, -30], [1000, -34], [1340, 24], [1660, 10], [2380, 16], [2660, 6], [3320, -16], [4060, -12], [4560, 8], [5200, 0]]),
+      y: flow([[0, 0], [260, 30], [600, -34], [780, -24], [1000, -28], [1360, 14], [1680, 30], [1880, 20], [2300, 22], [2640, 40], [2900, 39], [3280, -36], [3480, -24], [4060, -28], [4540, 28], [4860, -4], [5200, 0]]),
+      rotate: flow([[0, 0], [260, 7], [620, -15], [1000, -13], [1340, 4], [1680, 1], [1920, 9], [2360, 8], [2680, 5], [3300, -9], [4060, -7], [4540, 4], [4900, -1], [5200, 0]]),
     };
-    // Tall and top-heavy: the pencil answers 130 ms late, and its eraser goes on after the rest has stopped.
+    // Tall and top-heavy: the pencil answers 150 ms late, in long arcs.
     const pencil = {
-      x: flow([[0, 0], [700, 2], [1320, -8], [2260, 3], [3100, 5], [4300, -6], [5280, 0]]),
-      y: flow([[0, 0], [760, 2], [1320, 13], [2260, -8], [3090, -12], [3640, -7], [4300, 8], [4840, 1], [5280, 0]]),
-      rotate: flow([[0, 0], [420, -1.6], [960, 4.6], [1420, -3.4], [2360, 3.2], [3200, 5.8], [3640, 5], [4340, -3], [4840, 1.1], [5280, 0]]),
+      x: flow([[0, 0], [480, 0], [860, -14], [1340, 10], [1780, -2], [2760, -4], [3440, 4], [4100, 4], [4680, -5], [5280, 0]]),
+      y: flow([[0, 0], [480, 3], [860, -10], [1340, 10], [1780, 14], [2380, 12], [2880, 26], [3420, -25], [3700, -16], [4100, -19], [4660, 16], [5000, -2], [5280, 0]]),
+      rotate: flow([[0, 0], [480, 1.6], [900, -10.5], [1320, 7.5], [1760, -1], [2100, -6], [2440, -5.4], [2860, -4], [3440, 6.4], [3800, 4.6], [4120, 5.4], [4680, -2.6], [5040, 0.8], [5280, 0]]),
     };
+    // The free shoe leaves the floor when the pencil is pulled over it, and stamps down as it hauls back.
+    const kick = flow([[0, 0], [560, 0], [900, 74], [1240, -3], [1400, 0], [5400, 0]]);
     // What each pair of hands does to its side of the sheet
     const left = {
-      x: flow([[0, 0], [560, -14], [1220, 13], [2100, -3], [3050, -8], [4180, 9], [5240, 0]]),
-      y: flow([[0, 0], [540, -40], [1220, 25], [2080, -64], [2700, -60], [3060, -72], [3480, -54], [4180, 17], [4700, 3], [5240, 0]]),
+      x: flow([[0, 0], [260, 12], [640, -36], [1020, -34], [1360, 52], [1700, 18], [2380, 18], [2680, 10], [3320, -12], [4060, -10], [4560, 8], [5240, 0]]),
+      y: flow([[0, 0], [260, 26], [620, -122], [800, -108], [1020, -112], [1380, 0], [1700, 34], [2340, 28], [2680, 48], [2900, 47], [3300, -106], [3520, -86], [4060, -92], [4560, 30], [4880, -4], [5240, 0]]),
     };
     const right = {
-      x: flow([[0, 0], [620, -9], [1320, -11], [2300, 2], [3080, 7], [4280, -8], [5260, 0]]),
-      y: flow([[0, 0], [460, 7], [900, -12], [1340, 25], [2340, -60], [2720, -58], [3080, -80], [3620, -62], [4320, 19], [4820, 3], [5260, 0]]),
+      x: flow([[0, 0], [480, 0], [860, -60], [1340, 36], [1740, 2], [2160, -14], [2820, -10], [3440, 12], [4100, 10], [4660, -8], [5260, 0]]),
+      y: flow([[0, 0], [440, 12], [900, 22], [1340, -64], [1760, 36], [2380, 32], [2880, 50], [3420, -100], [3660, -82], [4100, -88], [4680, 28], [5000, -4], [5260, 0]]),
     };
-    const sag = flow([[0, 0], [640, 20], [1280, 34], [2260, -8], [3120, -24], [3660, -8], [4340, 28], [4820, -6], [5260, 0]]);
+    // Taut while they pull apart, slack when they stop, and a proud bow at the top.
+    const sag = flow([[0, 0], [260, 26], [660, -6], [980, 22], [1340, -16], [1760, 64], [1980, 46], [2380, 50], [2860, 62], [3380, -40], [3640, -12], [4080, -24], [4640, 46], [5000, -8], [5260, 0]]);
 
     const belly = (x) => Math.sin(Math.PI * across(x));
-    const ripple = (ms) => loopWave(ms, { amp: 15, cycles: 0, phase: Math.PI / 2, at: 1250, dur: 2500, fadeIn: 700, fadeOut: 1100 });
-    const phase = (ms) => (ms - 1250) / 250;
+    // One wave from the first pull, and one from the shared lift.
+    const ripple = (ms) =>
+      loopWave(ms, { amp: 20, cycles: 0, phase: Math.PI / 2, at: 420, dur: 1500, fadeIn: 240, fadeOut: 800 }) +
+      loopWave(ms, { amp: 15, cycles: 0, phase: Math.PI / 2, at: 2900, dur: 1500, fadeIn: 300, fadeOut: 900 });
+    const phase = (ms) => (ms - 420) / 150;
     const wave = (x) => (across(x) * 3 * Math.PI) / 2;
     const paper = [
       { amount: left.x, shape: (x) => [1 - across(x), 0] },
@@ -590,9 +477,12 @@ export default {
     const clipMask = mask("clip", CLIP_INTERIOR_MASK, ["clip-upper-arm"]);
     const pencilMask = mask("pencil", PENCIL_INTERIOR_MASK, ["pencil-upper-arm"]);
 
-    bendArt(stage, ctx, "shared-work", paper, [sheetMask]);
+    bend(stage, ctx, "shared-work", paper, [sheetMask]);
+    // Spring steel: the high end of the wire trails every start and whips past every stop.
+    const [, whip] = followChain((ms) => clip.x(ms) + clip.rotate(ms) * 4, { joints: 2, lag: 32, freq: 3.4, zeta: 0.34, duration: DURATION, fade: 300 });
+    const high = (y) => Math.max(0, (600 - y) / 290) ** 2;
     // Knees go out while a body is low, and in while it stretches.
-    bendArt(
+    bend(
       stage,
       ctx,
       "paperclip",
@@ -600,47 +490,51 @@ export default {
         ...carried(CLIP_PIVOT, clip, (x, y) => clipBody(x, y) * (1 - clipForearm(x, y))),
         ...held(leftHands, clipForearm),
         { amount: clip.y, shape: (x, y) => [clipKnee(x, y) * (x > 300 ? 0.75 : -0.55), 0] },
+        { amount: whip, shape: (x, y) => [0.32 * high(y) * (1 - clipForearm(x, y)), 0] },
       ],
       [clipMask]
     );
-    bendArt(
+    bend(
       stage,
       ctx,
       "pencil",
       [
         ...carried(PENCIL_PIVOT, pencil, pencilBody),
-        { amount: pencil.y, shape: (x, y) => [0.6 * pencilLeg(x, y) * Math.sin(Math.PI * clamp01((y - 700) / 92)) ** 2, 0] },
+        { amount: pencil.y, shape: (x, y) => [0.9 * pencilLeg(x, y) * Math.sin(Math.PI * clamp01((y - 700) / 92)) ** 2, 0] },
+        {
+          amount: kick,
+          shape: (x, y) => {
+            const w = pencilLeg(x, y) * smooth((x - 1090) / 40) * smooth((y - 716) / 100);
+            return [0.5 * w, -w * (0.7 + 0.3 * smooth((x - 1180) / 100))];
+          },
+        },
       ],
       [pencilMask]
     );
     // An arm belongs to its body at one end and to the sheet at the other.
     const toLeftHand = (x) => smooth((x - 388) / 88);
     const toRightHand = (x) => smooth((1094 - x) / 88);
-    bendArt(stage, ctx, "clip-upper-arm", [
-      ...carried(CLIP_PIVOT, clip, (x) => 1 - toLeftHand(x)),
-      ...held(leftHands, toLeftHand),
-    ]);
-    bendArt(stage, ctx, "pencil-upper-arm", [
-      ...carried(PENCIL_PIVOT, pencil, (x) => 1 - toRightHand(x)),
-      ...held(rightHands, toRightHand),
-    ]);
+    bend(stage, ctx, "clip-upper-arm", [...carried(CLIP_PIVOT, clip, (x) => 1 - toLeftHand(x)), ...held(leftHands, toLeftHand)]);
+    bend(stage, ctx, "pencil-upper-arm", [...carried(PENCIL_PIVOT, pencil, (x) => 1 - toRightHand(x)), ...held(rightHands, toRightHand)]);
 
     const toLowerHand = (x) => smooth((1164 - x) / 78);
-    bendArt(stage, ctx, "pencil-forearm", [
-      ...carried(PENCIL_PIVOT, pencil, (x) => 1 - toLowerHand(x)),
-      ...held(rightHands, toLowerHand),
-    ]);
+    bend(stage, ctx, "pencil-forearm", [...carried(PENCIL_PIVOT, pencil, (x) => 1 - toLowerHand(x)), ...held(rightHands, toLowerHand)]);
 
-    // Each pair of accents rides with its hand. The left one speaks first, and at the top both agree.
+    // Each pair of accents rides with its hand. The left one shouts first, and at the top both agree.
     const accents = [
-      { name: "clip-tick-low", hand: left, first: 1, at: 2820, dx: -16, dy: -7 },
-      { name: "clip-tick-top", hand: left, first: 0.9, at: 2880, dx: -7, dy: -18 },
-      { name: "pencil-tick-top", hand: right, first: 0.35, at: 2950, dx: 1, dy: -19 },
-      { name: "pencil-tick-out", hand: right, first: 0.3, at: 3010, dx: 15, dy: -14 },
+      { name: "clip-tick-low", hand: left, first: 1.3, at: 3180, dx: -18, dy: -8 },
+      { name: "clip-tick-top", hand: left, first: 1.2, at: 3230, dx: -8, dy: -20 },
+      { name: "pencil-tick-top", hand: right, first: -0.3, at: 3300, dx: 1, dy: -21 },
+      { name: "pencil-tick-out", hand: right, first: -0.3, at: 3350, dx: 17, dy: -15 },
     ];
     for (const { name, hand, first, at, dx, dy } of accents) {
-      const pop = flow([[0, 0], [600, first * 0.8], [1240, -0.4], [2000, 0], [at + 200, 1.15], [at + 700, 0.8], [4500, 0]]);
+      const pop = flow([[0, 0], [260, -0.3], [660, first], [1100, 0.4], [1760, -0.4], [2860, -0.5], [at + 200, 1.3], [at + 700, 0.8], [4700, 0]]);
       drive(ctx, name, { x: (ms) => hand.x(ms) + dx * pop(ms), y: (ms) => hand.y(ms) + dy * pop(ms) });
     }
+
+    // A dry run has no layers to draw in.
+    if (!stage.layers) return;
+    mountContactShadow(stage, ctx, { at: [304, 916], width: 380, strokes: 2, show: (ms) => (clip.y(ms) - 10) / 30 });
+    mountContactShadow(stage, ctx, { at: [1010, 914], width: 210, strokes: 2, show: (ms) => Math.max(kick(ms) / 60, (pencil.y(ms) - 6) / 14) });
   },
 };
