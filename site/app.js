@@ -76,7 +76,7 @@ const FORMAT_LABELS = {
 };
 
 const INK_GROUPS = [
-  { format: "micro-spot", title: "Micro-spot", meta: "64 × 48", gridClass: "gallery" },
+  { format: "micro-spot", title: "Micro-spot", meta: "shown here at 64 × 48, below enlarged", gridClass: "gallery gallery--micro" },
   { format: "compact", title: "Compact", meta: "4:3", gridClass: "gallery" },
   { format: "canvas", title: "Canvas", meta: "520 × 390", gridClass: "gallery gallery--canvas" },
 ];
@@ -318,8 +318,57 @@ class LazyIllustrationPlayer extends IllustrationMotionPlayer {
     } else if (typeof this.stories[storyKey]?.animate !== "function") {
       this.stories[storyKey] = loadedStories.get(storyKey);
     }
-    return super.playSlot(slot, opts);
+    const run = await super.playSlot(slot, opts);
+    if (run) this.onRun?.(slot, run);
+    return run;
   }
+}
+
+/** The scrub line and the caption of a card follow the clock of its run. They ask for no frame of their own. */
+const reels = new WeakMap(); // slot -> { host, bar, ticks, line }
+const followedRuns = new WeakSet();
+
+function beatAt(beats, ms) {
+  let index = beats.length - 1;
+  while (index > 0 && beats[index].at > ms) index -= 1;
+  return index;
+}
+
+/** The `onRun` hook. The engine can report the same run as `playSlot` above, so a run can come twice. */
+function followRun(...args) {
+  const run = args.find((arg) => typeof arg?.onTime === "function");
+  if (!run || followedRuns.has(run)) return;
+  followedRuns.add(run);
+  revealSlot(run.slot);
+  const beats = run.story.beats ?? [];
+  // An entrance is no film: its card stays unlit.
+  if (run._over || run.isEntrance || !beats.length) return;
+  if (run.story.key === inspectedKey) syncInspectorClock(run);
+
+  const reel = reels.get(run.slot);
+  if (!reel) return;
+  if (!reel.ticks.childElementCount) {
+    for (const beat of beats.slice(1, -1)) {
+      const tick = document.createElement("i");
+      tick.style.insetInlineStart = `${((beat.at / run.duration) * 100).toFixed(2)}%`;
+      reel.ticks.append(tick);
+    }
+  }
+  let shown = -1;
+  const show = (ms, duration) => {
+    reel.bar.style.transform = `scaleX(${(ms / duration).toFixed(4)})`;
+    const index = beatAt(beats, ms);
+    if (index === shown) return;
+    shown = index;
+    reel.line.textContent = beats[index]?.label ?? "";
+  };
+  show(run.currentTime, run.duration);
+  reel.host.dataset.playing = "true";
+  run.onTime(show);
+  run.onDone(() => {
+    delete reel.host.dataset.playing;
+    reel.bar.style.transform = "";
+  });
 }
 
 // ============================================================================
@@ -664,6 +713,103 @@ onScrollFrame();
 const heroPlayer = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
 const player = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
 const footerPlayer = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
+for (const each of [heroPlayer, player, footerPlayer]) each.onRun = followRun;
+
+// ============================================================================
+// Entrances: a drawing is brushed onto the paper once, when it first comes into view
+// ============================================================================
+const ENTRANCE_STAGGER_MS = 65;
+const ENTRANCE_MAX_DELAY_MS = 390;
+const ENTRANCE_MAX_AT_ONCE = 8;
+const ENTRANCE_PATIENCE_MS = 600;
+const HERO_ENTRANCE_PATIENCE_MS = 1500;
+const loadEntranceModule = () => import("../animation/engine/entrance.mjs");
+
+let entrancesRunning = 0;
+let lastEntranceAt = 0;
+const entrancePlayers = new WeakMap(); // slot -> player
+
+function canEnter(targetPlayer) {
+  return typeof targetPlayer.playEntrance === "function" && targetPlayer.enabled && !prefersReducedMotion() && !targetPlayer._isLowPower();
+}
+
+function isSlotBusy(targetPlayer, slot) {
+  return Boolean(targetPlayer.activeRuns.get(slot) || targetPlayer.pendingBuilds.has(slot));
+}
+
+/** `data-entrance="pending"` hides a drawing that waits for its entrance. Every way out of the wait ends here. */
+function revealSlot(slot) {
+  if (slot.dataset.entrance) slot.dataset.entrance = "done";
+}
+
+/** Get what the entrance of a scene needs, beside its SVG. The engine reads the same cache. */
+function warmEntrance(key) {
+  loadEntranceModule().catch(() => {});
+  import("../animation/engine/svg-rig.mjs")
+    .then((rig) => rig.fetchJsonCached(`${INK_BASE}animation/topology/${key.split("/")[1]}.json`))
+    .catch(() => {});
+}
+
+/** An entrance that is not there in time does not come at all, so a drawing never goes away while someone looks at it. */
+async function enterSlot(targetPlayer, slot, { delay = 0, patience = ENTRANCE_PATIENCE_MS } = {}) {
+  entrancesRunning += 1;
+  const timer = window.setTimeout(() => {
+    const wanted = targetPlayer.activeRuns.get(slot) || targetPlayer._isSlotHovered(slot) || slot.dataset.fxClickPinned;
+    if (!wanted) targetPlayer.stopSlot(slot);
+    revealSlot(slot);
+  }, delay + patience);
+  let run = null;
+  try {
+    run = await targetPlayer.playEntrance(slot, { delay });
+  } catch (err) {
+    console.warn("[open-illustration] An entrance could not play:", err);
+  }
+  window.clearTimeout(timer);
+  revealSlot(slot);
+  const end = () => {
+    entrancesRunning -= 1;
+  };
+  if (run && !run._over) run.onDone(end);
+  else end();
+}
+
+/** One wave for the page: cards that load one after the other still come 65 ms apart. */
+function nextEntranceDelay() {
+  const now = performance.now();
+  lastEntranceAt = Math.min(now + ENTRANCE_MAX_DELAY_MS, Math.max(now, lastEntranceAt + ENTRANCE_STAGGER_MS));
+  return Math.round(lastEntranceAt - now);
+}
+
+const entranceObserver =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (records) => {
+          const row = ({ boundingClientRect }) => Math.round(boundingClientRect.top / 60);
+          const arrived = records
+            .filter((record) => record.isIntersecting)
+            .sort((a, b) => row(a) - row(b) || a.boundingClientRect.left - b.boundingClientRect.left);
+          for (const { target: slot } of arrived) {
+            entranceObserver.unobserve(slot);
+            if (slot.dataset.entrance !== "pending") continue;
+            const targetPlayer = entrancePlayers.get(slot);
+            if (canEnter(targetPlayer) && !isSlotBusy(targetPlayer, slot) && entrancesRunning < ENTRANCE_MAX_AT_ONCE) {
+              enterSlot(targetPlayer, slot, { delay: nextEntranceDelay() });
+            } else {
+              revealSlot(slot);
+            }
+          }
+        },
+        { threshold: 0.2 }
+      )
+    : null;
+
+/** Call it in the task that puts the artwork in the slot, so the drawing does not flash before its entrance. */
+function armEntrance(targetPlayer, slot) {
+  if (!entranceObserver || slot.dataset.entrance || !canEnter(targetPlayer) || isSlotBusy(targetPlayer, slot)) return;
+  slot.dataset.entrance = "pending";
+  entrancePlayers.set(slot, targetPlayer);
+  entranceObserver.observe(slot);
+}
 
 // Hosts whose story metadata is missing wait here and bind after a successful Retry.
 const pendingBinds = new Set();
@@ -838,6 +984,7 @@ let inspectedKey = null;
 
 const playAllBtn = document.querySelector("#play-all-btn");
 const showcaseBtn = document.querySelector("#showcase-btn");
+const replayEntrancesBtn = document.querySelector("#replay-entrances-btn");
 const speedBtns = [...document.querySelectorAll("[data-speed]")];
 const motionBtns = [...document.querySelectorAll("[data-motion]")];
 const scaleBtns = [...document.querySelectorAll("[data-scale]")];
@@ -935,10 +1082,12 @@ function syncMotionControls() {
 
   if (playAllBtn) playAllBtn.disabled = !canAnimate;
   if (showcaseBtn) showcaseBtn.disabled = !canAnimate;
+  if (replayEntrancesBtn) replayEntrancesBtn.disabled = !canAnimate || typeof player.playEntrance !== "function";
   if (heroReplayBtn) heroReplayBtn.disabled = !canAnimate;
   if (inspectorReplay) inspectorReplay.disabled = !canAnimate;
   if (inspectorScrubber) inspectorScrubber.disabled = !canAnimate;
   syncBeatButtons(canAnimate);
+  document.body.dataset.playback = canAnimate ? "on" : "off";
 
   for (const btn of speedBtns) btn.disabled = !canAnimate;
   for (const btn of motionBtns) {
@@ -1008,6 +1157,25 @@ showcaseBtn?.addEventListener("click", () => {
   showcaseBtn.textContent = "Pause showcase";
   announce("Showcase loop started.");
   stepShowcase(showcaseGeneration);
+});
+
+replayEntrancesBtn?.addEventListener("click", async () => {
+  if (!canEnter(player)) return;
+  stopShowcase();
+  clearWaveTimers();
+  const targets = getVisibleCards();
+  // This wave is the entrance of a card that loads now.
+  for (const { slot } of targets) slot.dataset.entrance = "done";
+  announce("Replaying visible entrances.");
+  try {
+    const [{ replayEntrances }] = await Promise.all([loadEntranceModule(), ...targets.map((entry) => hydrateCard(entry))]);
+    if (!canEnter(player)) return;
+    const slots = targets.filter((entry) => entry.hydrated).map((entry) => entry.slot);
+    for (const slot of slots) player.stopSlot(slot);
+    await replayEntrances(player, slots, { staggerMs: ENTRANCE_STAGGER_MS });
+  } catch (err) {
+    console.warn("[open-illustration] The entrances could not replay:", err);
+  }
 });
 
 for (const btn of speedBtns) {
@@ -1141,20 +1309,41 @@ function syncPolarityPreview(key) {
   polarityDarkSlot.replaceChildren(darkClone);
 }
 
-function syncInspectorClock(run, duration, key) {
-  // Another scene can be open by the time this one plays.
-  if (!run || inspectedKey !== key) return;
+function markInspectorBeat(beats, ms) {
+  const index = beatAt(beats, ms);
+  const items = inspectorBeats.children;
+  if (items[index]?.getAttribute("aria-current") === "step") return;
+  for (const [i, item] of [...items].entries()) {
+    if (i === index) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  }
+}
+
+/** The inspector sits on the side away from its card, so that it never covers the scene it is about. */
+function placeInspector(host) {
+  if (window.innerWidth <= 720) {
+    host.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    return;
+  }
+  const { left, width } = host.getBoundingClientRect();
+  inspector.dataset.side = left + width / 2 > window.innerWidth / 2 ? "start" : "end";
+}
+
+/** The scrubber and the beat list follow every run of the inspected scene, also one that a hover starts. */
+function syncInspectorClock(run) {
   run.onTime((t, dur) => {
     if (inspectedKey !== run.story.key) return;
     const ms = Math.round(t);
     inspectorScrubber.max = String(dur);
     inspectorScrubber.value = String(ms);
     inspectorTime.textContent = `${ms} / ${dur} ms`;
+    markInspectorBeat(run.story.beats, ms);
   });
   run.onDone(() => {
     if (inspectedKey !== run.story.key) return;
     inspectorScrubber.value = "0";
-    inspectorTime.textContent = `0 / ${duration} ms`;
+    inspectorTime.textContent = `0 / ${run.story.duration} ms`;
+    for (const item of inspectorBeats.children) item.removeAttribute("aria-current");
   });
 }
 
@@ -1230,6 +1419,7 @@ async function openInspector(key) {
       if (!player.enabled || prefersReducedMotion()) return;
       inspectorScrubber.value = String(beat.at);
       inspectorTime.textContent = `${beat.at} / ${story.duration} ms`;
+      markInspectorBeat(story.beats, beat.at);
       player.seekKey(key, beat.at);
     });
     const desc = document.createElement("span");
@@ -1281,6 +1471,7 @@ async function openInspector(key) {
   }
 
   inspectorReplay.disabled = !canAnimate;
+  placeInspector(entry.host);
   inspector.hidden = false;
   return true;
 }
@@ -1306,6 +1497,7 @@ inspectorScrubber?.addEventListener("input", () => {
   const ms = Number(inspectorScrubber.value);
   const dur = storiesMeta[inspectedKey]?.duration ?? Number(inspectorScrubber.max);
   inspectorTime.textContent = `${ms} / ${dur} ms`;
+  markInspectorBeat(storiesMeta[inspectedKey]?.beats ?? [], ms);
   player.seekKey(inspectedKey, ms);
 });
 
@@ -1318,16 +1510,13 @@ inspectorPolarityBtn?.addEventListener("click", () => {
 
 inspectorClose?.addEventListener("click", () => closeInspector({ returnFocus: true }));
 
-inspectorReplay?.addEventListener("click", async () => {
+inspectorReplay?.addEventListener("click", () => {
   if (!inspectedKey || !player.enabled || prefersReducedMotion()) return;
-  const key = inspectedKey;
-  const entry = cardsByKey.get(key);
-  const story = storiesMeta[key];
-  if (!entry || !story) return;
+  const entry = cardsByKey.get(inspectedKey);
+  if (!entry || !storiesMeta[inspectedKey]) return;
   stopShowcase();
   entry.host.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
-  const run = await player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
-  syncInspectorClock(run, story.duration, key);
+  player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
 });
 
 document.addEventListener("keydown", (e) => {
@@ -1356,6 +1545,7 @@ async function hydrateCard(entry, { force = false } = {}) {
   const isCurrent = () => entry.generation === generation;
   const newest = () => entry.hydratePromise ?? entry.hydrated;
   entry.slot.dataset.slotState = "loading";
+  if (!entry.slot.dataset.entrance && canEnter(player)) warmEntrance(entry.key);
   const job = (async () => {
     try {
       const txt = await fetchInkDisplaySvg(entry.svgBasename);
@@ -1366,7 +1556,9 @@ async function hydrateCard(entry, { force = false } = {}) {
       entry.hydrated = true;
       if (!player.activeRuns.get(entry.slot)) {
         showArtwork(entry.slot, svg, entry.titleBtn);
+        armEntrance(player, entry.slot);
       }
+      entry.trueSize?.replaceChildren(svg.cloneNode(true));
       if (inspectedKey === entry.key && !inspectorPolarity.hidden) {
         syncPolarityPreview(entry.key);
       }
@@ -1398,6 +1590,8 @@ const cardObserver =
             cardObserver.unobserve(ioEntry.target);
             const cardEntry = cardsByElement.get(ioEntry.target);
             if (cardEntry) hydrateCard(cardEntry);
+            // The strip shows all of them, so they come together.
+            if (cardEntry?.trueSize) for (const entry of orderedCards) if (entry.trueSize) hydrateCard(entry);
           }
         },
         { rootMargin: "160px 0px" }
@@ -1438,12 +1632,27 @@ function createCard({ key, name, format, id, title, description, svgHref, svgBas
   }
   caption.append(head);
 
-  if (description) {
-    const desc = document.createElement("p");
-    desc.className = "card-desc";
-    desc.textContent = description;
-    caption.append(desc);
-  }
+  const copy = document.createElement("div");
+  copy.className = "card-copy";
+  const desc = document.createElement("p");
+  desc.className = "card-desc";
+  desc.textContent = description ?? "";
+  // The line of the current beat. Hidden from a screen reader: it changes about once a second.
+  const line = document.createElement("p");
+  line.className = "card-beat";
+  line.setAttribute("aria-hidden", "true");
+  copy.append(desc, line);
+  caption.append(copy);
+
+  const reel = document.createElement("div");
+  reel.className = "card-reel";
+  reel.setAttribute("aria-hidden", "true");
+  const bar = document.createElement("span");
+  bar.className = "card-reel-bar";
+  const ticks = document.createElement("span");
+  ticks.className = "card-reel-ticks";
+  reel.append(bar, ticks);
+  reels.set(slot, { host: figure, bar, ticks, line });
 
   const entry = {
     key,
@@ -1508,7 +1717,7 @@ function createCard({ key, name, format, id, title, description, svgHref, svgBas
   }
 
   caption.append(links);
-  figure.append(slot, caption);
+  figure.append(slot, reel, caption);
 
   cardsByKey.set(key, entry);
   cardsByElement.set(figure, entry);
@@ -1545,9 +1754,7 @@ function createCard({ key, name, format, id, title, description, svgHref, svgBas
     stopShowcase();
     const opened = await openInspector(key);
     if (opened && player.enabled && !prefersReducedMotion()) {
-      const run = await player.playSlot(slot, { restart: true, releaseAfterHold: true });
-      const story = storiesMeta[key];
-      if (story) syncInspectorClock(run, story.duration, key);
+      player.playSlot(slot, { restart: true, releaseAfterHold: true });
     }
   });
 
@@ -1609,6 +1816,11 @@ async function loadInkCatalog() {
 
       const grid = document.createElement("div");
       grid.className = group.gridClass;
+      const strip = group.format === "micro-spot" ? document.createElement("div") : null;
+      if (strip) {
+        strip.className = "true-size";
+        strip.setAttribute("aria-hidden", "true");
+      }
 
       for (const [name, asset] of assets) {
         const key = `ink/${name}`;
@@ -1629,10 +1841,14 @@ async function loadInkCatalog() {
           ],
         });
         grid.append(entry.host);
+        if (strip) {
+          entry.trueSize = document.createElement("span");
+          strip.append(entry.trueSize);
+        }
         inkEntries.push(entry);
       }
 
-      wrapper.append(heading, grid);
+      wrapper.append(heading, ...(strip ? [strip] : []), grid);
       inkSubgroups?.append(wrapper);
     }
 
@@ -1683,6 +1899,7 @@ function hydrateFooterSpecimen({ force = false } = {}) {
   const isCurrent = () => generation === footerGeneration;
   const newest = () => footerHydratePromise ?? footerHydrated;
   footerSpecimenSlot.dataset.slotState = "loading";
+  if (!footerSpecimenSlot.dataset.entrance && canEnter(footerPlayer)) warmEntrance(FOOTER_SPECIMEN_KEY);
   const job = (async () => {
     try {
       const txt = await fetchInkDisplaySvg(FOOTER_SPECIMEN_FILE);
@@ -1694,6 +1911,7 @@ function hydrateFooterSpecimen({ force = false } = {}) {
       footerHydrated = true;
       if (!footerPlayer.activeRuns.get(footerSpecimenSlot)) {
         footerSpecimenSlot.replaceChildren(svg);
+        armEntrance(footerPlayer, footerSpecimenSlot);
       }
       return true;
     } catch {
@@ -1812,6 +2030,10 @@ window.addEventListener("online", () => {
 });
 
 syncMotionControls();
+// The hero is in the page from the start, so it only enters when the engine is there soon after.
+if (heroArtSlot && canEnter(heroPlayer) && !isSlotBusy(heroPlayer, heroArtSlot)) {
+  enterSlot(heroPlayer, heroArtSlot, { patience: HERO_ENTRANCE_PATIENCE_MS });
+}
 await inkPromise;
 window.__oiReady = true;
 

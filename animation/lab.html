@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f7f4ed" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#201e1a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbf9f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191816" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <title>Animation Lab · Open Illustration</title>
   <meta name="description" content="Interactive 30-scene animation lab for Open Illustration: play every Ink Illustration story on hover or click, and inspect spring physics in light or dark themes.">
@@ -28,33 +28,52 @@
   <meta name="twitter:image:alt" content="Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-illustration/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-illustration/#website","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"}},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-illustration/animation/lab.html#webpage","url":"https://phil8-li.github.io/open-illustration/animation/lab.html","name":"Animation Lab · Open Illustration","description":"Interactive 30-scene animation lab for Open Illustration: play every Ink Illustration story on hover or click, and inspect spring physics in light or dark themes.","isPartOf":{"@id":"https://phil8-li.github.io/open-illustration/#website"},"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"inLanguage":"en","dateModified":"2026-12-25"},{"@type":"BreadcrumbList","@id":"https://phil8-li.github.io/open-illustration/animation/lab.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Open Illustration","item":"https://phil8-li.github.io/open-illustration/"},{"@type":"ListItem","position":2,"name":"Animation Lab","item":"https://phil8-li.github.io/open-illustration/animation/lab.html"}]}]}</script>
   <style>
+    /* The tokens of site/styles.css, by value: this page is in the package, and site/ is not. */
     :root {
-      --paper: #f7f4ed;
-      --card: #fdfbf6;
-      --line: #ddd5c8;
-      --ink: #262c28;
-      --muted: #5f5b50;
+      color-scheme: light;
+      --serif: "Georgia", "Iowan Old Style", "Palatino Linotype", "Liberation Serif", serif;
+      --bg: #fbf9f5;
+      --surface: #f2ede4;
+      --surface-hover: #e7e0d2;
+      --text: #191816;
+      --text-2: #5c564d;
+      --accent-text: #b34300;
+      --line: rgb(25 24 22 / 0.12);
+      --line-strong: rgb(25 24 22 / 0.22);
     }
     html[data-theme="dark"] {
-      --paper: #201e1a;
-      --card: #292620;
-      --line: #494235;
-      --ink: #f4ecde;
-      --muted: #c1b7a4;
+      color-scheme: dark;
+      --bg: #191816;
+      --surface: #22201d;
+      --surface-hover: #2c2925;
+      --text: #f5f1e8;
+      --text-2: #bfb7a8;
+      --accent-text: #f58e4c;
+      --line: rgb(245 241 232 / 0.14);
+      --line-strong: rgb(245 241 232 / 0.24);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 24px; background: var(--paper); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
-    .lab-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-    .lab-header h1 { margin: 0; font-size: 1.25rem; line-height: 1.25; letter-spacing: -0.02em; }
-    .lab-header p { margin: 4px 0 0; color: var(--muted); }
+    body { margin: 0; padding: clamp(16px, 4vw, 40px); background: var(--bg); color: var(--text); font: 14px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-rendering: geometricPrecision; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+    .lab-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .lab-header h1 { margin: 0; font: 400 clamp(1.5rem, 3vw, 2rem)/1.15 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+    .lab-header p { max-width: 68ch; margin: 8px 0 0; color: var(--text-2); }
+    .lab-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+    .lab-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lab-btn { appearance: none; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; touch-action: manipulation; }
+    .lab-btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--line-strong); }
+    .lab-btn[aria-pressed="true"], .lab-btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--text); border-color: var(--text); color: var(--bg); }
+    .lab-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .lab-nav { display: flex; gap: 14px; font-size: 13px; }
-    .lab-nav a { color: var(--ink); text-underline-offset: 3px; }
+    .lab-nav a { color: var(--text); text-underline-offset: 3px; }
     .stage-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
     .lab-card {
       width: 320px;
+      max-width: 100%;
+      margin: 0;
       border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--card);
+      border-radius: 14px;
+      background: var(--surface);
       overflow: hidden;
       cursor: pointer;
     }
@@ -64,11 +83,11 @@
       padding: 16px;
       display: grid;
       place-items: center;
-      color: var(--ink);
+      color: var(--text);
     }
     .lab-slot > svg, .lab-slot > img { width: 100%; height: 100%; display: block; object-fit: contain; }
-    .lab-meta { padding: 8px 12px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-    .lab-meta strong { color: var(--ink); display: block; }
+    .lab-meta { padding: 10px 14px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
+    .lab-meta strong { display: block; margin-bottom: 2px; color: var(--text); font: 400 15px/1.3 var(--serif); }
   </style>
 </head>
 <body>
@@ -76,13 +95,19 @@
     <header class="lab-header">
       <div>
         <h1>Open Illustration Animation Lab</h1>
-        <p>Hover or click any of the 30 Ink Illustration scenes to play its single-clock WAAPI story. A click keeps a loop playing until the next click.</p>
+        <p>Hover or click any of the 30 Ink Illustration scenes to play its single-clock WAAPI story. A click keeps a loop playing until the next click. In entrance mode, a hover or a click plays how the scene first appears.</p>
       </div>
-      <nav class="lab-nav" aria-label="Lab navigation">
-        <a href="../">Home</a>
-        <a href="../compare/">Compare</a>
-        <a href="../llms.txt">llms.txt</a>
-      </nav>
+      <div class="lab-tools">
+        <div class="lab-modes" role="group" aria-label="Entrances">
+          <button type="button" class="lab-btn" id="lab-entrance-toggle" aria-pressed="false">Entrance mode</button>
+          <button type="button" class="lab-btn" id="lab-replay-entrances">Replay entrances</button>
+        </div>
+        <nav class="lab-nav" aria-label="Lab navigation">
+          <a href="../">Home</a>
+          <a href="../compare/">Compare</a>
+          <a href="../llms.txt">llms.txt</a>
+        </nav>
+      </div>
     </header>
     <div id="stage-grid" class="stage-grid"></div>
   </main>
@@ -130,15 +155,91 @@
       player.bindHost(card, slot, key);
     }
 
+    // --- Entrances: how a scene first appears. Without them in the engine, the lab plays stories only. ---
+    const hasEntrances = typeof player.playEntrance === "function";
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const entranceToggle = document.getElementById("lab-entrance-toggle");
+    const replayBtn = document.getElementById("lab-replay-entrances");
+    let entranceMode = false;
+
+    const slotOf = (key) => player.slotsByKey.get(key) ?? null;
+    const entranceOn = (slot) => {
+      const run = player.activeRuns.get(slot);
+      return run?.isEntrance ? run : null;
+    };
+
+    async function playEntrance(key, opts = {}) {
+      const slot = slotOf(key);
+      if (!slot || !hasEntrances) return null;
+      player.stopSlot(slot);
+      return player.playEntrance(slot, opts);
+    }
+
+    async function seekEntrance(key, ms) {
+      const slot = slotOf(key);
+      if (ms === null || ms === "rest") return player.seekKey(key, "rest");
+      const run = slot && entranceOn(slot);
+      if (!run) return playEntrance(key, { seekMs: ms });
+      run.seek(ms);
+      return run;
+    }
+
+    async function replayVisible() {
+      if (!hasEntrances || reducedMotion.matches) return;
+      const slots = [...grid.querySelectorAll(".lab-slot")].filter((slot) => {
+        const { top, bottom } = slot.getBoundingClientRect();
+        return bottom > 0 && top < innerHeight;
+      });
+      try {
+        const { replayEntrances } = await import("./engine/entrance.mjs");
+        for (const slot of slots) player.stopSlot(slot);
+        await replayEntrances(player, slots, { staggerMs: 65, maxConcurrent: slots.length });
+      } catch (err) {
+        console.warn("[open-illustration] The entrances could not replay:", err);
+      }
+    }
+
+    function setEntranceMode(on) {
+      entranceMode = on && hasEntrances;
+      entranceToggle.setAttribute("aria-pressed", String(entranceMode));
+      player.stopAll();
+      if (entranceMode) replayVisible();
+    }
+
+    // In entrance mode the events stop here, before the player starts a story from them.
+    for (const type of ["pointerenter", "click"]) {
+      grid.addEventListener(type, (e) => {
+        const card = entranceMode && e.target.closest?.(".lab-card");
+        if (!card) return;
+        e.stopPropagation();
+        const slot = card.querySelector(".lab-slot");
+        if (type === "pointerenter" && (e.target !== card || e.pointerType === "touch" || entranceOn(slot))) return;
+        playEntrance(card.dataset.storyKey);
+      }, true);
+    }
+
+    entranceToggle.addEventListener("click", () => setEntranceMode(!entranceMode));
+    replayBtn.addEventListener("click", replayVisible);
+    const syncEntranceControls = () => {
+      entranceToggle.disabled = replayBtn.disabled = !hasEntrances || reducedMotion.matches;
+    };
+    reducedMotion.addEventListener("change", syncEntranceControls);
+    syncEntranceControls();
+
     window.__OPEN_ILLUS_LAB__ = {
       player,
       storiesByKey,
       keys: requested.filter((k) => Boolean(storiesByKey[k])),
       async seek(key, ms) {
+        const slot = slotOf(key);
+        if (slot && entranceOn(slot)) player.stopSlot(slot);
         return player.seekKey(key, ms);
       },
+      playEntrance,
+      seekEntrance,
     };
     window.__LAB_READY__ = true;
+    if (params.get("mode") === "entrance") setEntranceMode(true);
   </script>
 </body>
 </html>
