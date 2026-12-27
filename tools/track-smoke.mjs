@@ -234,7 +234,7 @@ async function run() {
         for (const href of [
           `https://github.com/${slug}/releases/download/v0.1.0/app.dmg`,
           `https://github.com/${slug}/releases/download/v0.1.0/app.zip`,
-          `https://codeload.github.com/${slug}/tar.gz/0148d82`,
+          `https://codeload.github.com/${slug}/tar.gz/d4b97c3`,
           `https://github.com/${slug}/releases/tag/v0.1.0`,
           `https://github.com/${slug}#readme`,
         ]) {

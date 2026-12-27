@@ -44,7 +44,7 @@ The package has one style now, **Ink Illustration**. The names of the scenes, th
 2. Install the last commit of 0.1:
 
    ```sh
-   npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9844aca3d18df6f3b0fd629c55b59c9b1e354e3a
+   npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/9046927bc264912a635614000f235fe436dc840f
    ```
 
 3. Keep the files on your server, or copy those of 0.1 again. Both work.

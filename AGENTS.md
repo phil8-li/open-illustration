@@ -82,3 +82,8 @@ Follow "Release" in `docs/HANDOFF.md`: a release commit, then a pin commit from 
 - A link in a Markdown file of the package needs a target in the package. `docs/` is not in it: use the full GitHub address.
 - `mask` cannot report a missing file. Test it with the network panel or a screenshot, not with `onError`.
 - A timed browser check on a busy machine fails at random. Wait for an event.
+
+## Git identity
+
+- Never commit with an `@google.com` email. Use `phil8-li <phil8-li@users.noreply.github.com>` as the author and committer of every commit.
+- Before you commit, check `git config user.email`. If it ends in `@google.com`, run `git config user.email phil8-li@users.noreply.github.com` in this repository.

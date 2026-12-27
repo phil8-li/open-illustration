@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE_NAME = "@phil8-li/open-illustration";
 const DOC_FILES = ["README.md", "setup.md", "index.md", "llms.txt"];
-const OLD_BROKEN_PIN = "0148d82ca2eb418e8dff98b464300d04a886742a";
+const OLD_BROKEN_PIN = "d4b97c3aa664a0d7c3d6fad51ff42ebf9ec1d55f";
 
 function gitRun(args) {
   return spawnSync("git", ["-C", REPO_ROOT, ...args], {
@@ -343,7 +343,7 @@ test("README.md and tools/entity.json agree on the pinned install commit", () =>
   );
 });
 
-test("pin guard self-test: old pin 0148d82 fails with the 3 missing entry points", (t) => {
+test("pin guard self-test: old pin d4b97c3 fails with the 3 missing entry points", (t) => {
   const availability = hasGitCommit(OLD_BROKEN_PIN);
   if (!availability.available) {
     if (process.env.CI) {
@@ -460,7 +460,7 @@ test("pin guard parser isolates prior package imports and catches dynamic import
 test("DESIGN.md does not hardcode an outdated install pin SHA", () => {
   const { entity } = readPinnedCommit();
   const design = fs.readFileSync(path.join(REPO_ROOT, "DESIGN.md"), "utf8");
-  assert.doesNotMatch(design, /0148d82/, "DESIGN.md must not reference the stale 0148d82 pin");
+  assert.doesNotMatch(design, /d4b97c3/, "DESIGN.md must not reference the stale d4b97c3 pin");
   const m = design.match(/pinned GitHub tarball URL \(`([0-9a-f]{7,40})`\)/);
   assert.ok(!m || entity.pinnedCommit.startsWith(m[1]), `DESIGN.md references stale pin ${m?.[1]}`);
 });

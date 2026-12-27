@@ -1,6 +1,6 @@
 # Compatibility: what was tested and what was not
 
-Tested means that a person or a script ran it on the code of commit `f884c77`, on one Mac (macOS 27.2, Apple silicon). A row that names CI ran on GitHub. Nothing else is claimed.
+Tested means that a person or a script ran it on the code of commit `89128d7`, on one Mac (macOS 27.2, Apple silicon). A row that names CI ran on GitHub. Nothing else is claimed.
 
 ## Runtimes and frameworks
 

@@ -12,13 +12,13 @@ and data files, and restrict Inter Variable's weight axis to 400..700 while
 preserving optical sizing (opsz) and OpenType features.
 
 Original un-subsetted full-Latin woff2 files live in git at commit
-9844aca3d18df6f3b0fd629c55b59c9b1e354e3a (`site/fonts/InterVariable-latin.woff2`
+9046927bc264912a635614000f235fe436dc840f (`site/fonts/InterVariable-latin.woff2`
 and `site/fonts/InstrumentSans-latin.woff2`). Extract them before adding new
 glyphs to the site:
 
   mkdir -p .font-src
-  git show 9844aca3d18df6f3b0fd629c55b59c9b1e354e3a:site/fonts/InterVariable-latin.woff2 > .font-src/InterVariable-latin.woff2
-  git show 9844aca3d18df6f3b0fd629c55b59c9b1e354e3a:site/fonts/InstrumentSans-latin.woff2 > .font-src/InstrumentSans-latin.woff2
+  git show 9046927bc264912a635614000f235fe436dc840f:site/fonts/InterVariable-latin.woff2 > .font-src/InterVariable-latin.woff2
+  git show 9046927bc264912a635614000f235fe436dc840f:site/fonts/InstrumentSans-latin.woff2 > .font-src/InstrumentSans-latin.woff2
   uv run tools/subset-fonts.py --source-dir .font-src
 
 Run by hand from the repository root:
@@ -36,7 +36,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-ORIGINAL_FONTS_COMMIT = "9844aca3d18df6f3b0fd629c55b59c9b1e354e3a"
+ORIGINAL_FONTS_COMMIT = "9046927bc264912a635614000f235fe436dc840f"
 
 # Glyphs present in site source files that were absent even from the original
 # full-Latin source fonts at ORIGINAL_FONTS_COMMIT (they fall back to Inter or

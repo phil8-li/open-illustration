@@ -112,7 +112,7 @@ test("lazy single-story loader resolves and loads a single ink story without man
   assert.equal(typeof story.animate, "function")
 })
 
-// Output of version 0.1.0 at commit 9844aca for every scene and alias, all six sizes, both tones, both darkTone values and
+// Output of version 0.1.0 at commit 9046927 for every scene and alias, all six sizes, both tones, both darkTone values and
 // dpr 1 to 4: one digest for each renderer, delivery and name. This file runs unchanged against that commit's dist/, and a
 // mismatch prints the digests that the code under test makes. A new digest here means that old callers get different output.
 const RELEASED = {

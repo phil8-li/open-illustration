@@ -4,7 +4,7 @@
 
 | | |
 | --- | --- |
-| Commits | Before: `9844aca`. After: `2965b57`; the picture proof and the picture build ran at `aec3ad0`, and their code did not change after it |
+| Commits | Before: `9046927`. After: `5e4a96f`; the picture proof and the picture build ran at `c762243`, and their code did not change after it |
 | Machine | Apple M5 Pro, 15 cores, 48 GB, macOS 27.2.1 |
 | Programs | Node.js 24.24.0, headless Chromium (shell 1243, no graphics card), TypeScript 5.9.3, React 19.2.4, esbuild 0.28.1 |
 | Versions that make the pictures | `sharp` 0.35.5 with libvips 8.18.7, librsvg 2.63.2 and libwebp 1.6.0; `pako` 2.1.0. The package itself has no dependencies |
