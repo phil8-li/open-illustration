@@ -156,6 +156,24 @@ function assertSeamless(tracks, duration, what) {
   assert.equal(last.opacity, first.opacity, `${what} does not end with the opacity of its start`)
 }
 
+/** The loop check for tracks of `move` and `drive` in `engine/cinema.mjs`, which records them in `ctx.moves`. */
+function assertMoves(moves, story, declaredActors) {
+  for (const [target, tracks] of moves) {
+    if (typeof target === "string") assert.ok(declaredActors.has(target), `${story.key}: move targets undeclared actor "${target}"`)
+    if (story.loop) assertSeamless(tracks, story.duration, `${story.key}: move "${target}"`)
+  }
+}
+
+test("tracks of move and drive are held to the same seamless loop", async () => {
+  const { drive, move } = await import("../animation/engine/cinema.mjs")
+  const story = { key: "ink/x", loop: true, duration: 1000 }
+  const ctx = { moves: [], actor: () => null }
+  move(ctx, "a", { x: (ms) => Math.sin((Math.PI * ms) / 1000) })
+  assertMoves(ctx.moves, story, new Set(["a"]))
+  drive(ctx, "a", { rotate: (ms) => ms / 100 })
+  assert.throws(() => assertMoves(ctx.moves, story, new Set(["a"])), /does not end where it starts/)
+})
+
 test("every story module imports cleanly, matches manifest metadata, and exports animate(stage, ctx)", async () => {
   const { storyList, storiesByKey } = await import("../animation/index.mjs")
   assert.equal(storyList.length, EXPECTED_INK)
@@ -215,6 +233,7 @@ test("every story module imports cleanly, matches manifest metadata, and exports
 
     // Dry-run animate(stage, ctx) to ensure every call targets declared rig actors/reveals/extras cleanly
     let callCount = 0
+    const moves = []
     const mockStage = {
       svg: {
         querySelector: () => null,
@@ -227,6 +246,7 @@ test("every story module imports cleanly, matches manifest metadata, and exports
       height: 1086,
     }
     const mockCtx = {
+      moves,
       actor: (n) => mockStage.actors.get(n) ?? null,
       revealRect: (n) => mockStage.reveals.get(n) ?? null,
       extra: (n) => mockStage.extras.get(n) ?? null,
@@ -281,6 +301,7 @@ test("every story module imports cleanly, matches manifest metadata, and exports
 
     story.animate(mockStage, mockCtx)
     assert.ok(callCount > 0, `${story.key}.animate must register at least one animation track`)
+    assertMoves(moves, story, declaredActors)
   }
 })
 

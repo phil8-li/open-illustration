@@ -35,11 +35,31 @@ export interface PlayerOptions {
    * A function that throws counts as `false`. Default: `navigator.connection?.saveData === true`.
    */
   lowPower?: boolean | (() => boolean);
+  /** Called for each run that a scene or an entrance starts, before its first frame. */
+  onRun?: ((run: IllustrationRun) => void) | null;
+}
+
+/** `true` is `"viewport"`: once, when the slot comes into view. `"mount"`: once, on bind. */
+export type EntranceMode = boolean | "viewport" | "mount";
+
+export interface EntranceOptions {
+  /** Default: 520, 740 or 940 ms, by the format of the scene. */
+  duration?: number;
+  /** Ms before the entrance starts. */
+  delay?: number;
+  /** Direction of the brush. */
+  direction?: "ltr" | "rtl" | "btt" | "ttb";
+  /** `false` skips a slot that already had its entrance. Default `true` in `playEntrance`. */
+  replay?: boolean;
+  /** Show this entrance time, paused. */
+  seekMs?: number | null;
 }
 
 export interface BindHostOptions {
   /** A click on the host calls `toggleClickPlay`, but not a click on a link, a button or a field inside it. Default `true`. */
   playOnClick?: boolean;
+  /** Play the entrance of the scene. Default `false`. Its code loads only when this is set. */
+  entrance?: EntranceMode | (EntranceOptions & { mode?: "viewport" | "mount" });
 }
 
 export interface PlaySlotOptions {
@@ -102,6 +122,12 @@ export class IllustrationRun {
   readonly loop: boolean;
   /** Asked at the end of each turn of a loop: `false` ends the run there. `null` goes on until `release()` or `cancel()`. */
   keepsLooping: (() => boolean) | null;
+  /** Set on the run of an entrance. A hover or a click hands off from it to the scene. */
+  readonly isEntrance?: boolean;
+  /** Entrance runs only: finish within `maxMs`. */
+  accelerateFinish?(maxMs?: number): void;
+  /** Entrance runs only: resolves when the run is over, and ends it after a little more than `maxMs`. */
+  waitForSettle?(maxMs?: number): Promise<void>;
   readonly duration: number;
   readonly currentTime: number;
 
@@ -149,6 +175,7 @@ export class IllustrationMotionPlayer {
   lowPower: boolean | (() => boolean);
   enabled: boolean;
   playbackRate: number;
+  onRun: ((run: IllustrationRun) => void) | null;
   constructor(storiesByKey?: Record<string, IllustrationStory>, options?: PlayerOptions);
   /** For the scenes that play now and later. At least 0.05. `NaN` changes nothing. */
   setPlaybackRate(rate: number): void;
@@ -157,6 +184,8 @@ export class IllustrationMotionPlayer {
   /** The first call starts the scene and keeps a loop playing, the next one brings it to rest. `null` when nothing starts. */
   toggleClickPlay(slot: Element): Promise<IllustrationRun | null>;
   playSlot(slot: Element, options?: PlaySlotOptions): Promise<IllustrationRun | null>;
+  /** Play the entrance of the scene on a bound slot. `null` when nothing starts. */
+  playEntrance(slot: Element, options?: EntranceOptions): Promise<IllustrationRun | null>;
   seekKey(storyKey: string, ms: number | "rest" | null): Promise<IllustrationRun | null>;
   stopSlot(slot: Element): void;
   stopAll(): void;

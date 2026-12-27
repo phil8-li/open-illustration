@@ -139,7 +139,7 @@ function sourceOf(art) {
  * `opacity: 0`. The stage copies its place, colour and opacity, again when the host changes them. `onReplaced` runs
  * when the host removes the picture or gives it another URL or path.
  */
-class StageOverlay {
+export class StageOverlay {
   constructor(svg, slot, node, onReplaced) {
     // A caption beside the picture or the mask stays visible. The painted box of a `<picture>` is its `<img>`.
     const inside = (selector) => node.querySelector?.(selector);

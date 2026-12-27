@@ -43,6 +43,24 @@ for (const [what, bytes] of Object.entries(sizes)) {
   });
 }
 
+/** Modules that load only when a story or the `entrance` option asks. Stories and the player's first load do not. */
+const ON_DEMAND = {
+  "animation/engine/cinema.mjs": 4420,
+  "animation/engine/cinema-fx.mjs": 4450,
+  "animation/engine/entrance.mjs": 7800,
+};
+
+for (const [file, limit] of Object.entries(ON_DEMAND)) {
+  test(`${file} stays small`, () => {
+    const bytes = gzip(file);
+    assert.ok(bytes > 1000 && bytes <= limit, `${file} is ${bytes} bytes, the limit is ${limit}. If the growth is needed, set a new limit and say why in the commit.`);
+  });
+}
+
+test("the player loads none of the on-demand modules at once", () => {
+  assert.deepEqual([...graph("animation/lazy.mjs")].filter((file) => /entrance|cinema|svg-rig/.test(file)), []);
+});
+
 test("no renderer loads the search data", () => {
   for (const entry of ["dist/html.js", "dist/email.js", "dist/ink.js"]) {
     assert.deepEqual([...graph(entry)].filter((file) => /guide|ink-state/.test(file)), [], entry);

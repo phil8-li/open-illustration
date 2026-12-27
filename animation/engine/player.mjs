@@ -6,13 +6,13 @@ export const INTENT_MS = 50;
 export const LEAVE_RATE = 1.4;
 const CLICK_HOLD_AFTER_MS = 700;
 
-/** The way out of a loop, see "Click and loop" in the contract. */
+// The way out of a loop: "Click and loop" in the contract.
 const EXIT_BACK_MS = 750;
 const EXIT_NEAR_MS = 900;
 const EXIT_RATE = 2.2;
 const EXIT_MAX_MS = 1200;
 
-/** A click on one of these inside a host is not for the scene. */
+// A click on one of these in a host is not for the scene.
 const CONTROLS = "a,button,input,select,textarea,label,summary,[role=button],[contenteditable]";
 
 export function prefersReducedMotion() {
@@ -23,32 +23,74 @@ function isDocumentHidden() {
   return typeof document !== "undefined" && Boolean(document.hidden);
 }
 
-/** Timers and frames come from `window` where it has them, so a test page can replace them. */
+// From `window` where it has them, so a test page can replace them.
 const clockOf = (name) => (typeof window !== "undefined" && typeof window[name] === "function" ? window : globalThis);
 const scheduleTimeout = (fn, ms) => clockOf("setTimeout").setTimeout(fn, ms);
 const cancelTimeout = (id) => clockOf("clearTimeout").clearTimeout(id);
 const scheduleRaf = (fn) => clockOf("requestAnimationFrame").requestAnimationFrame(fn);
 const cancelRaf = (id) => clockOf("cancelAnimationFrame").cancelAnimationFrame(id);
 
-let rig = null;
+// Loaded once. A failed load is forgotten.
+const once = (load) => {
+  let loaded = null;
+  return () =>
+    (loaded ??= load().catch((err) => {
+      loaded = null;
+      throw err;
+    }));
+};
+const loadRig = once(() => import("./svg-rig.mjs"));
+const loadEntrance = once(() => import("./entrance.mjs"));
+const failedEntrance = (err) => (console.error("[open-illustration] No entrance:", err), null);
 
-/** The rig module, loaded once. A failed load is forgotten, so the next play tries again. */
-function loadRig() {
-  rig ??= import("./svg-rig.mjs").catch((err) => {
-    rig = null;
-    throw err;
+// One frame request for every run of the page.
+const ticking = new Set();
+let frame = null;
+let clock = null;
+let slow = false;
+let turn = 0;
+
+function tickAll(ts) {
+  frame = null;
+  const runs = [...ticking];
+  ticking.clear();
+  const from = performance.now();
+  turn ^= 1;
+  runs.forEach((run, i) => {
+    // Over budget, runs take turns to bend ink "on twos".
+    run._bendSkip = slow && ((i + turn) & 1) === 1;
+    run._tick(ts);
+    run._bendSkip = false;
   });
-  return rig;
+  slow = performance.now() - from > (slow ? 6 : 10);
+}
+
+function wake(run) {
+  // A frame asked of a replaced window never comes.
+  const now = clockOf("requestAnimationFrame");
+  if (now !== clock) {
+    clock = now;
+    frame = null;
+    ticking.clear();
+  }
+  ticking.add(run);
+  frame ??= scheduleRaf(tickAll);
+}
+
+function sleep(run) {
+  if (!ticking.delete(run) || ticking.size || frame === null) return;
+  cancelRaf(frame);
+  frame = null;
 }
 
 function savesData() {
   return typeof navigator !== "undefined" && navigator.connection?.saveData === true;
 }
 
-/** Slot -> the run on it, across players: a slot never shows two stages. */
+// Across players: a slot never shows two stages.
 const runOnSlot = new WeakMap();
 
-/** The picture of a slot: its first element child that is not a stage. */
+// The first child that is not a stage.
 function restNode(slot) {
   for (const node of slot.children) if (node.dataset?.fxActive !== "true") return node;
   return null;
@@ -64,7 +106,7 @@ function runAll(callbacks, ...args) {
   }
 }
 
-/** A stage without `layOver` was built by the caller and has its own size: it takes the picture's place in the layout. */
+// A stage without `layOver` has its own size: it takes the place of the picture in the layout.
 function layInstead(svg, slot, node, onReplaced) {
   const { style } = node;
   const old = [style.getPropertyValue("display"), style.getPropertyPriority("display")];
@@ -82,7 +124,7 @@ function layInstead(svg, slot, node, onReplaced) {
   };
 }
 
-/** The `ctx` of a story's `animate(stage, ctx)`. One clock, `currentTime`, drives everything, so nothing drifts apart. */
+/** The `ctx` of `animate(stage, ctx)`. One clock, `currentTime`, drives everything. */
 export class IllustrationRun {
   constructor(slot, staticNode, stage, story, playbackRate = 1) {
     this.slot = slot;
@@ -93,7 +135,6 @@ export class IllustrationRun {
     this.baseRate = Math.max(0.05, playbackRate) || 1;
     this.loop = Boolean(story.loop);
     this.holds = Boolean(story.holds) && !this.loop;
-    /** Asked at the end of each turn of a loop. */
     this.keepsLooping = null;
     this._exiting = false;
     this._exitRate = 1;
@@ -109,12 +150,10 @@ export class IllustrationRun {
     this.currentTime = 0;
     this._anchorTime = 0;
     this._anchorTs = null;
-    this._rafId = null;
-
-    this._tick = this._tick.bind(this);
+    this._bendSkip = false;
     this._over = false;
 
-    // The callbacks of the run before can take the picture away or start another run. Then this one never shows.
+    // Callbacks of the run before can take the picture or start a run.
     runOnSlot.get(slot)?.cancel();
     if (runOnSlot.has(slot) || staticNode.parentNode !== slot) {
       this._over = true;
@@ -139,7 +178,6 @@ export class IllustrationRun {
     return this.stage.reveals.get(name) ?? null;
   }
 
-  /** Animate an actor (by name or Element) with sampled physics tracks. */
   track(target, tracks, duration = this.story.duration, opts = {}) {
     const el = typeof target === "string" ? this.actor(target) : target;
     if (!el) return null;
@@ -153,7 +191,7 @@ export class IllustrationRun {
     });
   }
 
-  /** Add a paused WAAPI effect that the clock of the run moves. */
+  // A paused WAAPI effect that the clock of the run moves.
   waapi(target, keyframes, opts = {}) {
     const el = typeof target === "string" ? this.actor(target) : target;
     if (!el) return null;
@@ -172,7 +210,7 @@ export class IllustrationRun {
     return anim;
   }
 
-  /** Uncover a stroke with a clip, so that its line keeps its weight in every frame. */
+  // Uncover by a clip, so that the line keeps its weight.
   sweepReveal(name, { axis = "width", from = 0, to, duration = 600, delay = 0, ease = "draw", retractFirst = false } = {}) {
     const rect = this.revealRect(name);
     if (!rect) return null;
@@ -197,7 +235,6 @@ export class IllustrationRun {
     });
   }
 
-  /** Draw an extra stroke with a dash. */
   drawExtra(name, { duration = 380, delay = 0, ease = "draw" } = {}) {
     const pathEl = this.extra(name);
     if (!pathEl || typeof pathEl.getTotalLength !== "function") return null;
@@ -229,7 +266,6 @@ export class IllustrationRun {
     });
   }
 
-  /** Call `onUpdate` with the progress at each clock step, for attributes, masks and clips. */
   tween({ duration = this.story.duration, delay = 0, onUpdate }) {
     const dur = Math.max(1, duration || 1);
     if (delay + dur > this.duration) this.duration = delay + dur;
@@ -238,7 +274,7 @@ export class IllustrationRun {
     return entry;
   }
 
-  /** Run code of a story or of the host. When it throws, the run ends: no frozen stage may stay over the picture. */
+  // When story or host code throws, the run ends: no frozen stage may stay.
   _guard(fn) {
     try {
       fn();
@@ -252,9 +288,8 @@ export class IllustrationRun {
     for (const cb of this.timeListeners) cb(this.currentTime, this.duration, this.state);
   }
 
-  /** Show the scene at story time `ms`. */
   renderAt(ms) {
-    // After the end, a time would wake the cancelled effects, and the page would keep the stage.
+    // A time after the end would wake the cancelled effects.
     if (!this._over) this._guard(() => this._render(ms));
   }
 
@@ -287,22 +322,18 @@ export class IllustrationRun {
   }
 
   _schedule() {
-    if (this._rafId !== null) return;
+    if (ticking.has(this)) return;
     this._anchorTime = this.currentTime;
     this._anchorTs = null;
-    this._rafId = scheduleRaf(this._tick);
+    wake(this);
   }
 
   _stopLoop() {
-    if (this._rafId !== null) {
-      cancelRaf(this._rafId);
-      this._rafId = null;
-    }
+    sleep(this);
     this._anchorTs = null;
   }
 
   _tick(ts) {
-    this._rafId = null;
     if (this.state === "running" || this.state === "reversing") this._guard(() => this._advance(ts));
   }
 
@@ -315,7 +346,7 @@ export class IllustrationRun {
 
     if (this.direction === 1) {
       if (nextT >= this.duration && this.loop && !this._exiting && (this.keepsLooping?.() ?? true)) {
-        // The last frame of a loop is its first one, so the clock goes on and the stage stays.
+        // The last frame of a loop is its first one.
         this._anchorTime = nextT % this.duration;
         this._anchorTs = ts;
         this.renderAt(this._anchorTime);
@@ -342,8 +373,7 @@ export class IllustrationRun {
       this.renderAt(nextT);
     }
 
-    // A time listener can pause or end the run, or ask for the next frame itself.
-    if (this._rafId === null && (this.state === "running" || this.state === "reversing")) this._rafId = scheduleRaf(this._tick);
+    if (!ticking.has(this) && (this.state === "running" || this.state === "reversing")) wake(this);
   }
 
   start() {
@@ -377,7 +407,6 @@ export class IllustrationRun {
     this.renderAt(ms);
   }
 
-  /** Play forward again from where the way to rest is. */
   resumeForward() {
     if (this._over || !(this.holds || this.loop || this._exiting)) return;
     if (this._exiting || this.state === "reversing" || this.state === "paused" || this.state === "seeking") {
@@ -389,7 +418,7 @@ export class IllustrationRun {
     }
   }
 
-  /** Go to rest without a cut: back from a held pose, or to an end of a loop. A one-shot does so only with `force`. */
+  // To rest without a cut. A one-shot does so only with `force`.
   release({ force = false } = {}) {
     if (this._over || this._exiting || this.state === "reversing") return;
     if (!force && (!(this.holds || this.loop) || this.state === "seeking" || this.state === "paused")) {
@@ -429,7 +458,7 @@ export class IllustrationRun {
     this.doneCallbacks.push(cb);
   }
 
-  /** The only exit. Safe after the host changed the slot: it removes the stage and never inserts the picture. */
+  // The only exit. It never inserts the picture, so it is safe after the host changed the slot.
   _restoreRest(finalState) {
     if (this._over) return;
     this._over = true;
@@ -447,14 +476,15 @@ export class IllustrationRun {
   }
 }
 
-/** Plays the scenes of a page: which slot may play, when, and what ends it. */
+/** Which slot may play, when, and what ends it. */
 export class IllustrationMotionPlayer {
-  constructor(storiesByKey = {}, { baseUrl = ".", pauseOffscreen = true, respectVisibility = true, lowPower = savesData } = {}) {
+  constructor(storiesByKey = {}, { baseUrl = ".", pauseOffscreen = true, respectVisibility = true, lowPower = savesData, onRun = null } = {}) {
     this.stories = storiesByKey;
     this.baseUrl = baseUrl;
     this.pauseOffscreen = Boolean(pauseOffscreen);
     this.respectVisibility = Boolean(respectVisibility);
     this.lowPower = lowPower;
+    this.onRun = onRun;
     this.playbackRate = 1;
     this.enabled = true;
     this._destroyed = false;
@@ -477,7 +507,6 @@ export class IllustrationMotionPlayer {
     this._offscreenSlots = new Set();
     this._observedSlots = new Set();
 
-    // Runs end when the reader asks for reduced motion.
     this._rmQuery = null;
     this._onRmChange = null;
     if (typeof window !== "undefined" && window.matchMedia) {
@@ -492,7 +521,6 @@ export class IllustrationMotionPlayer {
       }
     }
 
-    // A hidden tab runs no frames, and the clock does not jump when it comes back.
     this._onVisibilityChange = null;
     if (this.respectVisibility && typeof document !== "undefined" && typeof document.addEventListener === "function") {
       this._onVisibilityChange = () => {
@@ -501,7 +529,6 @@ export class IllustrationMotionPlayer {
       document.addEventListener("visibilitychange", this._onVisibilityChange);
     }
 
-    // A slot that leaves the screen stops.
     this._io = null;
     if (this.pauseOffscreen && typeof IntersectionObserver !== "undefined") {
       this._io = new IntersectionObserver(
@@ -525,12 +552,12 @@ export class IllustrationMotionPlayer {
     }
   }
 
-  /** Every rule that can forbid playback. An explicit seek shows one frame, so only a stopped player forbids it. */
+  // Only a stopped player forbids an explicit seek.
   _mayPlay(slot, seeking = false, intent) {
     if (this._destroyed || !this.enabled || !slot?.isConnected) return false;
     if (seeking) return true;
-    // A hover does not replace a build.
-    if (intent === "hover" && this.pendingBuilds.has(slot)) return false;
+    // A hover does not replace a build, except that of an entrance.
+    if (intent === "hover" && (this.pendingBuilds.get(slot)?.intent ?? "entrance") !== "entrance") return false;
     // A second click took the first one back.
     if (intent === "click" && !this._pins.has(slot)) return false;
     if (prefersReducedMotion() || this._isLowPower()) return false;
@@ -538,20 +565,19 @@ export class IllustrationMotionPlayer {
     return !(this.pauseOffscreen && this._offscreenSlots.has(slot));
   }
 
-  /** Fetch the code that every story needs, ahead of the play that reports a failure. */
   _warm() {
     loadRig().catch(() => {});
     import("./physics.mjs").catch(() => {});
   }
 
-  /** The story of this player on a slot. Another player can bind another story to the same slot. */
+  // Another player can bind another story to the same slot.
   _storyKeyOf(slot) {
     let key = slot?._oiStoryKey;
     for (const binding of this._slotBindings.get(slot) ?? []) key = binding.storyKey;
     return key;
   }
 
-  /** The host's current picture. A framework can replace the node without a new call to `bindHost`. An error is no picture. */
+  // A framework can replace the node without a new `bindHost`. An error is no picture.
   _pictureOf(slot) {
     if (slot._oiStaticNode?.parentNode !== slot) slot._oiStaticNode = restNode(slot);
     const node = slot._oiStaticNode;
@@ -615,11 +641,11 @@ export class IllustrationMotionPlayer {
     return false;
   }
 
-  /** The pointer left the last host of this slot: drop a build that only the hover asked for, and end a scene that no click keeps. */
+  // The pointer left: drop what only the hover asked for, and end a scene that no click keeps.
   _endHover(slot, keepRun = false) {
     if (this.pendingBuilds.get(slot)?.intent === "hover") this._deletePendingBuild(slot);
     const run = this.activeRuns.get(slot);
-    // A click keeps a loop, and lets a scene that holds get to its pose, where the countdown of the click ends it.
+    // A click keeps a loop, and lets a scene that holds reach its pose.
     const kept = keepRun || (this._pins.has(slot) && (run?.loop || run?.state === "running"));
     if (!kept) run?.release();
   }
@@ -730,7 +756,6 @@ export class IllustrationMotionPlayer {
     };
   }
 
-  /** What a click does: start the scene, or keep the loop that the pointer started. The next one brings it to rest. */
   async toggleClickPlay(slot) {
     const run = this.activeRuns.get(slot);
     if (this._pins.has(slot)) {
@@ -748,14 +773,14 @@ export class IllustrationMotionPlayer {
       run.resumeForward();
       return run;
     }
-    run?.cancel();
+    if (!run?.isEntrance) run?.cancel();
     this._pin(slot, click);
     const started = await this.playSlot(slot, { restart: true, releaseAfterHold: true, intent: "click" });
     if (!started && this._pins.get(slot) === click) this._pin(slot, null);
     return started;
   }
 
-  bindHost(host, slot, storyKey, { playOnClick = true } = {}) {
+  bindHost(host, slot, storyKey, { playOnClick = true, entrance = false } = {}) {
     if (this._destroyed || !host || !slot || !this._canBindStory(storyKey)) return () => {};
 
     // The same pair again replaces its old binding, and ends its run.
@@ -826,6 +851,7 @@ export class IllustrationMotionPlayer {
     const unbind = () => {
       if (unbound) return;
       unbound = true;
+      binding.cleanup?.();
 
       host.removeEventListener?.("pointerenter", onEnter);
       host.removeEventListener?.("pointerleave", onLeave);
@@ -873,7 +899,19 @@ export class IllustrationMotionPlayer {
     if (!this._slotBindings.has(slot)) this._slotBindings.set(slot, new Set());
     this._slotBindings.get(slot).add(binding);
 
+    if (entrance && !prefersReducedMotion() && !this._isLowPower()) {
+      loadEntrance().then((mod) => unbound || mod.bindEntrance(this, host, slot, storyKey, entrance, binding), failedEntrance);
+    }
     return unbind;
+  }
+
+  playEntrance(slot, options) {
+    if (!this._mayPlay(slot, (options?.seekMs ?? null) !== null)) return Promise.resolve(null);
+    return loadEntrance().then((mod) => mod.playEntrance(this, slot, options), failedEntrance);
+  }
+
+  _told(run) {
+    if (this.onRun) runAll([this.onRun], run);
   }
 
   async playSlot(slot, { restart = true, releaseAfterHold = false, seekMs = null, intent = "programmatic" } = {}) {
@@ -887,8 +925,12 @@ export class IllustrationMotionPlayer {
     this._clearSlotClickHoldTimers(slot);
 
     const existing = this.activeRuns.get(slot);
-    if (existing) {
-      if (seekMs !== null) {
+    // An entrance hurries to rest while the stage of the story is built.
+    const entering = seekMs === null && existing?.isEntrance ? existing : null;
+    const settle = intent === "click" ? 100 : 130;
+    if (entering) entering.accelerateFinish(settle);
+    else if (existing) {
+      if (seekMs !== null && !existing.isEntrance) {
         existing.seek(seekMs);
         return existing;
       }
@@ -901,7 +943,7 @@ export class IllustrationMotionPlayer {
           return existing;
         }
       }
-      // The end of a run ends its click, but the new run is what this click asked for.
+      // The end of a run ends its click, but this click asked for the new one.
       const click = intent === "click" && this._pins.get(slot);
       existing.cancel();
       if (click) this._pin(slot, click);
@@ -920,11 +962,12 @@ export class IllustrationMotionPlayer {
       console.error(`[open-illustration] Failed to build stage for "${storyKey}":`, err);
       return null;
     }
+    await entering?.waitForSettle(settle);
 
     // Everything can change during the build.
     const isAllowed = () =>
       isCurrent() && this._storyKeyOf(slot) === storyKey && this._mayPlay(slot, seekMs !== null) && (seekMs !== null || intent !== "hover" || this._isSlotHovered(slot)) && (intent !== "click" || this._pins.has(slot));
-    // End the run of another player first: its callbacks can change the picture, the slot and this player.
+    // Another player's callbacks can change the picture, the slot and this one.
     if (isAllowed()) runOnSlot.get(slot)?.cancel();
     const staticNode = isAllowed() ? this._pictureOf(slot) : null;
     if (isCurrent()) this._deletePendingBuild(slot);
@@ -947,7 +990,7 @@ export class IllustrationMotionPlayer {
         }
       });
 
-      // A pointer can leave without an event, for example while the tab is hidden. Then the loop ends with its turn.
+      // A pointer can leave without an event. Then the loop ends with its turn.
       const endless = intent === "programmatic" && !releaseAfterHold;
       run.keepsLooping = () => endless || this._pins.has(slot) || this._isSlotHovered(slot);
 
@@ -977,6 +1020,7 @@ export class IllustrationMotionPlayer {
       }
 
       story.animate(stage, run);
+      this._told(run);
       if (seekMs !== null) {
         run.seek(seekMs);
       } else {

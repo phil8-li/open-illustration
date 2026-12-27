@@ -135,14 +135,14 @@ export function attachIllustrationAnimation(host, slot, storyKey, opts = {}) {
     return () => {};
   }
 
-  const { playbackRate = 1, clickToReplay = true } = opts;
+  const { playbackRate = 1, clickToReplay = true, entrance = false } = opts;
   const player = createLazyIllustrationPlayer(opts);
 
   if (playbackRate !== 1) {
     player.setPlaybackRate(playbackRate);
   }
 
-  const unbind = player.bindHost(host, slot, storyKey, { playOnClick: clickToReplay });
+  const unbind = player.bindHost(host, slot, storyKey, { playOnClick: clickToReplay, entrance });
 
   let detached = false;
   const detach = () => {
