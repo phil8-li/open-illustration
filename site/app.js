@@ -718,11 +718,11 @@ for (const each of [heroPlayer, player, footerPlayer]) each.onRun = followRun;
 // ============================================================================
 // Entrances: a drawing is brushed onto the paper once, when it first comes into view
 // ============================================================================
-const ENTRANCE_STAGGER_MS = 65;
-const ENTRANCE_MAX_DELAY_MS = 390;
+const ENTRANCE_STAGGER_MS = 35;
+const ENTRANCE_MAX_DELAY_MS = 140;
 const ENTRANCE_MAX_AT_ONCE = 8;
-const ENTRANCE_PATIENCE_MS = 600;
-const HERO_ENTRANCE_PATIENCE_MS = 1500;
+const ENTRANCE_PATIENCE_MS = 400;
+const HERO_ENTRANCE_PATIENCE_MS = 600;
 const loadEntranceModule = () => import("../animation/engine/entrance.mjs");
 
 let entrancesRunning = 0;
@@ -731,6 +731,11 @@ const entrancePlayers = new WeakMap(); // slot -> player
 
 function canEnter(targetPlayer) {
   return typeof targetPlayer.playEntrance === "function" && targetPlayer.enabled && !prefersReducedMotion() && !targetPlayer._isLowPower();
+}
+
+// During a showcase the current story should be the only movement in the gallery.
+function canAutoEnter(targetPlayer) {
+  return !(targetPlayer === player && showcaseActive) && canEnter(targetPlayer);
 }
 
 function isSlotBusy(targetPlayer, slot) {
@@ -754,13 +759,14 @@ function warmEntrance(key) {
 async function enterSlot(targetPlayer, slot, { delay = 0, patience = ENTRANCE_PATIENCE_MS } = {}) {
   entrancesRunning += 1;
   const timer = window.setTimeout(() => {
-    const wanted = targetPlayer.activeRuns.get(slot) || targetPlayer._isSlotHovered(slot) || slot.dataset.fxClickPinned;
-    if (!wanted) targetPlayer.stopSlot(slot);
+    // Cancel only this build, never a hover or click that took its place.
+    if (targetPlayer.pendingBuilds.get(slot)?.intent === "entrance") targetPlayer._deletePendingBuild(slot);
     revealSlot(slot);
   }, delay + patience);
   let run = null;
   try {
-    run = await targetPlayer.playEntrance(slot, { delay });
+    const { playEntrance } = await loadEntranceModule();
+    if (slot.dataset.entrance === "pending" && canAutoEnter(targetPlayer)) run = await playEntrance(targetPlayer, slot, { delay });
   } catch (err) {
     console.warn("[open-illustration] An entrance could not play:", err);
   }
@@ -773,7 +779,7 @@ async function enterSlot(targetPlayer, slot, { delay = 0, patience = ENTRANCE_PA
   else end();
 }
 
-/** One wave for the page: cards that load one after the other still come 65 ms apart. */
+/** One wave for the page: cards that load one after the other still come 35 ms apart. */
 function nextEntranceDelay() {
   const now = performance.now();
   lastEntranceAt = Math.min(now + ENTRANCE_MAX_DELAY_MS, Math.max(now, lastEntranceAt + ENTRANCE_STAGGER_MS));
@@ -792,7 +798,7 @@ const entranceObserver =
             entranceObserver.unobserve(slot);
             if (slot.dataset.entrance !== "pending") continue;
             const targetPlayer = entrancePlayers.get(slot);
-            if (canEnter(targetPlayer) && !isSlotBusy(targetPlayer, slot) && entrancesRunning < ENTRANCE_MAX_AT_ONCE) {
+            if (canAutoEnter(targetPlayer) && !isSlotBusy(targetPlayer, slot) && entrancesRunning < ENTRANCE_MAX_AT_ONCE) {
               enterSlot(targetPlayer, slot, { delay: nextEntranceDelay() });
             } else {
               revealSlot(slot);
@@ -805,7 +811,7 @@ const entranceObserver =
 
 /** Call it in the task that puts the artwork in the slot, so the drawing does not flash before its entrance. */
 function armEntrance(targetPlayer, slot) {
-  if (!entranceObserver || slot.dataset.entrance || !canEnter(targetPlayer) || isSlotBusy(targetPlayer, slot)) return;
+  if (!entranceObserver || slot.dataset.entrance || !canAutoEnter(targetPlayer) || isSlotBusy(targetPlayer, slot)) return;
   slot.dataset.entrance = "pending";
   entrancePlayers.set(slot, targetPlayer);
   entranceObserver.observe(slot);
@@ -843,8 +849,6 @@ function toggleScene(targetPlayer, slot, title) {
 }
 
 // --- Hero H4 interactive physics-rigged fude-ink centerpiece (manifest loads lazily) ---
-const heroStageEl = document.querySelector(".hero-stage");
-const heroArtFrame = document.querySelector("#hero-art-frame");
 const heroArtBtn = document.querySelector("#hero-art-btn");
 const heroArtSlot = document.querySelector("#hero-art-slot");
 const heroReplayBtn = document.querySelector("#hero-replay-btn");
@@ -869,100 +873,6 @@ if (heroArtBtn && heroArtSlot) {
   };
   heroArtBtn.addEventListener("click", () => toggleScene(heroPlayer, heroArtSlot, "hero illustration"));
   heroReplayBtn?.addEventListener("click", replayHero);
-}
-
-// Critically-damped pointer spring on the H4 foreground SVG plane (zeta ~0.93, halts cleanly at rest
-// and completely disabled under prefers-reduced-motion or Static mode — zero idle rAF loop).
-const heroSpring = {
-  x: 0, y: 0, rot: 0,
-  vx: 0, vy: 0, vrot: 0,
-  tx: 0, ty: 0, trot: 0,
-  raf: 0, last: 0,
-};
-
-function resetHeroSpring() {
-  if (heroSpring.raf) {
-    window.cancelAnimationFrame(heroSpring.raf);
-    heroSpring.raf = 0;
-  }
-  heroSpring.x = heroSpring.y = heroSpring.rot = 0;
-  heroSpring.vx = heroSpring.vy = heroSpring.vrot = 0;
-  heroSpring.tx = heroSpring.ty = heroSpring.trot = 0;
-  if (heroArtFrame) heroArtFrame.style.transform = "";
-}
-
-function stepHeroSpring(now) {
-  heroSpring.raf = 0;
-  if (!heroArtFrame || prefersReducedMotion() || !heroPlayer.enabled || document.hidden) {
-    resetHeroSpring();
-    return;
-  }
-  const dt = Math.min(0.032, Math.max(0.004, (now - (heroSpring.last || now)) / 1000));
-  heroSpring.last = now;
-  const k = 150;
-  const c = 22.8; // zeta ~= 0.93 (critically damped, zero oscillation)
-  const stepAxis = (pos, vel, target) => {
-    const acc = k * (target - pos) - c * vel;
-    const nVel = vel + acc * dt;
-    return [pos + nVel * dt, nVel];
-  };
-  [heroSpring.x, heroSpring.vx] = stepAxis(heroSpring.x, heroSpring.vx, heroSpring.tx);
-  [heroSpring.y, heroSpring.vy] = stepAxis(heroSpring.y, heroSpring.vy, heroSpring.ty);
-  [heroSpring.rot, heroSpring.vrot] = stepAxis(heroSpring.rot, heroSpring.vrot, heroSpring.trot);
-
-  const settled =
-    Math.abs(heroSpring.x - heroSpring.tx) < 0.03 &&
-    Math.abs(heroSpring.y - heroSpring.ty) < 0.03 &&
-    Math.abs(heroSpring.rot - heroSpring.trot) < 0.01 &&
-    Math.abs(heroSpring.vx) < 0.05 &&
-    Math.abs(heroSpring.vy) < 0.05 &&
-    Math.abs(heroSpring.vrot) < 0.02;
-
-  if (settled) {
-    heroSpring.x = heroSpring.tx;
-    heroSpring.y = heroSpring.ty;
-    heroSpring.rot = heroSpring.trot;
-    heroSpring.vx = heroSpring.vy = heroSpring.vrot = 0;
-    heroArtFrame.style.transform =
-      heroSpring.tx === 0 && heroSpring.ty === 0 && heroSpring.trot === 0
-        ? ""
-        : `translate3d(${heroSpring.x.toFixed(2)}px, ${heroSpring.y.toFixed(2)}px, 0) rotate(${heroSpring.rot.toFixed(2)}deg)`;
-    return;
-  }
-
-  heroArtFrame.style.transform = `translate3d(${heroSpring.x.toFixed(2)}px, ${heroSpring.y.toFixed(2)}px, 0) rotate(${heroSpring.rot.toFixed(2)}deg)`;
-  heroSpring.raf = window.requestAnimationFrame(stepHeroSpring);
-}
-
-function kickHeroSpring() {
-  if (prefersReducedMotion() || !heroPlayer.enabled || document.hidden) {
-    resetHeroSpring();
-    return;
-  }
-  if (!heroSpring.raf) {
-    heroSpring.last = performance.now();
-    heroSpring.raf = window.requestAnimationFrame(stepHeroSpring);
-  }
-}
-
-if (heroStageEl && heroArtFrame) {
-  heroStageEl.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || prefersReducedMotion() || !heroPlayer.enabled) return;
-    const r = heroStageEl.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
-    heroSpring.tx = nx * 8;
-    heroSpring.ty = ny * 5;
-    heroSpring.trot = nx * 1.1;
-    kickHeroSpring();
-  });
-  heroStageEl.addEventListener("pointerleave", () => {
-    heroSpring.tx = 0;
-    heroSpring.ty = 0;
-    heroSpring.trot = 0;
-    kickHeroSpring();
-  });
 }
 
 // ============================================================================
@@ -1077,7 +987,6 @@ function syncMotionControls() {
   if (!canAnimate) {
     clearWaveTimers();
     stopShowcase();
-    resetHeroSpring();
   }
 
   if (playAllBtn) playAllBtn.disabled = !canAnimate;
@@ -1110,7 +1019,7 @@ playAllBtn?.addEventListener("click", () => {
     const tid = window.setTimeout(() => {
       if (!player.enabled || prefersReducedMotion() || document.hidden) return;
       player.playSlot(entry.slot, { restart: true, releaseAfterHold: true });
-    }, index * 180);
+    }, index * 60);
     waveTimers.push(tid);
   });
 });
@@ -1545,7 +1454,7 @@ async function hydrateCard(entry, { force = false } = {}) {
   const isCurrent = () => entry.generation === generation;
   const newest = () => entry.hydratePromise ?? entry.hydrated;
   entry.slot.dataset.slotState = "loading";
-  if (!entry.slot.dataset.entrance && canEnter(player)) warmEntrance(entry.key);
+  if (!entry.slot.dataset.entrance && canAutoEnter(player)) warmEntrance(entry.key);
   const job = (async () => {
     try {
       const txt = await fetchInkDisplaySvg(entry.svgBasename);
@@ -1977,12 +1886,11 @@ reducedMedia.addEventListener("change", () => {
   scheduleScrollFrame();
 });
 
-// Stop showcase, wave timers, and hero spring when the tab is hidden; players pause/resume their own rAF clocks.
+// Stop showcase and wave timers when the tab is hidden; players pause/resume their own rAF clocks.
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     clearWaveTimers();
     stopShowcase();
-    resetHeroSpring();
   }
 });
 
@@ -2030,9 +1938,14 @@ window.addEventListener("online", () => {
 });
 
 syncMotionControls();
-// The hero is in the page from the start, so it only enters when the engine is there soon after.
-if (heroArtSlot && canEnter(heroPlayer) && !isSlotBusy(heroPlayer, heroArtSlot)) {
-  enterSlot(heroPlayer, heroArtSlot, { patience: HERO_ENTRANCE_PATIENCE_MS });
+// Count from navigation, not module load. Never blank a hero the CSS fallback has already shown.
+if (heroArtSlot) {
+  const patience = HERO_ENTRANCE_PATIENCE_MS - performance.now();
+  if (patience > 0 && canEnter(heroPlayer) && !isSlotBusy(heroPlayer, heroArtSlot) && getComputedStyle(heroArtSlot).visibility === "hidden") {
+    enterSlot(heroPlayer, heroArtSlot, { patience });
+  } else {
+    revealSlot(heroArtSlot);
+  }
 }
 await inkPromise;
 window.__oiReady = true;

@@ -15,9 +15,15 @@ For the full Disney 12-principles choreography guide, rigging patterns, and film
 | `physics.mjs` | with the rig or a story | springs, arcs and joint solvers; re-exports `timeline.mjs`, so stories need one import |
 | `cinema.mjs` | with a story | zero-WAAPI direct SVG transform driver (`move`, `drive`), typed-array visibility-culled `bend` deformation with adaptive 2x–3x stepping under heavy load, `carried` pin constraints, `restUncut` seamless wrap, and `flow` / `flowCubic` |
 | `cinema-fx.mjs` | with a story | pure-ink secondary-action helpers: `blink`, `eyeDart`, `followChain`, `particles`, `smear`, `inkStroke`, `mountContactShadow`, `breath`, and `cameraBreath` |
-| `entrance.mjs` | only when `entrance` is enabled or `playEntrance` is called | 3-beat organic brush-ink entrance animation (`520 / 740 / 940 ms`) from topology JSON + master path without fetching story modules |
+| `entrance.mjs` | only when `entrance` is enabled or `playEntrance` is called | in-place ink draw-on (`300 / 380 / 460 ms` for micro-spot / compact / canvas) from topology and SVG, without fetching a story |
 
 The player never removes, moves or renames the host's picture. A story changes only the stage that it receives, never the slot or the picture. What a host can expect is in [docs/MOTION.md](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md).
+
+## Entrance, separate from a story
+
+The pen traces real contours in up to three passes. `splitSubpaths` separates the contours and `contourLength` measures their control polygons without a layout read. A clip of the original path keeps the pen inside the ink as it widens to fill solids. At 88% the unmodified fill replaces the pen. Nothing translates, rotates, scales, fades or bounces. There is no filter or added shadow. A wave starts drawings 35 ms apart by default.
+
+`duration` still applies. The older `direction`, `heroArc`, `shadow` and island choices no longer affect playback. `classifyTopology` still returns an island plan for callers that need it; `easeSettle` is now monotonic.
 
 ## Required story export schema
 
@@ -42,8 +48,10 @@ export default {
   duration: 5000,                     // 400..8000 ms (looping films: micro 3000-3500, compact 4000-5600, canvas 5000-5600)
   reducedMotion: "Static SVG fallback with no transforms; story stays legible with motion off.",
   beats: [
-    { at: 0, label: "Bell gives one grounded chime from its crown; quiet ticks breathe beside the rim" },
-    { at: 150, label: "Hand lifts the update card cleanly out of the inbox slot along a progress-coupled curved arc" },
+    { at: 0, label: "One chime draws attention to the tray" },
+    { at: 1100, label: "The hand lifts the card and holds it to read" },
+    { at: 3250, label: "The wrist guides the card back into the tray" },
+    { at: 4400, label: "The cuff settles" },
   ],
   rig: {
     actors: [
@@ -68,7 +76,7 @@ export default {
   animate(stage, ctx) {
     // Prefer zero-WAAPI cinema.mjs helpers for crisp edges and high frame rate:
     // move(ctx, actor, poseFn), drive(ctx, fn), bend(ctx, pathEl, deformFn), carried(...), restUncut(...)
-    // Combine with cinema-fx.mjs (blink, eyeDart, followChain, particles, smear, inkStroke, mountContactShadow)
+    // Combine with cinema-fx.mjs (blink, eyeDart, followChain, inkStroke)
     // Legacy ctx.track / ctx.sweepReveal / ctx.drawExtra / ctx.tween remain supported on the same shared clock.
   },
 };
@@ -96,10 +104,10 @@ A story with `loop: true` repeats while a pointer or a click keeps it. The playe
 ## Craft & Physics Rules (Disney 12 Principles for Editorial Ink)
 
 1. **Authoritative single story clock (`player.mjs`).** Transforms, reveals, dynamic masks, and custom attribute updates all evaluate from one run-level timeline. Forward playback, `1.4×` reversal, mid-reverse re-entry (`resumeForward()`), live speed changes, and deterministic `seek(ms)` never desynchronize.
-2. **Posture compression, constant brush-pen weight.** Never uniformly scale ink contours. Achieve Disney *Squash & Stretch* through articulated joint bending (knees, hips, shoulders, wrists). Reserve restrained directional projection (`scaleX` 0.84–1.0 or verified `hingeAffine`) strictly for 3D hinge foreshortening of doors, covers, and folded pages.
-3. **Meaning-first anticipation & causal staging.** Grounded loading in supporting joints (weight shift, knee soften, grip settle, bell cue) is encouraged; visibly reversing the primary objective (dipping a card into a tray before lifting, closing a lid before opening) is prohibited.
-4. **Progress-coupled curved arcs (`spatialArc`, `poisedArc`, `easedArc`).** Human hands, lifted cards, folders, and tools travel along curved arcs whose perpendicular bow is parameterized by the same eased progress as longitudinal travel—zero endpoint velocity hooks or late sideways drift.
-5. **Hierarchical skeletal chains & overlapping action (`parent: "<actor>"`).** Nest physical joints (`torso → head / arm → forearm → hand`, `folder → ribbon`, `bell → clapper`) and stagger peaks by 55–140 ms so connected parts trail and settle organically, arriving at **intentional stillness** rather than endless idle wobble.
-6. **Material-accurate damping & contacts.** Match springs to real material weight: `SPRINGS.wood` (`ζ = 0.93`, near-critical), `SPRINGS.poised` (`ζ = 0.92`), `SPRINGS.paperCalm` (`ζ = 0.86`), `SPRINGS.wrist` (`ζ = 0.88`), `SPRINGS.critical` (`ζ = 1.0`, true critical damping), `SPRINGS.brisk` (`ζ = 0.64`), `SPRINGS.bell` (`ζ = 0.44`). Reserve *critically damped* strictly for `ζ = 1.0`.
+2. **Fixed camera, constant ink weight.** Never pan, zoom, tilt or move a layer or its ancestors. Do not fake a zoom with a bend. Compress a pose through joints, not scale or skew. Apart from eyelids closing, only a flat hinged plane and its matching mask may foreshorten (aim for 0.84–1.0, allow up to 1.03 for hinge fit).
+3. **Lead the eye.** Name the physical cause in each beat. Let one actor lead; the others hold or travel at most a fifth as far. Give a new lead about 150 ms of stillness before the handoff. No `cameraBreath`, smears or sparks in stories. Existing marks stay put unless they answer a contact once, by at most six units.
+4. **Ground the body.** Keep planted soles fixed. Put weight through hips and knees, then spread a lean along the spine. Let the eyes lead the head, chest and arm by successive 100 ms intervals. Keep the shoulder in its socket, bend the elbow and let the wrist trail by 60–100 ms. Give a reach at least 500 ms and tie its arc to the progress of the hand.
+5. **Follow the material.** Nest `torso → arm → forearm → hand` and `folder → ribbon` with `parent`. For hair, fabric and paper, specify `zeta` of at least 0.65 in `followChain` (default 0.68); use a small delay, not a whip.
+6. **Finish quietly.** Complete the main action by about 65%. Return from 65–88% without crossing rest. From 88–100% let only the remaining few units of travel settle to zero, with no late reaction or rebound.
 7. **Theme-neutral occlusion & seam-free cuts.** Use `mountOccluder` / `mountSelfArtMask` (`userSpaceOnUse` luminance masks) plus rest-hidden `attachPaths` / `continuations` behind stationary `slotClip` lips so no gap shows in a light or a dark theme. The first frame must equal the picture at rest.
 8. **Interruption and reduced motion.** Held states (`holds: true`) pause cleanly at arrival, reverse at `1.4×` on leave, and smoothly resume forward on re-entry; pending hover builds cancel on early leave. One-shot stories (`holds: false`) hold a supported climax breath (~220–320 ms) and arrive smoothly at exact identity before static restoration. Reduced motion (`prefers-reduced-motion: reduce`) disables and cancels all playback immediately.

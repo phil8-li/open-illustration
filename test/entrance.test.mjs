@@ -5,7 +5,7 @@ import test from "node:test";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
-import { buildEntranceStage, classifyTopology, easeSettle, FORMAT_DURATIONS, replayEntrances, splitSubpaths } from "../animation/engine/entrance.mjs";
+import { buildEntranceStage, classifyTopology, contourLength, easeSettle, FORMAT_DURATIONS, replayEntrances, splitSubpaths } from "../animation/engine/entrance.mjs";
 import { INTENT_MS } from "../animation/engine/player.mjs";
 import { clearAssetCaches } from "../animation/engine/svg-rig.mjs";
 import { attachIllustrationAnimation, clearStoryCache, createLazyIllustrationPlayer } from "../animation/lazy.mjs";
@@ -180,6 +180,7 @@ function createPage({ reducedMotion = false, files = {} } = {}) {
   const page = {
     document,
     requests,
+    delays: () => [...timers.values()].map(({ at }) => at - now),
     Element,
     /** A slot with the master inline, or with `art`. */
     tile(name = "welcome", art) {
@@ -294,54 +295,65 @@ test("an override moves islands between beats and sets the brush", () => {
   assert.ok(plan.hero.some((island) => island.id === 1) && plan.anchor.some((island) => island.id === 0));
 });
 
-test("durations by format, and a settle with one small overshoot that ends at exactly 1", () => {
-  assert.deepEqual(FORMAT_DURATIONS, { "micro-spot": 520, compact: 740, canvas: 940 });
+test("durations by format, and an ease that never passes its end", () => {
+  assert.deepEqual(FORMAT_DURATIONS, { "micro-spot": 300, compact: 380, canvas: 460 });
   assert.equal(easeSettle(0), 0);
   assert.equal(easeSettle(1), 1);
-  const peak = Math.max(...Array.from({ length: 1000 }, (_, i) => easeSettle(i / 1000)));
-  assert.ok(peak > 1.04 && peak < 1.11, `peak ${peak}`);
+  const values = Array.from({ length: 1001 }, (_, i) => easeSettle(i / 1000));
+  assert.ok(values.every((v, i) => v <= 1 && (!i || v >= values[i - 1])));
 });
 
-test("all 30 entrances: at most 10 groups, ink never scaled, and the last frame is the drawing at rest", () =>
-  withPage({}, async () => {
+test("contourLength follows lines, closing segments and both controls of smooth cubics", () => {
+  assert.equal(contourLength("M 0 0H30V40H0Z"), 140);
+  assert.equal(contourLength("M 0 0l30 0 0 40-30 0z"), 140);
+  assert.equal(contourLength("M 0 0C 0 10 10 10 10 0"), 30);
+  assert.equal(contourLength("M0 0c0 10 10 10 10 0s10 -10 10 0 10 10 10 0"), 90);
+});
+
+test("all 30 entrances: a pen in up to 3 passes, nothing moves or fades, and the last 12% is the drawing at rest", () =>
+  withPage({}, async (page) => {
     for (const name of scenes) {
-      const stage = await buildEntranceStage(`ink/${name}`, {});
-      assert.equal(stage.story.duration, FORMAT_DURATIONS[name.endsWith("-micro") ? "micro-spot" : name.endsWith("-canvas") ? "canvas" : "compact"], name);
+      const stage = await buildEntranceStage(`ink/${name}`, { picture: new page.Element("img") });
+      const duration = FORMAT_DURATIONS[name.endsWith("-micro") ? "micro-spot" : name.endsWith("-canvas") ? "canvas" : "compact"];
+      assert.equal(stage.story.duration, duration, name);
       let update;
-      stage.story.animate(stage, { tween: (options) => (update = options.onUpdate) });
+      stage.story.animate(stage, { tween: ({ onUpdate }) => (update = onUpdate) });
       const all = stage.svg.all();
-      const groups = all.filter((node) => node.hasAttribute("data-ent"));
-      const shadow = all.find((node) => node.hasAttribute("stroke-linecap"));
-      assert.ok(groups.length + 1 <= 10, `${name}: ${groups.length + 1} groups`);
-      for (let i = 0; i <= 10; i++) {
-        update(i / 10, (stage.story.duration * i) / 10);
-        for (const node of all) assert.doesNotMatch(node.getAttribute("transform") ?? "", /scale|NaN/, name);
-      }
-      for (const group of groups) assert.equal(group.getAttribute("transform"), null, `${name} ${group.getAttribute("data-ent")}`);
-      assert.equal(shadow.getAttribute("opacity"), "0", name);
-      // Every brush has passed the whole box of its ink.
-      const topology = topologyOf(name);
+      const pens = all.filter((node) => node.hasAttribute("data-ent"));
+      assert.ok(pens.length >= 1 && pens.length <= 3, `${name}: ${pens.length} pens`);
+      const pen = pens[0].parentNode;
+      const fill = all.find((node) => node.getAttribute("fill") === "currentColor");
       const parts = splitSubpaths(pathIn(optimizedOf(name)));
-      for (const group of groups) {
-        const shape = group.children[0];
-        const id = /#(\w+)/.exec(shape.getAttribute("clip-path"))[1];
-        const polygon = all.find((node) => node.getAttribute("id") === id).children[0].getAttribute("points").split(" ").map((point) => point.split(",").map(Number));
-        for (const island of topology.islands.filter((island) => island.subpaths.some((i) => shape.getAttribute("d").includes(parts[i])))) {
-          const [x0, y0, x1, y1] = island.bbox;
-          for (const corner of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) assert.ok(inside(polygon, corner), `${name}: island ${island.id} corner ${corner} is outside the brush ${polygon.join(" ")}`);
-        }
+      assert.equal(fill.getAttribute("d"), pathIn(optimizedOf(name)), name);
+      const clip = all.find((node) => node.tagName === "clipPath");
+      assert.equal(pen.getAttribute("clip-path"), `url(#${clip.getAttribute("id")})`);
+      assert.equal(clip.children[0].getAttribute("d"), fill.getAttribute("d"), "the pen only shows inside the ink");
+      assert.equal(clip.children[0].getAttribute("clip-rule"), "evenodd");
+      assert.equal(fill.getAttribute("fill-rule"), "evenodd");
+      assert.ok(pens.every((node) => node.parentNode === pen));
+      const owned = new Set(parts);
+      let width = 0;
+      let last = pens.map(() => Infinity);
+      for (let i = 0; i <= 50; i++) {
+        update(i / 50, (duration * i) / 50);
+        for (const node of all) for (const banned of ["transform", "opacity", "filter"]) assert.equal(node.getAttribute(banned), null, `${name} ${banned} at ${i}`);
+        const dry = i / 50 >= 0.88;
+        assert.equal(fill.getAttribute("display"), dry ? null : "none", `${name} at ${i}`);
+        assert.equal(pen.getAttribute("display"), dry ? "none" : null, `${name} at ${i}`);
+        const next = Number(pen.getAttribute("stroke-width"));
+        assert.ok(next >= width, `${name}: solids fill from their edges`);
+        if (i <= 25) assert.equal(next, 26);
+        width = next;
+        const now = pens.map((node) => Number(node.getAttribute("stroke-dashoffset")));
+        assert.ok(now.every((v, k) => v >= 0 && v <= last[k]), `${name}: the pen goes one way`);
+        last = now;
+        if (!i) assert.deepEqual(now, pens.map((node) => Number(node.getAttribute("stroke-dasharray"))), `${name}: an empty page at first`);
       }
+      assert.ok(width > 220, name);
+      assert.deepEqual(last, pens.map(() => 0), `${name}: every line is complete`);
+      for (const node of pens) for (const part of splitSubpaths(node.getAttribute("d"))) assert.ok(owned.has(part), `${name}: only real contours`);
     }
   }));
-
-/** A point in a convex polygon, its edge included. */
-function inside(polygon, [x, y]) {
-  const sides = polygon.map(([ax, ay], i) => {
-    const [bx, by] = polygon[(i + 1) % polygon.length];
-    return Math.sign(Math.round((bx - ax) * (y - ay) - (by - ay) * (x - ax)));
-  });
-  return !(sides.includes(1) && sides.includes(-1));
-}
 
 /* Playback */
 
@@ -354,11 +366,12 @@ test("playEntrance fetches the topology only, uses one frame request and no WAAP
     const run = await player.playEntrance(slot);
     assert.equal(run.isEntrance, true);
     assert.deepEqual(heard, [run]);
-    assert.equal(run.duration, 740);
+    assert.equal(run.duration, 380);
     assert.deepEqual(page.requests, [`${INK}/animation/topology/welcome.json`], "the inline master is reused, no story and no manifest");
     assert.equal(page.stages(slot).length, 1);
+    assert.equal(page.stages(slot)[0].querySelector("path").getAttribute("d"), pathIn(masterOf("welcome")));
     assert.equal(page.left().frames, 1);
-    await page.advance(400);
+    await page.advance(200);
     assert.equal(run.state, "running");
     await page.advance(800);
     assert.equal(run.state, "finished");
@@ -398,11 +411,11 @@ test("seekMs shows one paused entrance frame", () =>
     const { host, slot, key } = page.tile();
     const player = createLazyIllustrationPlayer();
     player.bindHost(host, slot, key);
-    const run = await player.playEntrance(slot, { seekMs: 300 });
+    const run = await player.playEntrance(slot, { seekMs: 150 });
     assert.equal(run.state, "seeking");
-    assert.equal(run.currentTime, 300);
-    assert.equal(await player.playEntrance(slot, { seekMs: 500 }), run);
-    assert.equal(run.currentTime, 500);
+    assert.equal(run.currentTime, 150);
+    assert.equal(await player.playEntrance(slot, { seekMs: 250 }), run);
+    assert.equal(run.currentTime, 250);
     assert.equal(page.left().frames, 0);
     player.destroy();
     assert.deepEqual(page.left(), NOTHING_LEFT);
@@ -607,6 +620,7 @@ test("replayEntrances goes top to bottom then left to right, at most 8 at a time
       return tile;
     });
     const done = replayEntrances(player);
+    assert.deepEqual(page.delays(), [35, 70, 105, 140, 175, 210, 210]);
     await page.advance(600);
     await done;
     assert.deepEqual(order, [9, 8, 7, 6, 5, 4, 3, 2].map((i) => tiles[i].slot));

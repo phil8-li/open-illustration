@@ -52,7 +52,7 @@ function paths(stage, ctx, layer, count, frame, attrs) {
  * Follow-through: a chain of springs behind `driver(ms)`. Returns one track for each joint, its offset from the driver.
  * Solved once on a 16 ms grid over two turns; the second one is kept, so a loop has no start-up swing.
  */
-export function followChain(driver, { joints = 3, lag = 48, freq = 3, zeta = 0.4, duration = 4000, fade = 200 } = {}) {
+export function followChain(driver, { joints = 3, lag = 48, freq = 3, zeta = 0.68, duration = 4000, fade = 200 } = {}) {
   const steps = Math.ceil(duration / 16);
   const dt = duration / steps;
   const w = Math.min(2 * Math.PI * freq, 500 / dt);
@@ -248,7 +248,7 @@ export function breath(shape, { amp = 1, period = 3200, duration = period } = {}
   return { shape, amount: (ms) => (inside(ms, duration) ? (amp * (1 - Math.cos((2 * Math.PI * turns * ms) / duration))) / 2 : 0) };
 }
 
-/** Parallax of a few units between the layers. Use it only where the layers do not touch. */
+/** @deprecated Legacy parallax. Keep the camera fixed in new stories. */
 export function cameraBreath(stage, ctx, { back = -3, base = 0, front = 4, duration } = {}) {
   const end = lengthOf(ctx, duration);
   for (const [name, travel] of Object.entries({ back, base, front })) {

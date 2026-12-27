@@ -10,16 +10,19 @@ The static drawing is the source of truth. The [GOLD Ink Grammar](../../../style
 
 **At rest nothing moves.** No idle breathing, no autoplay. The film starts when a pointer rests on the scene or a person clicks or taps it. It repeats while that lasts, then comes to rest.
 
+The optional entrance is a separate, one-time ink draw-on: 300 / 380 / 460 ms for micro-spot / compact / canvas. Up to three clipped passes trace the original contours in place; the plain fill takes over at 88%. Never transform, shade, fade or bounce the picture into view.
+
 ### Clarify, never decorate
 A longer film is not a licence for more noise. Each moving part passes three questions:
 1. **Cause:** Does it show what happens, or what something causes?
 2. **Removal:** Would the story be weaker without it?
 3. **Attention:** Does it leave the hero in charge at this moment?
 
-A part that fails stays still, in `base`. Still parts are what makes the movement readable.
+A part that fails stays still, in `base`. Give each beat one lead. A follower moves at most a fifth as far; the next lead waits at least 150 ms after the first stops.
 
 ### Never
-- **Never scale or squash ink.** The paths are filled brush shapes, so `scale(1.08)` changes the line weight. The only exception is foreshortening of a flat part on a real hinge (`scaleX` `0.84–1.0` or `hingeAffine`).
+- **Never move the camera.** No zoom, pan, tilt, parallax or transform of a layer or the stage. Use gaze, contact and stillness to direct attention. No smears or sparks.
+- **Never scale or squash ink.** The paths are filled brush shapes, so `scale(1.08)` changes the line weight. Apart from a blink, only a flat plane on a real hinge may foreshorten (aim for `0.84–1.0`, allow at most `1.03` for hinge fit).
 - **Never play the action backwards to get home.** See [the return](#the-return-is-a-new-action).
 - **Never change the fact of the picture.** The film ends on the static picture, so that picture must still be true. In a scene about a lost wheel, the wheel is still off at the end.
 - **Never start against the story.** Do not push a card deeper into the tray before it is lifted.
@@ -32,8 +35,8 @@ A part that fails stays still, in `base`. Still parts are what makes the movemen
 | Act | Share of the clock | What happens |
 | --- | --- | --- |
 | **I. Living beat and anticipation** | from 0 to about `20–30%` | The still picture comes alive: a breath, a glance, a grip that tightens, a weight that shifts. One small beat tells the viewer where to look and what is about to happen. |
-| **II. Hero action** | to about `60–70%` | The one verb of the scene, large and clear, on an arc. It has a load, a drive, an extreme and a short hold in which the viewer understands. Other parts follow in a chain, each with its own delay and material. |
-| **III. Follow-through and return** | to `100%` | Loose parts settle. Then the actor does something **for a reason** that brings every part back to the first pose. The scene comes to rest, takes a breath, and can begin again. |
+| **II. Hero action** | to about `65%` | The one verb of the scene, large and clear, on an arc. It has a load, a drive, an extreme and a short hold in which the viewer understands. Other parts follow in a chain, each with its own delay and material. |
+| **III. Follow-through and return** | to `100%` | Return calmly from `65–88%` without crossing rest. From `88–100%` let the last small motion settle to zero. No new beats or rebound. |
 
 Write the film as five sentences before you write code: premise, Act I, Act II, Act III, and *why it ends where it began*. If the last sentence is "it goes back", the story is not finished.
 
@@ -60,9 +63,13 @@ Act III has its own path, its own timing and its own order of parts. A film that
 
 **Rewind test:** play Act II backwards next to Act III. If they look alike, change the path (`returnBow`), the order in which the parts start, and the time that they take.
 
+### Moving a person
+
+Plant the soles. Transfer weight through the knees and hips, spreading the lean along the spine. Let the eyes find the target, then start the head, chest and arm about 100 ms apart. Allow at least 320 ms for a head turn, 450 ms for the torso and 500 ms for a reach. Keep the shoulder seated, open the elbow and let the wrist follow 60–100 ms later. The hand comes back first. Let hair and cloth lag just a little; specify `zeta: 0.68` in `followChain` and never go below 0.65.
+
 ### Amplitude
 - **By display size.** The hero must move at least about 2 CSS px at the primary review size: about 45 source units at `64 px`, 18 at `160 px`, 6 at `520 px`. Smaller moves are only for breath and followers.
-- **By register.** Casual scenes use wide arcs and lively followers. Editorial and technical scenes use fewer followers and longer holds. Formal scenes use small angles, heavy springs and no comic timing. All of them have three acts.
+- **By register.** Casual scenes can use wider arcs, but followers stay small. Editorial and technical scenes use fewer followers and longer holds. Formal scenes use small angles, heavy springs and no comic timing. All of them have three acts.
 
 ---
 
@@ -92,7 +99,7 @@ All of them are exactly `0` at both ends of their time window. Times are in ms o
 | --- | --- | --- | --- |
 | `loopEnvelope(ms, start, end, rampIn, rampOut)` | value `0 → 1 → 0` | Fade any other motion in and out, so that it fits a loop | `rampIn 180`, `rampOut 220`. Keep their sum under `end - start` to reach `1` |
 | `loopBeat(ms, { at, out, hold, back, amp, easeOut, easeBack })` | value | One pose: go there, hold, come home | `out 400`, `hold 200`, `back 450`, `easeOut "soft"` (jump at its start), `easeBack "cinematic"` |
-| `multiBeat([{ at, out, hold, back, amp }, …])` | **track** | Several beats on one joint: a breath in Act I, the drive in Act II, a nod in Act III | Uses `"cinematic"` both ways, so C2. Beats that overlap add up |
+| `multiBeat([{ at, out, hold, back, amp }, …])` | **track** | Several beats on one joint: a breath in Act I, the drive in Act II, a hold before the return | Uses `"cinematic"` both ways, so C2. Beats that overlap add up |
 | `loopArc(dx, dy, { bow, returnBow, at, out, hold, back, easeOut, easeBack })` | **tracks** `{ x, y }` | A hand, card or tool that travels out on one curve and home on another | `bow -18`. Without `returnBow`, home is half as far out on the other side. `easeOut "soft"` |
 | `loopPendulum(ms, { peak, period, decay, at, dur })` | value | Bells, pans, ribbons and cords after an impulse | `peak` is the widest real swing, `decay 0.45` is what is left after each `period`. Use one or two visible swings |
 | `loopWave(ms, { amp, cycles, phase, at, dur, fadeIn, fadeOut })` | value | Breath, slack cord, paper on moving air | Keep it under the hero. A wave alone is not a story |
@@ -104,24 +111,24 @@ A helper that returns a value needs a function around it: `y: (ms) => loopWave(m
 ### Example
 
 ```js
-import { jointLag, loopArc, loopPendulum, loopWave, multiBeat } from "../../../../animation/engine/physics.mjs";
+import { move } from "../../../../animation/engine/cinema.mjs";
+import { jointLag, loopArc, loopPendulum, multiBeat } from "../../../../animation/engine/physics.mjs";
 
-const DURATION = 4800; // compact. Act I 0-1100, Act II 1100-3000, Act III 3000-4800
+const DURATION = 4800; // compact. Act I 0-1100, Act II 1100-3100, Act III 3100-4800
 
 // In the story: loop: true, holds: false, trigger: "hover+click", duration: DURATION
 animate(stage, ctx) {
   // Act II: up on a wide arc, a hold to read. Act III: lower, slower, on the other side.
-  const lift = loopArc(46, -84, { at: 1100, out: 900, hold: 500, back: 1500, bow: -22, returnBow: 14, easeOut: "cinematic" });
+  const lift = loopArc(46, -84, { at: 1100, out: 900, hold: 1100, back: 1220, bow: -12, returnBow: 6, easeOut: "cinematic" });
   const wrist = multiBeat([
     { at: 120, out: 380, hold: 120, back: 420, amp: -3 },    // Act I: the grip takes the weight
-    { at: 1180, out: 800, hold: 520, back: 1500, amp: 7 },   // Act II and III
+    { at: 1180, out: 800, hold: 1120, back: 1200, amp: 7 },   // Act II and III
   ]);
-  ctx.track("hand", { x: lift.x, y: lift.y, rotate: wrist }, DURATION);
+  move(ctx, "hand", { x: lift.x, y: lift.y, rotate: wrist });
   // The card is a child of the hand in the rig, so it only adds its own delayed turn.
-  ctx.track("card", { rotate: jointLag(wrist, { lag: 90, gain: -0.5 }) }, DURATION);
-  // The chime is the cue of Act I and rings out under Act II.
-  ctx.track("bell", { rotate: (ms) => loopPendulum(ms, { at: 500, dur: 2100, peak: 9, period: 560 }) }, DURATION);
-  ctx.track("sleeve", { rotate: (ms) => loopWave(ms, { at: 0, dur: DURATION - 120, amp: 0.8 }) }, DURATION);
+  move(ctx, "card", { rotate: jointLag(wrist, { lag: 90, gain: -0.18 }) });
+  // The chime stops before the hand lifts.
+  move(ctx, "bell", { rotate: (ms) => loopPendulum(ms, { at: 60, dur: 860, peak: 5, period: 560 }) });
 }
 ```
 
@@ -188,7 +195,7 @@ A click on a link, button or field inside the host does not count. The full cont
 | `SPRINGS.home` | `1.90` | `0.92` | Near-critical / highly damped | Clean return to exact rest with zero rebound |
 | `SPRINGS.tactile` | `2.25` | `0.72` | Underdamped tactile | Crisp hand-prop manipulation, nimble pen/page adjustment |
 | `SPRINGS.brisk` | `2.90` | `0.64` | Crisp underdamped | Keys, locks, mechanical detents, agile short clicks |
-| `SPRINGS.bell` | `3.00` | `0.44` | Resonant underdamped | Hanging bells, clappers, silk ribbons, brass balance oscillation (cap to 1–2 diminishing cycles) |
+| `SPRINGS.bell` | `3.00` | `0.44` | Resonant underdamped | Hanging bells, clappers, brass balance oscillation (cap to 1–2 diminishing cycles) |
 
 Only `ζ = 1.0` is **critically damped**. Call `ζ = 0.86–0.96` near-critical or highly damped. Use `physicalSpring({ mass, stiffness, damping })` to derive a spring from a real mass. In a loop, take the *character* of the material from this table and give it to the times of `loopBeat` and to `period` and `decay` of `loopPendulum`.
 

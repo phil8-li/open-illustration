@@ -53,7 +53,7 @@ To share one player between many scenes, use `createLazyIllustrationPlayer(optio
 | `storyLoader` | dynamic `import()` of a file in this package | `(key, path) => module`. A bundler needs it: it cannot see a path that is computed at run time |
 | `playbackRate` | `1` | Only `attachIllustrationAnimation`; players have `setPlaybackRate()` |
 | `clickToReplay` | `true` | Only `attachIllustrationAnimation`: a click on the host starts and stops the scene, see [below](#click-and-loop). `bindHost` has `playOnClick` for the same |
-| `entrance` | `false` | Opt-in organic ink entrance (`true` / `"viewport"`, `"mount"`, or `{ mode, duration, delay, direction, replay }`). Loads `entrance.mjs` only when enabled |
+| `entrance` | `false` | Opt-in ink draw-on (`true` / `"viewport"`, `"mount"`, or `{ mode, duration, delay, replay }`). Loads `entrance.mjs` only when enabled |
 
 `lowPower` is asked before every play, before any download, and when a hidden tab with a paused scene comes back. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. Reduced motion is stricter, see [below](#reduced-motion-and-faults). A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
 
@@ -92,7 +92,7 @@ A mouse or pen that rests on the host for 50 ms starts the scene. A click or a t
 
 ### Entrance animation (show-up)
 
-When an illustration appears in the page, you can enable a short organic ink entrance distinct from the multi-second hover/click film:
+When an illustration appears in the page, you can enable a short ink draw-on distinct from the multi-second hover/click film:
 
 ```js
 attachIllustrationAnimation(host, slot, "ink/welcome", {
@@ -101,13 +101,19 @@ attachIllustrationAnimation(host, slot, "ink/welcome", {
 });
 ```
 
-- **Three calligraphic beats (`520 ms` micro-spot, `740 ms` compact, `940 ms` canvas):** a slanted 14° brush sweep draws the anchor ink, the hero silhouette lifts along a curved settle arc with gentle overshoot, and up to 6 staggered accent groups land with transient `currentColor` grounding strokes that fade cleanly to 0 before rest.
-- **Zero extra story fetches:** `entrance.mjs` classifies existing topology JSON and slices the master SVG path directly — it never fetches story modules or `manifest.json`, and loads only when `entrance` is enabled or `player.playEntrance(slot)` is called.
+- **Draw in place:** `300 ms` for a micro-spot, `380 ms` for compact and `460 ms` for canvas. Up to three passes follow the outline, inner lines and details. The original path clips every pass, so solid shapes fill from their edges without adding ink outside the drawing. From 88% on, only the original fill shows. No slide, tilt, scaling, fade, filter, shadow or bounce.
+- **No story download:** the entrance uses the topology and a matching SVG path, reusing the inline drawing when possible. It needs neither a story module nor the manifest.
 - **Zero layout shift and fail-open:** the static picture stays in flow; if topology or master assets fail, or `prefers-reduced-motion: reduce` / `lowPower` is active, the static illustration stays visible with no blank frame.
 - **Seamless hover/click handoff:** hovering or clicking during an entrance accelerates its finish within 130 ms (`run.accelerateFinish()`) before starting the full looping story, with zero snap.
-- **Batch replay:** `replayEntrances(player, slots, { staggerMs, maxConcurrent })` in `./animation/engine/entrance.mjs` replays entrances in staggered waves.
+- **Batch replay:** `replayEntrances(player, slots, { staggerMs, maxConcurrent })` in `./animation/engine/entrance.mjs` starts up to eight entrances, 35 ms apart by default, in reading order.
+
+`duration` still overrides the format. Legacy `direction`, `heroArc`, `shadow`, `anchor`, `hero` and `accents` options are accepted but no longer change playback. `classifyTopology` remains available for callers that group islands. `contourLength` measures the control polygon of a line or Bézier contour without reading layout, and `easeSettle` increases monotonically without overshoot.
 
 ### Click and loop
+
+Keep the camera fixed: no zoom, pan, tilt or layer drift. Direct attention with one action at a time. For a reach, let the eyes find the target, then turn the head and chest before the arm extends. Keep feet planted and bend the elbow rather than stretching the ink. Only a blinking eyelid or a flat part seen on a real hinge changes its projection.
+
+Finish the action by about 65% of the loop. Return calmly from 65–88%, then let the last small motion settle to rest from 88–100%. Never cross rest for a bounce, or add a second flourish. `followChain` defaults to `zeta: 0.68` for cloth, paper and hair; `cameraBreath` is a legacy export, not for new stories.
 
 A story with `loop: true` starts and ends at the picture at rest, so it repeats without a cut: the stage stays, and the clock goes on from the start.
 
@@ -176,7 +182,7 @@ Everything else loads the master once, as before: another scene, another version
 | --- | --- |
 | `./animation/lazy` | `attachIllustrationAnimation`, `createLazyIllustrationPlayer`, `LazyIllustrationPlayer`, `loadIllustrationStory(key, { loader })`, `clearStoryCache(loader?)`, `storyModuleRelativePath(key)` |
 | `./animation/engine/player.mjs` | `IllustrationMotionPlayer`, `IllustrationRun`, `prefersReducedMotion()`, `INTENT_MS` (50), `LEAVE_RATE` (1.4) |
-| `./animation/engine/entrance.mjs` | `playEntrance`, `bindEntrance`, `replayEntrances`, `buildEntranceStage`, `classifyTopology`, `splitSubpaths`, `easeSettle`, `FORMAT_DURATIONS` |
+| `./animation/engine/entrance.mjs` | `playEntrance`, `bindEntrance`, `replayEntrances`, `buildEntranceStage`, `classifyTopology`, `splitSubpaths`, `contourLength`, `easeSettle`, `FORMAT_DURATIONS` |
 | `./animation/engine/cinema.mjs` | `move`, `drive`, `bend`, `carried`, `restUncut`, `flow`, `flowCubic` (zero-WAAPI direct SVG transform & adaptive bend kernel) |
 | `./animation/engine/cinema-fx.mjs` | `blink`, `eyeDart`, `followChain`, `particles`, `smear`, `inkStroke`, `mountContactShadow`, `breath`, `cameraBreath` |
 | `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 30 stories, so use it for tools and not on a page |
@@ -184,7 +190,7 @@ Everything else loads the master once, as before: another scene, another version
 | Method of a player | What it does |
 | --- | --- |
 | `bindHost(host, slot, key, { playOnClick, entrance })` | Plays the scene on hover and on click, and optionally plays the entrance when visible or mounted. `playOnClick: false` leaves the click to you. Returns a function that removes the binding |
-| `playEntrance(slot, options)` | Plays the opt-in organic ink entrance on a bound slot (`duration`, `delay`, `direction`, `replay`, `seekMs`). Gives the run, or `null` when nothing starts |
+| `playEntrance(slot, options)` | Plays the opt-in ink draw-on on a bound slot (`duration`, `delay`, `replay`, `seekMs`). Gives the run, or `null` when nothing starts |
 | `toggleClickPlay(slot)` | What a click does, for a button of your own. Gives the run, or `null` when it stops the scene or nothing plays |
 | `playSlot(slot, options)` | Plays now. Gives the run, or `null` when nothing plays. Options: `restart`, `releaseAfterHold`, `seekMs`, `intent` |
 | `seekKey(key, ms)` | Shows one frame, for tools. `"rest"` or `null` shows the picture again |

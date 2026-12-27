@@ -2,7 +2,7 @@
 
 These rules bring full Pixar/Disney character animation to a fude-ink drawing without changing its line. Each film has three acts: **I** living beat and anticipation, **II** hero action, **III** follow-through and return. It lasts 2.8–5.8 seconds and loops on the static drawing. Every scene answers all twelve principles. The register decides how large the answer is.
 
-The loop contract and the durations are in [Part B](../../open-illustration/references/part-b-illustration-animation.md).
+The optional entrance is not Act I. It draws the ink in place in 300 / 380 / 460 ms (micro-spot / compact / canvas). No transforms, bounce, fade or shadow. The loop contract and the durations are in [Part B](../../open-illustration/references/part-b-illustration-animation.md).
 
 ---
 
@@ -12,6 +12,7 @@ The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight a
 
 - **Do:** Compress through joints. Knees soften and the pelvis drops in Act I. The spine and the arm extend at the extreme of Act II. The shoulders release in Act III.
 - **Do, for hinged planes only:** Let a door, cover or lid foreshorten with `scaleX` `0.84–1.0` or `hingeAffine`.
+- **Do, for a reach:** Keep the soles still and let the knees take the weight. Shift the hips by at most 16 units and drop them by at most 14. Distribute a lean of up to 8° along the spine. Turn the head up to 10° at the neck. Keep the shoulder seated as the elbow opens.
 - **Do, for objects:** Let paper bow, a cord go slack, and a rigid thing lean and rock on its edge.
 - **Reject:** Any scaling of ink, rubber pencils, and `skewX` in place of a bent knee.
 
@@ -25,7 +26,7 @@ The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight a
 
 - **Do:** Lead the eye along one path: `bell → hand → card`, `speaker → page → listener`. When the second actor answers, the first one becomes still.
 - **Do:** Keep strong still anchors such as a floor, a tray or a door frame, so that movement reads at `64 × 48`.
-- **Reject:** The whole picture in motion, or two shows at once.
+- **Reject:** Any camera zoom, pan, tilt or layer drift, including a zoom disguised as a bend. Never run two shows at once.
 
 ## 4. Straight Ahead & Pose to Pose: *poses first, forces second*
 
@@ -34,8 +35,8 @@ The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight a
 
 ## 5. Follow-Through & Overlapping Action: *parts never peak together*
 
-- **Do:** Build chains with `parent`: `pelvis → torso → shoulder → forearm → hand → prop`. Delay each link `55–140 ms` with `jointLag` or a later `at`.
-- **Do:** Let the loosest part land last in Act III. All parts are home `80–120 ms` before the end.
+- **Do:** Build chains with `parent`: `pelvis → torso → shoulder → forearm → hand → prop`. Let the gaze lead, then the head, chest and arm about 100 ms apart. Let the wrist trail the elbow by 60–100 ms. Bring the hand back first.
+- **Do:** Let the loosest part land last in Act III. Set `followChain` damping to `zeta: 0.68` for cloth, hair or paper and never below 0.65. All parts are home `80–120 ms` before the end.
 - **Reject:** Hand, sleeve and card as one block, or a follower that is still moving when the loop starts again.
 
 ## 6. Slow In & Slow Out: *spacing shows mass*
@@ -53,10 +54,12 @@ The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight a
 ## 8. Secondary Action: *a consequence, not a decoration*
 
 - **Do:** Show what the hero causes. A tray gives 2–3 units when the card leaves it, a ribbon swings after the cover, a head nods when the page makes sense.
-- **Do:** Let existing ticks answer the event for a moment, at full opacity.
-- **Reject:** Waves without a source, followers larger than the hero, flickering ink.
+- **Do:** Keep ticks still unless a real contact calls for a single pulse of at most six units before 65%. A follower travels at most a fifth as far as the lead.
+- **Reject:** Smears, sparks, waves without a source and flickering ink.
 
 ## 9. Timing: *rhythm with contrast*
+
+Give a head turn at least 320 ms, a torso turn 450 ms and a reach 500 ms. Finish the action by about 65%. Come home calmly from 65–88% without crossing rest. From 88–100%, settle the remaining small motion without a new accent.
 
 | Material | Character | In a loop |
 | --- | --- | --- |
@@ -83,5 +86,5 @@ The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight a
 ## 12. Appeal: *a small reason to care*
 
 - **Do:** Add one human detail: a hesitation, a second look, a careful last touch, relief in the shoulders. An object can hesitate too, through weight and balance, without a face.
-- **Do:** Let two actors answer each other 110–150 ms apart, never as mirrors.
+- **Do:** Leave at least 150 ms between one lead stopping and another answering. Avoid mirrored timing.
 - **Reject:** Trembling holds, frantic energy, and charm that has nothing to do with the action.
