@@ -1,12 +1,13 @@
 import { bend, carried, drive, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { breath, followChain } from "../../../../animation/engine/cinema-fx.mjs";
-import { ZERO, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
+import { followChain } from "../../../../animation/engine/cinema-fx.mjs";
+import { ZERO, rotatePt, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 5280;
 
-// The seat on the right page, the neck, the ribbon where it enters the gutter, the star and the free tail
+// The seat on the right page, chest, neck, ribbon where it enters the gutter, star and free tail
 const SEAT_PIVOT = [912, 444];
+const CHEST_PIVOT = [902, 366];
 const NECK_PIVOT = [890, 294];
 const SHAFT_PIVOT = [734, 480];
 const STAR_PIVOT = [745, 272];
@@ -37,8 +38,9 @@ const PERSON_HANDS_OCCLUDER = [
   [752, 340],
 ];
 
-/** The seat and the shoes stay, the back and the shoulders lean. */
+/** The seat and the shoes stay grounded; the lower and upper back lean sequentially. */
 const leaning = (_x, y) => smooth((432 - y) / 105);
+const upperBack = (_x, y) => smooth((380 - y) / 86);
 /** 1 on the lower arm, 0 on the upper one. */
 const isLowerArm = (x, y) => smooth((y - (343 - 0.11 * (x - 750))) / 12);
 const alongArm = (x) => smooth((876 - x) / 84);
@@ -56,11 +58,11 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "Rung 1 acts with the drawn ink alone: the reader sits up, hops off the page and bends right over it, the ribbon bows between two hands and is tucked into the gutter, and the open pages breathe, dip under the landing and puff up beside it. Only hidden ribbon and page-rim ends are added behind the hands and the spine.",
+    "Rung 1 acts with the drawn ink alone: the reader stays seated on the heavy open book, looks up, straightens their spine, draws the star ribbon smoothly with both hands, tucks it once into the fold, and settles unhurriedly to rest.",
   means:
-    "A tiny reader on a huge open book finds a passage and sits bolt upright. With one eager hop the star ribbon comes out of the fold; they hold it up, tuck it in at the right place with their whole weight, and nod.",
+    "A small reader seated on a heavy open book finds a passage worth keeping. They look up, straighten their back, draw the star ribbon smoothly with coordinated arms, press it gently into the fold, and settle back calmly.",
   says:
-    "Reading... oh! The reader sits up, hops to pull the star ribbon free, tucks it into the fold with all their weight, and nods as its forked tail swings to rest.",
+    "Seated on a heavy open book, the reader looks up, straightens their spine, draws the star ribbon up and tucks it once into the fold before returning calmly to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -68,14 +70,14 @@ export default {
   reducedMotion:
     "Static SVG fallback with no transforms; the open book, tall star ribbon and seated reader remain clear with motion off.",
   beats: [
-    { at: 0, label: "A tiny reader, bent over a huge open book" },
-    { at: 520, label: "The eyes stop. Read that again" },
-    { at: 860, label: "Oh! Bolt upright: this one matters" },
-    { at: 1480, label: "Knees in, and hop! The ribbon comes out of the fold" },
-    { at: 2180, label: "Down again: one page dips and the other puffs up" },
-    { at: 2760, label: "Right here. Tucked in with the whole body, and once more" },
-    { at: 3700, label: "The rays open, one after the other; a nod, and another" },
-    { at: 4560, label: "The star stands, and the forked tail swings to rest" },
+    { at: 0, label: "A small reader sits grounded on the heavy open book, bent gently over the page" },
+    { at: 520, label: "Gaze pauses on a passage worth keeping" },
+    { at: 720, label: "Head lifts first, followed smoothly by the spine straightening while staying seated" },
+    { at: 1380, label: "Both arms draw the star ribbon smoothly upward from the fold" },
+    { at: 2200, label: "Leaning gently forward, the reader tucks the ribbon once cleanly into the gutter" },
+    { at: 3040, label: "A quiet, still moment with the place safely marked" },
+    { at: 3360, label: "Head, posture, ribbon, and forked tail ease back calmly to rest" },
+    { at: 4920, label: "The heavy book, star ribbon, and seated reader rest cleanly at start" },
   ],
   rig: {
     basePivot: [724, 650],
@@ -348,13 +350,13 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // The ribbon: yanked out of the fold with the hop, held in the air, then tucked in deeper than it was.
+    // Smooth seated draw of the ribbon (1380..2160 ms) followed by one calm tuck into the fold (2200..3040 ms) and unhurried return.
     const shaft = {
-      x: flow([[0, 0], [1640, 2], [2000, 4], [2620, 8], [3160, -8], [3560, 2], [4100, 0], [5200, 0]]),
-      y: flow([[0, 0], [520, 5], [1200, 2], [1660, 13], [2000, -84], [2280, -58], [2640, -66], [3160, 20], [3380, 8], [3580, 17], [4060, -3], [4500, 0], [5200, 0]]),
-      rotate: flow([[0, 0], [640, 1.6], [1640, -2.5], [2000, 3.5], [2340, 5], [2680, 7], [3180, -3], [3560, 1], [4100, 0], [5200, 0]]),
+      x: flow([[0, 0], [1380, 0], [2100, 3.5], [3020, -3], [3360, -2.8], [4120, -0.9], [4600, -0.12], [4920, 0]]),
+      y: flow([[0, 0], [1360, 0], [2100, -34], [2320, -32], [3040, 10], [3360, 9.4], [4140, 3], [4600, 0.4], [4920, 0]]),
+      rotate: flow([[0, 0], [1360, 0], [2120, 2.8], [3040, -1.6], [3360, -1.5], [4140, -0.45], [4600, -0.06], [4920, 0]]),
     };
-    const bow = flow([[0, 0], [900, 2], [1640, -9], [2000, 10], [2340, 26], [2660, 20], [3100, -14], [3420, 7], [3760, -3], [4200, 0], [5200, 0]]);
+    const bow = flow([[0, 0], [1380, 0], [2120, 8], [3000, -5], [3360, -4.5], [4140, -1.3], [4600, -0.18], [4920, 0]]);
     const ribbonAt = ([x, y], ms) => {
       const w = freeRibbon(y);
       const [tx, ty] = xformPt([x, y], SHAFT_PIVOT, shaft.x(ms), shaft.y(ms), shaft.rotate(ms));
@@ -365,54 +367,54 @@ export default {
       { amount: bow, shape: (_x, y) => [bowOf(y), 0] },
     ]);
 
-    // The star is the heavy end: it stays behind the yank, swings through and comes to rest two swings later.
-    const [star] = followChain((ms) => 3.2 * shaft.rotate(ms) + 0.3 * bow(ms) + 0.12 * shaft.y(ms), { joints: 1, lag: 60, freq: 1.9, zeta: 0.26, duration: DURATION, fade: 420 });
+    // Critically damped star finial lag (zeta >= 0.76), settling cleanly with the shaft.
+    const [star] = followChain((ms) => 1.6 * shaft.rotate(ms) + 0.14 * bow(ms), { joints: 1, lag: 56, freq: 2.0, zeta: 0.76, duration: DURATION, fade: 360 });
     drive(ctx, "bookmark-star", {
       x: (ms) => ribbonAt([STAR_PIVOT[0], 262], ms)[0] - STAR_PIVOT[0],
       y: (ms) => ribbonAt([STAR_PIVOT[0], 262], ms)[1] - 262,
-      rotate: (ms) => shaft.rotate(ms) + 0.8 * star(ms),
+      rotate: (ms) => shaft.rotate(ms) + 0.35 * star(ms),
     });
 
-    // The page under the reader is a cushion: it gives at the push and at the landing, and the other page puffs up for it.
-    const dip = flow([[0, 0], [1200, 0], [1660, 9], [1860, -3], [2220, 13], [2420, -2], [2600, 0], [2900, 0], [3180, 9], [3400, 3], [3580, 9], [3900, 0], [5200, 0]]);
-    const breathing = breath(() => [0, 1], { amp: 14, period: 2600, duration: DURATION }).amount;
-    const puff = flow([[0, 0], [1640, 0], [1880, 8], [2330, 54], [2640, 10], [2860, 18], [3240, 30], [3700, 0], [5200, 0]]);
-    const leftPage = (ms) => breathing(ms) + puff(ms);
+    // The open book stays heavy and grounded: only a whisper of cushion under the seat during the tuck (no hop, puff, or heaving).
+    const dip = flow([[0, 0], [2200, 0], [3020, 3], [3360, 2.8], [4140, 0.8], [4600, 0.1], [4920, 0]]);
     const underSeat = (x, y) => Math.exp(-(((x - 910) / 150) ** 2) - ((y - 455) / 90) ** 2);
-    const onLeft = (x, y) => Math.exp(-(((x - 440) / 170) ** 2) - ((y - 500) / 190) ** 2) * smooth((690 - x) / 90);
-    // Knees first, then off the page and down on it again
-    const hop = flow([[0, 0], [1660, 0], [2000, -78], [2200, 0], [2320, -7], [2460, 0], [5200, 0]]);
-    const ride = (ms) => hop(ms) + dip(ms);
 
-    // Bent over the page, bolt upright at the thought, a coil, thrown back with the prize, and all the weight into the tuck.
+    // Seated posture: gentle read, smooth spine straightening (head -> chest -> waist), one calm forward tuck, monotonic return.
     const lean = {
-      x: flow([[0, 0], [620, -6], [1100, 7], [1420, 6], [1660, -2], [2000, 22], [2640, 12], [3160, -7], [3560, -6], [4060, 2], [5120, 0]]),
-      y: flow([[0, 0], [620, 11], [1100, -15], [1420, -13], [1660, 22], [1980, -14], [2240, 17], [2480, -6], [2700, -8], [3160, 12], [3400, 4], [3580, 12], [4060, -7], [4500, 0], [5120, 0]]),
-      rotate: flow([[0, 0], [620, -11], [780, -11], [1100, 10], [1420, 9], [1660, -8], [2000, 18], [2280, 6], [2640, 10], [3160, -13.5], [3400, -9], [3580, -13.5], [4080, 6], [4600, -1.4], [5120, 0]]),
+      x: flow([[0, 0], [520, -2.5], [1380, 4.5], [2120, 5.5], [3040, -4.5], [3360, -4.2], [4140, -1.2], [4600, -0.15], [4920, 0]]),
+      y: flow([[0, 0], [520, 2.5], [1380, -3.5], [2120, -4], [3040, 4.5], [3360, 4.2], [4140, 1.2], [4600, 0.15], [4920, 0]]),
+      rotate: flow([[0, 0], [520, -2.8], [840, -2.5], [1400, 4], [2140, 4.5], [3040, -4.2], [3360, -4], [4140, -1.2], [4600, -0.15], [4920, 0]]),
     };
-    const slide = flow([[0, 0], [700, 0], [1200, 6], [1600, 14], [2000, -4], [2640, 6], [3160, 40], [3400, 26], [3580, 42], [4800, 0], [5200, 0]]);
-    // Both hands stay on the edge of the ribbon, wherever it bows. The lower one also slides along it.
+    const chest = flow([[0, 0], [540, -1.6], [820, -1.5], [1340, 2.8], [2140, 3], [3040, -2.4], [3360, -2.2], [4140, -0.6], [4600, -0.08], [4920, 0]]);
+    const slide = flow([[0, 0], [1360, 0], [2120, 8], [3040, 18], [3360, 17], [4140, 5], [4600, 0.7], [4920, 0]]);
+
+    const torsoAt = (pt, ms) => {
+      const b = xformPt(pt, SEAT_PIVOT, lean.x(ms), lean.y(ms), lean.rotate(ms));
+      const c = xformPt(CHEST_PIVOT, SEAT_PIVOT, lean.x(ms), lean.y(ms), lean.rotate(ms));
+      return rotatePt(b, c, chest(ms) * upperBack(...pt));
+    };
+
+    // Both hands stay seated on the ribbon edge as arms draw and tuck it.
     const gripTracks = (grip, along) => {
       const goal = (ms) => {
         const [x, y] = ribbonAt([grip[0], grip[1] + along(ms)], ms);
-        const leaned = xformPt(grip, SEAT_PIVOT, lean.x(ms), lean.y(ms), lean.rotate(ms));
+        const leaned = torsoAt(grip, ms);
         const w = leaning(...grip);
-        return [x - (grip[0] + (leaned[0] - grip[0]) * w), y - (grip[1] + (leaned[1] - grip[1]) * w) - ride(ms)];
+        return [x - (grip[0] + (leaned[0] - grip[0]) * w), y - (grip[1] + (leaned[1] - grip[1]) * w) - dip(ms)];
       };
-      return { x: (ms) => goal(ms)[0], y: (ms) => goal(ms)[1], rotate: (ms) => shaft.rotate(ms) - lean.rotate(ms) * 0.6 };
+      return { x: (ms) => goal(ms)[0], y: (ms) => goal(ms)[1], rotate: (ms) => shaft.rotate(ms) - (lean.rotate(ms) + chest(ms)) * 0.5 };
     };
-    // The eyes stop, and only then does the head come up. It finds the star before the hands pull, and nods twice at the end.
-    const nod = flow([
-      [0, 0], [420, -13], [780, -14], [1020, 13], [1300, 9], [1460, 16], [1680, 4], [2000, 14], [2300, -6], [2620, 12], [3060, -10], [3560, -8], [3860, 7], [4080, -10], [4280, 5], [4460, -8], [4760, 2], [5160, 0],
-    ]);
+
+    // Eyes/head lead the look up at 740 ms, follow the rising star softly, incline into the tuck, and settle cleanly (no late double-nod).
+    const nod = flow([[0, 0], [480, -4.5], [720, -4.5], [1180, 6.2], [2140, 7.2], [3020, -3.5], [3360, -3.2], [4140, -1], [4600, -0.15], [4920, 0]]);
     const reader = [
-      { amount: ride, shape: () => [0, 1] },
+      { amount: dip, shape: () => [0, 1] },
       ...carried(SEAT_PIVOT, lean, leaning),
+      ...carried(CHEST_PIVOT, { x: ZERO, y: ZERO, rotate: chest }, upperBack),
       ...carried(UPPER_GRIP, gripTracks(UPPER_GRIP, () => 0), (x, y) => alongArm(x) * (1 - isLowerArm(x, y)) * (y < 440 ? 1 : 0)),
       ...carried(LOWER_GRIP, gripTracks(LOWER_GRIP, slide), (x, y) => alongArm(x) * isLowerArm(x, y) * smooth((452 - y) / 24)),
+      ...carried(NECK_PIVOT, { x: ZERO, y: ZERO, rotate: nod }, (x, y) => smooth((962 - x) / 36) * smooth((x - 912) / 8) * smooth((304 - y) / 16)),
     ];
-    // The collar stays at the nape while the head nods.
-    reader.push(...carried(NECK_PIVOT, { x: ZERO, y: ZERO, rotate: nod }, (x, y) => smooth((962 - x) / 36) * smooth((x - 912) / 8) * smooth((304 - y) / 16)));
     const hands = mountOccluder(stage, {
       name: "reader",
       targets: [{ actor: "bookmark-shaft" }, { actor: "page-rim-bridge" }],
@@ -422,20 +424,17 @@ export default {
     bend(stage, ctx, "person-torso", reader, [hands?.poly]);
 
     drive(ctx, "person-head", {
-      x: (ms) => xformPt(NECK_PIVOT, SEAT_PIVOT, lean.x(ms), lean.y(ms), lean.rotate(ms))[0] - NECK_PIVOT[0],
-      y: (ms) => xformPt(NECK_PIVOT, SEAT_PIVOT, lean.x(ms), lean.y(ms), lean.rotate(ms))[1] - NECK_PIVOT[1] + ride(ms),
-      rotate: (ms) => lean.rotate(ms) + nod(ms),
+      x: (ms) => torsoAt(NECK_PIVOT, ms)[0] - NECK_PIVOT[0],
+      y: (ms) => torsoAt(NECK_PIVOT, ms)[1] - NECK_PIVOT[1] + dip(ms),
+      rotate: (ms) => lean.rotate(ms) + chest(ms) + nod(ms),
     });
 
-    // The pull and the stroke run down the fold. The gutter part of the ribbon passes them on to the tail, late.
-    const pulse = flow([[0, 0], [1500, 0], [2040, 20], [2700, 12], [3280, -22], [3760, 8], [4300, 0], [5200, 0]]);
+    // Subtle gutter continuity and quiet under-seat page cushion; opposite page and written lines remain completely steady.
+    const pulse = flow([[0, 0], [1400, 0], [2140, 6], [3060, -7], [3360, -6.5], [4140, -1.8], [4600, -0.25], [4920, 0]]);
     bend(stage, ctx, "page-rim-bridge", [{ amount: dip, shape: (x, y) => [0, underSeat(x, y)] }]);
-    const press = flow([[0, 0], [1700, 0], [2300, 12], [2560, -4], [2900, 0], [3200, 14], [3700, -4], [4200, 0], [5200, 0]]);
     const rimEnd = [710, 445];
-    // The end of the left page rim follows the edge of the ribbon, which it touches.
     const beside = (x, y) => smooth((x - 628) / 80) * smooth((744 - x) / 20) * smooth((y - 340) / 60) * smooth((520 - y) / 60);
     bend(stage, ctx, "base", [
-      { amount: leftPage, shape: (x, y) => [0, -onLeft(x, y)] },
       { amount: dip, shape: (x, y) => [0, underSeat(x, y)] },
       { amount: (ms) => ribbonAt(rimEnd, ms)[0] - rimEnd[0], shape: (x, y) => [beside(x, y), 0] },
       { amount: (ms) => ribbonAt(rimEnd, ms)[1] - rimEnd[1], shape: (x, y) => [0, beside(x, y)] },
@@ -446,48 +445,21 @@ export default {
           return [Math.abs(aside) < 1 ? (1 - aside * aside) ** 2 * smooth((y - 510) / 110) * smooth((880 - y) / 120) : 0, 0];
         },
       },
-      {
-        amount: press,
-        shape: (x, y) => [0, smooth((y - 670) / 60) * smooth((850 - y) / 50) * Math.exp(-(((x - 660) / 230) ** 2))],
-      },
     ]);
-    // The tail bends from the edge of the book: drawn up by the yank, shot out by the tuck. Its points are two joints of one chain.
+
+    // The forked tail answers the draw and tuck smoothly with critically damped silk inertia (zeta >= 0.74).
     const tail = {
       x: ZERO,
-      y: flow([[0, 0], [760, 2], [1620, 5], [2080, -30], [2700, -20], [3240, 20], [3620, 9], [4100, 0], [5200, 0]]),
-      rotate: flow([[0, 0], [760, 5], [1660, -4], [2120, -20], [2660, -9], [3280, 24], [3680, -12], [4080, 9], [4500, -4], [4900, 1], [5160, 0]]),
+      y: flow([[0, 0], [1420, 0], [2160, -14], [3060, 8], [3360, 7.5], [4140, 2.2], [4600, 0.3], [4920, 0]]),
+      rotate: flow([[0, 0], [1440, 0], [2180, -6], [3080, 7], [3380, 6.5], [4160, 1.8], [4600, 0.25], [4920, 0]]),
     };
-    const [near, far] = followChain((ms) => tail.rotate(ms), { joints: 2, lag: 64, freq: 2.2, zeta: 0.34, duration: DURATION, fade: 420 });
+    const [near, far] = followChain((ms) => tail.rotate(ms), { joints: 2, lag: 64, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 360 });
     const below = (y) => smooth((y - 893) / 40);
     const tip = (y) => smooth((y - 910) / 60);
     bend(stage, ctx, "bookmark-tail", [
       ...carried(TAIL_PIVOT, tail, (_x, y) => below(y)),
-      { amount: near, shape: (x, y) => [-1.1 * tip(y) * smooth((604 - x) / 24), 0] },
-      { amount: far, shape: (x, y) => [-1.1 * tip(y) * (1 - smooth((604 - x) / 24)), 0] },
+      { amount: near, shape: (x, y) => [-0.48 * tip(y) * smooth((604 - x) / 24), 0] },
+      { amount: far, shape: (x, y) => [-0.48 * tip(y) * (1 - smooth((604 - x) / 24)), 0] },
     ]);
-
-    // The written lines lie on their page and go with it.
-    const lines = [
-      { name: "page-left-top", at: 3000, on: [493, 539], turn: 0.7 },
-      { name: "page-right-top", at: 3060, turn: -0.7 },
-      { name: "page-left-bot", at: 3120, on: [447, 571], turn: 0.6 },
-      { name: "page-right-bot", at: 3180, turn: -0.6 },
-    ];
-    for (const { name, at, on, turn } of lines) {
-      const give = flow([[at - 1300, 0], [at - 700, 1], [at - 300, -0.3], [at + 220, 1], [at + 700, -0.25], [at + 1300, 0]]);
-      const share = on ? onLeft(...on) : 0;
-      drive(ctx, name, { y: (ms) => 9 * give(ms) - share * leftPage(ms), rotate: (ms) => turn * give(ms) - 0.05 * share * puff(ms) });
-    }
-
-    // One ray at the thought, all three when the ribbon is safe
-    const rays = [
-      { name: "tick-top", at: 3560, thought: 1000, dx: -18, dy: -24 },
-      { name: "tick-mid", at: 3650, thought: 1090, dx: -32, dy: 0 },
-      { name: "tick-bot", at: 3740, thought: 1180, dx: -21, dy: 20 },
-    ];
-    for (const { name, at, thought, dx, dy } of rays) {
-      const open = flow([[0, 0], [thought - 200, -0.3], [thought + 160, 0.9], [1660, 0.1], [2060, 0.8], [2900, -0.4], [at, 1.15], [at + 420, 0.7], [at + 1300, 0]]);
-      drive(ctx, name, { x: (ms) => dx * open(ms), y: (ms) => dy * open(ms) });
-    }
   },
 };

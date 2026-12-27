@@ -193,7 +193,7 @@
       try {
         const { replayEntrances } = await import("./engine/entrance.mjs");
         for (const slot of slots) player.stopSlot(slot);
-        await replayEntrances(player, slots, { staggerMs: 65, maxConcurrent: slots.length });
+        await replayEntrances(player, slots, { staggerMs: 35, maxConcurrent: slots.length });
       } catch (err) {
         console.warn("[open-illustration] The entrances could not replay:", err);
       }

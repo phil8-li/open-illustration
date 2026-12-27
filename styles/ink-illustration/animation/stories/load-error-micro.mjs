@@ -1,17 +1,30 @@
-import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 
 const DURATION = 3400;
 // The hub of the wheel that is still on, and the floor contact of the loose one.
 const HUB = [625, 710];
 const CONTACT = [1058, 802];
 
-// Negative is toward the cart. The wheel is back home from 3250 ms.
-const travel = flow([[0, 0], [280, 0], [640, 96], [780, 100], [1080, 0], [1260, -70], [1460, -8], [1680, 38], [1900, 52], [2250, 10], [2550, 48], [2950, -12], [3250, 0]]);
-const hop = flow([[0, 0], [1060, 0], [1170, -66], [1270, -28], [1460, -100], [1690, 0], [1810, -30], [1930, 0]]);
-const tip = flow([[0, 0], [140, -8], [280, 0], [640, 14], [780, 16], [1000, -15], [1180, -22], [1270, -6], [1460, 24], [1690, -6], [1810, 10], [2000, -20], [2200, 17], [2400, -13], [2600, 9], [2820, -6], [3040, 3], [3250, 0]]);
-// Negative lifts the bare axle. The handle answers 120 ms late.
-const pitch = flow([[0, 0], [640, 0], [980, 1.5], [1230, 0], [1360, -12], [1570, 3], [1770, -5], [1990, 2.2], [2230, -1.4], [2500, 0.7], [2850, 0]]);
+// Negative is toward the cart. Grounded floor roll to one gentle axle touch, then a calm roll home.
+const travel = flow([
+  [0, 0],
+  [240, 0],
+  [1240, -68],
+  [1560, -64],
+  [2340, -22],
+  [2920, 0],
+  [DURATION, 0],
+]);
+// Subtle 1.8-deg weighted give on contact, settled well before 65%.
+const pitch = flow([
+  [0, 0],
+  [1180, 0],
+  [1420, -1.8],
+  [1840, -0.4],
+  [2180, 0],
+  [DURATION, 0],
+]);
 
 /** The loose wheel is a tilted ellipse: its drawn details turn inside it, so the outline stays a wheel. */
 function rolling(travel, radius) {
@@ -52,22 +65,20 @@ export default {
   src: "artwork/load-error-micro-v3.svg",
   format: "micro-spot",
   rung: 2,
-  rungWhy: "Rung 2 rolls, hops and wobbles the drawn loose wheel with its details turning in perspective, kicks the drawn cart about its hub, and adds sparks, dust and floor strokes.",
-  means: "A tiny wheel takes one heroic hop at the axle, bonks into it and wobbles away.",
-  says: "The wheel backs up, charges, hops and bonks; the cart bucks and the wheel spins down on its edge.",
+  rungWhy: "Rung 2 rolls the loose wheel smoothly along the floor with matched perspective rotation for one light touch on the axle, gives the cart a 1.8-deg shift, and rolls the wheel calmly home while the marks remain still.",
+  means: "A loose wheel rolls smoothly along the floor to touch its bare axle, nudges the cart lightly without catching, and rolls calmly back to rest.",
+  says: "The loose wheel rolls along the floor with matched rotation for one gentle axle touch; the cart gives slightly and the wheel rolls calmly home while the marks stay still.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
   reducedMotion: "The drawn cart, loose wheel and two ticks stay still and clear.",
   beats: [
-    { at: 0, label: "A loose wheel spots the axle" },
-    { at: 640, label: "Backing up" },
-    { at: 1080, label: "Charge and hop" },
-    { at: 1280, label: "BONK: the cart jumps" },
-    { at: 1690, label: "Bounced off" },
-    { at: 2200, label: "Wobble, wobble" },
-    { at: 3000, label: "Back where it began" },
+    { at: 0, label: "Cart, loose wheel, and marks resting on the floor" },
+    { at: 320, label: "The wheel rolls smoothly left toward the bare axle" },
+    { at: 1260, label: "One gentle touch — the cart gives 1.8 deg" },
+    { at: 1620, label: "No catch — the wheel rolls calmly back along the floor" },
+    { at: 2920, label: "Everything settled quietly at rest" },
   ],
   rig: {
     basePivot: HUB,
@@ -86,25 +97,22 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    const squash = flow([[0, 1], [660, 1], [780, 0.84], [900, 1], [1240, 1.05], [1280, 0.68], [1400, 1.1], [1650, 1], [1720, 0.8], [1830, 1.06], [2000, 0.84], [2200, 1.07], [2400, 0.9], [2600, 1.03], [2900, 1]]);
-    const tall = flow([[0, 1], [660, 1], [780, 0.9], [1100, 1.06], [1280, 1.1], [1450, 0.96], [1690, 1], [1730, 0.83], [1850, 1.05], [2000, 1]]);
-    move(ctx, "wheel", { x: travel, y: hop, rotate: tip, scaleX: squash, scaleY: tall });
+    // Pure grounded floor roll (zero hop, zero squash/stretch, rotation matches horizontal travel).
+    move(ctx, "wheel", { x: travel });
     bend(stage, ctx, "wheel", [rolling(travel, 92)]);
 
     move(ctx, "base", { rotate: pitch });
-    const flop = (ms) => (pitch(Math.max(0, ms - 120)) - pitch(ms)) * 0.45;
-    bend(stage, ctx, "base", carried(HUB, { rotate: flop }, (x, y) => Math.max(0, Math.min(1, (450 - y) / 100)) * Math.max(0, Math.min(1, (470 - x) / 80))));
 
-    [["tick-near", 30, -26, 0.8], ["tick-far", 44, -8, 0.9]].forEach(([name, dx, dy, follow], i) => {
-      const flick = flow([[0, 0], [140 + i * 60, 0.9], [360, 0], [1100, 0.8], [1360 + i * 70, 1.6], [1650, 0.1], [1850, 0.8], [2150, 0], [2500, 0.4], [3100, 0]]);
-      move(ctx, name, { x: (ms) => dx * flick(ms) + travel(Math.max(0, ms - 60 - i * 40)) * follow, y: (ms) => dy * flick(ms) + hop(Math.max(0, ms - 60 - i * 40)) * follow });
-    });
+    // Marks stay still in place (never travel with the wheel).
 
     if (!stage.layers) return;
-    mountContactShadow(stage, ctx, { at: [1062, 826], width: 180, travel, lift: (ms) => -hop(ms) / 95, show: (ms) => Math.min(1, (Math.abs(travel(ms)) + Math.abs(hop(ms))) / 45), strokes: 2 });
-    mountContactShadow(stage, ctx, { at: [850, 820], width: 160, show: (ms) => Math.max(0, Math.min(1, -pitch(ms) / 4)), strokes: 2 });
-    particles(stage, ctx, { preset: "spark", origin: [910, 745], spread: [14, 24], count: 9, birth: 1275, life: 300, seed: 4 });
-    particles(stage, ctx, { preset: "dust", origin: [880, 795], spread: [60, 14], count: 9, birth: 1280, life: 460, wind: -500, seed: 6 });
-    particles(stage, ctx, { preset: "dust", origin: [1100, 806], spread: [70, 8], count: 8, birth: 1690, life: 420, seed: 8 });
+    mountContactShadow(stage, ctx, {
+      at: [1062, 826],
+      width: 175,
+      travel,
+      lift: () => 0,
+      show: (ms) => Math.min(1, Math.abs(travel(ms)) / 30) * 0.62,
+      strokes: 2,
+    });
   },
 };

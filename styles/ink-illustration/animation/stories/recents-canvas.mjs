@@ -16,6 +16,8 @@ const RIBBON_PIVOT = [560, 360];
 
 // The seated reader leans from the edge of the chair. Each sleeve is one piece that bends at the shoulder and the elbow.
 const SEAT = [1092, 544];
+// The upper back rounds from here, so the lean is shared between the hips and the spine.
+const THORAX = [1050, 480];
 const NECK = [945, 316];
 const EYE_PIVOT = [877, 280];
 const LEFT_ARM = { shoulder: [1034, 376], elbow: [1050, 498], tip: [892, 535], bend: -1 };
@@ -285,27 +287,6 @@ function hinge(deg, length) {
   return [(ux * vy - px * uy) / det, (px * ux - ux * vx) / det, (uy * vy - py * uy) / det, (py * ux - uy * vx) / det];
 }
 
-function invert2x2([a, b, c, d]) {
-  const det = a * d - b * c || 1;
-  return [d / det, -b / det, -c / det, a / det];
-}
-
-function mul2x2([a0, b0, c0, d0], [a1, b1, c1, d1]) {
-  return [
-    a0 * a1 + b0 * c1,
-    a0 * b1 + b0 * d1,
-    c0 * a1 + d0 * c1,
-    c0 * b1 + d0 * d1,
-  ];
-}
-
-function rotMat(deg) {
-  const r = (deg * Math.PI) / 180;
-  const c = Math.cos(r);
-  const s = Math.sin(r);
-  return [c, -s, s, c];
-}
-
 function decompose2x2([a, b, c, d]) {
   const sx = Math.hypot(a, c);
   const rot = Math.atan2(c, a);
@@ -449,11 +430,11 @@ export default {
   format: "canvas",
   rung: 2,
   rungWhy:
-    "The drawn reader, cover, ribbon and hands carry the story. One loose sheet is added: the swing of the cover throws it up from the open book, a hand catches it and smooths it back. It lies in the drawn page at both ends, so nothing is added to the picture at rest.",
+    "The drawn reader, cover, ribbon and hands carry the story. One loose sheet is added: the air of the cover lifts it from the open book, and the hand on it guides it back down. It lies in the drawn page at both ends, so nothing is added to the picture at rest.",
   means:
-    "The reader finds the ribbon in the open project and sits back to load. The cover swings wide around its spine, and its air lifts a page. The page hangs, the reader starts and stops, and the free hand catches the page and smooths it down. Then the reader leans across the book to the checklist, taps the next line, nods, sits up and brings the cover home while the ribbon swings to rest.",
+    "The reader looks at the cover of the open project and eases it a little further back. A page lifts under the free hand, and the hand guides it down again without hurry. The eyes go to the checklist, the upper back follows, and one finger rests lightly on it. Then the reader sits up and brings the cover back.",
   says:
-    "The reader swings the bookmarked cover wide, catches the page that flies up, smooths it flat, and reaches across to the next item on the checklist.",
+    "The reader eases the bookmarked cover back, guides a lifted page down with the free hand, and leans over to touch the checklist once.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -461,14 +442,14 @@ export default {
   reducedMotion:
     "The still drawing: the seated reader, the bookmarked project, the folders, the loose pages and the open notebook.",
   beats: [
-    { at: 0, label: "The reader sits behind the open project with one hand on the cover and one on the page" },
-    { at: 520, label: "The eye finds the ribbon, a blink, and the reader sits back to load the pull" },
-    { at: 1400, label: "The whole back goes into it: the cover swings wide and the ribbon trails" },
-    { at: 2060, label: "The air of the cover lifts a page. It hangs, and the reader starts upright and watches it" },
-    { at: 2400, label: "The free hand catches the page near the fold and smooths it down to its edge" },
-    { at: 3260, label: "The reader leans across the book and the hand lands on the checklist" },
-    { at: 3700, label: "This is the next one: a tap on the line and a nod" },
-    { at: 4640, label: "The reader sits up, the cover comes home and the ribbon swings to rest" },
+    { at: 0, label: "The eyes go to the cover, and the head follows" },
+    { at: 760, label: "The hand eases the cover back on its spine" },
+    { at: 1250, label: "The air of the cover lifts a page under the free hand" },
+    { at: 1960, label: "The free hand guides the page down until it lies flat" },
+    { at: 2680, label: "The eyes find the checklist, and the upper back leans after them" },
+    { at: 3380, label: "One finger touches the checklist, lightly" },
+    { at: 3700, label: "The hand comes back first, then the back straightens and the cover comes home" },
+    { at: 4900, label: "Quiet again, with one hand on the cover and one on the page" },
   ],
   rig: {
     actors: [
@@ -616,17 +597,20 @@ export default {
     const still = [[0, 0], {}];
 
     // -------------------------------------------------------------------------
-    // The lean: back into the chair to load, over the cover, up with a start, down on the page, across to the list.
+    // The lean: a little from the hips, and more from the upper back.
     // -------------------------------------------------------------------------
-    const lean = flow([[0, 0], [360, -0.6], [860, 6], [1400, -7], [1700, -6], [1980, 2.5], [2130, 3], [2300, -11], [2760, -9], [3240, -17], [3860, -17], [4560, 2.5], [5000, 1], [5400, 0]]);
+    const lean = flow([[0, 0], [620, 0], [1400, -2], [2660, -2], [3340, -8], [3780, -8], [4860, 0], [DURATION, 0]]);
+    const round = flow([[0, 0], [560, 0], [1340, -3], [2600, -3], [3300, -11], [3740, -11], [4820, 0], [DURATION, 0]]);
     const seat = { rotate: lean };
+    const curl = { rotate: round };
+    const ribs = (_x, y) => smooth((500 - y) / 115);
     move(ctx, "person-torso", seat);
 
     // -------------------------------------------------------------------------
-    // The cover: a small resistance, a wide swing around the spine, and a slow lift home.
+    // The cover: one slow turn around the spine, and the same way home.
     // -------------------------------------------------------------------------
-    const open = flow([[0, 0], [480, 0], [880, 0.17], [1060, 0.05], [1420, -1.06], [1600, -0.98], [3950, -1], [4980, 0.05], [5300, 0]]);
-    const coverAt = once((ms) => hinge(24 * open(ms), 1 + 0.06 * Math.min(0, open(ms))));
+    const open = flow([[0, 0], [760, 0], [1700, -1], [3720, -1], [4880, 0], [DURATION, 0]]);
+    const coverAt = once((ms) => hinge(7.5 * open(ms), 1 + 0.13 * open(ms)));
     const parts = (solve) => {
       const at = once((ms) => decompose2x2(solve(ms)));
       return { rotate: (ms) => at(ms).rotate, skewX: (ms) => at(ms).skewX, scaleX: (ms) => at(ms).scaleX, scaleY: (ms) => at(ms).scaleY };
@@ -634,35 +618,33 @@ export default {
     const cover = parts(coverAt);
     move(ctx, "binder-cover", cover);
 
-    // The ribbon hangs in the room, not in the cover. It is thrown by each move and settles in smaller and smaller swings.
-    const [silk, silkEnd] = followChain((ms) => 24 * open(ms), { joints: 2, lag: 40, freq: 1.7, zeta: 0.2, duration: DURATION });
-    const hang = (ms) => -9 * open(ms) + 1.1 * silk(ms);
-    const ribbon = parts((ms) => {
-      const curve = Math.tan(0.7 * (silkEnd(ms) - silk(ms)) * DEG);
-      return mul2x2(invert2x2(coverAt(ms)), mul2x2(rotMat(hang(ms)), [1, curve, 0, 1]));
-    });
+    // The ribbon turns on the edge of the cover to keep hanging down, and its end arrives a little later.
+    const ribbon = { rotate: (ms) => -3 * open(ms) };
     move(ctx, "ribbon-bookmark", ribbon);
+    const [silk] = followChain((ms) => 9 * open(ms), { joints: 1, lag: 60, freq: 1.6, zeta: 0.75, duration: DURATION });
+    const silkEnd = carried(RIBBON_PIVOT, { rotate: silk }, (_x, y) => smooth((y - 366) / 70));
 
     // -------------------------------------------------------------------------
-    // The page: the swing of the cover lifts it, it hangs in the air, falls back, and is caught and smoothed flat.
+    // The page: the air of the cover lifts it, and the hand on it brings it down again.
     // -------------------------------------------------------------------------
-    const lift = flow([[0, 0], [1240, 0], [1560, 42], [1840, 70], [2060, 74], [2220, 58], [2310, 36], [2400, 27], [2720, 8], [2880, 0], [DURATION, 0]]);
-    /** A row of points from the fold to the free edge, `v` of the way from the back to the front. The free edge is late. */
-    const across = (ms, v, from, to, n) => {
+    const lift = flow([[0, 0], [1200, 0], [1880, 40], [2020, 40], [2660, 0], [DURATION, 0]]);
+    /** 25 points from the fold to the free edge, `v` of the way from the back to the front. The free edge is a little late. */
+    const leaf = (ms, v) => {
       const mix = (a, b) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v];
       const [fx, fy] = mix(...SHEET_FLAT);
       let [x, y] = mix(...SHEET_FOLD);
-      const curl = 2.2 * (lift(ms - 110) - lift(ms));
+      const late = lift(ms - 90) - lift(ms);
       const row = [];
       for (let k = 0; k <= 24; k++) {
         const u = k / 24;
-        if (u >= from - 1e-6 && u <= to + 1e-6 && k % n === 0) row.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
-        const turn = (lift(ms) * (0.55 + 0.45 * u) + curl * u * u) * DEG;
+        row.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+        const turn = (lift(ms) * (0.55 + 0.45 * u) + late * u * u) * DEG;
         x += (fx * Math.cos(turn) + SHEET_UP[0] * Math.sin(turn)) / 24;
         y += (fy * Math.cos(turn) + SHEET_UP[1] * Math.sin(turn)) / 24;
       }
       return row;
     };
+    const across = (ms, v, from, to, n) => leaf(ms, v).filter((_, k) => k / 24 >= from - 1e-6 && k / 24 <= to + 1e-6 && k % n === 0);
     const doc = stage.svg.ownerDocument;
     const sheet = [6, 3].map((width) => {
       const path = doc?.createElementNS(SVG_NS, "path");
@@ -672,53 +654,56 @@ export default {
     if (doc) stage.layers.front.append(...sheet);
 
     // -------------------------------------------------------------------------
-    // The arms. The right hand stays on the corner of the cover. The left hand lets the page go, sees it rise, catches it
-    // near the fold, smooths it to the edge, and goes on to the list.
+    // The arms. The right hand stays on the corner of the cover. The left hand rides on the page, then goes to the list.
     // -------------------------------------------------------------------------
-    const armBend = ({ shoulder, elbow, tip, bend: side }, handAt, pastShoulder, pastElbow) => {
+    const armBend = ({ shoulder, elbow, tip, bend: side }, handAt, pastShoulder, pastElbow, inHand = () => 0) => {
       const far = ([ax, ay], [bx, by]) => Math.hypot(bx - ax, by - ay);
       const [upperLen, lowerLen] = [far(shoulder, elbow), far(elbow, tip)];
       const rest = twoBoneIK({ root: shoulder, target: tip, upperLen, lowerLen, bend: side });
       const at = once((ms) => {
         const target = rotatePt(handAt(ms), SEAT, -lean(ms));
-        const reach = far(shoulder, target);
-        const slide = Math.max(0, reach - (upperLen + lowerLen - 2)) / reach;
-        const [x, y] = [(target[0] - shoulder[0]) * slide, (target[1] - shoulder[1]) * slide];
+        // The shoulder rides on the ribs. The shoulder blade gives the last few units of a long reach.
+        const root = rotatePt(shoulder, THORAX, round(ms));
+        const reach = far(root, target);
+        const slide = Math.max(0, Math.min(14, reach - (upperLen + lowerLen - 2))) / reach;
+        const [x, y] = [root[0] - shoulder[0] + (target[0] - root[0]) * slide, root[1] - shoulder[1] + (target[1] - root[1]) * slide];
         const now = twoBoneIK({ root: [shoulder[0] + x, shoulder[1] + y], target, upperLen, lowerLen, bend: side });
         const upper = shortestAngleDeg(rest.upperDeg, now.upperDeg);
         const joint = xformPt(elbow, shoulder, x, y, upper);
-        return { x, y, upper, ex: joint[0] - elbow[0], ey: joint[1] - elbow[1], lower: shortestAngleDeg(rest.lowerDeg, now.lowerDeg) };
+        return { x, y, upper, hx: target[0] - tip[0], hy: target[1] - tip[1], ex: joint[0] - elbow[0], ey: joint[1] - elbow[1], lower: shortestAngleDeg(rest.lowerDeg, now.lowerDeg) };
       });
       return [
+        ...carried(THORAX, curl, (x, y) => ribs(x, y) * (1 - pastShoulder(x, y))),
         ...carried(shoulder, { x: (ms) => at(ms).x, y: (ms) => at(ms).y, rotate: (ms) => at(ms).upper }, (x, y) => pastShoulder(x, y) * (1 - pastElbow(x, y))),
-        ...carried(elbow, { x: (ms) => at(ms).ex, y: (ms) => at(ms).ey, rotate: (ms) => at(ms).lower }, (x, y) => pastShoulder(x, y) * pastElbow(x, y)),
+        ...carried(elbow, { x: (ms) => at(ms).ex, y: (ms) => at(ms).ey, rotate: (ms) => at(ms).lower }, (x, y) => pastShoulder(x, y) * pastElbow(x, y) * (1 - inHand(x, y))),
+        // A hand that holds something keeps its angle, and the wrist gives.
+        ...carried(tip, { x: (ms) => at(ms).hx, y: (ms) => at(ms).hy, rotate: (ms) => -lean(ms) }, (x, y) => pastElbow(x, y) * inHand(x, y)),
       ];
     };
     const gripAt = (ms) => apply2x2(coverAt(ms), COVER_GRIP, SPINE_A);
+    const flat = leaf(0, 0.2)[18];
+    const guide = once((ms) => leaf(ms, 0.2)[18]);
     const palm = {
-      x: flow([[0, 0], [400, 3], [860, 40], [1400, 26], [1900, -14], [2160, -4], [2310, -70], [2420, -66], [2800, 4], [3000, -4], [3260, -98], [3520, -98], [3600, -108], [3860, -106], [4300, -20], [4640, 22], [5200, 0]]),
-      y: flow([[0, 0], [400, 2], [860, -30], [1400, -40], [1900, -96], [2160, -104], [2310, -30], [2420, -24], [2800, 12], [3000, -2], [3260, 70], [3520, 70], [3600, 78], [3860, 74], [4300, -16], [4640, -14], [5200, 0]]),
+      x: flow([[0, 0], [2760, 0], [3360, -80], [3700, -80], [4660, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [2760, 0], [3320, 76], [3460, 88], [3600, 80], [3700, 79], [4660, 0], [DURATION, 0]]),
     };
-    const leftArm = armBend(LEFT_ARM, (ms) => [LEFT_ARM.tip[0] + palm.x(ms), LEFT_ARM.tip[1] + palm.y(ms)], (_x, y) => smooth((y - 384) / 60), (x, y) => smooth(((1050 - x) * 0.57 + (y - 498) * 0.82 + 62) / 124));
-    const rightArm = armBend(RIGHT_ARM, gripAt, (x) => smooth((868 - x) / 52), (x) => smooth((842 - x) / 92));
+    const leftArm = armBend(LEFT_ARM, (ms) => [LEFT_ARM.tip[0] + guide(ms)[0] - flat[0] + palm.x(ms), LEFT_ARM.tip[1] + guide(ms)[1] - flat[1] + palm.y(ms)], (_x, y) => smooth((y - 376) / 84), (x, y) => smooth(((1050 - x) * 0.57 + (y - 498) * 0.82 + 62) / 124));
+    const rightArm = armBend(RIGHT_ARM, gripAt, (x) => smooth((876 - x) / 70), (x) => smooth((858 - x) / 110), (x, y) => 1 - smooth(((x - 695) * 0.74 + (y - 326) * 0.67 - 40) / 44));
 
     // -------------------------------------------------------------------------
-    // The look: the ribbon, the page in the air, the hand that catches it, and the next line on the list.
+    // The look: the cover, the page, the checklist. The eyes go first, the head follows, and the hand comes last.
     // -------------------------------------------------------------------------
-    const look = flow([[0, 0], [220, 0], [520, 6], [860, 3], [1400, -4], [1760, -3], [1960, 11], [2160, 10], [2340, -9], [2800, -4], [3240, -4], [3420, 1], [3620, -10], [3800, 0], [3960, -8], [4300, 4], [4700, 5], [5300, 0]]);
-    move(ctx, "person-head", { rotate: look });
-    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.4, zeta: 0.3, duration: DURATION });
+    const look = flow([[0, 0], [260, 0], [700, 4], [1320, 4], [1860, -3], [2720, -3], [3240, 2], [3820, 2], [4900, 0], [DURATION, 0]]);
+    const neck = once((ms) => rotatePt(NECK, THORAX, round(ms)));
+    move(ctx, "person-head", { x: (ms) => neck(ms)[0] - NECK[0], y: (ms) => neck(ms)[1] - NECK[1], rotate: (ms) => round(ms) + look(ms) });
+    const [hair] = followChain((ms) => look(ms) + round(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.75, duration: DURATION });
     bend(stage, ctx, "person-head", [
       // The neck stays in the collar.
-      ...carried(NECK, { rotate: (ms) => -look(ms) }, (x, y) => smooth((y - 296) / 18) * smooth((x - 868) / 24)),
-      { amount: hair, shape: (_x, y) => [1.5 * smooth((262 - y) / 90), 0] },
+      ...carried(NECK, { rotate: (ms) => -look(ms) }, (x, y) => smooth((y - 290) / 26) * smooth((x - 868) / 24)),
+      { amount: hair, shape: (_x, y) => [0.8 * smooth((262 - y) / 90), 0] },
     ]);
-    eyeDart(ctx, stage.frames?.get?.("person-eye")?.inner.firstChild ?? null, [[100, -8, 1], [900, -7, 3], [1660, 2, 7], [1860, 1, -4], [2200, -4, 7], [2700, 2, 8], [2980, -7, 8], [3420, -3, 9], [3560, -8, 9], [4020, -7, 1], [4760, 0, 0]]);
-    blink(ctx, "person-eye", [420, 1780, 3000, 3700, 4560]);
-
-    // The camera moves in on the hands.
-    const near = flow([[0, 1], [900, 1], [2300, 1.05], [3600, 1.06], [4900, 1], [DURATION, 1]]);
-    move(ctx, stage.layers?.base?.parentNode ?? null, { x: (ms) => 780 * (1 - near(ms)), y: (ms) => 520 * (1 - near(ms)), scaleX: near, scaleY: near });
+    eyeDart(ctx, stage.frames?.get?.("person-eye")?.inner.firstChild ?? null, [[120, -8, 0], [1460, -3, 7], [2640, -7, 8], [3880, 0, 0]]);
+    blink(ctx, "person-eye", [1420, 3840]);
 
     // -------------------------------------------------------------------------
     // What lies in front hides what lies behind.
@@ -727,6 +712,7 @@ export default {
     const copies = (shape, polygons) => polygons.filter((polygon) => polygon.getAttribute("points") === shape.join(" "));
     const arms = [...still, [LEFT_ARM_OCCLUDER, RIGHT_ARM_OCCLUDER]];
     const made = behind(stage, ctx, Object.values(stage.layers ?? {}).slice(0, 2), [SPINE_A, cover, [COVER_OCCLUDER]], [SEAT, seat, [TORSO_OCCLUDER], arms], [...still, [SHEET_OCCLUDER]]);
+    let silkShape = [];
     if (node("person-torso")) {
       const upright = { rotate: (ms) => -lean(ms) };
       const chest = [...stage.frames.get("person-torso").inner.children].filter((child) => !child.hasAttribute("data-actor"));
@@ -735,8 +721,10 @@ export default {
       made.push(...behind(stage, ctx, chest, [SEAT, upright, [OPEN_BOOK_OCCLUDER, SHEET_OCCLUDER]]));
       made.push(...behind(stage, ctx, [node("right-arm")], [SEAT, upright, [SHEET_OCCLUDER]]));
       made.push(...behind(stage, ctx, [node("torso-back-line")], [...still, [LEFT_ARM_OCCLUDER]]));
-      behind(stage, ctx, [node("cover-top-bridge")], [RIBBON_PIVOT, ribbon, [RIBBON_OCCLUDER]]);
+      silkShape = behind(stage, ctx, [node("cover-top-bridge")], [RIBBON_PIVOT, ribbon, [RIBBON_OCCLUDER]]);
     }
+    bend(stage, ctx, "person-torso", carried(THORAX, curl, ribs), [...copies(TORSO_OCCLUDER, made), stage.layers && ctx.extra("torso-back-line")]);
+    bend(stage, ctx, "ribbon-bookmark", silkEnd, silkShape);
     bend(stage, ctx, "left-arm", leftArm, copies(LEFT_ARM_OCCLUDER, made));
     bend(stage, ctx, "right-arm", rightArm, copies(RIGHT_ARM_OCCLUDER, made));
 

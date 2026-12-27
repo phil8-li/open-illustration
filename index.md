@@ -29,7 +29,7 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 - **30** editable scenes with animated stories (5 micro-spot, 20 compact, 5 canvas)
 - **30** matching 1448 x 1086 PNG masters with SHA-256 provenance
 - **30** lossless ink topology maps (4,013 subpaths, 1,195 islands)
-- **226** animation beats across 3,400 to 5,600 ms (2 Rung 1, 28 Rung 2; 30 seamless looping)
+- **198** animation beats across 3,400 to 5,600 ms (2 Rung 1, 28 Rung 2; 30 seamless looping)
 - **3** MIT agent skills across 9 Markdown files
 - **0** runtime dependencies in the engine (optional `react >= 18`, `node >= 24` for build and test)
 
@@ -37,33 +37,33 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 
 | ID | Key | Format | Title | Description | Rung | Loop | Duration | Beats |
 | --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |
-| A20 | `ink/add-note-micro` | micro-spot | Make the first mark | A short pencil makes the first stroke on a note page. | R2 | Yes | 3900 ms | 7 |
-| A19 | `ink/first-project-micro` | micro-spot | A home for the first page | A hand places the first page into a project folder. | R2 | Yes | 4200 ms | 7 |
-| A28 | `ink/loading-micro` | micro-spot | A moment to wait | A simple sand timer with a falling sand drop above a small mound. | R2 | Yes | 3800 ms | 7 |
-| A29 | `ink/load-error-micro` | micro-spot | One wheel off | A small tilted cart rests on one wheel beside an exposed axle and a loose wheel. | R2 | Yes | 3400 ms | 7 |
-| A30 | `ink/offline-micro` | micro-spot | A loose line | Two small tin cans face across a snapped line with open space in the middle. | R2 | Yes | 3600 ms | 7 |
+| A20 | `ink/add-note-micro` | micro-spot | Make the first mark | A short pencil makes the first stroke on a note page. | R2 | Yes | 3900 ms | 6 |
+| A19 | `ink/first-project-micro` | micro-spot | A home for the first page | A hand places the first page into a project folder. | R2 | Yes | 4200 ms | 5 |
+| A28 | `ink/loading-micro` | micro-spot | A moment to wait | A simple sand timer with a falling sand drop above a small mound. | R2 | Yes | 3800 ms | 5 |
+| A29 | `ink/load-error-micro` | micro-spot | One wheel off | A small tilted cart rests on one wheel beside an exposed axle and a loose wheel. | R2 | Yes | 3400 ms | 5 |
+| A30 | `ink/offline-micro` | micro-spot | A loose line | Two small tin cans face across a snapped line with open space in the middle. | R2 | Yes | 3600 ms | 5 |
 | A01 | `ink/artifacts` | compact | Give an idea a shape | A helpful paperclip holds project work steady. | R2 | Yes | 5000 ms | 8 |
 | A02 | `ink/memory` | compact | Keep what matters | A person deliberately marks a useful place in a notebook. | R1 | Yes | 5280 ms | 8 |
 | A03 | `ink/team` | compact | Invite someone to join | Two people exchange a project invitation. | R2 | Yes | 5200 ms | 8 |
 | A04 | `ink/welcome` | compact | A place to begin | A person enters through an open door held by a pencil. | R1 | Yes | 5200 ms | 8 |
-| A05 | `ink/context` | compact | Bring context together | Hands gather relevant pages into one clip. | R2 | Yes | 5200 ms | 8 |
-| A06 | `ink/first-project` | compact | Start a small place | A person opens a project folder for its first contribution. | R2 | Yes | 5400 ms | 8 |
-| A07 | `ink/share` | compact | Choose what to share | A hand selects one page to display while the notebook stays closed. | R2 | Yes | 4800 ms | 8 |
+| A05 | `ink/context` | compact | Bring context together | Hands gather relevant pages into one clip. | R2 | Yes | 5200 ms | 6 |
+| A06 | `ink/first-project` | compact | Start a small place | A person opens a project folder for its first contribution. | R2 | Yes | 5400 ms | 7 |
+| A07 | `ink/share` | compact | Choose what to share | A hand selects one page to display while the notebook stays closed. | R2 | Yes | 4800 ms | 7 |
 | A08 | `ink/collaboration` | compact | Different things, useful together | A paperclip and a pencil hold one piece of work together. | R2 | Yes | 5400 ms | 8 |
-| A09 | `ink/sign-in` | compact | Unlock your work | A hand turns a key in the lock on personal work. | R2 | Yes | 4400 ms | 7 |
-| A10 | `ink/notifications` | compact | Pick up an update | A hand lifts a project update from an inbox beside a bell. | R2 | Yes | 5000 ms | 7 |
-| A11 | `ink/chats` | compact | Start a conversation | Two hands bring speech bubbles together in conversation. | R2 | Yes | 4800 ms | 8 |
-| A12 | `ink/recents` | compact | Pick up where you left off | A hand returns to a bookmarked project folder. | R2 | Yes | 5000 ms | 7 |
-| A13 | `ink/automations` | compact | Choose when work happens | A hand places a project task on a calendar beside a clock. | R2 | Yes | 5200 ms | 7 |
-| A21 | `ink/note-taking` | compact | Catch the thought | A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs. | R2 | Yes | 4600 ms | 7 |
-| A22 | `ink/document-writing` | compact | Shape the draft | A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page. | R2 | Yes | 5600 ms | 8 |
-| A23 | `ink/legal-work` | compact | Weigh the terms | A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume. | R2 | Yes | 5400 ms | 8 |
-| A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R2 | Yes | 4400 ms | 7 |
-| A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R2 | Yes | 4600 ms | 7 |
-| A26 | `ink/offline` | compact | The line came loose | A string has slipped off one of two tin-can telephones and rests slack between them. | R2 | Yes | 4800 ms | 7 |
-| A27 | `ink/empty` | compact | Room for the first thing | An open lidded pot stands empty with its lid resting against the side. | R2 | Yes | 4600 ms | 7 |
+| A09 | `ink/sign-in` | compact | Unlock your work | A hand turns a key in the lock on personal work. | R2 | Yes | 4400 ms | 6 |
+| A10 | `ink/notifications` | compact | Pick up an update | A hand lifts a project update from an inbox beside a bell. | R2 | Yes | 5000 ms | 6 |
+| A11 | `ink/chats` | compact | Start a conversation | Two hands bring speech bubbles together in conversation. | R2 | Yes | 4800 ms | 7 |
+| A12 | `ink/recents` | compact | Pick up where you left off | A hand returns to a bookmarked project folder. | R2 | Yes | 5000 ms | 6 |
+| A13 | `ink/automations` | compact | Choose when work happens | A hand places a project task on a calendar beside a clock. | R2 | Yes | 5200 ms | 6 |
+| A21 | `ink/note-taking` | compact | Catch the thought | A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs. | R2 | Yes | 4600 ms | 6 |
+| A22 | `ink/document-writing` | compact | Shape the draft | A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page. | R2 | Yes | 5600 ms | 7 |
+| A23 | `ink/legal-work` | compact | Weigh the terms | A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume. | R2 | Yes | 5400 ms | 6 |
+| A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R2 | Yes | 4400 ms | 5 |
+| A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R2 | Yes | 4600 ms | 5 |
+| A26 | `ink/offline` | compact | The line came loose | A string has slipped off one of two tin-can telephones and rests slack between them. | R2 | Yes | 4800 ms | 6 |
+| A27 | `ink/empty` | compact | Room for the first thing | An open lidded pot stands empty with its lid resting against the side. | R2 | Yes | 4600 ms | 5 |
 | A14 | `ink/welcome-canvas` | canvas | Room for your work | A person opens a workroom with project pages, references and conversations ready to continue. | R2 | Yes | 5400 ms | 8 |
-| A15 | `ink/chats-canvas` | canvas | Talk through the work | People discuss a project with references and shared conversation in view. | R2 | Yes | 5200 ms | 8 |
+| A15 | `ink/chats-canvas` | canvas | Talk through the work | People discuss a project with references and shared conversation in view. | R2 | Yes | 5200 ms | 9 |
 | A16 | `ink/notifications-canvas` | canvas | From update to understanding | A person reviews a project update alongside the work it refers to. | R2 | Yes | 5000 ms | 8 |
 | A17 | `ink/recents-canvas` | canvas | Return to a project | A person reopens a bookmarked project and lays out its working pages. | R2 | Yes | 5600 ms | 8 |
 | A18 | `ink/automations-canvas` | canvas | Give work a schedule | A person arranges recurring work around a calendar and its results. | R2 | Yes | 5400 ms | 8 |

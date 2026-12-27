@@ -21,10 +21,10 @@ Source: [physics.mjs](../../animation/engine/physics.mjs), [svg-rig.mjs](../../a
 
 ## 1. Invariants
 
-1. **Still at rest.** The untouched static SVG is in the page, without a wrapper or transform. Nothing plays until a pointer or a click asks for it.
+1. **Still at rest.** The untouched static SVG is in the page, without a wrapper or transform. Only a pointer or click starts the story. The optional entrance is separate: a clipped ink draw-on in place (300 / 380 / 460 ms for micro-spot / compact / canvas), without a transform, shadow, fade or bounce.
 2. **Seamless loop.** `frame(0) === frame(duration) === the static illustration`, `0.00%` difference, with zero speed and acceleration there. No pop, no snap.
 3. **No rewind.** The way home is a new action with its own reason, path, order and timing.
-4. **Constant brush weight.** Never scale ink. Poses compress through joints. Only a flat part on a real hinge may foreshorten (`scaleX` `0.84–1.0` or `hingeAffine`).
+4. **Fixed camera, constant brush weight.** Never zoom, pan, tilt, drift a layer or scale a figure. Poses compress through joints. Apart from a blink, only a flat plane on a real hinge may foreshorten (aim for `0.84–1.0`, at most `1.03` for a hinge fit).
 5. **Real contacts.** Planted shoes do not slide, hands stay on grips, nibs stay on their line, lids turn on their hinge, thrown things obey gravity.
 6. **The story leads.** Preparation in supporting joints is welcome. A visible move against the goal is not.
 7. **The last picture is true.** A film about a loose wheel does not repair the wheel.
@@ -41,11 +41,11 @@ Premise, Act I, Act II, Act III, and why it ends where it began. Then list the s
 
 | Format | Duration | Act I ends | Act II ends |
 | --- | --- | --- | --- |
-| Micro-spot | `2800–3500 ms` | about `20–30%` | about `60–70%` |
-| Compact | `3600–5600 ms` | about `20–30%` | about `60–70%` |
+| Micro-spot | `2800–3500 ms` | about `20–30%` | about `65%` |
+| Compact | `3600–5600 ms` | about `20–30%` | about `65%` |
 | Canvas | `4800–5800 ms` | about `20–25%` | about `60–65%` |
 
-Example, `notifications`: *A small bell brings a hand to an update.* **I.** The bell gives one chime, and the fingers close on the card. **II.** The hand lifts the card on a wide arc, the tray gives a little, and the card stops where it can be read. **III.** The hand lowers the card on a lower, slower curve to compare it with the tray, and the sleeve settles last. **It ends where it began** because the update stays in the tray until somebody takes it.
+Example, `notifications`: *A small bell brings a hand to an update.* **I.** The bell gives one chime, and the fingers close on the card. **II.** The hand lifts the card in a low arc, and the card stops where it can be read. **III.** The hand lowers the card on a lower, slower curve to compare it with the tray, and the sleeve settles last. **It ends where it began** because the update stays in the tray until somebody takes it.
 
 ### Step 2: Fix the key poses
 | Pose | Content |
@@ -58,13 +58,15 @@ Example, `notifications`: *A small bell brings a hand to an update.* **I.** The 
 | Rest, `duration` | The exact static drawing again |
 
 ### Step 3: Answer all 12 principles
-Go through [the list](references/disney-12-principles.md) and write one line for each. The register sets the amplitude: wide and lively in casual scenes, small and heavy in formal ones.
+Go through [the list](references/disney-12-principles.md) and write one line for each. Name one lead per beat. Other actors hold or move at most a fifth as far. Leave about 150 ms before the next actor takes over. Cut smears, sparks and any move without a cause.
+
+For a person, lead with the eyes, then head, chest and arm about 100 ms apart. Keep the planted foot still. Let knees and hips take weight and distribute a lean along the spine. Keep the shoulder in its socket; let the elbow unfold and the wrist follow 60–100 ms later. Give a reach at least 500 ms.
 
 ### Step 4: Build the rig
 Read the SVG and `topology/<name>.json`. Never guess an island or a coordinate. Use whole islands (`rig.actors`) before cuts, integer pivots, `basePivot: [0, 0]` for a still base, and hidden continuations for uncovered edges. Details are in [Rigging](references/rigging-and-physics.md#3-theme-neutral-rigging--occlusion-animationenginesvg-rigmjs).
 
 ### Step 5: Write the tracks
-Export `loop: true`, `holds: false`, `trigger: "hover+click"`. Use `multiBeat`, `loopArc`, `loopPendulum`, `loopWave`, `loopBeat` and `loopEnvelope`. Land the hero first, the followers after it, the breath last, and keep the last `80–120 ms` for the exact static drawing. `beats` names the acts in order, from `at: 0`.
+Export `loop: true`, `holds: false`, `trigger: "hover+click"`. Use `move` for rigid parts, `bend` for joints, and `flow` for timed poses. Set `followChain` damping explicitly (`zeta: 0.68` by default, never below 0.65). Finish the action by about 65%. Return calmly from 65–88%, then let only the last small motion settle from 88–100%. No overshoot or final flourish. Keep the last `80–120 ms` for the exact static drawing. Match `says` and `beats` to the action, starting at `at: 0`.
 
 ### Step 6: Verify
 ```sh

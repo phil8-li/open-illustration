@@ -1,6 +1,6 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { breath, followChain, inkStroke, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
-import { clamp01, invXformPt, loopBeat, loopEnvelope, loopPendulum, rotatePt, sum, xformPt } from "../../../../animation/engine/physics.mjs";
+import { clamp01, invXformPt, loopEnvelope, rotatePt, smooth, twoBoneIK, xformPt } from "../../../../animation/engine/physics.mjs";
 import { mountDynamicClip, mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 5600;
@@ -9,6 +9,7 @@ const DURATION = 5600;
 const WAIST_PIVOT = [378, 561];
 const NECK_PIVOT = [432, 258];
 const R_SHOULDER = [488, 296];
+const R_ELBOW = [555, 434];
 const R_WRIST = [613, 496];
 const PEN_PIVOT = [620, 540];
 const NIB_TIP = [876, 696];
@@ -16,11 +17,11 @@ const CURL_PIVOT = [1190, 898];
 
 // Calligraphic line written live across the open manuscript baseline by the moving split nib
 const DRAFT_LINE_POINTS = [
-  [798, 696],
-  [854, 697],
-  [916, 698],
-  [974, 699],
-  [1024, 700],
+  [842, 696],
+  [868, 697],
+  [894, 698],
+  [918, 698],
+  [938, 699],
 ];
 
 const PEN_OCCLUDER_POLY = [
@@ -84,11 +85,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Drives the existing writer with waist-locked hip & knee trouser deformation, dramatic torso weight transfer, lagging head & articulated right arm, oversized fountain pen, buckling manuscript sheet, and snapping page curl, plus a fresh calligraphic wet-ink stroke written live under the moving nib and grounded contact strokes beneath both planted shoes.",
+    "Drives the standing writer with subtle grounded hip shift over planted shoes, articulated upper-arm, elbow, and wrist follow-through guiding the oversized fountain pen, a calm manuscript surface, a fresh tapered calligraphic stroke written beneath the nib, and quiet contact strokes under both shoes.",
   means:
-    "A writer shifts his weight deep back onto his heels to load an oversized fountain pen, snags briefly on the manuscript paper, then lunges dramatically forward as the nib breaks free and slices a fresh calligraphic stroke across the draft while the page bellies and curls before he catches his balance and nods in quiet satisfaction.",
+    "A craftsman shifts weight subtly onto the rear foot to position an oversized fountain pen, holds their breath as elbow and wrist guide a steady calligraphic stroke across the draft while their gaze follows the nib, lifts the pen cleanly, and returns quietly to stance.",
   says:
-    "Writer crouches back to load the oversized pen, snags briefly, then lunges forward with delayed trouser follow-through as the split nib writes a fresh calligraphic stroke across the buckling page before he catches his balance and nods.",
+    "The writer shifts weight subtly to set the nib, holds a quiet breath as shoulder, elbow, and wrist guide a deliberate calligraphic stroke across the calm page, then lifts the pen and eases back to stance.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -98,35 +99,31 @@ export default {
   beats: [
     {
       at: 0,
-      label: "Balanced standing writer holding the oversized split-nib fountain pen beside the tall manuscript at rest.",
+      label: "Balanced standing writer holding the oversized split-nib fountain pen beside the manuscript at rest.",
     },
     {
-      at: 640,
-      label: "Gathering breath — chest lifts and chin inclines toward the blank line as weight begins shifting backward.",
+      at: 520,
+      label: "Gaze settles onto the start of the line as weight shifts slightly back and the elbow lifts the nib into place.",
     },
     {
-      at: 1480,
-      label: "Deep backward load — hips drop into a bent-knee crouch and torso coils back while pulling the giant nib left.",
+      at: 1300,
+      label: "Breath pauses quietly as the nib touches down and begins a steady, controlled calligraphic stroke.",
     },
     {
-      at: 1960,
-      label: "Resistance snag — nib catches on the paper tooth as shoulders surge forward loading force into the barrel.",
+      at: 2300,
+      label: "Torso leans gently forward while upper arm, forearm, and wrist unfold in sequence, eyes tracking the nib.",
     },
     {
-      at: 2940,
-      label: "The runaway stroke! — nib breaks free, writing a fresh tapered ink line as the writer lunges dramatically forward.",
+      at: 3160,
+      label: "The stroke finishes cleanly on the calm page and the wrist lifts the nib clear of the fresh ink.",
     },
     {
-      at: 3680,
-      label: "Caught balance — awkward forward hold as the page curl snaps outward, then a quiet satisfied reading nod.",
+      at: 3640,
+      label: "Hand leads an unhurried recovery as torso, head, and weight glide smoothly back with no overshoot.",
     },
     {
-      at: 4680,
-      label: "Dignified recovery — hips shift back through an opposing S-curve as wet ink retracts cleanly before rest.",
-    },
-    {
-      at: 5600,
-      label: "Original stance, hands, oversized barrel, split nib, manuscript curl, and planted shoes restored at rest.",
+      at: 5280,
+      label: "Stance, articulated arm, fountain pen, manuscript, and planted shoes rest cleanly at start.",
     },
   ],
   rig: {
@@ -279,7 +276,7 @@ export default {
         ],
         attachPaths: [
           { d: "M 472 275 Q 492 287 502 308", strokeWidth: 7.5 },
-          { d: "M 553 431 L 601 482", strokeWidth: 8.5 },
+          { d: "M 552 431 L 558 437", strokeWidth: 10 },
         ],
         pivot: R_SHOULDER,
         layer: "front",
@@ -425,72 +422,74 @@ export default {
       ],
     });
 
-    // -------------------------------------------------------------------------
-    // Full-body weight transfer:
-    // - Act I (0..1580 ms): Hips shift back & down (-24u, +14u), torso coils -10.5 deg
-    // - Act II (1580..3240 ms): Snag load -> explosive forward lunge (+36u, +16u, +14.2 deg)
-    //   as the oversized split nib sweeps a 210u fresh calligraphic line across the draft!
-    // - Act III (3240..5380 ms): Awkward catch hold (3240..3780 ms), satisfied reading nod,
-    //   then opposing S-curve recovery back to balanced rest.
-    // -------------------------------------------------------------------------
+    // Grounded craftsman weight shift (hipX <= 14 u, hipY <= 7 u, torsoRot <= 6.2 deg); no crouch, snag, or lunge.
     const hipX = flow([
       [0, 0],
-      [640, -10],
-      [1520, -24],
-      [1980, -8],
-      [3220, 36],
-      [3780, 32],
-      [4580, -5],
-      [5120, 2],
-      [5380, 0],
+      [600, -4],
+      [1120, -7],
+      [1340, -6.5],
+      [3120, 14],
+      [3580, 13],
+      [4300, 3.8],
+      [4760, 0.3],
+      [4960, 0],
       [DURATION, 0],
     ]);
     const hipY = flow([
       [0, 0],
-      [640, 4],
-      [1520, 14],
-      [1980, 18],
-      [3220, 16],
-      [3780, 14],
-      [4640, 3],
-      [5380, 0],
+      [600, 3],
+      [1120, 5.5],
+      [1340, 6],
+      [3120, 7],
+      [3580, 6],
+      [4300, 1.8],
+      [4760, 0.15],
+      [4960, 0],
       [DURATION, 0],
     ]);
     const torsoRot = flow([
       [0, 0],
-      [640, -4.6],
-      [1520, -10.5],
-      [1980, -3.5],
-      [3220, 14.2],
-      [3780, 12.6],
-      [4560, -2.4],
-      [5120, 0.8],
-      [5380, 0],
+      [600, -1.6],
+      [1120, -3],
+      [1340, -2.5],
+      [3120, 6.2],
+      [3580, 5.6],
+      [4300, 1.6],
+      [4760, 0.15],
+      [4960, 0],
       [DURATION, 0],
     ]);
 
     move(ctx, "writer-torso", { x: hipX, y: hipY, rotate: torsoRot });
     if (torsoOcc?.mover) move(ctx, torsoOcc.mover, { x: hipX, y: hipY, rotate: torsoRot });
 
-    // Subtle living chest breath on the writer's sweater torso.
+    // Subtle chest breath that pauses quietly during the focused writing stroke (1100..3500 ms).
+    const breathMode = breath(
+      (x, y) => {
+        const w = clamp01((535 - y) / 210) * clamp01((y - 255) / 140) * clamp01((x - 265) / 200);
+        return [w * 2.4, -w * 2.0];
+      },
+      { amp: 1, period: 2800, duration: DURATION }
+    );
+    const breathWindow = (ms) => 1 - smooth((ms - 950) / 300) * (1 - smooth((ms - 3450) / 360));
     bend(stage, ctx, "writer-torso", [
-      breath(
-        (x, y) => {
-          const w = clamp01((535 - y) / 210) * clamp01((y - 255) / 140) * clamp01((x - 265) / 200);
-          return [w * 4.5, -w * 3.5];
-        },
-        { amp: 1, period: 2800, duration: DURATION }
-      ),
+      {
+        amount: (ms) => breathMode.amount(ms) * breathWindow(ms),
+        shape: breathMode.shape,
+      },
     ]);
 
-    // Waist-locked trouser weight shift + delayed knee/trouser follow-through + manuscript page buckle!
-    // At y <= 561 (waist seam), weight = 1.0 (exact match to writer-torso hipX/hipY, zero tear).
-    // At y >= 935 (planted shoes), weight = 0.0 (both shoes stay 100% glued to the floor).
-    const [, trouserLagX] = followChain(hipX, { joints: 2, lag: 78, freq: 2.3, zeta: 0.42, duration: DURATION, fade: 240 });
-    const pageBuckle = sum(
-      (ms) => loopBeat(ms, { at: 1860, out: 360, hold: 960, back: 720, amp: 11.5, easeOut: "soft", easeBack: "cinematic" }),
-      (ms) => loopPendulum(ms, { peak: -4.2, period: 420, decay: 0.32, at: 3220, dur: 940 })
-    );
+    // Waist-locked trouser weight shift + critically damped knee follow-through + whisper-calm paper pressure.
+    const [, trouserLagX] = followChain(hipX, { joints: 2, lag: 72, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 260 });
+    const pagePress = flow([
+      [0, 0],
+      [1300, 0],
+      [1680, 2.2],
+      [3080, 2.4],
+      [3580, 0.4],
+      [4260, 0],
+      [DURATION, 0],
+    ]);
 
     bend(stage, ctx, "base", [
       {
@@ -510,7 +509,7 @@ export default {
         },
       },
       {
-        amount: (ms) => trouserLagX(ms) * 0.65,
+        amount: (ms) => trouserLagX(ms) * 0.28,
         shape: (x, y) => {
           if (x > 605) return [0, 0];
           const t = clamp01((935 - y) / (935 - 561));
@@ -519,77 +518,72 @@ export default {
         },
       },
       {
-        amount: pageBuckle,
+        amount: pagePress,
         shape: (x, y) => {
-          // Keep left-edge-bridge (x ~ 692) locked while the interior & right body of the page buckles.
           if (x < 740) return [0, 0];
           const horiz = Math.sin(Math.PI * clamp01((x - 740) / 510));
           const vert = Math.sin(Math.PI * clamp01((y - 440) / 480));
           const w = horiz * vert;
-          return w > 0 ? [w * 0.85, w * 0.5] : [0, 0];
+          return w > 0 ? [w * 0.4, w * 0.25] : [0, 0];
         },
       },
     ]);
 
-    // Head leads attention along the draft, trails the lunge with whip, and gives a proud reading nod!
-    const headRot = sum(
-      flow([
-        [0, 0],
-        [560, 5.2],
-        [1560, 4.2],
-        [2040, 8.8],
-        [3340, 12.0],
-        [3860, 6.2],
-        [4680, -1.8],
-        [5380, 0],
-        [DURATION, 0],
-      ]),
-      (ms) => loopBeat(ms, { at: 3760, out: 320, hold: 140, back: 560, amp: 7.4, easeOut: "soft", easeBack: "cinematic" })
-    );
+    // Eyes and head track smoothly along the nib from stroke start to finish, then ease calmly home.
+    const headRot = flow([
+      [0, 0],
+      [560, -2.2],
+      [1120, -2.4],
+      [1360, -1.6],
+      [3180, 5.4],
+      [3600, 4.9],
+      [4320, 1.4],
+      [4760, 0.12],
+      [4960, 0],
+      [DURATION, 0],
+    ]);
     move(ctx, "writer-head", { rotate: headRot });
 
-    // World nib trajectory:
-    // - 0..1580 ms: lifts & pulls back to [798, 696] (dx: -78)
-    // - 1580..2020 ms: plants & snags briefly on [798, 696] while shoulders build drive
-    // - 2020..3220 ms: breaks free and sweeps decisively across to [1008, 700] (dx: +132, 210u stroke!)
-    // - 3220..4120 ms: catches balance & lifts nib off fresh ink (+114u, -24u) during reading nod
-    // - 4120..5380 ms: composed curved return to exact [876, 696]
+    // Controlled calligraphic stroke: lift to line start [842, 696], glide smoothly to [938, 699], lift clean, ease home.
     const nibDx = flow([
       [0, 0],
-      [620, -28],
-      [1540, -78],
-      [2020, -78],
-      [3220, 132],
-      [3760, 128],
-      [4220, 96],
-      [4860, 18],
-      [5380, 0],
+      [580, -18],
+      [1120, -34],
+      [1340, -34],
+      [3120, 62],
+      [3560, 56],
+      [4300, 16],
+      [4760, 1.2],
+      [4960, 0],
       [DURATION, 0],
     ]);
     const nibDy = flow([
       [0, 0],
-      [620, -22],
-      [1140, -28],
-      [1580, 2],
-      [2020, 2],
-      [2640, 4],
-      [3220, 4],
-      [3860, -24],
-      [4640, -12],
-      [5380, 0],
+      [580, -10],
+      [1040, -9],
+      [1340, 1],
+      [2240, 2],
+      [3120, 3],
+      [3560, -8],
+      [3760, -7],
+      [4300, -2],
+      [4760, -0.15],
+      [4960, 0],
       [DURATION, 0],
     ]);
     const nibWorldAt = (ms) => [NIB_TIP[0] + nibDx(ms), NIB_TIP[1] + nibDy(ms)];
 
+    // Wrist/pen pitch trails the nib glide by ~80 ms for organic calligraphic lead and follow-through.
     const penWorldRot = flow([
       [0, 0],
-      [660, -3.0],
-      [1560, -5.2],
-      [2020, -1.8],
-      [3220, 6.2],
-      [3840, 2.2],
-      [4760, -0.6],
-      [5380, 0],
+      [640, -1.4],
+      [1200, -2.2],
+      [1420, -1.5],
+      [3200, 3.4],
+      [3580, 2.2],
+      [4300, 0.6],
+      [4760, 0.05],
+      [4960, 0],
       [DURATION, 0],
     ]);
 
@@ -622,23 +616,35 @@ export default {
       });
     }
 
-    // Articulated right arm pinned 0.000 px to the moving wrist inside the shifting torso frame.
+    // Two-bone articulated right arm: distinct upper-arm and forearm angles pinned cleanly at shoulder, elbow, and wrist.
+    const upperLen = Math.hypot(R_ELBOW[0] - R_SHOULDER[0], R_ELBOW[1] - R_SHOULDER[1]);
+    const lowerLen = Math.hypot(R_WRIST[0] - R_ELBOW[0], R_WRIST[1] - R_ELBOW[1]);
+    const restIK = twoBoneIK({ root: R_SHOULDER, target: R_WRIST, upperLen, lowerLen, bend: 1 });
+
+    // Natural scapula glide keeps elbow flexion smooth and anatomical throughout the stroke and return.
     const shoulderReachX = flow([
       [0, 0],
-      [1540, -6.5],
-      [2020, -3.5],
-      [3220, 16.0],
-      [3880, 12.0],
-      [5380, 0],
+      [1120, -3],
+      [1340, -2],
+      [2200, -4],
+      [3120, -2],
+      [3580, -2],
+      [4300, -0.6],
+      [4760, -0.05],
+      [4960, 0],
       [DURATION, 0],
     ]);
     const shoulderReachY = flow([
       [0, 0],
-      [660, -4.5],
-      [1540, -2.5],
-      [3220, 3.5],
-      [3880, 1.0],
-      [5380, 0],
+      [600, -3],
+      [1120, -4],
+      [1340, -2],
+      [2200, -6.5],
+      [3120, -4],
+      [3580, -7],
+      [4300, -2],
+      [4760, -0.15],
+      [4960, 0],
       [DURATION, 0],
     ]);
 
@@ -647,20 +653,18 @@ export default {
       return xformPt(R_WRIST, PEN_PIVOT, px, py, pDeg);
     };
 
-    const upperArmAngle0 = Math.atan2(R_WRIST[1] - R_SHOULDER[1], R_WRIST[0] - R_SHOULDER[0]);
-    const upperArmRot = (ms) => {
-      if (ms <= 0 || ms >= 5380) return 0;
-      const sx = R_SHOULDER[0] + shoulderReachX(ms);
-      const sy = R_SHOULDER[1] + shoulderReachY(ms);
-      const [wx, wy] = wristLocalAt(ms);
-      return ((Math.atan2(wy - sy, wx - sx) - upperArmAngle0) * 180) / Math.PI;
+    const armIK = (ms) => {
+      if (ms <= 0 || ms >= 4960) return { upper: 0, lower: 0 };
+      const sLocal = [R_SHOULDER[0] + shoulderReachX(ms), R_SHOULDER[1] + shoulderReachY(ms)];
+      const ik = twoBoneIK({ root: sLocal, target: wristLocalAt(ms), upperLen, lowerLen, bend: 1 });
+      return { upper: ik.upperDeg - restIK.upperDeg, lower: ik.lowerDeg - restIK.lowerDeg };
     };
 
-    move(ctx, "right-upper-arm", { x: shoulderReachX, y: shoulderReachY, rotate: upperArmRot });
+    move(ctx, "right-upper-arm", { x: shoulderReachX, y: shoulderReachY, rotate: (ms) => armIK(ms).upper });
     move(ctx, "right-forearm", {
       x: (ms) => wristLocalAt(ms)[0] - R_WRIST[0],
       y: (ms) => wristLocalAt(ms)[1] - R_WRIST[1],
-      rotate: upperArmRot,
+      rotate: (ms) => armIK(ms).lower,
     });
 
     if (forearmOcc?.mover) {
@@ -668,7 +672,7 @@ export default {
         const tDeg = torsoRot(ms);
         const wLocal = wristLocalAt(ms);
         const wWorld = xformPt(wLocal, WAIST_PIVOT, hipX(ms), hipY(ms), tDeg);
-        const deg = upperArmRot(ms) + tDeg;
+        const deg = armIK(ms).lower + tDeg;
         return [wWorld[0] - R_WRIST[0], wWorld[1] - R_WRIST[1], deg];
       };
       move(ctx, forearmOcc.mover, {
@@ -682,7 +686,7 @@ export default {
       duration: DURATION,
       onUpdate: (_u, ms) => {
         if (leftEdgeClip?.poly) {
-          const b = clamp01(loopEnvelope(ms, 40, 5360, 240, 240));
+          const b = clamp01(loopEnvelope(ms, 40, 5020, 240, 240));
           const yTop = 564 - 44 * b;
           const yBot = 622 + 50 * b;
           leftEdgeClip.poly.setAttribute(
@@ -693,26 +697,31 @@ export default {
       },
     });
 
-    // Bottom-right manuscript curl tightens slightly on load, then snaps outward boldly on stroke release!
-    move(ctx, "page-curl", {
-      rotate: sum(
-        (ms) => loopBeat(ms, { at: 460, out: 620, hold: 360, back: 560, amp: -3.2, easeOut: "cinematic", easeBack: "cinematic" }),
-        (ms) => loopBeat(ms, { at: 2380, out: 760, hold: 580, back: 1360, amp: 14.5, easeOut: "soft", easeBack: "cinematic" }),
-        (ms) => loopPendulum(ms, { peak: 3.4, period: 420, decay: 0.34, at: 3180, dur: 980 })
-      ),
-    });
+    // Calm paper curl: gentle sympathetic shift as the stroke finishes, easing back cleanly with zero wobble.
+    const pageCurl = flow([
+      [0, 0],
+      [1340, 0],
+      [2500, 1.8],
+      [3260, 3.2],
+      [3600, 2.9],
+      [4300, 0.8],
+      [4760, 0.1],
+      [4960, 0],
+      [DURATION, 0],
+    ]);
+    move(ctx, "page-curl", { rotate: pageCurl });
 
-    // Living ink stroke written live by the moving nib + grounded contact strokes beneath both shoes!
+    // Living ink stroke written beneath the moving nib + subtle grounded contact strokes under both planted shoes.
     if (stage.svg?.ownerDocument) {
       inkStroke(stage, ctx, {
         points: DRAFT_LINE_POINTS,
-        widths: [4.0, 13.0, 16.0, 12.0, 4.5],
-        at: 2020,
-        dur: 1200,
-        hold: 1120,
-        fadeAt: 4340,
-        fadeDur: 540,
-        settle: 200,
+        widths: [3.5, 11.5, 14.0, 10.5, 4.0],
+        at: 1340,
+        dur: 1800,
+        hold: 620,
+        fadeAt: 3760,
+        fadeDur: 600,
+        settle: 180,
         duration: DURATION,
       });
 
@@ -722,7 +731,7 @@ export default {
         strokes: 2,
         lift: (ms) => clamp01(hipX(ms) / 55),
         travel: (ms) => hipX(ms) * 0.14,
-        show: (ms) => loopEnvelope(ms, 180, 5240, 260, 320) * 0.78,
+        show: (ms) => loopEnvelope(ms, 180, 5040, 260, 320) * 0.65,
         duration: DURATION,
       });
       mountContactShadow(stage, ctx, {
@@ -731,7 +740,7 @@ export default {
         strokes: 2,
         lift: (ms) => clamp01(-hipX(ms) / 48),
         travel: (ms) => hipX(ms) * 0.14,
-        show: (ms) => loopEnvelope(ms, 180, 5240, 260, 320) * 0.78,
+        show: (ms) => loopEnvelope(ms, 180, 5040, 260, 320) * 0.65,
         duration: DURATION,
       });
     }

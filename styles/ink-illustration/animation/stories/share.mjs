@@ -1,6 +1,6 @@
 import { bend, carried, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, mountContactShadow, smear } from "../../../../animation/engine/cinema-fx.mjs";
-import { ZERO, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
+import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { ZERO, smooth } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 4800;
@@ -33,11 +33,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Rung 2 adds only two short-lived ink accents: a few dry-brush lines behind the low corner of the page while it sweeps up, and contact strokes under the easel when the page lands. The acting is the drawn ink: one hand hesitates, peels one page off its easel and turns it to the viewer, and the page bows and swings from the grip.",
+    "Rung 2 adds only subtle contact strokes under the easel legs as the page lands. The wrist tilts first, the forearm lifts the sunrise sheet smoothly off the easel while the paper lags softly, holds still for a clear view, and returns corner first with no scaling or extra pat.",
   means:
-    "A hand picks one page, the sunrise, nearly changes its mind, then sweeps it off the easel and holds it out to the viewer. It goes back corner first. The notebook beside it stays shut: only what was chosen is shown.",
+    "A hand tilts at the wrist and smoothly lifts the sunrise page off its easel, holding it still so the viewer can see it clearly while the strapped notebook remains closed beside it, then sets the page back corner first.",
   says:
-    "A hand hesitates over one page, then sweeps the sunrise off its easel and holds it out proudly, and sets it back corner first beside the strapped notebook.",
+    "The wrist leads a smooth lift of the sunrise page off its easel while the paper drapes softly behind; after a calm hold to show the picture, it settles back corner first beside the strapped notebook.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -45,14 +45,13 @@ export default {
   reducedMotion:
     "Static SVG fallback with no transforms; the strapped notebook and the sunrise page on its easel remain clear with motion off.",
   beats: [
-    { at: 0, label: "A strapped notebook, and one page on an easel" },
-    { at: 140, label: "The fingers press down. This one?" },
-    { at: 560, label: "It lifts a little... no... yes!" },
-    { at: 1000, label: "Off the rail in one sweep, the low corner trailing" },
-    { at: 1640, label: "Ta-da: the sunrise swings round to face you, and stays" },
-    { at: 2860, label: "Home on a wider arc" },
-    { at: 3480, label: "Left corner first, then the whole edge lands" },
-    { at: 3860, label: "One last pat, and it is straight" },
+    { at: 0, label: "A strapped notebook rests closed beside the sunrise page on its easel" },
+    { at: 380, label: "Fingers settle softly on the top edge as the wrist tilts first" },
+    { at: 720, label: "Forearm lifts smoothly while the sunrise page trails with gentle drape" },
+    { at: 1760, label: "A calm, unhurried hold presents the sunrise clearly at true scale" },
+    { at: 2680, label: "Wrist guides the page back along one smooth arc toward the rail" },
+    { at: 3500, label: "The lower left corner touches the rail first, letting the edge settle flat" },
+    { at: 4200, label: "Hand, wrist, cuff, and page rest quietly at the starting pose" },
   ],
   rig: {
     basePivot: [470, 745],
@@ -155,35 +154,32 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Press, a false start, then up and to the left in one go. Home on a wider arc further right.
-    const x = flow([[0, 0], [420, 10], [700, 2], [900, 12], [1300, 8], [1700, -58], [1920, -44], [2360, -48], [2780, -42], [3240, 30], [3560, 14], [3760, 2], [4500, 0]]);
-    const y = flow([[0, 0], [420, 22], [680, -22], [900, 12], [1560, -120], [1760, -100], [2100, -112], [2440, -106], [2800, -114], [3240, -64], [3600, 8], [3760, 15], [3920, 4], [4080, 11], [4320, -2], [4560, 0]]);
-    const turn = flow([[0, 0], [420, 2.6], [680, -1.2], [900, 2], [1240, 5], [1720, -14.5], [1960, -7.6], [2240, -10], [2780, -8.4], [3220, -2.4], [3580, -5], [3780, 1.6], [4100, -0.5], [4500, 0]]);
-    // The page comes toward the viewer as it turns.
-    const near = flow([[0, 0], [1000, 0], [1760, 0.15], [2040, 0.12], [2780, 0.125], [3480, 0.01], [3760, 0], [4500, 0]]);
-    // The wrist starts every move before the page does.
-    const roll = flow([[0, 0], [360, 8], [640, -7], [840, 5], [1300, -14], [1760, -5], [2080, -11], [2700, -9], [3120, 6], [3700, 7], [3920, -3], [4080, 4], [4360, -1], [4600, 0]]);
-    // Thin paper hangs from two fingers: its free edge trails the grip, passes it and swings twice.
-    const grip = (ms) => x(ms) + 9 * turn(ms);
-    const [, trail, late] = followChain(grip, { lag: 40, freq: 2.5, zeta: 0.36, duration: DURATION, fade: 420 });
-    const swing = (ms) => 0.36 * trail(ms);
-    const corner = (ms) => 0.3 * late(ms);
-    const bow = flow([[0, 0], [420, 26], [680, -14], [900, 20], [1400, -40], [1780, 30], [2060, -12], [2400, 4], [2800, 4], [3280, 24], [3600, 6], [3780, -20], [4040, 10], [4320, -3], [4580, 0]]);
-    const curl = flow([[0, 0], [380, 13], [680, -4], [900, 11], [1400, 6], [1800, -7], [2700, -4], [3780, 10], [4060, 13], [4400, 0]]);
-    // The cuff follows the wrist 90 ms late.
-    const [cuff] = followChain((ms) => y(ms), { joints: 1, lag: 60, freq: 2.6, zeta: 0.5, duration: DURATION, fade: 420 });
+    // Wrist leads -> forearm lifts smoothly -> calm still hold (1760..2680 ms) -> one corner-first landing by ~3500 ms (no zoom, no pat).
+    const x = flow([[0, 0], [420, 4], [780, 2], [1740, -24], [2680, -24], [3120, -10], [3500, -2], [3920, -0.4], [4200, 0]]);
+    const y = flow([[0, 0], [420, 5], [700, 2], [1680, -64], [2680, -64], [3120, -32], [3500, -4], [3920, -0.6], [4200, 0]]);
+    const turn = flow([[0, 0], [460, 1.2], [820, 1], [1780, -7.5], [2680, -7.5], [3140, -5.6], [3500, -2.4], [3920, -0.4], [4200, 0]]);
+    // Wrist tilts first before forearm lifts, and leads the smooth corner-first descent monotonically to rest.
+    const roll = flow([[0, 0], [380, 4.5], [640, 2.5], [1340, -8.5], [1760, -7.8], [2640, -7.8], [3120, -4.4], [3500, -1.8], [3920, -0.3], [4200, 0]]);
+
+    // Critically damped paper lag (zeta >= 0.74), soft drape without snapping.
+    const grip = (ms) => x(ms) + 6 * turn(ms);
+    const [, trail, late] = followChain(grip, { lag: 46, freq: 2.2, zeta: 0.74, duration: DURATION, fade: 360 });
+    const swing = (ms) => 0.16 * trail(ms);
+    const corner = (ms) => 0.1 * late(ms);
+    const bow = flow([[0, 0], [420, 6], [1260, -12], [1820, 4], [2200, 0], [2680, 0], [3160, 8], [3520, 2], [3920, 0]]);
+    const curl = flow([[0, 0], [380, 4.5], [1340, -3.5], [2680, -3.5], [3500, -1], [3920, 0]]);
+    // Cuff trails wrist smoothly with damped inertia (zeta >= 0.76).
+    const [cuff] = followChain((ms) => y(ms), { joints: 1, lag: 60, freq: 2.2, zeta: 0.76, duration: DURATION, fade: 360 });
 
     const modes = [
       { amount: x, shape: (px) => [reach(px), 0] },
       { amount: y, shape: (px) => [0, reach(px)] },
-      { amount: cuff, shape: (px) => [0, 0.34 * smooth((620 - px) / 160) * reach(px)] },
+      { amount: cuff, shape: (px) => [0, 0.18 * smooth((620 - px) / 160) * reach(px)] },
       ...carried(PINCH, { x: ZERO, y: ZERO, rotate: turn }, isPage),
-      { amount: near, shape: (px, py) => [(px - PINCH[0]) * isPage(px, py), (py - PINCH[1]) * isPage(px, py)] },
       ...carried(WRIST, { x: ZERO, y: ZERO, rotate: roll }, (px, py) => isHand(px, py) * smooth((880 - px) / 90) * 0.8),
       { amount: swing, shape: (px, py) => [hanging(px, py), 0] },
       { amount: bow, shape: (px, py) => [0, hanging(px, py) * Math.sin((Math.PI * (px - 770)) / 400)] },
-      // The right corner is last, up and down.
-      { amount: corner, shape: (px, py) => [0.3 * hanging(px, py) * smooth((px - 900) / 270), hanging(px, py) * smooth((px - 940) / 230)] },
+      { amount: corner, shape: (px, py) => [0.25 * hanging(px, py) * smooth((px - 900) / 270), hanging(px, py) * smooth((px - 940) / 230)] },
       { amount: curl, shape: (px, py) => [0.4 * Math.exp(-(((px - 812) ** 2 + (py - 368) ** 2) / 1700)), -Math.exp(-(((px - 812) ** 2 + (py - 368) ** 2) / 1700))] },
     ];
 
@@ -193,15 +189,9 @@ export default {
     const sheet = mask("sheet", PAGE_OCCLUDER, ["easel-back"]);
     bend(stage, ctx, "hand-and-page", modes, [sheet]);
 
-    // A dry run has no layers to draw in.
     if (!stage.layers) return;
-    // The low left corner sweeps to the right, so its lines are beside the page and not on it.
-    const low = (ms) => {
-      const [px, py] = xformPt([768, 758], PINCH, x(ms), y(ms), turn(ms));
-      return [px - 118 * near(ms) + 0.95 * swing(ms) - 16, py + 442 * near(ms)];
-    };
-    smear(stage, ctx, { of: low, at: 1160, dur: 480, bristles: 4, threshold: 0.24 });
-    const landed = flow([[3540, 0], [3740, 1], [3960, 0.7], [4080, 0.9], [4420, 0]]);
+    // One subtle contact shadow under the easel legs as the corner lands softly at ~3500 ms.
+    const landed = flow([[3340, 0], [3580, 0.65], [3960, 0.2], [4200, 0]]);
     for (const at of [[826, 892], [1138, 956]]) mountContactShadow(stage, ctx, { at, width: 170, strokes: 2, show: landed });
   },
 };

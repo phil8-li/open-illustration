@@ -1,6 +1,6 @@
 import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { blink, eyeDart, followChain, mountContactShadow, smear } from "../../../../animation/engine/cinema-fx.mjs";
-import { invXformPt, loopArc, loopPendulum, shortestAngleDeg, smooth, twoBoneIK, xformPt } from "../../../../animation/engine/physics.mjs";
+import { blink, eyeDart, followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { invXformPt, loopArc, shortestAngleDeg, smooth, twoBoneIK, xformPt } from "../../../../animation/engine/physics.mjs";
 import { createUserSpaceMask, wrapPivot } from "../../../../animation/engine/svg-rig.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -400,11 +400,11 @@ export default {
   format: "canvas",
   rung: 2,
   rungWhy:
-    "The drawn person, note and checklist play the whole gag. The extra ink is short: dry speed lines behind the two fast throws of the hand, and floor strokes under the standing foot. They are gone at both ends of the loop.",
+    "The drawn person, note and checklist play the whole story. The only added ink is two floor strokes that show the weight over the front foot. They are gone at both ends of the loop.",
   means:
-    "A person sizes up a crooked note on the calendar, coils down and stretches from the toes to press its pin, then smooths the edge straight. The person steps back, proud, to look at the finished list. Behind that look the lower corner of the note peels up. The eye snaps back, the head follows, everything stops. One quick lunge presses the corner flat and holds it there. The hand lets go with care, and the note leans back to its own angle.",
+    "A person shifts the weight over the front foot, reaches up and presses the pin of a note on the calendar. The eyes drop to the checklist in the other hand. In the still room one corner of the note lifts, and the eyes find it. One slow press lays the corner flat, and the person eases back.",
   says:
-    "The person stretches up to pin the note, smooths it and turns to the finished list; the corner peels up behind that look, and one firm press settles it.",
+    "The person reaches up to pin the note and looks down at the checklist; one corner of the note lifts, and a single calm press lays it flat.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -412,14 +412,14 @@ export default {
   reducedMotion:
     "Static SVG fallback with no transforms; the wall calendar, checked note, desk clock, standing person with the spiral checklist and result tray stay legible with motion off.",
   beats: [
-    { at: 0, label: "Hmm: the eye runs over the calendar, and the checked note hangs crooked" },
-    { at: 620, label: "The hand comes off and the whole body coils down into the knees" },
-    { at: 1240, label: "Up from the toes: a long stretch, and two firm presses on the pin" },
-    { at: 2060, label: "One smooth stroke down the edge, and the note is straight" },
-    { at: 2700, label: "A proud step back to check the finished list" },
-    { at: 3120, label: "Behind that look, one corner of the note quietly peels up" },
-    { at: 3420, label: "The take: the eye snaps back, the head follows, and everything stops" },
-    { at: 3920, label: "One quick lunge presses the corner flat. Stay. The note leans back to its own angle" },
+    { at: 0, label: "The eyes go to the pin of the crooked note" },
+    { at: 260, label: "The weight goes over the front foot, and the arm reaches up from the elbow" },
+    { at: 1200, label: "The finger rests on the pin, and the note hangs straight" },
+    { at: 1560, label: "The hand comes down, the eyes drop to the checklist and the head follows" },
+    { at: 2420, label: "Everything is still, and one corner of the note lifts" },
+    { at: 2800, label: "The eyes find the corner, then the head turns to it" },
+    { at: 3000, label: "One slow press lays the corner flat" },
+    { at: 3640, label: "The hand slides back to its place, and the person eases back" },
   ],
   rig: {
     actors: [
@@ -638,13 +638,13 @@ export default {
     trimCuts(stage);
 
     // -------------------------------------------------------------------------
-    // Weight: a coil into the knees, a stretch from the toes to the pin, a proud step back, a take, and one lunge.
+    // Weight: over the front foot to reach, back to the middle to read, and over the front foot once more to press.
     // -------------------------------------------------------------------------
-    const hipX = flow([[0, 0], [500, 1], [1060, 20], [1400, -26], [1900, -25], [2440, -12], [2940, 16], [3460, 16], [3700, 12], [3890, 20], [4030, -20], [4420, -19], [4960, 2], [5260, 0]]);
-    const hipY = flow([[0, 0], [500, 0], [1060, 17], [1400, -6], [1900, -5], [2440, 6], [2940, 1], [3460, 2], [3890, 11], [4030, 2], [4420, 4], [5000, 0]]);
-    const knee = flow([[0, 0], [500, 0], [1060, -19], [1400, 5], [1900, 4], [2440, -9], [2940, 2], [3460, 0], [3890, -13], [4030, -6], [4420, -7], [5000, 0]]);
-    const heel = flow([[0, 0], [600, 0], [1060, 4], [1400, -13], [1900, -12], [2600, 0], [3700, 0], [3890, 4], [4030, -13], [4420, -11], [4960, 1], [5260, 0]]);
-    const lean = flow([[0, 0], [420, -1.5], [1060, 8], [1400, -10], [1900, -10], [2440, -7], [2960, 8], [3480, 7.5], [3700, 5], [3890, 9], [4030, -10], [4420, -9], [4980, 1], [5300, 0]]);
+    const hipX = flow([[0, 0], [260, 0], [1080, -13], [1560, -13], [2280, 4], [2920, 4], [3440, -11], [3660, -11], [4720, 0], [DURATION, 0]]);
+    const hipY = flow([[0, 0], [260, 0], [1080, 3], [1560, 3], [2280, 1], [2920, 1], [3440, 5], [3660, 5], [4720, 0], [DURATION, 0]]);
+    const knee = flow([[0, 0], [260, 0], [1080, -6], [1560, -6], [2280, 0], [2920, 0], [3440, -7], [3660, -7], [4720, 0], [DURATION, 0]]);
+    const heel = flow([[0, 0], [340, 0], [1140, -6], [1560, -6], [2280, 0], [2980, 0], [3440, -5], [3660, -5], [4640, 0], [DURATION, 0]]);
+    const lean = flow([[0, 0], [340, 0], [1160, -6], [1560, -6], [2300, 3], [2960, 3], [3460, -6], [3660, -6], [4740, 0], [DURATION, 0]]);
     const legs = (y) => Math.max(0, Math.min(1, (912 - y) / 306));
     const stance = [
       { amount: hipX, shape: (_x, y) => [legs(y), 0] },
@@ -661,83 +661,64 @@ export default {
     move(ctx, "person-chest", chest);
 
     // -------------------------------------------------------------------------
-    // The note: straightened, smoothed, betrayed by its lower corner, and pressed flat again.
+    // The note: straight under the finger, then one corner lifts while nothing else moves, and it is pressed flat.
     // -------------------------------------------------------------------------
-    const press = flow([[0, 0], [1380, 0], [1450, 1], [1600, 1], [1680, 0.3], [1760, 1], [1880, 1], [2020, 0.5], [2440, 0.9], [2560, 0], [4010, 0], [4050, 1.4], [4420, 1.2], [4640, 0], [DURATION, 0]]);
-    const straight = flow([[0, 0], [1060, 0], [1330, -2], [1480, 7], [4500, 7], [4980, -1.6], [5240, 0]]);
-    const note = {
-      rotate: (ms) => straight(ms) + loopPendulum(ms, { peak: 2.4, period: 210, decay: 0.45, at: 4030, dur: 700 }) + loopPendulum(ms, { peak: -2, period: 260, decay: 0.45, at: 2540, dur: 700 }),
-      skewX: (ms) => -2.4 * press(ms),
-    };
+    const straight = flow([[0, 0], [1120, 0], [1480, 5], [3680, 5], [4700, 0], [DURATION, 0]]);
+    const note = { rotate: straight };
     move(ctx, "sticky-note", note);
-    // Nothing, nothing, then the corner lifts, pops, and trembles.
-    const curl = flow([[0, 0], [2560, 0], [2700, 3], [2960, 3], [3120, 15], [3190, 14], [3260, 34], [3330, 28], [3420, 32], [3900, 32], [4010, 34], [4050, -4], [4160, 1], [4260, 0], [DURATION, 0]]);
+    const curl = flow([[0, 0], [2420, 0], [2860, 27], [3240, 27], [3480, 0], [DURATION, 0]]);
     const peel = [{ amount: curl, shape: (x, y) => { const w = smooth(1 - Math.hypot(x - NOTE_CORNER[0], y - NOTE_CORNER[1]) / 74); return [-0.45 * w, -0.95 * w]; } }];
 
     // -------------------------------------------------------------------------
-    // The hand: off the note, up to the pin, down the edge, away to rest in the air, and a jab at the corner.
+    // The hand: up to the pin, down to rest in the air, and once to the corner. The elbow leads each reach.
     // -------------------------------------------------------------------------
     const finger = {
-      x: flow([[0, 0], [420, 0], [1060, 84], [1390, -30], [1600, -30], [1680, -16], [1760, -30], [1880, -30], [2060, 8], [2440, 16], [2660, 52], [2980, 104], [3480, 104], [3660, 92], [3890, 126], [4020, 12], [4420, 12], [4680, 40], [5060, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [420, 0], [1060, 40], [1390, -14], [1600, -14], [1680, -22], [1760, -14], [1880, -14], [2060, 2], [2440, 60], [2660, 92], [2980, 116], [3480, 114], [3660, 84], [3890, 74], [4020, 62], [4420, 62], [4680, 34], [5060, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [380, 0], [740, 12], [1200, -30], [1560, -30], [2240, 78], [2980, 78], [3440, 2], [3640, 2], [4560, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [380, 0], [740, -4], [1200, -13], [1560, -13], [2240, 82], [2980, 82], [3440, 66], [3640, 66], [4560, 0], [DURATION, 0]]),
     };
     const armAt = once((ms) => {
       const target = invXformPt([FINGERTIP[0] + finger.x(ms), FINGERTIP[1] + finger.y(ms)], SPINE, hipX(ms), hipY(ms), lean(ms));
-      // The shoulder gives a little when the note is beyond the reach of the arm.
-      const [dx, dy] = [target[0] - SHOULDER[0], target[1] - SHOULDER[1]];
-      const far = Math.hypot(dx, dy);
-      const slide = Math.max(0, far - (UPPER_ARM_LEN + FOREARM_LEN - 1.5)) / far;
-      const root = [SHOULDER[0] + dx * slide, SHOULDER[1] + dy * slide];
-      const { upperDeg, lowerDeg } = solveArm(root, target);
+      // The shoulder stays in its place: the lean and the elbow do the reaching.
+      const { upperDeg, lowerDeg } = solveArm(SHOULDER, target);
       const upper = shortestAngleDeg(ARM_REST.upperDeg, upperDeg);
-      const elbow = xformPt(ELBOW, SHOULDER, dx * slide, dy * slide, upper);
-      return { x: dx * slide, y: dy * slide, upper, ex: elbow[0] - ELBOW[0], ey: elbow[1] - ELBOW[1], lower: shortestAngleDeg(ARM_REST.lowerDeg, lowerDeg) };
+      const elbow = xformPt(ELBOW, SHOULDER, 0, 0, upper);
+      return { upper, ex: elbow[0] - ELBOW[0], ey: elbow[1] - ELBOW[1], lower: shortestAngleDeg(ARM_REST.lowerDeg, lowerDeg) };
     });
     const pastElbow = (x, y) => smooth(((ELBOW[0] - x) * 0.89 + (ELBOW[1] - y) * 0.45 + 34) / 68);
     const pastShoulder = (x, y) => smooth(((SHOULDER[0] - x) * 0.97 + (SHOULDER[1] - y) * 0.25 - 14) / 60);
     const arm = [
-      ...carried(SHOULDER, { x: (ms) => armAt(ms).x, y: (ms) => armAt(ms).y, rotate: (ms) => armAt(ms).upper }, (x, y) => pastShoulder(x, y) * (1 - pastElbow(x, y))),
+      ...carried(SHOULDER, { rotate: (ms) => armAt(ms).upper }, (x, y) => pastShoulder(x, y) * (1 - pastElbow(x, y))),
       ...carried(ELBOW, { x: (ms) => armAt(ms).ex, y: (ms) => armAt(ms).ey, rotate: (ms) => armAt(ms).lower }, (x, y) => pastShoulder(x, y) * pastElbow(x, y)),
     ];
-    if (stage.layers) smear(stage, ctx, { of: (ms) => [726 + finger.x(ms), 236 + finger.y(ms)], at: 3890, dur: 170, threshold: 0.35, bristles: 4 });
-    if (stage.layers) smear(stage, ctx, { of: (ms) => [726 + finger.x(ms), 236 + finger.y(ms)], at: 1080, dur: 330, threshold: 0.25, bristles: 3 });
 
     // -------------------------------------------------------------------------
-    // The look: the eye goes first, the head follows, and the curls and the checklist arrive last.
+    // The look: the eyes go first and the head follows, to the pin, to the checklist and to the corner.
     // -------------------------------------------------------------------------
-    const look = flow([[0, 0], [260, 0], [540, 9], [1060, -7], [1400, 14], [1900, 11], [2420, -3], [2620, -2], [2940, -17], [3500, -16], [3640, 15], [3870, 12], [4040, 1], [4400, 3], [4640, -5], [4860, 3], [5240, 0]]);
+    const look = flow([[0, 0], [220, 0], [720, 6], [1580, 6], [2160, -8], [2880, -8], [3260, 0], [DURATION, 0]]);
     move(ctx, "person-head", { rotate: look });
-    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.4, zeta: 0.32, duration: DURATION });
+    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.75, duration: DURATION });
     bend(stage, ctx, "person-head", [
       // The neck stays in the collar.
-      ...carried(NECK, { rotate: (ms) => -look(ms) }, (_x, y) => smooth((y - 298) / 20)),
-      { amount: hair, shape: (x, y) => [1.4 * smooth((x - 965) / 70) * smooth((300 - y) / 90), 0.5 * smooth((x - 1000) / 60) * smooth((310 - y) / 60)] },
+      ...carried(NECK, { rotate: (ms) => -look(ms) }, (_x, y) => smooth((y - 290) / 30)),
+      { amount: hair, shape: (x, y) => [0.7 * smooth((x - 965) / 70) * smooth((300 - y) / 90), 0.25 * smooth((x - 1000) / 60) * smooth((310 - y) / 60)] },
     ]);
-    eyeDart(ctx, stage.frames?.get?.("person-eye")?.inner.firstChild ?? null, [[110, -7, -4], [820, -2, 5], [1180, -7, -5], [1980, -6, 4], [2560, 7, 8], [3370, -8, -3], [3900, -7, 1], [4560, 6, 8], [4840, -4, -2], [5080, 0, 0]]);
-    blink(ctx, "person-eye", [620, 2500, 3560, 4460]);
+    eyeDart(ctx, stage.frames?.get?.("person-eye")?.inner.firstChild ?? null, [[110, -7, -4], [1540, 5, 8], [2780, -7, 0], [3700, 0, 0]]);
+    blink(ctx, "person-eye", [1500, 3760]);
 
-    const [swing] = followChain((ms) => lean(ms), { joints: 1, lag: 60, freq: 1.9, zeta: 0.35, duration: DURATION });
-    const list = {
-      x: flow([[0, 0], [1060, 6], [1440, -3], [2500, 0], [2980, -7], [3480, -7], [3900, 3], [4500, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [1060, -4], [1440, 5], [2500, 2], [2980, -5], [3480, -5], [3900, 1], [4500, 0], [DURATION, 0]]),
-      rotate: (ms) => 0.9 * swing(ms) + hug(ms),
-    };
-    const hug = flow([[0, 0], [2500, 0], [2980, -4], [3480, -4], [3760, 2], [4100, 0], [DURATION, 0]]);
+    // The checklist comes up a little to be read.
+    const read = flow([[0, 0], [1700, 0], [2260, 1], [2920, 1], [3420, 0], [DURATION, 0]]);
+    const list = { y: (ms) => -5 * read(ms), rotate: (ms) => -3 * read(ms) };
     move(ctx, "clipboard-and-hand", list);
 
-    const pop = (dx, dy, beats) => {
-      const arcs = beats.map((beat) => loopArc(dx, dy, { bow: -3, ...beat }));
-      // The ticks keep clear of the curls.
-      return { x: (ms) => arcs.reduce((all, arc) => all + arc.x(ms), Math.max(0, hipX(ms) + 4 * lean(ms))), y: (ms) => arcs.reduce((all, arc) => all + arc.y(ms), 0) };
+    // The ticks keep clear of the curls. They open once, when the finger rests on the pin.
+    const pop = (dx, dy) => {
+      const arc = loopArc(dx, dy, { bow: -1, at: 1220, out: 220, hold: 140, back: 480 });
+      return { x: (ms) => arc.x(ms) + Math.max(0, hipX(ms) + 3 * lean(ms)), y: arc.y };
     };
-    const take = { at: 3540, out: 130, hold: 200, back: 420 };
-    move(ctx, "tick-top", pop(18, -12, [take, { at: 4460, out: 200, hold: 160, back: 520 }]));
-    move(ctx, "tick-bottom", pop(19, 8, [{ ...take, at: 3570 }, { at: 4500, out: 200, hold: 160, back: 480 }]));
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [1014, 981], width: 210, strokes: 2, travel: (ms) => 0.5 * hipX(ms), lift: (ms) => Math.max(0, -heel(ms)) / 40 });
-
-    // The camera goes up with the stretch, and holds still for the corner.
-    const near = flow([[0, 1], [1000, 1], [1500, 1.035], [2100, 1.035], [2900, 1], [3860, 1], [4060, 1.03], [4420, 1.03], [5000, 1], [DURATION, 1]]);
-    move(ctx, stage.layers?.base?.parentNode ?? null, { x: (ms) => 760 * (1 - near(ms)), y: (ms) => 420 * (1 - near(ms)), scaleX: near, scaleY: near });
+    move(ctx, "tick-top", pop(5, -3));
+    move(ctx, "tick-bottom", pop(5, 2));
+    const weight = (ms) => Math.max(0, -hipX(ms)) / 13;
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [1014, 981], width: 190, strokes: 2, travel: (ms) => 0.4 * hipX(ms), show: weight });
 
     // -------------------------------------------------------------------------
     // What lies in front hides what lies behind.

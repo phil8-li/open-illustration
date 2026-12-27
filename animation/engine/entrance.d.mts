@@ -19,12 +19,14 @@ export interface Island {
 /** What a story may set as `story.entrance`, and what `buildEntranceStage` takes as `override`. */
 export interface EntranceOverride {
   duration?: number;
+  /** Direction and island lists affect classifyTopology only, not the draw-on. */
   direction?: "ltr" | "rtl" | "btt" | "ttb";
   anchor?: number[];
   hero?: number[];
   accents?: number[];
+  /** @deprecated The drawing stays in place. */
   heroArc?: { dx?: number; dy?: number; tilt?: number; pivot?: [number, number] };
-  /** `false` leaves out the brush strokes under the anchor. */
+  /** @deprecated Entrances add no shadows. */
   shadow?: boolean;
 }
 
@@ -44,6 +46,8 @@ export interface EntranceStage extends RunStage {
 }
 
 export function splitSubpaths(d: string): string[];
+/** Control polygon length of one line/Bézier subpath (no arcs). */
+export function contourLength(part: string): number;
 export function classifyTopology(topology: { islands: Island[]; width?: number; height?: number }, override?: EntranceOverride): EntrancePlan;
 export function easeSettle(u: number): number;
 export function buildEntranceStage(

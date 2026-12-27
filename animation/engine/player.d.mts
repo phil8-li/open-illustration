@@ -19,7 +19,7 @@ export interface IllustrationStory {
   reducedMotion: string;
   beats: ReadonlyArray<{ at: number; label: string }>;
   rig: Record<string, unknown>;
-  /** Optional scene-specific entrance choreography overrides read by `entrance.mjs`. */
+  /** Optional entrance duration and legacy choreography settings. */
   entrance?: import("./entrance.mjs").EntranceOverride;
   /** A method, so a story can name the types of its own `stage` and `IllustrationRun` parameters. */
   animate(stage: unknown, ctx: unknown): void;
@@ -45,11 +45,11 @@ export interface PlayerOptions {
 export type EntranceMode = boolean | "viewport" | "mount";
 
 export interface EntranceOptions {
-  /** Default: 520, 740 or 940 ms, by the format of the scene. */
+  /** Default: 300, 380 or 460 ms, by the format of the scene. */
   duration?: number;
   /** Ms before the entrance starts. */
   delay?: number;
-  /** Direction of the brush. */
+  /** @deprecated Contours follow the drawing, regardless of direction. */
   direction?: "ltr" | "rtl" | "btt" | "ttb";
   /** `false` skips a slot that already had its entrance. Default `true` in `playEntrance`. */
   replay?: boolean;
