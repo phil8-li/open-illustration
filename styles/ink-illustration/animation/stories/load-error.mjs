@@ -7,14 +7,14 @@ const DURATION = 4600;
 const HUB = [469, 780];
 const CONTACT = [1132, 906];
 
-// Negative is toward the cart. Grounded floor roll to touch the axle, then a calm monotonic roll home.
+// Negative is toward the cart. Grounded floor roll to meet the bare axle (131u gap), then a calm monotonic roll home.
 const travel = flow([
   [0, 0],
   [320, 0],
-  [1640, -108],
-  [2020, -104],
-  [3100, -38],
-  [3920, 0],
+  [1640, -142],
+  [2020, -138],
+  [3128, -46],
+  [3960, 0],
   [DURATION, 0],
 ]);
 // Subtle weighted 1.6-deg give on axle contact, settling cleanly well before 65%.

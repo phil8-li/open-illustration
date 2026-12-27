@@ -336,7 +336,10 @@ test("all 30 entrances: a pen in up to 3 passes, nothing moves or fades, and the
       let last = pens.map(() => Infinity);
       for (let i = 0; i <= 50; i++) {
         update(i / 50, (duration * i) / 50);
-        for (const node of all) for (const banned of ["transform", "opacity", "filter"]) assert.equal(node.getAttribute(banned), null, `${name} ${banned} at ${i}`);
+        for (const node of all) for (const banned of ["transform", "opacity", "filter"]) {
+          assert.equal(node.getAttribute(banned), null, `${name} ${banned} at ${i}`);
+          assert.ok(!node.style[banned], `${name} style.${banned} at ${i}`);
+        }
         const dry = i / 50 >= 0.88;
         assert.equal(fill.getAttribute("display"), dry ? null : "none", `${name} at ${i}`);
         assert.equal(pen.getAttribute("display"), dry ? "none" : null, `${name} at ${i}`);

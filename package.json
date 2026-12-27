@@ -57,9 +57,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/*.test.mjs\"",
     "test:smoke": "node --test test/catalog.test.mjs test/consumers.test.mjs",
-    "test:regression": "node --test",
+    "test:regression": "node --test \"test/*.test.mjs\"",
     "test:integration": "node --test test/integration.test.mjs test/package.test.mjs test/types.test.mjs",
     "test:compatibility": "npm run assets:verify && node --test test/types.test.mjs test/pin.test.mjs",
     "test:performance": "node --test test/size.test.mjs && node scripts/verify-browser-cdp.mjs --only firstPaintBytes,liveSite,stage",

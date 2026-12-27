@@ -46,7 +46,7 @@ export interface EntranceStage extends RunStage {
 }
 
 export function splitSubpaths(d: string): string[];
-/** Control polygon length of one line/Bézier subpath. */
+/** Control polygon length of one line/Bézier subpath (no arcs). */
 export function contourLength(part: string): number;
 export function classifyTopology(topology: { islands: Island[]; width?: number; height?: number }, override?: EntranceOverride): EntrancePlan;
 export function easeSettle(u: number): number;

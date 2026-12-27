@@ -35,10 +35,10 @@ test("no story moves, turns or scales the whole stage or a layer", async () => {
   assert.deepEqual([...bad], []);
 });
 
-test("ink keeps its size: only a hinged plane may foreshorten, between 0.84 and 1.03", async () => {
+test("ink keeps its size: only a hinged plane may foreshorten, between 0.84 and 1.03, and no unhinged skewX or raw-tween scale", async () => {
   const bad = [];
   for (const [name, story] of await allStories()) {
-    const { ctx } = await staged(story);
+    const { stage, ctx } = await staged(story);
     const seen = ctx.moves.flatMap(([target, tracks]) => {
       const scales = [tracks.scaleX, tracks.scaleY].filter(Boolean).flatMap((track) => Array.from({ length: 201 }, (_, i) => track((story.duration * i) / 200)));
       return scales.length ? [[nameOf(target), scales, scales.map((v) => v.toFixed(3)).join()]] : [];
@@ -51,8 +51,27 @@ test("ink keeps its size: only a hinged plane may foreshorten, between 0.84 and 
       const [least, most] = planes.has(key) ? [0.84, 1.03] : [1, 1];
       if (low < least - 1e-4 || high > most + 1e-4) bad.push(`${name} ${what} ${low.toFixed(2)}..${high.toFixed(2)}`);
     }
+    // Check rendered transform attributes & inline styles across frames for raw-tween scale or unhinged skewX.
+    const allowedSkew = new Set(HINGED[name] ?? []);
+    const maskNodes = new Set([...stage.svg.querySelectorAll("mask")].flatMap((m) => m.all()));
+    for (let i = 0; i <= 40; i++) {
+      ctx.at((story.duration * i) / 40, "seeking");
+      for (const node of stage.svg.all()) {
+        if (maskNodes.has(node)) continue;
+        const tf = [node.getAttribute("transform") ?? "", node.style.transform ?? ""].join(" ");
+        if (!/scale|skew/i.test(tf)) continue;
+        const actor = node.getAttribute("data-actor") ?? node.parentNode?.getAttribute?.("data-actor") ?? node.tagName;
+        if (/(^|-)eyes?$|eyelid/.test(actor)) continue;
+        if (/skew/i.test(tf) && !allowedSkew.has(actor)) bad.push(`${name} ${actor} skew@${i}`);
+        for (const [, sx, sy] of tf.matchAll(/scale\(\s*([-\d.]+)(?:[\s,]+([-\d.]+))?\s*\)/gi)) {
+          const vals = [Number(sx), sy != null ? Number(sy) : Number(sx)];
+          const [least, most] = allowedSkew.has(actor) ? [0.84, 1.03] : [1, 1];
+          if (vals.some((v) => v < least - 1e-4 || v > most + 1e-4)) bad.push(`${name} ${actor} rawScale(${vals.join(",")})@${i}`);
+        }
+      }
+    }
   }
-  assert.deepEqual(bad, []);
+  assert.deepEqual([...new Set(bad)], []);
 });
 
 test("quiet endings: one way back after 68%, and almost at rest from 88%", async () => {
@@ -82,7 +101,7 @@ test("no dry-brush speed lines, no sparks, and no loose springs in a story", asy
     if (/\bsmear\s*\(/.test(source)) bad.push(`${name} smear`);
     if (/preset\s*:\s*["']spark["']/.test(source)) bad.push(`${name} spark`);
     if (/\bcameraBreath\s*\(/.test(source)) bad.push(`${name} cameraBreath`);
-    for (const [, zeta] of source.matchAll(/\bzeta\s*:\s*([\d.]+)/g)) if (Number(zeta) < 0.65) bad.push(`${name} zeta ${zeta}`);
+    for (const [, zeta] of source.matchAll(/\bzeta\s*:\s*([+-]?[\d.]+)/g)) if (Number(zeta) < 0.65) bad.push(`${name} zeta ${zeta}`);
     // Each story declares the damping for its own material.
     if ((source.match(/\bfollowChain\s*\(/g) ?? []).length > (source.match(/\bzeta\s*:/g) ?? []).length) bad.push(`${name} a chain without zeta`);
   }

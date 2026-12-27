@@ -716,7 +716,7 @@ const footerPlayer = new LazyIllustrationPlayer(storyDict, { baseUrl: "." });
 for (const each of [heroPlayer, player, footerPlayer]) each.onRun = followRun;
 
 // ============================================================================
-// Entrances: a drawing is brushed onto the paper once, when it first comes into view
+// Entrances: a drawing's contours draw onto the paper once, when it first comes into view
 // ============================================================================
 const ENTRANCE_STAGGER_MS = 35;
 const ENTRANCE_MAX_DELAY_MS = 140;

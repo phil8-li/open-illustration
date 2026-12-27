@@ -203,9 +203,9 @@ export default {
   rungWhy:
     "The drawn reader, card, folio and bell do all the acting. The only added ink is one soft sound ring behind the bell and two floor strokes that show the weight over the front foot. They are gone at both ends of the loop.",
   means:
-    "The desk bell rings once. The reader looks up, then settles the weight over the front foot and leans in to the open folio. One finger goes around the circle and on to the triangle while the rest of the scene is still. The chin lifts to the card in the other hand to compare the two, and the reader comes back to the first pose.",
+    "The desk bell rings once. The reader looks up, then settles the weight over the front foot and leans in to the open folio. One finger traces around the circle and indicates the triangle while the rest of the scene is still. The chin lifts to the card in the other hand to compare the two, and the reader comes back to the first pose.",
   says:
-    "The bell rings once, the reader leans in to the folio, traces the circle and then the triangle, and lifts the chin to compare them with the card.",
+    "The bell rings once, the reader leans in to the folio, traces the circle and indicates the triangle, and lifts the chin to compare them with the card.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -217,7 +217,7 @@ export default {
     { at: 240, label: "The eyes go to the sound, and the head follows" },
     { at: 860, label: "The eyes drop to the folio, the weight goes over the front foot and the back leans in" },
     { at: 1640, label: "The finger goes around the circle while everything else is still" },
-    { at: 2280, label: "The finger goes on to the triangle and along its side" },
+    { at: 2280, label: "The finger moves across to indicate the triangle" },
     { at: 2900, label: "The chin and the card lift towards each other to compare" },
     { at: 3400, label: "It matches: the hand leaves first, then the back straightens" },
     { at: 4400, label: "Quiet again, with the finger on the edge of the folio" },
@@ -666,12 +666,12 @@ export default {
     const paper = { amount: flutter, shape: (x, y) => { const far = smooth((Math.hypot(x - 325, y - 420) - 34) / 90); return [-0.2 * far, 0.45 * far]; } };
 
     // -------------------------------------------------------------------------
-    // The finger: it stays on the folio while the body arrives, goes once around the circle, and on to the triangle.
+    // The finger: stays on the folio while the body arrives, traces the circle (y 400..437), then indicates the triangle.
     // -------------------------------------------------------------------------
     const around = flow([[0, 0], [1640, 0], [2240, 2 * Math.PI], [DURATION, 2 * Math.PI]]);
-    const fingerX = flow([[0, 0], [1080, 0], [1600, 28], [2260, 28], [2600, 58], [2800, 63], [3000, 60], [3340, 60], [4400, 0], [DURATION, 0]]);
-    const fingerY = flow([[0, 0], [1080, 0], [1600, 18], [2260, 18], [2600, 32], [2800, 18], [3000, 30], [3340, 30], [4400, 0], [DURATION, 0]]);
-    const finger = { x: (ms) => fingerX(ms) + 11 * (1 - Math.cos(around(ms))), y: (ms) => fingerY(ms) - 13 * Math.sin(around(ms)) };
+    const fingerX = flow([[0, 0], [1080, 0], [1600, 32], [2260, 32], [2600, 62], [2820, 66], [3020, 62], [3340, 60], [4400, 0], [DURATION, 0]]);
+    const fingerY = flow([[0, 0], [1080, 0], [1600, -14], [2260, -14], [2600, -6], [2820, -10], [3020, -4], [3340, -4], [4400, 0], [DURATION, 0]]);
+    const finger = { x: (ms) => fingerX(ms) + 12 * (1 - Math.cos(around(ms))), y: (ms) => fingerY(ms) - 12 * Math.sin(around(ms)) };
     // The wrist gives a little later than the arm.
     const pointingHand = { rotate: flow([[0, 0], [1180, 0], [1700, -5], [2280, -4], [2680, -7], [3380, -7], [4320, 0], [DURATION, 0]]) };
     const armAt = once((ms) => {

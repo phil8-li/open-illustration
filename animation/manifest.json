@@ -963,8 +963,8 @@
       "format": "canvas",
       "rung": 2,
       "rungWhy": "The drawn reader, card, folio and bell do all the acting. The only added ink is one soft sound ring behind the bell and two floor strokes that show the weight over the front foot. They are gone at both ends of the loop.",
-      "means": "The desk bell rings once. The reader looks up, then settles the weight over the front foot and leans in to the open folio. One finger goes around the circle and on to the triangle while the rest of the scene is still. The chin lifts to the card in the other hand to compare the two, and the reader comes back to the first pose.",
-      "says": "The bell rings once, the reader leans in to the folio, traces the circle and then the triangle, and lifts the chin to compare them with the card.",
+      "means": "The desk bell rings once. The reader looks up, then settles the weight over the front foot and leans in to the open folio. One finger traces around the circle and indicates the triangle while the rest of the scene is still. The chin lifts to the card in the other hand to compare the two, and the reader comes back to the first pose.",
+      "says": "The bell rings once, the reader leans in to the folio, traces the circle and indicates the triangle, and lifts the chin to compare them with the card.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -989,7 +989,7 @@
         },
         {
           "at": 2280,
-          "label": "The finger goes on to the triangle and along its side"
+          "label": "The finger moves across to indicate the triangle"
         },
         {
           "at": 2900,

@@ -663,9 +663,8 @@ export default {
     // -------------------------------------------------------------------------
     // The note: straight under the finger, then one corner lifts while nothing else moves, and it is pressed flat.
     // -------------------------------------------------------------------------
-    const press = flow([[0, 0], [1160, 0], [1300, 1], [1520, 1], [1760, 0], [3400, 0], [3520, 0.8], [3660, 0.8], [4200, 0], [DURATION, 0]]);
     const straight = flow([[0, 0], [1120, 0], [1480, 5], [3680, 5], [4700, 0], [DURATION, 0]]);
-    const note = { rotate: straight, skewX: (ms) => -1.6 * press(ms) };
+    const note = { rotate: straight };
     move(ctx, "sticky-note", note);
     const curl = flow([[0, 0], [2420, 0], [2860, 27], [3240, 27], [3480, 0], [DURATION, 0]]);
     const peel = [{ amount: curl, shape: (x, y) => { const w = smooth(1 - Math.hypot(x - NOTE_CORNER[0], y - NOTE_CORNER[1]) / 74); return [-0.45 * w, -0.95 * w]; } }];
