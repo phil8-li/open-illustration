@@ -1,23 +1,15 @@
-import {
-  keys,
-  loopBeat,
-  loopPendulum,
-  rotatePt,
-  smoother,
-  sum,
-} from "../../../../animation/engine/physics.mjs";
+import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, loopBeat, loopEnvelope, loopPendulum, rotatePt, sum } from "../../../../animation/engine/physics.mjs";
 
 const DURATION = 5400;
 
-// Exact integer mechanical landmarks measured directly from artwork/legal-work-v1.svg (1448x1086):
-// - Stationary circular fulcrum bearing ring & center pin #6 at FULCRUM = [666, 252]
-// - Left hook-to-ring contact neck: HOOK_L = [334, 276]
-// - Right hook-to-ring contact neck: HOOK_R = [999, 276]
+// Exact integer mechanical landmarks measured on legal-work-v1.svg (1448x1086):
 const FULCRUM = [666, 252];
 const HOOK_L = [334, 276];
 const HOOK_R = [999, 276];
 
-const BEAM_END_MS = 5160;
+const BEAM_END_MS = 4960;
 
 function polarFulcrum(r, deg) {
   const rad = (deg * Math.PI) / 180;
@@ -134,13 +126,13 @@ export default {
   title: "Weigh the terms",
   src: "artwork/legal-work-v1.svg",
   format: "compact",
-  rung: 1,
+  rung: 2,
   rungWhy:
-    "All mechanical actors exist natively in the brush-pen artwork: the rigid crossbeam with its central pointer needle (#10, #23, #27), both suspended bowls and chains (#15, #18, #22 and #5, #19) coupled 1:1 to their moving hooks, child folio text lines (#9/#11 and #13/#14) showing lightweight paper breath ahead of and trailing the heavy brass, and the completely stationary plinth, pillar, fulcrum bearing pin (#6), and closed ribbed-spine law volume (#1, #2, #3).",
+    "Drives the existing rigid brass crossbeam, independently swinging suspended pans with phase-shifted spring inertia, aerodynamically fluttering right folio, and reacting left folio against the immovable law volume, plus grounded plinth and pan elevation contact shadow strokes.",
   means:
-    "A breath of air stirs the right legal folio and sets a sculptural brass balance scale in motion: the beam dips decisively left, sweeps through horizontal into a smaller opposite overshoot, and settles through one final quiet correction into earned equilibrium beside the immovable law volume.",
+    "A sudden draft peels the right legal folio aloft, unloading its pan and plunging the heavy brass beam dramatically left while both pans trail plumb; the folio flutters down and lands with authority, driving a crisp opposite counterweight bounce and asymmetrical damped recovery into earned equilibrium.",
   says:
-    "Right legal folio flutters first, tipping the brass balance beam deliberately left while both suspended pans trail plumb; restoring torque sweeps the beam through level into one restrained right-side overshoot and a final quiet correction into earned equilibrium beside the still law volume.",
+    "Right legal folio flutters aerodynamically aloft, plunging the brass beam -11 deg left with delayed plumb pan swing before landing back on the pan to drive a bold opposite counterweight bounce and earned equilibrium.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -150,38 +142,42 @@ export default {
   beats: [
     {
       at: 0,
-      label: "Exact original symmetry — bearing at (666,252), dead-level beam, equal suspended pans, folded folios, and closed law volume.",
+      label: "Exact original symmetry — dead-level brass beam, equal suspended pans, folded folios, and immovable law book.",
     },
     {
-      at: 540,
-      label: "A question of weight — the right folio stirs upward first, briefly unloading its pan as the heavy beam begins its turn.",
+      at: 480,
+      label: "A sudden draft — the right legal folio peels upward off its stack, unloading the right pan.",
     },
     {
-      at: 1200,
-      label: "The left pan descends and the right rises; suspension rings and bowls trail plumb with quiet inertial lag.",
+      at: 1180,
+      label: "Bold imbalance — heavy left pan plunges while the right rises, both bowls lagging plumb behind their hooks.",
     },
     {
-      at: 1850,
-      label: "Maximum imbalance at -7.2 deg — the beam reaches its dignified peak while the lifted right folio settles back onto its stack.",
+      at: 1760,
+      label: "Suspense at -11.2 deg — the fluttered folio hangs aloft rolling in air above the dramatically tilted brass beam.",
     },
     {
-      at: 2710,
-      label: "Restoring sweep — the beam crosses horizontal at peak angular speed into a restrained +3.1 deg opposite overshoot.",
+      at: 2260,
+      label: "WHACK! — the folio drops decisively onto the right pan, jolting the bowl and launching a strong opposite swing.",
     },
     {
-      at: 3900,
-      label: "Final quiet correction — a -1.0 deg breath brings the heavy brass almost home while both hanging pans finish their smaller arcs.",
+      at: 3020,
+      label: "Counterweight bounce — beam swings +7.8 deg right-down while the left folio hops slightly and pans swing out of phase.",
+    },
+    {
+      at: 4060,
+      label: "Asymmetrical recovery — heavy brass settles first through smaller swings while the suspended pans finish trailing.",
     },
     {
       at: 5400,
-      label: "Earned stillness — beam, pointer, hooks, pans, folios, and immovable law volume restored in exact equilibrium.",
+      label: "Earned equilibrium — beam, pointer, hooks, pans, folios, and immovable law volume restored in stillness.",
     },
   ],
   rig: {
     basePivot: [0, 0],
     actors: [
-      { name: "folio-left-lines", islands: [9, 11], pivot: [346, 639], parent: "pan-left", layer: "front" },
-      { name: "folio-right-lines", islands: [13, 14], pivot: [1010, 636], parent: "pan-right", layer: "front" },
+      { name: "folio-left-lines", islands: [9, 11, 18], pivot: [346, 639], parent: "pan-left", layer: "front" },
+      { name: "folio-right-lines", islands: [13, 14, 19], pivot: [1010, 636], parent: "pan-right", layer: "front" },
     ],
     cuts: [
       {
@@ -198,7 +194,7 @@ export default {
         fromIsland: 0,
         polygon: PAN_LEFT_POLYGON,
         baseExcludePolygon: PAN_LEFT_BASE_EXCLUDE,
-        includeIslands: [15, 18, 22],
+        includeIslands: [15, 22],
         pivot: HOOK_L,
         layer: "front",
       },
@@ -207,7 +203,7 @@ export default {
         fromIsland: 0,
         polygon: PAN_RIGHT_POLYGON,
         baseExcludePolygon: PAN_RIGHT_BASE_EXCLUDE,
-        includeIslands: [5, 19],
+        includeIslands: [5],
         pivot: HOOK_R,
         layer: "front",
       },
@@ -215,100 +211,156 @@ export default {
     continuations: [],
     extras: [],
   },
-  animate(_stage, ctx) {
+  animate(stage, ctx) {
     // -------------------------------------------------------------------------
-    // Heavy cast-brass balance beam (0..5160 ms, exact 0 at t=0 and t=5400):
-    // - Act I (0..1200 ms): gentle initial loading impulse into -3.8 deg (already visibly
-    //   tilted at 8% = 432ms so early anticipation reads cleanly)
-    // - Act II (1200..3320 ms): reaches dignified -7.2 deg maximum imbalance at 1860 ms,
-    //   then sweeps through horizontal (~2680 ms) into a restrained +3.1 deg right overshoot
-    // - Act III (3320..5160 ms): one refined -1.05 deg counter-correction at 4180 ms,
-    //   gliding smoothly to dead-level 0.000 deg by 5160 ms (240 ms serene hold to 5400 ms).
+    // Heavy rigid brass beam (0..5160 ms, zero squash, pure fulcrum rotation):
+    // - 0..1760 ms: accelerates into a bold -11.2 deg left-down tilt as right folio lifts
+    // - 1760..2240 ms: suspense hold near peak imbalance while folio descends
+    // - 2240..3020 ms: WHACK impact drives swift sweep into +7.8 deg counterweight bounce!
+    // - 3020..5160 ms: asymmetrical damped recovery (-3.4 -> +1.3 -> -0.35 -> 0.000 deg).
     // -------------------------------------------------------------------------
-    const beamRot = keys(
-      [
-        [0, 0],
-        [450, -1.5],
-        [1180, -4.8],
-        [1860, -7.2],
-        [2720, 0.2],
-        [3300, 3.1],
-        [4180, -1.05],
-        [4740, 0.28],
-        [BEAM_END_MS, 0],
-        [DURATION, 0],
-      ],
-      "cinematic"
+    const beamRot = flow([
+      [0, 0],
+      [420, -2.4],
+      [1120, -8.4],
+      [1740, -11.2],
+      [2140, -9.6],
+      [2520, 1.4],
+      [2960, 7.8],
+      [3760, -3.2],
+      [4360, 1.1],
+      [4720, -0.25],
+      [BEAM_END_MS, 0],
+      [DURATION, 0],
+    ]);
+
+    move(ctx, "beam", { rotate: beamRot });
+
+    // Independent delayed plumb pan swings via followChain (different frequencies & lags so
+    // the two suspended pans reverse out of phase with the beam and with each other!).
+    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 80, freq: 1.65, zeta: 0.42, duration: DURATION, fade: 340 });
+    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 98, freq: 1.95, zeta: 0.38, duration: DURATION, fade: 340 });
+
+    const panLeftSway = (ms) => Math.max(-13, Math.min(13, leftLag(ms) * 0.85));
+    const panRightSway = sum(
+      (ms) => Math.max(-13, Math.min(13, rightLag(ms) * 0.85)),
+      (ms) => loopPendulum(ms, { peak: 6.2, period: 520, decay: 0.36, at: 2220, dur: 1480 })
     );
 
-    const beamVelDegPerSec = (ms) => {
-      if (ms <= 0 || ms >= BEAM_END_MS) return 0;
-      return (beamRot(ms + 0.5) - beamRot(ms - 0.5)) * 1000;
-    };
+    const panLeftY = (ms) => hookOffset(HOOK_L, beamRot(ms))[1];
+    const panRightY = (ms) => hookOffset(HOOK_R, beamRot(ms))[1];
 
-    // Plumb inertial pendulum sway lagging 95–112 ms behind beam motion (always opposing
-    // beam velocity so suspended pans read freely plumb), plus subtle differential decay.
-    const makePanSway = (lagMs, gain, extraAt) => (ms) => {
-      if (ms <= lagMs || ms >= BEAM_END_MS) return 0;
-      const tail = 1 - smoother((ms - (BEAM_END_MS - 360)) / 360);
-      const velTerm = -gain * beamVelDegPerSec(ms - lagMs);
-      const residual = loopPendulum(ms, { peak: 0.9, period: 820, decay: 0.42, at: extraAt, dur: 1750 });
-      return (velTerm + residual) * tail;
-    };
+    move(ctx, "pan-left", {
+      x: (ms) => hookOffset(HOOK_L, beamRot(ms))[0],
+      y: panLeftY,
+      rotate: panLeftSway,
+    });
 
-    const panLeftSway = makePanSway(95, 0.095, 2900);
-    const panRightSway = makePanSway(110, 0.088, 3020);
+    move(ctx, "pan-right", {
+      x: (ms) => hookOffset(HOOK_R, beamRot(ms))[0],
+      y: panRightY,
+      rotate: panRightSway,
+    });
 
-    ctx.track("beam", { rotate: beamRot }, DURATION);
+    // Aerodynamic right legal folio flutter: stays cohesive with the billowing top sheet while
+    // peeling upward off the stack (0..1860 ms), curling in air, then WHACKING back at 2220 ms!
+    const rightFolioLift = flow([
+      [0, 0],
+      [440, -14],
+      [1120, -40],
+      [1720, -46],
+      [2040, -22],
+      [2220, 3],
+      [2440, -5],
+      [2720, 0],
+      [DURATION, 0],
+    ]);
+    const rightFolioX = flow([
+      [0, 0],
+      [560, -6],
+      [1260, -14],
+      [1780, -8],
+      [2220, 0],
+      [DURATION, 0],
+    ]);
+    const rightFolioRot = flow([
+      [0, 0],
+      [480, -8],
+      [1160, -14],
+      [1740, 10],
+      [2100, -5],
+      [2240, 2.0],
+      [2640, 0],
+      [DURATION, 0],
+    ]);
+    const rightFolioRoll = (ms) =>
+      1 - 0.24 * loopBeat(ms, { at: 720, out: 620, hold: 360, back: 480, amp: 1, easeOut: "cinematic", easeBack: "soft" });
 
-    ctx.track(
-      "pan-left",
+    move(ctx, "folio-right-lines", {
+      x: rightFolioX,
+      y: rightFolioLift,
+      rotate: rightFolioRot,
+      scaleY: rightFolioRoll,
+    });
+
+    // Billow the upper right paper sheet contour inside pan-right strictly between the chains (x: 882..1108, y: 590..654)
+    // so chains and brass bowl stay 100% rigid while the paper stack visibly lifts & flattens on impact!
+    const sheetFlutter = (ms) =>
+      loopBeat(ms, { at: 60, out: 980, hold: 740, back: 420, amp: 1, easeOut: "soft", easeBack: "soft" });
+    bend(stage, ctx, "pan-right", [
       {
-        x: (ms) => hookOffset(HOOK_L, beamRot(ms))[0],
-        y: (ms) => hookOffset(HOOK_L, beamRot(ms))[1],
-        rotate: panLeftSway,
+        amount: sheetFlutter,
+        shape: (x, y) => {
+          const horiz = Math.sin(Math.PI * clamp01((x - 880) / 225));
+          const vert = clamp01((656 - y) / 56) * clamp01((y - 585) / 20);
+          const w = horiz * vert;
+          return w > 0 ? [w * -12, w * -34] : [0, 0];
+        },
       },
-      DURATION
-    );
+    ]);
 
-    ctx.track(
-      "pan-right",
-      {
-        x: (ms) => hookOffset(HOOK_R, beamRot(ms))[0],
-        y: (ms) => hookOffset(HOOK_R, beamRot(ms))[1],
-        rotate: panRightSway,
-      },
-      DURATION
-    );
+    // Left folio hops lightly in reaction to the abrupt 2260 ms upward counterweight surge.
+    move(ctx, "folio-left-lines", {
+      y: sum(
+        (ms) => loopBeat(ms, { at: 1680, out: 280, hold: 120, back: 560, amp: -5.5, easeOut: "soft", easeBack: "cinematic" }),
+        (ms) => loopBeat(ms, { at: 2680, out: 340, hold: 140, back: 720, amp: -18, easeOut: "soft", easeBack: "cinematic" }),
+        (ms) => loopBeat(ms, { at: 3960, out: 260, hold: 80, back: 620, amp: -4.0, easeOut: "cinematic", easeBack: "cinematic" })
+      ),
+      rotate: sum(
+        (ms) => loopBeat(ms, { at: 2680, out: 340, hold: 140, back: 720, amp: 9.2, easeOut: "soft", easeBack: "cinematic" }),
+        (ms) => loopBeat(ms, { at: 3960, out: 260, hold: 80, back: 620, amp: -2.4, easeOut: "cinematic", easeBack: "cinematic" })
+      ),
+    });
 
-    // Lightweight paper folio lines inside each bowl:
-    // - Right folio stirs first in Act I (the aerodynamic cause before the brass moves),
-    //   then both folios answer pan turnarounds with restrained 2.5–4.5u paper lag.
-    ctx.track(
-      "folio-right-lines",
-      {
-        y: sum(
-          (ms) => loopBeat(ms, { at: 0, out: 520, hold: 240, back: 780, amp: -5.2, easeOut: "cinematic", easeBack: "cinematic" }),
-          (ms) => loopBeat(ms, { at: 2660, out: 340, hold: 120, back: 740, amp: -2.6, easeOut: "cinematic", easeBack: "cinematic" })
-        ),
-        rotate: sum(
-          (ms) => loopBeat(ms, { at: 0, out: 520, hold: 240, back: 780, amp: -2.6, easeOut: "cinematic", easeBack: "cinematic" }),
-          (ms) => loopBeat(ms, { at: 3250, out: 380, hold: 100, back: 820, amp: 1.4, easeOut: "cinematic", easeBack: "cinematic" })
-        ),
-      },
-      DURATION
-    );
-
-    ctx.track(
-      "folio-left-lines",
-      {
-        y: sum(
-          (ms) => loopBeat(ms, { at: 1780, out: 340, hold: 160, back: 720, amp: -3.0, easeOut: "soft", easeBack: "cinematic" }),
-          (ms) => loopBeat(ms, { at: 3980, out: 320, hold: 100, back: 740, amp: -1.4, easeOut: "cinematic", easeBack: "cinematic" })
-        ),
-        rotate: (ms) => loopBeat(ms, { at: 1780, out: 380, hold: 160, back: 780, amp: 1.8, easeOut: "soft", easeBack: "cinematic" }),
-      },
-      DURATION
-    );
+    // Grounded contact shadow under the heavy brass plinth + elevation-coupled pan shadows!
+    if (stage.svg?.ownerDocument) {
+      mountContactShadow(stage, ctx, {
+        at: [666, 974],
+        width: 345,
+        strokes: 2,
+        lift: () => 0.12,
+        travel: (ms) => beamRot(ms) * 0.45,
+        show: (ms) => loopEnvelope(ms, 180, BEAM_END_MS - 80, 260, 320) * 0.72,
+        duration: DURATION,
+      });
+      mountContactShadow(stage, ctx, {
+        at: [334, 836],
+        width: 215,
+        strokes: 2,
+        lift: (ms) => clamp01(0.45 - panLeftY(ms) / 145),
+        travel: (ms) => hookOffset(HOOK_L, beamRot(ms))[0] + panLeftSway(ms) * 2.2,
+        show: (ms) => loopEnvelope(ms, 180, BEAM_END_MS - 80, 260, 320) * 0.65,
+        duration: DURATION,
+      });
+      mountContactShadow(stage, ctx, {
+        at: [999, 836],
+        width: 215,
+        strokes: 2,
+        lift: (ms) => clamp01(0.45 - panRightY(ms) / 145),
+        travel: (ms) => hookOffset(HOOK_R, beamRot(ms))[0] + panRightSway(ms) * 2.2,
+        show: (ms) => loopEnvelope(ms, 180, BEAM_END_MS - 80, 260, 320) * 0.65,
+        duration: DURATION,
+      });
+    }
   },
 };

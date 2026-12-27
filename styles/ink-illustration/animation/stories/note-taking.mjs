@@ -1,39 +1,32 @@
-import {
-  EASES,
-  clamp01,
-  keys,
-  loopBeat,
-  loopEnvelope,
-  smoother,
-  spatialArc,
-} from "../../../../animation/engine/physics.mjs";
+import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { inkStroke, mountContactShadow, smear } from "../../../../animation/engine/cinema-fx.mjs";
+import { EASES, clamp01, loopBeat, loopEnvelope, loopPendulum, smoother, spatialArc, sum } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
-const DURATION = 4200;
+const DURATION = 4600;
 
-// 3-Act timeline milestones (0..4200 ms):
+// 3-Act timeline milestones (0..4600 ms):
 // - Act I (0..1240 ms):
-//     0..430 ms: pen floats off the page (+16u, -24u) and tips back toward its clip (+4.2 deg)
-//     430..1240 ms: high catching crescent above the page to left start [596, 725.2] (-5.8 deg)
-// - Act II (1240..2520 ms):
-//     1240..1360 ms: delicate touchdown & notepad cushion (+2.8u)
-//     1340..2480 ms: practiced 3-phase penCruise trace along the exact curved centerline of #4
-// - Act III (2480..4000 ms):
-//     2480..3080 ms: poised flourish lift beyond the right taper (+34u, -50u, +6.2 deg)
-//     2590..3880 ms: delayed upper sticky tab perk (38u along pad normal, -5.0 deg) & calm settle
-//     3020..3990 ms: curved C2 return to exact resting gap (0, 0, 0 deg); 3990..4200 ms serene hold
-const COCK_END_MS = 430;
+//     0..460 ms: pole-vault anticipation coil (+22u, -32u, +15.5 deg)
+//     460..1240 ms: high catching leap over the page with 3D barrel foreshortening to [596, 725.2]
+// - Act II (1240..2600 ms):
+//     1240..1580 ms: touchdown & nib snag — barrel pitches forward while point catches paper tooth
+//     1580..2560 ms: authoritative calligraphic flourish along UNDERLINE_CENTERLINE writing fresh wet inkStroke!
+// - Act III (2560..4420 ms):
+//     2560..3120 ms: poised flourish overshoot (+54u, -78u, +14 deg) + afterthought pause (3120..3480 ms)
+//     2660..4180 ms: lagging upper sticky tab perk (+52u along pad normal, -9.5 deg) & calm settle
+//     3460..4400 ms: smooth curved return to exact resting gap (0, 0, 0 deg)
+const COCK_END_MS = 460;
 const LAND_MS = 1240;
-const DRAW_START_MS = 1320;
-const DRAW_END_MS = 2480;
-const LIFT_END_MS = 3040;
-const RETURN_START_MS = 2960;
-const RETURN_END_MS = 3990;
+const DRAW_START_MS = 1580;
+const DRAW_END_MS = 2560;
+const LIFT_END_MS = 3120;
+const RETURN_START_MS = 3420;
+const RETURN_END_MS = 4400;
 
-// Exact integer resting rollerball nib apex
 const REST_TIP = [818, 667];
 
-// Exact measured centerline of island #4 (lower shorthand underline, x=595..809)
+// Measured centerline of island #4 (shorthand underline) extending cleanly to the resting nib apex
 const UNDERLINE_CENTERLINE = [
   [596.0, 725.2],
   [612.0, 720.8],
@@ -49,30 +42,27 @@ const UNDERLINE_CENTERLINE = [
   [772.0, 676.1],
   [788.0, 672.0],
   [804.0, 668.6],
-  [811.0, 666.8],
+  [819.0, 665.2],
 ];
 
 const START_PT = UNDERLINE_CENTERLINE[0];
 const END_PT = UNDERLINE_CENTERLINE[UNDERLINE_CENTERLINE.length - 1];
-const COCK_DX = 16;
-const COCK_DY = -24;
+const COCK_DX = 22;
+const COCK_DY = -32;
 const APPROACH_STEP_DX = START_PT[0] - REST_TIP[0] - COCK_DX;
 const APPROACH_STEP_DY = START_PT[1] - REST_TIP[1] - COCK_DY;
 
-const LIFT_TARGET_DX = 34;
-const LIFT_TARGET_DY = -50;
+const LIFT_TARGET_DX = 54;
+const LIFT_TARGET_DY = -78;
 const LIFT_STEP_DX = LIFT_TARGET_DX - (END_PT[0] - REST_TIP[0]);
 const LIFT_STEP_DY = LIFT_TARGET_DY - (END_PT[1] - REST_TIP[1]);
 
 const TAB_UPPER_PIVOT = [1037, 551];
-const TAB_PERK_DIST = 38;
+const TAB_PERK_DIST = 52;
 const TAB_NORMAL_X = 0.8846;
 const TAB_NORMAL_Y = -0.4664;
-const TAB_PERK_DEG = -5.0;
+const TAB_PERK_DEG = -9.5;
 
-// Midline interior silhouette of the clip-top rollerball pen (strictly inset inside the outer ink walls
-// of island #0, covering the hollow barrel, cap, clip, and nose cone). Keeps the pen 100% opaque in
-// both light and dark themes over the notepad rim continuation and bullet rows with 0.00% rest delta.
 const PEN_OCCLUDER = [
   [824, 654],
   [832, 622],
@@ -108,7 +98,7 @@ const PEN_OCCLUDER = [
   [827, 660],
 ];
 
-function buildPenCruise(a = 0.16, b = 0.24) {
+function buildPenCruise(a = 0.14, b = 0.24) {
   const V = 1 / (1 - 0.5 * (a + b));
   return (u) => {
     const v = clamp01(u);
@@ -145,7 +135,7 @@ function buildCenterlineSampler(waypoints) {
   };
 }
 
-const penCruise = buildPenCruise(0.16, 0.24);
+const penCruise = buildPenCruise(0.14, 0.24);
 const sampleUnderline = buildCenterlineSampler(UNDERLINE_CENTERLINE);
 
 export default {
@@ -156,13 +146,13 @@ export default {
   title: "Catch the thought",
   src: "artwork/note-taking-v1.svg",
   format: "compact",
-  rung: 1,
+  rung: 2,
   rungWhy:
-    "Rung 1 uses only the existing brush-pen artwork plus rest-hidden structural continuations: a notepad right-edge rim bridge concealed behind the pen's theme-neutral luminance occluder at rest, and two upper-tab root continuations tucked deeply behind a stationary notepad-rim slotClip. The visible shorthand stroke #4 stays solid across every loop while the clip-top rollerball lifts, arcs to its start, traces its curved centerline under pressure, flourishes off the taper, cues the lagging upper sticky tab, and settles cleanly home.",
+    "Drives the existing clip-top pen, steno notepad with local writing-pressure paper flex, and lagging upper index tab, plus a fresh tapered calligraphic wet-ink stroke drawn live behind the moving nib, a dynamic height-responsive nib contact shadow, and brief dry-brush speed lines.",
   means:
-    "A clip-top rollerball pen pauses poised beside a shorthand stroke, floats up and swings through a high catch-up arc to the stroke's entrance, reinforces the rising curve in one practiced pass while the sheet yields softly, then lifts in an elegant flourish that wakes the upper index tab before settling home.",
+    "A clip-top rollerball winds back like a pole-vaulter, leaps in a high arc to the left entrance of the shorthand line, catches briefly on the paper tooth, then breaks free in an authoritative calligraphic flourish laying down fresh wet ink while the upper tab perks in reply before settling home.",
   says:
-    "Clip-top pen floats up and arcs back over the page to catch the shorthand stroke's start, traces the rising curve with practiced speed as the sheet yields softly, lifts in a crisp flourish that perks the upper sticky tab, and settles cleanly back to rest.",
+    "Pen coils back and leaps in a high arc to the start of the line, snags briefly on the paper tooth, then sweeps free in a bold calligraphic flourish writing a fresh tapered ink stroke before lifting in afterthought as the upper tab perks.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -172,35 +162,35 @@ export default {
   beats: [
     {
       at: 0,
-      label: "Original pen tip poised just clear of shorthand stroke #4; notepad, five rings, bullets, and tabs unchanged.",
+      label: "Pen tip poised just clear of the shorthand stroke; spiral steno pad, bullets, and tabs at rest.",
     },
     {
-      at: 430,
-      label: "Gathering hesitation — the nib floats off the page while the clip end tilts back in anticipation.",
+      at: 460,
+      label: "Pole-vault coil — barrel winds back steeply toward its clip, loading energy before launch.",
     },
     {
-      at: 820,
-      label: "High catch-up crescent — the pen travels cleanly above the page clear of the bullets toward the stroke's left entrance.",
+      at: 860,
+      label: "High catch-up leap — pen arcs cleanly across the page, foreshortening slightly through perspective.",
     },
     {
-      at: 1240,
-      label: "Delicate touchdown — the tip meets the left end of #4, the top sheet cushions softly, and the barrel leans into writing pitch.",
+      at: 1420,
+      label: "Touchdown & snag — nib catches the tooth of the page while the barrel pitches forward in loaded tension.",
     },
     {
-      at: 2030,
-      label: "Practiced capture pass — the nib glides along the exact rising curve of #4, gathering speed through the middle before tapering.",
+      at: 2120,
+      label: "Calligraphic flourish — nib breaks free and sweeps across the page, laying down a fresh tapered ink mark.",
     },
     {
-      at: 2920,
-      label: "The flourish — the nib clears the paper with clip follow-through as the upper index tab perks outward on a calm paper lag.",
+      at: 3080,
+      label: "Afterthought & tab perk — pen hovers off the right taper deciding whether to add more as the upper tab springs out.",
     },
     {
-      at: 4200,
-      label: "Tip, clip, shorthand marks, spiral rings, and staggered index tabs restored exactly to rest.",
+      at: 4600,
+      label: "Wet ink retracts cleanly and tip, barrel, spiral rings, and staggered index tabs rest exactly at source.",
     },
   ],
   rig: {
-    basePivot: [0, 0],
+    basePivot: [640, 560],
     actors: [],
     cuts: [
       {
@@ -316,42 +306,70 @@ export default {
       polygon: PEN_OCCLUDER,
     });
 
-    // Subtle paper pressure cushion on the steno notepad during touchdown and writing contact.
-    const baseY = (ms) =>
-      loopBeat(ms, { at: 1210, out: 180, hold: 1020, back: 460, amp: 2.6, easeOut: "soft", easeBack: "cinematic" });
-    ctx.track("base", { y: baseY }, DURATION);
+    // Notepad experiences the weight of nib landing, snag pressure, and writing release!
+    const baseY = sum(
+      (ms) => loopBeat(ms, { at: 1200, out: 140, hold: 1180, back: 460, amp: 5.5, easeOut: "soft", easeBack: "cinematic" }),
+      (ms) => loopPendulum(ms, { peak: 2.2, period: 340, decay: 0.3, at: 2560, dur: 740 })
+    );
+    const baseRot = flow([
+      [0, 0],
+      [1220, 0],
+      [1480, -1.4],
+      [2460, 1.1],
+      [2920, -0.4],
+      [3480, 0],
+      [DURATION, 0],
+    ]);
+    move(ctx, "base", { y: baseY, rotate: baseRot });
 
-    // Act I-a (0..430 ms): Pen floats up and cocks gently back toward its clip (alive well before 8% = 336ms).
+    // Subtle localized top-sheet buckle around the writing zone (spiral rings y < 350 stay locked).
+    const pageBuckle = sum(
+      (ms) => loopBeat(ms, { at: 1240, out: 220, hold: 240, back: 260, amp: 9.0, easeOut: "soft", easeBack: "cinematic" }),
+      (ms) => loopBeat(ms, { at: 2460, out: 180, hold: 120, back: 560, amp: -7.5, easeOut: "soft", easeBack: "cinematic" })
+    );
+    bend(stage, ctx, "base", [
+      {
+        amount: pageBuckle,
+        shape: (x, y) => {
+          const right = clamp01((x - 560) / 420);
+          const low = clamp01((y - 540) / 380);
+          const w = right * low;
+          return w > 0 ? [-w * 0.45, w * 1.0] : [0, 0];
+        },
+      },
+    ]);
+
+    // Act I-a (0..460 ms): Pole-vault anticipation coil.
     const cockArc = spatialArc(COCK_DX, COCK_DY, {
-      bow: -6,
+      bow: -10,
       progress: (ms) => smoother(clamp01(ms / COCK_END_MS)),
       profile: "smooth",
     });
 
-    // Act I-b (430..1240 ms): High, flowing catch-up crescent above the blank lower page to START_PT.
+    // Act I-b (460..1240 ms): High asymmetric leap to the left start of the stroke.
     const approachArc = spatialArc(APPROACH_STEP_DX, APPROACH_STEP_DY, {
-      bow: 62,
+      bow: 96,
       progress: (ms) => smoother(clamp01((ms - COCK_END_MS) / (LAND_MS - COCK_END_MS))),
       profile: "smooth",
     });
 
-    // Act II (1320..2480 ms): Practiced 3-phase writing trace along the exact curved centerline of #4.
+    // Act II (1580..2560 ms): Authoritative calligraphic flourish along UNDERLINE_CENTERLINE.
     const writeProg = (ms) => {
       if (ms <= DRAW_START_MS) return 0;
       if (ms >= DRAW_END_MS) return 1;
       return penCruise((ms - DRAW_START_MS) / (DRAW_END_MS - DRAW_START_MS));
     };
 
-    // Act III-a (2480..3040 ms): Poised flourish lift beyond the right-hand taper.
+    // Act III-a (2560..3120 ms): Generous flourish lift beyond the taper.
     const liftArc = spatialArc(LIFT_STEP_DX, LIFT_STEP_DY, {
-      bow: 14,
+      bow: 24,
       progress: (ms) => EASES.soft(clamp01((ms - DRAW_END_MS) / (LIFT_END_MS - DRAW_END_MS))),
       profile: "smooth",
     });
 
-    // Act III-b (2960..3990 ms): Curved C2 settling glide back into the exact resting poise.
+    // Act III-b (3420..4400 ms): Afterthought pause ends, curved return to exact rest.
     const returnArc = spatialArc(-LIFT_TARGET_DX, -LIFT_TARGET_DY, {
-      bow: -10,
+      bow: -18,
       progress: (ms) => smoother(clamp01((ms - RETURN_START_MS) / (RETURN_END_MS - RETURN_START_MS))),
       profile: "smooth",
     });
@@ -368,52 +386,89 @@ export default {
       ];
     };
 
-    const penRot = keys(
-      [
-        [0, 0],
-        [430, 4.4],
-        [920, -2.8],
-        [1240, -5.8],
-        [1420, -4.6],
-        [2480, 2.4],
-        [3020, 6.4],
-        [3560, 1.8],
-        [RETURN_END_MS, 0],
-        [DURATION, 0],
-      ],
-      "cinematic"
-    );
+    // Barrel pitch: steep pole-vault windup (+15.5 deg), airborne pitch (-14.5 deg),
+    // snag forward tension (-14.5 -> -3.5 deg while nib stays stuck!), brisk writing lean,
+    // flourish overshoot (+14 deg), afterthought check (+11 deg), and crisp return.
+    const penRot = flow([
+      [0, 0],
+      [460, 15.5],
+      [880, -7.5],
+      [1240, -14.5],
+      [1560, -3.5],
+      [2540, 5.2],
+      [3080, 14.2],
+      [3440, 11.4],
+      [3980, 2.4],
+      [RETURN_END_MS, 0],
+      [DURATION, 0],
+    ]);
+
+    // Restrained 3D airborne roll foreshortening at the peak of the high catch-up arc.
+    const penScaleX = (ms) =>
+      1 - 0.1 * loopBeat(ms, { at: 460, out: 380, hold: 80, back: 360, amp: 1, easeOut: "cinematic", easeBack: "cinematic" });
 
     const penTracks = {
       x: (ms) => penLocalXY(ms)[0],
       y: (ms) => penLocalXY(ms)[1] + baseY(ms),
       rotate: penRot,
+      scaleX: penScaleX,
     };
 
-    ctx.track("pen", penTracks, DURATION);
-    if (occ?.mover) ctx.track(occ.mover, penTracks, DURATION);
+    move(ctx, "pen", penTracks);
+    if (occ?.mover) move(ctx, occ.mover, penTracks);
 
-    // Reveal the notepad right-edge rim bridge strictly while the pen is off rest (0 at t=0 & t=DURATION).
-    ctx.track(
-      "notepad-edge-bridge",
-      {
-        opacity: (ms) => loopEnvelope(ms, 20, RETURN_END_MS - 20, 110, 140),
-      },
-      DURATION
-    );
+    move(ctx, "notepad-edge-bridge", {
+      opacity: (ms) => loopEnvelope(ms, 20, RETURN_END_MS - 20, 110, 140),
+    });
 
-    // Lagged upper sticky tab: answers the writing pass 100 ms after stroke taper with a
-    // clean 38u outward perk along the pad normal and a calm paper settle home.
-    const tabPerk = (ms) =>
-      loopBeat(ms, { at: 2580, out: 340, hold: 180, back: 820, amp: 1, easeOut: "soft", easeBack: "cinematic" });
-    ctx.track(
-      "tab-upper",
-      {
-        x: (ms) => TAB_PERK_DIST * TAB_NORMAL_X * tabPerk(ms),
-        y: (ms) => TAB_PERK_DIST * TAB_NORMAL_Y * tabPerk(ms),
-        rotate: (ms) => TAB_PERK_DEG * tabPerk(ms),
-      },
-      DURATION
+    // Lagged upper index tab perks boldly 90 ms after the flourish and settles with paper bounce.
+    const tabPerk = sum(
+      (ms) => loopBeat(ms, { at: 2640, out: 280, hold: 200, back: 920, amp: 1, easeOut: "soft", easeBack: "cinematic" }),
+      (ms) => loopPendulum(ms, { peak: 0.14, period: 360, decay: 0.34, at: 2920, dur: 940 })
     );
+    move(ctx, "tab-upper", {
+      x: (ms) => TAB_PERK_DIST * TAB_NORMAL_X * tabPerk(ms),
+      y: (ms) => TAB_PERK_DIST * TAB_NORMAL_Y * tabPerk(ms),
+      rotate: (ms) => TAB_PERK_DEG * tabPerk(ms),
+    });
+
+    // Living calligraphic wet-ink stroke + height-coupled nib contact shadow + dry-brush speed lines!
+    if (stage.svg?.ownerDocument) {
+      inkStroke(stage, ctx, {
+        points: UNDERLINE_CENTERLINE,
+        widths: [4.5, 16.5, 19.0, 14.0, 5.0],
+        at: DRAW_START_MS,
+        dur: DRAW_END_MS - DRAW_START_MS,
+        hold: 920,
+        fadeAt: 3480,
+        fadeDur: 480,
+        settle: 180,
+        duration: DURATION,
+      });
+
+      mountContactShadow(stage, ctx, {
+        at: [REST_TIP[0], REST_TIP[1] + 18],
+        width: 74,
+        strokes: 2,
+        lift: (ms) => {
+          if (ms >= LAND_MS && ms <= DRAW_END_MS) return 0.08;
+          const dy = penLocalXY(ms)[1];
+          return clamp01(-dy / 85);
+        },
+        travel: (ms) => penLocalXY(ms)[0],
+        show: (ms) => loopEnvelope(ms, 80, RETURN_END_MS - 40, 220, 260) * 0.72,
+        duration: DURATION,
+      });
+
+      smear(stage, ctx, {
+        of: (ms) => [REST_TIP[0] + penLocalXY(ms)[0] + 95, REST_TIP[1] + penLocalXY(ms)[1] - 135],
+        at: 520,
+        dur: 2080,
+        bristles: 2,
+        threshold: 0.38,
+        colorOpacity: 0.68,
+        duration: DURATION,
+      });
+    }
   },
 };
