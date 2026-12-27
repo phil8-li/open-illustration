@@ -219,8 +219,8 @@ export declare const illustrationCatalog: {
         readonly id: "A25";
         readonly title: "A wheel came loose";
         readonly description: "A loose wheel stands beside a handcart with an exposed axle.";
-        readonly src: "/illustrations/load-error-v2.svg";
-        readonly rasterSrc: "/illustrations/load-error-v2.png";
+        readonly src: "/illustrations/load-error-v3.svg";
+        readonly rasterSrc: "/illustrations/load-error-v3.png";
         readonly width: 1448;
         readonly height: 1086;
     };
@@ -236,7 +236,7 @@ export declare const illustrationCatalog: {
     readonly empty: {
         readonly id: "A27";
         readonly title: "Room for the first thing";
-        readonly description: "An open hamper stands empty with its lid resting against the side.";
+        readonly description: "An open lidded pot stands empty with its lid resting against the side.";
         readonly src: "/illustrations/empty-v2.svg";
         readonly rasterSrc: "/illustrations/empty-v2.png";
         readonly width: 1448;
@@ -246,8 +246,8 @@ export declare const illustrationCatalog: {
         readonly id: "A28";
         readonly title: "A moment to wait";
         readonly description: "A simple sand timer with a falling sand drop above a small mound.";
-        readonly src: "/illustrations/loading-micro-v2.svg";
-        readonly rasterSrc: "/illustrations/loading-micro-v2.png";
+        readonly src: "/illustrations/loading-micro-v3.svg";
+        readonly rasterSrc: "/illustrations/loading-micro-v3.png";
         readonly width: 1448;
         readonly height: 1086;
     };
@@ -255,8 +255,8 @@ export declare const illustrationCatalog: {
         readonly id: "A29";
         readonly title: "One wheel off";
         readonly description: "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.";
-        readonly src: "/illustrations/load-error-micro-v2.svg";
-        readonly rasterSrc: "/illustrations/load-error-micro-v2.png";
+        readonly src: "/illustrations/load-error-micro-v3.svg";
+        readonly rasterSrc: "/illustrations/load-error-micro-v3.png";
         readonly width: 1448;
         readonly height: 1086;
     };
@@ -482,8 +482,8 @@ export declare function illustrationAsset(name: IllustrationRef): {
     readonly id: "A25";
     readonly title: "A wheel came loose";
     readonly description: "A loose wheel stands beside a handcart with an exposed axle.";
-    readonly src: "/illustrations/load-error-v2.svg";
-    readonly rasterSrc: "/illustrations/load-error-v2.png";
+    readonly src: "/illustrations/load-error-v3.svg";
+    readonly rasterSrc: "/illustrations/load-error-v3.png";
     readonly width: 1448;
     readonly height: 1086;
 } | {
@@ -497,7 +497,7 @@ export declare function illustrationAsset(name: IllustrationRef): {
 } | {
     readonly id: "A27";
     readonly title: "Room for the first thing";
-    readonly description: "An open hamper stands empty with its lid resting against the side.";
+    readonly description: "An open lidded pot stands empty with its lid resting against the side.";
     readonly src: "/illustrations/empty-v2.svg";
     readonly rasterSrc: "/illustrations/empty-v2.png";
     readonly width: 1448;
@@ -506,16 +506,16 @@ export declare function illustrationAsset(name: IllustrationRef): {
     readonly id: "A28";
     readonly title: "A moment to wait";
     readonly description: "A simple sand timer with a falling sand drop above a small mound.";
-    readonly src: "/illustrations/loading-micro-v2.svg";
-    readonly rasterSrc: "/illustrations/loading-micro-v2.png";
+    readonly src: "/illustrations/loading-micro-v3.svg";
+    readonly rasterSrc: "/illustrations/loading-micro-v3.png";
     readonly width: 1448;
     readonly height: 1086;
 } | {
     readonly id: "A29";
     readonly title: "One wheel off";
     readonly description: "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.";
-    readonly src: "/illustrations/load-error-micro-v2.svg";
-    readonly rasterSrc: "/illustrations/load-error-micro-v2.png";
+    readonly src: "/illustrations/load-error-micro-v3.svg";
+    readonly rasterSrc: "/illustrations/load-error-micro-v3.png";
     readonly width: 1448;
     readonly height: 1086;
 } | {

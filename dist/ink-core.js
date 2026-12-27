@@ -219,8 +219,8 @@ export const illustrationCatalog = {
         "id": "A25",
         "title": "A wheel came loose",
         "description": "A loose wheel stands beside a handcart with an exposed axle.",
-        "src": "/illustrations/load-error-v2.svg",
-        "rasterSrc": "/illustrations/load-error-v2.png",
+        "src": "/illustrations/load-error-v3.svg",
+        "rasterSrc": "/illustrations/load-error-v3.png",
         "width": 1448,
         "height": 1086
     },
@@ -236,7 +236,7 @@ export const illustrationCatalog = {
     "empty": {
         "id": "A27",
         "title": "Room for the first thing",
-        "description": "An open hamper stands empty with its lid resting against the side.",
+        "description": "An open lidded pot stands empty with its lid resting against the side.",
         "src": "/illustrations/empty-v2.svg",
         "rasterSrc": "/illustrations/empty-v2.png",
         "width": 1448,
@@ -246,8 +246,8 @@ export const illustrationCatalog = {
         "id": "A28",
         "title": "A moment to wait",
         "description": "A simple sand timer with a falling sand drop above a small mound.",
-        "src": "/illustrations/loading-micro-v2.svg",
-        "rasterSrc": "/illustrations/loading-micro-v2.png",
+        "src": "/illustrations/loading-micro-v3.svg",
+        "rasterSrc": "/illustrations/loading-micro-v3.png",
         "width": 1448,
         "height": 1086
     },
@@ -255,8 +255,8 @@ export const illustrationCatalog = {
         "id": "A29",
         "title": "One wheel off",
         "description": "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.",
-        "src": "/illustrations/load-error-micro-v2.svg",
-        "rasterSrc": "/illustrations/load-error-micro-v2.png",
+        "src": "/illustrations/load-error-micro-v3.svg",
+        "rasterSrc": "/illustrations/load-error-micro-v3.png",
         "width": 1448,
         "height": 1086
     },

@@ -109,7 +109,7 @@ export default {
   name: "load-error",
   id: "A25",
   title: "A wheel came loose",
-  src: "artwork/load-error-v2.svg",
+  src: "artwork/load-error-v3.svg",
   format: "compact",
   rung: 1,
   rungWhy: "Rung 1 rolls, hops and leans the drawn loose wheel while its face details turn in perspective, and pitches the drawn cart about its attached hub.",

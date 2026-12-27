@@ -121,7 +121,7 @@ export default {
   name: "loading-micro",
   id: "A28",
   title: "A moment to wait",
-  src: "artwork/loading-micro-v2.svg",
+  src: "artwork/loading-micro-v3.svg",
   format: "micro-spot",
   rung: 1,
   rungWhy: "Rung 1 rocks the drawn timer and reuses its one drawn drop for every fall, so the tiny size keeps open white gaps.",

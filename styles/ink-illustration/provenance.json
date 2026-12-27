@@ -334,17 +334,17 @@
     },
     "load-error": {
       "version": 2,
-      "sha256": "8d7a8b65c5c8a0d476ffcf75288ca7f8a8755488259181e7141a2f7c335d210c",
+      "sha256": "a5e6f96b41f8fc216c0ac1c75790b14bde977c57f19b5280ee61c35545d8959a",
       "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
       "referenceNames": [
         "artifacts",
         "sign-in",
         "welcome"
       ],
-      "rasterSource": "artwork/load-error-v2.png",
-      "rasterSha256": "3c0d8a98e706a3d045db543a5f777777176a3a7161fdd9f882903ea0731e6140",
-      "review": "2026-12-26: Redrawn in bold organic fude brush ink as a chunky three-quarter handcart tilted on one wheel beside an exposed axle stub and a cleanly separated loose wheel with two impact marks. Eliminates wireframe rail cages and mechanical spokes; verified across light and dark polarity.",
-      "svg": "artwork/load-error-v2.svg"
+      "rasterSource": "artwork/load-error-v3.png",
+      "rasterSha256": "9470294b0e942fbd8bee3ca808d5d24c9c19b6e1aaf442bc448a5769d39e928d",
+      "review": "2026-12-27: Optically rebalanced v3 fude-ink wheelbarrow sagging visibly onto its bare axle, with bold brush-toothed black rubber tires, loaded tub contour, grounded contact strokes, and directional wobble marks matching the core Ink Illustration weight.",
+      "svg": "artwork/load-error-v3.svg"
     },
     "offline": {
       "version": 2,
@@ -371,34 +371,34 @@
       ],
       "rasterSource": "artwork/empty-v2.png",
       "rasterSha256": "9e723ba24360b780e27f70c9a359904cced50ebc55398920a3630c5a12f67cb0",
-      "review": "2026-12-26: Redrawn in chunky hand-drawn fude ink as an open inviting hamper with clean side handles, generous hollow white mouth, leaning independent lid separated by a clear air gap, and three emphasis strokes. Eliminates concentric product-catalog rims; verified across light and dark polarity.",
+      "review": "2026-12-27: Chunky hand-drawn fude-ink open lidded pot with clean side handles, generous hollow white interior, leaning independent lid separated by a clear air gap, and three emphasis strokes. Verified across light and dark polarity.",
       "svg": "artwork/empty-v2.svg"
     },
     "loading-micro": {
       "version": 2,
-      "sha256": "5bd5dbed35092f1efa1341633564d9fa4f44ccb2d4d93adc78574f4e7ab3da46",
+      "sha256": "8e4d6252fd48a4c77111f9161cd933bc58e63ccb87cd7c80f9acf11d4700d1fa",
       "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
       "referenceNames": [
         "add-note-micro",
         "first-project-micro"
       ],
-      "rasterSource": "artwork/loading-micro-v2.png",
-      "rasterSha256": "3205f75c61f55401d74c85a0d8961989f5257e1fe9e40dc95df76510d9b45d18",
-      "review": "2026-12-26: Dedicated 64x48 micro-spot redrawn to match add-note-micro and first-project-micro brush weight, organic tilt, bold caps, open glass waist, falling droplet, and compact ticks. Replaces sterile monoline icon geometry; verified at actual 64x48 px in light and dark polarity.",
-      "svg": "artwork/loading-micro-v2.svg"
+      "rasterSource": "artwork/loading-micro-v3.png",
+      "rasterSha256": "19d106418dba46322dd4c6dfa2a97781718a6b045bf718391260778c227c1c21",
+      "review": "2026-12-27: Optically rebalanced v3 frameless micro-spot hourglass with open outlined wooden disc caps, airy 6.6% canvas ink density matching A20 add-note-micro, pinched waist, single falling ink droplet, and clean settled sand mound.",
+      "svg": "artwork/loading-micro-v3.svg"
     },
     "load-error-micro": {
       "version": 2,
-      "sha256": "3e7026b0ec0a843e0a4e7813e2bdee07e55ef1647a46eac4c6d1302fa75eefff",
+      "sha256": "eb4c38239c71370dfd85cfed02fe4d0d15d83a6a364644c7ed44cb108cb329cb",
       "source": "AI-generated organic fude-ink master; vector contours traced with Potrace 2.1.8",
       "referenceNames": [
         "add-note-micro",
         "first-project-micro"
       ],
-      "rasterSource": "artwork/load-error-micro-v2.png",
-      "rasterSha256": "4f8f06dc97c9df3a763503ea6901e2ad4f3b76bd8b4f36524b2c0314b95a7008",
-      "review": "2026-12-26: Dedicated 64x48 micro-spot redrawn to match add-note-micro brush authority: chunky tilted open basin, solid black wheels with crisp white hubs, short axle stub, clear separation gap to the detached wheel, and two impact marks. Verified at actual 64x48 px in light and dark polarity.",
-      "svg": "artwork/load-error-micro-v2.svg"
+      "rasterSource": "artwork/load-error-micro-v3.png",
+      "rasterSha256": "770d5465fba97d85c82081f7f5d97abb09f68cb86a0e6da2e69aa71f9d68ac5b",
+      "review": "2026-12-27: Optically rebalanced v3 micro-spot wheelbarrow distilled directly from load-error-v3: bold solid-black detached focal tire, clean open-outlined rear wheel, sagging axle, and airy 5.7% canvas ink density for crisp 64x48 legibility.",
+      "svg": "artwork/load-error-micro-v3.svg"
     },
     "offline-micro": {
       "version": 2,

@@ -109,7 +109,7 @@ export default {
   name: "load-error-micro",
   id: "A29",
   title: "One wheel off",
-  src: "artwork/load-error-micro-v2.svg",
+  src: "artwork/load-error-micro-v3.svg",
   format: "micro-spot",
   rung: 1,
   rungWhy: "Rung 1 scoots, hops and wobbles the drawn loose wheel with its highlights turning in perspective, and rocks the drawn cart about its attached hub.",
