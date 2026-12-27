@@ -228,11 +228,11 @@ export default {
   format: "canvas",
   rung: 2,
   rungWhy:
-    "The two drawn people, one page and one notebook play the whole exchange, with speech bubbles that only follow whose turn it is. The one addition is a pair of floor strokes under the nearest foot of each person, which take the weight as they lean. They are gone at both ends of the loop.",
+    "The two drawn people, one page and one notebook play the whole exchange, with speech bubbles that lift a little for whoever has the turn. The one addition is a pair of floor strokes under the nearest foot of each person, which show the weight as they lean. They are gone at both ends of the loop.",
   means:
-    "A presenter takes a breath and sweeps along two lines of a page. The colleague listens with her chin on her fist, glances at the notebook and finds the answer first. She lets go of her chin, leans in and taps the page in the middle of the next gesture. The presenter stops with the finger in the air while the page still flaps, then leans over the table to look, and nods. Both ease back, and the chin returns to the fist.",
+    "A presenter explains one line of a page while a colleague listens with her chin on her fist. The presenter stops. She looks down at the notebook, leans in a little and lays her hand on the answer. The presenter looks at it and gives one small nod. The presenter eases back first, and she follows.",
   says:
-    "The presenter explains two lines, the colleague finds the answer in the notebook and taps it in mid-sentence, and one look and a small nod settle it.",
+    "The presenter explains a line of the page and stops; the colleague looks at the notebook and touches the answer once, and one small nod settles it.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -240,14 +240,15 @@ export default {
   reducedMotion:
     "Static SVG fallback with no transforms; both people, the page, the speech bubbles, the notebook and the worktable stay legible with motion off.",
   beats: [
-    { at: 0, label: "The presenter is in full flow; the colleague listens with her chin on her fist" },
-    { at: 560, label: "A breath in, a lean forward, and the finger runs along the first line, then the next" },
-    { at: 1540, label: "Her eyes drop to the notebook. Hang on..." },
-    { at: 1760, label: "She lets go of her chin and leans in, just as the finger goes up for one more point" },
-    { at: 2040, label: "Tap! Right here. The presenter stops in mid-gesture while the page still flaps" },
-    { at: 2440, label: "The presenter leans over the table to look, and she looks up to check" },
-    { at: 3160, label: "A blink, a small nod, and another: she is right" },
-    { at: 3700, label: "Both ease back, and her chin finds her fist again" },
+    { at: 0, label: "The presenter looks at the page; the colleague listens with her chin on her fist" },
+    { at: 420, label: "The presenter leans in and runs one finger along a line, while she keeps still" },
+    { at: 1420, label: "The presenter stops" },
+    { at: 1560, label: "Her eyes drop to the notebook, and her head and back follow" },
+    { at: 2080, label: "She lays her hand on the answer, once, while the presenter waits" },
+    { at: 2560, label: "The presenter looks at the answer" },
+    { at: 3000, label: "One small nod" },
+    { at: 3400, label: "The presenter eases back, and she follows a moment later" },
+    { at: 4580, label: "Quiet again, both in their first pose" },
   ],
   rig: {
     actors: [
@@ -746,7 +747,7 @@ export default {
         layer: "front",
       },
       {
-        // The free hand on the notebook, which turns at the wrist to tap the page.
+        // The free hand on the notebook, which turns at the wrist to touch the page.
         name: "colleague-hand",
         fromIsland: 0,
         polygon: [
@@ -793,7 +794,7 @@ export default {
         layer: "front",
       },
       {
-        // The head without the fist, which holds the chin at rest and lets it go for the interruption.
+        // The head without the fist that holds the chin.
         name: "colleague-head",
         fromIsland: 0,
         parent: "colleague-chest",
@@ -810,7 +811,7 @@ export default {
         layer: "front",
       },
       {
-        // The bun is pinned to the head at one edge and settles after every nod.
+        // The bun is pinned to the head at one edge and settles a little after the head.
         name: "colleague-bun",
         fromIsland: 0,
         maskOutFromBase: false,
@@ -885,12 +886,12 @@ export default {
     const still = [[0, 0], {}];
 
     // -------------------------------------------------------------------------
-    // Presenter: a breath, a confident sweep, a gesture that never lands, a look over the table, and a small nod.
+    // Presenter: explains one line, stops and waits, looks at the answer, and nods once.
     // -------------------------------------------------------------------------
-    const standX = flow([[0, 0], [520, -11], [1080, 11], [1700, 15], [1960, 3], [2420, 4], [2880, 27], [3420, 26], [4040, -5], [4680, 0]]);
-    const standY = flow([[0, 0], [520, 2], [1080, 3], [1700, 5], [1960, -3], [2420, -2], [2880, 12], [3420, 11], [4040, 1], [4680, 0]]);
-    const knee = flow([[0, 0], [520, 4], [1080, 5], [1960, -2], [2420, -2], [2880, 15], [3420, 13], [4040, 1], [4680, 0]]);
-    const explain = flow([[0, 0], [520, -5.5], [1080, 7], [1700, 9.5], [1960, -1], [2420, -0.5], [2880, 16], [3420, 14.5], [4040, -3.5], [4720, 0]]);
+    const standX = flow([[0, 0], [420, 0], [1100, 8], [2620, 8], [3080, 13], [3440, 13], [4360, 0], [DURATION, 0]]);
+    const standY = flow([[0, 0], [420, 0], [1100, 2], [2620, 2], [3080, 5], [3440, 5], [4360, 0], [DURATION, 0]]);
+    const knee = flow([[0, 0], [420, 0], [1100, 3], [2620, 3], [3080, 6], [3440, 6], [4360, 0], [DURATION, 0]]);
+    const explain = flow([[0, 0], [500, 0], [1160, 4], [2640, 4], [3100, 7], [3420, 7], [4380, 0], [DURATION, 0]]);
     const legs = (y) => Math.max(0, Math.min(1, (843 - y) / 288));
     const stride = [
       { amount: standX, shape: (_x, y) => [legs(y), 0] },
@@ -902,30 +903,27 @@ export default {
     move(ctx, "presenter-torso", stand);
     move(ctx, "presenter-chest", chest);
 
-    const nod = flow([[0, 0], [520, -8], [1080, 4], [1640, 6], [1940, -7], [2300, -7], [2480, 7], [2900, 5], [3080, 4], [3240, 17], [3400, 3], [3560, 11], [3760, -2], [4200, -4], [4820, 0]]);
+    const nod = flow([[0, 0], [340, 0], [860, 3], [1440, 3], [1780, 0], [2600, 0], [2960, 3], [3180, 8], [3420, 3], [4300, 0], [DURATION, 0]]);
     move(ctx, "presenter-head", { rotate: nod });
-    eyeDart(ctx, stage.frames?.get?.("presenter-eye")?.inner.firstChild ?? null, [[260, 7, -2], [860, 4, 7], [1420, 6, 9], [1800, 8, -3], [2200, 9, 0], [2330, 9, 9], [3060, 8, -2], [3620, 6, 5], [4300, 0, 0]]);
-    blink(ctx, "presenter-eye", [420, 2420, 3180, 4120]);
-    // The ticks belong to the voice: they open with the sentence, and stay clear of the page when the head goes down.
-    move(ctx, "presenter-ticks", {
-      x: flow([[0, 0], [700, 0], [1100, -8], [1900, -4], [2300, 0], [2880, -34], [3440, -34], [4000, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [700, 0], [1100, -12], [1900, -14], [2300, 0], [2880, -46], [3440, -50], [4000, 0], [DURATION, 0]]),
-    });
+    // The neck stays in the collar.
+    const collar = carried(PRESENTER_NECK, { rotate: (ms) => -nod(ms) }, (_x, y) => smooth((y - 308) / 26));
+    eyeDart(ctx, stage.frames?.get?.("presenter-eye")?.inner.firstChild ?? null, [[240, 5, 7], [1440, 8, 0], [2560, 8, 8], [3480, 0, 0]]);
+    blink(ctx, "presenter-eye", [1400, 3460]);
 
-    // The page is held in one hand and is as light as paper: it flaps on when the hand stops.
+    // The page is held in one hand. It comes up a little to be read, and goes down out of the way of the look.
     const page = {
-      x: flow([[0, 0], [540, -5], [1120, 6], [1700, 8], [1980, -2], [2500, -1], [2900, -10], [3420, -9], [4080, -3], [4700, 0]]),
-      y: flow([[0, 0], [540, 5], [1080, -13], [1700, -9], [1980, -18], [2500, -15], [2900, 4], [3420, 4], [4080, 3], [4700, 0]]),
-      rotate: flow([[0, 0], [540, 6], [1080, -8], [1700, -7], [1980, -11], [2500, -9], [2900, -13], [3420, -12], [4120, 3], [4760, 0]]),
+      x: flow([[0, 0], [480, 0], [1120, 3], [2620, 3], [3100, -4], [3420, -4], [4300, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [480, 0], [1120, -5], [2620, -5], [3100, 4], [3420, 4], [4300, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [480, 0], [1120, -4], [2620, -4], [3100, -7], [3420, -7], [4300, 0], [DURATION, 0]]),
     };
     move(ctx, "presenter-gesture", page);
-    const [flap] = followChain((ms) => page.rotate(ms) + explain(ms), { joints: 1, lag: 40, freq: 2.7, zeta: 0.24, duration: DURATION });
-    const paper = [{ amount: flap, shape: (x, y) => { const far = smooth((Math.hypot(x - 478, y - 452) - 40) / 150); return [-0.5 * far, 1.5 * far]; } }];
+    const [flap] = followChain((ms) => page.rotate(ms) + explain(ms), { joints: 1, lag: 40, freq: 2.4, zeta: 0.75, duration: DURATION });
+    const paper = [{ amount: flap, shape: (x, y) => { const far = smooth((Math.hypot(x - 478, y - 452) - 40) / 150); return [-0.25 * far, 0.7 * far]; } }];
 
-    // The fingertip in the page: back, along one line, along the next, up for a third point, and then it hangs there.
+    // The fingertip in the page: once along a line. Then it stays there until the way back.
     const tip = {
-      x: flow([[0, 0], [540, -15], [960, 6], [1260, 24], [1440, 4], [1720, 24], [1960, -14], [2420, -14], [2900, -4], [3420, -6], [4060, -10], [4760, 0]]),
-      y: flow([[0, 0], [540, 6], [960, -4], [1260, 0], [1440, 21], [1720, 24], [1960, -34], [2160, -30], [2420, -29], [2900, 26], [3420, 24], [4060, 8], [4760, 0]]),
+      x: flow([[0, 0], [520, 0], [860, -7], [1400, 14], [3380, 14], [4240, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [520, 0], [860, 2], [1400, 6], [3380, 6], [4240, 0], [DURATION, 0]]),
     };
     const pointingAt = once((ms) => {
       const [x, y] = xformPt([POINTING_TIP[0] + tip.x(ms), POINTING_TIP[1] + tip.y(ms)], PRESENTER_CUFF, page.x(ms), page.y(ms), page.rotate(ms));
@@ -938,11 +936,11 @@ export default {
     move(ctx, "presenter-hand", pointing);
 
     // -------------------------------------------------------------------------
-    // Colleague: she listens, finds it, lets go of her chin, and taps the notebook in the middle of his sentence.
+    // Colleague: she keeps still to listen. Then she finds the answer, leans in on her elbow and lays her hand on it.
     // -------------------------------------------------------------------------
-    const leanX = flow([[0, 0], [760, 4], [1460, 1], [1800, 9], [2060, -24], [2640, -21], [3300, -17], [3960, 6], [4680, 0]]);
-    const leanY = flow([[0, 0], [760, 3], [1460, 0], [1800, -4], [2060, 6], [2640, 5], [3300, 3], [3960, 0], [4680, 0]]);
-    const bow = flow([[0, 0], [760, 1.5], [1460, -0.5], [1800, 6], [2060, -11], [2640, -9.5], [3300, -8], [3960, 3], [4680, 0]]);
+    const leanX = flow([[0, 0], [1760, 0], [2360, -12], [3640, -12], [4560, 0], [DURATION, 0]]);
+    const leanY = flow([[0, 0], [1760, 0], [2360, 4], [3640, 4], [4560, 0], [DURATION, 0]]);
+    const bow = flow([[0, 0], [1820, 0], [2420, -5], [3620, -5], [4580, 0], [DURATION, 0]]);
     const her = { x: leanX, y: leanY, rotate: bow };
     const herLegs = (y) => Math.max(0, Math.min(1, (838 - y) / 270));
     const step = [
@@ -951,11 +949,11 @@ export default {
     ];
     move(ctx, "colleague-chest", her);
 
-    // The free hand stands on the notebook: lifted with the thought, one hard tap, and a softer one for good measure.
+    // The free hand slides up on its fingertips and comes down on the answer once.
     const hand = {
-      x: flow([[0, 0], [1640, 0], [1900, 2], [2060, -17], [3300, -17], [3900, 3], [4500, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [1640, 0], [1920, -15], [2060, 1], [2120, -4], [2200, 0], [2600, 0], [2700, -8], [2790, 1], [2900, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [1640, 0], [1930, 27], [2060, -5], [2130, 8], [2220, -1], [2600, 0], [2700, 14], [2790, -4], [2880, 0], [3300, 0], [3900, 5], [4500, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [1960, 0], [2460, -17], [3600, -17], [4400, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [1960, 0], [2220, -9], [2480, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [1960, 0], [2200, 8], [2520, 0], [DURATION, 0]]),
     };
     move(ctx, "colleague-hand", hand);
     const planted = (x, y) => smooth((1150 - x) / 30) * smooth((y - 520) / 45);
@@ -967,43 +965,36 @@ export default {
     ];
 
     // Her head finds the answer before her body does.
-    const gaze = flow([[0, 0], [700, -3], [1240, -1], [1460, -6], [1600, -6], [1800, 9], [2060, -7], [2380, -7], [2560, 12], [3060, 12], [3320, -3], [3500, 9], [3800, 1], [4200, -2], [4760, 0]]);
+    const gaze = flow([[0, 0], [1620, 0], [2080, -7], [2860, -7], [3260, -2], [3640, -2], [4560, 0], [DURATION, 0]]);
     move(ctx, "colleague-head", { rotate: gaze });
     const inRoom = (ms) => gaze(ms) + bow(ms);
-    const [bun, , ] = followChain(inRoom, { joints: 1, lag: 50, freq: 2.6, zeta: 0.32, duration: DURATION });
-    const [tail, tailEnd] = followChain(inRoom, { joints: 2, lag: 60, freq: 1.9, zeta: 0.34, duration: DURATION });
-    move(ctx, "colleague-bun", { rotate: (ms) => 0.6 * bun(ms) });
-    move(ctx, "colleague-tail", { rotate: (ms) => 0.6 * tail(ms) + 0.35 * tailEnd(ms) });
-    eyeDart(ctx, stage.frames?.get?.("colleague-eye")?.inner.firstChild ?? null, [[300, -6, 2], [1180, -2, 9], [1560, -7, 0], [1700, -3, 9], [2380, -8, -3], [3120, -5, 7], [3420, -7, -2], [4060, 0, 0]]);
-    blink(ctx, "colleague-eye", [900, 1720, 3240, 4300]);
-    move(ctx, "colleague-ticks", { x: flow([[0, 0], [1660, 0], [1840, -14], [2200, -14], [3000, 0], [DURATION, 0]]), y: flow([[0, 0], [1660, 0], [1840, -16], [2200, -16], [3000, 0], [DURATION, 0]]) });
+    // Her hair arrives a little late.
+    const [bun] = followChain(inRoom, { joints: 1, lag: 50, freq: 2.4, zeta: 0.75, duration: DURATION });
+    const [tail] = followChain(inRoom, { joints: 1, lag: 60, freq: 1.8, zeta: 0.75, duration: DURATION });
+    move(ctx, "colleague-bun", { rotate: (ms) => 0.15 * bun(ms) });
+    move(ctx, "colleague-tail", { rotate: (ms) => 0.15 * tail(ms) });
+    eyeDart(ctx, stage.frames?.get?.("colleague-eye")?.inner.firstChild ?? null, [[260, -6, 1], [1560, -3, 8], [2800, -7, 0], [3680, 0, 0]]);
+    blink(ctx, "colleague-eye", [1520, 3660]);
 
-    // The fist holds the chin, drops flat on the table when she goes for the notebook, and comes back under the chin.
-    const free = flow([[0, 0], [1700, 0], [1980, 1], [3420, 1], [4160, 0], [DURATION, 0]]);
+    // The elbow stands on the table, and the fist goes along with the chin that rests on it.
     const chin = once((ms) => {
       const inChest = rotatePt(COLLEAGUE_CHIN, COLLEAGUE_NECK, gaze(ms));
       return xformPt(inChest, COLLEAGUE_SPINE, leanX(ms), leanY(ms), bow(ms));
     });
-    const held = (k) => (ms) => (1 - free(ms)) * (chin(ms)[k] - COLLEAGUE_CHIN[k]);
-    const upright = (y) => smooth((548 - y) / 105);
-    const support = [
-      ...carried(COLLEAGUE_CHIN, { x: held(0), y: held(1), rotate: (ms) => 0.5 * (1 - free(ms)) * inRoom(ms) }, (_x, y) => upright(y)),
-      ...carried(COLLEAGUE_ELBOW, { rotate: (ms) => -56 * free(ms) }, (_x, y) => upright(y)),
-    ];
+    const held = (k) => (ms) => chin(ms)[k] - COLLEAGUE_CHIN[k];
+    const support = carried(COLLEAGUE_CHIN, { x: held(0), y: held(1), rotate: (ms) => 0.5 * inRoom(ms) }, (_x, y) => smooth((548 - y) / 150));
 
-    move(ctx, "chest-front", { opacity: (ms) => smooth(free(ms) * 12 - 0.4) });
+    move(ctx, "chest-front", { opacity: (ms) => smooth(-leanX(ms) / 3) });
 
     // -------------------------------------------------------------------------
-    // The bubbles follow the actors: his grows with the explanation, stops, and gives way to hers.
+    // Whoever has the turn has the bubble that is a little higher.
     // -------------------------------------------------------------------------
-    const his = flow([[0, 0], [620, 0], [1100, 0.6], [1900, 1], [2060, 0.9], [2300, -0.15], [3300, -0.1], [4000, 0.1], [4600, 0]]);
-    const hers = flow([[0, 0], [1900, 0], [2010, -0.25], [2160, 1.2], [2300, 0.85], [2420, 1], [3300, 0.8], [4100, -0.08], [4600, 0]]);
-    const leftBubble = { x: (ms) => -8 * his(ms), y: (ms) => -22 * his(ms), rotate: (ms) => -3.5 * his(ms), scaleX: (ms) => 1 + 0.08 * his(ms), scaleY: (ms) => 1 + 0.05 * his(ms) };
+    const leftBubble = { y: flow([[0, 0], [440, 0], [960, -6], [1460, -6], [1980, 0], [DURATION, 0]]) };
     move(ctx, "bubble-left", leftBubble);
-    move(ctx, "bubble-right", { x: (ms) => 14 * hers(ms), y: (ms) => -26 * hers(ms), rotate: (ms) => 5 * hers(ms), scaleX: (ms) => 1 + 0.1 * hers(ms), scaleY: (ms) => 1 + 0.1 * hers(ms) });
+    move(ctx, "bubble-right", { y: flow([[0, 0], [2080, 0], [2600, -6], [3400, -6], [4300, 0], [DURATION, 0]]) });
 
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [214, 920], width: 170, strokes: 2, travel: (ms) => 0.5 * standX(ms) });
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [1262, 948], width: 130, strokes: 2, travel: (ms) => 0.5 * leanX(ms) });
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [214, 920], width: 160, strokes: 2, travel: (ms) => 0.4 * standX(ms), show: (ms) => standX(ms) / 13 });
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [1262, 948], width: 120, strokes: 2, travel: (ms) => 0.4 * leanX(ms), show: (ms) => -leanX(ms) / 12 });
 
     // -------------------------------------------------------------------------
     // What lies in front hides what lies behind.
@@ -1024,6 +1015,7 @@ export default {
     bend(stage, ctx, "presenter-lower", stride);
     bend(stage, ctx, "presenter-lower-shin", stride);
     bend(stage, ctx, "presenter-torso", carried(PRESENTER_SPINE, chest, (_x, y) => smooth((548 - y) / 62)));
+    bend(stage, ctx, "presenter-head", collar);
     bend(stage, ctx, "presenter-gesture", paper, copies(PAGE_OCCLUDER, front));
     bend(stage, ctx, "colleague-lower", step);
     bend(stage, ctx, "colleague-torso", sweater, [...copies(COLLEAGUE_SWEATER_OCCLUDER, front), stage.layers && ctx.extra("chest-front")]);
