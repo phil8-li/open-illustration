@@ -1,108 +1,18 @@
-const DURATION = 4100;
-// The leaning lid. Where it touches the hamper wall, both keep a copy of the shared stroke.
+import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { inkStroke, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
+
+const DURATION = 4600;
+// The leaning lid. Where it touches the pot wall, both keep a copy of the shared stroke.
 const LID = [[820, 492], [848, 474], [872, 440], [902, 404], [960, 384], [1090, 420], [1225, 560], [1300, 760], [1215, 935], [1080, 935], [955, 855], [890, 750], [868, 700], [848, 640], [830, 598], [820, 575]];
 const LID_ONLY = [[866, 424], [896, 396], [960, 384], [1090, 420], [1225, 560], [1300, 760], [1215, 935], [1080, 935], [955, 855], [885, 750], [848, 660], [798, 640], [798, 505], [842, 455]];
-// The hamper wall behind the lid: it shows when the lid rocks away.
+// The pot wall behind the lid: it shows when the lid rocks away.
 const WALL = "M 868 414 C 858 450, 834 476, 832 520 C 832 560, 832 590, 827 620 L 819 672";
 
-/** A smooth curve through `[ms, value]` keys: no jump in speed, no overshoot, at rest at both ends. */
-function flow(points) {
-  const slope = points.map(([t, v], i) => {
-    if (i === 0 || i === points.length - 1) return 0;
-    const before = (v - points[i - 1][1]) / (t - points[i - 1][0]);
-    const after = (points[i + 1][1] - v) / (points[i + 1][0] - t);
-    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
-  });
-  return (ms) => {
-    const i = points.findIndex(([t]) => t >= ms);
-    if (i <= 0) return i === 0 ? points[0][1] : points[points.length - 1][1];
-    const [t0, v0] = points[i - 1];
-    const [t1, v1] = points[i];
-    const h = t1 - t0;
-    const u = (ms - t0) / h;
-    return (
-      v0 * (1 + 2 * u) * (1 - u) ** 2 +
-      slope[i - 1] * h * u * (1 - u) ** 2 +
-      v1 * u * u * (3 - 2 * u) +
-      slope[i] * h * u * u * (u - 1)
-    );
-  };
-}
 
-/**
- * Bends the ink of whole islands point by point, so joined strokes stay joined. `prepare(x, y)` runs once for each
- * point and returns `null` for ink that holds still. At rest each path gets its own `d` back.
- */
-function inkWarp(stage, ids, prepare, move) {
-  const sheets = ids
-    .flatMap((id) => [...(stage.svg?.querySelectorAll?.(`path[data-island="${id}"]`) ?? [])])
-    .map((node) => {
-      const d = node.getAttribute("d");
-      const parts = d.split(/(-?\d*\.?\d+)/);
-      const points = [];
-      for (let i = 1; i + 2 < parts.length; i += 4) {
-        const data = prepare(Number(parts[i]), Number(parts[i + 2]));
-        if (data) points.push({ i, x: Number(parts[i]), y: Number(parts[i + 2]), data });
-      }
-      return { node, d, parts, points };
-    });
-  return (ms) => {
-    for (const { node, d, parts, points } of sheets) {
-      if (ms <= 0 || ms >= DURATION) {
-        node.setAttribute("d", d);
-        continue;
-      }
-      const next = parts.slice();
-      for (const { i, x, y, data } of points) {
-        const [nx, ny] = move(data, x, y, ms);
-        next[i] = nx.toFixed(2);
-        next[i + 2] = ny.toFixed(2);
-      }
-      node.setAttribute("d", next.join(""));
-    }
-  };
-}
-
-/**
- * Poses groups by attribute on the run clock and takes the attribute off at rest. A transform effect, even one that
- * moves nothing, is painted on its own layer with other edges than the picture has.
- */
-function poser(stage, ctx) {
-  const poses = [];
-  ctx.tween({ duration: DURATION, onUpdate: (u, ms) => poses.forEach((pose) => pose(ms)) });
-  return (target, { x, y, rotate, skewX, scaleX, scaleY, opacity }) => {
-    const node = typeof target === "string" ? stage.actors.get(target) : target;
-    poses.push((ms) => {
-      if (opacity) node.style.opacity = String(opacity(ms));
-      if (ms <= 0 || ms >= DURATION) return node.removeAttribute("transform");
-      node.setAttribute(
-        "transform",
-        `translate(${x?.(ms) ?? 0} ${y?.(ms) ?? 0}) rotate(${rotate?.(ms) ?? 0}) skewX(${skewX?.(ms) ?? 0}) scale(${scaleX?.(ms) ?? 1} ${scaleY?.(ms) ?? 1})`
-      );
-    });
-  };
-}
-
-/** At rest the stage draws plain islands: cut and masked parts have softer edges than the picture. */
-function restSheet(stage, ctx) {
-  const rig = stage.svg?.querySelector?.(":scope > g");
-  if (!rig) return;
-  const sheet = rig.cloneNode(false);
-  const islands = new Map([...rig.querySelectorAll("path[data-island]")].map((node) => [node.getAttribute("data-island"), node]));
-  for (const node of islands.values()) {
-    const plain = node.cloneNode(false);
-    plain.removeAttribute("mask");
-    sheet.append(plain);
-  }
-  stage.svg.append(sheet);
-  ctx.tween({
-    duration: DURATION,
-    onUpdate: (u, ms) => {
-      const still = ms <= 0 || ms >= DURATION;
-      sheet.style.display = still ? "" : "none";
-      rig.style.display = still ? "none" : "";
-    },
-  });
+/** How much the opening deepens at a point: the far rim rises, the near rim dips, the foot holds. */
+function mouth(x, y) {
+  const column = Math.max(0, Math.min(1, (x - 170) / 90, (960 - x) / 70));
+  return Math.max(-1, Math.min(1, (y - 372) / 125)) * column * Math.max(0, Math.min(1, (690 - y) / 180));
 }
 
 export default {
@@ -113,27 +23,26 @@ export default {
   title: "Room for the first thing",
   src: "artwork/empty-v2.svg",
   format: "compact",
-  rung: 1,
-  rungWhy: "Rung 1 rocks the drawn lid on its lower edge, tips the hamper and swings the two drawn handles about their brackets.",
-  means: "An eager empty hamper shows its roomy inside while the lid and handles join in the welcome.",
-  says: "The hamper gathers, then presents its wide opening as the lid rocks out, the handles jingle and the marks pop; the lid taps home.",
+  rung: 2,
+  rungWhy: "Rung 2 squashes, springs and deepens the drawn pot, rocks its lid to the tipping point, swings the handles, and adds a wind curl, contact strokes and impact marks.",
+  means: "An eager pot presents its insides with a great flourish, and there is nothing in there but a breeze.",
+  says: "The pot gathers and springs open wide, the lid teeters, a lone gust curls out, the lid clanks back and the pot sags.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
-  reducedMotion: "The drawn hamper, leaning lid, handles and marks stay still and clear.",
+  reducedMotion: "The drawn pot, leaning lid, handles and marks stay still and clear.",
   beats: [
-    { at: 0, label: "Rest: wide opening and leaning lid" },
-    { at: 900, label: "Gathered pose: the lid nestles in and the marks draw back" },
-    { at: 1410, label: "The lid rocks outward and the hamper tips to present" },
-    { at: 2040, label: "Widest pose as the three marks pop" },
-    { at: 2440, label: "A curious checking rock ends the presentation" },
-    { at: 3200, label: "Soft contact of the lid with the rim" },
-    { at: 3760, label: "A second, softer contact while the handles settle" },
-    { at: 4100, label: "Exactly the drawn pose again" },
+    { at: 0, label: "An empty pot and its lid" },
+    { at: 750, label: "It gathers itself" },
+    { at: 1250, label: "Ta-da!" },
+    { at: 2150, label: "...just a breeze. The lid teeters" },
+    { at: 2750, label: "Clank" },
+    { at: 3200, label: "A sheepish slump" },
+    { at: 4200, label: "Ready to be filled" },
   ],
   rig: {
-    basePivot: [560, 905],
+    basePivot: [575, 905],
     cuts: [{ name: "lid", fromIsland: 0, polygon: LID, baseExcludePolygon: LID_ONLY, includeIslands: [2, 3, 8, 9, 11, 12, 13], pivot: [1140, 908] }],
     continuations: [{ name: "wall", parent: "base", d: WALL, strokeWidth: 17 }],
     actors: [
@@ -143,31 +52,54 @@ export default {
     ],
   },
   animate(stage, ctx) {
-    const pose = poser(stage, ctx);
-    restSheet(stage, ctx);
-    const tilt = flow([[0, 0], [380, 0.4], [900, 1.9], [1410, -2], [2150, -2.8], [2440, -2.2], [3000, -0.6], [3320, 1.5], [3650, -0.6], [3970, 0.15], [4100, 0]]);
-    pose("base", { rotate: tilt });
-    pose("lid", { rotate: flow([[0, 0], [380, -0.4], [900, -3], [1410, 6], [2040, 12.5], [2180, 8.5], [2440, 11.5], [2900, 7], [3200, -1.8], [3420, 2.4], [3760, -1], [3970, 0.2], [4100, 0]]) });
-
-    // Each handle turns about its bracket: the ink moves more the farther it is from the pin.
-    const near = flow([[0, 0], [380, 11], [690, -2], [1400, -5], [1660, 17], [1900, 9], [2150, 13], [2440, 10], [3200, 5], [3320, -13], [3520, 8], [3720, -5], [3920, 2], [4100, 0]]);
-    const far = flow([[0, 0], [900, -3], [1770, 11], [2000, 5], [2260, 8], [2900, 3], [3200, 1], [3430, -10], [3650, 6], [3860, -3], [4100, 0]]);
-    const handles = inkWarp(stage, [0], (x, y) => {
-      if (y > 415 && y < 650 && x < 345) return { pin: [345, 530], angle: near, weight: Math.min(1, (345 - x) / 120) };
-      const out = (x - 815) * 0.62 - (y - 300) * 0.78;
-      if (y < 350 && x > 735 && out > 0) return { pin: [815, 300], angle: far, weight: Math.min(1, out / 75) };
-      return null;
-    }, ({ pin, angle, weight }, x, y, ms) => {
-      const a = (angle(ms) * weight * Math.PI) / 180;
-      const dx = x - pin[0];
-      const dy = y - pin[1];
-      return [pin[0] + dx * Math.cos(a) - dy * Math.sin(a), pin[1] + dx * Math.sin(a) + dy * Math.cos(a)];
+    restUncut(stage, ctx);
+    const hop = flow([[0, 0], [1000, 0], [1260, -76], [1480, 0], [1600, -16], [1720, 0]]);
+    move(ctx, "base", {
+      y: hop,
+      rotate: flow([[0, 0], [350, 1.5], [850, 4], [1260, -8], [1600, -5.5], [2150, -6.5], [2700, -4], [2820, -8], [3000, -1], [3300, 4], [3600, 3], [3950, -1], [4300, 0]]),
+      scaleX: flow([[0, 1], [350, 0.98], [850, 1.05], [1200, 0.93], [1480, 1.06], [1700, 1], [2750, 1], [2850, 1.04], [3300, 1.05], [3800, 0.99], [4300, 1]]),
+      scaleY: flow([[0, 1], [350, 1.03], [850, 0.87], [1200, 1.1], [1480, 0.93], [1700, 1.02], [2150, 1], [2850, 0.97], [3000, 1], [3300, 0.93], [3800, 1.015], [4300, 1]]),
     });
-    ctx.tween({ duration: DURATION, onUpdate: (u, ms) => handles(ms) });
+    const open = flow([[0, 0], [350, 8], [850, -26], [1300, 62], [1550, 46], [2150, 54], [2700, 36], [3300, -30], [3750, 8], [4200, 0]]);
+    bend(stage, ctx, "base", [{ amount: open, shape: (x, y) => [0, mouth(x, y)] }], stage.layers ? [stage.extras.get("wall")] : []);
 
-    [["mark-long", -30, -30, 1930], ["mark-low", -40, -10, 1840], ["mark-high", -10, -40, 2040]].forEach(([name, dx, dy, at]) => {
-      const pop = flow([[0, 0], [380, -0.2], [900, -0.65], [at - 220, -0.45], [at + 90, 1.2], [at + 300, 0.55], [2440, 0.8], [3200, -0.15], [3760, 0.08], [DURATION, 0]]);
-      pose(name, { x: (ms) => dx * pop(ms), y: (ms) => dy * pop(ms) });
+    // The lid stays behind, rocks almost upright, hangs there, falls back and bounces.
+    move(ctx, "lid", {
+      y: (ms) => hop(Math.max(0, ms - 120)) * 0.35,
+      rotate: flow([[0, 0], [350, 3], [850, 15], [1260, -1], [1650, 18], [1950, 15], [2400, 23], [2560, 21], [2750, -4.5], [2920, 7], [3100, -1.5], [3300, 9], [3550, 4], [3900, 0]]),
     });
+
+    // Each handle turns about its bracket, the far one 90 ms after the near one.
+    const near = flow([[0, 0], [350, 6], [850, -12], [1150, 24], [1420, -20], [1650, 17], [1900, -11], [2150, 7], [2450, -3], [2850, 16], [3050, -11], [3300, 9], [3600, -5], [3900, 2], [4200, 0]]);
+    const far = (ms) => -0.75 * near(Math.max(0, ms - 90));
+    bend(stage, ctx, "base", [
+      ...carried([345, 530], { rotate: near }, (x, y) => (y > 415 && y < 650 && x < 345 ? Math.min(1, (345 - x) / 120) : 0)),
+      ...carried([815, 300], { rotate: far }, (x, y) => {
+        const out = (x - 815) * 0.62 - (y - 300) * 0.78;
+        return y < 350 && x > 735 && out > 0 ? Math.min(1, out / 75) : 0;
+      }),
+    ]);
+
+    [["mark-long", -44, -44, 1250], ["mark-low", -56, -14, 1330], ["mark-high", -10, -58, 1410]].forEach(([name, dx, dy, at]) => {
+      const pop = flow([[0, 0], [350, -0.2], [900, -0.75], [at + 80, 1.3], [at + 320, 0.5], [2300, 0.8], [2750, 0.1], [2900, 0.7], [3400, -0.35], [3950, 0.08], [4300, 0]]);
+      move(ctx, name, { x: (ms) => dx * pop(ms), y: (ms) => dy * pop(ms) });
+    });
+
+    if (!stage.layers) return;
+    mountContactShadow(stage, ctx, { at: [580, 945], width: 440, lift: (ms) => -hop(ms) / 90 });
+    mountContactShadow(stage, ctx, { at: [1150, 945], width: 190, travel: (ms) => (ms > 1400 && ms < 2800 ? 30 * Math.sin((Math.PI * (ms - 1400)) / 1400) : 0), strokes: 2 });
+    // A single hollow curl of wind rises out of the wide, empty inside.
+    const curl = (cx, cy, radius, lead) =>
+      Array.from({ length: 36 }, (_, i) => {
+        const u = i / 35;
+        const turn = Math.PI * (0.5 - 1.9 * u);
+        const r = radius * (1 - 0.6 * u);
+        return [cx - lead * (1 - u) ** 2 + r * Math.cos(turn), cy + r * Math.sin(turn)];
+      });
+    inkStroke(stage, ctx, { points: curl(610, 140, 95, 190), widths: [2, 15, 11, 3], at: 1800, dur: 520, hold: 60, fadeDur: 340 });
+    inkStroke(stage, ctx, { points: curl(430, 165, 58, 100), widths: [2, 10, 2], at: 2020, dur: 420, hold: 40, fadeDur: 300 });
+    particles(stage, ctx, { preset: "gust", origin: [700, 130], spread: [70, 50], gravity: -200, count: 4, birth: 2150, life: 520, seed: 3 });
+    particles(stage, ctx, { preset: "spark", origin: [878, 452], spread: [8, 20], count: 8, birth: 2745, life: 300, seed: 9 });
+    particles(stage, ctx, { preset: "dust", origin: [760, 935], spread: [60, 8], count: 7, birth: 1480, life: 420, seed: 6 });
   },
 };

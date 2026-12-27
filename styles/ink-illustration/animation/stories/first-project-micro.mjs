@@ -1,31 +1,9 @@
 import { hingeAffine } from "../../../../animation/engine/physics.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { inkStroke, mountContactShadow, particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const DURATION = 3360;
-
-/** A smooth curve through `[ms, value]` keys: no jump in speed, no overshoot, at rest at both ends. */
-function flow(points) {
-  const slope = points.map(([t, v], i) => {
-    if (i === 0 || i === points.length - 1) return 0;
-    const before = (v - points[i - 1][1]) / (t - points[i - 1][0]);
-    const after = (points[i + 1][1] - v) / (points[i + 1][0] - t);
-    return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
-  });
-  return (ms) => {
-    const i = points.findIndex(([t]) => t >= ms);
-    if (i <= 0) return i === 0 ? points[0][1] : points[points.length - 1][1];
-    const [t0, v0] = points[i - 1];
-    const [t1, v1] = points[i];
-    const h = t1 - t0;
-    const u = (ms - t0) / h;
-    return (
-      v0 * (1 + 2 * u) * (1 - u) ** 2 +
-      slope[i - 1] * h * u * (1 - u) ** 2 +
-      v1 * u * u * (3 - 2 * u) +
-      slope[i] * h * u * u * (u - 1)
-    );
-  };
-}
+const DURATION = 4200;
 
 // Exact bottom-right & bottom-left spine hinge vertices measured from FRONT_COVER_OCCLUDER so both
 // ends of the inclined folder spine stay pinned within <0.5u throughout cover opening and closure.
@@ -129,47 +107,9 @@ function mountFrontCoverMask(stage) {
   return mover;
 }
 
-/**
- * Poses groups by attribute on the run clock and takes the attribute off at rest. A transform effect, even one that
- * moves nothing, is painted on its own layer with other edges than the picture has.
- */
-function poser(stage, ctx) {
-  const poses = [];
-  ctx.tween({ duration: DURATION, onUpdate: (u, ms) => poses.forEach((pose) => pose(ms)) });
-  return (target, { x, y, rotate, skewX, scaleX, scaleY, opacity }) => {
-    const node = typeof target === "string" ? stage.actors.get(target) : target;
-    poses.push((ms) => {
-      if (opacity) node.style.opacity = String(opacity(ms));
-      if (ms <= 0 || ms >= DURATION) return node.removeAttribute("transform");
-      node.setAttribute(
-        "transform",
-        `translate(${x?.(ms) ?? 0} ${y?.(ms) ?? 0}) rotate(${rotate?.(ms) ?? 0}) skewX(${skewX?.(ms) ?? 0}) scale(${scaleX?.(ms) ?? 1} ${scaleY?.(ms) ?? 1})`
-      );
-    });
-  };
-}
-
-/** At rest the stage draws plain islands: cut and masked parts have softer edges than the picture. */
-function restSheet(stage, ctx) {
-  const rig = stage.svg?.querySelector?.(":scope > g");
-  if (!rig) return;
-  const sheet = rig.cloneNode(false);
-  const islands = new Map([...rig.querySelectorAll("path[data-island]")].map((node) => [node.getAttribute("data-island"), node]));
-  for (const node of islands.values()) {
-    const plain = node.cloneNode(false);
-    plain.removeAttribute("mask");
-    sheet.append(plain);
-  }
-  stage.svg.append(sheet);
-  ctx.tween({
-    duration: DURATION,
-    onUpdate: (u, ms) => {
-      const still = ms <= 0 || ms >= DURATION;
-      sheet.style.display = still ? "" : "none";
-      rig.style.display = still ? "none" : "";
-    },
-  });
-}
+// Height of the sheet in the hand: up, down onto the lip where it catches, up again, then in with a rush.
+const slide = flow([[0, 0], [220, 14], [420, 16], [900, -138], [1100, -132], [1420, -46], [1640, -26], [1800, -30], [2140, -118], [2330, -126], [2620, 40], [2780, -6], [2940, 16], [3200, -5], [3500, 0]]);
+const shift = flow([[0, 0], [420, 6], [900, 30], [1100, 36], [1420, -34], [1640, -40], [2140, 14], [2330, 16], [2620, -3], [2900, 0]]);
 
 export default {
   key: "ink/first-project-micro",
@@ -179,23 +119,23 @@ export default {
   title: "A home for the first page",
   src: "artwork/first-project-micro-v2.svg",
   format: "micro-spot",
-  rung: 1,
-  rungWhy: "Rung 1 lifts and reseats the drawn page in the drawn hand, hinges the folder front on its bottom edge and keeps rest-hidden page edges behind it.",
-  means: "A cuffed hand frees a page that caught at the folder mouth, guides it in again and gives it one seating press.",
-  says: "The hand lifts the page, lines it up, slides it into the opening pocket and presses it home as three marks fan out.",
+  rung: 2,
+  rungWhy: "Rung 2 lifts, buckles and reseats the drawn page in the drawn hand, hinges the folder front, and adds catch marks, speed bristles and a burst as the page lands.",
+  means: "A hand files its first page, catches it on the folder lip, fixes its grip and slips it home with satisfaction.",
+  says: "The page rises, snags and buckles on the lip, the hand draws it back, then it shoots into the pocket and three marks fan out.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
   reducedMotion: "The drawn hand, page, labeled folder and three marks stay still and clear.",
   beats: [
-    { at: 0, label: "Rest: hand, page and labeled folder" },
-    { at: 400, label: "The fingers tighten and the wrist unweights" },
-    { at: 960, label: "The sheet rises and tilts out, still in the hand" },
-    { at: 1460, label: "The leading corner finds the pocket and the pocket opens" },
-    { at: 2070, label: "The page glides down behind the front panel" },
-    { at: 2630, label: "A seating press: the folder breathes and three marks answer" },
-    { at: 3360, label: "Exactly the drawn pose again" },
+    { at: 0, label: "Rest: hand, page and folder" },
+    { at: 420, label: "A firm pinch" },
+    { at: 900, label: "Up it comes" },
+    { at: 1560, label: "Whoops: it snags and buckles" },
+    { at: 2200, label: "Back out, adjust the grip" },
+    { at: 2620, label: "There we go" },
+    { at: 3300, label: "The folder settles, marks cheer" },
   ],
   rig: {
     basePivot: [686, 588],
@@ -316,12 +256,11 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
-    const pose = poser(stage, ctx);
-    restSheet(stage, ctx);
+    restUncut(stage, ctx);
     const coverOccMover = mountFrontCoverMask(stage);
 
     // Positive opens the pocket. Both ends of the inclined bottom edge stay pinned.
-    const opening = flow([[0, 0], [400, -0.08], [960, 0.06], [1460, 0.62], [2070, 0.78], [2380, 0.3], [2630, -0.2], [2880, 0.12], [3100, -0.03], [DURATION, 0]]);
+    const opening = flow([[0, 0], [420, -0.1], [900, 0.1], [1420, -0.16], [1600, -0.24], [1800, -0.12], [2200, 0.66], [2450, 0.6], [2700, 0.25], [2860, -0.32], [3100, 0.18], [3350, -0.07], [3600, 0]]);
     const coverPose = (ms) => {
       const p = opening(ms);
       return hingeAffine({ hingeL: SPINE_PIVOT, hingeR: SPINE_LEFT, gripRest: COVER_LIP_REST }, [COVER_LIP_REST[0] - 88 * p, COVER_LIP_REST[1] + 24 * p]);
@@ -332,24 +271,33 @@ export default {
       scaleX: (ms) => coverPose(ms).scaleX,
       scaleY: (ms) => coverPose(ms).scaleY,
     };
-    pose("folder-front", cover);
-    if (coverOccMover) pose(coverOccMover, cover);
+    move(ctx, "folder-front", cover);
+    if (coverOccMover) move(ctx, coverOccMover, cover);
 
-    // The page moves along the line of its own side edges, so they keep meeting the folder while it tilts a little.
-    const slide = flow([[0, 0], [160, 5], [400, -16], [960, -78], [1200, -84], [1460, -50], [1760, -46], [2070, -6], [2250, 22], [2420, 2], [2630, 18], [2900, -7], [3150, 2], [DURATION, 0]]);
-    const shift = flow([[0, 0], [960, 3], [1460, -8], [1760, -6], [2070, -3], [2630, 0], [DURATION, 0]]);
-    pose(
-      "page-and-hand",
-      {
-        x: (ms) => shift(ms) - slide(ms) * 0.28,
-        y: slide,
-        rotate: flow([[0, 0], [400, 0.8], [960, 2.4], [1200, 2.8], [1460, -2.4], [1760, -1.4], [2070, -1.8], [2360, 0.8], [2630, -1], [2950, 0.4], [DURATION, 0]]),
-      }
-    );
-
-    [["tick-upper", -20, -34, 2630], ["tick-mid", -32, -32, 2695], ["tick-lower", -34, -18, 2760]].forEach(([name, dx, dy, at]) => {
-      const fan = flow([[0, 0], [400, -0.25], [960, -0.45], [at - 260, -0.3], [at + 90, 1], [at + 300, 0.35], [DURATION, 0]]);
-      pose(name, { x: (ms) => dx * fan(ms), y: (ms) => dy * fan(ms) });
+    move(ctx, "page-and-hand", {
+      x: shift,
+      y: slide,
+      rotate: flow([[0, 0], [220, 2], [420, 2.5], [900, 6.5], [1100, 5.5], [1420, -6], [1620, -8], [1800, -6.5], [2140, 4], [2330, 3], [2620, -3], [2850, 1.6], [3150, -0.6], [3500, 0]]),
     });
+    // The sheet bows under the hand while its corner is caught, and its lower part trails each move.
+    const buckle = flow([[0, 0], [900, -14], [1350, 6], [1520, 62], [1680, 52], [1800, 58], [2100, -8], [2450, -26], [2660, 22], [2850, -10], [3100, 4], [3400, 0]]);
+    const trail = (ms) => (shift(Math.max(0, ms - 130)) - shift(ms)) * 1.2;
+    bend(stage, ctx, "page-and-hand", [
+      { amount: buckle, shape: (x, y) => [y > 385 && y < 800 ? Math.sin((Math.PI * (y - 385)) / 415) : 0, 0] },
+      { amount: trail, shape: (x, y) => [Math.max(0, Math.min(1, (y - 390) / 220)), 0] },
+    ]);
+
+    [["tick-upper", -26, -44, 2880], ["tick-mid", -42, -42, 2960], ["tick-lower", -46, -22, 3040]].forEach(([name, dx, dy, at]) => {
+      const fan = flow([[0, 0], [420, -0.3], [900, 0.35], [1600, -0.55], [2300, -0.4], [at - 180, -0.5], [at + 90, 1.3], [at + 300, 0.35], [at + 480, 0.7], [DURATION - 150, 0]]);
+      move(ctx, name, { x: (ms) => dx * fan(ms), y: (ms) => dy * fan(ms) });
+    });
+
+    if (!stage.layers) return;
+    // Two sharp marks where the corner snags.
+    inkStroke(stage, ctx, { points: [[945, 455], [1000, 418]], widths: [3, 18, 3], at: 1450, dur: 110, hold: 260, fadeDur: 140 });
+    inkStroke(stage, ctx, { points: [[962, 505], [1035, 498]], widths: [3, 17, 3], at: 1520, dur: 110, hold: 220, fadeDur: 140 });
+    smear(stage, ctx, { of: (ms) => [930 + shift(ms), 320 + slide(ms)], at: 2380, dur: 320, bristles: 3, threshold: 0.55 });
+    particles(stage, ctx, { preset: "spark", origin: [1010, 460], spread: [20, 30], count: 8, birth: 2640, life: 320, seed: 6 });
+    mountContactShadow(stage, ctx, { at: [660, 950], width: 420, strokes: 2 });
   },
 };
