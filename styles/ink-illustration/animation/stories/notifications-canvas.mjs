@@ -1,6 +1,6 @@
 import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { blink, eyeDart, followChain, mountContactShadow, particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
-import { clamp01, loopArc, loopPendulum, shortestAngleDeg, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
+import { blink, eyeDart, followChain, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, loopArc, loopPendulum, rotatePt, shortestAngleDeg, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
 import { createUserSpaceMask, wrapPivot } from "../../../../animation/engine/svg-rig.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -201,11 +201,11 @@ export default {
   format: "canvas",
   rung: 2,
   rungWhy:
-    "The drawn reader, card, folio and bell do all the acting. A few extra ink marks carry what a still drawing cannot show: two sound rings that wake the scene, dry speed lines behind the thrown finger, and floor strokes under the feet that take the weight. They are gone at both ends of the loop.",
+    "The drawn reader, card, folio and bell do all the acting. The only added ink is one soft sound ring behind the bell and two floor strokes that show the weight over the front foot. They are gone at both ends of the loop.",
   means:
-    "The desk bell rings. A reader looks up, pulls the update card close to the face and sinks back on the heels, then folds deep over the open folio and throws a finger at the circle. The finger follows the circle, stops, and jumps to the triangle. The answer lands: the reader springs upright with the finger still out, holds the card up to compare, and nods. The hand comes home on a low arc and the card settles against the chest.",
+    "The desk bell rings once. The reader looks up, then settles the weight over the front foot and leans in to the open folio. One finger goes around the circle and on to the triangle while the rest of the scene is still. The chin lifts to the card in the other hand to compare the two, and the reader comes back to the first pose.",
   says:
-    "The bell rings, the reader checks the card, folds over the folio to trace the circle and the triangle, springs upright as it clicks, compares the card once more and nods.",
+    "The bell rings once, the reader leans in to the folio, traces the circle and then the triangle, and lifts the chin to compare them with the card.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -213,19 +213,19 @@ export default {
   reducedMotion:
     "Static SVG fallback with no transforms; the standing reader, update card, open folio, desk bell, inbox tray and pinned check stay legible with motion off.",
   beats: [
-    { at: 0, label: "Ding: the desk bell rocks on its foot and the eye darts towards it" },
-    { at: 700, label: "The reader pulls the update card close and sinks back on the heels to read it" },
-    { at: 1300, label: "Of course, the folio: the whole body folds forward behind one thrown finger" },
-    { at: 1900, label: "The finger follows the circle, stops, then jumps to the triangle and taps twice" },
-    { at: 2960, label: "It clicks: the reader springs upright, chin up, with the finger still pointing" },
-    { at: 3300, label: "Double check: the card comes up to the eye while the arm drops away" },
-    { at: 3780, label: "A blink and one clear nod, and the pinned check on the wall agrees" },
-    { at: 4400, label: "The card settles against the chest and the finger is back on the folio" },
+    { at: 0, label: "The desk bell rings once" },
+    { at: 240, label: "The eyes go to the sound, and the head follows" },
+    { at: 860, label: "The eyes drop to the folio, the weight goes over the front foot and the back leans in" },
+    { at: 1640, label: "The finger goes around the circle while everything else is still" },
+    { at: 2280, label: "The finger goes on to the triangle and along its side" },
+    { at: 2900, label: "The chin and the card lift towards each other to compare" },
+    { at: 3400, label: "It matches: the hand leaves first, then the back straightens" },
+    { at: 4400, label: "Quiet again, with the finger on the edge of the folio" },
   ],
   rig: {
     actors: [
       {
-        // Two attentive ticks beside the standing person's brow, mounted to her skeletal head.
+        // Two attentive ticks beside the brow. They only go along with the head.
         name: "person-ticks",
         islands: [14, 34],
         pivot: [428, 210],
@@ -244,13 +244,6 @@ export default {
         name: "bell-ticks",
         islands: [15, 17],
         pivot: [1056, 498],
-        layer: "front",
-      },
-      {
-        // Subtle graphic confirmation ticks beside the stationary wall-pinned checkmark sheet.
-        name: "wall-ticks",
-        islands: [16, 22],
-        pivot: [945, 186],
         layer: "front",
       },
     ],
@@ -635,20 +628,19 @@ export default {
     trimCuts(stage);
 
     // -------------------------------------------------------------------------
-    // The bell calls: the dome rocks on its foot, and the sound opens in rings.
+    // The bell calls once: the dome rocks on its foot and one ring goes out.
     // -------------------------------------------------------------------------
-    move(ctx, "bell-dome", { rotate: (ms) => loopPendulum(ms, { peak: 6, period: 170, decay: 0.72, at: 40, dur: 1100 }) });
-    const ring = loopArc(12, -12, { bow: -3, at: 60, out: 240, hold: 260, back: 900 });
-    move(ctx, "bell-ticks", ring);
-    const rings = !stage.layers ? [] : particles(stage, ctx, { preset: "chime", origin: [1004, 580], spread: [0, 0], count: 3, birth: 20, life: 720, seed: 5 });
+    move(ctx, "bell-dome", { rotate: (ms) => loopPendulum(ms, { peak: 4, period: 180, decay: 0.5, at: 60, dur: 680 }) });
+    move(ctx, "bell-ticks", loopArc(5, -5, { bow: -1, at: 80, out: 240, hold: 160, back: 520 }));
+    const rings = !stage.layers ? [] : particles(stage, ctx, { preset: "chime", origin: [1004, 580], spread: [0, 0], count: 1, birth: 60, life: 680, seed: 5 });
 
     // -------------------------------------------------------------------------
-    // Weight: up to listen, down into the heels, a full fold over the folio, and a quick recoil.
+    // Weight: over the front foot and into a small lean that the ankles, the knees and the back share.
     // -------------------------------------------------------------------------
-    const hipX = flow([[0, 0], [460, 3], [1180, -15], [1720, 13], [2760, 18], [3180, -6], [3700, -4], [4300, 1.5], [4760, 0]]);
-    const hipY = flow([[0, 0], [460, -2], [1180, 11], [1480, 3], [1820, 10], [2760, 13], [3140, -3], [3640, 2], [4200, 0]]);
-    const knee = flow([[0, 0], [460, -3], [1180, 13], [1500, 5], [1840, 15], [2760, 18], [3140, -3], [3640, 3], [4300, 0]]);
-    const lean = flow([[0, 0], [440, -3], [1180, -6.5], [1740, 18], [2100, 19.5], [2780, 21], [2900, 21], [3200, -4], [3420, -5], [3960, 2], [4640, 0]]);
+    const hipX = flow([[0, 0], [820, 0], [1520, 17], [2220, 18], [2560, 26], [3380, 26], [4400, 0], [DURATION, 0]]);
+    const hipY = flow([[0, 0], [820, 0], [1520, 5], [2220, 5], [2560, 7], [3380, 7], [4400, 0], [DURATION, 0]]);
+    const knee = flow([[0, 0], [820, 0], [1520, 8], [3380, 9], [4400, 0], [DURATION, 0]]);
+    const lean = flow([[0, 0], [940, 0], [1600, 7], [2220, 7], [2580, 8], [3380, 8], [4420, 0], [DURATION, 0]]);
     const legs = (y) => clamp01((897 - y) / 330);
     bend(stage, ctx, "person-lower", [
       { amount: hipX, shape: (_x, y) => [legs(y), 0] },
@@ -661,65 +653,59 @@ export default {
     move(ctx, "person-chest", chest);
 
     // -------------------------------------------------------------------------
-    // The card: up to the face, aside for the folio, up again to compare, then hugged to the chest.
+    // The card: still while the finger works, then up towards the eyes to compare.
     // -------------------------------------------------------------------------
-    const leftArm = { rotate: flow([[0, 0], [420, 3], [1160, -25], [1420, -22], [1900, 3], [2860, 2], [3320, -24], [3860, -21], [4320, 4], [4800, 0]]) };
-    const heldCard = { rotate: flow([[0, 0], [500, 3], [1240, 11], [1500, 8], [2000, -7], [2900, -5], [3400, 10], [3900, 8], [4400, -4], [4860, 0]]) };
+    const leftArm = { rotate: flow([[0, 0], [2880, 0], [3300, -10], [3480, -10], [4300, 0], [DURATION, 0]]) };
+    const heldCard = { rotate: flow([[0, 0], [2940, 0], [3360, 5], [3540, 5], [4360, 0], [DURATION, 0]]) };
     move(ctx, "left-reach", leftArm);
     const upperSleeve = carried(LEFT_SHOULDER, leftArm, (_x, y) => smooth((y - 306) / 105));
     move(ctx, "held-card-arm", heldCard);
     // The end of the sleeve goes along with the wrist.
     bend(stage, ctx, "left-arm", [...upperSleeve, ...carried(CARD_CUFF, heldCard, (x, y) => smooth(1.25 - Math.hypot(x - 262, y - 440) / 60))]);
-    const [flutter] = followChain((ms) => leftArm.rotate(ms) + heldCard.rotate(ms) + lean(ms), { joints: 1, lag: 30, freq: 3, zeta: 0.3, duration: DURATION });
-    const paper = { amount: flutter, shape: (x, y) => { const far = smooth((Math.hypot(x - 325, y - 420) - 34) / 90); return [-0.35 * far, 0.8 * far]; } };
+    const [flutter] = followChain((ms) => leftArm.rotate(ms) + heldCard.rotate(ms) + lean(ms), { joints: 1, lag: 30, freq: 2.6, zeta: 0.75, duration: DURATION });
+    const paper = { amount: flutter, shape: (x, y) => { const far = smooth((Math.hypot(x - 325, y - 420) - 34) / 90); return [-0.2 * far, 0.45 * far]; } };
 
     // -------------------------------------------------------------------------
-    // The finger: withdrawn, thrown at the circle, around it, a stop, then straight to the triangle.
+    // The finger: it stays on the folio while the body arrives, goes once around the circle, and on to the triangle.
     // -------------------------------------------------------------------------
-    const finger = {
-      x: flow([[0, 0], [420, -6], [1220, -34], [1680, 24], [1900, 44], [2080, 60], [2300, 60], [2440, 80], [2660, 92], [3080, 90], [3700, 8], [4060, -10], [4700, 0]]),
-      y: flow([[0, 0], [420, -6], [1220, 14], [1680, 14], [1900, 26], [2080, 16], [2300, 16], [2440, 8], [2660, 18], [3080, 18], [3560, 48], [4060, 14], [4700, 0]]),
-    };
+    const around = flow([[0, 0], [1640, 0], [2240, 2 * Math.PI], [DURATION, 2 * Math.PI]]);
+    const fingerX = flow([[0, 0], [1080, 0], [1600, 28], [2260, 28], [2600, 58], [2800, 63], [3000, 60], [3340, 60], [4400, 0], [DURATION, 0]]);
+    const fingerY = flow([[0, 0], [1080, 0], [1600, 18], [2260, 18], [2600, 32], [2800, 18], [3000, 30], [3340, 30], [4400, 0], [DURATION, 0]]);
+    const finger = { x: (ms) => fingerX(ms) + 11 * (1 - Math.cos(around(ms))), y: (ms) => fingerY(ms) - 13 * Math.sin(around(ms)) };
+    // The wrist gives a little later than the arm.
+    const pointingHand = { rotate: flow([[0, 0], [1180, 0], [1700, -5], [2280, -4], [2680, -7], [3380, -7], [4320, 0], [DURATION, 0]]) };
     const armAt = once((ms) => {
       const shoulder = xformPt(RIGHT_SHOULDER, PERSON_SPINE, hipX(ms), hipY(ms), lean(ms));
       const line = ([ax, ay], [bx, by]) => [Math.hypot(bx - ax, by - ay), (Math.atan2(by - ay, bx - ax) * 180) / Math.PI];
-      const [restFar, restDeg] = line(RIGHT_SHOULDER, POINTING_TIP);
+      const [restFar, restDeg] = line(RIGHT_SHOULDER, rotatePt(POINTING_TIP, POINTING_WRIST, pointingHand.rotate(ms)));
       const [far, deg] = line(shoulder, [POINTING_TIP[0] + finger.x(ms), POINTING_TIP[1] + finger.y(ms)]);
-      // What the lean does not reach, the shoulder gives: it slides out from behind the card.
-      const slide = Math.max(-26, Math.min(26, far - restFar));
+      // The lean does the reaching. The shoulder blade gives the last few units, behind the card.
+      const slide = Math.max(-10, Math.min(12, far - restFar));
       const along = ((deg - lean(ms)) * Math.PI) / 180;
       return { x: slide * Math.cos(along), y: slide * Math.sin(along), rotate: shortestAngleDeg(restDeg, deg) - lean(ms) };
     });
     const pointingArm = { x: (ms) => armAt(ms).x, y: (ms) => armAt(ms).y, rotate: (ms) => armAt(ms).rotate };
-    // The wrist cocks, drops on the detail, taps twice at the triangle, and trails on the way home.
-    const pointingHand = { rotate: flow([[0, 0], [1200, -14], [1560, 9], [1900, -4], [2300, 3], [2440, -7], [2580, 5], [2700, -4], [2820, 3], [3100, 0], [3600, 14], [4140, -6], [4760, 0]]) };
     move(ctx, "pointing-arm", pointingArm);
     move(ctx, "pointing-hand", pointingHand);
-    if (stage.layers) smear(stage, ctx, { of: (ms) => [560 + finger.x(ms), 452 + finger.y(ms)], at: 1260, dur: 460, threshold: 0.12, bristles: 3 });
 
     // -------------------------------------------------------------------------
-    // The look: every thought starts in the eye, and the head follows.
+    // The look: every thought starts in the eyes, and the head follows.
     // -------------------------------------------------------------------------
-    const headTurn = flow([[0, 0], [260, 0], [520, -8], [760, -7], [1140, 13], [1400, 11], [1760, 3], [2200, 5], [2420, 0], [2860, 1], [3080, -16], [3260, -15], [3500, 10], [3700, -9], [3920, 9], [4220, -3], [4760, 0]]);
+    const headTurn = flow([[0, 0], [280, 0], [660, -4], [940, -4], [1460, 4], [2860, 5], [3260, -4], [3460, -4], [4460, 0], [DURATION, 0]]);
     move(ctx, "person-head", { rotate: headTurn });
-    // The curls and the free corner of the card arrive late.
-    const [hair] = followChain((ms) => headTurn(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.4, zeta: 0.32, duration: DURATION });
+    // The curls arrive a little late.
+    const [hair] = followChain((ms) => headTurn(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.75, duration: DURATION });
     bend(stage, ctx, "person-head", [
       // The neck stays in the collar.
-      ...carried(PERSON_NECK, { rotate: (ms) => -headTurn(ms) }, (_x, y) => smooth((y - 282) / 20)),
-      { amount: hair, shape: (x, y) => [1.5 * smooth((296 - y) / 120) * smooth((350 - x) / 80), -0.5 * smooth((330 - x) / 90) * smooth((296 - y) / 60)] },
+      ...carried(PERSON_NECK, { rotate: (ms) => -headTurn(ms) }, (_x, y) => smooth((y - 270) / 32)),
+      { amount: hair, shape: (x, y) => [0.8 * smooth((296 - y) / 120) * smooth((350 - x) / 80), -0.3 * smooth((330 - x) / 90) * smooth((296 - y) / 60)] },
     ]);
     const eyeInk = stage.frames?.get?.("person-eye")?.inner.firstChild ?? null;
-    eyeDart(ctx, eyeInk, [[120, 7, 3], [860, -4, 7], [1240, 7, 4], [2160, 9, 1], [2960, 6, -6], [3260, -5, 7], [3600, 7, 0], [3980, 0, 0]]);
-    blink(ctx, "person-eye", [300, 1330, 3040, 3800]);
+    eyeDart(ctx, eyeInk, [[200, 7, 1], [860, 6, 6], [2280, 8, 5], [2820, 0, 7], [3280, 6, 5], [3620, 0, 0]]);
+    blink(ctx, "person-eye", [840, 3560]);
 
-    move(ctx, "person-ticks", loopArc(16, -14, { bow: -4, at: 2960, out: 200, hold: 420, back: 900 }));
-    move(ctx, "wall-ticks", loopArc(14, -8, { bow: -3, at: 3720, out: 240, hold: 200, back: 800 }));
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [342, 961], width: 200, travel: (ms) => 0.6 * hipX(ms), strokes: 2 });
-
-    // The camera leans in with the reader. It takes the whole picture along, so nothing comes apart.
-    const near = flow([[0, 1], [1200, 1], [2100, 1.045], [2800, 1.05], [3500, 1.005], [4300, 1], [DURATION, 1]]);
-    move(ctx, stage.layers?.base?.parentNode ?? null, { x: (ms) => 620 * (1 - near(ms)), y: (ms) => 470 * (1 - near(ms)), scaleX: near, scaleY: near });
+    const weight = (ms) => hipX(ms) / 26;
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [342, 961], width: 180, travel: (ms) => 0.4 * hipX(ms), strokes: 2, show: weight });
 
     // -------------------------------------------------------------------------
     // What lies in front hides what lies behind.
@@ -729,6 +715,8 @@ export default {
     const node = (name) => stage.frames?.get?.(name)?.outer;
     const sweater = [...(stage.frames?.get?.("person-upper")?.inner.children ?? [])].filter((child) => child !== node("person-chest"));
     behind(stage, ctx, Object.values(stage.layers ?? {}).slice(0, 2), [PERSON_WAIST, upper, [], [PERSON_SPINE, chest, [], [RIGHT_SHOULDER, pointingArm, [POINTING_ARM_OCCLUDER], [POINTING_WRIST, pointingHand, [POINTING_HAND_OCCLUDER]]]]]);
+    // `bend` leaves out a group that also holds an extra, so the ink of the sweater is named here.
+    const knit = sweater.filter((child) => !child.hasAttribute("data-actor")).flatMap((child) => (child.tagName === "path" ? [child] : [...child.querySelectorAll("path")]));
     const cards = behind(stage, ctx, sweater, [PERSON_SPINE, chest, [], cardShape, [RIGHT_SHOULDER, pointingArm, [SLEEVE_ROOT_OCCLUDER]]]);
     if (sweater.length) {
       behind(stage, ctx, rings, [BELL_FOOT, {}, [BELL_OCCLUDER]]);
@@ -739,6 +727,6 @@ export default {
     bend(stage, ctx, "held-card-arm", [paper], copies(CARD_AND_HAND_OCCLUDER, cards));
     bend(stage, ctx, null, upperSleeve, copies(LEFT_ARM_OCCLUDER, cards));
     const ribs = (x, y) => smooth((562 - 0.1 * (x - 190) - y) / 95);
-    bend(stage, ctx, "person-upper", carried(PERSON_SPINE, chest, ribs), [stage.layers && ctx.extra("card-torso-bridge"), stage.layers && ctx.extra("left-torso-bridge")]);
+    bend(stage, ctx, "person-upper", carried(PERSON_SPINE, chest, ribs), [...knit, stage.layers && ctx.extra("card-torso-bridge"), stage.layers && ctx.extra("left-torso-bridge")]);
   },
 };

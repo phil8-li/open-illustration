@@ -1,6 +1,6 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
-import { loopArc, loopBeat, loopPendulum, rotatePt, smooth, sum } from "../../../../animation/engine/physics.mjs";
+import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { loopArc, loopPendulum, rotatePt, smooth } from "../../../../animation/engine/physics.mjs";
 import { createUserSpaceMask, wrapPivot } from "../../../../animation/engine/svg-rig.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -13,9 +13,9 @@ const PELVIS = [470, 585];
 const NECK = [493, 396];
 const EYE = [524.5, 352.5];
 const SHOULDER = [526, 424];
+const ELBOW = [566, 520];
 const BACK_TOE = [392, 822];
 const BACK_ANKLE = [368, 780];
-const SPEECH_TOP_PIVOT = [1159, 329];
 
 /** Points at most 16 units apart, so that an outline can bend. */
 const dense = (polygon) =>
@@ -29,7 +29,8 @@ const dense = (polygon) =>
 const POLY_VISITOR = dense([
   [314, 440], [343, 440], [344.5, 445.2], [353.5, 448], [368, 436], [420, 392], [440, 384], [462, 383.5], [474.5, 383], [478, 391], [505, 391],
   [515, 390.5], [532, 388], [538, 406],
-  [526, 420], [512, 434], [510, 466], [466, 454], [434, 548], [464, 558], [466, 583], [508, 586], [536, 591], [580, 591], [580, 880],
+  [526, 420], [512, 434], [510, 466], [466, 454], [433, 550], [462.6, 561], [463, 566.4], [468, 569.8], [470, 574.4],
+  [478.6, 579.2], [488, 579.8], [499, 577.4], [513, 582.8], [525, 586.8], [537, 589.6], [580, 589.6], [580, 880],
   [440, 880], [353.4, 835], [353.4, 606], [394, 606], [394, 520], [368, 505], [353.4, 495.5], [346, 487.3], [343.7, 485.3], [332.5, 490.5], [314, 491],
 ]);
 const POLY_VISITOR_BASE_EXCLUDE = [
@@ -39,7 +40,8 @@ const POLY_HEAD = [
   [420, 282], [565, 282], [565, 388], [532, 388], [515, 390.5], [505, 391], [478, 391], [474.5, 383], [462, 383.5], [440, 384], [420, 392],
 ];
 const POLY_ARM = dense([
-  [538, 406], [580, 406], [580, 591], [536, 591], [508, 586], [466, 583], [464, 558], [434, 548], [466, 454], [510, 466], [512, 434], [526, 420],
+  [538, 406], [580, 406], [580, 589.6], [537, 589.6], [525, 586.8], [513, 582.8], [499, 577.4], [488, 579.8], [478.6, 579.2],
+  [470, 574.4], [468, 569.8], [463, 566.4], [462.6, 561], [433, 550], [466, 454], [510, 466], [512, 434], [526, 420],
 ]);
 
 // The hand and the cuff, which lie in front of the door.
@@ -62,26 +64,6 @@ const FREE_ARM_OCCLUDER = [
   [472, 464],
   [512, 474],
   [516, 438],
-];
-
-const SPEECH_TOP_OCCLUDER = [
-  [1112, 336],
-  [1209, 332],
-  [1211, 404],
-  [1182, 414],
-  [1152, 419],
-  [1140, 440],
-  [1132, 421],
-  [1110, 416],
-];
-const TOP_SHEET_OCCLUDER = [
-  [1085, 570],
-  [1159, 562],
-  [1167, 580],
-  [1177, 608],
-  [1184, 640],
-  [1183, 645],
-  [1085, 648],
 ];
 
 const boxOf = (text) => {
@@ -169,7 +151,6 @@ function once(solve) {
   return (ms) => (ms === at ? pose : ((at = ms), (pose = solve(ms))));
 }
 
-
 export default {
   key: "ink/welcome-canvas",
   style: "ink",
@@ -180,24 +161,24 @@ export default {
   format: "canvas",
   rung: 2,
   rungWhy:
-    "The drawn door, visitor and clipped sheets carry the story. Two things are added: short strokes for the draft that the door lets in, and two strokes on the floor under the stepping foot. Both show only in motion.",
+    "The drawn door, visitor and wall sheets carry the story. The only added ink is two strokes on the floor under the stepping foot. They show only in motion.",
   means:
-    "A visitor listens, gathers, and pushes the door wide. The head looks in first, then one foot steps over the threshold and the draft stirs the wall. The visitor stops to take it in, turns back to whoever waits outside and holds the work out towards the room. Then the visitor steps back and guides the door home.",
-  says: "The visitor pushes the door wide, steps in to look, turns back to invite someone and guides the door home.",
+    "A visitor looks into the room and eases the door open. One foot steps over the threshold, and the eyes go up to the work on the wall. Then the eyes turn to whoever is watching, the head and the shoulder follow, and the arm with the portfolio opens from the elbow: come in. The visitor steps back and brings the door along.",
+  says: "The visitor eases the door open, takes one step in, looks up at the work on the wall and opens an arm to invite someone in.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
   reducedMotion: "The still drawing: the open door, the visitor, the wall sheets and the desk.",
   beats: [
-    { at: 0, label: "The visitor waits in the doorway and listens" },
-    { at: 620, label: "A breath in: knees soft, shoulders back, the hand tight on the door" },
-    { at: 950, label: "The door swings wide and the head looks in first" },
-    { at: 1460, label: "One foot steps over the threshold, and the draft stirs the wall" },
-    { at: 1900, label: "A still moment with the chin up: all of this is ready" },
-    { at: 2500, label: "The face snaps back to the hallway: come and see" },
-    { at: 2800, label: "Weight back, the work held out towards the room, a small nod" },
-    { at: 4800, label: "The foot steps back and the hand brings the door to its first angle" },
+    { at: 0, label: "The visitor stands in the doorway and looks into the room" },
+    { at: 560, label: "The hand eases the door open, and the air stirs the two sheets on the wall once" },
+    { at: 1240, label: "One step in: the foot lands, and the weight follows it" },
+    { at: 1860, label: "The eyes go up to the work on the wall, and the chin follows" },
+    { at: 2340, label: "The eyes turn to whoever is watching, and the head and the shoulder follow" },
+    { at: 2600, label: "The arm with the portfolio opens from the elbow: come in" },
+    { at: 3540, label: "The arm comes back first, then the foot, then the door" },
+    { at: 4760, label: "Quiet again in the doorway" },
   ],
   rig: {
     actors: [
@@ -213,79 +194,8 @@ export default {
         pivot: [586, 366],
         layer: "front",
       },
-      {
-        name: "speech-ticks",
-        islands: [16, 18],
-        pivot: [1258, 322],
-        layer: "front",
-      },
-      {
-        name: "desk-pencil",
-        islands: [11],
-        pivot: [1024, 596],
-        parent: "desk-journal",
-        layer: "back",
-      },
     ],
     cuts: withOverlap([
-      {
-        name: "loose-sheet",
-        fromIsland: 3,
-        polygon: [
-          [1164.5, 570],
-          [1250, 566],
-          [1250, 690],
-          [1096, 690],
-          [1096, 650.2],
-          [1108, 648.6],
-          [1122, 647.4],
-          [1183, 645.8],
-          [1186.4, 643],
-          [1185.6, 638],
-          [1179.2, 616],
-          [1176, 604],
-          [1168.6, 580],
-        ],
-        baseExcludePolygon: [
-          [760, 520],
-          [1260, 520],
-          [1260, 700],
-          [760, 700],
-        ],
-        attachPaths: [
-          { d: "M 1170 577.5 L 1136 572.5", strokeWidth: 4.6 },
-          { d: "M 1126 650.5 L 1090 642.5", strokeWidth: 4.6 },
-          { d: "M 1178 604.5 L 1166 602", strokeWidth: 2.4 },
-          { d: "M 1181 615 L 1168 613", strokeWidth: 2.4 },
-        ],
-        includeIslands: [54],
-        pivot: [1112, 640],
-        layer: "back",
-      },
-      {
-        name: "desk-journal",
-        fromIsland: 3,
-        maskOutFromBase: false,
-        polygon: [
-          [760, 520],
-          [1164.5, 520],
-          [1164.5, 570],
-          [1169, 580],
-          [1176.4, 604],
-          [1179.6, 616],
-          [1186, 638],
-          [1187, 643],
-          [1184, 646.4],
-          [1122, 648],
-          [1108, 649.2],
-          [1096, 650.8],
-          [1096, 690],
-          [760, 690],
-        ],
-        includeIslands: [20, 21, 22, 28, 32, 53, 57, 58, 63],
-        pivot: [1010, 606],
-        layer: "back",
-      },
       {
         name: "door",
         fromIsland: 0,
@@ -436,59 +346,12 @@ export default {
         pivot: [1003, 310],
         layer: "back",
       },
-      {
-        name: "speech-note-top",
-        fromIsland: 4,
-        polygon: [
-          [1098, 316],
-          [1218, 316],
-          [1218, 378],
-          [1216, 408],
-          [1184, 417],
-          [1156, 452],
-          [1098, 452],
-        ],
-        baseExcludePolygon: [
-          [1094, 312],
-          [1306, 312],
-          [1306, 506],
-          [1094, 506],
-        ],
-        includeIslands: [19, 25],
-        pivot: SPEECH_TOP_PIVOT,
-        layer: "front",
-      },
-      {
-        name: "speech-note-bottom",
-        fromIsland: 4,
-        polygon: [
-          [1218, 378],
-          [1302, 378],
-          [1302, 502],
-          [1178, 502],
-          [1178, 417],
-          [1184, 417],
-          [1216, 408],
-        ],
-        baseExcludePolygon: [
-          [1094, 312],
-          [1306, 312],
-          [1306, 506],
-          [1094, 506],
-        ],
-        attachPaths: [
-          { d: "M 1185 418 L 1186 381 L 1218 383", strokeWidth: 5.4, strokeLinecap: "round", strokeLinejoin: "round" },
-        ],
-        includeIslands: [27, 39],
-        pivot: [1222, 386],
-        layer: "back",
-      },
     ]),
     extras: [
       {
         // The side and the hem of the sweater, behind the arm and the portfolio.
         name: "sweater-side",
-        d: "M 530 423 Q 549 448 549 496 Q 549 540 531 570 Q 506 578 478 568 M 524 572 L 521 595",
+        d: "M 530 423 Q 549 448 549 496 Q 549 540 531 570 Q 506 578 478 570.5 L 457 567.5 M 524 572 L 521 595",
         strokeWidth: 7,
         strokeLinejoin: "round",
         pivot: [0, 0],
@@ -528,10 +391,10 @@ export default {
     /** Poses with the drawn pose at both ends. */
     const pose = (points, rest = 0) => flow([[0, rest], ...points, [DURATION, rest]]);
 
-    // The door is heavy: a small draw, one push, a little coast, and a slow drift home.
-    const open = pose([[620, -0.08], [1150, 1.07], [1420, 1], [3500, 0.95], [4800, -0.03], [5100, 0]]);
-    const doorDeg = (ms) => -6 * open(ms);
-    const doorSx = (ms) => 1 - 0.23 * open(ms);
+    // The door is heavy: one slow push, and the same way home.
+    const open = pose([[560, 0], [1420, 1], [3640, 1], [4780, 0]]);
+    const doorDeg = (ms) => -4 * open(ms);
+    const doorSx = (ms) => 1 - 0.1 * open(ms);
     const doorSy = (ms) => Math.cos((doorDeg(ms) * Math.PI) / 180);
     const door = { rotate: doorDeg, skewX: doorDeg, scaleX: doorSx, scaleY: doorSy };
     move(ctx, "door", door);
@@ -541,32 +404,33 @@ export default {
       return rotatePt([DOOR_HINGE[0] + x, DOOR_HINGE[1] + y], DOOR_HINGE, doorDeg(ms));
     };
 
-    // Weight: back and down, then over the foot that steps into the room, then back.
-    const hipX = pose([[260, 0], [620, -9], [1150, 14], [1480, 34], [1950, 31], [2350, 28], [2800, -9], [3100, -7], [3480, -6], [3950, -4], [4500, 0]]);
-    const hipY = pose([[260, 0], [620, 10], [1100, 0], [1270, -6], [1480, 10], [1760, -2], [2150, -5], [2500, 3], [2800, 6], [3400, 3], [3720, -5], [3950, 6], [4400, 0]]);
-    const footX = pose([[1080, 0], [1460, 38], [3520, 38], [3920, 0]]);
-    const footY = pose([[1080, 0], [1270, -34], [1460, 0], [3520, 0], [3720, -28], [3920, 0]]);
-    const heel = pose([[1150, 0], [1520, 17], [2300, 14], [2800, 2], [3500, 5], [3950, 0]]);
-    const lean = pose([[260, 0], [620, -5], [950, 6], [1220, 11], [1500, 9], [1850, 3], [2150, -2], [2400, 0], [2800, -8], [3100, -6], [3450, -5], [3900, 4], [4400, -1], [4800, 0]]);
+    // Weight: towards the door to push it, then over the foot that steps in. The chest stays near the door, so the arm on
+    // the door keeps its length.
+    const hipX = pose([[520, 0], [1080, -4], [1260, -3], [1820, 13], [3600, 13], [4560, 0]]);
+    const hipY = pose([[520, 0], [1080, 3], [1840, 5], [3600, 5], [4560, 0]]);
+    const footX = pose([[1240, 0], [1700, 28], [3680, 28], [4240, 0]]);
+    const footY = pose([[1240, 0], [1450, -9], [1700, 0], [3680, 0], [3940, -7], [4240, 0]]);
+    const heel = pose([[1360, 0], [1860, 9], [3600, 9], [4400, 0]]);
+    const lean = pose([[480, 0], [1080, -3], [1820, -3], [2520, -3], [3020, -6], [3560, -6], [4640, 0]]);
 
-    // The head leads: it looks in before the body does, and turns back before the body does.
-    const peek = pose([[600, -4], [880, 15], [1150, 9], [1520, 10], [1950, 6], [2380, 0], [2520, -6], [3000, -11], [3450, -6], [3700, 4], [4200, 0]]);
-    const look = pose([[300, 2], [600, 7], [900, 5], [1150, 1], [1450, 5], [1720, -12], [2080, -11], [2250, -3], [2400, 0], [2760, -6], [3000, 8], [3200, -2], [3450, -3], [3720, 5], [4300, -2], [4800, 0]]);
-    const turn = pose([[2370, 1], [2500, -1], [3440, -1], [3570, 1]], 1);
-    const eyeX = pose([[120, 0], [190, 4], [520, 4], [580, 0], [1500, 0], [1570, 3], [2230, 3], [2300, -12], [2370, -10], [2500, 0], [3300, 0], [3380, -12], [3440, -9], [3570, 0], [3900, -5], [4500, -5], [4700, 0]]);
-    const eyeY = pose([[120, 0], [190, -2], [520, -2], [580, 0], [1500, 0], [1570, -5], [2200, -5], [2300, 0], [3600, 0], [3900, 5], [4500, 5], [4700, 0]]);
-    const lid = (ms) => [430, 2390, 3420, 4520].reduce((all, at) => Math.max(all, ms < at || ms > at + 180 ? 0 : ms < at + 70 ? smooth((ms - at) / 70) : 1 - smooth((ms - at - 70) / 110)), 0);
-    const [hair] = followChain((ms) => peek(ms) + 1.6 * lean(ms) + hipX(ms), { joints: 1, lag: 50, freq: 2.3, zeta: 0.3, duration: DURATION });
-    const offer = pose([[260, 0], [620, 7], [1100, 5], [1500, -5], [1950, -7], [2180, -26], [2350, -21], [2760, -48], [3000, -42], [3250, -47], [3480, -40], [4120, 5], [4500, 0]]);
+    // The eyes go first, and the head follows on the neck: into the room, up to the wall, and round to the viewer.
+    const look = pose([[260, 0], [700, 3], [1300, 3], [1900, 2], [2260, -5], [2460, -5], [2940, 5], [3620, 5], [4660, 0]]);
+    const round = pose([[2420, 0], [2900, 1], [3640, 1], [4500, 0]]);
+    const eyeX = pose([[120, 0], [190, 4], [1160, 4], [1230, 2], [2320, 3], [2400, -9], [3660, -9], [3740, 0]]);
+    const eyeY = pose([[1160, 0], [1230, 3], [1820, 3], [1890, -5], [2320, -5], [2400, 1], [3660, 1], [3740, 0]]);
+    const lid = (ms) => [1150, 2320, 3650].reduce((all, at) => Math.max(all, ms < at || ms > at + 180 ? 0 : ms < at + 70 ? smooth((ms - at) / 70) : 1 - smooth((ms - at - 70) / 110)), 0);
+    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 50, freq: 2.2, zeta: 0.75, duration: DURATION });
+    // The arm opens at the shoulder, and the forearm with the portfolio opens more and a little later.
+    const upper = pose([[2580, 0], [3100, -13], [3560, -13], [4480, 0]]);
+    const fore = pose([[2660, 0], [3240, -30], [3540, -30], [4400, 0]]);
 
     const now = once((ms) => {
       const hand = onDoor(DOOR_GRIP, ms);
       const ankle = rotatePt(BACK_ANKLE, BACK_TOE, heel(ms));
-      const s = turn(ms);
       return {
         lean: lean(ms), x: hipX(ms), y: hipY(ms), footX: footX(ms), footY: footY(ms), heel: heel(ms), ax: ankle[0] - BACK_ANKLE[0], ay: ankle[1] - BACK_ANKLE[1],
-        look: look(ms), peek: peek(ms), hair: hair(ms), turn: (s < 0 ? -1 : 1) * Math.max(0.42, Math.abs(s)), eyeX: eyeX(ms), eyeY: eyeY(ms), lid: lid(ms),
-        handX: hand[0] - DOOR_GRIP[0], handY: hand[1] - DOOR_GRIP[1], offer: offer(ms),
+        look: look(ms), round: round(ms), hair: hair(ms), eyeX: eyeX(ms), eyeY: eyeY(ms), lid: lid(ms),
+        handX: hand[0] - DOOR_GRIP[0], handY: hand[1] - DOOR_GRIP[1], upper: upper(ms), fore: fore(ms),
       };
     });
     const chest = (x, y, share, p) => {
@@ -579,7 +443,7 @@ export default {
         const onHand = y > 437 && y < 494 && x >= 311;
         if ((x < 344 && !onHand) || x > 600 || y > 890 || y < 376) return null;
         return {
-          hand: x < 420 && y > 400 && y < 545 ? (1 - smooth((x - 350) / 64)) * (1 - smooth((y - 505) / 36)) : 0,
+          hand: x < 440 && y > 390 && y < 545 ? (1 - smooth((x - 350) / 90)) * (1 - smooth((y - 505) / 36)) : 0,
           chest: smooth((604 - y) / 76),
           // How far down a leg: 0 at the hip, 1 at the ankle. Then which leg.
           down: smooth((y - 586) / 224),
@@ -607,7 +471,7 @@ export default {
           x = hip[0] + (leg[0] - hip[0]) * join;
           y = hip[1] + (leg[1] - hip[1]) * join;
         }
-        // The hand holds the door, and the sleeve stretches from the shoulder to it.
+        // The hand holds the door, and the whole sleeve shares the way to it.
         if (d.hand) {
           x += (x0 + p.handX - x) * d.hand;
           y += (y0 + p.handY - y) * d.hand;
@@ -615,9 +479,9 @@ export default {
         return [x, y];
       },
     };
-    // The head turns as one flat piece about the neck: a mirror of it looks back at the hallway.
+    // The head turns on the neck, which stays in the collar. To look round, the face goes a little to the front of the head.
     const head = {
-      prepare: (x, y) => ({ eye: Math.hypot(x - EYE[0], y - EYE[1]) < 9, hair: smooth((505 - x) / 40) * smooth((385 - y) / 34) }),
+      prepare: (x, y) => ({ eye: Math.hypot(x - EYE[0], y - EYE[1]) < 9, free: smooth((398 - y) / 26), hair: smooth((505 - x) / 40) * smooth((385 - y) / 34) }),
       move(d, x0, y0, ms) {
         const p = now(ms);
         let x = x0;
@@ -626,55 +490,29 @@ export default {
           x += p.eyeX;
           y = EYE[1] + (y - EYE[1]) * (1 - 0.9 * p.lid) + p.eyeY;
         }
-        x += d.hair * p.hair * -0.7;
-        x = NECK[0] + (x - NECK[0]) * p.turn;
-        [x, y] = rotatePt([x, y], NECK, p.look);
-        return chest(x + 0.2 * p.peek, y, 1, p);
+        x += (d.hair * p.hair * -0.4 - 4 * p.round) * d.free;
+        [x, y] = rotatePt([x, y], NECK, p.look * d.free);
+        return chest(x, y, 1, p);
       },
     };
     const arm = {
-      prepare: (x, y) => ({ swing: smooth((y - 404) / 56), chest: smooth((604 - y) / 76) }),
+      prepare: (x, y) => ({ swing: smooth((y - 404) / 56), fore: smooth(((552 - x) * 0.9 + (y - 515) * 0.44 + 16) / 30), chest: smooth((604 - y) / 76) }),
       move(d, x, y, ms) {
         const p = now(ms);
-        const [sx, sy] = rotatePt([x, y], SHOULDER, p.offer * d.swing);
+        const bent = rotatePt([x, y], ELBOW, p.fore * d.fore);
+        const [sx, sy] = rotatePt(bent, SHOULDER, p.upper * d.swing);
         return chest(sx, sy, d.chest, p);
       },
     };
 
-    // The draft goes across the room from left to right, and the free end of each sheet is late.
-    const draft = (at, peak, period) => {
-      const sway = (ms) => loopPendulum(ms, { peak, period, decay: 0.5, at, dur: 5080 - at });
-      return { rotate: sway, skewX: (ms) => -0.7 * sway(ms - 120) };
-    };
-    move(ctx, "wall-poster-left", draft(1180, 8, 900));
-    move(ctx, "wall-checklist", draft(1300, 7, 860));
-    const speechTop = draft(1420, -8, 800);
-    move(ctx, "speech-note-top", speechTop);
-    move(ctx, "speech-note-bottom", draft(1500, -9, 740));
-    const gusty = { at: 1500, out: 420, hold: 160, back: 1500 };
-    move(ctx, "loose-sheet", {
-      x: (ms) => loopBeat(ms, { ...gusty, amp: 12 }),
-      y: (ms) => loopBeat(ms, { ...gusty, amp: -10 }),
-      rotate: sum((ms) => loopBeat(ms, { ...gusty, amp: -9 }), (ms) => loopPendulum(ms, { peak: -3, period: 560, decay: 0.5, at: 2000, dur: 2400 })),
-    });
-    const pencil = loopArc(-12, 4.5, { bow: 2.5, at: 1700, out: 900, hold: 520, back: 1200 });
-    move(ctx, "desk-pencil", { ...pencil, rotate: (ms) => loopBeat(ms, { at: 1700, out: 900, hold: 520, back: 1200, amp: -6 }) });
-    const tick = (dx, dy, at) => ({ ...loopArc(dx, dy, { bow: -3, at, out: 420, hold: 300, back: 900 }) });
-    move(ctx, "speech-ticks", tick(12, -9, 1500));
-    move(ctx, "door-ticks", tick(-14, -5, 850));
-    // The marks of surprise stay with the face, and are gone while it looks back.
-    const surprise = loopArc(10, -8, { bow: -3, at: 1560, out: 200, hold: 240, back: 400 });
-    move(ctx, "welcome-ticks", {
-      x: (ms) => surprise.x(ms) + hipX(ms) + peek(ms) + 3 * lean(ms),
-      y: (ms) => surprise.y(ms) + hipY(ms),
-      opacity: pose([[2180, 1], [2360, 0], [3560, 0], [3900, 1]], 1),
-    });
-
-    if (stage.layers) {
-      if (stage.layers) particles(stage, ctx, { count: 9, preset: "gust", origin: [668, 390], spread: [40, 250], birth: 1000, life: 620, duration: DURATION, seed: 7 });
-      if (stage.layers) particles(stage, ctx, { count: 5, preset: "gust", origin: [1085, 255], spread: [200, 40], birth: 1350, life: 560, duration: DURATION, seed: 3 });
-      if (stage.layers) mountContactShadow(stage, ctx, { at: [500, 868], width: 130, strokes: 2, travel: footX, lift: (ms) => -footY(ms) / 34 });
-    }
+    // The air of the door stirs the two sheets on the wall once. Everything else in the room is still.
+    const stir = (at, peak) => ({ rotate: (ms) => loopPendulum(ms, { peak, period: 860, decay: 0.3, at, dur: 1700 }) });
+    move(ctx, "wall-poster-left", stir(960, 2.4));
+    move(ctx, "wall-checklist", stir(1080, 1.6));
+    move(ctx, "door-ticks", loopArc(-5, -2, { bow: -1, at: 640, out: 260, hold: 160, back: 520 }));
+    // The ticks go along with the head.
+    move(ctx, "welcome-ticks", { x: (ms) => hipX(ms) + 4 * lean(ms), y: hipY });
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [500, 868], width: 120, strokes: 2, travel: footX, show: (ms) => (footX(ms) / 28) * (1 + footY(ms) / 14) });
 
     // What lies in front hides what lies behind.
     const node = (name) => stage.frames?.get?.(name)?.outer;
@@ -688,8 +526,6 @@ export default {
       behind(stage, ctx, [node("lintel")], [DOOR_HINGE, door, [DOOR_OCCLUDER]]);
       behind(stage, ctx, [node("heel"), node("cuff")], [DOOR_HINGE, door, [DOOR_OCCLUDER.map(([x, y]) => [x === 351 ? 357 : x, y])]]);
       behind(stage, ctx, [node("door")], [[0, 0], { x: (ms) => now(ms).handX, y: (ms) => now(ms).handY }, [HAND_OCCLUDER]]);
-      behind(stage, ctx, [node("loose-sheet")], [...still, [TOP_SHEET_OCCLUDER]]);
-      behind(stage, ctx, [node("speech-note-bottom")], [SPEECH_TOP_PIVOT, speechTop, [SPEECH_TOP_OCCLUDER]]);
     }
     bend(stage, ctx, "visitor", [visitor], extras);
     bend(stage, ctx, "head", [head]);
