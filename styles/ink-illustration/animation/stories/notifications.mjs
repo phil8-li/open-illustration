@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopArc, loopBeat, loopEnvelope, sum } from "../../../../animation/engine/physics.mjs";
 import { extractIslandHole } from "../../../../animation/engine/svg-rig.mjs";
@@ -163,6 +163,7 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     const clapperMover = extractIslandHole(stage, {
       actor: "bell",
       island: 1,

@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { inkStroke, mountContactShadow, smear } from "../../../../animation/engine/cinema-fx.mjs";
 import { EASES, clamp01, loopBeat, loopEnvelope, loopPendulum, smoother, spatialArc, sum } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
@@ -299,6 +299,7 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     const occ = mountOccluder(stage, {
       name: "pen-over-pad",
       targets: [{ layer: "base" }, { layer: "back" }],

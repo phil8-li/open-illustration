@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, mountContactShadow, smear } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopArc, loopBeat, loopEnvelope, sum } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder, mountSelfArtMask } from "../../../../animation/engine/svg-rig.mjs";
@@ -221,6 +221,7 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     appendMiddleFolderContinuations(stage);
     const folderOcc = mountOccluder(stage, {
       name: "front-folder-over-stack",

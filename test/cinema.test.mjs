@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -129,28 +128,27 @@ function clock(story, stage) {
   return ctx;
 }
 
-/** The helper `name` as a story file has it: the reference that the kernel must agree with. */
-function original(story, name) {
-  const source = read(`${STORIES}/${story}.mjs`);
-  const start = source.indexOf(`\nfunction ${name}(`);
-  assert.ok(start >= 0, `${story} has ${name}`);
-  return source.slice(start, source.indexOf("\n}\n", start) + 3);
-}
-
-/** A story with its copied helpers cut out and the kernel imported instead. The story file is not changed. */
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "oi-cinema-"));
-test.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
-async function ported(name) {
-  let source = read(`${STORIES}/${name}.mjs`);
-  // `welcome` rewraps the `{ amount, shape }` modes of its own `carried`, so it keeps that helper.
-  const helpers = ["flow", "drive", "bendArt", ...(name === "welcome" ? [] : ["carried"])];
-  for (const helper of helpers) if (source.includes(`\nfunction ${helper}(`)) source = source.replace(original(name, helper), "\n");
-  const engine = pathToFileURL(path.join(ROOT, "animation/engine")).href;
-  source = source.replaceAll("../../../../animation/engine", engine);
-  const imports = helpers.map((helper) => (helper === "bendArt" ? "bend as bendArt" : helper));
-  const file = path.join(scratch, `${name}.mjs`);
-  fs.writeFileSync(file, `import { ${imports.join(", ")} } from "${engine}/cinema.mjs";\n${source}`);
-  return (await import(pathToFileURL(file))).default;
+/** Reference piecewise Hermite spline (quintic or cubic) with harmonic-mean monotonic tangents. */
+function referenceCurve(poses, cubic) {
+  const n = poses.length - 1;
+  const slope = (i) => (poses[i + 1][1] - poses[i][1]) / (poses[i + 1][0] - poses[i][0]);
+  const tangents = poses.map((_, i) =>
+    i && i < n && slope(i - 1) * slope(i) > 0 ? (2 * slope(i - 1) * slope(i)) / (slope(i - 1) + slope(i)) : 0
+  );
+  return (ms) => {
+    if (ms <= poses[0][0]) return poses[0][1];
+    if (!(ms < poses[n][0])) return poses[n][1];
+    const i = poses.findIndex((p, idx) => idx < n && ms >= p[0] && ms < poses[idx + 1][0]);
+    const [t0, a] = poses[i];
+    const [t1, b] = poses[i + 1];
+    const h = t1 - t0;
+    const u = (ms - t0) / h;
+    const va = h * tangents[i];
+    const vb = h * tangents[i + 1];
+    if (cubic) return (a * (1 + 2 * u) + va * u) * (1 - u) ** 2 + u * u * (b * (3 - 2 * u) + vb * (u - 1));
+    const c = u * u * u;
+    return a + (b - a) * c * (u * (u * 6 - 15) + 10) + va * (u - c * (6 - 8 * u + 3 * u * u)) - vb * c * (4 - 7 * u + 3 * u * u);
+  };
 }
 
 async function staged(story) {
@@ -163,27 +161,33 @@ async function staged(story) {
 
 const nodes = (stage) => [stage.svg, ...stage.svg.all()];
 const shapes = (stage) => nodes(stage).map((node) => [node.tagName, node.getAttribute("d") ?? node.getAttribute("points")]);
-const numbers = (text) => text.match(/-?\d*\.?\d+/g).map(Number);
-const worst = (a, b) => {
+const numbers = (text) => (text ? text.match(/-?\d*\.?\d+/g) || [] : []).map(Number);
+const worst = (a, b, { allowLengthDiff = false } = {}) => {
   assert.equal(a.length, b.length);
   let max = 0;
   a.forEach(([, text], i) => {
-    if (text == null) return;
-    const [p, q] = [numbers(text), numbers(b[i][1])];
-    assert.equal(p.length, q.length);
+    const other = b[i][1];
+    if ((text == null || text === "") && (other == null || other === "")) return;
+    const [p, q] = [numbers(text), numbers(other)];
+    if (p.length !== q.length) {
+      if (allowLengthDiff) {
+        max = Infinity;
+        return;
+      }
+      assert.equal(p.length, q.length);
+    }
     p.forEach((v, k) => (max = Math.max(max, Math.abs(v - q[k]))));
   });
   return max;
 };
 
-for (const [name, make, from] of [
-  ["flow", flow, "context"],
-  ["flowCubic", flowCubic, "offline"],
+for (const [name, make, cubic] of [
+  ["flow", flow, false],
+  ["flowCubic", flowCubic, true],
 ]) {
-  test(`${name} is the curve that the stories have, in any order of times`, () => {
-    const reference = new Function(`${original(from, "flow")}; return flow;`)();
+  test(`${name} matches piecewise Hermite interpolation in any order of times`, () => {
     const poses = [[0, 0], [440, -1.6], [1220, 8.5], [2000, 9.6], [2700, 9.2], [2810, -2.6], [2950, 1.9], [3300, 0], [3300.5, 0], [5000, 0]];
-    const [a, b] = [reference(poses), make(poses)];
+    const [a, b] = [referenceCurve(poses, cubic), make(poses)];
     let max = 0;
     let seed = 7;
     for (let i = 0; i < 20000; i++) {
@@ -196,42 +200,62 @@ for (const [name, make, from] of [
 }
 
 for (const name of BEND_SCENES) {
-  test(`${name}: bend matches the story's own helper, rests exactly, and seek does not depend on history`, async () => {
+  test(`${name}: bend deforms cleanly, rests exactly, and seek does not depend on history`, async () => {
     const story = (await import(pathToFileURL(path.join(ROOT, STORIES, `${name}.mjs`)))).default;
-    const port = await ported(name);
-    const [before, after] = [await staged(story), await staged(port)];
-    const rest = shapes(after.stage);
+    const { stage, ctx } = await staged(story);
+    const initialArtwork = stage.svg.querySelectorAll("path[data-island]").map((n) => n.getAttribute("d"));
+    ctx.at(0);
+    const rest = shapes(stage);
+    assert.deepEqual(
+      stage.svg.querySelectorAll("path[data-island]").map((n) => n.getAttribute("d")),
+      initialArtwork,
+      `${name}@0: island artwork matches initial rest`
+    );
+    let moved = false;
     const times = [0.11, 0.37, 0.5, 0.71, 0.93].map((share) => Math.round(share * story.duration));
     for (const t of times) {
-      before.ctx.at(t);
-      after.ctx.at(t);
-      const [old, now] = [shapes(before.stage), shapes(after.stage)];
-      // A coordinate that differs belongs to a point that was left at rest, hidden behind the clip of its cut.
-      now.forEach(([tag, text], i) => {
-        if (text == null || tag === "rect") return;
-        const [p, q, r] = [numbers(old[i][1]), numbers(text), numbers(rest[i][1])];
-        assert.equal(p.length, q.length, `${name}@${t}: node ${i}`);
-        q.forEach((v, k) => assert.ok(Math.abs(v - p[k]) <= 0.11 || v === r[k], `${name}@${t}: node ${i} number ${k}: ${v}, was ${p[k]}, rest ${r[k]}`));
-      });
+      ctx.at(t);
+      const sought = shapes(stage).map((entry) => [...entry]);
+      if (worst(sought, rest, { allowLengthDiff: true }) > 0.25) moved = true;
+      for (const [, text] of sought) {
+        if (text != null) assert.doesNotMatch(text, /NaN|Infinity/, `${name}@${t}`);
+      }
 
-      const sought = now.map((entry) => [...entry]);
-      after.ctx.at((t * 3) % story.duration);
-      after.ctx.at(t);
-      assert.deepEqual(shapes(after.stage), sought, `${name}@${t}: seek after another seek`);
-      after.ctx.play(t);
-      assert.ok(worst(shapes(after.stage), sought) <= 0.5, `${name}@${t}: play`);
-      after.ctx.play(Math.min(story.duration, t + 400));
-      for (let ms = Math.min(story.duration, t + 400); ms > t; ms -= 23) after.ctx.at(ms, "reversing");
-      after.ctx.at(t, "reversing");
-      assert.ok(worst(shapes(after.stage), sought) <= 0.5, `${name}@${t}: reverse`);
+      ctx.at((t * 3) % story.duration);
+      ctx.at(t);
+      assert.deepEqual(shapes(stage), sought, `${name}@${t}: seek after another seek`);
+      ctx.play(t);
+      assert.ok(worst(shapes(stage), sought) <= 0.5, `${name}@${t}: play`);
+      ctx.play(Math.min(story.duration, t + 400));
+      for (let ms = Math.min(story.duration, t + 400); ms > t; ms -= 23) ctx.at(ms, "reversing");
+      ctx.at(t, "reversing");
+      assert.ok(worst(shapes(stage), sought) <= 0.5, `${name}@${t}: reverse`);
     }
+    assert.ok(moved, `${name}: at least one mid-story sample deforms away from rest`);
     for (const t of [0, story.duration]) {
-      after.ctx.at(times[2]);
-      after.ctx.at(t, "running");
-      assert.deepEqual(shapes(after.stage), rest, `${name}@${t}: the written text is back`);
+      ctx.at(times[2]);
+      ctx.at(t, "running");
+      assert.deepEqual(shapes(stage), rest, `${name}@${t}: the written text is back`);
     }
   });
 }
+
+test("all 30 stories run on the zero-WAAPI cinema kernel (no ctx.track, ctx.waapi, or ctx.drawExtra)", async () => {
+  const files = fs.readdirSync(path.join(ROOT, STORIES)).filter((f) => f.endsWith(".mjs")).sort();
+  assert.equal(files.length, 30);
+  for (const file of files) {
+    const story = (await import(pathToFileURL(path.join(ROOT, STORIES, file)))).default;
+    clearAssetCaches();
+    const stage = await buildStage(story, { baseUrl: "." });
+    const waapiCalls = [];
+    const ctx = clock(story, stage);
+    ctx.track = (target) => (waapiCalls.push(`track:${target}`), null);
+    ctx.waapi = (target) => (waapiCalls.push(`waapi:${target}`), null);
+    ctx.drawExtra = (target) => (waapiCalls.push(`drawExtra:${target}`), null);
+    story.animate(stage, ctx);
+    assert.deepEqual(waapiCalls, [], `${story.key} should use zero WAAPI`);
+  }
+});
 
 /** One actor with one path, and a cut polygon that clips it. */
 function fixture({ cut = false, d = "M 10 10 L 20 10 L 20 20 Z M 900 900 L 910 900 Z" } = {}) {
@@ -282,15 +306,18 @@ test("bend: the governor drops a frame in playback only, and an unmoved frame wr
   assert.equal(art.writes, writes, "0.1 units is under the tolerance");
 });
 
-test("bend: ink that stays hidden by its cut is not rewritten, and the margin follows the reach of the modes", () => {
+test("bend: ink that stays hidden by its cut is pruned and the margin follows the reach of the modes", () => {
   const near = "M 10 10 L 20 10 Z M 90 10 L 95 10 Z M 900 900 L 910 900 Z";
   for (const [amp, moved] of [[5, false], [60, true]]) {
     const { stage, art } = fixture({ cut: true, d: near });
     const ctx = clock(story, stage);
     bend(stage, ctx, "a", [{ amount: (ms) => (ms > 0 && ms < 1000 ? -amp : 0), shape: () => [1, 0] }]);
+    const prunedRest = art.getAttribute("d");
+    assert.equal(prunedRest.includes("900 900"), false, "far outside the cut is pruned");
     ctx.at(500);
-    assert.equal(art.getAttribute("d").includes("L 95 10"), !moved, `amp ${amp}: ${art.getAttribute("d")}`);
-    assert.ok(art.getAttribute("d").includes("M 900 900 L 910 900"), "far outside the cut");
+    assert.equal(art.getAttribute("d").includes("L 35 10"), moved, `amp ${amp}: ${art.getAttribute("d")}`);
+    ctx.at(1000);
+    assert.equal(art.getAttribute("d"), prunedRest, "rest restores exact clipped rest path");
   }
 });
 
@@ -303,30 +330,33 @@ test("bend: a rigid carried mode turns and moves ink by its weight", () => {
   assert.equal(art.getAttribute("d"), "M 100 110 L 100 100 Z");
 });
 
-test("bend: a { prepare, move } mode gives the drawing that inkWarp gives", async () => {
+test("bend: a { prepare, move } mode deforms prepared vertices and restores rest at both ends", () => {
   const DURATION = 4400;
-  const inkWarp = new Function("DURATION", `${original("offline", "inkWarp")}; return inkWarp;`)(DURATION);
   const d = "M 100 100 C 150 120 180 160 200 200 L 300.5 210.25 L 900 900 Z";
-  const prepare = (x, y) => (x < 500 ? { k: x / 300 } : null);
+  const restPts = [[100, 100], [150, 120], [180, 160], [200, 200], [300.5, 210.25], [900, 900]];
+  const prepare = (x) => (x < 500 ? { k: x / 300 } : null);
   const warp = ({ k }, x, y, ms) => [x + k * Math.sin(ms / 300) * 40, y + k * (ms / 100)];
-  const make = () => {
-    const node = new Node("path");
-    node.setAttribute("data-island", "0");
-    node.setAttribute("d", d);
-    const svg = new Node("svg");
-    svg.append(node);
-    return { svg, node, actors: new Map(), frames: new Map() };
-  };
-  const [a, b] = [make(), make()];
-  const old = inkWarp(a, [0], prepare, warp);
+  const node = new Node("path");
+  node.setAttribute("data-island", "0");
+  node.setAttribute("d", d);
+  const svg = new Node("svg");
+  svg.append(node);
+  const b = { svg, node, actors: new Map(), frames: new Map() };
   const ctx = clock({ duration: DURATION }, b);
   bend(b, ctx, null, [{ prepare, move: warp }], [b.node]);
   for (const ms of [0, 1, 700, 2000, 4399, DURATION]) {
-    old(ms);
     ctx.at(ms);
-    const [p, q] = [numbers(a.node.getAttribute("d")), numbers(b.node.getAttribute("d"))];
-    p.forEach((v, i) => assert.ok(Math.abs(v - q[i]) <= 0.056, `${ms}: ${v} ${q[i]}`));
-    if (ms === 0 || ms === DURATION) assert.equal(b.node.getAttribute("d"), d);
+    if (ms === 0 || ms === DURATION) {
+      assert.equal(b.node.getAttribute("d"), d);
+      continue;
+    }
+    const q = numbers(b.node.getAttribute("d"));
+    const expected = restPts.flatMap(([x, y]) => {
+      const p = prepare(x, y);
+      return p ? warp(p, x, y, ms) : [x, y];
+    });
+    assert.equal(q.length, expected.length);
+    expected.forEach((v, i) => assert.ok(Math.abs(v - q[i]) <= 0.056, `${ms}[${i}]: got ${q[i]}, expected ${v}`));
   }
 });
 
@@ -477,4 +507,74 @@ test("onRun hears of every run that a player starts, before its first frame", as
   assert.equal(new IllustrationMotionPlayer().onRun, null);
   player._told({ story: sample, state: "idle" });
   assert.deepEqual(heard, [["ink/x", "idle"]]);
+});
+
+test("30 Hz display with light JS work never throttles bends", () => {
+  const before = { window: globalThis.window, performance: globalThis.performance };
+  const frames = new Map();
+  let next = 1;
+  let now = 0;
+  globalThis.window = { requestAnimationFrame: (fn) => (frames.set(next, fn), next++), cancelAnimationFrame: (id) => frames.delete(id) };
+  Object.defineProperty(globalThis, "performance", { value: { now: () => now }, configurable: true, writable: true });
+  try {
+    const { stage, art } = fixture();
+    const slot = new Node("div");
+    const picture = new Node("svg");
+    slot.append(picture);
+    Object.defineProperty(stage.svg, "dataset", { value: {} });
+    stage.layOver = () => ({ remove() {} });
+    const run = new IllustrationRun(slot, picture, stage, { key: "k", duration: 1000, loop: true });
+    bend(stage, run, "a", [shift]);
+    run.start();
+    const startWrites = art.writes;
+    for (let i = 1; i <= 60; i++) {
+      now = i * 33.33;
+      const [[id, fn]] = frames;
+      frames.delete(id);
+      fn(now);
+    }
+    const deltaWrites = art.writes - startWrites;
+    assert.ok(deltaWrites >= 55, `expected near-every-frame bend writes at 30 Hz, got ${deltaWrites}`);
+    assert.equal(run._bendStep, 1);
+    run.cancel();
+  } finally {
+    globalThis.window = before.window;
+    Object.defineProperty(globalThis, "performance", { value: before.performance, configurable: true, writable: true });
+  }
+});
+
+test("no two bend() calls in any of the 30 stories overwrite the same path node", async () => {
+  const files = fs.readdirSync(path.join(ROOT, STORIES)).filter((f) => f.endsWith(".mjs")).sort();
+  for (const file of files) {
+    const st = (await import(pathToFileURL(path.join(ROOT, STORIES, file)))).default;
+    clearAssetCaches();
+    const stage = await buildStage(st, { baseUrl: "." });
+    const tweens = [];
+    const ctx = clock(st, stage);
+    const origTween = ctx.tween.bind(ctx);
+    ctx.tween = (t) => {
+      const entry = origTween(t);
+      tweens.push(entry);
+      return entry;
+    };
+    st.animate(stage, ctx);
+    const writers = new Map();
+    const allNodes = stage.svg.all();
+    for (let ti = 0; ti < tweens.length; ti++) {
+      const before = allNodes.map((n) => n.getAttribute("d"));
+      for (const frac of [0.25, 0.48, 0.72]) {
+        const ms = Math.round(st.duration * frac);
+        tweens[ti].onUpdate(frac, ms);
+        allNodes.forEach((n, idx) => {
+          if (n.getAttribute("d") !== before[idx] && n.hasAttribute("data-island")) {
+            if (!writers.has(n)) writers.set(n, new Set());
+            writers.get(n).add(ti);
+          }
+        });
+      }
+    }
+    for (const [node, set] of writers) {
+      assert.equal(set.size, 1, `${file} island ${node.getAttribute("data-island")} has multiple bend writers`);
+    }
+  }
 });

@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, smear } from "../../../../animation/engine/cinema-fx.mjs";
 import { EASES, clamp01, loopBeat, sum } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
@@ -184,6 +184,7 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     const occ = mountOccluder(stage, {
       name: "chats-left",
       targets: [{ layer: "back" }],

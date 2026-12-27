@@ -97,7 +97,7 @@ const FAMILY_SPECS = {
     specs: [
       ["Shown at", "224 × 168 px, actual size"],
       ["Scenes", "20, for empty states and features"],
-      ["Topology", "3,924 subpaths → 1,161 islands"],
+      ["Topology", "4,013 subpaths → 1,195 islands"],
       ["Rest identity", "0.00% delta, zero extra DOM"],
     ],
   },

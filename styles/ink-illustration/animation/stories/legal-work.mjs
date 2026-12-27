@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopBeat, loopEnvelope, loopPendulum, rotatePt, sum } from "../../../../animation/engine/physics.mjs";
 
@@ -212,6 +212,7 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     // -------------------------------------------------------------------------
     // Heavy rigid brass beam (0..5160 ms, zero squash, pure fulcrum rotation):
     // - 0..1760 ms: accelerates into a bold -11.2 deg left-down tilt as right folio lifts

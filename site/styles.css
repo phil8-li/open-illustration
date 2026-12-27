@@ -331,6 +331,7 @@ select:focus-visible,
 .section {
   width: 100%;
   padding-block: var(--section);
+  scroll-margin-top: 76px;
 }
 
 .section--tight-top {
@@ -1446,12 +1447,14 @@ select:focus-visible,
 /* The screen lights up while a scene plays */
 .card[data-playing="true"] {
   background-color: var(--bg);
+  border-color: var(--line-strong);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 /* House lights: a click or the showcase dims the other drawings, never their text */
-#ink-subgroups:has([data-fx-click-pinned="true"]) .card:not([data-playing="true"]) .fx-slot:not([data-slot-state="error"]),
+#ink-subgroups:has([data-fx-click-pinned="true"]) .card:not([data-playing="true"]) .fx-slot:not([data-fx-click-pinned="true"]):not([data-slot-state="error"]),
 .browse:has(#showcase-btn[aria-pressed="true"]) .card:not([data-playing="true"]) .fx-slot:not([data-slot-state="error"]) {
-  opacity: 0.32;
+  opacity: 0.42;
 }
 
 /* Play and stop are one shape with four points, so one turns into the other */
@@ -1747,6 +1750,7 @@ body[data-review="blind"] .card-title-btn {
   -webkit-line-clamp: 3;
   overflow: hidden;
   font-size: 0.8125rem;
+  font-style: italic;
   line-height: 1.45;
   color: var(--text);
   opacity: 0;

@@ -8,11 +8,14 @@ For the full Disney 12-principles choreography guide, rigging patterns, and film
 
 | File | Loads | Holds |
 | --- | --- | --- |
-| `player.mjs` | with the page | `IllustrationMotionPlayer`, `IllustrationRun`, the clock and every start and stop rule |
+| `player.mjs` | with the page | `IllustrationMotionPlayer`, `IllustrationRun`, one shared module-level `requestAnimationFrame` clock across all active runs, adaptive frame-time governor, and every start, handoff, and stop rule |
 | `timeline.mjs` | with the page | easing curves and keyframe sampling |
 | `cache.mjs` | with the page | the bounded cache for files and stories |
-| `svg-rig.mjs` | when a pointer enters | builds the stage and lays it over the host's picture (`stage.layOver`; a stage without it takes the picture's place in the layout). `buildStage(story, { baseUrl, picture })` takes the path of an ink scene from `picture` if that is the unchanged master, else it loads the file |
+| `svg-rig.mjs` | when a pointer enters | `StageOverlay`, builds the stage and lays it over the host's picture (`stage.layOver`; a stage without it takes the picture's place in the layout). `buildStage(story, { baseUrl, picture })` takes the path of an ink scene from `picture` if that is the unchanged master, else it loads the file |
 | `physics.mjs` | with the rig or a story | springs, arcs and joint solvers; re-exports `timeline.mjs`, so stories need one import |
+| `cinema.mjs` | with a story | zero-WAAPI direct SVG transform driver (`move`, `drive`), typed-array visibility-culled `bend` deformation with adaptive 2x–3x stepping under heavy load, `carried` pin constraints, `restUncut` seamless wrap, and `flow` / `flowCubic` |
+| `cinema-fx.mjs` | with a story | pure-ink secondary-action helpers: `blink`, `eyeDart`, `followChain`, `particles`, `smear`, `inkStroke`, `mountContactShadow`, `breath`, and `cameraBreath` |
+| `entrance.mjs` | only when `entrance` is enabled or `playEntrance` is called | 3-beat organic brush-ink entrance animation (`520 / 740 / 940 ms`) from topology JSON + master path without fetching story modules |
 
 The player never removes, moves or renames the host's picture. A story changes only the stage that it receives, never the slot or the picture. What a host can expect is in [docs/MOTION.md](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md).
 
@@ -63,10 +66,10 @@ export default {
     extras: [],        // optional Rung-2 visible ink marks only when existing parts alone cannot tell the story
   },
   animate(stage, ctx) {
-    // Use ctx.track(actorName, { x, y, rotate, opacity }, duration)
-    // Use ctx.sweepReveal(revealName, { axis, from, to, duration, delay, ease, retractFirst })
-    // Use ctx.drawExtra(extraName, { duration, delay, ease })
-    // Use ctx.tween({ duration, delay, onUpdate }) — driven by the same authoritative clock as WAAPI!
+    // Prefer zero-WAAPI cinema.mjs helpers for crisp edges and high frame rate:
+    // move(ctx, actor, poseFn), drive(ctx, fn), bend(ctx, pathEl, deformFn), carried(...), restUncut(...)
+    // Combine with cinema-fx.mjs (blink, eyeDart, followChain, particles, smear, inkStroke, mountContactShadow)
+    // Legacy ctx.track / ctx.sweepReveal / ctx.drawExtra / ctx.tween remain supported on the same shared clock.
   },
 };
 ```

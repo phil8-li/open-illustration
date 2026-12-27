@@ -61,7 +61,6 @@ export default {
       scaleY: flow([[0, 1], [350, 1.03], [850, 0.87], [1200, 1.1], [1480, 0.93], [1700, 1.02], [2150, 1], [2850, 0.97], [3000, 1], [3300, 0.93], [3800, 1.015], [4300, 1]]),
     });
     const open = flow([[0, 0], [350, 8], [850, -26], [1300, 62], [1550, 46], [2150, 54], [2700, 36], [3300, -30], [3750, 8], [4200, 0]]);
-    bend(stage, ctx, "base", [{ amount: open, shape: (x, y) => [0, mouth(x, y)] }], stage.layers ? [stage.extras.get("wall")] : []);
 
     // The lid stays behind, rocks almost upright, hangs there, falls back and bounces.
     move(ctx, "lid", {
@@ -69,16 +68,23 @@ export default {
       rotate: flow([[0, 0], [350, 3], [850, 15], [1260, -1], [1650, 18], [1950, 15], [2400, 23], [2560, 21], [2750, -4.5], [2920, 7], [3100, -1.5], [3300, 9], [3550, 4], [3900, 0]]),
     });
 
-    // Each handle turns about its bracket, the far one 90 ms after the near one.
+    // Mouth flex and both handles combined into one base bend so every mode composes cleanly.
     const near = flow([[0, 0], [350, 6], [850, -12], [1150, 24], [1420, -20], [1650, 17], [1900, -11], [2150, 7], [2450, -3], [2850, 16], [3050, -11], [3300, 9], [3600, -5], [3900, 2], [4200, 0]]);
     const far = (ms) => -0.75 * near(Math.max(0, ms - 90));
-    bend(stage, ctx, "base", [
-      ...carried([345, 530], { rotate: near }, (x, y) => (y > 415 && y < 650 && x < 345 ? Math.min(1, (345 - x) / 120) : 0)),
-      ...carried([815, 300], { rotate: far }, (x, y) => {
-        const out = (x - 815) * 0.62 - (y - 300) * 0.78;
-        return y < 350 && x > 735 && out > 0 ? Math.min(1, out / 75) : 0;
-      }),
-    ]);
+    bend(
+      stage,
+      ctx,
+      "base",
+      [
+        { amount: open, shape: (x, y) => [0, mouth(x, y)] },
+        ...carried([345, 530], { rotate: near }, (x, y) => (y > 415 && y < 650 && x < 345 ? Math.min(1, (345 - x) / 120) : 0)),
+        ...carried([815, 300], { rotate: far }, (x, y) => {
+          const out = (x - 815) * 0.62 - (y - 300) * 0.78;
+          return y < 350 && x > 735 && out > 0 ? Math.min(1, out / 75) : 0;
+        }),
+      ],
+      stage.layers ? [stage.extras.get("wall")] : []
+    );
 
     [["mark-long", -44, -44, 1250], ["mark-low", -56, -14, 1330], ["mark-high", -10, -58, 1410]].forEach(([name, dx, dy, at]) => {
       const pop = flow([[0, 0], [350, -0.2], [900, -0.75], [at + 80, 1.3], [at + 320, 0.5], [2300, 0.8], [2750, 0.1], [2900, 0.7], [3400, -0.35], [3950, 0.08], [4300, 0]]);

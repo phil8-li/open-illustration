@@ -11,7 +11,7 @@
       "density": "low",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/add-note-micro", "durationMs": 3320, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/add-note-micro", "durationMs": 3900, "holds": false, "fallback": "static" }
     },
     "first-project-micro": {
       "intent": ["create", "organize"],
@@ -23,7 +23,7 @@
       "density": "medium",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/first-project-micro", "durationMs": 3360, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/first-project-micro", "durationMs": 4200, "holds": false, "fallback": "static" }
     },
     "artifacts": {
       "intent": ["create", "share"],
@@ -35,7 +35,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/artifacts", "durationMs": 4760, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/artifacts", "durationMs": 5000, "holds": false, "fallback": "static" }
     },
     "memory": {
       "intent": ["remember"],
@@ -47,7 +47,7 @@
       "density": "high",
       "recommendedSizes": ["spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/memory", "durationMs": 5360, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/memory", "durationMs": 5280, "holds": false, "fallback": "static" }
     },
     "team": {
       "intent": ["invite"],
@@ -71,7 +71,7 @@
       "density": "high",
       "recommendedSizes": ["spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/welcome", "durationMs": 5520, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/welcome", "durationMs": 5200, "holds": false, "fallback": "static" }
     },
     "context": {
       "intent": ["organize"],
@@ -95,7 +95,7 @@
       "density": "medium",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/first-project", "durationMs": 5600, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/first-project", "durationMs": 5400, "holds": false, "fallback": "static" }
     },
     "share": {
       "intent": ["share"],
@@ -191,7 +191,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/note-taking", "durationMs": 4200, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/note-taking", "durationMs": 4600, "holds": false, "fallback": "static" }
     },
     "document-writing": {
       "intent": ["write", "create"],
@@ -287,7 +287,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/loading", "durationMs": 4000, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/loading", "durationMs": 4400, "holds": false, "fallback": "static" }
     },
     "load-error": {
       "intent": ["retry"],
@@ -299,7 +299,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/load-error", "durationMs": 4200, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/load-error", "durationMs": 4600, "holds": false, "fallback": "static" }
     },
     "offline": {
       "intent": ["reconnect"],
@@ -311,7 +311,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/offline", "durationMs": 4400, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/offline", "durationMs": 4800, "holds": false, "fallback": "static" }
     },
     "empty": {
       "intent": ["start"],
@@ -323,7 +323,7 @@
       "density": "low",
       "recommendedSizes": ["inline", "compact", "spot", "hero"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/empty", "durationMs": 4100, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/empty", "durationMs": 4600, "holds": false, "fallback": "static" }
     },
     "loading-micro": {
       "intent": ["wait"],
@@ -335,7 +335,7 @@
       "density": "low",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/loading-micro", "durationMs": 3000, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/loading-micro", "durationMs": 3800, "holds": false, "fallback": "static" }
     },
     "load-error-micro": {
       "intent": ["retry"],
@@ -347,7 +347,7 @@
       "density": "low",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/load-error-micro", "durationMs": 3200, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/load-error-micro", "durationMs": 3400, "holds": false, "fallback": "static" }
     },
     "offline-micro": {
       "intent": ["reconnect"],
@@ -359,7 +359,7 @@
       "density": "low",
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
-      "motion": { "story": "ink/offline-micro", "durationMs": 3200, "holds": false, "fallback": "static" }
+      "motion": { "story": "ink/offline-micro", "durationMs": 3600, "holds": false, "fallback": "static" }
     }
   }
 }

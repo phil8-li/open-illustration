@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
 
 const DURATION = 4800;
@@ -122,6 +122,7 @@ export default {
     ],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     move(ctx, "can-left", { x: slideLeft, y: dropLeft, rotate: turnLeft });
     // The right can waits, leans in to catch, flinches, and sags 140 ms after its friend.
     move(ctx, "can-right", {

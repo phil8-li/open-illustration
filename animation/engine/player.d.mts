@@ -19,6 +19,8 @@ export interface IllustrationStory {
   reducedMotion: string;
   beats: ReadonlyArray<{ at: number; label: string }>;
   rig: Record<string, unknown>;
+  /** Optional scene-specific entrance choreography overrides read by `entrance.mjs`. */
+  entrance?: import("./entrance.mjs").EntranceOverride;
   /** A method, so a story can name the types of its own `stage` and `IllustrationRun` parameters. */
   animate(stage: unknown, ctx: unknown): void;
 }

@@ -8,8 +8,8 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - Pinned commit: `cda793bbdeea3e99539bc6f84654b059f55017b2` (2026-12-26)
-- Runtime dependencies: 0 (packed tarball: 13.0 MB, 16.9 MB unpacked, 539 files)
-- Last updated: 2026-12-26
+- Runtime dependencies: 0 (packed tarball: 13.2 MB, 17.1 MB unpacked, 543 files)
+- Last updated: 2026-12-27
 
 ## 1. Check prerequisites
 
@@ -159,8 +159,8 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 30 animation stories |
-| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation (hover and click) with lowPower mode for single-scene on-demand playback |
-| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
+| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation (hover, click, and opt-in viewport/mount entrance) with lowPower mode for single-scene on-demand playback |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 

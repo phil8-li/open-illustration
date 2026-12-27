@@ -8,7 +8,7 @@
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/cda793bbdeea3e99539bc6f84654b059f55017b2`
-- **Last updated:** 2026-12-26
+- **Last updated:** 2026-12-27
 
 ## Side-by-side comparison
 
@@ -20,7 +20,7 @@
 | Asset formats | SVG, PNG masters, React TSX, ESM stories | SVG, PNG | Figma, Sketch, XD, Studio, SVG, PNG | SVG, PNG, animated GIF | SVG, PNG, HTML/CSS, GIF, MP4, Lottie JSON | Lottie JSON (.json), dotLottie (.lottie) | Compiled binary (.riv) |
 | Dark mode & theming | Native currentColor, follows the page text color | Pick 1 accent color before download | Recolor manually in SVG or design tool | Recolor manually in SVG or editor | Pick palette before download in web editor | Runtime themes in dotLottie or manual color swap | Data binding / state inputs inside .riv file |
 | Interactive animation | Hover/click/scrub engine with looping; static SVG at rest | Static only | Static only | Static (plus limited GIFs) | Preset timeline animations from web editor | Timeline playback; state machines in dotLottie | Built-in interactive state machines |
-| Runtime dependencies | 0 dependencies (vanilla ESM + WAAPI) | None (static files) | None (static files) | None (static files) | None for CSS/SVG; player needed for Lottie | lottie-web or dotlottie-web (WASM/ThorVG) | Rive runtime package (Canvas/WebGL2 + WASM) |
+| Runtime dependencies | 0 dependencies (vanilla ESM) | None (static files) | None (static files) | None (static files) | None for CSS/SVG; player needed for Lottie | lottie-web or dotlottie-web (WASM/ThorVG) | Rive runtime package (Canvas/WebGL2 + WASM) |
 | Provenance & agent skills | SHA-256 checksums + 3 MIT Markdown skills | None | None | None | None | None | None |
 
 *Note:* Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.
@@ -28,7 +28,7 @@
 ## When Open Illustration fits your project
 
 - **You want monochrome artwork that follows light and dark themes automatically:** All 30 Ink Illustration SVGs are transparent path-only drawings using fill="currentColor" with zero opaque white patches, and delivery: "mask" applies the same currentColor rule to 4.5 KB lossless WebP variants.
-- **You want hover and click motion with zero runtime packages:** Every scene keeps the host's static node in place at rest and during playback, overlays a rigged SVG stage on hover or click from a single-clock ES module engine using standard WAAPI, reverses at 1.4x on leave, and shuts off automatically when prefers-reduced-motion or lowPower is active.
+- **You want hover and click motion with zero runtime packages:** Every scene keeps the host's static node in place at rest and during playback, overlays a rigged SVG stage on hover, click, or opt-in entrance from one shared requestAnimationFrame clock driving crisp direct SVG transforms, settles smoothly back to rest on leave, and shuts off automatically when prefers-reduced-motion or lowPower is active.
 - **You need a standard MIT license and verifiable provenance:** Every SVG, PNG master, story module, React renderer, and agent skill is MIT-licensed in one Git repository, with SHA-256 digests and lossless subpath topology checked by npm test.
 - **You work in plain HTML or React with TypeScript:** Mount static SVGs from any same-origin folder with zero build step, or import typed Illustration and MicroSpotIllustration components with optional React 18+ support and enforced micro-spot sizing.
 - **You extend the catalog with AI coding or design agents:** Three bundled MIT Markdown skills define visual grammar, optical sizes (64 x 48, 224 x 168, 520 x 390), Potrace tracing flags, spring presets, occlusion masks, and 7-frame filmstrip checks.
@@ -60,8 +60,8 @@
 | `./email` | `./dist/email.js (+ .d.ts)` | Any JS runtime, no React | renderEmailIllustrationHtml for an HTML table with one transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit dimensions and inline styles |
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 30 animation stories |
-| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation (hover and click) with lowPower mode for single-scene on-demand playback |
-| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
+| `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation (hover, click, and opt-in viewport/mount entrance) with lowPower mode for single-scene on-demand playback |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 
@@ -102,7 +102,7 @@ The catalog contains 30 Ink Illustration scenes, all monochrome fude-ink drawing
 
 ### How do the animation engine and reduced motion work?
 
-Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover or click, the engine loads the rig and story on demand, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and runs WAAPI transforms, reveal clips, and luminance masks from one requestAnimationFrame clock. A hover starts after 50 ms. All 30 stories are seamless multi-second loops (3,000 to 5,600 ms) that begin and end on the exact static illustration keyframe, repeat continuously while hovered or clicked, and return smoothly to rest on pointer leave or a second click. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.
+Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover or click, the engine loads the rig and story on demand, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and drives direct SVG transforms, adaptive bend deformation, reveal clips, and luminance masks from one shared requestAnimationFrame clock. A hover starts after 50 ms. All 30 stories are seamless multi-second loops (3,400 to 5,600 ms) that begin and end on the exact static illustration keyframe, repeat continuously while hovered or clicked, and return smoothly to rest on pointer leave or a second click. Opt-in 3-beat organic brush-ink entrance animations (520 to 940 ms, distinct from hover loops) load without fetching story modules and hand off cleanly to hover or click. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible.
 
 ### How do illustrations adapt to light mode, dark mode, and brand colors?
 

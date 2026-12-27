@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { mountContactShadow, particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
 
 const DURATION = 4400;
@@ -59,6 +59,7 @@ export default {
     ],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     move(ctx, "timer", {
       x: (ms) => world(PIVOT, ms)[0] - PIVOT[0],
       y: (ms) => world(PIVOT, ms)[1] - PIVOT[1],

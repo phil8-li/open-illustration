@@ -49,9 +49,11 @@ To share one player between many scenes, use `createLazyIllustrationPlayer(optio
 | `pauseOffscreen` | `true` | End a run when its slot leaves the screen |
 | `respectVisibility` | `true` | Pause while the tab is hidden |
 | `lowPower` | `navigator.connection?.saveData === true` | `true` or a function that returns `true`: no download and no playback |
+| `onRun` | `null` | `(run) => void`: called when a scene or entrance run starts, before its first frame |
 | `storyLoader` | dynamic `import()` of a file in this package | `(key, path) => module`. A bundler needs it: it cannot see a path that is computed at run time |
 | `playbackRate` | `1` | Only `attachIllustrationAnimation`; players have `setPlaybackRate()` |
 | `clickToReplay` | `true` | Only `attachIllustrationAnimation`: a click on the host starts and stops the scene, see [below](#click-and-loop). `bindHost` has `playOnClick` for the same |
+| `entrance` | `false` | Opt-in organic ink entrance (`true` / `"viewport"`, `"mount"`, or `{ mode, duration, delay, direction, replay }`). Loads `entrance.mjs` only when enabled |
 
 `lowPower` is asked before every play, before any download, and when a hidden tab with a paused scene comes back. An explicit `seekKey(key, ms)` ignores it, because tools use it to show one frame. Reduced motion is stricter, see [below](#reduced-motion-and-faults). A function that throws counts as `false`. The library reads no battery API and has no timer for this: pass your own function if your app knows more.
 
@@ -85,8 +87,25 @@ A mouse or pen that rests on the host for 50 ms starts the scene. A click or a t
 | Page load | The life cycle code only |
 | The pointer enters | The rig and the motion maths, during the 50 ms delay |
 | The first play | The story, the topology file and the master SVG, without the master if it is [already in the page](#when-the-master-is-already-in-the-page) |
-| Playing | One `requestAnimationFrame` loop, one `ResizeObserver` and one `MutationObserver` per run |
+| Playing | One shared `requestAnimationFrame` clock across all active runs, plus one `ResizeObserver` and one `MutationObserver` per run |
 | Rest, held pose, hidden tab, off screen | No frames and no timers |
+
+### Entrance animation (show-up)
+
+When an illustration appears in the page, you can enable a short organic ink entrance distinct from the multi-second hover/click film:
+
+```js
+attachIllustrationAnimation(host, slot, "ink/welcome", {
+  baseUrl: "/open-illustration",
+  entrance: "viewport", // true / "viewport" (when visible) or "mount" (immediately)
+});
+```
+
+- **Three calligraphic beats (`520 ms` micro-spot, `740 ms` compact, `940 ms` canvas):** a slanted 14° brush sweep draws the anchor ink, the hero silhouette lifts along a curved settle arc with gentle overshoot, and up to 6 staggered accent groups land with transient `currentColor` grounding strokes that fade cleanly to 0 before rest.
+- **Zero extra story fetches:** `entrance.mjs` classifies existing topology JSON and slices the master SVG path directly — it never fetches story modules or `manifest.json`, and loads only when `entrance` is enabled or `player.playEntrance(slot)` is called.
+- **Zero layout shift and fail-open:** the static picture stays in flow; if topology or master assets fail, or `prefers-reduced-motion: reduce` / `lowPower` is active, the static illustration stays visible with no blank frame.
+- **Seamless hover/click handoff:** hovering or clicking during an entrance accelerates its finish within 130 ms (`run.accelerateFinish()`) before starting the full looping story, with zero snap.
+- **Batch replay:** `replayEntrances(player, slots, { staggerMs, maxConcurrent })` in `./animation/engine/entrance.mjs` replays entrances in staggered waves.
 
 ### Click and loop
 
@@ -157,11 +176,15 @@ Everything else loads the master once, as before: another scene, another version
 | --- | --- |
 | `./animation/lazy` | `attachIllustrationAnimation`, `createLazyIllustrationPlayer`, `LazyIllustrationPlayer`, `loadIllustrationStory(key, { loader })`, `clearStoryCache(loader?)`, `storyModuleRelativePath(key)` |
 | `./animation/engine/player.mjs` | `IllustrationMotionPlayer`, `IllustrationRun`, `prefersReducedMotion()`, `INTENT_MS` (50), `LEAVE_RATE` (1.4) |
+| `./animation/engine/entrance.mjs` | `playEntrance`, `bindEntrance`, `replayEntrances`, `buildEntranceStage`, `classifyTopology`, `splitSubpaths`, `easeSettle`, `FORMAT_DURATIONS` |
+| `./animation/engine/cinema.mjs` | `move`, `drive`, `bend`, `carried`, `restUncut`, `flow`, `flowCubic` (zero-WAAPI direct SVG transform & adaptive bend kernel) |
+| `./animation/engine/cinema-fx.mjs` | `blink`, `eyeDart`, `followChain`, `particles`, `smear`, `inkStroke`, `mountContactShadow`, `breath`, `cameraBreath` |
 | `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 30 stories, so use it for tools and not on a page |
 
 | Method of a player | What it does |
 | --- | --- |
-| `bindHost(host, slot, key, { playOnClick })` | Plays the scene on hover and on click. `playOnClick: false` leaves the click to you. Returns a function that removes the binding |
+| `bindHost(host, slot, key, { playOnClick, entrance })` | Plays the scene on hover and on click, and optionally plays the entrance when visible or mounted. `playOnClick: false` leaves the click to you. Returns a function that removes the binding |
+| `playEntrance(slot, options)` | Plays the opt-in organic ink entrance on a bound slot (`duration`, `delay`, `direction`, `replay`, `seekMs`). Gives the run, or `null` when nothing starts |
 | `toggleClickPlay(slot)` | What a click does, for a button of your own. Gives the run, or `null` when it stops the scene or nothing plays |
 | `playSlot(slot, options)` | Plays now. Gives the run, or `null` when nothing plays. Options: `restart`, `releaseAfterHold`, `seekMs`, `intent` |
 | `seekKey(key, ms)` | Shows one frame, for tools. `"rest"` or `null` shows the picture again |

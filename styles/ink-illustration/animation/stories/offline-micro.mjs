@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { particles } from "../../../../animation/engine/cinema-fx.mjs";
 
 const DURATION = 3600;
@@ -96,6 +96,7 @@ export default {
     ],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     // Left is eager and quick; right is slow to catch on.
     move(ctx, "can-left", {
       x: flow([[0, 0], [260, -12], [500, 30], [640, 4], [900, 22], [1150, -8], [1500, -26], [1850, 0], [2050, -48], [2270, 56], [2430, 46], [2750, 6], [3050, -12], [3350, 0]]),

@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopBeat, loopEnvelope, loopPendulum, sum } from "../../../../animation/engine/physics.mjs";
 
@@ -310,6 +310,7 @@ export default {
     ],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     const handMover = stage?.actors?.get?.("hand-and-key");
     alignActorToShaft(handMover, KEYHOLE_PIVOT, SHAFT_ANGLE_DEG);
     const wallMaskMover = attachWallShaftMask(stage);

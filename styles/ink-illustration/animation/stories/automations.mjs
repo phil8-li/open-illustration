@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopBeat, loopEnvelope, loopPendulum, sum } from "../../../../animation/engine/physics.mjs";
 
@@ -342,6 +342,7 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     mountClockBehindCalendarMask(stage);
     const { occMover, occPoly, extGroup } = mountCalendarOcclusion(stage);
 

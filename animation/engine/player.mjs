@@ -6,13 +6,9 @@ export const INTENT_MS = 50;
 export const LEAVE_RATE = 1.4;
 const CLICK_HOLD_AFTER_MS = 700;
 
-// The way out of a loop: "Click and loop" in the contract.
-const EXIT_BACK_MS = 750;
-const EXIT_NEAR_MS = 900;
-const EXIT_RATE = 2.2;
-const EXIT_MAX_MS = 1200;
+// Exit rates for loops (docs/MOTION.md).
+const EXIT_BACK_MS = 750, EXIT_NEAR_MS = 900, EXIT_RATE = 2.2, EXIT_MAX_MS = 1200;
 
-// A click on one of these in a host is not for the scene.
 const CONTROLS = "a,button,input,select,textarea,label,summary,[role=button],[contenteditable]";
 
 export function prefersReducedMotion() {
@@ -43,26 +39,27 @@ const loadRig = once(() => import("./svg-rig.mjs"));
 const loadEntrance = once(() => import("./entrance.mjs"));
 const failedEntrance = (err) => (console.error("[open-illustration] No entrance:", err), null);
 
-// One frame request for every run of the page.
 const ticking = new Set();
-let frame = null;
-let clock = null;
-let slow = false;
-let turn = 0;
+let frame = null, clock = null, slow = false, turn = 0, stride = 1;
 
 function tickAll(ts) {
   frame = null;
   const runs = [...ticking];
   ticking.clear();
   const from = performance.now();
-  turn ^= 1;
+  turn++;
+  const step = slow ? stride : 1;
   runs.forEach((run, i) => {
-    // Over budget, runs take turns to bend ink "on twos".
     run._bendSkip = slow && ((i + turn) & 1) === 1;
+    run._bendStep = step;
+    run._bendTurn = i + turn;
     run._tick(ts);
     run._bendSkip = false;
+    run._bendStep = 1;
   });
-  slow = performance.now() - from > (slow ? 6 : 10);
+  const work = performance.now() - from;
+  slow = work > (slow ? 6 : 10);
+  stride = slow ? Math.min(3, Math.max(2, Math.ceil(work / 8))) : 1;
 }
 
 function wake(run) {

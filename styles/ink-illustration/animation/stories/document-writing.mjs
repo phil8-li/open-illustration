@@ -1,4 +1,4 @@
-import { bend, flow, move } from "../../../../animation/engine/cinema.mjs";
+import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { breath, followChain, inkStroke, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, invXformPt, loopBeat, loopEnvelope, loopPendulum, rotatePt, sum, xformPt } from "../../../../animation/engine/physics.mjs";
 import { mountDynamicClip, mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
@@ -391,6 +391,7 @@ export default {
     extras: [],
   },
   animate(stage, ctx) {
+    restUncut(stage, ctx);
     const penOcc = mountOccluder(stage, {
       name: "pen-occ",
       targets: [
