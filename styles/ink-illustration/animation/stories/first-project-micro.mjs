@@ -1,6 +1,6 @@
-import { hingeAffine } from "../../../../animation/engine/physics.mjs";
+import { clamp01, hingeAffine } from "../../../../animation/engine/physics.mjs";
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { inkStroke, mountContactShadow, particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
+import { mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const DURATION = 4200;
@@ -107,9 +107,28 @@ function mountFrontCoverMask(stage) {
   return mover;
 }
 
-// Height of the sheet in the hand: up, down onto the lip where it catches, up again, then in with a rush.
-const slide = flow([[0, 0], [220, 14], [420, 16], [900, -138], [1100, -132], [1420, -46], [1640, -26], [1800, -30], [2140, -118], [2330, -126], [2620, 40], [2780, -6], [2940, 16], [3200, -5], [3500, 0]]);
-const shift = flow([[0, 0], [420, 6], [900, 30], [1100, 36], [1420, -34], [1640, -40], [2140, 14], [2330, 16], [2620, -3], [2900, 0]]);
+// Calm filing path: hand lifts page cleanly, guides it smoothly into the open pocket, and eases back to rest.
+const slide = flow([
+  [0, 0],
+  [240, 0],
+  [1120, -86],
+  [1440, -82],
+  [2460, 18],
+  [2760, 16],
+  [3360, 3],
+  [3620, 0],
+  [DURATION, 0],
+]);
+const shift = flow([
+  [0, 0],
+  [240, 0],
+  [1120, 14],
+  [1440, 12],
+  [2460, -2],
+  [2800, -1],
+  [3560, 0],
+  [DURATION, 0],
+]);
 
 export default {
   key: "ink/first-project-micro",
@@ -120,22 +139,20 @@ export default {
   src: "artwork/first-project-micro-v2.svg",
   format: "micro-spot",
   rung: 2,
-  rungWhy: "Rung 2 lifts, buckles and reseats the drawn page in the drawn hand, hinges the folder front, and adds catch marks, speed bristles and a burst as the page lands.",
-  means: "A hand files its first page, catches it on the folder lip, fixes its grip and slips it home with satisfaction.",
-  says: "The page rises, snags and buckles on the lip, the hand draws it back, then it shoots into the pocket and three marks fan out.",
+  rungWhy: "Rung 2 hinges the folder front open once smoothly while the rigid hand guides the lightly flexing paper into the pocket and the cover closes calmly to rest.",
+  means: "A steady hand lifts the first page as the folder front hinges open once, slips the sheet cleanly into the pocket while only the paper flexes lightly, and lets the cover close to rest.",
+  says: "The folder hinges open smoothly as a steady hand slides the lightly flexing page cleanly into the pocket and the cover closes once to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
   reducedMotion: "The drawn hand, page, labeled folder and three marks stay still and clear.",
   beats: [
-    { at: 0, label: "Rest: hand, page and folder" },
-    { at: 420, label: "A firm pinch" },
-    { at: 900, label: "Up it comes" },
-    { at: 1560, label: "Whoops: it snags and buckles" },
-    { at: 2200, label: "Back out, adjust the grip" },
-    { at: 2620, label: "There we go" },
-    { at: 3300, label: "The folder settles, marks cheer" },
+    { at: 0, label: "Hand, first page, and folder at rest" },
+    { at: 300, label: "Folder front hinges open smoothly while hand lifts the page" },
+    { at: 1440, label: "Steady hand slides the lightly flexing sheet cleanly into the pocket" },
+    { at: 2480, label: "Page seats inside and the folder cover closes once without bounce" },
+    { at: 3620, label: "Everything settled quietly at rest" },
   ],
   rig: {
     basePivot: [686, 588],
@@ -259,8 +276,16 @@ export default {
     restUncut(stage, ctx);
     const coverOccMover = mountFrontCoverMask(stage);
 
-    // Positive opens the pocket. Both ends of the inclined bottom edge stay pinned.
-    const opening = flow([[0, 0], [420, -0.1], [900, 0.1], [1420, -0.16], [1600, -0.24], [1800, -0.12], [2200, 0.66], [2450, 0.6], [2700, 0.25], [2860, -0.32], [3100, 0.18], [3350, -0.07], [3600, 0]]);
+    // Single calm hinged open and close (strictly within 0.84..1.03 foreshortening, zero reversals).
+    const opening = flow([
+      [0, 0],
+      [280, 0],
+      [1180, 0.48],
+      [2160, 0.44],
+      [2960, 0.14],
+      [3580, 0],
+      [DURATION, 0],
+    ]);
     const coverPose = (ms) => {
       const p = opening(ms);
       return hingeAffine({ hingeL: SPINE_PIVOT, hingeR: SPINE_LEFT, gripRest: COVER_LIP_REST }, [COVER_LIP_REST[0] - 88 * p, COVER_LIP_REST[1] + 24 * p]);
@@ -277,27 +302,42 @@ export default {
     move(ctx, "page-and-hand", {
       x: shift,
       y: slide,
-      rotate: flow([[0, 0], [220, 2], [420, 2.5], [900, 6.5], [1100, 5.5], [1420, -6], [1620, -8], [1800, -6.5], [2140, 4], [2330, 3], [2620, -3], [2850, 1.6], [3150, -0.6], [3500, 0]]),
+      rotate: flow([
+        [0, 0],
+        [240, 0],
+        [1140, 3.6],
+        [1460, 3.2],
+        [2460, -0.8],
+        [2820, -0.5],
+        [3560, 0],
+        [DURATION, 0],
+      ]),
     });
-    // The sheet bows under the hand while its corner is caught, and its lower part trails each move.
-    const buckle = flow([[0, 0], [900, -14], [1350, 6], [1520, 62], [1680, 52], [1800, 58], [2100, -8], [2450, -26], [2660, 22], [2850, -10], [3100, 4], [3400, 0]]);
-    const trail = (ms) => (shift(Math.max(0, ms - 130)) - shift(ms)) * 1.2;
+    // Hand stays 100% rigid; ONLY the lower free paper sheet (y > 450, x < 900) flexes gently on entry.
+    const sheetFlex = flow([
+      [0, 0],
+      [700, -6],
+      [1480, -4],
+      [2160, 12],
+      [2720, 6],
+      [3460, 0],
+      [DURATION, 0],
+    ]);
     bend(stage, ctx, "page-and-hand", [
-      { amount: buckle, shape: (x, y) => [y > 385 && y < 800 ? Math.sin((Math.PI * (y - 385)) / 415) : 0, 0] },
-      { amount: trail, shape: (x, y) => [Math.max(0, Math.min(1, (y - 390) / 220)), 0] },
+      {
+        amount: sheetFlex,
+        shape: (x, y) => {
+          const paperY = clamp01((y - 450) / 160);
+          const paperX = clamp01((905 - x) / 90);
+          const w = paperY * paperX;
+          return w > 0 ? [w * 0.9, 0] : [0, 0];
+        },
+      },
     ]);
 
-    [["tick-upper", -26, -44, 2880], ["tick-mid", -42, -42, 2960], ["tick-lower", -46, -22, 3040]].forEach(([name, dx, dy, at]) => {
-      const fan = flow([[0, 0], [420, -0.3], [900, 0.35], [1600, -0.55], [2300, -0.4], [at - 180, -0.5], [at + 90, 1.3], [at + 300, 0.35], [at + 480, 0.7], [DURATION - 150, 0]]);
-      move(ctx, name, { x: (ms) => dx * fan(ms), y: (ms) => dy * fan(ms) });
-    });
+    // Accent ticks remain quietly at rest (zero cheering marks, smears, snag strokes, or sparks).
 
     if (!stage.layers) return;
-    // Two sharp marks where the corner snags.
-    inkStroke(stage, ctx, { points: [[945, 455], [1000, 418]], widths: [3, 18, 3], at: 1450, dur: 110, hold: 260, fadeDur: 140 });
-    inkStroke(stage, ctx, { points: [[962, 505], [1035, 498]], widths: [3, 17, 3], at: 1520, dur: 110, hold: 220, fadeDur: 140 });
-    smear(stage, ctx, { of: (ms) => [930 + shift(ms), 320 + slide(ms)], at: 2380, dur: 320, bristles: 3, threshold: 0.55 });
-    particles(stage, ctx, { preset: "spark", origin: [1010, 460], spread: [20, 30], count: 8, birth: 2640, life: 320, seed: 6 });
-    mountContactShadow(stage, ctx, { at: [660, 950], width: 420, strokes: 2 });
+    mountContactShadow(stage, ctx, { at: [660, 950], width: 410, strokes: 2 });
   },
 };

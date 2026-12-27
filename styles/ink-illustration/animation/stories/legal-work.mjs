@@ -1,6 +1,6 @@
-import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
-import { clamp01, loopBeat, loopEnvelope, loopPendulum, rotatePt, sum } from "../../../../animation/engine/physics.mjs";
+import { clamp01, loopEnvelope, rotatePt } from "../../../../animation/engine/physics.mjs";
 
 const DURATION = 5400;
 
@@ -9,7 +9,7 @@ const FULCRUM = [666, 252];
 const HOOK_L = [334, 276];
 const HOOK_R = [999, 276];
 
-const BEAM_END_MS = 4960;
+const BEAM_END_MS = 4560;
 
 function polarFulcrum(r, deg) {
   const rad = (deg * Math.PI) / 180;
@@ -128,11 +128,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Drives the existing rigid brass crossbeam, independently swinging suspended pans with phase-shifted spring inertia, aerodynamically fluttering right folio, and reacting left folio against the immovable law volume, plus grounded plinth and pan elevation contact shadow strokes.",
+    "Drives the rigid brass crossbeam in one measured tip and damped counterweight recovery while both suspended pans hang plumb with well-damped follow-through and the folded folios remain seated and still.",
   means:
-    "A sudden draft peels the right legal folio aloft, unloading its pan and plunging the heavy brass beam dramatically left while both pans trail plumb; the folio flutters down and lands with authority, driving a crisp opposite counterweight bounce and asymmetrical damped recovery into earned equilibrium.",
+    "A heavy brass balance weighs two equal folios: the beam tips deliberately to the left, carries the hanging pans plumb beneath their hooks, returns through one small damped counterweight swing, and settles calmly level.",
   says:
-    "Right legal folio flutters aerodynamically aloft, plunging the brass beam -11 deg left with delayed plumb pan swing before landing back on the pan to drive a bold opposite counterweight bounce and earned equilibrium.",
+    "The heavy brass beam tips once to the left and damps cleanly back into level balance while the suspended pans trail plumb and the folios rest still.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -142,35 +142,27 @@ export default {
   beats: [
     {
       at: 0,
-      label: "Exact original symmetry — dead-level brass beam, equal suspended pans, folded folios, and immovable law book.",
+      label: "Level brass beam, suspended pans, seated folios, and immovable law volume at rest.",
     },
     {
-      at: 480,
-      label: "A sudden draft — the right legal folio peels upward off its stack, unloading the right pan.",
+      at: 420,
+      label: "Measured tip — the heavy brass crossbeam begins tipping slowly to the left.",
     },
     {
-      at: 1180,
-      label: "Bold imbalance — heavy left pan plunges while the right rises, both bowls lagging plumb behind their hooks.",
+      at: 1460,
+      label: "Weighted peak — left pan lowers and right pan rises while both hang plumb from their hooks.",
     },
     {
-      at: 1760,
-      label: "Suspense at -11.2 deg — the fluttered folio hangs aloft rolling in air above the dramatically tilted brass beam.",
+      at: 2520,
+      label: "Damped counterweight — beam swings gently through level to a smaller right tilt.",
     },
     {
-      at: 2260,
-      label: "WHACK! — the folio drops decisively onto the right pan, jolting the bowl and launching a strong opposite swing.",
-    },
-    {
-      at: 3020,
-      label: "Counterweight bounce — beam swings +7.8 deg right-down while the left folio hops slightly and pans swing out of phase.",
-    },
-    {
-      at: 4060,
-      label: "Asymmetrical recovery — heavy brass settles first through smaller swings while the suspended pans finish trailing.",
+      at: 3500,
+      label: "Earned equilibrium — beam and trailing pans settle calmly toward level without wobble.",
     },
     {
       at: 5400,
-      label: "Earned equilibrium — beam, pointer, hooks, pans, folios, and immovable law volume restored in stillness.",
+      label: "Dead-level balance restored in complete stillness.",
     },
   ],
   rig: {
@@ -213,40 +205,27 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    // -------------------------------------------------------------------------
-    // Heavy rigid brass beam (0..5160 ms, zero squash, pure fulcrum rotation):
-    // - 0..1760 ms: accelerates into a bold -11.2 deg left-down tilt as right folio lifts
-    // - 1760..2240 ms: suspense hold near peak imbalance while folio descends
-    // - 2240..3020 ms: WHACK impact drives swift sweep into +7.8 deg counterweight bounce!
-    // - 3020..5160 ms: asymmetrical damped recovery (-3.4 -> +1.3 -> -0.35 -> 0.000 deg).
-    // -------------------------------------------------------------------------
+    // Heavy rigid brass beam: tips once left, passes through one damped counterweight, then tapers cleanly to level.
     const beamRot = flow([
       [0, 0],
-      [420, -2.4],
-      [1120, -8.4],
-      [1740, -11.2],
-      [2140, -9.6],
-      [2520, 1.4],
-      [2960, 7.8],
-      [3760, -3.2],
-      [4360, 1.1],
-      [4720, -0.25],
+      [280, 0],
+      [1360, -7.8],
+      [1760, -7.4],
+      [2680, 2.6],
+      [3480, 0.7],
+      [4120, 0.2],
       [BEAM_END_MS, 0],
       [DURATION, 0],
     ]);
 
     move(ctx, "beam", { rotate: beamRot });
 
-    // Independent delayed plumb pan swings via followChain (different frequencies & lags so
-    // the two suspended pans reverse out of phase with the beam and with each other!).
-    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 80, freq: 1.65, zeta: 0.42, duration: DURATION, fade: 340 });
-    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 98, freq: 1.95, zeta: 0.38, duration: DURATION, fade: 340 });
+    // Well-damped plumb pan swings (zeta >= 0.76) that trail the beam smoothly and settle calmly.
+    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 75, freq: 1.75, zeta: 0.78, duration: DURATION, fade: 320 });
+    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 90, freq: 1.9, zeta: 0.82, duration: DURATION, fade: 320 });
 
-    const panLeftSway = (ms) => Math.max(-13, Math.min(13, leftLag(ms) * 0.85));
-    const panRightSway = sum(
-      (ms) => Math.max(-13, Math.min(13, rightLag(ms) * 0.85)),
-      (ms) => loopPendulum(ms, { peak: 6.2, period: 520, decay: 0.36, at: 2220, dur: 1480 })
-    );
+    const panLeftSway = (ms) => Math.max(-7, Math.min(7, leftLag(ms) * 0.65));
+    const panRightSway = (ms) => Math.max(-7, Math.min(7, rightLag(ms) * 0.65));
 
     const panLeftY = (ms) => hookOffset(HOOK_L, beamRot(ms))[1];
     const panRightY = (ms) => hookOffset(HOOK_R, beamRot(ms))[1];
@@ -263,85 +242,17 @@ export default {
       rotate: panRightSway,
     });
 
-    // Aerodynamic right legal folio flutter: stays cohesive with the billowing top sheet while
-    // peeling upward off the stack (0..1860 ms), curling in air, then WHACKING back at 2220 ms!
-    const rightFolioLift = flow([
-      [0, 0],
-      [440, -14],
-      [1120, -40],
-      [1720, -46],
-      [2040, -22],
-      [2220, 3],
-      [2440, -5],
-      [2720, 0],
-      [DURATION, 0],
-    ]);
-    const rightFolioX = flow([
-      [0, 0],
-      [560, -6],
-      [1260, -14],
-      [1780, -8],
-      [2220, 0],
-      [DURATION, 0],
-    ]);
-    const rightFolioRot = flow([
-      [0, 0],
-      [480, -8],
-      [1160, -14],
-      [1740, 10],
-      [2100, -5],
-      [2240, 2.0],
-      [2640, 0],
-      [DURATION, 0],
-    ]);
-    const rightFolioRoll = (ms) =>
-      1 - 0.24 * loopBeat(ms, { at: 720, out: 620, hold: 360, back: 480, amp: 1, easeOut: "cinematic", easeBack: "soft" });
+    // Folios stay seated and still inside their respective pans (zero hops, zero scaleY flutter).
 
-    move(ctx, "folio-right-lines", {
-      x: rightFolioX,
-      y: rightFolioLift,
-      rotate: rightFolioRot,
-      scaleY: rightFolioRoll,
-    });
-
-    // Billow the upper right paper sheet contour inside pan-right strictly between the chains (x: 882..1108, y: 590..654)
-    // so chains and brass bowl stay 100% rigid while the paper stack visibly lifts & flattens on impact!
-    const sheetFlutter = (ms) =>
-      loopBeat(ms, { at: 60, out: 980, hold: 740, back: 420, amp: 1, easeOut: "soft", easeBack: "soft" });
-    bend(stage, ctx, "pan-right", [
-      {
-        amount: sheetFlutter,
-        shape: (x, y) => {
-          const horiz = Math.sin(Math.PI * clamp01((x - 880) / 225));
-          const vert = clamp01((656 - y) / 56) * clamp01((y - 585) / 20);
-          const w = horiz * vert;
-          return w > 0 ? [w * -12, w * -34] : [0, 0];
-        },
-      },
-    ]);
-
-    // Left folio hops lightly in reaction to the abrupt 2260 ms upward counterweight surge.
-    move(ctx, "folio-left-lines", {
-      y: sum(
-        (ms) => loopBeat(ms, { at: 1680, out: 280, hold: 120, back: 560, amp: -5.5, easeOut: "soft", easeBack: "cinematic" }),
-        (ms) => loopBeat(ms, { at: 2680, out: 340, hold: 140, back: 720, amp: -18, easeOut: "soft", easeBack: "cinematic" }),
-        (ms) => loopBeat(ms, { at: 3960, out: 260, hold: 80, back: 620, amp: -4.0, easeOut: "cinematic", easeBack: "cinematic" })
-      ),
-      rotate: sum(
-        (ms) => loopBeat(ms, { at: 2680, out: 340, hold: 140, back: 720, amp: 9.2, easeOut: "soft", easeBack: "cinematic" }),
-        (ms) => loopBeat(ms, { at: 3960, out: 260, hold: 80, back: 620, amp: -2.4, easeOut: "cinematic", easeBack: "cinematic" })
-      ),
-    });
-
-    // Grounded contact shadow under the heavy brass plinth + elevation-coupled pan shadows!
+    // Grounded contact shadow under the heavy brass plinth + elevation-coupled pan shadows.
     if (stage.svg?.ownerDocument) {
       mountContactShadow(stage, ctx, {
         at: [666, 974],
         width: 345,
         strokes: 2,
         lift: () => 0.12,
-        travel: (ms) => beamRot(ms) * 0.45,
-        show: (ms) => loopEnvelope(ms, 180, BEAM_END_MS - 80, 260, 320) * 0.72,
+        travel: (ms) => beamRot(ms) * 0.4,
+        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.65,
         duration: DURATION,
       });
       mountContactShadow(stage, ctx, {
@@ -349,8 +260,8 @@ export default {
         width: 215,
         strokes: 2,
         lift: (ms) => clamp01(0.45 - panLeftY(ms) / 145),
-        travel: (ms) => hookOffset(HOOK_L, beamRot(ms))[0] + panLeftSway(ms) * 2.2,
-        show: (ms) => loopEnvelope(ms, 180, BEAM_END_MS - 80, 260, 320) * 0.65,
+        travel: (ms) => hookOffset(HOOK_L, beamRot(ms))[0] + panLeftSway(ms) * 2.0,
+        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.58,
         duration: DURATION,
       });
       mountContactShadow(stage, ctx, {
@@ -358,8 +269,8 @@ export default {
         width: 215,
         strokes: 2,
         lift: (ms) => clamp01(0.45 - panRightY(ms) / 145),
-        travel: (ms) => hookOffset(HOOK_R, beamRot(ms))[0] + panRightSway(ms) * 2.2,
-        show: (ms) => loopEnvelope(ms, 180, BEAM_END_MS - 80, 260, 320) * 0.65,
+        travel: (ms) => hookOffset(HOOK_R, beamRot(ms))[0] + panRightSway(ms) * 2.0,
+        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.58,
         duration: DURATION,
       });
     }

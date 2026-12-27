@@ -1,5 +1,4 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { particles } from "../../../../animation/engine/cinema-fx.mjs";
 
 const DURATION = 3600;
 // The two cords, each from its can to its free end.
@@ -69,22 +68,20 @@ export default {
   src: "artwork/offline-micro-v2.svg",
   format: "micro-spot",
   rung: 2,
-  rungWhy: "Rung 2 gives the two drawn cans their own timing, sends pulses of talk along their drawn cords, reaches the loose ends for each other, and adds sparks at the break.",
-  means: "Two tin cans talk past each other on a broken line, try at once, miss by a hair and droop.",
-  says: "The left can calls, the right answers late, then both lunge; the tips pass one above the other and sparks pop.",
+  rungWhy: "Rung 2 gives the two grounded cans calm, staggered turns — left leans gently with a soft cord pulse, pauses in quiet stillness, then right leans gently before easing home.",
+  means: "Two grounded tin cans test a broken line in quiet turns: the left leans gently and settles, silence passes across the gap, then the right leans gently in answer before resting.",
+  says: "Grounded on the floor, the left can leans gently with a soft cord pulse, pauses in silence, then the right can leans gently and settles calmly back to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
   reducedMotion: "The drawn cans, two cords and break ticks stay still and clear.",
   beats: [
-    { at: 0, label: "A broken line between two cans" },
-    { at: 450, label: "Left can: hello?" },
-    { at: 950, label: "Silence" },
-    { at: 1250, label: "Right can, late: hello!" },
-    { at: 2250, label: "Both lunge and almost touch" },
-    { at: 2650, label: "Both droop" },
-    { at: 3250, label: "Home, still hopeful" },
+    { at: 0, label: "Two grounded cans and a broken line at rest" },
+    { at: 260, label: "Left can leans gently and sends a soft pulse along its cord" },
+    { at: 1320, label: "Quiet pause across the open gap" },
+    { at: 1520, label: "Right can leans gently in answer with a soft cord pulse" },
+    { at: 2450, label: "Calm return to exact grounded rest" },
   ],
   rig: {
     basePivot: [724, 543],
@@ -97,34 +94,40 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    // Left is eager and quick; right is slow to catch on.
+    // Strict turn-taking on grounded bases (zero floor-sinking droop, >= 180 ms pause between turns).
     move(ctx, "can-left", {
-      x: flow([[0, 0], [260, -12], [500, 30], [640, 4], [900, 22], [1150, -8], [1500, -26], [1850, 0], [2050, -48], [2270, 56], [2430, 46], [2750, 6], [3050, -12], [3350, 0]]),
-      y: flow([[0, 0], [2450, 0], [2750, 26], [2900, 28], [3200, -6], [3450, 0]]),
-      rotate: flow([[0, 0], [260, -6], [500, 14], [640, 3], [760, 10], [900, 8], [1150, 0], [1500, -9], [1850, 3], [2050, -15], [2270, 14], [2430, 11], [2750, 13], [3050, -5], [3300, 1.5], [3450, 0]]),
+      x: flow([[0, 0], [220, 0], [660, 8], [940, 8], [1320, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [220, 0], [660, 4.6], [940, 4.4], [1320, 0], [DURATION, 0]]),
     });
     move(ctx, "can-right", {
-      x: flow([[0, 0], [950, 0], [1120, 22], [1320, -34], [1480, -8], [1700, -26], [1900, -2], [2100, 50], [2320, -56], [2480, -46], [2850, -4], [3150, 12], [3450, 0]]),
-      y: flow([[0, 0], [2600, 0], [2900, 30], [3050, 32], [3350, -7], [3500, 0]]),
-      rotate: flow([[0, 0], [620, 0], [1120, 9], [1320, -15], [1480, -5], [1600, -11], [1850, -3], [2100, 15], [2320, -13], [2480, -10], [2900, -13], [3200, 5], [3420, -1], [3500, 0]]),
+      x: flow([[0, 0], [1500, 0], [1980, -8], [2340, -7.5], [2780, -2.5], [3080, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [1500, 0], [1980, -4.6], [2340, -4.4], [2780, -1.4], [3080, 0], [DURATION, 0]]),
     });
-    bend(stage, ctx, "can-left", [talk(LEFT, {
-      endX: flow([[0, 0], [300, -16], [560, 46], [760, 26], [950, 36], [1300, -6], [1600, -40], [2070, -52], [2300, 26], [2450, 18], [2750, -20], [3050, 8], [3350, 0]]),
-      endY: flow([[0, 0], [560, -30], [760, -8], [950, -12], [1300, 24], [1850, 12], [2070, 40], [2300, -58], [2450, -48], [2750, 46], [3050, -10], [3350, 0]]),
-      belly: flow([[0, 0], [300, 20], [600, -20], [950, 8], [2070, 34], [2300, -30], [2750, 18], [3050, -7], [3350, 0]]),
-    }, [[440, 46], [2140, 30]], 130)]);
-    bend(stage, ctx, "can-right", [talk(RIGHT, {
-      endX: flow([[0, 0], [1100, 10], [1360, -48], [1550, -20], [1700, -36], [2100, 50], [2340, -20], [2500, -14], [2850, 26], [3150, -8], [3420, 0]]),
-      endY: flow([[0, 0], [1100, 10], [1360, -30], [1700, -18], [2100, 36], [2340, -30], [2500, -22], [2850, 46], [3150, -10], [3420, 0]]),
-      belly: flow([[0, 0], [1100, -12], [1360, 24], [2100, -34], [2340, 32], [2850, -20], [3150, 8], [3420, 0]]),
-    }, [[1240, -58], [2200, -30]], 160)]);
+    bend(stage, ctx, "can-left", [
+      talk(
+        LEFT,
+        {
+          endX: flow([[0, 0], [240, 0], [680, 18], [960, 16], [1360, 0], [DURATION, 0]]),
+          endY: flow([[0, 0], [240, 0], [680, -10], [960, -8], [1360, 0], [DURATION, 0]]),
+          belly: flow([[0, 0], [240, 0], [680, -8], [960, -6], [1360, 0], [DURATION, 0]]),
+        },
+        [[460, 18]],
+        120
+      ),
+    ]);
+    bend(stage, ctx, "can-right", [
+      talk(
+        RIGHT,
+        {
+          endX: flow([[0, 0], [1520, 0], [2000, -18], [2360, -16], [2960, 0], [DURATION, 0]]),
+          endY: flow([[0, 0], [1520, 0], [2000, -10], [2360, -8], [2960, 0], [DURATION, 0]]),
+          belly: flow([[0, 0], [1520, 0], [2000, 8], [2360, 6], [2960, 0], [DURATION, 0]]),
+        },
+        [[1740, -18]],
+        140
+      ),
+    ]);
 
-    [["tick-left", -22, -56, 0], ["tick-right", 26, -52, 80]].forEach(([name, dx, dy, lag]) => {
-      const pop = flow([[0, 0], [500 + lag * 10, 0.45], [780 + lag * 9, -0.1], [2000, -0.5], [2320 + lag, 1.4], [2520 + lag, 0.45], [2700 + lag, 0.8], [3150, -0.15], [3450, 0]]);
-      move(ctx, name, { x: (ms) => dx * pop(ms), y: (ms) => dy * pop(ms) });
-    });
-
-    if (!stage.layers) return;
-    particles(stage, ctx, { preset: "spark", origin: [726, 572], spread: [6, 20], count: 10, birth: 2260, life: 320, seed: 5 });
+    // Break ticks stay quietly at rest (zero sparks, zero droop, zero overshoot).
   },
 };

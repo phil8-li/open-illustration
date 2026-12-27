@@ -1,6 +1,6 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, smear } from "../../../../animation/engine/cinema-fx.mjs";
-import { EASES, clamp01, loopBeat, sum } from "../../../../animation/engine/physics.mjs";
+import { followChain } from "../../../../animation/engine/cinema-fx.mjs";
+import { EASES, clamp01, loopBeat } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 4800;
@@ -39,11 +39,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Drives an asymmetric conversational comedy on the existing hands, overlapping speech bubbles, typing dots, sweeping reply lines, and spark ticks with elastic volume-preserving bubble contour bend, sleeve cloth drag, and brief dry-brush gesture smear lines during fast conversational scoops.",
+    "Drives poised turn-taking leans on the two cuffed hands and overlapping speech bubbles, a gentle staggered lift across the three typing dots, a brush-drawn reveal on the reply lines, and lightly damped sleeve cloth drag.",
   means:
-    "A shy left bubble gathers breath while an eager right bubble leans in; both speak at once, gently compressing on contact and recoiling into an awkward gap before the right politely lowers to make room, letting the left scoop upward with a playful dot wave and earn a warm sweeping reply.",
+    "Two speech bubbles converse in calm turns: the left leans in while the right yields and listens, a quiet pause passes between them, then the right leans forward to draw its reply before both ease back to rest.",
   says:
-    "Shy left and eager right bubbles interrupt each other with a soft elastic bump and recoil, then right yields politely so left scoops upward with a playful dot ripple and subtle gesture smear before earning a warm sweeping reply.",
+    "The left bubble leans in with a light dot ripple while the right yields calmly; after a beat, the right leans forward to sweep in its reply and both settle home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -53,35 +53,31 @@ export default {
   beats: [
     {
       at: 0,
-      label: "Exact resting composition — two overlapping speech bubbles, three expectant dots, and a two-line reply.",
+      label: "Two overlapping speech bubbles, three dots, and a two-line reply at rest.",
     },
     {
-      at: 520,
-      label: "Asymmetric intent — shy left bubble pulls back to inhale while eager right leans forward immediately.",
+      at: 420,
+      label: "Left takes the floor — left bubble leans in gently while right yields quietly to listen.",
     },
     {
-      at: 1120,
-      label: "Oops, both at once — bubbles meet gently and compress elastically before recoiling apart.",
+      at: 960,
+      label: "Typing beat — three ellipsis dots lift in a soft left-to-right ripple.",
     },
     {
-      at: 1680,
-      label: "Awkward negative space — left retreats far back while right pauses halfway, realizing it interrupted.",
+      at: 1760,
+      label: "Turn handoff — left settles back, leaving a quiet pause before the answer.",
     },
     {
-      at: 2140,
-      label: "After you — right lowers politely to make room as the first ellipsis dot lifts expectantly.",
+      at: 2100,
+      label: "Right replies — right bubble leans in as both reply lines draw across cleanly while left listens.",
     },
     {
-      at: 2680,
-      label: "Warm delivery — left scoops high with a buoyant traveling dot wave and a crisp dry-brush gesture smear.",
-    },
-    {
-      at: 3420,
-      label: "Receptive reply — right sweeps up underneath with fresh brush-drawn reply lines and flaring central sparks.",
+      at: 3200,
+      label: "Calm settle — both bubbles ease home in staggered order without overshoot.",
     },
     {
       at: 4800,
-      label: "Comfortable connection — exact original overlap, grips, dots, reply lines, and ticks restored at rest.",
+      label: "Exact resting overlap, grips, dots, and reply lines restored.",
     },
   ],
   rig: {
@@ -193,54 +189,48 @@ export default {
     });
     const maskMover = occ?.mover ?? null;
 
-    // -------------------------------------------------------------------------
-    // Left bubble (thoughtful, shy, scooping arcs) vs Right bubble (eager, crisp).
-    // Act I (0..1880 ms): Left inhales (-32u), right darts in (-42u), both bump
-    //   at 1120 ms and recoil into an awkward negative-space gap (1660 ms).
-    // Act II (1880..3360 ms): Right yields downward (+42u, +50u), left delivers
-    //   a generous upward scoop (+32u, -92u, +8.4 deg) with playful dot wave.
-    // Act III (3060..4620 ms): Right answers warmly up-inward (-48u, -84u),
-    //   left gives a warm acknowledging nod, both settle cleanly to rest.
-    // -------------------------------------------------------------------------
+    // Calm conversational turn-taking (leans of 10-18u; strict turn handoff; monotonic return).
+    // Turn 1 (240..1760 ms): Left leans forward/up (+14u, -12u) while Right yields calmly (+10u, +8u).
+    // Pause (1760..1940 ms): brief quiet beat before Right answers.
+    // Turn 2 (1940..3120 ms): Right leans in (-16u, -14u) to deliver reply while Left yields (-10u, +6u).
+    // Return (3120..4200 ms): Left then Right ease straight back to rest with zero overshoot.
     const leftX = flow([
       [0, 0],
-      [540, -32],
-      [1100, 22],
-      [1640, -82],
-      [1920, -76],
-      [2260, -36],
-      [2760, 32],
-      [3220, 22],
-      [3860, -14],
-      [4320, 6],
-      [4600, 0],
+      [240, 0],
+      [920, 14],
+      [1380, 14],
+      [1780, 0],
+      [2040, 0],
+      [2540, -10],
+      [2960, -10],
+      [3680, -3.5],
+      [4060, 0],
       [DURATION, 0],
     ]);
     const leftY = flow([
       [0, 0],
-      [540, 14],
-      [1100, -30],
-      [1640, 22],
-      [1940, 24],
-      [2260, 6],
-      [2760, -92],
-      [3240, -64],
-      [3760, 18],
-      [4260, -4],
-      [4600, 0],
+      [240, 0],
+      [920, -12],
+      [1380, -12],
+      [1780, 0],
+      [2040, 0],
+      [2540, 6],
+      [2960, 6],
+      [3680, 2],
+      [4060, 0],
       [DURATION, 0],
     ]);
     const leftRot = flow([
       [0, 0],
-      [560, -3.6],
-      [1110, 5.2],
-      [1660, -7.8],
-      [1940, -7.2],
-      [2780, 8.4],
-      [3280, 4.6],
-      [3820, 2.8],
-      [4260, -0.9],
-      [4600, 0],
+      [260, 0],
+      [940, 2.4],
+      [1380, 2.4],
+      [1780, 0],
+      [2040, 0],
+      [2560, -1.4],
+      [2960, -1.4],
+      [3680, -0.4],
+      [4060, 0],
       [DURATION, 0],
     ]);
     const leftTracks = { x: leftX, y: leftY, rotate: leftRot };
@@ -250,53 +240,48 @@ export default {
 
     const rightX = flow([
       [0, 0],
-      [460, -24],
-      [1090, -44],
-      [1580, 56],
-      [1880, 54],
-      [2340, 44],
-      [2860, 24],
-      [3460, -48],
-      [3920, -32],
-      [4340, 8],
-      [4620, 0],
+      [360, 0],
+      [960, 10],
+      [1420, 10],
+      [1820, 0],
+      [1980, 0],
+      [2520, -16],
+      [3040, -16],
+      [3820, -5],
+      [4200, 0],
       [DURATION, 0],
     ]);
     const rightY = flow([
       [0, 0],
-      [460, -16],
-      [1090, -28],
-      [1580, 22],
-      [1880, 26],
-      [2340, 52],
-      [2860, 32],
-      [3460, -86],
-      [3920, -52],
-      [4340, 8],
-      [4620, 0],
+      [360, 0],
+      [960, 8],
+      [1420, 8],
+      [1820, 0],
+      [1980, 0],
+      [2520, -14],
+      [3040, -14],
+      [3820, -4.5],
+      [4200, 0],
       [DURATION, 0],
     ]);
     const rightRot = flow([
       [0, 0],
-      [480, -3.8],
-      [1100, -6.6],
-      [1600, 5.4],
-      [1900, 5.2],
-      [2360, 7.2],
-      [2920, 2.8],
-      [3480, -7.4],
-      [3960, -3.2],
-      [4360, 1.4],
-      [4620, 0],
+      [380, 0],
+      [980, 1.4],
+      [1420, 1.4],
+      [1820, 0],
+      [1980, 0],
+      [2540, -2.6],
+      [3040, -2.6],
+      [3820, -0.7],
+      [4200, 0],
       [DURATION, 0],
     ]);
     move(ctx, "right-chat", { x: rightX, y: rightY, rotate: rightRot });
 
-    // Elastic contour compression at the 1120 ms gentle collision + delayed sleeve drag.
-    const bumpSquash = (ms) =>
-      loopBeat(ms, { at: 960, out: 170, hold: 50, back: 280, amp: 1, easeOut: "soft", easeBack: "cinematic" });
-    const [, leftCuffLag] = followChain(leftX, { joints: 2, lag: 60, freq: 2.5, zeta: 0.42, duration: DURATION, fade: 220 });
-    const [, rightCuffLag] = followChain(rightX, { joints: 2, lag: 45, freq: 3.1, zeta: 0.48, duration: DURATION, fade: 220 });
+    // Subtle, well-damped sleeve cuff drag only (no bubble collision squash).
+    const [, leftCuffLag] = followChain(leftX, { joints: 2, lag: 60, freq: 2.3, zeta: 0.78, duration: DURATION, fade: 220 });
+    const [, rightCuffLag] = followChain(rightX, { joints: 2, lag: 55, freq: 2.5, zeta: 0.8, duration: DURATION, fade: 220 });
 
     bend(
       stage,
@@ -304,19 +289,10 @@ export default {
       "left-chat",
       [
         {
-          amount: bumpSquash,
-          shape: (x, y) => {
-            if (y > 580) return [0, 0];
-            const face = clamp01((x - 530) / 250);
-            const vert = (y - 380) / 190;
-            return [-22 * face * face, 12 * vert * (0.4 + 0.6 * face)];
-          },
-        },
-        {
-          amount: (ms) => leftCuffLag(ms) * 0.28,
+          amount: (ms) => leftCuffLag(ms) * 0.18,
           shape: (_x, y) => {
             const w = clamp01((y - 610) / 240);
-            return w > 0 ? [w * w, w * w * 0.35] : [0, 0];
+            return w > 0 ? [w * w, w * w * 0.3] : [0, 0];
           },
         },
       ],
@@ -325,62 +301,40 @@ export default {
 
     bend(stage, ctx, "right-chat", [
       {
-        amount: bumpSquash,
-        shape: (x, y) => {
-          if (y > 670) return [0, 0];
-          const face = clamp01((945 - x) / 250);
-          const vert = (y - 510) / 180;
-          return [20 * face * face, 10 * vert * (0.4 + 0.6 * face)];
-        },
-      },
-      {
-        amount: (ms) => rightCuffLag(ms) * 0.25,
+        amount: (ms) => rightCuffLag(ms) * 0.18,
         shape: (_x, y) => {
           const w = clamp01((y - 670) / 220);
-          return w > 0 ? [w * w, w * w * 0.3] : [0, 0];
+          return w > 0 ? [w * w, w * w * 0.28] : [0, 0];
         },
       },
     ]);
 
-    // Three typing dots: shy tighten during uncertainty, then joyful traveling wave on delivery!
+    // Three typing dots: soft staggered vertical ripple during Left's turn, zero scaling.
     const dotSpecs = [
-      { name: "dot-1", preAt: 1960, waveAt: 2340, shiftX: 12 },
-      { name: "dot-2", preAt: 2050, waveAt: 2435, shiftX: 0 },
-      { name: "dot-3", preAt: 2140, waveAt: 2530, shiftX: -12 },
+      { name: "dot-1", at: 720 },
+      { name: "dot-2", at: 850 },
+      { name: "dot-3", at: 980 },
     ];
     for (const d of dotSpecs) {
-      const waveUp = (ms) =>
-        loopBeat(ms, { at: d.waveAt, out: 170, hold: 70, back: 340, amp: 1, easeOut: "soft", easeBack: "cinematic" });
       move(ctx, d.name, {
-        x: (ms) =>
-          loopBeat(ms, { at: 1200, out: 360, hold: 320, back: 360, amp: d.shiftX, easeOut: "cinematic", easeBack: "cinematic" }),
-        y: sum(
-          (ms) => loopBeat(ms, { at: 1200, out: 340, hold: 340, back: 340, amp: 8, easeOut: "cinematic", easeBack: "cinematic" }),
-          (ms) => loopBeat(ms, { at: d.preAt, out: 150, hold: 40, back: 220, amp: -9, easeOut: "soft", easeBack: "cinematic" }),
-          (ms) => -30 * waveUp(ms)
-        ),
-        scaleY: (ms) => 1 + 0.2 * waveUp(ms),
+        y: (ms) => loopBeat(ms, { at: d.at, out: 180, hold: 80, back: 300, amp: -8, easeOut: "soft", easeBack: "cinematic" }),
       });
     }
 
-    // Left emphasis ticks: draw inward on recoil, then fan warmly on delivery.
-    const leftTickTrack = ({ dx, dy, rot, at }) => ({
-      x: sum(
-        (ms) => loopBeat(ms, { at: 1120, out: 460, hold: 260, back: 360, amp: -dx * 0.35, easeOut: "cinematic", easeBack: "cinematic" }),
-        (ms) => loopBeat(ms, { at, out: 340, hold: 420, back: 940, amp: dx, easeOut: "soft", easeBack: "cinematic" })
-      ),
-      y: sum(
-        (ms) => loopBeat(ms, { at: 1120, out: 460, hold: 260, back: 360, amp: -dy * 0.35, easeOut: "cinematic", easeBack: "cinematic" }),
-        (ms) => loopBeat(ms, { at, out: 340, hold: 420, back: 940, amp: dy, easeOut: "soft", easeBack: "cinematic" })
-      ),
-      rotate: (ms) => loopBeat(ms, { at, out: 340, hold: 420, back: 940, amp: rot, easeOut: "soft", easeBack: "cinematic" }),
+    // Left ticks give a single restrained <=4u breath during Left's turn; central sparks stay quietly at rest.
+    move(ctx, "left-tick-top", {
+      x: (ms) => loopBeat(ms, { at: 860, out: 260, hold: 200, back: 460, amp: -3.5, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 860, out: 260, hold: 200, back: 460, amp: -3.5, easeOut: "soft", easeBack: "cinematic" }),
+    });
+    move(ctx, "left-tick-mid", {
+      x: (ms) => loopBeat(ms, { at: 910, out: 260, hold: 200, back: 460, amp: -4.0, easeOut: "soft", easeBack: "cinematic" }),
+    });
+    move(ctx, "left-tick-low", {
+      x: (ms) => loopBeat(ms, { at: 960, out: 260, hold: 200, back: 460, amp: -3.2, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 960, out: 260, hold: 200, back: 460, amp: 2.0, easeOut: "soft", easeBack: "cinematic" }),
     });
 
-    move(ctx, "left-tick-top", leftTickTrack({ dx: -28, dy: -30, rot: -9.0, at: 2340 }));
-    move(ctx, "left-tick-mid", leftTickTrack({ dx: -30, dy: -9, rot: -5.5, at: 2410 }));
-    move(ctx, "left-tick-low", leftTickTrack({ dx: -26, dy: 13, rot: 7.5, at: 2480 }));
-
-    // Reply lines: crisp left-to-right brush sweep as the right answer sweeps up underneath.
+    // Reply lines: clean left-to-right brush sweep during Right's turn (finishing before 65%).
     const makeReplySweep = (startMs, retractMs, drawMs) => (u) => {
       const ms = u * DURATION;
       if (ms <= startMs || ms >= startMs + retractMs + drawMs) return 1;
@@ -395,7 +349,7 @@ export default {
       delay: 0,
       duration: DURATION,
       retractFirst: false,
-      ease: makeReplySweep(2820, 140, 520),
+      ease: makeReplySweep(2140, 140, 520),
     });
     ctx.sweepReveal("reply-line-2", {
       axis: "width",
@@ -404,50 +358,7 @@ export default {
       delay: 0,
       duration: DURATION,
       retractFirst: false,
-      ease: makeReplySweep(2980, 140, 480),
+      ease: makeReplySweep(2300, 140, 480),
     });
-
-    move(ctx, "reply-line-1", {
-      rotate: (ms) => loopBeat(ms, { at: 960, out: 220, hold: 340, back: 420, amp: 3.5, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 3420, out: 240, hold: 120, back: 560, amp: 3.0, easeOut: "soft", easeBack: "cinematic" }),
-    });
-    move(ctx, "reply-line-2", {
-      rotate: (ms) => loopBeat(ms, { at: 960, out: 220, hold: 340, back: 420, amp: 2.2, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 3520, out: 240, hold: 120, back: 560, amp: 3.6, easeOut: "soft", easeBack: "cinematic" }),
-    });
-
-    // Central meeting sparks flare joyfully when the reply lands.
-    move(ctx, "spark-top", {
-      x: (ms) => loopBeat(ms, { at: 3180, out: 280, hold: 420, back: 820, amp: 26, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 3180, out: 280, hold: 420, back: 820, amp: -36, easeOut: "soft", easeBack: "cinematic" }),
-      rotate: (ms) => loopBeat(ms, { at: 3180, out: 280, hold: 420, back: 820, amp: 10.5, easeOut: "soft", easeBack: "cinematic" }),
-    });
-    move(ctx, "spark-right", {
-      x: (ms) => loopBeat(ms, { at: 3260, out: 280, hold: 400, back: 820, amp: 34, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 3260, out: 280, hold: 400, back: 820, amp: -28, easeOut: "soft", easeBack: "cinematic" }),
-      rotate: (ms) => loopBeat(ms, { at: 3260, out: 280, hold: 400, back: 820, amp: 12.5, easeOut: "soft", easeBack: "cinematic" }),
-    });
-
-    // Subtle dry-brush gesture smear during the left bubble's buoyant delivery scoop & right answer sweep.
-    if (stage.svg?.ownerDocument) {
-      smear(stage, ctx, {
-        of: (ms) => [540 + leftX(ms), 220 + leftY(ms)],
-        at: 2240,
-        dur: 620,
-        bristles: 3,
-        threshold: 0.22,
-        colorOpacity: 0.72,
-        duration: DURATION,
-      });
-      smear(stage, ctx, {
-        of: (ms) => [945 + rightX(ms), 375 + rightY(ms)],
-        at: 2940,
-        dur: 620,
-        bristles: 3,
-        threshold: 0.22,
-        colorOpacity: 0.72,
-        duration: DURATION,
-      });
-    }
   },
 };

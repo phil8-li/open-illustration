@@ -1,6 +1,6 @@
 import { bend, carried, drive, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
-import { loopWave, smooth } from "../../../../animation/engine/physics.mjs";
+import { loopBeat, smooth } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 5200;
@@ -51,11 +51,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Rung 2 adds only short contact strokes under the clip, drawn when it bites and when it drops back on the table. The acting is the drawn ink: the wire of the clip strains and yields in its sockets under the right hand, the left hand sweeps three separate sheets into its mouth, and the sheets bend, slip and fan.",
+    "Rung 2 adds subtle contact strokes beneath the clip during the gentle verification tug. The drawn wire opens under a slow, measured finger squeeze, the left hand keeps one steady grip while gathering all three sheets, and the bound packet settles calmly open.",
   means:
-    "Three different pages drift apart until two hands gather them. The spring resists, one page tries to get away, then the clip bites. A hard tug proves that they hold, and the thumb fans them out to be read.",
+    "Three sheets gather smoothly into an open binder clip under steady finger pressure; the clip closes cleanly, a small tug confirms they hold as one packet, and the pages fan softly back to rest.",
   says:
-    "One hand strains the clip open, the other scoops three loose pages in, one slips out and is whipped back; snap! It passes a hard tug and fans out as one packet.",
+    "Right fingers squeeze the clip open smoothly while the left hand gathers three sheets in; the clip bites, a small tug proves they hold, and the packet fans gently home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -63,14 +63,12 @@ export default {
   reducedMotion:
     "Static SVG fallback with no transforms; the three fanned sheets, both hands and the binder clip remain clear with motion off.",
   beats: [
-    { at: 0, label: "Three pages, two hands, one clip" },
-    { at: 160, label: "The pages drift apart while the right hand takes the wire" },
-    { at: 620, label: "Squeeze... the spring will not give yet" },
-    { at: 1260, label: "It yields, and the left hand scoops the pages in" },
-    { at: 2060, label: "Wait! The written one slips out, caught at the last moment" },
-    { at: 2800, label: "Snap! The bite runs up through all three pages" },
-    { at: 3300, label: "A hard tug: everything comes along" },
-    { at: 4160, label: "Down it drops, and the thumb fans one packet out to be read" },
+    { at: 0, label: "Three pages, two hands, one binder clip at rest" },
+    { at: 360, label: "Right fingers press the clip wire open with slow, steady tension" },
+    { at: 1120, label: "Left hand keeps a steady grip and draws the three pages neatly into the clip" },
+    { at: 2140, label: "The clip closes cleanly onto the gathered sheets" },
+    { at: 2500, label: "A gentle tug lifts the bound packet slightly to prove it holds" },
+    { at: 3400, label: "The packet settles and the three pages fan calmly back to rest" },
   ],
   rig: {
     basePivot: [780, 835],
@@ -267,68 +265,87 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // The bite goes through the clip, then the tug lifts everything off the table and lets it drop.
+    // Gentle verification tug (2400..3300 ms), then one calm descent to exact rest without bounce.
     drive(ctx, "base", {
-      x: flow([[0, 0], [2820, 0], [3240, -4], [3640, 12], [3900, 9], [4240, 0], [5000, 0]]),
-      y: flow([[0, 0], [2800, 0], [2890, 20], [3040, -5], [3260, 13], [3620, -84], [3860, -74], [4180, 9], [4340, -9], [4520, 2], [4700, 0], [5000, 0]]),
-      rotate: flow([[0, 0], [2800, 0], [2890, 1.2], [3240, 1.4], [3640, -5.4], [3900, -4], [4200, 1], [4400, -0.4], [4700, 0], [5000, 0]]),
+      x: flow([[0, 0], [2420, 0], [2860, 7], [3240, 6], [3960, 1.5], [4420, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [2400, 0], [2880, -34], [3260, -30], [3980, -8], [4440, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [2420, 0], [2880, -2.4], [3260, -2.0], [3980, -0.5], [4440, 0], [DURATION, 0]]),
     });
 
-    // Steel: the hand works and shakes before the wire moves at all. Then it yields, is held, and is gone in 90 ms.
-    const strain = flow([[420, 0], [700, 0.7], [1080, 1], [1300, 0.25], [2780, 0.35], [2800, 0]]);
-    const spring = flow([[0, 0], [420, -3], [760, 1.4], [1080, 2.2], [1420, 13.5], [2100, 14.6], [2790, 13.8], [2880, -5.5], [3000, 3], [3130, -1.4], [3300, 0], [3680, -3], [4240, 1], [4640, 0], [5000, 0]]);
+    // Slow, measured finger squeeze on the wire (zero high-frequency buzz), then a clean damped close.
+    const spring = flow([
+      [0, 0],
+      [300, 0],
+      [760, 4.5],
+      [1240, 10.5],
+      [1960, 10.8],
+      [2260, 0.8],
+      [2520, 0],
+      [DURATION, 0],
+    ]);
     const squeeze = {
-      x: flow([[0, 0], [420, 9], [1080, 5], [1500, 0], [5000, 0]]),
-      y: flow([[0, 0], [420, 8], [1080, 5], [1500, 0], [5000, 0]]),
-      rotate: (ms) => spring(ms) + 0.42 * strain(ms) * Math.sin(ms / 17),
+      x: flow([[0, 0], [360, 4], [1160, 2], [2020, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [360, 4], [1160, 2], [2020, 0], [DURATION, 0]]),
+      rotate: spring,
     };
-    // The cuff arrives late, and is thrown when the wire snaps.
-    const cuff = flow([[0, 0], [520, -9], [1080, -4], [1520, 19], [2790, 14], [2960, -24], [3180, 9], [3420, 0], [3780, 15], [4300, -6], [4760, 2], [5080, 0]]);
+    const cuff = flow([
+      [0, 0],
+      [420, -4],
+      [1260, 10],
+      [2040, 8],
+      [2380, -4],
+      [2920, 6],
+      [3520, 3],
+      [4220, 0],
+      [DURATION, 0],
+    ]);
     const clip = [
       ...carried(SOCKET, squeeze, sprung),
       { amount: cuff, shape: (x, y) => [0, smooth((x - 1040) / 140) * isRightHand(x, y)] },
     ];
 
-    // Loose pages drift wide apart. One scoop brings them in, and the clip bites them together.
+    // Pages open slightly, then gather calmly into the clip, hold through the tug, and fan softly home.
     const diagram = {
-      x: flow([[0, 0], [560, -16], [1240, -12], [1940, 30], [2300, 16], [2660, 24], [2880, 32], [3240, 28], [3820, 27], [4520, -2], [4780, 1], [5100, 0]]),
-      y: flow([[0, 0], [560, -26], [1240, -20], [1940, 26], [2300, 8], [2660, 24], [2880, 38], [3240, 33], [3820, 32], [4520, -3], [5100, 0]]),
-      rotate: flow([[0, 0], [560, -8], [1240, -5.6], [1940, 15.5], [2300, 8.6], [2660, 12], [2880, 15], [3240, 13], [3820, 12.6], [4480, -4], [4800, 1.4], [5100, 0]]),
+      x: flow([[0, 0], [580, -9], [1120, -6], [1920, 18], [2280, 20], [3260, 18], [4020, 5], [4480, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [580, -12], [1120, -8], [1920, 16], [2280, 20], [3260, 18], [4020, 5], [4480, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [580, -4.5], [1120, -3], [1920, 8.5], [2280, 9.5], [3260, 8.5], [4020, 2.2], [4480, 0], [DURATION, 0]]),
     };
-    // The written page is the unruly one: it comes 130 ms late, slips out again on the far side, and is whipped back in.
     const notes = {
-      x: flow([[0, 0], [660, -26], [1340, -20], [2040, 14], [2380, -28], [2700, 34], [2890, 38], [3260, 32], [3900, 30], [4600, -5], [4860, 1], [5100, 0]]),
-      y: flow([[0, 0], [660, -30], [1340, -24], [2040, 10], [2380, -34], [2700, 30], [2890, 42], [3260, 36], [3900, 35], [4600, -4], [4860, 1], [5100, 0]]),
-      rotate: flow([[0, 0], [660, -13], [1340, -9.5], [2040, 13], [2380, -9], [2700, 23], [2890, 20], [3260, 21.5], [3900, 18.5], [4540, -7.5], [4860, 2.4], [5100, 0]]),
+      x: flow([[0, 0], [660, -14], [1220, -10], [2020, 20], [2320, 22], [3300, 20], [4080, 6], [4520, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [660, -16], [1220, -11], [2020, 18], [2320, 22], [3300, 20], [4080, 6], [4520, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [660, -7], [1220, -4.8], [2020, 11], [2320, 12], [3300, 11], [4080, 3], [4520, 0], [DURATION, 0]]),
     };
-    // 90 ms late, from the other side
     const checklist = {
-      x: flow([[0, 0], [620, 14], [1300, 10], [2020, -20], [2400, -10], [2700, -24], [2890, -30], [3860, -25], [4560, 5], [5100, 0]]),
-      y: flow([[0, 0], [620, -20], [1300, -14], [2020, 26], [2400, 16], [2700, 34], [2890, 46], [3860, 38], [4560, -2], [5100, 0]]),
-      rotate: flow([[0, 0], [620, 10.5], [1300, 7.5], [2020, -11.5], [2400, -6], [2700, -13], [2890, -15], [3860, -12.6], [4500, 6], [4820, -2.4], [5100, 0]]),
+      x: flow([[0, 0], [620, 9], [1180, 6], [1980, -14], [2300, -16], [3280, -14], [4060, -4], [4500, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [620, -10], [1180, -7], [1980, 16], [2300, 20], [3280, 18], [4060, 5], [4500, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [620, 5.5], [1180, 3.8], [1980, -7.5], [2300, -8.5], [3280, -7.5], [4060, -2], [4500, 0], [DURATION, 0]]),
     };
 
-    // Thin paper: the free tops trail each sweep, and the bite sends one ripple up through all three.
-    const paper = (late) => {
-      const wave = (phase) => (ms) => loopWave(ms, { amp: 12, cycles: 3, phase, at: 2810 + late / 2, dur: 900, fadeIn: 70, fadeOut: 720 });
-      return [
-        {
-          amount: flow([[0, 0], [380 + late, 26], [900 + late, -16], [1300 + late, 5], [1620 + late, -48], [2020 + late, 26], [2300 + late, 14], [2560 + late, -30], [2820 + late, 10], [3300 + late, 0], [3500 + late, 14], [3860 + late, -9], [4260 + late, 40], [4640 + late, -13], [5110, 0]]),
-          shape: (_x, y) => [upper(y) ** 2, 0],
-        },
-        { amount: wave(0), shape: (_x, y) => [upper(y) * Math.cos(y / 42), 0] },
-        { amount: wave(Math.PI / 2), shape: (_x, y) => [upper(y) * Math.sin(y / 42), 0] },
-      ];
-    };
-    // The back of the hand ends at the edge of the written sheet and stays with it.
-    const atSheet = (x, y) => smooth((x - 388) / 60) * smooth((470 - x) / 14) * smooth((492 - y) / 30) * smooth((y - 422) / 14);
+    // Soft paper-top drag during gather and gentle fan return (no elastic whip).
+    const paper = (late) => [
+      {
+        amount: flow([
+          [0, 0],
+          [520 + late, 10],
+          [1160 + late, 4],
+          [1740 + late, -14],
+          [2220 + late, 6],
+          [2780 + late, 0],
+          [3460 + late, 9],
+          [4160 + late, 2],
+          [4560, 0],
+          [DURATION, 0],
+        ]),
+        shape: (_x, y) => [upper(y) ** 2, 0],
+      },
+    ];
+    // Left hand stays coherent on one steady grip (no split patch following page-notes).
     const front = [
-      ...carried(DIAGRAM_GRIP, diagram, (x, y) => leftReach(x) * (1 - atSheet(x, y))),
-      ...carried(NOTES_GRIP, notes, atSheet),
+      ...carried(DIAGRAM_GRIP, diagram, (x) => leftReach(x)),
       ...paper(0),
     ];
-    const written = [...carried(NOTES_GRIP, notes, () => 1), ...paper(130)];
-    const listed = [...carried(CHECK_GRIP, checklist, () => 1), ...paper(90)];
+    const written = [...carried(NOTES_GRIP, notes, () => 1), ...paper(100)];
+    const listed = [...carried(CHECK_GRIP, checklist, () => 1), ...paper(70)];
 
     /** One mask with several holes. Each hole bends with the part that it stands for. */
     const hide = (name, sheets, shapes) => {
@@ -354,21 +371,22 @@ export default {
     bend(stage, ctx, "page-notes", written, [overListToo]);
     bend(stage, ctx, "page-checklist", listed);
 
-    // The accents draw in toward the coming contact and jump out with the snap.
+    // One tiny <=4.5u contact pulse right on the clip close, finished well before 65%.
     const accents = [
-      { name: "tick-left", at: 2800, dx: -16, dy: -30 },
-      { name: "tick-mid", at: 2820, dx: 8, dy: -36 },
-      { name: "tick-right", at: 2840, dx: 32, dy: -20 },
+      { name: "tick-left", at: 2180, dx: -3.0, dy: -4.2 },
+      { name: "tick-mid", at: 2210, dx: 1.4, dy: -4.5 },
+      { name: "tick-right", at: 2240, dx: 4.0, dy: -2.8 },
     ];
     for (const { name, at, dx, dy } of accents) {
-      const burst = flow([[0, 0], [480, 0.25], [1300, -0.45], [at - 20, -0.55], [at + 110, 1.3], [at + 480, 0.7], [at + 1300, 0]]);
-      // The list swings under them, so they make way for it.
-      drive(ctx, name, { x: (ms) => dx * burst(ms) + 5 * Math.max(0, checklist.rotate(ms)), y: (ms) => dy * burst(ms) });
+      drive(ctx, name, {
+        x: (ms) => loopBeat(ms, { at, out: 180, hold: 100, back: 440, amp: dx, easeOut: "soft", easeBack: "cinematic" }),
+        y: (ms) => loopBeat(ms, { at, out: 180, hold: 100, back: 440, amp: dy, easeOut: "soft", easeBack: "cinematic" }),
+      });
     }
 
     // A dry run has no layers to draw in.
     if (!stage.layers) return;
-    const pressed = flow([[2800, 0], [2890, 1], [3140, 0.5], [3280, 0.9], [3460, 0], [4060, 0], [4190, 1], [4400, 0.5], [4760, 0]]);
-    mountContactShadow(stage, ctx, { at: [752, 952], width: 430, strokes: 2, show: pressed });
+    const lifted = flow([[2380, 0], [2860, 0.72], [3300, 0.6], [4260, 0], [DURATION, 0]]);
+    mountContactShadow(stage, ctx, { at: [752, 952], width: 410, strokes: 2, lift: (ms) => lifted(ms) * 0.45, show: lifted });
   },
 };

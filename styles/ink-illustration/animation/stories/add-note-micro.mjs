@@ -1,7 +1,7 @@
 import { EASES, clamp01, smoother } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { inkStroke, mountContactShadow, particles, smear } from "../../../../animation/engine/cinema-fx.mjs";
+import { mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
 
 const DURATION = 3900;
 // Exact graphite nib apex of the bold brush-pen pencil (island #1) at rest
@@ -75,11 +75,21 @@ function turned([x, y], deg) {
 }
 
 const [TX, TY] = REST_TIP;
-// Degrees of the pencil: a coil, a half turn onto its eraser, two scrubs, and the turn goes on to the nib.
-const tilt = flow([[0, 0], [150, 4], [420, -19], [560, -17], [980, 196], [1120, 170], [1350, 190], [1560, 174], [1740, 183], [1880, 172], [1990, 192], [2120, 180], [2640, 372], [2780, 352], [2900, 358], [3460, 367], [3620, 352], [3760, 362], [DURATION, 360]]);
-// Share of the wave that is left, and the share that is drawn again. A last crumb of it needs a second scrub.
-const left = flow([[0, 1], [1010, 1], [1500, 0.14], [1640, 0.3], [1740, 0.2], [1920, 0]]);
-const redrawn = (ms) => EASES.inOut((ms - 2850) / 560);
+// Pencil turns over smoothly onto its eraser, erases cleanly, turns back, draws the line, and settles calmly.
+const tilt = flow([
+  [0, 0],
+  [180, 0],
+  [680, 180],
+  [1360, 182],
+  [1900, 356],
+  [2580, 363],
+  [2920, 362],
+  [3320, 360],
+  [DURATION, 360],
+]);
+// Share of the wave erased, then cleanly redrawn in one continuous pass.
+const left = flow([[0, 1], [690, 1], [1340, 0]]);
+const redrawn = (ms) => EASES.inOut(clamp01((ms - 1920) / 820));
 
 /** Offsets that put the nib (first half of a turn) or the eraser (second half) on `[px, py]`. */
 const nibAt = ([px, py]) => [px - TX, py - TY];
@@ -88,7 +98,7 @@ const eraserAt = ([px, py], deg) => {
   return [px - TX - ax * 2, py - TY - ay * 2];
 };
 
-/** In the air the middle of the pencil travels on an arc while it turns. */
+/** Low arc close to the paper while turning end-over-end. */
 const fly = (ms, t0, t1, from, to, lift) => {
   const u = smoother((ms - t0) / (t1 - t0));
   const a = turned(HALF, tilt(t0));
@@ -99,28 +109,13 @@ const fly = (ms, t0, t1, from, to, lift) => {
   return [c0[0] + (c1[0] - c0[0]) * u - h[0] - TX, c0[1] + (c1[1] - c0[1]) * u - lift * Math.sin(Math.PI * u) - h[1] - TY];
 };
 
-const DIP = [34, -44];
 function place(ms) {
-  if (ms <= 0 || ms >= DURATION) return [0, 0];
-  if (ms < 560) {
-    const k = smoother((ms - 200) / 300);
-    return [DIP[0] * k, DIP[1] * k];
-  }
-  if (ms < 980) return fly(ms, 560, 980, DIP, eraserAt(REST_TIP, tilt(980)), 62);
-  if (ms < 1920) return eraserAt(onWave(left(ms)), tilt(ms));
-  if (ms < 2700) return fly(ms, 1920, 2700, eraserAt(WAVE_START, tilt(1920)), nibAt([WAVE_START[0], WAVE_START[1] - 34]), 50);
-  if (ms < 2850) return nibAt([WAVE_START[0], WAVE_START[1] - 34 * (1 - smoother((ms - 2700) / 150))]);
-  if (ms < 3410) return nibAt(onWave(redrawn(ms)));
-  // A proud little hop off the finished stroke.
-  const u = (ms - 3410) / 380;
-  return [0, u < 1 ? -38 * Math.sin(Math.PI * u) ** 2 : 0];
-}
-
-/** The end of the eraser on the page. */
-function eraserEnd(ms) {
-  const [x, y] = place(ms);
-  const [ax, ay] = turned(HALF, tilt(ms));
-  return [TX + x + ax * 2, TY + y + ay * 2];
+  if (ms <= 180 || ms >= 2740) return [0, 0];
+  if (ms < 680) return fly(ms, 180, 680, [0, 0], eraserAt(REST_TIP, tilt(680)), 22);
+  if (ms < 1360) return eraserAt(onWave(left(ms)), tilt(ms));
+  if (ms < 1900) return fly(ms, 1360, 1900, eraserAt(WAVE_START, tilt(1360)), nibAt(WAVE_START), 22);
+  if (ms < 1920) return nibAt(WAVE_START);
+  return nibAt(onWave(redrawn(ms)));
 }
 
 export default {
@@ -132,22 +127,21 @@ export default {
   src: "artwork/add-note-micro-v2.svg",
   format: "micro-spot",
   rung: 2,
-  rungWhy: "Rung 2 turns the drawn pencil end over end to scrub out the drawn wave and draw it again, and adds speed bristles, eraser crumbs, a contact stroke and a flourish.",
-  means: "A fussy pencil spots a flaw in its first mark, scrubs it away with far too much zeal and draws it anew with pride.",
-  says: "The pencil coils, flips, scrubs the wave out twice, flips back, draws it in one sure stroke and adds a flourish.",
+  rungWhy: "Rung 2 turns the drawn pencil in one low arc close to the note to erase the wave cleanly with subtle eraser crumbs, turns back, redraws it in one steady pass, and settles calmly.",
+  means: "A pencil turns over close to the note, cleanly erases its first line with a few quiet crumbs, turns back to the nib, draws the wave anew, and comes calmly to rest.",
+  says: "The pencil turns over in one low arc close to the paper, erases cleanly with subtle crumbs, turns back, draws the line in one sure stroke, and settles calmly.",
   trigger: "hover+click",
   holds: false,
   loop: true,
   duration: DURATION,
   reducedMotion: "The drawn note, wave, pencil and two marks stay still and clear.",
   beats: [
-    { at: 0, label: "Hmm. That wave is not quite right" },
-    { at: 420, label: "Coil" },
-    { at: 800, label: "Flip!" },
-    { at: 1250, label: "A committed scrub" },
-    { at: 1750, label: "One crumb left: scrub again" },
-    { at: 2350, label: "Flip back" },
-    { at: 3100, label: "One sure stroke, and a flourish" },
+    { at: 0, label: "Pencil poised at the end of the drawn wave" },
+    { at: 220, label: "Turns over in one low arc close to the paper" },
+    { at: 700, label: "Erases the wave cleanly in one smooth pass with subtle crumbs" },
+    { at: 1380, label: "Turns back to the nib over the start of the line" },
+    { at: 1920, label: "Draws the wave cleanly back to its resting tip" },
+    { at: 2800, label: "Pencil and note settle quietly to rest" },
   ],
   rig: {
     basePivot: [549, 658],
@@ -235,36 +229,32 @@ export default {
       duration: DURATION,
       ease: (u) => {
         const ms = u * DURATION;
-        if (ms <= 1010 || ms >= 3410) return 1;
-        const q = ms < 1920 ? left(ms) : ms < 2850 ? 0 : redrawn(ms);
+        if (ms <= 690 || ms >= 2740) return 1;
+        const q = ms < 1360 ? left(ms) : ms < 1920 ? 0 : redrawn(ms);
         if (q <= 0.01) return 0;
         return q >= 0.99 ? 1 : clamp01((onWave(q)[0] - REVEAL_X0) / REVEAL_FULL_W);
       },
     });
-    move(ctx, "note-edge-bridge", { opacity: flow([[0, 0], [480, 0], [700, 1], [3500, 1], [3700, 0], [DURATION, 0]]) });
+    move(ctx, "note-edge-bridge", { opacity: flow([[0, 0], [160, 0], [360, 1], [2700, 1], [2960, 0], [DURATION, 0]]) });
 
-    // The note gives under the eraser: it dips where it is pressed and springs back late.
-    move(ctx, "base", { rotate: flow([[0, 0], [420, 1.2], [980, 0], [1100, -2.6], [1350, -0.6], [1560, -2.4], [1740, -1], [1880, -2.8], [2150, 1.4], [2450, -0.4], [2850, 0], [3100, -0.8], [3500, 0.9], [3750, 0]]) });
-    const press = flow([[0, 0], [950, 0], [1060, 26], [1300, 14], [1500, 24], [1850, 20], [2100, -8], [2350, 3], [2600, 0]]);
+    // Light friction give on the note during erasing only (no elastic rebound, settled well before 65%).
+    move(ctx, "base", {
+      rotate: flow([[0, 0], [660, 0], [1020, -1.2], [1360, -0.9], [1760, 0], [DURATION, 0]]),
+    });
+    const press = flow([[0, 0], [660, 0], [1020, 10], [1360, 8], [1740, 0], [DURATION, 0]]);
     bend(stage, ctx, "base", [{ amount: press, shape: (x, y) => [0, y > 780 ? Math.exp(-(((x - 600) / 210) ** 2)) : 0] }]);
 
-    [["tick-left", -18, -38, 560], ["tick-right", 16, -42, 640]].forEach(([name, dx, dy, at]) => {
-      const answer = flow([[0, 0], [200, 0.2], [at - 140, -0.5], [at + 120, 1], [at + 380, 0.1], [2500, -0.5], [at + 2900, 1.3], [at + 3080, 0.3], [DURATION, 0]]);
-      move(ctx, name, { x: (ms) => dx * answer(ms), y: (ms) => dy * answer(ms) });
-    });
+    // Marks stay quietly at rest (no cheering jumps, no smears, no late flourish).
 
     if (!stage.layers) return;
-    smear(stage, ctx, { of: eraserEnd, at: 620, dur: 340, bristles: 4, threshold: 1.6 });
-    smear(stage, ctx, { of: eraserEnd, at: 2120, dur: 440, bristles: 3, threshold: 1.6 });
     mountContactShadow(stage, ctx, {
       at: [604, 690],
-      width: 130,
-      travel: (ms) => (ms < 1920 ? onWave(left(ms))[0] - 604 : 0),
-      show: (ms) => clamp01(Math.min((ms - 950) / 60, (1920 - ms) / 60)),
+      width: 115,
+      travel: (ms) => (ms < 1360 ? onWave(left(ms))[0] - 604 : 0),
+      show: (ms) => clamp01(Math.min((ms - 680) / 80, (1360 - ms) / 80)) * 0.65,
       strokes: 2,
     });
-    particles(stage, ctx, { preset: "dust", origin: [640, 665], spread: [110, 14], count: 9, birth: 1080, life: 520, wind: -300, seed: 3 });
-    particles(stage, ctx, { preset: "dust", origin: [540, 660], spread: [50, 14], count: 7, birth: 1780, life: 420, wind: -500, seed: 7 });
-    inkStroke(stage, ctx, { points: [[520, 700], [570, 722], [640, 728], [705, 716], [752, 692], [790, 668]], widths: [2, 15, 3], at: 3400, dur: 200, hold: 130, fadeDur: 150 });
+    // Real subtle eraser crumbs during the erasing pass only.
+    particles(stage, ctx, { preset: "dust", origin: [615, 655], spread: [75, 10], count: 5, birth: 820, life: 440, wind: -180, seed: 3 });
   },
 };
