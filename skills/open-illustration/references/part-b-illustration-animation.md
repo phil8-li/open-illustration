@@ -21,12 +21,13 @@ A longer film is not a licence for more noise. Each moving part passes three que
 A part that fails stays still, in `base`. Give each beat one lead. A follower moves at most a fifth as far; the next lead waits at least 150 ms after the first stops.
 
 ### Never
-- **Never move the camera.** No zoom, pan, tilt, parallax or transform of a layer or the stage. Use gaze, contact and stillness to direct attention. No smears or sparks.
+- **Never move the camera.** No zoom, pan, tilt, parallax (`cameraBreath`) or transform of a layer or the stage. Use gaze, contact and stillness to direct attention. No `smear` lines or `spark` particles.
 - **Never scale or squash ink.** The paths are filled brush shapes, so `scale(1.08)` changes the line weight. Apart from a blink, only a flat plane on a real hinge may foreshorten (aim for `0.84–1.0`, allow at most `1.03` for hinge fit).
 - **Never play the action backwards to get home.** See [the return](#the-return-is-a-new-action).
 - **Never change the fact of the picture.** The film ends on the static picture, so that picture must still be true. In a scene about a lost wheel, the wheel is still off at the end.
 - **Never start against the story.** Do not push a card deeper into the tray before it is lifted.
-- **Never flicker opacity,** and never run three accents at once.
+- **Never pop shadows under stationary props, layer double-ink over existing strokes, or flicker opacity,** and never run three accents at once.
+- **Never leave late motion or rebound after `68%`.** `test/motion-craft.test.mjs` enforces a monotone return from `68%` (`<= 2u` / `0.4°` overshoot or growth) and near-rest from `88%` (`<= 5u` / `0.8°`) to exact `0` at `100%`.
 
 ---
 
@@ -44,11 +45,18 @@ Write the film as five sentences before you write code: premise, Act I, Act II, 
 
 | Format | Duration | Scope |
 | --- | --- | --- |
-| `micro-spot` | `2800–3500 ms` | One hero, one follower, one or two beats in Act II. Few parts, large moves. |
+| `micro-spot` | `2800–4200 ms` | One hero, one follower, one or two beats in Act II. Few parts, large moves. |
 | `compact` | `3600–5600 ms` | One hero chain, up to two followers. Two or three beats in Act II. |
 | `canvas` | `4800–5800 ms` | One leading actor, one who answers, one or two parts of the room that react. The rest of the room is still. |
 
 Choose the time that the action needs in the real world, inside these limits. Sand needs less than a person who reads and nods. Do not stretch a short action to fill the time: add a beat with a meaning, or choose a shorter duration. The tests accept `400–8000 ms`; these limits are tighter on purpose.
+
+### Single-arc focus, living *ma*, and static-tick staging
+Apply six craft lenses ([details](reference-principles.md#d-cinematic-acting--pacing-lineage)) — Thomas & Johnston (staging/arcs), Richard Williams (planted weight & rolling `dx = r·dθ`), Ed Hooks (*"the mind is the pilot"*), Walt Stanchfield (distributed spine `bend()`), Miyazaki (living *ma* & material drag), and Sylvain Chomet (wordless pantomime):
+
+- **One committed arc (no double-bob):** Commit to ONE primary narrative extreme peaking around `36–48%` (`Act I load 0–24% → Act II decisive verb + living ma 24–64% → Act III distinct return 66–88% → exact 0 tail 88–100%`). Do not lift the same actor twice with a dip between peaks. Only genuine two-speaker turn-taking (`chats`, `chats-canvas`, `offline-micro`) may carry two peaks — led by *different* actors separated by `>= 200 ms` of stillness.
+- **Living *ma* vs. dead static plateaus:** Hold the recognition pose for **`280–650 ms`** (`44–64%`) while micro-gaze, a warm nod, breath, or paper/ribbon settle keeps the frame alive. Never freeze the entire drawing unchanged across 3–4 blind frames (`> 42%` of duration) or bury the peak between sampled frames.
+- **Static-tick staging rule:** Rest-frame accent ticks belong to immutable static SVG art (`0.00%` diff at `0` and `duration`). Never delete them, hide them to `opacity: 0`, or drift them into blank space. Steer moving actors `>= 20u` clear of ticks and static clock hands, and trigger at most a single `<= 5u` contact pulse right on a real physical impact before `65%`.
 
 ### The return is a new action
 Act III has its own path, its own timing and its own order of parts. A film that runs its own Act II backwards looks like a rewound tape.
@@ -65,10 +73,12 @@ Act III has its own path, its own timing and its own order of parts. A film that
 
 ### Moving a person
 
-Plant the soles. Transfer weight through the knees and hips, spreading the lean along the spine. Let the eyes find the target, then start the head, chest and arm about 100 ms apart. Allow at least 320 ms for a head turn, 450 ms for the torso and 500 ms for a reach. Keep the shoulder seated, open the elbow and let the wrist follow 60–100 ms later. The hand comes back first. Let hair and cloth lag just a little; specify `zeta: 0.68` in `followChain` and never go below 0.65.
+Plant the soles. Transfer weight through the knees and hips, spreading the lean along the spine via `bend()`. Let the eyes find the target (*the mind is the pilot*), then start the head, chest and arm about `100 ms` apart. Allow at least `320 ms` for a head turn, `450 ms` for the torso and `500 ms` for a reach. Keep the shoulder seated, open the elbow and let the wrist follow `60–100 ms` later. For cropped hands, break the welded-cardboard feel with `carried(WRIST, ...)` + cuff drag + subtle finger curl inside **one** `bend()` call per path node. The hand comes back first.
+
+`followChain` returns the **velocity-lag offset from its driver (`pos - base`)**, not an absolute coordinate or angle. On a slow `flow()` ramp, small multipliers (`0.14–0.45`) yield only `1–2°` and leave ribbons or chains frozen like steel. For hanging silk, ribbons, and suspended chains, combine **gravity-plumb counter-rotation** (e.g. `-0.7 * parentRot(ms)`) with `3–4×` scaled `followChain` inertia and always pass an explicit `zeta` (`0.70–0.80` for cloth/silk, `0.68` default, never `< 0.65`).
 
 ### Amplitude
-- **By display size.** The hero must move at least about 2 CSS px at the primary review size: about 45 source units at `64 px`, 18 at `160 px`, 6 at `520 px`. Smaller moves are only for breath and followers.
+- **By display size (`1448 × 1086` viewBox):** The hero must move at least `2.0 CSS px` at primary delivery size (`>= 45u` at `64 px`, `>= 18u` at `160 px`, `>= 6u` at `520 px`). In practice, hit decisive readable silhouettes on the hero extreme: **`micro-spot` `60–110u` (or `>= 12°`)**, **`compact` `55–130u` (or `8–14°`)**, **`canvas` `28–80u` (or `9–14°` distributed spine + head + arm)** while locking still anchors (floors, desks, frames, planted soles). Smaller moves are only for breath and followers.
 - **By register.** Casual scenes can use wider arcs, but followers stay small. Editorial and technical scenes use fewer followers and longer holds. Formal scenes use small angles, heavy springs and no comic timing. All of them have three acts.
 
 ---
@@ -82,14 +92,15 @@ position, speed and acceleration of every track match there   C2, all zero
 
 The player goes from the last frame to the first on the same stage, without a rest between them. Any difference shows as a pop, any speed as a snap.
 
-A looping story exports `loop: true`, `holds: false` and `trigger: "hover+click"`. For each story:
+A looping story exports `loop: true`, `holds: false` and `trigger: "hover+click"`, and runs exclusively on the **zero-WAAPI cinema kernel** ([`cinema.mjs`](../../../animation/engine/cinema.mjs): `move`, `drive`, `bend`, `flow`, `flowCubic`, `restUncut`) plus `ctx.tween` and `ctx.sweepReveal` (never legacy `ctx.track`, `ctx.waapi`, or `ctx.drawExtra`). For each story:
 
-1. **Every track is at rest at both ends:** `x`, `y` and `rotate` are `0`, opacity is `1`. A whole turn of 360° counts as `0`. `test/animation.test.mjs` checks this for `ctx.track`.
-2. **Every track starts and lands with zero speed and zero acceleration.** The test does *not* check this. `loopBeat` and `loopArc` leave their start with a jump in speed when `easeOut` keeps its default `"soft"`. Pass `easeOut: "cinematic"` for a beat that starts at or near `0`. The other loop helpers are C2 at both ends by default.
-3. **Stagger the landings.** The hero lands first, then the followers, then the breath. The last `80–120 ms` belong to the exact static picture. Add at most a similar pause at the start: the seam reads as a breath and not as a freeze.
-4. **Everything outside `ctx.track` returns too.** Masks, clips, `ctx.tween`, `ctx.sweepReveal` and `ctx.drawExtra` have no automatic check. Their value at `duration` is their value at `0`.
-5. **Ink of the static picture is there at both ends.** It may disappear in between only through a visible act, such as an eraser or a turned page, and it must be drawn again before the end. New ink (`rig.extras`) must be gone, for a reason, before the end.
-6. **Nothing runs past `duration`.** A `delay` plus its duration that is longer makes the whole run longer, and all other parts wait at the seam. A `jointLag` child lands `lag` ms after its driver, so end the driver earlier.
+1. **Every track is at rest at both ends:** `x`, `y` and `rotate` are `0`, opacity is `1`. A whole turn of `360°` counts as `0` (stay past `180°` before `68%` so `normAngle` returns monotonically). `test/animation.test.mjs` checks `move`/`drive` seam identity, and `test/cinema.test.mjs` checks `bend` rest identity and the **single-writer `bend()` invariant** (combine all deformation modes touching a `data-island` path into **one** `bend()` call).
+2. **Quiet-ending gate (`test/motion-craft.test.mjs`):** After `0.68 * duration`, overshoot and growth beyond `|at(0.68)|` must stay `<= 2u` / `0.4°`. From `0.88..1.00`, every `move` track must stay `<= 5u` / `0.8°`.
+3. **Every track starts and lands with zero speed and zero acceleration.** `flow` is quintic C2 at posed endpoints; `loopBeat` and `loopArc` leave their start with a jump in speed when `easeOut` keeps its default `"soft"` — pass `easeOut: "cinematic"` near `0`.
+4. **Stagger the landings.** The hero lands first, then the followers, then the breath. The last `80–120 ms` belong to the exact static picture. Call `restUncut(stage, ctx)` on cut rigs so rest renders the untouched master path.
+5. **Everything outside `move` returns too.** Masks, clips, `bend()`, `ctx.tween`, `ctx.sweepReveal`, `inkStroke`, and `mountContactShadow` must match rest at `0` and `duration` (`scripts/eval-motion-metrics.mjs --strict` verifies `d` and `transform` across all SVG nodes).
+6. **Dry-run safety (`test/animation.test.mjs`):** Node dry-run tests pass a minimal `mockStage` without `layers`, `frames`, or `svg.ownerDocument`. Always guard `cinema-fx` calls with `if (stage.layers)` or `if (stage.svg?.ownerDocument)` and access frames with `stage.frames?.get?.(...)`.
+7. **Ink of the static picture is there at both ends.** It may disappear in between only through a visible act (such as an eraser or turned page) and must be drawn cleanly before the end. Nothing runs past `duration`; a `jointLag` child lands `lag` ms after its driver, so end the driver earlier.
 
 ### Loop primitives (`animation/engine/physics.mjs`)
 
@@ -203,8 +214,15 @@ Only `ζ = 1.0` is **critically damped**. Call `ζ = 0.86–0.96` near-critical 
 - **Sustained strokes keep moving.** For writing, sliding or wiping, ramp in, cruise, and ramp out. Avoid a curve that is 98% done at 70% of its window and then seems frozen.
 - **Lifts and flights:** `hoist` for a supported lift, `ballisticArc` for something in the air. `strideBob` only for figures whose feet are hidden.
 - **Contacts:** `pinPoint` locks a planted foot or a grip, `linkTracks` bridges two moving points, `hingeAffine` pins a cover to its spine, `twoBoneIK` bends knees and elbows. Point math: `rotatePt`, `xformPt`, `invXformPt`, `lerpPt`, `shortestAngleDeg`.
-- **Hanging parts:** parent a pan or a tag to the *moving* end of its beam and rotate it by `-beamRot`, so that it stays plumb.
+- **Hanging parts:** parent a pan or a tag to the *moving* end of its beam and rotate it by `-beamRot` (gravity-plumb counter-rotation), adding scaled `followChain` lag (`zeta: 0.70–0.80`) for real inertia.
 - **Ink from a tool:** drive the nib and the reveal from one progress function, so that ink appears only under the tip.
+
+### Fude-weight FX & contact shadows ([`cinema-fx.mjs`](../../../animation/engine/cinema-fx.mjs))
+- **Match fude brush weight (avoid hairline FX):** `particles({ preset: "chime" })` (`~3.5u` mid-life ring) and `particles({ preset: "gust" })` (`~3.5u` line) downsample to faint grey specks/hairlines, and default `inkStroke` `widths: [2, 9, 2]` looks thin beside `16–21u` ink. Replace `chime` and `gust` with curved `inkStroke` ribbons in pure `currentColor` matching the scene's brush weight: **`widths: [3.5, 14–16, 14–16, 3.5]`** for compact/micro and **`[2.5, 8–9, 8–9, 2.5]`** for canvas, masked behind the emitter occluder so arcs emerge cleanly from behind the prop. (`sand` and `dust` particles are fine; `spark` and `smear` are banned.)
+- **Honest `mountContactShadow` height/load coupling:** Never place a contact shadow under a stationary or continuously floor-grounded object (books, easel legs, plinths, stationary bells). Use `mountContactShadow` strictly when an object **visibly lifts off or dips closer to** a supporting plane, or when foot load visibly transfers onto a stepping sole. Drive `show` directly from lift/dip/load (`0` at rest and `0` when rising above rest) and decay `show` to exact **`0` for `ms >= 0.88 * duration`** — omitting `show` leaves the default `240 ms` end ramp visible at `96%`!
+
+### Clean ink reveals (no double-ink overlay)
+When a scene redraws an existing master stroke (`add-note-micro`, `note-taking`, `chats`), **never** draw a duplicate `inkStroke` on top of static ink (it produces split double-ink over-tracing). Promote the master stroke to a `reveal` actor and animate it with `ctx.sweepReveal`: clear or fade existing lines out cleanly *together* during the approach/opposing beat (never retracting individual lines mid-turn where a clipped dot remains), then sweep them in smoothly under the nib or left-to-right on the active beat.
 
 ---
 
@@ -223,10 +241,11 @@ Only `ζ = 1.0` is **critically damped**. Call `ζ = 0.86–0.96` near-critical 
 
 1. **Brief:** the five sentences of the film, the still anchors, the material of each actor, the duration.
 2. **Register the scene and generate its topology** ([order of steps](part-a-illustration-design.md#trace-register--verify-sequence)).
-3. **Build and test:**
+3. **Build, test, and run kinematic telemetry:**
    ```sh
    node scripts/build-animation-manifests.mjs
    npm test
+   node scripts/eval-motion-metrics.mjs --strict
    ```
 4. **Film strips** need a local server:
    ```sh
@@ -235,17 +254,17 @@ Only `ζ = 1.0` is **critically damped**. Call `ζ = 0.86–0.96` near-critical 
    node scripts/verify-animations.mjs --mode live --out .local/filmstrips/live
    ```
    `pilot` captures labeled strips and skips `npm test`. `live` also runs the tests and checks real hover, theme, reduced motion and mobile.
-5. **Seven frames are too few for a film of five seconds.** The strip samples `8 / 25 / 48 / 72 / 96%` only. In `animation/lab.html`, also step through every beat and every `250 ms` with `window.__OPEN_ILLUS_LAB__.seek(key, ms)`.
+5. **Seven frames are too few for a film of five seconds.** Standard strips sample `8 / 25 / 48 / 72 / 96%` only. Use **9-frame anonymized strips** (`0 / 12 / 24 / 36 / 48 / 60 / 72 / 86 / 96%`, [framework](../../ink-illustration-animation/references/cinematic-eval-framework.md)) and step through every beat and every `250 ms` with `window.__OPEN_ILLUS_LAB__.seek(key, ms)` in `animation/lab.html`.
 6. **Check the seam yourself.** The script compares only the restored static picture, and tolerates `0.5%`. Compare `seek(key, 0)` and `seek(key, duration)` with the static picture: both `0.00%`. Then watch three turns in a row at `1×` and at `0.25×`.
 7. **Check the exits:** leave at about `400 ms`, in the middle of Act II, and in the last second. Come back during the way to rest. Click, leave, click again. Switch on reduced motion.
-8. **Blind review:** crop the title and the labels from the strips first.
+8. **Blind review:** strip slug, title, `says`, and pass/fail headers before scoring the 5D rubric ([cinematic evaluation framework](../../ink-illustration-animation/references/cinematic-eval-framework.md)).
 
 ### Reject, even if every metric passes
 - **Seam:** a pop, a snap, a freeze, or a shimmer when the loop starts again.
-- **Rewind:** Act III is Act II backwards.
-- **No film:** a sway, a pulse or a float without cause, hero and return.
-- **Contact:** a foot slides, a hand leaves its grip, a nib leaves its line, a pan is not plumb.
-- **Ink:** the line weight changes, a crack opens, the ground shows through a hollow shape in dark mode.
-- **Timing:** most of the travel in the first moments, a long dead tail, equal beats.
+- **Rewind or double-bob:** Act III is Act II backwards, or the same actor lifts twice with an unmotivated dip in between.
+- **No film or dead plateau:** a sway, pulse, or float without cause, or an unchanging static freeze across `> 42%` of duration.
+- **Contact & shadows:** a foot slides, a hand leaves its grip, a nib leaves its line, a pan is not plumb, or a shadow pops under a stationary prop or lingers past `88%`.
+- **Ink & FX:** the line weight changes, hairline `chime`/`gust` specks break fude weight, double-ink traces over static strokes, a crack opens, or the ground shows through a hollow shape in dark mode.
+- **Timing & staging:** most of the travel in the first moments, a long dead tail, equal beats, or actors colliding with immutable static ticks or clock hands.
 - **Noise:** followers beat the hero, three accents at once, ticks that travel farther than the action.
 - **Truth:** the film ends on a picture that its own story has made false.

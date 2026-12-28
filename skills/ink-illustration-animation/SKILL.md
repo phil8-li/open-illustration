@@ -9,13 +9,14 @@ license: MIT
 Animate the **meaning and physical weight** of the illustration, not its bounding box. Each scene is a short film in three acts. It starts on the static drawing, tells one physical story, and lands on the same drawing, ready to begin again.
 
 Read before you write a story:
-- [Part B — Illustration Animation Guide](../open-illustration/references/part-b-illustration-animation.md) of [Open Illustration](../open-illustration/SKILL.md) 2.0.0: acts, durations, loop contract, loop primitives, hover and click
+- [Part B — Illustration Animation Guide](../open-illustration/references/part-b-illustration-animation.md) of [Open Illustration](../open-illustration/SKILL.md) 2.1.0: acts, durations, loop contract, loop primitives, hover and click
 - [Engine contract](../../animation/engine/README.md), with the shape of a story
 - [Disney 12 principles for ink](references/disney-12-principles.md)
 - [Rigging, physics and film-strip review](references/rigging-and-physics.md)
+- [Cinematic evaluation framework](references/cinematic-eval-framework.md): 5D blind vision rubric, 9-frame capture protocol, kinematic telemetry
 - [GOLD Ink Grammar](../../styles/ink-illustration/references/gold-ink-grammar.md): the drawing that motion must not damage
 
-Source: [physics.mjs](../../animation/engine/physics.mjs), [svg-rig.mjs](../../animation/engine/svg-rig.mjs), [player.mjs](../../animation/engine/player.mjs).
+Source: [cinema.mjs](../../animation/engine/cinema.mjs), [cinema-fx.mjs](../../animation/engine/cinema-fx.mjs), [physics.mjs](../../animation/engine/physics.mjs), [svg-rig.mjs](../../animation/engine/svg-rig.mjs), [player.mjs](../../animation/engine/player.mjs).
 
 ---
 
@@ -41,7 +42,7 @@ Premise, Act I, Act II, Act III, and why it ends where it began. Then list the s
 
 | Format | Duration | Act I ends | Act II ends |
 | --- | --- | --- | --- |
-| Micro-spot | `2800–3500 ms` | about `20–30%` | about `65%` |
+| Micro-spot | `2800–4200 ms` | about `20–30%` | about `65%` |
 | Compact | `3600–5600 ms` | about `20–30%` | about `65%` |
 | Canvas | `4800–5800 ms` | about `20–25%` | about `60–65%` |
 
@@ -66,24 +67,33 @@ For a person, lead with the eyes, then head, chest and arm about 100 ms apart. K
 Read the SVG and `topology/<name>.json`. Never guess an island or a coordinate. Use whole islands (`rig.actors`) before cuts, integer pivots, `basePivot: [0, 0]` for a still base, and hidden continuations for uncovered edges. Details are in [Rigging](references/rigging-and-physics.md#3-theme-neutral-rigging--occlusion-animationenginesvg-rigmjs).
 
 ### Step 5: Write the tracks
-Export `loop: true`, `holds: false`, `trigger: "hover+click"`. Use `move` for rigid parts, `bend` for joints, and `flow` for timed poses. Set `followChain` damping explicitly (`zeta: 0.68` by default, never below 0.65). Finish the action by about 65%. Return calmly from 65–88%, then let only the last small motion settle from 88–100%. No overshoot or final flourish. Keep the last `80–120 ms` for the exact static drawing. Match `says` and `beats` to the action, starting at `at: 0`.
+Export `loop: true`, `holds: false`, `trigger: "hover+click"`. Run strictly on the **zero-WAAPI cinema kernel** (`move`/`drive` for rigid parts, `bend` for joints, `flow`/`flowCubic` for timed poses, `restUncut(stage, ctx)` on cut rigs, plus `ctx.tween` and `ctx.sweepReveal`; never `ctx.track`, `ctx.waapi`, or `ctx.drawExtra`).
+- **Single-writer `bend()`:** combine all modes touching the same `data-island` path into **one** `bend()` call.
+- **Quiet-ending gate:** finish the main action by about `65%`, return monotonically from `68%` (`<= 2u` / `0.4°` overshoot or growth), settle near rest from `88–100%` (`<= 5u` / `0.8°`), and keep the last `80–120 ms` at exact `0`.
+- **Material inertia (`followChain`):** remember `followChain` returns velocity-lag offset (`pos - base`), not absolute angle; pair hanging ribbons/chains with gravity-plumb counter-rotation and always pass an explicit numeric `zeta` (`0.68` default, `0.70–0.80` for cloth/silk, never `< 0.65`).
+- **Honest FX & shadows:** use `mountContactShadow` strictly for visible lift/dip/load shift with `show === 0` at rest and for `ms >= 0.88 * duration` (delete shadows under stationary props). Prefer curved fude-weight `inkStroke` ribbons (`widths: [3.5, 14–16, 14–16, 3.5]` compact/micro; `[2.5, 8–9, 8–9, 2.5]` canvas) over hairline `particles("chime"/"gust")`. Promote redrawn master strokes to `reveal` + `ctx.sweepReveal` rather than layering double-ink.
+- **Dry-run safety:** guard `cinema-fx` calls with `if (stage.layers)` or `if (stage.svg?.ownerDocument)` and access frames with `stage.frames?.get?.(...)`. Match `says` and `beats` to the action, starting at `at: 0`.
 
 ### Step 6: Verify
 ```sh
 node scripts/build-animation-manifests.mjs
 npm test
+node scripts/eval-motion-metrics.mjs --strict
 python3 -m http.server 8095 --bind 127.0.0.1 &
 node scripts/verify-animations.mjs --mode pilot --keys ink/<name> --out .local/filmstrips/check
 node scripts/verify-animations.mjs --mode live --out .local/filmstrips/live
 ```
-Then do what the scripts do not do: check the seam, the exits and the film between the seven frames, as in the [review checklist](references/rigging-and-physics.md#4-film-strip--visual-craft-review).
+Then do what the scripts do not do: check the seam, the exits, and anonymized 9-frame strips (`0/12/24/36/48/60/72/86/96%`) against the [review checklist](references/rigging-and-physics.md#4-film-strip--visual-craft-review) and [cinematic evaluation framework](references/cinematic-eval-framework.md).
 
 ### Step 7: Reject what is only technically right
 A `PASS` is hygiene, not approval. Revise if:
 - the scene only sways, pulses or floats, without a cause, a hero and a return
+- the same actor lifts twice in an aimless double-bob, or freezes in a dead static plateau (`> 42%` of duration)
 - Act III is Act II backwards
 - the loop pops, snaps or freezes when it starts again
-- a figure moves like a cutout, without weight in knees and feet
-- a follower or a tick travels farther than the hero
+- a figure moves like a cutout, without weight in knees and feet, or a cropped hand moves like a welded sticker
+- a contact shadow pops under a stationary prop or lingers past `88%`
+- hairline `chime`/`gust` FX or double-ink overlays break monochrome fude consistency
+- a follower or a tick travels farther than the hero, or moving parts collide with static ticks or clock hands
 - all parts start and stop together, or beats have equal length
 - a contact slips, a crack opens, or the ground shows through a hollow shape
