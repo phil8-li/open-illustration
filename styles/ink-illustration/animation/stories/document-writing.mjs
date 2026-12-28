@@ -15,13 +15,13 @@ const PEN_PIVOT = [620, 540];
 const NIB_TIP = [876, 696];
 const CURL_PIVOT = [1190, 898];
 
-// Bold fresh calligraphic line written live across the open blank baseline beneath line #5 (270 u span, matching fude line weight)
+// Bold fresh calligraphic line written live across the open blank baseline beneath line #5 (252 u span, matching fude line weight)
 const DRAFT_LINE_POINTS = [
-  [752, 702],
-  [820, 703],
-  [888, 704],
-  [956, 705],
-  [1022, 706],
+  [776, 702],
+  [838, 703],
+  [902, 704],
+  [966, 705],
+  [1028, 706],
 ];
 
 const PEN_OCCLUDER_POLY = [
@@ -422,43 +422,46 @@ export default {
       ],
     });
 
-    // Grounded weight shift over planted shoes: gather back -> committed lean through sustained stroke -> lifted-nib ma -> monotonic return.
+    // Grounded weight shift over planted shoes: quick gather -> committed lean through stroke (2760 ms) -> lean-back admiring ma (2760..3560 ms) -> monotonic return.
     const hipX = flow([
       [0, 0],
-      [580, -10],
-      [1180, -12],
-      [2920, 35],
-      [3260, 32],
-      [3660, 30],
-      [3808, 26.5],
-      [4380, 7.2],
-      [4720, 0.7],
+      [540, -6],
+      [1120, -8],
+      [2760, 36],
+      [3100, 15],
+      [3560, 14],
+      [3808, 12],
+      [4040, 9],
+      [4440, 3.4],
+      [4740, 0.28],
       [4880, 0],
       [DURATION, 0],
     ]);
     const hipY = flow([
       [0, 0],
-      [580, 6],
-      [1180, 7],
-      [2920, 7],
-      [3260, 5],
-      [3660, 4.8],
-      [3808, 4.2],
-      [4380, 1.2],
-      [4720, 0.12],
+      [540, 4],
+      [1120, 6],
+      [2760, 7],
+      [3100, 3],
+      [3560, 2.6],
+      [3808, 2.2],
+      [4040, 1.5],
+      [4440, 0.6],
+      [4740, 0.06],
       [4880, 0],
       [DURATION, 0],
     ]);
     const torsoRot = flow([
       [0, 0],
-      [580, -4],
-      [1180, -5],
-      [2920, 13.5],
-      [3260, 11.5],
-      [3660, 11],
-      [3808, 9.6],
-      [4380, 2.6],
-      [4720, 0.25],
+      [540, -2.5],
+      [1120, -3.5],
+      [2760, 14],
+      [3100, 3.2],
+      [3560, 3],
+      [3808, 2.6],
+      [4040, 1.9],
+      [4440, 0.72],
+      [4740, 0.06],
       [4880, 0],
       [DURATION, 0],
     ]);
@@ -482,15 +485,34 @@ export default {
       },
     ]);
 
-    // Waist-locked trouser weight shift + critically damped knee follow-through + tactile paper press.
+    // Waist-locked trouser weight shift + front-knee flex catching the forward lean + back-heel lightening + tactile paper bow.
     const [, trouserLagX] = followChain(hipX, { joints: 2, lag: 72, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 260 });
+    const frontKnee = flow([
+      [0, 0],
+      [1120, 0],
+      [2760, 1],
+      [3160, 0.36],
+      [3560, 0.3],
+      [3808, 0.25],
+      [4380, 0.06],
+      [4880, 0],
+      [DURATION, 0],
+    ]);
+    const rearHeelLift = flow([
+      [0, 0],
+      [1400, 0],
+      [2760, 1],
+      [3160, 0.2],
+      [3560, 0],
+      [DURATION, 0],
+    ]);
     const pagePress = flow([
       [0, 0],
-      [1180, 0],
-      [1620, 6.5],
-      [2920, 7],
-      [3560, 1.5],
-      [4240, 0],
+      [1120, 0],
+      [1620, 11],
+      [2760, 13],
+      [3240, 2.5],
+      [3840, 0],
       [DURATION, 0],
     ]);
 
@@ -521,77 +543,98 @@ export default {
         },
       },
       {
+        amount: frontKnee,
+        shape: (x, y) => {
+          if (x > 605) return [0, 0];
+          const f = smooth((x - 375) / 28);
+          const k = Math.sin(Math.PI * clamp01((y - 590) / 340)) ** 2;
+          return [f * k * 24, f * k * 4];
+        },
+      },
+      {
+        amount: rearHeelLift,
+        shape: (x, y) => {
+          if (x > 360 || y < 915) return [0, 0];
+          return [0, -smooth((345 - x) / 55) * smooth((y - 920) / 45) * 14];
+        },
+      },
+      {
         amount: pagePress,
         shape: (x, y) => {
-          if (x < 740) return [0, 0];
-          const horiz = Math.sin(Math.PI * clamp01((x - 740) / 510));
+          if (x < 720) return [0, 0];
+          const horiz = Math.sin(Math.PI * clamp01((x - 720) / 530));
           const vert = Math.sin(Math.PI * clamp01((y - 440) / 480));
           const w = horiz * vert;
-          return w > 0 ? [w * 0.55, w * 0.35] : [0, 0];
+          return w > 0 ? [w * 0.65, w * 0.48] : [0, 0];
         },
       },
     ]);
 
-    // Head tracks smoothly along the fresh ink line, pauses in admiration ma, then returns monotonically.
+    // Head tracks along the stroke (+9.5 deg), then lifts back admiring the finished line (-6 deg across F6 ma) before returning monotonically.
     const headRot = flow([
       [0, 0],
-      [580, -3.5],
-      [1180, -4.5],
-      [2920, 9.5],
-      [3660, 9],
-      [3808, 7.8],
-      [4380, 2.2],
-      [4720, 0.2],
+      [540, -2.5],
+      [1120, -3.5],
+      [2760, 9.5],
+      [3100, -6],
+      [3560, -5.5],
+      [3808, -4.7],
+      [4380, -1.3],
+      [4720, -0.12],
       [4880, 0],
       [DURATION, 0],
     ]);
     move(ctx, "writer-head", { rotate: headRot });
 
-    // ONE sustained stroke: high nib approach lift (-34 u) to margin [752, 702], sweep cleanly to [1022, 706], wrist-pivoted high lift-off ma (-42 u), monotonic home.
+    // ONE sustained stroke: high approach (-40 u) to margin [776, 702], sweep cleanly to [1028, 706] at F5 (2760 ms),
+    // dramatic high lifted-nib ma (-74 u, pen -11 deg) across F6 (2760..3560 ms), then high upper-clearance return arc (-45 u at F7 -> 0) never dragging over ink!
     const nibDx = flow([
       [0, 0],
-      [580, -64],
-      [1080, -124],
-      [1180, -124],
-      [2920, 146],
-      [3260, 142],
-      [3660, 136],
-      [3808, 119],
-      [4380, 32],
-      [4720, 3.2],
+      [520, -52],
+      [1020, -100],
+      [1120, -100],
+      [2760, 152],
+      [3100, 96],
+      [3560, 92],
+      [3808, 79],
+      [4040, 60],
+      [4440, 22],
+      [4740, 1.8],
       [4880, 0],
       [DURATION, 0],
     ]);
     const nibDy = flow([
       [0, 0],
-      [560, -34],
-      [960, -32],
-      [1180, 6],
-      [2050, 8],
-      [2920, 10],
-      [3240, -42],
-      [3660, -39],
-      [3808, -34],
-      [4380, -9],
-      [4720, -0.9],
+      [520, -40],
+      [920, -36],
+      [1120, 6],
+      [1940, 8],
+      [2760, 10],
+      [3080, -74],
+      [3560, -68],
+      [3808, -58.5],
+      [4040, -44],
+      [4440, -16.3],
+      [4740, -1.35],
       [4880, 0],
       [DURATION, 0],
     ]);
     const nibWorldAt = (ms) => [NIB_TIP[0] + nibDx(ms), NIB_TIP[1] + nibDy(ms)];
 
-    // Natural wrist pitch: tilts nib up counterclockwise (-7 deg) on approach and post-stroke lift so the pen tail stays low and clear of the face.
+    // Wrist tilts nib sharply clear (-11 deg) into high lifted-nib ma and returns proportionally along the upper-clearance arc (zero IK reversal).
     const penWorldRot = flow([
       [0, 0],
-      [560, -7],
-      [1020, -5.5],
-      [1180, -4],
-      [2050, 0],
-      [2920, 2.5],
-      [3240, -7],
-      [3660, -6.5],
-      [3808, -5.7],
-      [4380, -1.5],
-      [4720, -0.15],
+      [520, -7.5],
+      [960, -5.5],
+      [1120, -3.5],
+      [1940, 0],
+      [2760, 3],
+      [3080, -11],
+      [3560, -10.2],
+      [3808, -8.8],
+      [4040, -6.5],
+      [4440, -2.45],
+      [4740, -0.2],
       [4880, 0],
       [DURATION, 0],
     ]);
@@ -630,31 +673,33 @@ export default {
     const lowerLen = Math.hypot(R_WRIST[0] - R_ELBOW[0], R_WRIST[1] - R_ELBOW[1]);
     const restIK = twoBoneIK({ root: R_SHOULDER, target: R_WRIST, upperLen, lowerLen, bend: 1 });
 
-    // Natural scapula glide keeps elbow flexion smooth and anatomical (zero reach error, zero shoulder seam) throughout the sweep and return.
+    // Natural scapula glide keeps elbow flexion smooth and anatomical (zero reach error, zero shoulder seam) throughout sweep, high ma, and return.
     const shoulderReachX = flow([
       [0, 0],
-      [1180, -3],
-      [2050, 2],
-      [2920, 6],
-      [3260, 4],
-      [3660, 3.8],
-      [3808, 3.3],
-      [4380, 0.9],
-      [4720, 0.08],
+      [1120, -2],
+      [1940, 2],
+      [2760, 6],
+      [3100, 2],
+      [3560, 2],
+      [3808, 1.72],
+      [4040, 1.2],
+      [4440, 0.48],
+      [4740, 0.04],
       [4880, 0],
       [DURATION, 0],
     ]);
     const shoulderReachY = flow([
       [0, 0],
-      [580, -2],
-      [1180, 0],
-      [2050, -1],
-      [2920, 2],
-      [3260, -2],
-      [3660, -1.8],
-      [3808, -1.6],
-      [4380, -0.4],
-      [4720, -0.04],
+      [540, -2],
+      [1120, 0],
+      [1940, -1],
+      [2760, 2],
+      [3100, -4],
+      [3560, -4],
+      [3808, -3.44],
+      [4040, -2.4],
+      [4440, -0.96],
+      [4740, -0.08],
       [4880, 0],
       [DURATION, 0],
     ]);
@@ -708,31 +753,31 @@ export default {
       },
     });
 
-    // Tactile page curl responding to the bold calligraphic stroke, peaking at 3100 ms and easing cleanly home.
+    // Tactile page curl responding to the bold calligraphic stroke, peaking at 2960 ms and easing cleanly home.
     const pageCurl = flow([
       [0, 0],
-      [1180, 0],
-      [2200, 6.5],
-      [3100, 11.5],
-      [3660, 10.5],
-      [3808, 9.2],
-      [4380, 2.2],
-      [4720, 0.2],
+      [1120, 0],
+      [2050, 7.5],
+      [2960, 14],
+      [3560, 12],
+      [3808, 10.2],
+      [4380, 2.6],
+      [4720, 0.25],
       [4880, 0],
       [DURATION, 0],
     ]);
     move(ctx, "page-curl", { rotate: pageCurl });
 
-    // Bold fude-weight fresh ink line drawn in 1:1 sync beneath the moving nib, holding cleanly through admiration ma.
+    // Bold fude-weight fresh ink line drawn in 1:1 sync beneath the moving nib (1120..2760 ms), staying bold cleanly through F6 ma (fadeAt: 3560).
     if (stage.svg?.ownerDocument) {
       inkStroke(stage, ctx, {
         points: DRAFT_LINE_POINTS,
         widths: [4, 16, 17, 15, 4],
-        at: 1180,
-        dur: 1740,
-        hold: 740,
-        fadeAt: 3660,
-        fadeDur: 640,
+        at: 1120,
+        dur: 1640,
+        hold: 800,
+        fadeAt: 3560,
+        fadeDur: 620,
         settle: 180,
         duration: DURATION,
       });

@@ -156,32 +156,34 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Deep Act I anticipation gather -> staggered wide cover open -> living admiring ma at F5-F6 -> monotonic return.
+    // Unfrozen lower body: F2-F3 knee-dip + back-heel lift -> strong backward hip counterbalance at F4 -> living admiring ma at F5-F6 -> air-cushion closure.
     const pull = {
-      x: flow([[0, 0], [560, -16], [1040, -20], [2240, 8], [3180, 14], [3480, 13.5], [3672, 11.5], [4300, 2.8], [4700, 0]]),
-      y: flow([[0, 0], [560, 18], [1040, 22], [2240, 4], [3180, 2], [3480, 2], [3672, 1.7], [4300, 0.4], [4700, 0]]),
-      rotate: flow([[0, 0], [560, -7], [1040, -8.5], [2240, 3.5], [3180, 6.2], [3480, 5.8], [3672, 4.9], [4300, 1.2], [4700, 0]]),
+      x: flow([[0, 0], [560, -18], [1160, -24], [1980, -28], [2680, 10], [3260, 14], [3500, 13], [3672, 11], [4300, 3.2], [4700, 0]]),
+      y: flow([[0, 0], [560, 20], [1160, 24], [1980, 26], [2680, 6], [3260, 3], [3500, 2.8], [3672, 2.4], [4300, 0.7], [4700, 0]]),
+      rotate: flow([[0, 0], [560, -7.5], [1160, -9.5], [1980, -10.5], [2680, 4.2], [3260, 6.8], [3500, 6.2], [3672, 5.2], [4300, 1.5], [4700, 0]]),
     };
-    // Upper chest spreads tension through the spine during gather, then opens proudly as the sheet crests.
-    const chest = flow([[0, 0], [600, -3.2], [1080, -4], [2260, 2.2], [3180, 5], [3480, 4.6], [3672, 3.9], [4300, 0.9], [4700, 0]]);
+    // Back heel lightens subtly during F2-F3 crouch/push and settles firmly flat during backward counterbalance.
+    const backHeel = flow([[0, 0], [560, 14], [1160, 16], [1980, 4], [2720, 0], [DURATION, 0]]);
+    // Upper chest spreads tension through the spine during gather/counterbalance, then opens proudly as the sheet crests.
+    const chest = flow([[0, 0], [600, -3.5], [1160, -4.5], [1980, -5], [2680, 2.8], [3260, 5.5], [3500, 5], [3672, 4.2], [4300, 1.2], [4700, 0]]);
     // Gaze focuses down at the grip during gather, then nods warmly upward admiring the risen sheet during F5-F6 ma.
-    const nod = flow([[0, 0], [520, 6], [1040, 7.5], [2240, -6.5], [3180, -11.5], [3480, -10.8], [3672, -9.2], [4300, -2.2], [4700, 0]]);
+    const nod = flow([[0, 0], [520, 6.5], [1120, 8], [1980, -2], [2680, -9], [3260, -12.5], [3500, -11.5], [3672, -9.8], [4300, -2.6], [4700, 0]]);
 
-    // Rear cover resists slightly on gather, then opens wide (-84 / -70 u) with the far corner trailing 140 ms behind.
+    // Staggered arms (110 ms lead): upper arm initiates rear cover open (-90 / -76 u) with cardstock flex; soft air-cushion closure in F7-F8.
     const near = {
-      x: flow([[0, 0], [1020, -8], [2240, 16], [3480, 15], [3672, 12.8], [4300, 3], [4700, 0]]),
-      y: flow([[0, 0], [1020, 10], [2240, -84], [3480, -80], [3672, -68], [4300, -16], [4700, 0]]),
+      x: flow([[0, 0], [920, -10], [2180, 18], [3480, 16], [3672, 13.8], [4180, 5.2], [4480, 1.4], [4720, 0]]),
+      y: flow([[0, 0], [920, 12], [2180, -90], [3480, -84], [3672, -72], [4180, -26], [4480, -6], [4720, 0]]),
     };
     const far = {
-      x: flow([[0, 0], [1120, -5], [2380, 20], [3520, 18], [3672, 15.5], [4320, 3.8], [4720, 0]]),
-      y: flow([[0, 0], [1120, 7], [2380, -70], [3520, -66], [3672, -56], [4320, -14], [4720, 0]]),
+      x: flow([[0, 0], [1040, -6], [2340, 22], [3520, 20], [3672, 17.2], [4220, 6.4], [4500, 1.6], [4720, 0]]),
+      y: flow([[0, 0], [1040, 8], [2340, -76], [3520, -70], [3672, -60], [4220, -22], [4500, -5], [4720, 0]]),
     };
-    // Tactile cardboard resistance as tension builds, then crisp release.
-    const bow = flow([[0, 0], [1020, 16], [1680, -10], [2340, 0], [3480, 0], [4120, -7], [4680, 0]]);
-    // Front cover tips wide open to clear the pocket, then closes monotonically without bounce.
+    // Cardstock cover flex on lift and soft air-cushion compression during F7-F8 closure.
+    const bow = flow([[0, 0], [960, 24], [1640, -16], [2340, 2], [3480, 0], [4140, -14], [4520, -3], [4720, 0]]);
+    // Lower arm trails upper arm by 110 ms tipping front cover wide open, closing with soft cushion.
     const front = {
-      x: flow([[0, 0], [1020, -5], [2240, -14], [3480, -13], [3672, -11], [4300, -2.6], [4700, 0]]),
-      y: flow([[0, 0], [1020, 6], [2240, 54], [3480, 51], [3672, 43], [4300, 10], [4700, 0]]),
+      x: flow([[0, 0], [1030, -6], [2290, -16], [3500, -14], [3672, -12], [4200, -4.4], [4480, -1], [4720, 0]]),
+      y: flow([[0, 0], [1030, 8], [2290, 58], [3500, 54], [3672, 46], [4200, 16], [4480, 3.6], [4720, 0]]),
     };
     const share = (x) => clamp01((x - 560) / 620);
     const inBody = (point) => (ms) => {
@@ -207,9 +209,10 @@ export default {
         ...carried(WAIST, pull, (x, y) => onBody(x, y) * standing(y)),
         ...carried(CHEST, { x: ZERO, y: ZERO, rotate: chest }, upperChest),
         ...carried(NECK, { x: ZERO, y: ZERO, rotate: nod }, (x, y) => onBody(x, y) * isHead(x, y)),
-        { amount: pull.y, shape: (x, y) => [0.56 * onBody(x, y) * knees(y), 0] },
-        { amount: bunUp, shape: (x, y) => [0, 0.2 * inBun(x, y)] },
-        { amount: bunBack, shape: (x, y) => [0.14 * inBun(x, y), 0] },
+        { amount: pull.y, shape: (x, y) => [0.78 * onBody(x, y) * knees(y), 0] },
+        { amount: backHeel, shape: (x, y) => [0, -onBody(x, y) * smooth((310 - x) / 60) * smooth((y - 770) / 60)] },
+        { amount: bunUp, shape: (x, y) => [0, 0.22 * inBun(x, y)] },
+        { amount: bunBack, shape: (x, y) => [0.16 * inBun(x, y), 0] },
         ...arm(UPPER_ARM, near, (x, y) => onLid(x + 1, y), (x, y) => inUpperArm(x, y) * (1 - upperGrip(x, y))),
         ...arm(LOWER_ARM, front, onFront, (x, y) => (x < 545 && !isFrontEdge(x, y) ? inLowerArm(x, y) * (1 - lowerGrip(x)) : 0)),
         { amount: near.x, shape: (x, y) => [onLid(x, y) * (1 - share(x)), 0] },
@@ -223,20 +226,20 @@ export default {
       [pocket]
     );
 
-    // Inner sheet lags behind the opening flap, surges high (-80 u) with visible corner-curl air drag, then settles smoothly.
+    // Inner sheet lags behind the opening flap, surges high (-84 u) with richer corner-curl air drag (-32 u), then cushions gently shut.
     const page = {
-      x: flow([[0, 0], [1580, 0], [2720, 14], [3480, 13], [3672, 11], [4300, 2.6], [4700, 0]]),
-      y: flow([[0, 0], [1580, 0], [2720, -80], [3480, -76], [3672, -65], [4300, -15], [4700, 0]]),
-      rotate: flow([[0, 0], [1580, 0], [2680, -3.2], [3480, -2.8], [3672, -2.4], [4300, -0.5], [4700, 0]]),
+      x: flow([[0, 0], [1560, 0], [2700, 16], [3480, 14], [3672, 12], [4200, 4.2], [4480, 1], [4720, 0]]),
+      y: flow([[0, 0], [1560, 0], [2700, -84], [3480, -78], [3672, -67], [4200, -22], [4480, -5], [4720, 0]]),
+      rotate: flow([[0, 0], [1560, 0], [2660, -3.6], [3480, -3], [3672, -2.5], [4200, -0.8], [4480, -0.18], [4720, 0]]),
     };
-    const flick = flow([[0, 0], [1640, 0], [2320, -24], [2860, -9], [3480, -7], [4280, 0]]);
+    const flick = flow([[0, 0], [1600, 0], [2280, -32], [2860, -11], [3480, -8], [4180, 6], [4560, 0]]);
     bend(stage, ctx, "inner-page", [
       ...carried(PAGE_PIVOT, page, () => 1),
       {
         amount: flick,
         shape: (x, y) => [
-          0.22 * smooth((460 - y) / 90) * Math.sin(Math.PI * clamp01((x - 660) / 430)),
-          smooth((460 - y) / 90) * Math.max(0, (x - 760) / 330) ** 2,
+          0.26 * smooth((460 - y) / 90) * Math.sin(Math.PI * clamp01((x - 660) / 430)),
+          smooth((460 - y) / 90) * Math.max(0, (x - 740) / 350) ** 2,
         ],
       },
     ]);
@@ -252,7 +255,7 @@ export default {
         at: [312, 906],
         width: 400,
         strokes: 2,
-        show: (ms) => clamp01((pull.y(ms) - 4) / 18) * 0.65 * smooth(ms / 220) * smooth((4660 - ms) / 260),
+        show: (ms) => clamp01((pull.y(ms) - 4) / 20) * 0.65 * smooth(ms / 220) * smooth((4640 - ms) / 260),
         travel: (ms) => pull.x(ms) * 0.16,
       });
     }
