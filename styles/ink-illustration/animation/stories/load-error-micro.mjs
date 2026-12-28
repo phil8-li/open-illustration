@@ -5,38 +5,38 @@ const DURATION = 3400;
 const HUB = [625, 710];
 const CONTACT = [1058, 802];
 
-// Act I: brief try (-16u left); Act II: loose wheel rolls decisively right (+84u) into defeated ma; Act III: finishes cleanly before 2860 ms (< 88%).
+// Act I: brief try (-18u left); Act II: loose wheel rolls decisively right (+92u) with crisp hub spin into defeated ma; Act III: finishes cleanly by 2860 ms (< 88%).
 const travel = flow([
   [0, 0],
   [140, 0],
-  [400, -16],
-  [920, 56],
-  [1240, 84],
-  [1920, 82],
-  [2312, 38],
+  [400, -18],
+  [940, 62],
+  [1260, 92],
+  [1920, 90],
+  [2312, 42],
   [2860, 0],
   [DURATION, 0],
 ]);
-// Act I: brief lift back (-4 deg); Act II: unmistakable defeated nose-down slump (+11.5 deg) held through ma; Act III: clean return by 2860 ms.
+// Act I: brief lift back (-3.4 deg); Act II: grounded nose-down slump (+5.2 deg, front strut rests flush on the floor plane, never below); Act III: clean return.
 const pitch = flow([
   [0, 0],
   [140, 0],
-  [400, -4.0],
-  [980, 11.5],
-  [1240, 11.5],
-  [1920, 11.0],
-  [2312, 5.2],
+  [400, -3.4],
+  [980, 5.2],
+  [1260, 5.2],
+  [1920, 5.0],
+  [2312, 2.4],
   [2860, 0],
   [DURATION, 0],
 ]);
-// Damped precession wobble (+/-9 deg) around CONTACT as the rolling wheel loses energy.
+// Damped precession wobble (+/-7 deg) around CONTACT as the spinning wheel loses momentum.
 const wheelWobble = flow([
   [0, 0],
   [740, 0],
-  [1020, 9.0],
-  [1260, -6.2],
-  [1500, 3.4],
-  [1720, -1.2],
+  [1040, 7.0],
+  [1280, -4.8],
+  [1520, 2.6],
+  [1740, -1.0],
   [1920, 0],
   [DURATION, 0],
 ]);
@@ -99,9 +99,9 @@ export default {
   src: "artwork/load-error-micro-v3.svg",
   format: "micro-spot",
   rung: 2,
-  rungWhy: "Rung 2 opens with a brief hopeful lift before the little cart slumps decisively nose-down (+11.5 deg) while its loose wheel rolls away right (+84u) with damped wobble into a defeated ma hold and settles cleanly before 88%.",
-  means: "The cart makes a brief lift before giving way in a heavy nose-down slump while the loose wheel rolls decisively away right with damped wobble into a defeated stillness before returning home.",
-  says: "After a brief lift, the cart slumps decisively nose-down while its loose wheel rolls away right with damped wobble into a defeated ma hold before returning calmly home.",
+  rungWhy: "Rung 2 opens with a brief hopeful lift before the little cart slumps cleanly nose-down onto the floor plane (+5.2 deg) while its loose wheel rolls away right (+92u) with crisp hub rotation, matched ground contact, and damped wobble into a defeated ma hold before settling cleanly before 88%.",
+  means: "The cart makes a brief lift before settling nose-down onto the floor plane while the loose wheel rolls decisively away right with clear hub spin and damped wobble into a defeated stillness before returning home.",
+  says: "After a brief lift, the cart slumps nose-down onto the floor plane while its loose wheel spins and rolls away right with damped wobble into a defeated ma hold before returning calmly home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -110,8 +110,8 @@ export default {
   beats: [
     { at: 0, label: "Cart, loose wheel, and marks resting on the floor" },
     { at: 140, label: "Brief hopeful lift back as the loose wheel nudges left" },
-    { at: 540, label: "Cart slumps decisively nose-down as the wheel rolls away right" },
-    { at: 1020, label: "Damped wobble settles the wheel into a defeated ma hold" },
+    { at: 540, label: "Cart slumps nose-down flush onto the floor as the wheel spins away right" },
+    { at: 1040, label: "Damped wobble settles the wheel into a defeated ma hold" },
     { at: 1920, label: "Heavy monotonic return home" },
     { at: 2860, label: "Everything settled quietly at rest" },
   ],
@@ -119,26 +119,29 @@ export default {
     basePivot: HUB,
     actors: [
       { name: "wheel", islands: [1, 4], pivot: CONTACT },
-      { name: "ground", islands: [9, 10, 11, 12], pivot: [750, 795], layer: "back" },
+      { name: "ground", islands: [9, 11], pivot: [750, 795], layer: "back" },
+      { name: "tire-ground", islands: [10, 12], pivot: [1000, 803], layer: "back" },
       { name: "tick-near", islands: [5], pivot: [1140, 690] },
       { name: "tick-far", islands: [8], pivot: [1174, 682] },
     ],
     cuts: [
       // The stroke on the floor under the axle stays when the cart slumps.
       { name: "floor-axle", fromIsland: 0, polygon: [[810, 768], [863, 768], [872, 776], [872, 790], [810, 790]], layer: "back" },
-      // The loose wheel without its floor stroke, which stays where it is.
+      // The loose wheel's own floor contact stroke moves horizontally beneath the rolling tire so it is never stranded in empty space.
       { name: "floor-loose", fromIsland: 1, polygon: [[940, 786], [1012, 786], [1024, 797], [1024, 815], [940, 815]], maskOutFromBase: false, layer: "back" },
     ],
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    // Grounded floor roll with matched perspective rotation and damped wobble (zero popping shadow).
+    // Grounded floor roll with unmistakable inner-rim/hub rotation (radius=68 matches perspective tire radius) and damped wobble.
     move(ctx, "wheel", { x: travel });
-    bend(stage, ctx, "wheel", [rolling(travel, 92, wheelWobble)]);
+    bend(stage, ctx, "wheel", [rolling(travel, 68, wheelWobble)]);
 
     move(ctx, "base", { rotate: pitch });
 
-    // Keep outer wobble ticks clear outside the rolling wheel's right rim (zero tire-over-tick collision).
+    // Keep tire contact-shadow dashes tracking directly underneath the rolling wheel and outer ticks clear outside the rim.
+    move(ctx, "floor-loose", { x: travel });
+    move(ctx, "tire-ground", { x: travel });
     move(ctx, "tick-near", { x: travel });
     move(ctx, "tick-far", { x: travel });
   },
