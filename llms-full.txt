@@ -49,8 +49,8 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 | ID | Key | Format | Title | Description | Rung | Loop | Duration | Beats |
 | --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |
 | A20 | `ink/add-note-micro` | micro-spot | Make the first mark | A short pencil makes the first stroke on a note page. | R2 | Yes | 3900 ms | 7 |
-| A19 | `ink/first-project-micro` | micro-spot | A home for the first page | A hand places the first page into a project folder. | R2 | Yes | 4200 ms | 7 |
-| A28 | `ink/loading-micro` | micro-spot | A moment to wait | A simple sand timer with a falling sand drop above a small mound. | R2 | Yes | 3800 ms | 5 |
+| A19 | `ink/first-project-micro` | micro-spot | A home for the first page | A hand places the first page into a project folder. | R2 | Yes | 4200 ms | 6 |
+| A28 | `ink/loading-micro` | micro-spot | A moment to wait | A simple sand timer with a falling sand drop above a small mound. | R2 | Yes | 3800 ms | 6 |
 | A29 | `ink/load-error-micro` | micro-spot | One wheel off | A small tilted cart rests on one wheel beside an exposed axle and a loose wheel. | R2 | Yes | 3400 ms | 6 |
 | A30 | `ink/offline-micro` | micro-spot | A loose line | Two small tin cans face across a snapped line with open space in the middle. | R2 | Yes | 3600 ms | 7 |
 | A01 | `ink/artifacts` | compact | Give an idea a shape | A helpful paperclip holds project work steady. | R2 | Yes | 5000 ms | 7 |
@@ -69,8 +69,8 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 | A21 | `ink/note-taking` | compact | Catch the thought | A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs. | R2 | Yes | 4600 ms | 6 |
 | A22 | `ink/document-writing` | compact | Shape the draft | A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page. | R2 | Yes | 5600 ms | 7 |
 | A23 | `ink/legal-work` | compact | Weigh the terms | A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume. | R2 | Yes | 5400 ms | 6 |
-| A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R2 | Yes | 4400 ms | 5 |
-| A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R2 | Yes | 4600 ms | 7 |
+| A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R2 | Yes | 4400 ms | 6 |
+| A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R2 | Yes | 4600 ms | 6 |
 | A26 | `ink/offline` | compact | The line came loose | A string has slipped off one of two tin-can telephones and rests slack between them. | R2 | Yes | 4800 ms | 6 |
 | A27 | `ink/empty` | compact | Room for the first thing | An open lidded pot stands empty with its lid resting against the side. | R2 | Yes | 4600 ms | 6 |
 | A14 | `ink/welcome-canvas` | canvas | Room for your work | A person opens a workroom with project pages, references and conversations ready to continue. | R2 | Yes | 5400 ms | 8 |
