@@ -1,7 +1,13 @@
-import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
-import { clamp01, loopBeat, loopEnvelope } from "../../../../animation/engine/physics.mjs";
+import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { followChain, inkStroke } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, loopBeat, smooth } from "../../../../animation/engine/physics.mjs";
 import { extractIslandHole } from "../../../../animation/engine/svg-rig.mjs";
+
+const arcPoints = (cx, cy, r, degStart, degEnd, steps = 10) =>
+  Array.from({ length: steps + 1 }, (_, i) => {
+    const a = ((degStart + ((degEnd - degStart) * i) / steps) * Math.PI) / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
 
 const DURATION = 5000;
 
@@ -146,15 +152,15 @@ export default {
       name: "clapper",
     });
 
-    // One clean physical bell ring (320..2480 ms), completely damped well before 65%.
+    // Bold physical bell ring (320..2460 ms), completely damped well before 68%.
     const bellRot = flow([
       [0, 0],
       [320, 0],
-      [540, -9.8],
-      [880, 5.4],
-      [1240, -2.6],
-      [1620, 1.0],
-      [2040, -0.3],
+      [540, -15.5],
+      [880, 8.8],
+      [1240, -4.2],
+      [1620, 1.6],
+      [2040, -0.4],
       [2460, 0],
       [DURATION, 0],
     ]);
@@ -164,11 +170,11 @@ export default {
       const clapperRot = flow([
         [0, 0],
         [380, 0],
-        [620, 12.8],
-        [960, -7.2],
-        [1340, 3.4],
-        [1740, -1.3],
-        [2160, 0.35],
+        [620, 22],
+        [960, -13],
+        [1340, 6],
+        [1740, -2],
+        [2160, 0.4],
         [2580, 0],
         [DURATION, 0],
       ]);
@@ -219,23 +225,34 @@ export default {
 
     move(ctx, "card-and-hand", { x: cardX, y: cardY, rotate: cardRot });
 
-    // Subtle paper flex + wrist-led cuff follow-through (well-damped, zeta >= 0.78).
+    // Richer paper drape, articulated wrist bend, and cuff follow-through (well-damped, zeta >= 0.78).
     const [, paperLagY] = followChain(cardY, { joints: 2, lag: 60, freq: 2.3, zeta: 0.78, duration: DURATION, fade: 220 });
     const [, cuffLagY] = followChain(cardY, { joints: 2, lag: 72, freq: 2.1, zeta: 0.82, duration: DURATION, fade: 220 });
     const wristLead = flow([
       [0, 0],
       [760, 0],
-      [1480, -12],
+      [1480, -28],
+      [2340, -10],
+      [2860, 20],
+      [3760, 6],
+      [4300, 0],
+      [DURATION, 0],
+    ]);
+    const wristFlex = flow([
+      [0, 0],
+      [760, 0],
+      [1480, -11],
       [2340, -4],
-      [2860, 8],
-      [3760, 3],
+      [2960, 8],
+      [3760, 2.5],
       [4300, 0],
       [DURATION, 0],
     ]);
 
     bend(stage, ctx, "card-and-hand", [
+      ...carried([1020, 290], { rotate: wristFlex }, (x) => smooth((x - 950) / 140)),
       {
-        amount: (ms) => paperLagY(ms) * 0.14,
+        amount: (ms) => paperLagY(ms) * 0.58,
         shape: (x, y) => {
           const left = clamp01((950 - x) / 420);
           const low = clamp01((y - 310) / 360);
@@ -244,7 +261,7 @@ export default {
         },
       },
       {
-        amount: (ms) => cuffLagY(ms) * 0.14 + wristLead(ms),
+        amount: (ms) => cuffLagY(ms) * 0.48 + wristLead(ms),
         shape: (x) => {
           const w = clamp01((x - 1035) / 240);
           return w > 0 ? [0, w * w * 0.75] : [0, 0];
@@ -252,27 +269,26 @@ export default {
       },
     ]);
 
-    // Card corner ticks stay quietly at rest (no cheering bloom).
-
-    // One acoustic chime ring around the bell + grounded bell contact shadow.
-    if (stage.svg?.ownerDocument) {
-      particles(stage, ctx, {
-        preset: "chime",
-        origin: [266, 658],
-        spread: [18, 18],
-        count: 2,
-        birth: 360,
-        life: 840,
+    // Two bold fude-weight acoustic chime arcs flanking the bell dome, clear of handle and ticks.
+    if (stage.svg?.ownerDocument && stage.layers) {
+      inkStroke(stage, ctx, {
+        points: arcPoints(245, 700, 152, -112, -150),
+        widths: [3.5, 14, 15, 3.5],
+        at: 360,
+        dur: 280,
+        hold: 200,
+        fadeDur: 260,
+        settle: 160,
         duration: DURATION,
-        seed: 10,
       });
-      mountContactShadow(stage, ctx, {
-        at: [272, 876],
-        width: 165,
-        strokes: 2,
-        lift: (ms) => clamp01(Math.abs(bellRot(ms)) / 20),
-        travel: (ms) => -bellRot(ms) * 1.0,
-        show: (ms) => loopEnvelope(ms, 280, 2560, 180, 280) * 0.68,
+      inkStroke(stage, ctx, {
+        points: arcPoints(295, 680, 135, -56, -14),
+        widths: [3.5, 14, 15, 3.5],
+        at: 480,
+        dur: 280,
+        hold: 200,
+        fadeDur: 260,
+        settle: 160,
         duration: DURATION,
       });
     }

@@ -1,6 +1,6 @@
 import { bend, carried, drive, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
-import { loopBeat, smooth } from "../../../../animation/engine/physics.mjs";
+import { clamp01, loopBeat, smooth } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 5200;
@@ -265,42 +265,63 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Gentle verification tug (2400..3300 ms), then one calm descent to exact rest without bounce.
-    drive(ctx, "base", {
-      x: flow([[0, 0], [2420, 0], [2860, 7], [3240, 6], [3960, 1.5], [4420, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [2400, 0], [2880, -34], [3260, -30], [3980, -8], [4440, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [2420, 0], [2880, -2.4], [3260, -2.0], [3980, -0.5], [4440, 0], [DURATION, 0]]),
-    });
+    // Bolder verification tug (2400..3360 ms, -58u peak), then one calm descent to exact rest without bounce.
+    const baseX = flow([[0, 0], [2420, 0], [2860, 11], [3360, 10], [4000, 2.5], [4440, 0], [DURATION, 0]]);
+    const baseY = flow([[0, 0], [2400, 0], [2880, -58], [3360, -54], [4020, -12], [4460, 0], [DURATION, 0]]);
+    const baseRot = flow([[0, 0], [2420, 0], [2880, -3.6], [3360, -3.2], [4020, -0.7], [4460, 0], [DURATION, 0]]);
+    drive(ctx, "base", { x: baseX, y: baseY, rotate: baseRot });
 
-    // Slow, measured finger squeeze on the wire (zero high-frequency buzz), then a clean damped close.
+    // Honest jaw mechanics: stronger squeeze (+20 deg), snap shut for the tug, then genuine reopen (+16 deg) to release sheets.
     const spring = flow([
       [0, 0],
       [300, 0],
-      [760, 4.5],
-      [1240, 10.5],
-      [1960, 10.8],
-      [2260, 0.8],
-      [2520, 0],
+      [760, 9],
+      [1240, 19],
+      [1960, 20],
+      [2220, 0.8],
+      [2440, 0],
+      [3220, 0],
+      [3560, 16],
+      [4180, 0],
       [DURATION, 0],
     ]);
     const squeeze = {
-      x: flow([[0, 0], [360, 4], [1160, 2], [2020, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [360, 4], [1160, 2], [2020, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [360, 6], [1160, 3], [2020, 0], [3220, 0], [3560, 4], [4180, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [360, 6], [1160, 3], [2020, 0], [3220, 0], [3560, 4], [4180, 0], [DURATION, 0]]),
       rotate: spring,
     };
     const cuff = flow([
       [0, 0],
-      [420, -4],
-      [1260, 10],
-      [2040, 8],
-      [2380, -4],
-      [2920, 6],
-      [3520, 3],
+      [420, -6],
+      [1260, 14],
+      [2040, 10],
+      [2380, -5],
+      [2920, 8],
+      [3520, 10],
       [4220, 0],
       [DURATION, 0],
     ]);
+    const rightFingerCurl = (ms) => (spring(ms) / 20) * 9;
     const clip = [
       ...carried(SOCKET, squeeze, sprung),
+      {
+        amount: (ms) => (spring(ms) / 20) * 11,
+        shape: (x, y) => {
+          const inJawX = smooth((x - 580) / 35) * smooth((920 - x) / 35);
+          const inJawY = smooth((y - 605) / 22) * smooth((700 - y) / 32);
+          const w = inJawX * inJawY * (1 - isRightHand(x, y));
+          if (w <= 0) return [0, 0];
+          const side = x < 755 ? -1 : 1;
+          return [w * side, -w * 0.55];
+        },
+      },
+      {
+        amount: rightFingerCurl,
+        shape: (x, y) => {
+          const w = smooth((x - 900) / 30) * smooth((1030 - x) / 40) * smooth((y - 520) / 28) * smooth((680 - y) / 35);
+          return w > 0 ? [-w * 0.75, w * 0.65] : [0, 0];
+        },
+      },
       { amount: cuff, shape: (x, y) => [0, smooth((x - 1040) / 140) * isRightHand(x, y)] },
     ];
 
@@ -321,27 +342,39 @@ export default {
       rotate: flow([[0, 0], [620, 5.5], [1180, 3.8], [1980, -7.5], [2300, -8.5], [3280, -7.5], [4060, -2], [4500, 0], [DURATION, 0]]),
     };
 
-    // Soft paper-top drag during gather and gentle fan return (no elastic whip).
+    // Stronger paper-top drag during gather and gentle fan return.
     const paper = (late) => [
       {
         amount: flow([
           [0, 0],
-          [520 + late, 10],
-          [1160 + late, 4],
-          [1740 + late, -14],
-          [2220 + late, 6],
+          [520 + late, 18],
+          [1160 + late, 8],
+          [1740 + late, -26],
+          [2220 + late, 10],
           [2780 + late, 0],
-          [3460 + late, 9],
-          [4160 + late, 2],
+          [3460 + late, 16],
+          [4160 + late, 4],
           [4560, 0],
           [DURATION, 0],
         ]),
         shape: (_x, y) => [upper(y) ** 2, 0],
       },
     ];
-    // Left hand stays coherent on one steady grip (no split patch following page-notes).
+    // Left hand stays coherent with articulated wrist flexion on gather and press.
+    const leftWristFlex = flow([
+      [0, 0],
+      [560, -8],
+      [1120, -4],
+      [1960, 6],
+      [2300, 5],
+      [3260, 3.5],
+      [4020, 1],
+      [4480, 0],
+      [DURATION, 0],
+    ]);
     const front = [
       ...carried(DIAGRAM_GRIP, diagram, (x) => leftReach(x)),
+      ...carried([480, 560], { rotate: leftWristFlex }, (x, y) => clamp01((515 - x) / 140) * clamp01((y - 450) / 120)),
       ...paper(0),
     ];
     const written = [...carried(NOTES_GRIP, notes, () => 1), ...paper(100)];
@@ -384,9 +417,15 @@ export default {
       });
     }
 
-    // A dry run has no layers to draw in.
+    // Crisp lift-coupled contact shadow strictly while the packet lifts off rest.
     if (!stage.layers) return;
-    const lifted = flow([[2380, 0], [2860, 0.72], [3300, 0.6], [4260, 0], [DURATION, 0]]);
-    mountContactShadow(stage, ctx, { at: [752, 952], width: 410, strokes: 2, lift: (ms) => lifted(ms) * 0.45, show: lifted });
+    mountContactShadow(stage, ctx, {
+      at: [752, 952],
+      width: 410,
+      strokes: 2,
+      lift: (ms) => clamp01(-baseY(ms) / 58),
+      show: (ms) => clamp01(-baseY(ms) / 28) * 0.92,
+      duration: DURATION,
+    });
   },
 };
