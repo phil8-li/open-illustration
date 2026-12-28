@@ -75,31 +75,29 @@ function turned([x, y], deg) {
 }
 
 const [TX, TY] = REST_TIP;
-// Dynamic diagonal mid-twirl arcs (avoiding stiff vertical 135/315 deg poses at F2/F5), wrist-rocking scrub, crisp F4 blank-page ma, redraw, and poised F7 nib-lift hover.
+// Tick-clearing diagonal mid-twirl arcs (F2/F5), wrist-rocking scrub (F3), crisp blank-page ma (F4), unhurried angled redraw (F6, clearing tick-right by >45u), poised finish settle (F7).
 const baseTilt = flow([
   [0, 0],
   [230, 0],
-  [750, 180],
-  [1300, 180],
-  [1640, 180],
-  [2160, 357],
-  [2560, 362],
-  [2650, 364.2],
-  [2920, 363.2],
-  [3380, 360],
+  [730, 194],
+  [1260, 194],
+  [1700, 194],
+  [2060, 372],
+  [2440, 371],
+  [2652, 367.5],
+  [2840, 364.5],
+  [3360, 360],
   [DURATION, 360],
 ]);
 const scrubRock = (ms) => {
-  if (ms <= 760 || ms >= 1280) return 0;
-  const u = (ms - 760) / 520;
+  if (ms <= 740 || ms >= 1240) return 0;
+  const u = (ms - 740) / 500;
   return 7.5 * Math.sin(Math.PI * u) * Math.sin(2 * Math.PI * 3 * u);
 };
 const tilt = (ms) => baseTilt(ms) + scrubRock(ms);
-// Share of the wave erased (F3), held crisp blank (F4), then cleanly redrawn (F6) before the poised finish hover (F7).
-const left = flow([[0, 1], [760, 1], [1280, 0]]);
-const redrawn = (ms) => EASES.inOut(clamp01((ms - 2160) / 400));
-const hoverX = flow([[0, 0], [2550, 0], [2650, 8], [2860, 7], [3380, 0], [DURATION, 0]]);
-const hoverY = flow([[0, 0], [2550, 0], [2650, -28], [2860, -26], [3380, 0], [DURATION, 0]]);
+// Share of the wave erased (F3), held crisp blank (F4), then unhurriedly redrawn across 2060..2740 ms (F6->F7).
+const left = flow([[0, 1], [740, 1], [1240, 0]]);
+const redrawn = (ms) => EASES.inOut(clamp01((ms - 2060) / 680));
 
 /** Offsets that put the nib (first half of a turn) or the eraser (second half) on `[px, py]`. */
 const nibAt = ([px, py]) => [px - TX, py - TY];
@@ -108,25 +106,28 @@ const eraserAt = ([px, py], deg) => {
   return [px - TX - ax * 2, py - TY - ay * 2];
 };
 
-/** High, nimble toss arc close to the paper while turning end-over-end. */
-const fly = (ms, t0, t1, from, to, lift) => {
+/** Mid-air end-over-end toss arc with `(dxArc, dyArc)` steering cleanly around both static action ticks. */
+const fly = (ms, t0, t1, from, to, dxArc, dyArc) => {
   const u = smoother((ms - t0) / (t1 - t0));
   const a = turned(HALF, tilt(t0));
   const b = turned(HALF, tilt(t1));
   const h = turned(HALF, tilt(ms));
   const c0 = [TX + from[0] + a[0], TY + from[1] + a[1]];
   const c1 = [TX + to[0] + b[0], TY + to[1] + b[1]];
-  return [c0[0] + (c1[0] - c0[0]) * u - h[0] - TX, c0[1] + (c1[1] - c0[1]) * u - lift * Math.sin(Math.PI * u) - h[1] - TY];
+  const arcS = Math.sin(Math.PI * u);
+  return [
+    c0[0] + (c1[0] - c0[0]) * u + dxArc * arcS - h[0] - TX,
+    c0[1] + (c1[1] - c0[1]) * u + dyArc * arcS - h[1] - TY,
+  ];
 };
 
 function place(ms) {
-  if (ms <= 230 || ms >= 3380) return [0, 0];
-  if (ms < 750) return fly(ms, 230, 750, [0, 0], eraserAt(REST_TIP, tilt(750)), 56);
-  if (ms < 1300) return eraserAt(onWave(left(ms)), tilt(ms));
-  if (ms < 1640) return eraserAt(WAVE_START, tilt(ms));
-  if (ms < 2160) return fly(ms, 1640, 2160, eraserAt(WAVE_START, tilt(1640)), nibAt(WAVE_START), 56);
-  if (ms < 2560) return nibAt(onWave(redrawn(ms)));
-  return [hoverX(ms), hoverY(ms)];
+  if (ms <= 230 || ms >= 2740) return [0, 0];
+  if (ms < 730) return fly(ms, 230, 730, [0, 0], eraserAt(REST_TIP, tilt(730)), 150, -24);
+  if (ms < 1260) return eraserAt(onWave(left(ms)), tilt(ms));
+  if (ms < 1700) return eraserAt(WAVE_START, tilt(ms));
+  if (ms < 2060) return fly(ms, 1700, 2060, eraserAt(WAVE_START, tilt(1700)), nibAt(WAVE_START), -118, 92);
+  return nibAt(onWave(redrawn(ms)));
 }
 
 export default {
@@ -138,9 +139,9 @@ export default {
   src: "artwork/add-note-micro-v2.svg",
   format: "micro-spot",
   rung: 2,
-  rungWhy: "Rung 2 tosses the pencil in a high diagonal mid-air arc onto its eraser to scrub the wave away with wrist-rocking force, holds a crisp blank-page ma while crumbs drift off, flips back diagonally to redraw the stroke with note give, and lifts into a poised nib-hover admiration pause before settling calmly.",
-  means: "A pencil tosses in a nimble diagonal arc onto its eraser, scrubs away its first mark as the note flexes and crumbs drift off, pauses over the clean blank slate, flips back diagonally to draw the wave anew, hovers poised above the finished mark, and settles gently to rest.",
-  says: "The pencil tosses diagonally over to scrub the wave away with wrist-rocking force, pauses over the crisp blank slate while crumbs drift off, flips back to redraw the stroke with paper give, hovers poised above the finished tip, and settles calmly.",
+  rungWhy: "Rung 2 tosses the pencil in a clean tick-clearing diagonal arc onto its eraser to scrub the wave away with wrist-rocking force, holds a crisp blank-page ma while crumbs drift off, flips back diagonally to redraw the stroke cleanly across F6-F7 with note give, and eases into a poised finish settle.",
+  means: "A pencil tosses in a clean diagonal arc onto its eraser, scrubs away its first mark as the note flexes and crumbs drift off, pauses over the clean blank slate, flips back diagonally to draw the wave anew in an unhurried sweep, and eases into a poised finish.",
+  says: "The pencil tosses diagonally clear of the marks to scrub the wave away with wrist-rocking force, pauses over the crisp blank slate while crumbs drift off, flips back to redraw the stroke in an unhurried sweep, and eases into a poised finish.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -148,12 +149,12 @@ export default {
   reducedMotion: "The drawn note, wave, pencil and two marks stay still and clear.",
   beats: [
     { at: 0, label: "Pencil poised at the end of the drawn wave" },
-    { at: 230, label: "High diagonal mid-air toss flips onto the eraser" },
-    { at: 760, label: "Wrist-rocking scrub erases the wave as the note flexes and crumbs scatter" },
-    { at: 1300, label: "Crisp blank-page ma hold while eraser crumbs drift away" },
-    { at: 1640, label: "High diagonal mid-air return flip back to the graphite nib" },
-    { at: 2160, label: "Draws the wave cleanly across the page in one sure stroke" },
-    { at: 2560, label: "Poised nib-lift hover admiring the finished mark before settling home" },
+    { at: 230, label: "Diagonal mid-air toss clears the marks onto the eraser" },
+    { at: 740, label: "Wrist-rocking scrub erases the wave as the note flexes and crumbs scatter" },
+    { at: 1260, label: "Crisp blank-page ma hold while eraser crumbs drift away" },
+    { at: 1700, label: "Diagonal mid-air return flip back to the graphite nib" },
+    { at: 2060, label: "Unhurried sweep redraws the wave cleanly back to its resting tip" },
+    { at: 2740, label: "Poised angle settle into quiet rest" },
   ],
   rig: {
     basePivot: [549, 658],
@@ -241,39 +242,39 @@ export default {
       duration: DURATION,
       ease: (u) => {
         const ms = u * DURATION;
-        if (ms <= 760 || ms >= 2560) return 1;
-        const q = ms < 1300 ? left(ms) : ms < 2160 ? 0 : redrawn(ms);
+        if (ms <= 740 || ms >= 2740) return 1;
+        const q = ms < 1260 ? left(ms) : ms < 2060 ? 0 : redrawn(ms);
         if (q <= 0.01) return 0;
         return q >= 0.99 ? 1 : clamp01((onWave(q)[0] - REVEAL_X0) / REVEAL_FULL_W);
       },
     });
-    move(ctx, "note-edge-bridge", { opacity: flow([[0, 0], [180, 0], [360, 1], [3120, 1], [3380, 0], [DURATION, 0]]) });
+    move(ctx, "note-edge-bridge", { opacity: flow([[0, 0], [180, 0], [360, 1], [2740, 1], [3060, 0], [DURATION, 0]]) });
 
     // Tangible friction give on the note during erasing (-3.0 deg) and light counter-press during redraw (+1.8 deg).
     move(ctx, "base", {
       rotate: flow([
         [0, 0],
-        [740, 0],
-        [1040, -3.0],
-        [1300, -2.2],
+        [720, 0],
+        [1020, -3.0],
+        [1260, -2.2],
         [1640, 0],
-        [2160, 0],
+        [2060, 0],
         [2440, 1.8],
-        [2652, 1.2],
-        [3120, 0],
+        [2652, 1.5],
+        [3180, 0],
         [DURATION, 0],
       ]),
     });
     const press = flow([
       [0, 0],
-      [740, 0],
-      [1040, 24],
-      [1300, 18],
+      [720, 0],
+      [1020, 24],
+      [1260, 18],
       [1640, 0],
-      [2160, 0],
+      [2060, 0],
       [2440, 13],
-      [2660, 8],
-      [3120, 0],
+      [2680, 9],
+      [3180, 0],
       [DURATION, 0],
     ]);
     bend(stage, ctx, "base", [{ amount: press, shape: (x, y) => [0, y > 760 ? Math.exp(-(((x - 600) / 220) ** 2)) : 0] }]);
@@ -284,12 +285,12 @@ export default {
     mountContactShadow(stage, ctx, {
       at: [604, 690],
       width: 115,
-      travel: (ms) => (ms < 1480 ? onWave(left(ms))[0] - 604 : 0),
-      show: (ms) => clamp01(Math.min((ms - 740) / 80, (1480 - ms) / 180)) * 0.62,
+      travel: (ms) => (ms < 1440 ? onWave(left(ms))[0] - 604 : 0),
+      show: (ms) => clamp01(Math.min((ms - 720) / 80, (1440 - ms) / 180)) * 0.62,
       strokes: 2,
     });
     // Staggered eraser crumbs scatter during F3 erasing and drift smoothly across F4 blank-page ma before clearing.
-    particles(stage, ctx, { preset: "dust", origin: [625, 655], spread: [75, 10], count: 5, birth: 820, life: 600, wind: -185, seed: 3 });
-    particles(stage, ctx, { preset: "dust", origin: [575, 652], spread: [65, 10], count: 4, birth: 1060, life: 580, wind: -155, seed: 7 });
+    particles(stage, ctx, { preset: "dust", origin: [625, 655], spread: [75, 10], count: 5, birth: 780, life: 600, wind: -185, seed: 3 });
+    particles(stage, ctx, { preset: "dust", origin: [575, 652], spread: [65, 10], count: 4, birth: 1020, life: 580, wind: -155, seed: 7 });
   },
 };
