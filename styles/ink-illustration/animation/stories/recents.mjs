@@ -1,4 +1,4 @@
-import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopEnvelope } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder, mountSelfArtMask } from "../../../../animation/engine/svg-rig.mjs";
@@ -28,7 +28,7 @@ const FRONT_FOLDER_OCCLUDER = [
 ];
 
 const MIDDLE_FOLDER_CONTINUATIONS = [
-  { d: "M 712 380 L 784 806 Q 786 822 768 825 L 420 872", width: 19 },
+  { d: "M 712 380 L 782 794 Q 782 808 766 810 L 432 856", width: 19 },
 ];
 
 const RIBBON_OCCLUDER = [
@@ -204,36 +204,36 @@ export default {
       polygon: RIBBON_OCCLUDER,
     });
 
-    // Rear folder stack (base): shifts subtly once as the front cover draws free, then returns monotonically.
+    // Rear folder stack (base): bolder friction slip lagged 120 ms behind extraction, monotonic return.
     const baseRot = flow([
       [0, 0],
       [960, 0],
-      [1960, -1.9],
-      [2880, -1.6],
-      [3680, -0.5],
+      [2080, -4.5],
+      [2960, -3.8],
+      [3720, -1.1],
       [4240, 0],
       [DURATION, 0],
     ]);
     const baseX = flow([
       [0, 0],
       [960, 0],
-      [1960, -10],
-      [2880, -8.5],
-      [3680, -2.5],
+      [2080, -26],
+      [2960, -22],
+      [3720, -6],
       [4240, 0],
       [DURATION, 0],
     ]);
     move(ctx, "base", { x: baseX, rotate: baseRot });
 
-    // Front folder + hand: 3-5u fingertip settle, smooth diagonal extraction (no scale swell), calm return.
+    // Front folder + hand: steered rightward/lower (+124u, -48u, +4.8 deg) to clear tab ticks cleanly by >100u.
     const folderX = flow([
       [0, 0],
       [420, -4],
       [680, -4],
-      [1980, 74],
-      [2460, 76],
-      [2920, 72],
-      [3720, 24],
+      [1980, 120],
+      [2460, 124],
+      [2920, 118],
+      [3720, 38],
       [4300, 0],
       [DURATION, 0],
     ]);
@@ -241,10 +241,10 @@ export default {
       [0, 0],
       [420, 4],
       [680, 4],
-      [1980, -98],
-      [2460, -102],
-      [2920, -96],
-      [3720, -32],
+      [1980, -46],
+      [2460, -48],
+      [2920, -44],
+      [3720, -14],
       [4300, 0],
       [DURATION, 0],
     ]);
@@ -252,10 +252,10 @@ export default {
       [0, 0],
       [440, -0.8],
       [700, -0.7],
-      [2020, 7.2],
-      [2480, 7.6],
-      [2940, 7.0],
-      [3720, 2.2],
+      [2020, 4.5],
+      [2480, 4.8],
+      [2940, 4.4],
+      [3720, 1.4],
       [4300, 0],
       [DURATION, 0],
     ]);
@@ -268,23 +268,34 @@ export default {
     move(ctx, "front-folder", folderTracks);
     if (folderOcc?.mover) move(ctx, folderOcc.mover, folderTracks);
 
-    // Subtle cardstock lag and sleeve cuff follow-through (well-damped, zeta >= 0.78).
+    // Richer cardstock lag, wrist articulation, and cuff follow-through (well-damped, zeta >= 0.78).
     const [, cardLagX] = followChain(folderX, { joints: 2, lag: 54, freq: 2.5, zeta: 0.78, duration: DURATION, fade: 220 });
     const [, cardLagY] = followChain(folderY, { joints: 2, lag: 60, freq: 2.3, zeta: 0.8, duration: DURATION, fade: 220 });
+    const wristFlex = flow([
+      [0, 0],
+      [420, 0],
+      [1480, -7],
+      [2460, -3],
+      [3200, 6],
+      [3860, 1.5],
+      [4300, 0],
+      [DURATION, 0],
+    ]);
     bend(
       stage,
       ctx,
       "front-folder",
       [
+        ...carried([1020, 380], { rotate: wristFlex }, (x) => clamp01((x - 940) / 180)),
         {
-          amount: (ms) => cardLagX(ms) * 0.14,
+          amount: (ms) => cardLagX(ms) * 0.48,
           shape: (x, y) => {
             const w = clamp01((760 - x) / 360) * clamp01((y - 460) / 440);
             return w > 0 ? [w * w * 0.85, w * w * 0.3] : [0, 0];
           },
         },
         {
-          amount: (ms) => cardLagY(ms) * 0.14,
+          amount: (ms) => cardLagY(ms) * 0.48,
           shape: (x) => {
             const w = clamp01((x - 1060) / 220);
             return w > 0 ? [0, w * w * 0.75] : [0, 0];
@@ -294,18 +305,18 @@ export default {
       folderOcc?.poly ? [folderOcc.poly] : []
     );
 
-    // Well-damped silk bookmark ribbon (zeta: 0.76) trailing the folder's diagonal draw and settling cleanly.
-    const ribbonDriver = (ms) => folderX(ms) * 0.32 - folderY(ms) * 0.2 + folderRot(ms) * 1.8;
+    // Living silk bookmark ribbon: gravity-plumb counter-rotation + amplified inertial lag (zeta: 0.70).
+    const ribbonDriver = (ms) => folderX(ms) * 0.35 - folderY(ms) * 0.25 + folderRot(ms) * 2.2;
     const [ribRoot, ribMid, ribTip] = followChain(ribbonDriver, {
       joints: 3,
       lag: 56,
-      freq: 2.1,
-      zeta: 0.76,
+      freq: 2.0,
+      zeta: 0.7,
       duration: DURATION,
       fade: 240,
     });
     const ribbonTracks = {
-      rotate: (ms) => Math.max(-16, Math.min(18, -ribRoot(ms) * 0.45)),
+      rotate: (ms) => Math.max(-22, Math.min(22, -folderRot(ms) * 0.78 - ribRoot(ms) * 1.9)),
     };
     move(ctx, "bookmark-ribbon", ribbonTracks);
     if (ribbonOcc?.mover) move(ctx, ribbonOcc.mover, ribbonTracks);
@@ -316,14 +327,14 @@ export default {
       "bookmark-ribbon",
       [
         {
-          amount: (ms) => -ribMid(ms) * 0.35,
+          amount: (ms) => -ribMid(ms) * 1.6,
           shape: (_x, y) => {
             const u = clamp01((y - 420) / 132);
             return u > 0 ? [u * u * 1.0, -u * u * 0.18] : [0, 0];
           },
         },
         {
-          amount: (ms) => -ribTip(ms) * 0.4,
+          amount: (ms) => -ribTip(ms) * 2.2,
           shape: (_x, y) => {
             const u = clamp01((y - 455) / 100);
             return u > 0 ? [u * u * u * 1.15, -u * u * 0.14] : [0, 0];
@@ -335,15 +346,15 @@ export default {
 
     // Tab accent marks remain quietly at rest so focus stays on the folder draw and ribbon.
 
-    // Subtle grounded contact shadow beneath the folder stack.
-    if (stage.svg?.ownerDocument) {
+    // Tightened lift-coupled contact shadow strictly while the front folder lifts clear.
+    if (stage.svg?.ownerDocument && stage.layers) {
       mountContactShadow(stage, ctx, {
         at: [665, 964],
         width: 300,
         strokes: 2,
-        lift: (ms) => clamp01(-folderY(ms) / 220),
+        lift: (ms) => clamp01(-folderY(ms) / 52),
         travel: (ms) => folderX(ms) * 0.24,
-        show: (ms) => loopEnvelope(ms, 280, 4280, 260, 300) * 0.62,
+        show: (ms) => clamp01(-folderY(ms) / 16) * 0.65 * loopEnvelope(ms, 280, 4280, 200, 260),
         duration: DURATION,
       });
     }

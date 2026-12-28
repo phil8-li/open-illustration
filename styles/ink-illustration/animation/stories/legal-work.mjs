@@ -205,27 +205,28 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    // Heavy rigid brass beam: tips once left, passes through one damped counterweight, then tapers cleanly to level.
+    // Heavy rigid brass beam: tiny anticipation, deep -11.5 deg tip with 580 ms bottom-out ma, counterweight swing, quiet level settle.
     const beamRot = flow([
       [0, 0],
-      [280, 0],
-      [1360, -7.8],
-      [1760, -7.4],
-      [2680, 2.6],
-      [3480, 0.7],
-      [4120, 0.2],
-      [BEAM_END_MS, 0],
+      [260, 0],
+      [520, 0.9],
+      [1360, -11.5],
+      [1940, -11.0],
+      [2820, 4.4],
+      [3220, 3.6],
+      [3672, 1.8],
+      [4480, 0],
       [DURATION, 0],
     ]);
 
     move(ctx, "beam", { rotate: beamRot });
 
-    // Well-damped plumb pan swings (zeta >= 0.76) that trail the beam smoothly and settle calmly.
-    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 75, freq: 1.75, zeta: 0.78, duration: DURATION, fade: 320 });
-    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 90, freq: 1.9, zeta: 0.82, duration: DURATION, fade: 320 });
+    // Amplified pendulum pan swings (zeta: 0.70) that visibly trail acceleration and reversal.
+    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 75, freq: 1.75, zeta: 0.7, duration: DURATION, fade: 320 });
+    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 90, freq: 1.9, zeta: 0.7, duration: DURATION, fade: 320 });
 
-    const panLeftSway = (ms) => Math.max(-7, Math.min(7, leftLag(ms) * 0.65));
-    const panRightSway = (ms) => Math.max(-7, Math.min(7, rightLag(ms) * 0.65));
+    const panLeftSway = (ms) => Math.max(-10.5, Math.min(10.5, leftLag(ms) * 1.85));
+    const panRightSway = (ms) => Math.max(-10.5, Math.min(10.5, rightLag(ms) * 1.85));
 
     const panLeftY = (ms) => hookOffset(HOOK_L, beamRot(ms))[1];
     const panRightY = (ms) => hookOffset(HOOK_R, beamRot(ms))[1];
@@ -242,35 +243,48 @@ export default {
       rotate: panRightSway,
     });
 
-    // Folios stay seated and still inside their respective pans (zero hops, zero scaleY flutter).
+    // Subtle folio top-sheet lag (~110 ms behind pan tilt) settling monotonically to zero.
+    const folioLeftLag = flow([
+      [0, 0],
+      [420, 0],
+      [1480, 2.5],
+      [2060, 2.0],
+      [2940, -1.6],
+      [3672, -0.5],
+      [4460, 0],
+      [DURATION, 0],
+    ]);
+    const folioRightLag = flow([
+      [0, 0],
+      [440, 0],
+      [1500, -2.4],
+      [2080, -1.9],
+      [2960, 1.5],
+      [3672, 0.5],
+      [4460, 0],
+      [DURATION, 0],
+    ]);
+    move(ctx, "folio-left-lines", { rotate: folioLeftLag });
+    move(ctx, "folio-right-lines", { rotate: folioRightLag });
 
-    // Grounded contact shadow under the heavy brass plinth + elevation-coupled pan shadows.
-    if (stage.svg?.ownerDocument) {
-      mountContactShadow(stage, ctx, {
-        at: [666, 974],
-        width: 345,
-        strokes: 2,
-        lift: () => 0.12,
-        travel: (ms) => beamRot(ms) * 0.4,
-        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.65,
-        duration: DURATION,
-      });
+    // Honest elevation-coupled pan shadows (strictly zero when pan is at or above rest; stationary plinth shadow removed).
+    if (stage.svg?.ownerDocument && stage.layers) {
       mountContactShadow(stage, ctx, {
         at: [334, 836],
         width: 215,
         strokes: 2,
-        lift: (ms) => clamp01(0.45 - panLeftY(ms) / 145),
+        lift: (ms) => clamp01(1 - panLeftY(ms) / 68),
         travel: (ms) => hookOffset(HOOK_L, beamRot(ms))[0] + panLeftSway(ms) * 2.0,
-        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.58,
+        show: (ms) => clamp01(panLeftY(ms) / 34) * 0.65 * loopEnvelope(ms, 220, 4480, 160, 220),
         duration: DURATION,
       });
       mountContactShadow(stage, ctx, {
         at: [999, 836],
         width: 215,
         strokes: 2,
-        lift: (ms) => clamp01(0.45 - panRightY(ms) / 145),
+        lift: (ms) => clamp01(1 - panRightY(ms) / 40),
         travel: (ms) => hookOffset(HOOK_R, beamRot(ms))[0] + panRightSway(ms) * 2.0,
-        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.58,
+        show: (ms) => clamp01(panRightY(ms) / 20) * 0.58 * loopEnvelope(ms, 220, 4480, 160, 220),
         duration: DURATION,
       });
     }

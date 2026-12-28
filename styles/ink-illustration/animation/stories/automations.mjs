@@ -1,4 +1,4 @@
-import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopBeat, loopEnvelope } from "../../../../animation/engine/physics.mjs";
 
@@ -345,25 +345,25 @@ export default {
     mountClockBehindCalendarMask(stage);
     const { occMover, occPoly, extGroup } = mountCalendarOcclusion(stage);
 
-    // Wall clock stays grounded; only the second hand ticks cleanly in six 60-deg steps (0 -> 360 deg).
-    const clockSecondRot = buildEscapement([420, 1060, 1700, 2340, 2980, 3660]);
+    // Wall clock stays grounded; six crisp 60-deg steps (0 -> 360 deg), collision-free at F4 and zero overshoot past 360.
+    const clockSecondRot = buildEscapement([320, 820, 1320, 1760, 2440, 3160]);
     move(ctx, "clock-second", { rotate: clockSecondRot });
 
-    // Desk calendar takes one subtle, heavy cushion when the card is placed.
+    // Desk calendar takes one tactile, heavy cushion when the card is placed.
     move(ctx, "base", {
-      y: (ms) => loopBeat(ms, { at: 2280, out: 180, hold: 160, back: 560, amp: 3.2, easeOut: "soft", easeBack: "cinematic" }),
-      rotate: (ms) => loopBeat(ms, { at: 2280, out: 180, hold: 160, back: 560, amp: -0.9, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 2280, out: 180, hold: 220, back: 600, amp: 7.5, easeOut: "soft", easeBack: "cinematic" }),
+      rotate: (ms) => loopBeat(ms, { at: 2280, out: 180, hold: 220, back: 600, amp: -2.2, easeOut: "soft", easeBack: "cinematic" }),
     });
 
-    // Checked task & cuffed hand: wrist lifts smoothly, carries across, places once, and returns calmly.
+    // Checked task & cuffed hand: low lift clears place-tick-right [826, 312], committed placement ma (2340..3260 ms), calm return.
     const handX = flow([
       [0, 0],
       [340, 0],
-      [1040, -44],
-      [1720, -88],
-      [2380, -96],
-      [3100, -94],
-      [3880, -34],
+      [1080, -58],
+      [1880, -96],
+      [2340, -102],
+      [3260, -100],
+      [3940, -32],
       [4460, -2],
       [4720, 0],
       [DURATION, 0],
@@ -371,12 +371,12 @@ export default {
     const handY = flow([
       [0, 0],
       [340, 0],
-      [1040, -48],
-      [1680, -18],
-      [2380, 44],
-      [2580, 46],
-      [3100, 42],
-      [3780, 16],
+      [1080, -16],
+      [1880, 26],
+      [2340, 58],
+      [2580, 60],
+      [3260, 56],
+      [3860, 18],
       [4440, 1.5],
       [4720, 0],
       [DURATION, 0],
@@ -384,11 +384,11 @@ export default {
     const handRot = flow([
       [0, 0],
       [320, 0],
-      [960, -4.4],
-      [1660, 1.8],
-      [2360, 5.4],
-      [3080, 5.0],
-      [3840, 1.8],
+      [1020, -4.6],
+      [1780, 1.8],
+      [2340, 5.4],
+      [3260, 5.0],
+      [3880, 1.8],
       [4440, 0.2],
       [4720, 0],
       [DURATION, 0],
@@ -398,17 +398,28 @@ export default {
     move(ctx, "hand-and-note", handTracks);
     if (occMover) move(ctx, occMover, handTracks);
 
-    // Subtle paper corner lag and wrist-led cuff follow-through (well-damped, zeta >= 0.78).
+    // Richer paper flex, wrist articulation, and cuff follow-through (well-damped, zeta >= 0.78).
     const [, cardLagY] = followChain(handY, { joints: 2, lag: 58, freq: 2.3, zeta: 0.78, duration: DURATION, fade: 240 });
     const [, cuffLagY] = followChain(handY, { joints: 2, lag: 72, freq: 2.1, zeta: 0.82, duration: DURATION, fade: 240 });
     const wristLead = flow([
       [0, 0],
       [260, 0],
-      [780, -10],
-      [1580, 4],
-      [2260, 12],
-      [3020, 8],
-      [3860, 2],
+      [820, -24],
+      [1660, 10],
+      [2300, 28],
+      [3180, 18],
+      [3920, 4],
+      [4460, 0],
+      [DURATION, 0],
+    ]);
+    const wristFlex = flow([
+      [0, 0],
+      [280, 0],
+      [980, -9],
+      [1760, 3],
+      [2340, 8],
+      [3200, 6],
+      [3920, 1.5],
       [4460, 0],
       [DURATION, 0],
     ]);
@@ -417,15 +428,16 @@ export default {
       ctx,
       "hand-and-note",
       [
+        ...carried([1020, 390], { rotate: wristFlex }, (x) => clamp01((x - 940) / 180)),
         {
-          amount: (ms) => cardLagY(ms) * 0.14,
+          amount: (ms) => cardLagY(ms) * 0.56,
           shape: (x, y) => {
             const w = clamp01((900 - x) / 210) * clamp01((y - 510) / 220);
             return w > 0 ? [-w * w * 0.25, w * w * 0.8] : [0, 0];
           },
         },
         {
-          amount: (ms) => cuffLagY(ms) * 0.14 + wristLead(ms),
+          amount: (ms) => cuffLagY(ms) * 0.48 + wristLead(ms),
           shape: (x) => {
             const w = clamp01((x - 1030) / 260);
             return w > 0 ? [0, w * w * 0.75] : [0, 0];
