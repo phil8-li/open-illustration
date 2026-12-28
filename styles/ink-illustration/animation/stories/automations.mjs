@@ -340,25 +340,25 @@ export default {
     mountClockBehindCalendarMask(stage);
     const { occMover, occPoly, extGroup } = mountCalendarOcclusion(stage);
 
-    // Wall clock stays grounded; strictly monotonic clockwise 72-deg steps (0 -> 360 deg by 3250 ms), zero dip or collision.
-    const clockSecondRot = buildEscapement([340, 960, 1620, 2320, 3160]);
+    // Wall clock stays grounded; strictly monotonic clockwise 72-deg steps completing exact 360 right in sync with F5-F6 stamp (2950 ms), zero dip or collision.
+    const clockSecondRot = buildEscapement([340, 960, 1620, 2320, 2860]);
     move(ctx, "clock-second", { rotate: clockSecondRot });
 
     // Desk calendar takes a tactile, heavy cushion when the card stamps down.
     move(ctx, "base", {
-      y: (ms) => loopBeat(ms, { at: 2260, out: 180, hold: 280, back: 620, amp: 10, easeOut: "soft", easeBack: "cinematic" }),
-      rotate: (ms) => loopBeat(ms, { at: 2260, out: 180, hold: 280, back: 620, amp: -3.2, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 2260, out: 180, hold: 280, back: 620, amp: 8.5, easeOut: "soft", easeBack: "cinematic" }),
+      rotate: (ms) => loopBeat(ms, { at: 2260, out: 180, hold: 280, back: 620, amp: -2.4, easeOut: "soft", easeBack: "cinematic" }),
     });
 
-    // F2 anticipation lift clear of place-tick-right, bold curved arc down-left to stamp onto calendar, held ma (F5-F6), wrist-led return.
+    // F2 anticipation lift clear of place-tick-right, bold arc down-left aligning sticky note FLUSH with calendar grid lines (-2.8 deg slope) during F5-F6 press, wrist-led return.
     const handX = flow([
       [0, 0],
       [300, 0],
       [620, 20],
       [1240, -54],
       [1860, -98],
-      [2300, -106],
-      [3240, -104],
+      [2300, -104],
+      [3240, -102],
       [3940, -32],
       [4460, -1],
       [4720, 0],
@@ -369,10 +369,10 @@ export default {
       [300, 0],
       [620, -28],
       [1240, -6],
-      [1860, 34],
-      [2300, 68],
-      [2520, 70],
-      [3240, 66],
+      [1860, 32],
+      [2300, 62],
+      [2520, 64],
+      [3240, 60],
       [3860, 20],
       [4440, 1],
       [4720, 0],
@@ -381,12 +381,12 @@ export default {
     const handRot = flow([
       [0, 0],
       [300, 0],
-      [620, -4.5],
-      [1240, -2.8],
-      [1860, 2.4],
-      [2300, 6.2],
-      [3240, 5.6],
-      [3880, 1.8],
+      [620, -4.0],
+      [1240, 1.5],
+      [1860, 6.8],
+      [2300, 8.8],
+      [3240, 8.4],
+      [3880, 2.2],
       [4440, 0],
       [4720, 0],
       [DURATION, 0],
@@ -396,28 +396,28 @@ export default {
     move(ctx, "hand-and-note", handTracks);
     if (occMover) move(ctx, occMover, handTracks);
 
-    // Richer paper flex, wrist articulation, and cuff follow-through (well-damped, zeta >= 0.78).
+    // Richer paper flex, wrist articulation, and cuff follow-through (well-damped, zeta >= 0.78; note stays flush on grid during press).
     const [, cardLagY] = followChain(handY, { joints: 2, lag: 58, freq: 2.3, zeta: 0.78, duration: DURATION, fade: 240 });
     const [, cuffLagY] = followChain(handY, { joints: 2, lag: 72, freq: 2.1, zeta: 0.82, duration: DURATION, fade: 240 });
     const wristLead = flow([
       [0, 0],
       [260, 0],
-      [620, -26],
-      [1660, 12],
-      [2300, 30],
-      [3180, 20],
-      [3920, 4],
+      [620, -24],
+      [1660, 6],
+      [2300, 14],
+      [3180, 10],
+      [3920, 3],
       [4460, 0],
       [DURATION, 0],
     ]);
     const wristFlex = flow([
       [0, 0],
       [280, 0],
-      [620, -10],
-      [1760, 3.5],
-      [2300, 9],
-      [3200, 6.5],
-      [3920, 1.5],
+      [620, -9],
+      [1760, 0],
+      [2300, 2],
+      [3200, 1.5],
+      [3920, 0.4],
       [4460, 0],
       [DURATION, 0],
     ]);

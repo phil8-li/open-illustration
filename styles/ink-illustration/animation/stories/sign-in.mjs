@@ -336,32 +336,32 @@ export default {
       [DURATION, 0],
     ]);
 
-    // Pronounced axial pronation/supination torque shear (±16u perp to shaft axis), softening gently in open ma.
+    // Pronounced axial pronation/supination torque shear (±12u perp to shaft axis), softening gently in open ma.
     const wristTorque = flow([
       [0, 0],
       [280, 0],
-      [1120, 16],
-      [1620, 16],
-      [2420, 12],
-      [2980, 10],
-      [3460, 2.5],
+      [1120, 12],
+      [1620, 12],
+      [2420, 9],
+      [2980, 7.5],
+      [3460, 2],
       [3820, 0],
       [DURATION, 0],
     ]);
 
     // Heavy journal (`base`) stays completely still on the table.
-    // Padlock body twists/shudders under torque (-4.5 deg) then recoils cleanly (+5 deg) on latch pop.
+    // Tight, solid brass torque (-1.4 deg) and crisp release recoil (+1.8 deg) so padlock rim stays sealed to strap.
     const lockClickDeg = flow([
       [0, 0],
       [360, 0],
-      [1180, -4.5],
-      [1520, -4.2],
-      [1680, 5.0],
-      [2120, 1.2],
+      [1180, -1.4],
+      [1520, -1.2],
+      [1680, 1.8],
+      [2120, 0.4],
       [2560, 0],
       [DURATION, 0],
     ]);
-    const lockClickY = (ms) => loopBeat(ms, { at: 1520, out: 160, hold: 90, back: 480, amp: 5.5, easeOut: "soft", easeBack: "cinematic" });
+    const lockClickY = (ms) => loopBeat(ms, { at: 1520, out: 160, hold: 90, back: 480, amp: 3.0, easeOut: "soft", easeBack: "cinematic" });
 
     move(ctx, "padlock-body", { y: lockClickY, rotate: lockClickDeg });
 
@@ -412,14 +412,14 @@ export default {
       opacity: (ms) => loopEnvelope(ms, 220, 3800, 140, 180),
     });
 
-    // NO downward compression at F2! Shackle stays cleanly 0 until latch pop, shoots HIGH (+82u, +14 deg), holds living ma (2300..2980 ms), returns smoothly by 3820 ms.
+    // NO downward compression at F2! Capped at +34u / -1.5 deg so shackle stays solid, sealed, and well clear of all burst ticks.
     const shackleTravel = flow([
       [0, 0],
       [1420, 0],
-      [1680, 82],
-      [2300, 80],
-      [2980, 78],
-      [3480, 22],
+      [1680, 34],
+      [2300, 33],
+      [2980, 32],
+      [3480, 10],
       [3820, 0],
       [DURATION, 0],
     ]);
@@ -427,10 +427,10 @@ export default {
     const shackleSwivel = flow([
       [0, 0],
       [1420, 0],
-      [1680, 14.0],
-      [2300, 13.6],
-      [2980, 13.2],
-      [3480, 3.6],
+      [1680, -1.5],
+      [2300, -1.4],
+      [2980, -1.2],
+      [3480, -0.3],
       [3820, 0],
       [DURATION, 0],
     ]);
