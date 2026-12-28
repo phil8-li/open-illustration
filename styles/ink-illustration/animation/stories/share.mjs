@@ -154,33 +154,33 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Anticipation settle -> high unmistakable print lift exposing stationary A-frame -> gallery ma (1620..2860 ms) -> corner-first return.
-    const x = flow([[0, 0], [380, 6], [700, 3], [1620, -52], [2860, -50], [3260, -28], [3520, -6], [3920, -0.8], [4180, 0]]);
-    const y = flow([[0, 0], [380, 8], [660, 4], [1620, -124], [2860, -120], [3240, -64], [3480, -14], [3900, -1.5], [4180, 0]]);
-    const turn = flow([[0, 0], [420, 1.8], [740, 1.4], [1660, -11.5], [2860, -11], [3240, -8.5], [3480, -5.5], [3900, -0.7], [4180, 0]]);
-    // Expressive wrist roll leads anticipation, lift, gallery hold, and corner-first return.
-    const roll = flow([[0, 0], [380, 8.5], [640, 4], [1260, -15], [1680, -12], [2840, -12], [3240, -7.5], [3480, -4], [3900, -0.5], [4180, 0]]);
+    // Immediate anticipation (220 ms) -> high clear print lift (-138/-68/-15.5 deg, keeping knuckles cleanly inside top edge) -> gallery ma (F4-F5) -> corner-first return.
+    const x = flow([[0, 0], [220, 7], [460, -12], [1480, -68], [2580, -65], [3080, -36], [3480, -8], [3900, -0.9], [4160, 0]]);
+    const y = flow([[0, 0], [220, 9], [440, -24], [1480, -138], [2580, -133], [3060, -72], [3460, -16], [3900, -1.6], [4160, 0]]);
+    const turn = flow([[0, 0], [240, 2.2], [480, -3.2], [1520, -15.5], [2580, -14.8], [3080, -11], [3480, -6.6], [3900, -0.8], [4160, 0]]);
+    // Pronounced wrist roll leads anticipation (+11 deg), high gallery lift (-18 deg), hold (-14 deg), and corner-first return.
+    const roll = flow([[0, 0], [220, 11], [460, -5], [1160, -18], [1540, -14.5], [2580, -14], [3080, -8.5], [3480, -4.5], [3900, -0.5], [4160, 0]]);
 
     // Critically damped paper drape and trailing lower corner (zeta >= 0.72).
     const grip = (ms) => x(ms) + 6 * turn(ms);
     const [, trail, late] = followChain(grip, { lag: 46, freq: 2.2, zeta: 0.72, duration: DURATION, fade: 360 });
-    const swing = (ms) => 0.44 * trail(ms);
-    const corner = (ms) => 0.34 * late(ms);
-    const bow = flow([[0, 0], [420, 10], [1220, -30], [1820, 8], [2260, 0], [2860, 0], [3300, 14], [3600, 4], [4020, 0]]);
-    const curl = flow([[0, 0], [380, 11], [1340, -9], [2840, -8.5], [3480, -2.5], [3920, -0.3], [4160, 0]]);
+    const swing = (ms) => 0.56 * trail(ms);
+    const corner = (ms) => 0.44 * late(ms);
+    const bow = flow([[0, 0], [240, 12], [1120, -40], [1680, 10], [2140, 0], [2600, 0], [3180, 18], [3560, 5], [4000, 0]]);
+    const curl = flow([[0, 0], [220, 15], [1180, -13], [2580, -12], [3460, -3.5], [3900, -0.4], [4160, 0]]);
     // Cuff trails wrist smoothly with damped inertia (zeta >= 0.72).
     const [cuff] = followChain((ms) => y(ms), { joints: 1, lag: 60, freq: 2.2, zeta: 0.72, duration: DURATION, fade: 360 });
 
     const modes = [
       { amount: x, shape: (px) => [reach(px), 0] },
       { amount: y, shape: (px) => [0, reach(px)] },
-      { amount: cuff, shape: (px) => [0, 0.48 * smooth((620 - px) / 160) * reach(px)] },
+      { amount: cuff, shape: (px) => [0, 0.56 * smooth((620 - px) / 160) * reach(px)] },
       ...carried(PINCH, { x: ZERO, y: ZERO, rotate: turn }, isPage),
-      ...carried(WRIST, { x: ZERO, y: ZERO, rotate: roll }, (px, py) => isHand(px, py) * smooth((880 - px) / 90) * 0.8),
+      ...carried(WRIST, { x: ZERO, y: ZERO, rotate: roll }, (px, py) => isHand(px, py) * smooth((880 - px) / 90) * 0.85),
       { amount: swing, shape: (px, py) => [hanging(px, py), 0] },
       { amount: bow, shape: (px, py) => [0, hanging(px, py) * Math.sin((Math.PI * (px - 770)) / 400)] },
-      { amount: corner, shape: (px, py) => [0.25 * hanging(px, py) * smooth((px - 900) / 270), hanging(px, py) * smooth((px - 940) / 230)] },
-      { amount: curl, shape: (px, py) => [0.4 * Math.exp(-(((px - 812) ** 2 + (py - 368) ** 2) / 1700)), -Math.exp(-(((px - 812) ** 2 + (py - 368) ** 2) / 1700))] },
+      { amount: corner, shape: (px, py) => [0.28 * hanging(px, py) * smooth((px - 900) / 270), hanging(px, py) * smooth((px - 940) / 230)] },
+      { amount: curl, shape: (px, py) => [0.45 * Math.exp(-(((px - 812) ** 2 + (py - 368) ** 2) / 1700)), -Math.exp(-(((px - 812) ** 2 + (py - 368) ** 2) / 1700))] },
     ];
 
     const mask = (name, polygon, actors) =>

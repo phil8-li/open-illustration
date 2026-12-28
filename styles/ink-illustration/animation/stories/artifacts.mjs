@@ -215,8 +215,9 @@ export default {
           [1092, 645],
           [1068, 705],
           [1025, 895],
-          [985, 975],
-          [140, 975],
+          [985, 1040],
+          [560, 1040],
+          [140, 1040],
         ],
         baseExcludePolygon: [
           [140, 445],
@@ -240,8 +241,9 @@ export default {
           [1092, 645],
           [1068, 705],
           [1025, 895],
-          [985, 975],
-          [140, 975],
+          [985, 1040],
+          [560, 1040],
+          [140, 1040],
         ],
         // The corner of the sheet goes on behind the left hand
         attachPaths: [{ d: "M 522 507 L 543 496 Q 566 481 586 495 T 641 525 L 654 531", strokeWidth: 11 }],
@@ -314,36 +316,38 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Grounded crouch-brace against the gust -> recoil -> decisive catch & flat-press ma (2260..3180 ms) -> monotonic settle.
+    // Grounded crouch-brace against the gust -> recoil -> decisive catch & poised flat-press ma (2260..3240 ms) -> monotonic settle.
     const body = {
-      x: flow([[0, 0], [740, 14], [1360, 18], [2260, -16], [3180, -12], [3400, -10.5], [4040, -3], [4380, -0.3], [4720, 0]]),
-      y: flow([[0, 0], [740, 14], [1360, -10], [2260, 16], [3180, 12], [3400, 10.5], [4040, 3], [4380, 0.4], [4720, 0]]),
-      rotate: flow([[0, 0], [740, 5], [1360, 7.5], [2260, -8], [3180, -5.8], [3400, -5], [4040, -1.4], [4380, -0.18], [4720, 0]]),
+      x: flow([[0, 0], [720, 14], [1360, 20], [2260, -19], [2760, -18.5], [3240, -17.5], [3400, -15], [4020, -3.8], [4340, -0.3], [4640, 0]]),
+      y: flow([[0, 0], [720, 16], [1360, -11], [2260, 19], [2760, 18.5], [3240, 17.5], [3400, 15], [4020, 3.8], [4340, 0.3], [4640, 0]]),
+      rotate: flow([[0, 0], [720, 5.5], [1360, 8], [2260, -9], [2760, -8.8], [3240, -8.2], [3400, -7], [4020, -1.7], [4340, -0.15], [4640, 0]]),
     };
-    // The grounded hand holds the right edge steady while the loose corner lifts cleanly and is pressed flat once by 2620 ms.
+    // The grounded hand holds the right edge steady while the loose corner lifts high and is pressed firmly flat across F5-F6.
     const sheet = {
-      x: flow([[0, 0], [740, -3], [1360, -8], [2260, -4], [3180, 1.5], [3400, 1.4], [4040, 0.4], [4380, 0], [4720, 0]]),
-      y: flow([[0, 0], [740, -2], [1360, -8], [2260, 4], [3180, 6], [3400, 5.2], [4040, 1.5], [4380, 0.2], [4720, 0]]),
-      rotate: flow([[0, 0], [560, 1.8], [1360, 10.5], [1740, 9.2], [2260, 1.8], [2620, -1.2], [3180, -1.0], [3400, -0.8], [4040, -0.2], [4380, 0], [4720, 0]]),
+      x: flow([[0, 0], [720, -3], [1360, -10], [2260, -4], [3240, 2], [3400, 1.7], [4020, 0.4], [4340, 0], [4640, 0]]),
+      y: flow([[0, 0], [720, -2], [1360, -10], [2260, 6], [3240, 7], [3400, 6], [4020, 1.5], [4340, 0.15], [4640, 0]]),
+      rotate: flow([[0, 0], [560, 2.2], [1360, 12.5], [1740, 11], [2260, 1.2], [2580, -1.8], [3240, -1.4], [3400, -1.1], [4020, -0.25], [4340, 0], [4640, 0]]),
     };
     const on = (point, pivot, pose) => (ms) => xformPt(point, pivot, pose.x(ms), pose.y(ms), pose.rotate(ms));
 
-    // The free hand lifts cleanly within natural arm reach, catches at 2260 ms, and holds a poised flat-press ma through 3180 ms.
+    // Free hand lifts clearly within reach, catches with elbow/wrist bracing overlap at 2260 ms, and holds flat-press ma through 3240 ms.
     const gripped = on(HAND_PIVOT, SHEET_PIVOT, sheet);
-    const loose = flow([[0, 0], [780, 0], [1220, 1], [1740, 1], [2260, 0], [DURATION, 0]]);
+    const loose = flow([[0, 0], [740, 0], [1180, 1], [1720, 1], [2260, 0], [DURATION, 0]]);
     const free = {
-      x: flow([[780, 0], [1300, -16], [1720, -16], [2020, -8], [2260, 0]]),
-      y: flow([[780, -14], [1300, -72], [1720, -70], [2020, -36], [2260, 0]]),
-      rotate: flow([[780, 4], [1300, 18], [1720, 15], [2020, 7], [2260, 0]]),
+      x: flow([[740, 0], [1280, -18], [1700, -18], [2020, -9], [2260, 0]]),
+      y: flow([[740, -14], [1280, -78], [1700, -74], [2020, -38], [2260, 0]]),
+      rotate: flow([[740, 4], [1280, 22], [1700, 18], [2020, 8], [2260, 0]]),
     };
     const mix = (freeTrack, heldTrack) => (ms) => {
       const w = loose(ms);
       return w * freeTrack(ms) + (1 - w) * heldTrack(ms);
     };
+    // Subtle wrist bracing tilt overlap during the F5-F6 flat press.
+    const pressWrist = flow([[0, 0], [2180, 0], [2440, -9], [3180, -6.5], [3400, -5.2], [4020, -1.2], [4340, -0.1], [4640, 0]]);
     const hand = {
       x: mix(free.x, (ms) => gripped(ms)[0] - HAND_PIVOT[0]),
       y: mix(free.y, (ms) => gripped(ms)[1] - HAND_PIVOT[1]),
-      rotate: mix(free.rotate, sheet.rotate),
+      rotate: (ms) => mix(free.rotate, sheet.rotate)(ms) + (1 - loose(ms)) * pressWrist(ms),
     };
     drive(ctx, "base", body);
     drive(ctx, "sheet-and-hands", sheet);
@@ -360,8 +364,8 @@ export default {
       return (ms) => invXformPt(world(ms), BODY_PIVOT, body.x(ms), body.y(ms), body.rotate(ms));
     };
 
-    // Expressive wire flex: recoil from gust -> lean in to catch/press -> critically damped settle (zeta >= 0.74).
-    const spine = flow([[0, 0], [740, 20], [1360, 34], [2260, -34], [3180, -24], [3400, -21], [4040, -6], [4380, -0.7], [4720, 0]]);
+    // Expressive wire flex + elbow bracing bow during catch press -> critically damped settle (zeta >= 0.74).
+    const spine = flow([[0, 0], [720, 22], [1360, 36], [2260, -36], [2760, -32], [3240, -28], [3400, -24], [4020, -6], [4340, -0.6], [4640, 0]]);
     const [, whip] = followChain(spine, { joints: 2, lag: 42, freq: 2.4, zeta: 0.74, duration: DURATION, fade: 340 });
     const crown = (ms) => spine(ms) + 0.24 * whip(ms);
     const curve = (x, y) => {
@@ -372,8 +376,21 @@ export default {
       const [cx, cy] = curve(...root);
       return (ms) => [root[0] + crown(ms) * cx, root[1] + crown(ms) * cy];
     };
-    bend(stage, ctx, "left-arm", limb(LEFT_ARM, shoulder(LEFT_ARM), seen(LEFT_ARM.tip, HAND_PIVOT, hand)));
-    bend(stage, ctx, "right-arm", limb(RIGHT_ARM, shoulder(RIGHT_ARM), seen(RIGHT_ARM.tip, SHEET_PIVOT, sheet)));
+    // Subtle elbow bow overlap during the F5-F6 flat-press brace.
+    const elbowBow = flow([[0, 0], [2180, 0], [2480, 14], [3200, 10], [3400, 8.2], [4020, 2], [4340, 0.2], [4640, 0]]);
+    const armMid = ({ root, tip }) => (x, y) => {
+      const [dx, dy] = [tip[0] - root[0], tip[1] - root[1]];
+      const u = clamp01(((x - root[0]) * dx + (y - root[1]) * dy) / (dx * dx + dy * dy));
+      return Math.sin(Math.PI * u) ** 2;
+    };
+    bend(stage, ctx, "left-arm", [
+      ...limb(LEFT_ARM, shoulder(LEFT_ARM), seen(LEFT_ARM.tip, HAND_PIVOT, hand)),
+      { amount: elbowBow, shape: (x, y) => [-0.8 * armMid(LEFT_ARM)(x, y), -0.9 * armMid(LEFT_ARM)(x, y)] },
+    ]);
+    bend(stage, ctx, "right-arm", [
+      ...limb(RIGHT_ARM, shoulder(RIGHT_ARM), seen(RIGHT_ARM.tip, SHEET_PIVOT, sheet)),
+      { amount: elbowBow, shape: (x, y) => [0.6 * armMid(RIGHT_ARM)(x, y), -0.6 * armMid(RIGHT_ARM)(x, y)] },
+    ]);
     const edge = seen(BODY_PIVOT, SHEET_PIVOT, sheet);
     const foot = { x: (ms) => 0.35 * (edge(ms)[0] - BODY_PIVOT[0]), y: (ms) => Math.max(0, edge(ms)[1] - BODY_PIVOT[1]), rotate: (ms) => -body.rotate(ms) };
     bend(stage, ctx, "base", [
@@ -381,10 +398,11 @@ export default {
       { amount: crown, shape: curve },
     ]);
 
-    // Dramatic paper billow peaking at 1260..1680 ms, then flattened decisively once by 2620 ms.
-    const lift = flow([[0, 0], [500, 0.14], [1260, 1.0], [1680, 0.92], [2260, 0.24], [2620, 0], [DURATION, 0]]);
-    const belly = flow([[0, 0], [520, 0.14], [1260, 0.84], [1700, 0.72], [2260, 0.18], [2640, 0], [DURATION, 0]]);
-    const rippleSize = flow([[0, 0], [520, 8], [1320, 26], [1820, 18], [2320, 6], [2640, 0], [DURATION, 0]]);
+    // Dramatic paper billow peaking smoothly at F3 (lift 1.18, belly 0.92, ripple 28) with delayed lower-corner flutter, zero fold/tear, pressed flat by 2600 ms.
+    const lift = flow([[0, 0], [480, 0.18], [1260, 1.18], [1680, 1.08], [2260, 0.24], [2600, 0], [DURATION, 0]]);
+    const belly = flow([[0, 0], [500, 0.16], [1260, 0.92], [1700, 0.8], [2260, 0.2], [2620, 0], [DURATION, 0]]);
+    const rippleSize = flow([[0, 0], [500, 9], [1300, 28], [1820, 20], [2300, 7], [2620, 0], [DURATION, 0]]);
+    const [cornerLag] = followChain(lift, { joints: 1, lag: 85, freq: 2.3, zeta: 0.72, duration: DURATION, fade: 300 });
     const phase = (ms) => (ms / 1000) * 6;
     bend(
       stage,
@@ -406,6 +424,13 @@ export default {
           },
         },
         {
+          amount: cornerLag,
+          shape: (x, y) => {
+            const w = slack(x, y) * towardCorner(x, y) * smooth((y - 780) / 150);
+            return [14 * w, -24 * w];
+          },
+        },
+        {
           amount: (ms) => rippleSize(ms) * Math.cos(phase(ms)),
           shape: (x, y) => [0, slack(x, y) * Math.sin(RIPPLE * pageCoords(x, y)[1])],
         },
@@ -417,9 +442,9 @@ export default {
       [paper?.poly]
     );
 
-    // The wrist ribbon flares clearly upward in the gust (-34 deg), trails once past rest (+10 deg), and eases monotonically home.
-    const ribbonDeg = flow([[0, 0], [520, -6], [1260, -34], [1860, -20], [2560, 10], [3180, 7], [3400, 5.8], [4040, 1.6], [4380, 0.2], [4720, 0]]);
-    const ribbonTrail = flow([[0, 0], [560, 8], [1320, 28], [2180, 10], [2680, 0], [DURATION, 0]]);
+    // The wrist ribbon flares clearly upward in the gust (-36 deg), trails once (+10 deg), and clears completely before F7 (3560 ms).
+    const ribbonDeg = flow([[0, 0], [480, -8], [1240, -36], [1820, -20], [2500, 10], [3060, 4.5], [3380, 1.4], [3580, 0], [DURATION, 0]]);
+    const ribbonTrail = flow([[0, 0], [520, 10], [1280, 32], [2140, 12], [2620, 0], [DURATION, 0]]);
     drive(ctx, "ribbon-tail", { rotate: ribbonDeg });
     bend(stage, ctx, "ribbon-tail", [
       {
@@ -429,7 +454,7 @@ export default {
     ]);
 
     if (!stage.layers) return;
-    // Two bold fude-weight brush-ink wind curls sweeping cleanly across x=40..420, y=470..560 with crisp hooks right in F2.
+    // Two bold fude-weight brush-ink wind curls sweeping cleanly across x=40..420, y=470..560 in F2 and clearing well before F7.
     let [px, py] = [40, 540];
     const primaryCurl = Array.from({ length: 42 }, (_, i) => {
       const heading = 0.14 * Math.sin(i / 6) - 4.2 * Math.max(0, (i - 25) / 17) ** 1.45;

@@ -417,33 +417,36 @@ export default {
     // Every part of the big island is in some cut. Without the copy in the base, no hairline stays along the cuts and no mask is painted.
     stage.frames?.get("base").inner.querySelector('[data-island="0"]')?.remove();
 
-    // Act I (0..1180): staggered crouch anticipation -> Act II (1180..2280): ONE unified lift -> ma hold (2280..3460) -> monotonic return (3460..4700).
+    // Break mirror twinning: paperclip leads 340 ms earlier (heaving left side high in F2-F3 while pencil braces low),
+    // tilting the banner +11 deg before pencil surges up in F4 to level a proud F5-F6 ma hold (2400..3400 ms).
     const clip = {
-      x: flow([[0, 0], [720, 6], [1140, 5], [2160, -8], [3460, -6], [3672, -5.2], [4300, -1.4], [4700, 0]]),
-      y: flow([[0, 0], [720, 20], [1140, 18], [2160, -6], [3460, -5], [3672, -4.3], [4300, -1.1], [4700, 0]]),
-      rotate: flow([[0, 0], [720, 5], [1140, 4.5], [2160, -5.5], [2960, -3.5], [3460, -3.2], [3672, -2.8], [4300, -0.7], [4700, 0]]),
+      x: flow([[0, 0], [540, 8], [860, 4], [1480, -12], [2400, -10], [3400, -8], [3672, -6.8], [4280, -1.6], [4660, 0]]),
+      y: flow([[0, 0], [540, 22], [860, 16], [1480, -8], [2400, -7], [3400, -6], [3672, -5.1], [4280, -1.2], [4660, 0]]),
+      rotate: flow([[0, 0], [540, 6], [860, 4], [1480, -7.5], [2400, -5], [3400, -4], [3672, -3.4], [4280, -0.8], [4660, 0]]),
     };
-    // Tall pencil follows 160 ms later into crouch and 120 ms later into the synchronized lift, both feet grounded.
+    // Tall pencil braces low through F2-F3 (1240 ms) while paperclip heaves left side, then surges up by F4 (2280 ms) to level the banner.
     const pencil = {
-      x: flow([[0, 0], [880, -6], [1240, -5], [2280, 6], [3460, 5], [3672, 4.3], [4300, 1.1], [4700, 0]]),
-      y: flow([[0, 0], [880, 18], [1240, 16], [2280, -4], [3460, -3.5], [3672, -3], [4300, -0.8], [4700, 0]]),
-      rotate: flow([[0, 0], [880, -4.5], [1240, -4], [2280, 5], [2960, 3.2], [3460, 3], [3672, 2.6], [4300, 0.7], [4700, 0]]),
+      x: flow([[0, 0], [880, -8], [1240, -10], [2280, 8], [2400, 8], [3400, 6.5], [3672, 5.5], [4280, 1.3], [4660, 0]]),
+      y: flow([[0, 0], [880, 20], [1240, 22], [2280, -6], [2400, -6], [3400, -4.5], [3672, -3.8], [4280, -0.9], [4660, 0]]),
+      rotate: flow([[0, 0], [880, -5.5], [1240, -6.5], [2280, 6.5], [2400, 6], [3400, 4], [3672, 3.4], [4280, 0.8], [4660, 0]]),
     };
 
-    // ONE unified lift: gather down (+16) -> committed high lift (-72 / -68) -> living proud ma -> monotonic lower.
+    // Asymmetric banner heave: left surges to -82 u by 1480 ms while right braces at +22 u (+11 deg banner tilt!),
+    // then right surges to -78 u by 2280 ms leveling a proud F5-F6 ma hold (2400..3400 ms).
     const left = {
-      x: flow([[0, 0], [720, 6], [1140, 5], [2160, -10], [3460, -8], [3672, -6.8], [4300, -1.8], [4700, 0]]),
-      y: flow([[0, 0], [720, 16], [1140, 15], [2160, -72], [2960, -68], [3460, -66], [3672, -57], [4300, -14], [4700, 0]]),
+      x: flow([[0, 0], [540, 8], [860, 4], [1480, -12], [2400, -10], [3400, -8], [3672, -6.8], [4280, -1.6], [4660, 0]]),
+      y: flow([[0, 0], [540, 18], [860, 10], [1480, -82], [2400, -80], [3400, -74], [3672, -63], [4280, -15], [4660, 0]]),
     };
     const right = {
-      x: flow([[0, 0], [880, -6], [1240, -5], [2280, 10], [3460, 8], [3672, 6.8], [4300, 1.8], [4700, 0]]),
-      y: flow([[0, 0], [880, 16], [1240, 15], [2280, -68], [2960, -65], [3460, -64], [3672, -55], [4300, -13.5], [4700, 0]]),
+      x: flow([[0, 0], [880, -8], [1240, -10], [2280, 12], [2400, 12], [3400, 9.5], [3672, 8], [4280, 1.9], [4660, 0]]),
+      y: flow([[0, 0], [880, 18], [1240, 22], [2280, -78], [2400, -76], [3400, -72], [3672, -61], [4280, -14.5], [4660, 0]]),
     };
-    const sag = flow([[0, 0], [820, 24], [1220, 22], [2180, -16], [2880, 4], [3460, 3], [3672, 2.4], [4300, 0.6], [4700, 0]]);
+    // Heavy center-sag inertia (+30) during asymmetric heave -> taut lift (-22) -> soft air-cushion parachute flex on descent.
+    const sag = flow([[0, 0], [640, 24], [1220, 30], [2160, -22], [2720, 6], [3400, 5], [3672, 2], [4080, -12], [4460, -2], [4680, 0]]);
 
     const belly = (x) => Math.sin(Math.PI * across(x));
-    const ripple = (ms) => loopWave(ms, { amp: 20, cycles: 0, phase: Math.PI / 2, at: 1360, dur: 1700, fadeIn: 280, fadeOut: 640 });
-    const phase = (ms) => (ms - 1360) / 180;
+    const ripple = (ms) => loopWave(ms, { amp: 26, cycles: 0, phase: Math.PI / 2, at: 1120, dur: 1960, fadeIn: 280, fadeOut: 680 });
+    const phase = (ms) => (ms - 1120) / 170;
     const wave = (x) => (across(x) * 3 * Math.PI) / 2;
     const paper = [
       { amount: left.x, shape: (x) => [1 - across(x), 0] },
@@ -506,9 +509,9 @@ export default {
     const toLowerHand = (x) => smooth((1164 - x) / 78);
     bend(stage, ctx, "pencil-forearm", [...carried(PENCIL_PIVOT, pencil, (x) => 1 - toLowerHand(x)), ...held(rightHands, toLowerHand)]);
 
-    // Glide the four drawn accent ticks smoothly above the raised hands so they never collide with the lifted banner.
-    const leftTickY = flow([[0, 0], [1220, 0], [2160, -64], [3460, -58], [3672, -50], [4300, -12], [4700, 0]]);
-    const rightTickY = flow([[0, 0], [1340, 0], [2280, -60], [3460, -56], [3672, -48], [4300, -11.5], [4700, 0]]);
+    // Glide the four drawn accent ticks smoothly above each rising hand (left leading right by 340 ms) so they never collide with the lifted banner.
+    const leftTickY = flow([[0, 0], [920, 0], [1500, -72], [2400, -70], [3400, -64], [3672, -54], [4280, -13], [4660, 0]]);
+    const rightTickY = flow([[0, 0], [1340, 0], [2280, -68], [2400, -66], [3400, -62], [3672, -52], [4280, -12.5], [4660, 0]]);
     for (const name of ["clip-tick-low", "clip-tick-top"]) drive(ctx, name, { y: leftTickY });
     for (const name of ["pencil-tick-top", "pencil-tick-out"]) drive(ctx, name, { y: rightTickY });
 
