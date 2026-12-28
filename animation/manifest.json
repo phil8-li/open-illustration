@@ -10,9 +10,9 @@
       "src": "artwork/add-note-micro-v2.svg",
       "format": "micro-spot",
       "rung": 2,
-      "rungWhy": "Rung 2 tosses the pencil in a high diagonal mid-air arc onto its eraser to scrub the wave away with wrist-rocking force, holds a crisp blank-page ma while crumbs drift off, flips back diagonally to redraw the stroke with note give, and lifts into a poised nib-hover admiration pause before settling calmly.",
-      "means": "A pencil tosses in a nimble diagonal arc onto its eraser, scrubs away its first mark as the note flexes and crumbs drift off, pauses over the clean blank slate, flips back diagonally to draw the wave anew, hovers poised above the finished mark, and settles gently to rest.",
-      "says": "The pencil tosses diagonally over to scrub the wave away with wrist-rocking force, pauses over the crisp blank slate while crumbs drift off, flips back to redraw the stroke with paper give, hovers poised above the finished tip, and settles calmly.",
+      "rungWhy": "Rung 2 tosses the pencil in a clean tick-clearing diagonal arc onto its eraser to scrub the wave away with wrist-rocking force, holds a crisp blank-page ma while crumbs drift off, flips back diagonally to redraw the stroke cleanly across F6-F7 with note give, and eases into a poised finish settle.",
+      "means": "A pencil tosses in a clean diagonal arc onto its eraser, scrubs away its first mark as the note flexes and crumbs drift off, pauses over the clean blank slate, flips back diagonally to draw the wave anew in an unhurried sweep, and eases into a poised finish.",
+      "says": "The pencil tosses diagonally clear of the marks to scrub the wave away with wrist-rocking force, pauses over the crisp blank slate while crumbs drift off, flips back to redraw the stroke in an unhurried sweep, and eases into a poised finish.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -25,27 +25,27 @@
         },
         {
           "at": 230,
-          "label": "High diagonal mid-air toss flips onto the eraser"
+          "label": "Diagonal mid-air toss clears the marks onto the eraser"
         },
         {
-          "at": 760,
+          "at": 740,
           "label": "Wrist-rocking scrub erases the wave as the note flexes and crumbs scatter"
         },
         {
-          "at": 1300,
+          "at": 1260,
           "label": "Crisp blank-page ma hold while eraser crumbs drift away"
         },
         {
-          "at": 1640,
-          "label": "High diagonal mid-air return flip back to the graphite nib"
+          "at": 1700,
+          "label": "Diagonal mid-air return flip back to the graphite nib"
         },
         {
-          "at": 2160,
-          "label": "Draws the wave cleanly across the page in one sure stroke"
+          "at": 2060,
+          "label": "Unhurried sweep redraws the wave cleanly back to its resting tip"
         },
         {
-          "at": 2560,
-          "label": "Poised nib-lift hover admiring the finished mark before settling home"
+          "at": 2740,
+          "label": "Poised angle settle into quiet rest"
         }
       ]
     },
@@ -1330,9 +1330,9 @@
       "src": "artwork/load-error-micro-v3.svg",
       "format": "micro-spot",
       "rung": 2,
-      "rungWhy": "Rung 2 opens with a brief hopeful lift before the little cart slumps decisively nose-down (+11.5 deg) while its loose wheel rolls away right (+84u) with damped wobble into a defeated ma hold and settles cleanly before 88%.",
-      "means": "The cart makes a brief lift before giving way in a heavy nose-down slump while the loose wheel rolls decisively away right with damped wobble into a defeated stillness before returning home.",
-      "says": "After a brief lift, the cart slumps decisively nose-down while its loose wheel rolls away right with damped wobble into a defeated ma hold before returning calmly home.",
+      "rungWhy": "Rung 2 opens with a brief hopeful lift before the little cart slumps cleanly nose-down onto the floor plane (+5.2 deg) while its loose wheel rolls away right (+92u) with crisp hub rotation, matched ground contact, and damped wobble into a defeated ma hold before settling cleanly before 88%.",
+      "means": "The cart makes a brief lift before settling nose-down onto the floor plane while the loose wheel rolls decisively away right with clear hub spin and damped wobble into a defeated stillness before returning home.",
+      "says": "After a brief lift, the cart slumps nose-down onto the floor plane while its loose wheel spins and rolls away right with damped wobble into a defeated ma hold before returning calmly home.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1349,10 +1349,10 @@
         },
         {
           "at": 540,
-          "label": "Cart slumps decisively nose-down as the wheel rolls away right"
+          "label": "Cart slumps nose-down flush onto the floor as the wheel spins away right"
         },
         {
-          "at": 1020,
+          "at": 1040,
           "label": "Damped wobble settles the wheel into a defeated ma hold"
         },
         {
