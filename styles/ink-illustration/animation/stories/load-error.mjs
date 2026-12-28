@@ -1,5 +1,4 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 import { loopBeat } from "../../../../animation/engine/physics.mjs";
 
 const DURATION = 4600;
@@ -7,34 +6,48 @@ const DURATION = 4600;
 const HUB = [469, 780];
 const CONTACT = [1132, 906];
 
-// Negative is toward the cart. Grounded floor roll to meet the bare axle (131u gap), then a calm monotonic roll home.
+// Negative is toward the cart. Anticipation roll right, earnest roll left to kiss the bare axle, shared defeated ma hold, resigned roll away.
 const travel = flow([
   [0, 0],
-  [320, 0],
-  [1640, -142],
-  [2020, -138],
-  [3128, -46],
-  [3960, 0],
+  [220, 0],
+  [560, 24],
+  [1480, -148],
+  [2180, -144],
+  [3128, -54],
+  [3980, 0],
   [DURATION, 0],
 ]);
-// Subtle weighted 1.6-deg give on axle contact, settling cleanly well before 65%.
+// Real weighted -5.8-deg cart recoil on axle contact, holding defeated ma with the wheel before settling smoothly before 68%.
 const pitch = flow([
   [0, 0],
-  [1580, 0],
-  [1840, -1.6],
-  [2340, -0.4],
-  [2820, 0],
+  [1460, 0],
+  [1680, -5.8],
+  [2160, -5.2],
+  [2940, 0],
+  [DURATION, 0],
+]);
+// Subtle contact wobble/lean on the wheel rim right at the axle kiss during the defeated ma hold.
+const wheelLean = flow([
+  [0, 0],
+  [1460, 0],
+  [1620, -2.5],
+  [1840, 2.0],
+  [2060, -0.7],
+  [2220, 0],
   [DURATION, 0],
 ]);
 
-/** The loose wheel is a tilted ellipse: its drawn details turn inside it, so the outline stays a wheel. */
-function rolling(travel, radius) {
+/** The loose wheel is a tilted ellipse: its drawn details turn inside it, with subtle rim lean on axle contact. */
+function rolling(travel, radius, lean) {
   const [cx, cy, rx, ry, tilt] = [1160, 796, 98, 130, 52.8];
+  const [px0, py0] = CONTACT;
   const c = Math.cos((tilt * Math.PI) / 180);
   const s = Math.sin((tilt * Math.PI) / 180);
   let last = -1;
   let co = 1;
   let si = 0;
+  let lc = 1;
+  let ls = 0;
   return {
     // Ink of the floor stroke that shares the outline goes back onto the ellipse, so the wheel is round.
     prepare(x, y) {
@@ -49,10 +62,18 @@ function rolling(travel, radius) {
         const turn = travel((last = ms)) / radius;
         co = Math.cos(turn);
         si = Math.sin(turn);
+        const la = (lean(ms) * Math.PI) / 180;
+        lc = Math.cos(la);
+        ls = Math.sin(la);
       }
       const nu = (u * co - v * si) * rx;
       const nv = (u * si + v * co) * ry;
-      return [cx + nu * c - nv * s, cy + nu * s + nv * c];
+      const wx = cx + nu * c - nv * s;
+      const wy = cy + nu * s + nv * c;
+      if (ls === 0 && lc === 1) return [wx, wy];
+      const dx = wx - px0;
+      const dy = wy - py0;
+      return [px0 + dx * lc - dy * ls, py0 + dx * ls + dy * lc];
     },
   };
 }
@@ -66,9 +87,9 @@ export default {
   src: "artwork/load-error-v3.svg",
   format: "compact",
   rung: 2,
-  rungWhy: "Rung 2 rolls the loose wheel smoothly along the floor with matched perspective rotation to touch the bare axle, gives the heavy handcart a subtle 1.6-deg shift, and rolls the wheel calmly back to rest.",
-  means: "A loose wheel rolls smoothly along the floor to meet its bare axle, nudges the cart slightly without catching, and rolls calmly back where it rests.",
-  says: "The loose wheel rolls along the floor with matched rotation to gently touch the axle; the cart gives slightly and the wheel rolls calmly back to rest.",
+  rungWhy: "Rung 2 gives the loose wheel an anticipation rock before rolling left with matched perspective rotation to kiss the bare axle, jolting the cart -5.8 deg upward while both pause in a defeated wobble hold and the wheel rolls heavily away to rest.",
+  means: "A loose wheel rocks slightly back, rolls earnestly along the floor to kiss its bare axle, jolts the heavy cart backward without catching, pauses defeated against the strut, and rolls heavily back to rest.",
+  says: "After a slight anticipation roll back, the loose wheel rolls left to kiss the bare axle; the cart recoils -5.8 deg, both pause in defeated stillness as the wheel wobbles, and it rolls heavily back to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -76,10 +97,12 @@ export default {
   reducedMotion: "The drawn cart, loose wheel and marks stay still and clear.",
   beats: [
     { at: 0, label: "Cart and loose wheel resting on the floor" },
-    { at: 420, label: "The wheel rolls smoothly left toward the bare axle" },
-    { at: 1660, label: "Gentle contact — wheel touches the axle and the cart gives 1.6 deg" },
-    { at: 2140, label: "No catch — the wheel rolls calmly back along the floor" },
-    { at: 3920, label: "Wheel and cart settled still on the floor" },
+    { at: 240, label: "Anticipation rock slightly right on the uneven floor" },
+    { at: 560, label: "Loose wheel rolls earnestly left toward the bare axle" },
+    { at: 1480, label: "Axle kiss — cart recoils -5.8 deg and axle mark pops" },
+    { at: 1680, label: "Defeated ma hold — cart and wobbling wheel pause against the bare axle without catching" },
+    { at: 2180, label: "Resigned roll home with slowing deceleration" },
+    { at: 3980, label: "Wheel and cart settled still on the floor" },
   ],
   rig: {
     basePivot: HUB,
@@ -100,25 +123,15 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    // Pure grounded floor roll (zero hop, zero squash/stretch, rotation matches horizontal travel).
+    // Pure grounded floor roll with matched perspective rotation and subtle contact wobble (zero popping shadow).
     move(ctx, "wheel", { x: travel });
-    bend(stage, ctx, "wheel", [rolling(travel, 118)]);
+    bend(stage, ctx, "wheel", [rolling(travel, 118, wheelLean)]);
 
     move(ctx, "base", { rotate: pitch });
 
-    // Outer marks stay calmly at rest; mark-axle gives one <=4u contact pulse on touch (before 65%).
+    // Outer marks stay calmly at rest; mark-axle pops cleanly on axle kiss (before 65%).
     move(ctx, "mark-axle", {
-      y: (ms) => loopBeat(ms, { at: 1640, out: 160, hold: 120, back: 440, amp: -4.0, easeOut: "soft", easeBack: "cinematic" }),
-    });
-
-    if (!stage.layers) return;
-    mountContactShadow(stage, ctx, {
-      at: [1140, 930],
-      width: 220,
-      travel,
-      lift: () => 0,
-      show: (ms) => Math.min(1, Math.abs(travel(ms)) / 35) * 0.65,
-      strokes: 2,
+      y: (ms) => loopBeat(ms, { at: 1480, out: 140, hold: 120, back: 420, amp: -5.5, easeOut: "soft", easeBack: "cinematic" }),
     });
   },
 };
