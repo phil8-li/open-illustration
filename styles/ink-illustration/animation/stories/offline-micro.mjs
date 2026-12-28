@@ -68,9 +68,9 @@ export default {
   src: "artwork/offline-micro-v2.svg",
   format: "micro-spot",
   rung: 2,
-  rungWhy: "Rung 2 gives the two grounded cans calm, staggered turns — left leans gently with a soft cord pulse, pauses in quiet stillness, then right leans gently before easing home.",
-  means: "Two grounded tin cans test a broken line in quiet turns: the left leans gently and settles, silence passes across the gap, then the right leans gently in answer before resting.",
-  says: "Grounded on the floor, the left can leans gently with a soft cord pulse, pauses in silence, then the right can leans gently and settles calmly back to rest.",
+  rungWhy: "Rung 2 stages a poignant dead-line call and response: the left can draws back and leans boldly to whip its cord across the gap before the line drops limp under gravity, dead-air silence passes, then the right can answers and both cords hold a shared defeated droop before easing home.",
+  means: "Two grounded tin cans test a snapped line in expressive turns: the left can gathers, leans boldly to cast its cord outward, and watches it drop slack under gravity; after a beat of silence, the right can leans in answer until both cords hang limp before easing quietly home.",
+  says: "Grounded on the floor, the left can draws back and leans boldly to whip its cord across the gap before it drops limp; after a dead-air pause, the right can answers into a shared gravity droop and both settle calmly home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -78,10 +78,12 @@ export default {
   reducedMotion: "The drawn cans, two cords and break ticks stay still and clear.",
   beats: [
     { at: 0, label: "Two grounded cans and a broken line at rest" },
-    { at: 260, label: "Left can leans gently and sends a soft pulse along its cord" },
-    { at: 1320, label: "Quiet pause across the open gap" },
-    { at: 1520, label: "Right can leans gently in answer with a soft cord pulse" },
-    { at: 2450, label: "Calm return to exact grounded rest" },
+    { at: 200, label: "Left can draws back to gather momentum" },
+    { at: 540, label: "Left can leans boldly right, whipping its cord across the gap" },
+    { at: 1080, label: "Cord drops slack under gravity into dead-air silence" },
+    { at: 1380, label: "Right can gathers and leans boldly left in answer" },
+    { at: 1960, label: "Shared defeated ma hold as both cords hang limp" },
+    { at: 2440, label: "Both cans and slack cords ease monotonically home" },
   ],
   rig: {
     basePivot: [724, 543],
@@ -94,40 +96,141 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    // Strict turn-taking on grounded bases (zero floor-sinking droop, >= 180 ms pause between turns).
+    // Act I: Left can draws back, leans boldly right to cast its cord, then settles while its line hangs limp.
     move(ctx, "can-left", {
-      x: flow([[0, 0], [220, 0], [660, 8], [940, 8], [1320, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [220, 0], [660, 4.6], [940, 4.4], [1320, 0], [DURATION, 0]]),
+      x: flow([
+        [0, 0],
+        [200, 0],
+        [440, -10],
+        [820, 24],
+        [1040, 14],
+        [1280, 4],
+        [1600, 0],
+        [DURATION, 0],
+      ]),
+      rotate: flow([
+        [0, 0],
+        [200, 0],
+        [440, -8],
+        [820, 14],
+        [1040, 8],
+        [1280, 2],
+        [1600, 0],
+        [DURATION, 0],
+      ]),
     });
+    // Act II: After dead-air silence (1120..1380 ms), right can gathers, leans boldly left, holds shared defeated ma, and eases home.
     move(ctx, "can-right", {
-      x: flow([[0, 0], [1500, 0], [1980, -8], [2340, -7.5], [2780, -2.5], [3080, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [1500, 0], [1980, -4.6], [2340, -4.4], [2780, -1.4], [3080, 0], [DURATION, 0]]),
+      x: flow([
+        [0, 0],
+        [1380, 0],
+        [1560, 8],
+        [1880, -26],
+        [2280, -24],
+        [2448, -19],
+        [2820, -6],
+        [3120, 0],
+        [DURATION, 0],
+      ]),
+      rotate: flow([
+        [0, 0],
+        [1380, 0],
+        [1560, 6],
+        [1880, -15],
+        [2280, -14],
+        [2448, -11],
+        [2820, -3.5],
+        [3120, 0],
+        [DURATION, 0],
+      ]),
     });
+    // Left cord whips outward on the call (staying clear of tick-left), then drops limp under gravity through shared ma.
     bend(stage, ctx, "can-left", [
       talk(
         LEFT,
         {
-          endX: flow([[0, 0], [240, 0], [680, 18], [960, 16], [1360, 0], [DURATION, 0]]),
-          endY: flow([[0, 0], [240, 0], [680, -10], [960, -8], [1360, 0], [DURATION, 0]]),
-          belly: flow([[0, 0], [240, 0], [680, -8], [960, -6], [1360, 0], [DURATION, 0]]),
+          endX: flow([
+            [0, 0],
+            [220, 0],
+            [440, -10],
+            [780, 60],
+            [1080, 10],
+            [1380, 8],
+            [2320, 4],
+            [3020, 0],
+            [DURATION, 0],
+          ]),
+          endY: flow([
+            [0, 0],
+            [220, 0],
+            [440, 14],
+            [780, -52],
+            [1080, 84],
+            [1380, 78],
+            [2320, 48],
+            [3020, 0],
+            [DURATION, 0],
+          ]),
+          belly: flow([
+            [0, 0],
+            [220, 0],
+            [440, -12],
+            [780, -22],
+            [1080, 38],
+            [1380, 34],
+            [2320, 20],
+            [3020, 0],
+            [DURATION, 0],
+          ]),
         },
-        [[460, 18]],
-        120
+        [[540, 48]],
+        110
       ),
     ]);
+    // Right cord answers outward (staying clear of tick-right and left cord), then drops slack under gravity in shared ma.
     bend(stage, ctx, "can-right", [
       talk(
         RIGHT,
         {
-          endX: flow([[0, 0], [1520, 0], [2000, -18], [2360, -16], [2960, 0], [DURATION, 0]]),
-          endY: flow([[0, 0], [1520, 0], [2000, -10], [2360, -8], [2960, 0], [DURATION, 0]]),
-          belly: flow([[0, 0], [1520, 0], [2000, 8], [2360, 6], [2960, 0], [DURATION, 0]]),
+          endX: flow([
+            [0, 0],
+            [1400, 0],
+            [1560, 10],
+            [1840, -48],
+            [2120, -12],
+            [2360, -10],
+            [2760, -3],
+            [3040, 0],
+            [DURATION, 0],
+          ]),
+          endY: flow([
+            [0, 0],
+            [1400, 0],
+            [1560, 14],
+            [1840, -54],
+            [2120, 82],
+            [2360, 76],
+            [2760, 24],
+            [3040, 0],
+            [DURATION, 0],
+          ]),
+          belly: flow([
+            [0, 0],
+            [1400, 0],
+            [1560, 12],
+            [1840, 22],
+            [2120, -38],
+            [2360, -34],
+            [2760, -10],
+            [3040, 0],
+            [DURATION, 0],
+          ]),
         },
-        [[1740, -18]],
-        140
+        [[1620, -48]],
+        120
       ),
     ]);
 
-    // Break ticks stay quietly at rest (zero sparks, zero droop, zero overshoot).
+    // Break ticks stay quietly at rest (zero sparks, zero drift, zero overshoot).
   },
 };

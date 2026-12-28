@@ -1,4 +1,5 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { loopBeat } from "../../../../animation/engine/physics.mjs";
 
 const DURATION = 4800;
 // The one cord: from the right end of the left can, down the hanging U, up to the frayed knot.
@@ -7,87 +8,89 @@ const PIVOT = [350, 430];
 // How much later the knot moves than the can. All cord drivers rest well before DURATION - LAG.
 const LAG = 180;
 
-// Left can stays grounded (zero floor-sinking droop): one gentle tilt casts the cord, then eases back.
+// Left can gathers back decisively (-9.5 deg), casts forward (+13.5 deg), then holds a slumped lean through the drooping ma.
 const turnLeft = flow([
   [0, 0],
-  [260, 0],
-  [780, -4.2],
-  [1460, 6.2],
-  [2720, 5.4],
-  [3480, 1.8],
-  [4020, 0],
+  [240, 0],
+  [740, -9.5],
+  [1420, 13.5],
+  [1980, 7.6],
+  [2780, 6.8],
+  [3264, 3.6],
+  [4100, 0],
   [DURATION, 0],
 ]);
 const slideLeft = flow([
   [0, 0],
-  [260, 0],
-  [780, -6],
-  [1460, 10],
-  [2720, 8],
-  [3480, 2.5],
-  [4020, 0],
+  [240, 0],
+  [740, -18],
+  [1420, 28],
+  [1980, 14],
+  [2780, 12],
+  [3264, 6],
+  [4100, 0],
   [DURATION, 0],
 ]);
 
-// Smooth, natural cord cast: extends toward the eyelet, falls just short, and hangs quietly under gravity.
+// Inextensible string cast & smooth gravity droop: whips taut near the eyelet (clearing marks above), falls short, and drops gracefully under gravity.
 const swing = flow([
   [0, 0],
-  [300, 0],
-  [820, 4.5],
-  [1460, -4.5],
-  [2080, 3.5],
-  [2760, 2.5],
-  [3520, 0.8],
-  [3980, 0],
+  [260, 0],
+  [760, 6],
+  [1420, -6],
+  [1980, 6],
+  [2780, 5.4],
+  [3480, 2.0],
+  [4000, 0],
   [DURATION, 0],
 ]);
 const endX = flow([
   [0, 0],
-  [300, 0],
-  [820, -14],
-  [1520, 44],
-  [2120, 14],
-  [2780, 10],
-  [3540, 3],
-  [3980, 0],
+  [260, 0],
+  [760, -24],
+  [1420, 66],
+  [1980, -14],
+  [2780, -12],
+  [3480, -4],
+  [4000, 0],
   [DURATION, 0],
 ]);
 const endY = flow([
   [0, 0],
-  [300, 0],
-  [820, 10],
-  [1520, 14],
-  [2160, 46],
-  [2780, 42],
-  [3540, 12],
-  [3980, 0],
+  [260, 0],
+  [760, 18],
+  [1420, -72],
+  [1980, 112],
+  [2780, 106],
+  [3480, 34],
+  [4000, 0],
   [DURATION, 0],
 ]);
 const belly = flow([
   [0, 0],
-  [820, -10],
-  [1520, 12],
-  [2160, 8],
-  [2780, 6],
-  [3540, 2],
-  [3980, 0],
+  [760, -16],
+  [1420, 26],
+  [1980, -4],
+  [2780, -3],
+  [3480, -1],
+  [4000, 0],
   [DURATION, 0],
 ]);
 const sag = flow([
   [0, 0],
-  [820, 8],
-  [1520, -8],
-  [2160, 24],
-  [2780, 22],
-  [3540, 6],
-  [3980, 0],
+  [760, 14],
+  [1420, -34],
+  [1980, 36],
+  [2780, 32],
+  [3480, 10],
+  [4000, 0],
   [DURATION, 0],
 ]);
 const taut = flow([
   [0, 0],
-  [1120, 0],
-  [1520, 0.34],
-  [2060, 0],
+  [1020, 0],
+  [1420, 0.62],
+  [1920, 0],
   [DURATION, 0],
 ]);
 
@@ -153,9 +156,9 @@ export default {
   src: "artwork/offline-v2.svg",
   format: "compact",
   rung: 2,
-  rungWhy: "Rung 2 tilts the grounded left can gently to cast the cord just short of the eyelet so it hangs under gravity, while the right can waits and leans 2.6 deg before both ease home.",
-  means: "Grounded on the table, the left tin can tilts gently to cast its cord toward the eyelet; the knot falls just short and hangs naturally while the right can pauses, leans subtly in response, and both settle back.",
-  says: "A small grounded tilt from the left can casts the cord just short where it hangs under gravity; the right can waits, leans slightly in response, and both ease calmly home.",
+  rungWhy: "Rung 2 gathers and casts the grounded left can boldly forward to whip the inextensible cord near the eyelet before falling short into a heavy gravity droop, while the right can leans sadly across the gap in shared ma before both settle home.",
+  means: "Grounded on the table, the left tin can gathers back and casts forward to whip its loose cord close to the eyelet; falling short, the frayed knot drops heavily under gravity as the right can leans sadly across the empty gap before both ease home.",
+  says: "The left can gathers back and casts forward, whipping the cord close to the eyelet before it falls short and drops heavily under gravity; the right can leans sadly across the gap in shared ma before both settle home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -163,11 +166,11 @@ export default {
   reducedMotion: "The drawn cans, loose cord, eyelet and marks stay still and clear.",
   beats: [
     { at: 0, label: "Two grounded cans, a loose cord, and an empty eyelet" },
-    { at: 780, label: "Left can gathers slightly on its base" },
-    { at: 1480, label: "A gentle tilt casts the cord toward the eyelet" },
-    { at: 2120, label: "The knot falls just short and hangs naturally" },
-    { at: 2560, label: "After a quiet beat, the right can leans 2.6 deg in response" },
-    { at: 3980, label: "Both cans and the hanging cord settle calmly to rest" },
+    { at: 260, label: "Left can draws back to gather momentum" },
+    { at: 760, label: "Bold forward cast whips the cord taut toward the eyelet" },
+    { at: 1520, label: "Shortfall — the knot misses and drops heavily under gravity" },
+    { at: 1980, label: "Shared drooping ma as the right can leans sadly across the gap" },
+    { at: 2820, label: "Both cans and the hanging cord ease monotonically home" },
   ],
   rig: {
     basePivot: [724, 543],
@@ -181,13 +184,32 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
     move(ctx, "can-left", { x: slideLeft, rotate: turnLeft });
-    // Right can waits calmly while the cord is cast, then leans 2.6 deg grounded on its base.
+    // Right can wakes after the shortfall and leans sadly inward (-9 deg) peering across the empty gap.
     move(ctx, "can-right", {
-      x: flow([[0, 0], [1860, 0], [2540, -5], [2980, -4.5], [3620, -1.5], [4120, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [1860, 0], [2540, -2.6], [2980, -2.4], [3620, -0.7], [4120, 0], [DURATION, 0]]),
+      x: flow([
+        [0, 0],
+        [1760, 0],
+        [2360, -20],
+        [2820, -19],
+        [3264, -9],
+        [4120, 0],
+        [DURATION, 0],
+      ]),
+      rotate: flow([
+        [0, 0],
+        [1760, 0],
+        [2360, -9.0],
+        [2820, -8.5],
+        [3264, -4.0],
+        [4120, 0],
+        [DURATION, 0],
+      ]),
     });
     bend(stage, ctx, "can-left", [{ prepare: cord(LINE), move: thrown }]);
 
-    // Marks stay quietly at rest (zero sparks, zero smear, zero floor-sinking droop).
+    // Single subtle 4u outward tremor on the break marks right on the cast peak (finished cleanly by 2000 ms).
+    const tremor = (ms) => loopBeat(ms, { at: 1400, out: 140, hold: 80, back: 360, amp: 1, easeOut: "soft", easeBack: "cinematic" });
+    move(ctx, "mark-small", { x: (ms) => -1.5 * tremor(ms), y: (ms) => -3.7 * tremor(ms) });
+    move(ctx, "mark-tall", { x: (ms) => 1.5 * tremor(ms), y: (ms) => -3.7 * tremor(ms) });
   },
 };

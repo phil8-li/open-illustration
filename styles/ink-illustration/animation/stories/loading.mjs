@@ -1,5 +1,6 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
+import { inkStroke, particles } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01 } from "../../../../animation/engine/physics.mjs";
 
 const DURATION = 4400;
 // The pivot of the timer and the two rims that it rocks on.
@@ -7,18 +8,18 @@ const PIVOT = [745, 945];
 const LEFT_HEEL = [528, 952];
 const RIGHT_HEEL = [952, 930];
 
-// Subtle 3.5-deg tilt toward upright on its grounded rim, then one calm monotonic settle home.
+// Grounded rim-pivot +9.8-deg tilt straight to upright, steady flowing ma hold, then calm monotonic settle home.
 const angle = flow([
   [0, 0],
   [260, 0],
-  [1040, 3.6],
-  [2180, 3.4],
-  [3080, 1.4],
-  [3760, 0],
+  [1080, 9.8],
+  [2480, 9.5],
+  [2992, 4.2],
+  [3780, 0],
   [DURATION, 0],
 ]);
 
-/** Where the point `p` of the timer is when it turns gently on its grounded rim (zero hop). */
+/** Where the point `p` of the timer is when it turns cleanly on its grounded rim (zero hop). */
 function world([x, y], ms) {
   const deg = angle(ms);
   const [cx, cy] = deg < 0 ? LEFT_HEEL : RIGHT_HEEL;
@@ -35,9 +36,9 @@ export default {
   src: "artwork/loading-v2.svg",
   format: "compact",
   rung: 2,
-  rungWhy: "Rung 2 tilts the grounded hourglass gently on its rim to free one steady sand stream into a smoothly rising mound, using opacity rather than scaling on the falling grains.",
-  means: "An hourglass tilts subtly toward upright, freeing a calm stream of sand that gathers smoothly onto the lower mound before settling back to rest.",
-  says: "A gentle tilt frees one steady stream of sand into a smoothly rising mound before the hourglass settles calmly back to rest.",
+  rungWhy: "Rung 2 pivots the grounded hourglass +9.8 deg upright on its right rim and holds steady while a crisp ink trickle drains the upper sand visibly onto a rising, gravity-leveled lower mound before settling calmly home.",
+  means: "An hourglass rights itself upright on its grounded rim and holds steady as upper sand visibly drains in a crisp trickle onto the rising lower mound before settling calmly back to rest.",
+  says: "Grounded on its rim, the hourglass rights itself upright and holds steady while a crisp ink trickle drains the upper sand onto the rising lower mound before settling calmly home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -45,10 +46,10 @@ export default {
   reducedMotion: "The drawn timer, sand, two drops and ticks stay still and clear.",
   beats: [
     { at: 0, label: "Hourglass grounded at rest with sand poised in the neck" },
-    { at: 320, label: "A gentle tilt toward upright frees the flow" },
-    { at: 1180, label: "One steady stream of sand falls through the neck" },
-    { at: 2150, label: "The lower mound rises smoothly beneath the pour" },
-    { at: 2950, label: "The flow eases and the hourglass settles calmly back to rest" },
+    { at: 260, label: "Pivots +9.8 deg upright on its grounded right rim" },
+    { at: 1120, label: "Steady upright ma hold as a crisp trickle drains upper sand onto the mound" },
+    { at: 2480, label: "Trickle finishes and the hourglass settles monotonically home" },
+    { at: 3780, label: "Timer and sand settled quietly at rest" },
   ],
   rig: {
     basePivot: PIVOT,
@@ -106,7 +107,7 @@ export default {
       [1980, -96],
       [2660, 44],
       [2800, -26],
-      [3000, -24],
+      [2992, -24],
       [3720, 0],
       [DURATION, 0],
     ]);
@@ -128,19 +129,19 @@ export default {
     ]);
     move(ctx, "bead", { y: beadY, opacity: beadOpacity });
 
-    // Sand levels smoothly with the subtle tilt; upper sand drains slightly as the lower mound rises once.
-    const level = (ms) => Math.tan((angle(Math.max(0, ms - 120)) * Math.PI) / 180);
-    const dip = flow([[0, 0], [1040, 0], [1980, 16], [2620, 14], [3740, 0], [DURATION, 0]]);
+    // Mass-conserving sand flow: both surfaces level horizontally under gravity as upper sand visibly depletes and lower mound rises.
+    const level = (ms) => 1.35 * Math.tan((angle(Math.max(0, ms - 100)) * Math.PI) / 180);
+    const dip = flow([[0, 0], [1040, 0], [2240, 44], [2640, 40], [3760, 0], [DURATION, 0]]);
     bend(stage, ctx, "sand-top", [
-      { amount: level, shape: (x, y) => [0, -(x - 690) * Math.max(0, 1 - Math.max(0, y - 392) / 90)] },
-      { amount: dip, shape: (x, y) => [0, y < 420 ? Math.exp(-(((x - 710) / 62) ** 2)) : 0] },
+      { amount: level, shape: (x, y) => [0, -(x - 690) * clamp01((515 - y) / 90)] },
+      { amount: dip, shape: (x, y) => [0, clamp01((515 - y) / 70) * (0.45 + 0.55 * Math.exp(-(((x - 700) / 85) ** 2)))] },
     ]);
 
-    const crest = flow([[0, 0], [1160, 0], [2180, -18], [2680, -16], [3760, 0], [DURATION, 0]]);
-    const spread = flow([[0, 0], [1240, 0], [2240, 9], [2720, 8], [3760, 0], [DURATION, 0]]);
-    const height = (y) => Math.max(0, Math.min(1, (838 - y) / 100));
+    const crest = flow([[0, 0], [1160, 0], [2340, -42], [2680, -38], [3760, 0], [DURATION, 0]]);
+    const spread = flow([[0, 0], [1200, 0], [2360, 18], [2720, 16], [3760, 0], [DURATION, 0]]);
+    const height = (y) => clamp01((838 - y) / 100);
     bend(stage, ctx, "mound", [
-      { amount: level, shape: (x, y) => [0, -(x - 751) * 0.5 * height(y)] },
+      { amount: level, shape: (x, y) => [0, -(x - 751) * 0.62 * height(y)] },
       { amount: crest, shape: (x, y) => [0, Math.exp(-(((x - 748) / 68) ** 2)) * height(y)] },
       { amount: spread, shape: (x, y) => [Math.max(-1, Math.min(1, (x - 751) / 100)) * height(y), 0] },
     ]);
@@ -148,25 +149,27 @@ export default {
     // Accent ticks remain calmly at rest.
 
     if (!stage.layers) return;
-    mountContactShadow(stage, ctx, {
-      at: [752, 995],
-      width: 390,
-      travel: (ms) => angle(ms) * 6,
-      lift: () => 0,
-      show: (ms) => Math.min(1, angle(ms) / 2) * 0.58,
-      strokes: 2,
+    // Crisp fude-weight vertical trickle + sand grains mounted inside the glass (zero popping shadow).
+    const inside = stage.frames?.get?.("timer")?.inner;
+    if (!inside) return;
+    const trickle = inkStroke(stage, ctx, {
+      points: [[720, 545], [734, 636], [748, 726]],
+      widths: [3, 9, 9, 3],
+      at: 1120,
+      dur: 460,
+      hold: 780,
+      fadeDur: 380,
     });
-    // One steady sand stream inside the glass (sand preset only, no floor dust or smear).
-    const inside = stage.frames.get("timer").inner;
+    inside.append(...trickle);
     [1160, 1500, 1840, 2180].forEach((birth, i) =>
       inside.append(
         ...particles(stage, ctx, {
           preset: "sand",
-          origin: [724, 568],
+          origin: [722, 560],
           spread: [10, 12],
           gravity: 1650,
-          wind: -110,
-          count: 8,
+          wind: 180,
+          count: 10,
           birth,
           life: 440,
           seed: 2 + i,
