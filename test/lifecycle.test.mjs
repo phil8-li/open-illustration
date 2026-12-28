@@ -1290,127 +1290,65 @@ test("multi-host slot tracks hover state across ALL bound hosts in player.mjs an
   }
 });
 
-test("site/app.js LazyIllustrationPlayer.playSlot guards destroyed, hidden, and offscreen slots BEFORE hydrating or fetching", async () => {
+test("site/app.js plays with the shipped lazy player, which guards destroyed, hidden, offscreen and disconnected slots BEFORE loading a story", async () => {
   const env = createMockBrowserEnv({ reducedMotion: false });
   try {
     env.installMinimalInkFetch();
     const appSource = await readFile(new URL("../site/app.js", import.meta.url), "utf8");
-    const match = appSource.match(/class LazyIllustrationPlayer extends IllustrationMotionPlayer \{[\s\S]*?\n\}/);
-    assert.ok(match, "site/app.js must define LazyIllustrationPlayer");
+    assert.match(appSource, /import\("\.\.\/animation\/lazy\.mjs"\)/, "site/app.js must load the player of the package");
+    assert.doesNotMatch(appSource, /extends IllustrationMotionPlayer|extends LazyIllustrationPlayer/, "site/app.js must not have a player of its own");
 
-    let manifestFetches = 0;
-    let storyFetches = 0;
-    const loadedStories = new Map();
+    const { createLazyIllustrationPlayer } = await import("../animation/lazy.mjs");
     const story = makeTestStory("ink/site-guard", { holds: true, duration: 500 });
-
-    const SiteLazyPlayer = new Function(
-      "IllustrationMotionPlayer",
-      "prefersReducedMotion",
-      "loadedStories",
-      "manifestLoaded",
-      "ensureManifestLoaded",
-      "ensureStoryLoaded",
-      `return (${match[0]});`
-    )(
-      IllustrationMotionPlayer,
-      prefersReducedMotion,
-      loadedStories,
-      false,
-      async () => {
-        manifestFetches += 1;
-        return true;
-      },
-      async () => {
-        storyFetches += 1;
-        loadedStories.set(story.key, story);
-        return story;
-      }
-    );
-
-    const player = new SiteLazyPlayer({ [story.key]: { key: story.key, lazyStub: true } }, { baseUrl: "." });
-    const { host, slot } = env.createTile(story.key);
-    let hydrateCalls = 0;
-    slot._oiHydrate = async () => {
-      hydrateCalls += 1;
-      return true;
+    let storyLoads = 0;
+    let answer = async () => story;
+    const storyLoader = () => {
+      storyLoads += 1;
+      return answer();
     };
+    const player = createLazyIllustrationPlayer({ baseUrl: ".", storyLoader });
+    const { host, slot } = env.createTile(story.key);
     player.bindHost(host, slot, story.key);
 
-    // 1. Offscreen slot: must abort BEFORE hydrate, manifest, or story fetches
+    // 1. Offscreen slot
     env.triggerIntersection(slot, false);
     assert.equal(await player.playSlot(slot), null);
-    assert.deepEqual(
-      { hydrateCalls, manifestFetches, storyFetches },
-      { hydrateCalls: 0, manifestFetches: 0, storyFetches: 0 },
-      "offscreen slot must not hydrate or fetch manifest/story"
-    );
+    assert.equal(storyLoads, 0, "offscreen slot must not load a story");
 
-    // 2. Hidden document: must abort BEFORE hydrate, manifest, or story fetches
+    // 2. Hidden document
     env.triggerIntersection(slot, true);
     env.document.dispatchVisibilityChange(true);
     assert.equal(await player.playSlot(slot), null);
-    assert.deepEqual(
-      { hydrateCalls, manifestFetches, storyFetches },
-      { hydrateCalls: 0, manifestFetches: 0, storyFetches: 0 },
-      "hidden document must not hydrate or fetch manifest/story"
-    );
+    assert.equal(storyLoads, 0, "hidden document must not load a story");
     env.document.dispatchVisibilityChange(false);
 
-    // 3. Disconnected slot: must abort BEFORE hydrate/fetch
+    // 3. Disconnected slot
     host.isConnected = false;
     assert.equal(await player.playSlot(slot), null);
-    assert.deepEqual(
-      { hydrateCalls, manifestFetches, storyFetches },
-      { hydrateCalls: 0, manifestFetches: 0, storyFetches: 0 },
-      "disconnected slot must not hydrate or fetch"
-    );
+    assert.equal(storyLoads, 0, "disconnected slot must not load a story");
     host.isConnected = true;
 
-    // 4. Destroyed player: must abort BEFORE hydrate/fetch
-    const destroyedPlayer = new SiteLazyPlayer({ [story.key]: { key: story.key, lazyStub: true } }, { baseUrl: "." });
+    // 4. Destroyed player
+    const destroyedPlayer = createLazyIllustrationPlayer({ baseUrl: ".", storyLoader });
     const t2 = env.createTile(story.key);
-    t2.slot._oiHydrate = async () => {
-      hydrateCalls += 1;
-      return true;
-    };
     destroyedPlayer.bindHost(t2.host, t2.slot, story.key);
     destroyedPlayer.destroy();
     assert.equal(await destroyedPlayer.playSlot(t2.slot), null);
-    assert.deepEqual(
-      { hydrateCalls, manifestFetches, storyFetches },
-      { hydrateCalls: 0, manifestFetches: 0, storyFetches: 0 },
-      "destroyed player must not hydrate or fetch"
-    );
+    assert.equal(storyLoads, 0, "destroyed player must not load a story");
 
-    // 5. Slot goes offscreen MID-hydrate -> must NOT fetch manifest or story after hydrate resolves
-    let resolveHydrate;
-    slot._oiHydrate = () =>
-      new Promise((resolve) => {
-        hydrateCalls += 1;
-        resolveHydrate = resolve;
-      });
+    // 5. The slot goes offscreen while the story loads: nothing may play
+    let resolveStory;
+    answer = () => new Promise((resolve) => (resolveStory = resolve));
     const midPlay = player.playSlot(slot);
     await flushMicrotasks();
-    assert.equal(hydrateCalls, 1);
+    assert.equal(storyLoads, 1);
     env.triggerIntersection(slot, false);
-    resolveHydrate(true);
-    assert.equal(await midPlay, null);
-    assert.deepEqual(
-      { manifestFetches, storyFetches },
-      { manifestFetches: 0, storyFetches: 0 },
-      "scrolling offscreen during hydrate must prevent subsequent manifest/story fetches"
-    );
+    resolveStory(story);
+    assert.equal(await midPlay, null, "scrolling offscreen during the load must prevent the play");
 
-    // 6. Visible & connected slot succeeds cleanly
+    // 6. A visible and connected slot plays
     env.triggerIntersection(slot, true);
-    slot._oiHydrate = async () => {
-      hydrateCalls += 1;
-      return true;
-    };
-    const okRun = await player.playSlot(slot);
-    assert.ok(okRun, "visible connected slot must play cleanly");
-    assert.equal(manifestFetches, 1);
-    assert.equal(storyFetches, 1);
+    assert.ok(await player.playSlot(slot), "visible connected slot must play cleanly");
 
     player.destroy();
   } finally {

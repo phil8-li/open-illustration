@@ -10,8 +10,8 @@
  * 3. WebP -> PNG <picture> fallback and broken-image onerror zero-CLS fallback.
  * 4. Static email HTML fallback rendered with JavaScript disabled at 320px and 600px viewports.
  * 5. Animation attachIllustrationAnimation mount/play/detach zero-leak cycles in real Chromium.
- * 6. Live specimen sheet (index.html + site/app.js) lazy loading, CLS, dark/light, mobile/landscape,
- *    real hover/leave restoration, and reduced-motion silence.
+ * 6. The website (index.html + site/app.js): no engine before it is asked for, CLS, the hero turn, the demo choice,
+ *    black and paper, mobile/landscape, and reduced-motion silence.
  * 7. The playback stage over the host's picture, in eleven slot layouts and four kinds of picture: nothing moves, the
  *    drawing keeps its place and colour, the accessible name stays, and the host can change the picture at any time.
  * 8. Only by name: attach, play and detach 2,000 times (or --cycles <n>). No node or listener stays, and the heap levels off.
@@ -1482,103 +1482,55 @@ async function runEmailSuite(cdp, origin) {
 }
 
 async function runLiveSiteSuite(cdp, origin) {
-  // 1. Desktop 1440x900 live landing page: initial no-prefetch, CLS, scroll, dark toggle, rotations
+  // 1. Desktop 1440x900: nothing of the animation loads before it is asked for, and every control does what it says.
   const page = await openPage(cdp, { width: 1440, height: 900, dpr: 2 });
+  const text = (selector) => page.evaluate(`document.querySelector(${JSON.stringify(selector)}).textContent`);
   try {
     await page.goto(`${origin}/`);
-    for (let i = 0; i < 40; i++) {
-      if (await page.evaluate(`window.__oiReady === true`)) break;
-      await sleep(50);
-    }
+    const ready = await untilTrue(page, `window.__oiReady === true && !document.querySelector("#demo-copy").disabled`);
     await sleep(300);
 
-    const initial = await page.evaluate(`(() => {
-      const readyCards = document.querySelectorAll('.card .fx-slot[data-slot-state="ready"]').length;
-      const pendingCards = document.querySelectorAll('.card .fx-slot[data-slot-state="pending"]').length;
-      const totalCards = document.querySelectorAll('.card').length;
-      return {
-        oiReady: window.__oiReady === true,
-        totalCards,
-        readyCards,
-        pendingCards,
-        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      };
-    })()`);
-
+    const initial = await page.evaluate(`({
+      scenes: document.querySelectorAll("#demo-index button[data-value]").length,
+      chosen: document.querySelector('#demo-index [aria-pressed="true"]').dataset.value,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    })`);
     const initialPaths = page.network.requests.map((r) => r.pathname);
-    const initialManifestRequests = initialPaths.filter((p) => p.includes("manifest.json")).length;
-    const initialStoryRequests = initialPaths.filter((p) => p.includes("/animation/stories/")).length;
+    const initialEngineRequests = initialPaths.filter((p) => p.startsWith("/animation/") || p.includes("/animation/stories/")).length;
 
-    // Click hero plate to verify live animation plays and restores cleanly
-    await page.evaluate(`document.querySelector('.hero-plate[data-hero-story-key="ink/welcome"]').click()`);
-    // The rig, the story and its files load on this first play, so a busy machine needs more than a moment.
-    let heroActive = false;
-    for (let i = 0; i < 100 && !heroActive; i++) {
-      await sleep(50);
-      heroActive = await page.evaluate(
-        `Boolean(document.querySelector('.hero-plate[data-hero-story-key="ink/welcome"] [data-fx-active="true"]'))`
-      );
-    }
+    // The hero plays one turn of its story and comes to rest by itself.
+    await page.evaluate(`document.querySelector("#hero-run").click()`);
+    const heroPlays = await untilTrue(page, `document.querySelector('#hero-slot [data-fx-active="true"]')`);
+    const heroRests = await untilTrue(page, `!document.querySelector('#hero-slot [data-fx-active="true"]') && /finished/.test(document.querySelector("#hero-status").textContent)`, 12000);
 
-    // Toggle dark theme and back
-    await page.evaluate(`document.querySelector('#theme-toggle').click()`);
-    await sleep(200);
-    const darkThemeAttr = await page.evaluate(`document.documentElement.dataset.theme`);
-    await page.evaluate(`document.querySelector('#theme-toggle').click()`);
-    await sleep(200);
-
-    // Scroll to gallery to hydrate cards on demand
-    await page.evaluate(`document.querySelector('#browse').scrollIntoView()`);
-    let hydratedAfterScroll = 0;
-    for (let i = 0; i < 100 && hydratedAfterScroll <= initial.readyCards; i++) {
-      await sleep(50);
-      hydratedAfterScroll = await page.evaluate(
-        `document.querySelectorAll('.card .fx-slot[data-slot-state="ready"]').length`
-      );
-    }
-
-    // A real click on the artwork of a card plays it and leaves the inspector closed; a click on the title opens it.
-    const input = inputOf(cdp, page);
-    const card = `document.querySelector('.card[data-story-key="ink/add-note-micro"]')`;
-    const until = async (expression) => {
-      for (let i = 0; i < 100; i++) {
-        if (await page.evaluate(`Boolean(${expression})`)) return true;
-        await sleep(50);
-      }
-      return false;
+    // One choice changes the preview, the copied source and the last frame.
+    await page.evaluate(`document.querySelector("#demo").scrollIntoView({ behavior: "instant" })`);
+    await page.evaluate(`document.querySelector('#demo-index [data-value="chats"]').click()`);
+    const chosen = await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "chats"`);
+    const source = fs.readFileSync(path.join(ROOT, "styles/ink-illustration/variants/svg/chats-v3.svg"), "utf8");
+    const choice = {
+      chosen,
+      preview: await page.evaluate(`document.querySelector("#demo-slot use").getAttribute("href").includes("chats-v3.svg")`),
+      source: (await text("#scene-source")) === source,
     };
-    const clickOn = async (node) => {
-      const at = await page.evaluate(`(() => {
-        const { left, top, width, height } = ${node}.getBoundingClientRect();
-        return [left + width / 2, top + height / 2];
-      })()`);
-      await input.click(...at);
-    };
-    await page.evaluate(`${card}.scrollIntoView({ block: "center", behavior: "instant" })`);
-    await until(`${card}.querySelector('.fx-slot').dataset.slotState === "ready"`);
-    await sleep(200);
-    await clickOn(`${card}.querySelector(".fx-slot")`);
-    const pinned = await until(`${card}.querySelector(".fx-slot").dataset.fxClickPinned`);
-    const cardClick = {
-      plays: (await until(`${card}.querySelector('[data-fx-active="true"]')`)) && pinned,
-      inspectorStaysClosed: await page.evaluate(`document.querySelector("#story-inspector").hidden`),
-    };
-    await clickOn(`${card}.querySelector(".fx-slot")`);
-    cardClick.stops = await until(`!${card}.querySelector('[data-fx-active="true"]')`);
-    await clickOn(`${card}.querySelector(".card-title-btn")`);
-    cardClick.titleOpensInspector = await until(`!document.querySelector("#story-inspector").hidden`);
+    await page.evaluate(`document.querySelector("#demo-play").click()`);
+    choice.plays = await untilTrue(page, `document.querySelector('#demo-slot [data-fx-active="true"]')?.dataset.rigStory === "chats"`);
+    await page.evaluate(`document.querySelector('#demo-index [data-value="welcome"]').click()`);
+    choice.nextStopsIt = await untilTrue(page, `!document.querySelector('#demo-slot [data-fx-active="true"]') && document.querySelector("#last-art").dataset.scene === "welcome"`);
+    const colorOf = () => page.evaluate(`getComputedStyle(document.querySelector("#demo-slot svg")).color`);
+    const onBlack = await colorOf();
+    await page.evaluate(`document.querySelector('.ground [data-ground="paper"]').click()`);
+    await sleep(400);
+    choice.inkFollowsGround = onBlack !== (await colorOf());
 
     // Rotate to 390x844 mobile portrait and 844x390 landscape
+    const wide = `document.documentElement.scrollWidth > document.documentElement.clientWidth`;
     await page.setViewport({ width: 390, height: 844, dpr: 2, mobile: true });
     await sleep(200);
-    const mobileOverflow = await page.evaluate(
-      `document.documentElement.scrollWidth > document.documentElement.clientWidth`
-    );
+    const mobileOverflow = await page.evaluate(wide);
     await page.setViewport({ width: 844, height: 390, dpr: 2, mobile: true });
     await sleep(200);
-    const landscapeOverflow = await page.evaluate(
-      `document.documentElement.scrollWidth > document.documentElement.clientWidth`
-    );
+    const landscapeOverflow = await page.evaluate(wide);
 
     const cls = await page.evaluate(`window.__oiCls`);
 
@@ -1589,16 +1541,12 @@ async function runLiveSiteSuite(cdp, origin) {
     try {
       await rmPage.setMedia([{ name: "prefers-reduced-motion", value: "reduce" }]);
       await rmPage.goto(`${origin}/`);
-      for (let i = 0; i < 40; i++) {
-        if (await rmPage.evaluate(`window.__oiReady === true`)) break;
-        await sleep(50);
-      }
-      await rmPage.evaluate(`document.querySelector('.hero-plate[data-hero-story-key="ink/welcome"]').click()`);
+      await untilTrue(rmPage, `window.__oiReady === true`);
+      await rmPage.evaluate(`document.querySelector("#hero-run").click()`);
       await sleep(250);
-      const active = await rmPage.evaluate(
-        `Boolean(document.querySelector('.hero-plate[data-hero-story-key="ink/welcome"] [data-fx-active="true"]'))`
+      rmSilent = await rmPage.evaluate(
+        `!document.querySelector("[data-fx-active]") && /Reduced motion/.test(document.querySelector("#hero-status").textContent)`
       );
-      rmSilent = !active;
       rmStoryRequests = rmPage.network.requests.filter((r) => r.pathname.includes("/animation/stories/")).length;
     } finally {
       await rmPage.close();
@@ -1606,16 +1554,14 @@ async function runLiveSiteSuite(cdp, origin) {
 
     return {
       pass:
-        initial.oiReady &&
-        initial.totalCards === SCENE_COUNT &&
-        initial.pendingCards > 0 &&
+        ready &&
+        initial.scenes === SCENE_COUNT &&
+        initial.chosen === "welcome" &&
         !initial.overflow &&
-        initialManifestRequests === 0 &&
-        initialStoryRequests === 0 &&
-        heroActive &&
-        darkThemeAttr === "dark" &&
-        hydratedAfterScroll > initial.readyCards &&
-        Object.values(cardClick).every(Boolean) &&
+        initialEngineRequests === 0 &&
+        heroPlays &&
+        heroRests &&
+        Object.values(choice).every(Boolean) &&
         !mobileOverflow &&
         !landscapeOverflow &&
         rmSilent &&
@@ -1624,13 +1570,12 @@ async function runLiveSiteSuite(cdp, origin) {
         page.network.failed.length === 0 &&
         page.network.consoleErrors.length === 0 &&
         page.network.pageErrors.length === 0,
+      ready,
       initial,
-      initialManifestRequests,
-      initialStoryRequests,
-      heroActive,
-      darkThemeAttr,
-      hydratedAfterScroll,
-      cardClick,
+      initialEngineRequests,
+      heroPlays,
+      heroRests,
+      choice,
       mobileOverflow,
       landscapeOverflow,
       rmSilent,
@@ -2359,198 +2304,57 @@ async function checkServedPage(cdp, origin) {
   return { pass, adopted, withoutScript };
 }
 
-/** The website with files that are late, missing or wrong. */
+/** The website with files that are late, missing or wrong. The old drawing stays, and the same choice tries again. */
 async function checkSiteFailures(cdp, origin, server) {
   const failures = [];
   const expect = (ok, text) => ok || failures.push(text);
   const page = await openPage(cdp, { width: 1440, height: 900 });
   const { evaluate } = page;
-  const input = inputOf(cdp, page);
   const files = JSON.parse(fs.readFileSync(path.join(ROOT, "styles/ink-illustration/catalog.json"), "utf8"));
-  const urls = (name) => ["variants/svg/", "artwork/"].map((folder) => `/styles/ink-illustration/${folder}${path.basename(files[name].src)}`);
-  const breakScene = (name, answer) => urls(name).forEach((url) => server.rules.set(url, { answer }));
-  const asked = (name) => page.network.requests.filter((r) => urls(name).includes(r.pathname)).length;
-  const names = Object.keys(files);
-  const [first, second, third] = names.filter((name) => !/micro|canvas/.test(name));
-  const slot = (name) => `document.querySelector('[data-fx-slot="ink/${name}"]')`;
-  const state = (name) => `${slot(name)}.dataset.slotState`;
-  const retry = (name) => `${slot(name)}.querySelector(".slot-retry-btn")`;
-  const show = async (name) => {
-    await evaluate(`${slot(name)}.scrollIntoView({ block: "center", behavior: "instant" })`);
-    await evaluate(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))`);
-  };
-  const middle = (target) => evaluate(`(() => { const r = ${target}.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
-  const spoken = async () => evaluate(`window.__spoken.splice(0)`);
-  try {
-    await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }, page.sessionId);
-    await cdp.send(
-      "Page.addScriptToEvaluateOnNewDocument",
-      {
-        source: `window.__spoken = [];
-          document.addEventListener("DOMContentLoaded", () => {
-            new MutationObserver((records) => {
-              const regions = new Set();
-              for (const { target, type } of records) {
-                const region = (target.closest ? target : target.parentNode)?.closest("[role=status], [role=alert], [aria-live]");
-                if (region && !region.hidden) regions.add(region);
-              }
-              for (const region of regions) if (region.textContent.trim()) window.__spoken.push((region.id || region.className) + ": " + region.textContent.trim().replace(/\\s+/g, " "));
-            }).observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
-          });`,
-      },
-      page.sessionId
-    );
-    // Every drawing is missing. That is the case in which each slot used to speak for itself.
-    for (const name of names) breakScene(name, "404");
-    await page.goto(`${origin}/`);
-    expect(await untilTrue(page, "window.__oiReady"), "the website did not start");
-    await spoken();
-    await show(first);
-    expect(await untilTrue(page, `${state(first)} === "error" && ${state(second)} === "error"`), "the missing files give no error");
-    await evaluate(`document.querySelector("#footer").scrollIntoView({ behavior: "instant" })`);
-    expect(await untilTrue(page, `document.querySelector("#footer-specimen-slot").dataset.slotState === "error"`), "the footer gives no error");
-    await sleep(200);
-    const flood = await spoken();
-    expect(flood.length === 0, `failed drawings were announced one by one: ${flood}`);
-    const errors = await evaluate(`(() => {
-      const slots = [...document.querySelectorAll('[data-slot-state="error"]')];
-      return {
-        count: slots.length,
-        regions: slots.filter((slot) => slot.querySelector("[role=status], [role=alert], [aria-live]")).length,
-        nested: document.querySelectorAll("button button").length,
-        silent: slots.filter((slot) => !slot.closest("button") && !slot.querySelector(".slot-retry-btn")).length,
-        footer: document.querySelector("#footer-specimen-btn").getAttribute("aria-label"),
-      };
+  const url = (name) => `/styles/ink-illustration/variants/svg/${path.basename(files[name].src)}`;
+  const choose = (name) => evaluate(`document.querySelector('#demo-index [data-value="${name}"]').click()`);
+  const says = (pattern) => untilTrue(page, `${pattern}.test(document.querySelector("#demo-status").textContent)`);
+  const shows = (name) =>
+    evaluate(`(() => {
+      const file = ${JSON.stringify(path.basename(files[name].src))};
+      return document.querySelector("#demo-slot use").getAttribute("href").includes(file)
+        && document.querySelector("#last-art .ink use").getAttribute("href").includes(file)
+        && document.querySelector('#demo-index [aria-pressed="true"]').dataset.value === ${JSON.stringify(name)};
     })()`);
-    expect(errors.count > 5 && !errors.regions && !errors.nested && !errors.silent && /retry/i.test(errors.footer), `errors on the page: ${JSON.stringify(errors)}`);
+  try {
+    await page.goto(`${origin}/`);
+    expect(await untilTrue(page, `window.__oiReady && !document.querySelector("#demo-copy").disabled`), "the website did not start");
 
-    // Every Retry can be pressed.
-    let pressable = 0;
-    const failed = await evaluate(`[...document.querySelectorAll(".slot-retry-btn")].length`);
-    for (let i = 0; i < failed; i++) {
-      pressable += await evaluate(`(async () => {
-        const button = document.querySelectorAll(".slot-retry-btn")[${i}];
-        button.scrollIntoView({ block: "center", behavior: "instant" });
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        const r = button.getBoundingClientRect();
-        return Number(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === button);
-      })()`);
+    for (const answer of ["404", "html"]) {
+      server.rules.set(url("chats"), { answer });
+      await evaluate(`document.querySelector("#demo-status").textContent = ""`); // the message of the case before
+      await choose("chats");
+      expect(await says("/did not load/"), `no message for a drawing with the answer ${answer}`);
+      expect(await shows("welcome"), `a drawing with the answer ${answer} replaced the one before`);
+      expect(!(await evaluate(`document.querySelector("#demo-copy").disabled`)), "the drawing on the page can no longer be copied");
     }
-    expect(failed > 0 && pressable === failed, `${pressable} of ${failed} Retry buttons can be pressed`);
+    server.rules.clear();
+    await choose("chats");
+    expect((await says("/^Start a conversation\\. /")) && (await shows("chats")), "the same choice does not try again");
 
-    // A pointer and Tab pass over an error: nothing loads, and the button keeps the focus.
-    await show(first);
-    await sleep(100);
-    const quiet = asked(first);
-    await input.move(...(await middle(slot(first))));
-    await evaluate(`${slot(first)}.closest(".card").querySelector(".card-title-btn").focus({ preventScroll: true })`);
-    await input.tab(true);
-    await evaluate(`void (window.__retry = document.activeElement)`);
-    expect(await evaluate(`window.__retry === ${retry(first)}`), "Tab does not reach Retry");
-    await sleep(200);
-    expect((await evaluate(`document.activeElement === window.__retry && window.__retry.isConnected`)) && asked(first) === quiet, "the focus or the pointer loads a failed drawing again");
-    await input.move(2, 2);
+    // A slow answer must not replace a newer choice.
+    server.rules.set(url("share"), { delay: 500 });
+    await choose("share");
+    await choose("empty");
+    await sleep(800);
+    expect(await shows("empty"), "a late drawing replaced a newer choice");
+    server.rules.clear();
 
-    // Retry fails twice, the second time with a page and status 200, then works. One announcement each, and the focus has a place.
-    await spoken();
-    for (const [answer, message] of [["404", "Artwork still could not load."], ["html", "Artwork still could not load."], ["", "Artwork loaded."]]) {
-      breakScene(first, answer);
-      await input.enter();
-      expect(await untilTrue(page, `window.__spoken.length`), `Retry with the answer "${answer}" says nothing`);
-      await sleep(100);
-      const said = await spoken();
-      expect(said.length === 1 && said[0] === `live-status: ${message}`, `Retry with the answer "${answer}" says ${JSON.stringify(said)}`);
-      const focus = await evaluate(`document.activeElement === ${answer ? retry(first) : `${slot(first)}.closest(".card").querySelector(".card-title-btn")`}`);
-      expect(focus, `Retry with the answer "${answer}" loses the focus`);
-    }
-    expect((await evaluate(state(first))) === "ready", "Retry did not bring the drawing");
-
-    // An older load, which fails late, ends after a newer one that worked.
-    await show(second);
-    const [variant, master] = urls(second);
-    server.rules.set(variant, { answer: "404" });
-    server.rules.set(master, { answer: "404", delay: 400 });
-    const masterBefore = page.network.requests.filter((r) => r.pathname === master).length;
-    await input.click(...(await middle(retry(second))));
-    for (let i = 0; i < 100 && page.network.requests.filter((r) => r.pathname === master).length === masterBefore; i++) await sleep(10);
-    server.rules.set(variant, {});
-    await input.click(...(await middle(retry(second))));
-    expect(await untilTrue(page, `${state(second)} === "ready"`), "the second Retry did not bring the drawing");
-    await sleep(600);
-    expect(await evaluate(`${state(second)} === "ready" && Boolean(${slot(second)}.querySelector("svg"))`), "an older failure replaced a newer drawing");
-
-    // Retry for the whole page says that all is well only when it is.
-    await show(third);
-    await spoken();
-    for (const name of names) if (name !== third) breakScene(name, "");
-    await evaluate(`window.__oiRetry()`);
-    await sleep(100);
-    const partly = await spoken();
-    expect(partly.length === 1 && /Some items/.test(partly[0]) && (await evaluate(state(third))) === "error", `with one drawing missing the page says ${JSON.stringify(partly)}`);
-    breakScene(third, "");
-    await evaluate(`window.__oiRetry()`);
-    await sleep(100);
-    const whole = await spoken();
-    expect(whole.length === 1 && /Gallery loaded/.test(whole[0]), `with every drawing there the page says ${JSON.stringify(whole)}`);
-    expect((await evaluate(`document.querySelectorAll('[data-slot-state="error"]').length`)) === 0, "an error stays after the recovery");
-    expect(!/retry/i.test(await evaluate(`document.querySelector("#footer-specimen-btn").getAttribute("aria-label")`)), "the footer still says that it failed");
-
-    // The connection comes back: what failed loads again, and a page without a failure asks for nothing.
-    const offline = await openPage(cdp, { width: 1440, height: 900 });
-    try {
-      const outside = inputOf(cdp, offline);
-      await offline.goto(`${origin}/`);
-      expect(await untilTrue(offline, "window.__oiReady"), "the website did not start again");
-      await outside.offline(true);
-      await offline.evaluate(`${slot(first)}.scrollIntoView({ block: "center", behavior: "instant" })`);
-      expect(await untilTrue(offline, `${state(first)} === "error" && !document.querySelector("#browse-error").hidden`), "no error without a connection");
-      await offline.evaluate(`document.querySelector("#browse-retry").focus({ preventScroll: true })`);
-      await outside.offline(false);
-      expect(await untilTrue(offline, `!document.querySelector('[data-slot-state="error"], [data-slot-state="loading"]') && document.querySelector("#browse-error").hidden`), "the page does not recover with the connection");
-      expect((await offline.evaluate(`document.activeElement.id`)) === "browse-heading", `the focus went to ${await offline.evaluate(`document.activeElement.outerHTML.slice(0, 80)`)}`);
-      await sleep(200);
-      const before = offline.network.requests.length;
-      await offline.evaluate(`void window.dispatchEvent(new Event("online"))`);
-      await sleep(200);
-      expect(offline.network.requests.length === before, "a page without a failure loads again when the connection is back");
-    } finally {
-      await offline.close();
-    }
-
-    // The loop of all scenes stops and starts again while its first step still waits for a file. One loop goes on, not two.
-    const loop = await openPage(cdp, { width: 1440, height: 900 });
-    let loops;
-    try {
-      server.rules.set("/animation/manifest.json", { delay: 600 });
-      await loop.goto(`${origin}/`);
-      expect(await untilTrue(loop, "window.__oiReady"), "the website did not start for the loop");
-      loops = await loop.evaluate(`(async () => {
-        const started = [];
-        new MutationObserver((records) => {
-          for (const { target, addedNodes } of records) for (const node of addedNodes) if (node.dataset?.fxActive) started.push([performance.now(), target.dataset.fxSlot]);
-        }).observe(document.querySelector("#browse"), { childList: true, subtree: true });
-        document.querySelector("#browse").scrollIntoView({ behavior: "instant" });
-        const button = document.querySelector("#showcase-btn");
-        for (let i = 0; i < 3; i++) button.click();
-        while (!started.length) await new Promise((r) => setTimeout(r, 20));
-        await new Promise((r) => setTimeout(r, 500)); // shorter than every scene
-        button.click();
-        return new Set(started.map(([, scene]) => scene)).size;
-      })()`);
-      expect(loops === 1, `${loops} loops play at the same time`);
-    } finally {
-      await loop.close();
-    }
-
-    const cls = await evaluate(`window.__oiCls.total`);
-    // The pointer rests on a scene whose master is missing, so the player may say so.
-    const errorsLeft = [...page.network.pageErrors, ...page.network.consoleErrors.filter((text) => !text.includes(`Failed to build stage for "ink/${second}"`))];
-    expect(errorsLeft.length === 0, `errors: ${errorsLeft}`);
-    return { pass: failures.length === 0, failures, retryButtons: failed, pressable, announcementsForFailedDrawings: flood.length, nestedButtons: errors.nested, showcaseLoops: loops, cls: Number(cls.toFixed(6)) };
+    // The story is missing: the still drawing stays and the page says so.
+    server.rules.set("/styles/ink-illustration/animation/stories/welcome.mjs", { answer: "404" });
+    await evaluate(`document.querySelector("#hero-run").click()`);
+    expect(await untilTrue(page, `/did not load/.test(document.querySelector("#hero-status").textContent)`), "no message for a missing story");
+    expect(await evaluate(`Boolean(document.querySelector("#hero-slot svg use")) && !document.querySelector("#hero-slot [data-fx-active]")`), "the still drawing went away");
   } finally {
     server.rules.clear();
     await page.close();
   }
+  return { pass: failures.length === 0, failures };
 }
 
 async function runStateTransitionsSuite(cdp, origin, server) {

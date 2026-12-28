@@ -10,7 +10,7 @@ Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`).
 - [Homepage mirror (index.md)](https://phil8-li.github.io/open-illustration/index.md): Flattened Markdown copy of the landing page, verified counts, complete 30-illustration catalog, skills, and install commands.
 - [Compare tools and FAQ (compare/index.md)](https://phil8-li.github.io/open-illustration/compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.
 - [Full single-file docs (llms-full.txt)](https://phil8-li.github.io/open-illustration/llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.
-- [Interactive specimen sheet](https://phil8-li.github.io/open-illustration/): Live 30-scene browser with hover and click playback, format tabs, Story Inspector, and theme toggle.
+- [Website](https://phil8-li.github.io/open-illustration/): Pick one of the 30 scenes, play it, see it on black or paper, and copy its SVG.
 - [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html): Deterministic 30-scene playback harness (?keys=...&theme=light|dark).
 
 ## Core verified facts

@@ -784,8 +784,8 @@ async function auditHttp(baseUrl) {
     ["/setup.md", "text/markdown"],
     ["/site/assets/og.jpg", "image/jpeg"],
     ["/site/favicon.svg", "image/svg+xml"],
-    ["/site/fonts/InstrumentSans-latin.woff2", "font/woff2"],
-    ["/site/fonts/InterVariable-latin.woff2", "font/woff2"],
+    ["/site/fonts/InstrumentSans-wdth-wght-latin.woff2", "font/woff2"],
+    ["/site/fonts/FragmentMono-latin.woff2", "font/woff2"],
   ];
   for (const [ep, expectedMime] of endpoints) {
     try {

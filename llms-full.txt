@@ -113,7 +113,7 @@ cd open-illustration && npm ci && npm test
 python3 -m http.server 8095 --bind 127.0.0.1
 ```
 
-Open `http://localhost:8095/` for the interactive specimen sheet and `/animation/lab.html` for the 30-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
+Open `http://localhost:8095/` for this website and `/animation/lab.html` for the 30-scene filmstrip harness. For step-by-step agent instructions, see [setup.md](https://phil8-li.github.io/open-illustration/setup.md).
 
 ## Contribute
 

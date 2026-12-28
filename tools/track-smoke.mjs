@@ -142,7 +142,7 @@ async function run() {
       })
       await page.goto(base + "/?utm_source=x&utm_campaign=oi-launch-v1", { waitUntil: "networkidle" })
       await page.waitForFunction(() => performance.getEntriesByType("resource").some((e) => e.name.includes("track.js")))
-      await page.locator("#hero-install-pill").click()
+      await page.locator("[data-copy-install]").click()
       const noop = await page.evaluate(async () => {
         const m = await import("./site/track.js")
         const ret = m.initTracking()
@@ -200,21 +200,21 @@ async function run() {
         window.scrollTo({ top: 0, behavior: "instant" })
       })
 
-      // Passive clicks (hero whitespace, browse container, families container, inspector close, Tab/Escape) must NOT fire demo:interaction
+      // Passive clicks (hero whitespace, demo section, preview, quickstart copy, Tab/Escape) must NOT fire demo:interaction
       await page.evaluate(() => {
         document.querySelector(".hero-stage").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-        document.getElementById("browse").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-        document.getElementById("families").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-        document.getElementById("inspector-close").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-        const btn = document.getElementById("hero-replay-btn")
+        document.getElementById("demo").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
+        document.getElementById("demo-preview").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
+        document.querySelector(".steps .copy").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
+        const btn = document.getElementById("hero-run")
         btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }))
         btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
       })
-      assert.equal(await page.evaluate(() => window.__events.filter((e) => e.path === "demo:interaction").length), 0, "passive clicks/Tab/Escape/close must not trigger demo:interaction")
+      assert.equal(await page.evaluate(() => window.__events.filter((e) => e.path === "demo:interaction").length), 0, "passive clicks/Tab/Escape must not trigger demo:interaction")
 
       // Real interactive illustration control (twice -> fires once)
-      await page.locator("#hero-replay-btn").click()
-      await page.locator("#hero-replay-btn").click()
+      await page.locator("#hero-run").click()
+      await page.locator("#hero-run").click()
 
       // Real page links and buttons (including rapid double-click on clone button to verify aria-label="Copied" immunity)
       await page.locator(`a[href="https://github.com/${REPO_SLUG}"]`).first().click()
@@ -222,8 +222,14 @@ async function run() {
       await page.locator(`a[href^="https://github.com/${REPO_SLUG}/blob/"]`).first().click()
       await page.locator('a[href="./compare/"]').first().click()
       await page.locator('a[href="./setup.md"]').first().click()
-      await page.locator("#hero-install-pill").click()
-      const cloneBtn = await page.locator('[data-copy-cmd][aria-label*="local setup" i]').first().elementHandle()
+      await page.locator("[data-copy-install]").click()
+      // The page has no clone command now, but the tracker still counts one, so the test brings its own button.
+      await page.evaluate(() => {
+        const box = document.createElement("div")
+        box.innerHTML = '<code>git clone</code><button type="button" id="smoke-clone" data-copy-cmd>Copy</button>'
+        document.querySelector(".steps").after(box)
+      })
+      const cloneBtn = await page.locator("#smoke-clone").elementHandle()
       await cloneBtn.click()
       await cloneBtn.click()
       await page.locator("[data-copy-text]").first().click()
@@ -357,7 +363,7 @@ async function run() {
         const m = await import("./site/track.js")
         const started = m.initTracking({ siteCode: "smoke-test" })
         const injected = m.injectGoatCounter("smoke-test")
-        document.getElementById("hero-install-pill").click()
+        document.querySelector("[data-copy-install]").click()
         return {
           started,
           injected,
@@ -433,7 +439,7 @@ async function run() {
       await page.evaluate(async () => {
         const m = await import("./site/track.js")
         m.initTracking({ siteCode: "smoke-flush" })
-        document.getElementById("hero-install-pill").click()
+        document.querySelector("[data-copy-install]").click()
       })
       await page.waitForFunction(
         () => Array.isArray(window.__flushed) &&
