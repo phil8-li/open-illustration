@@ -265,47 +265,47 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // One clean causal arc: F2 squeeze wide open & align sheets -> F3-F4 slide deeply into jaws -> F5-F6 snap shut + ONE confident lift (-66u) held in ma -> F7-F8 gentle release reopen & ease home.
-    const baseX = flow([[0, 0], [2380, 0], [2820, 12], [3340, 11], [4000, 2], [4440, 0], [DURATION, 0]]);
-    const baseY = flow([[0, 0], [2360, 0], [2820, -66], [3340, -62], [4020, -10], [4460, 0], [DURATION, 0]]);
-    const baseRot = flow([[0, 0], [2380, 0], [2820, -4.0], [3340, -3.6], [4020, -0.6], [4460, 0], [DURATION, 0]]);
+    // Single causal arc: F2-F4 cohesive open squeeze (+13 deg, ticks stay tight!) & smooth gather -> F5-F6 snap shut + confident lift (-62u) -> set cleanly DOWN by 3600 ms (shadow cleared!) -> gentle grounded relax (+6 deg) to rest.
+    const baseX = flow([[0, 0], [2340, 0], [2740, 10], [3120, 9], [3580, 0], [DURATION, 0]]);
+    const baseY = flow([[0, 0], [2320, 0], [2740, -62], [3120, -58], [3600, 0], [DURATION, 0]]);
+    const baseRot = flow([[0, 0], [2340, 0], [2740, -3.6], [3120, -3.2], [3600, 0], [DURATION, 0]]);
     drive(ctx, "base", { x: baseX, y: baseY, rotate: baseRot });
 
-    // Honest jaw mechanics: wide open squeeze (+24 deg, jaws ±15u), snap shut for the tug, gentle reopen (+16 deg) to release sheets.
+    // Cohesive jaw squeeze (+13 deg so the 3 ticks stay tight beside the wire), snap shut for lift, then gentle grounded relax (+6 deg) AFTER touchdown (zero mid-air plunge!).
     const spring = flow([
       [0, 0],
       [260, 0],
-      [620, 22],
-      [1240, 24],
-      [1940, 24],
-      [2160, 0.5],
-      [2380, 0],
-      [3400, 0],
-      [3720, 16],
-      [4260, 0],
+      [620, 12],
+      [1240, 13],
+      [1940, 13],
+      [2160, 0.4],
+      [2340, 0],
+      [3680, 0],
+      [3940, 6],
+      [4340, 0],
       [DURATION, 0],
     ]);
     const squeeze = {
-      x: flow([[0, 0], [320, 7], [1160, 4], [2020, 0], [3400, 0], [3720, 4], [4260, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [320, 7], [1160, 4], [2020, 0], [3400, 0], [3720, 4], [4260, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [320, 4], [1160, 2.5], [2020, 0], [3680, 0], [3940, 2], [4340, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [320, 4], [1160, 2.5], [2020, 0], [3680, 0], [3940, 2], [4340, 0], [DURATION, 0]]),
       rotate: spring,
     };
     const cuff = flow([
       [0, 0],
-      [400, -6],
-      [1260, 14],
-      [2040, 10],
-      [2400, -4],
-      [2920, 8],
-      [3680, 9],
-      [4260, 0],
+      [400, -4],
+      [1260, 9],
+      [2040, 6],
+      [2400, -3],
+      [2920, 5],
+      [3920, 4],
+      [4360, 0],
       [DURATION, 0],
     ]);
-    const rightFingerCurl = (ms) => (spring(ms) / 24) * 10;
+    const rightFingerCurl = (ms) => (spring(ms) / 13) * 6;
     const clip = [
       ...carried(SOCKET, squeeze, sprung),
       {
-        amount: (ms) => (spring(ms) / 24) * 15,
+        amount: (ms) => (spring(ms) / 13) * 9,
         shape: (x, y) => {
           const inJawX = smooth((x - 580) / 35) * smooth((920 - x) / 35);
           const inJawY = smooth((y - 605) / 22) * smooth((700 - y) / 32);
@@ -417,14 +417,14 @@ export default {
       });
     }
 
-    // Crisp lift-coupled contact shadow strictly while the packet lifts off rest.
+    // Crisp lift-coupled contact shadow strictly while elevated (clears completely at 3600 ms before grounded relax).
     if (!stage.layers) return;
     mountContactShadow(stage, ctx, {
       at: [752, 952],
       width: 410,
       strokes: 2,
-      lift: (ms) => clamp01(-baseY(ms) / 58),
-      show: (ms) => clamp01(-baseY(ms) / 28) * 0.92,
+      lift: (ms) => clamp01(-baseY(ms) / 62),
+      show: (ms) => (ms >= 3600 ? 0 : clamp01(-baseY(ms) / 28) * 0.9),
       duration: DURATION,
     });
   },
