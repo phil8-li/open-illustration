@@ -21,6 +21,7 @@
 | `npm run check:static` | Landing page metadata, heading order, `DESIGN.md` token parity, and local refs | Node 24+ |
 | `node tools/aeo-gen.mjs --check` | Generated pages (`index.html` blocks, `index.md`, `setup.md`, `llms.txt`, `compare/*`, `robots.txt`, `sitemap.xml`) match `tools/entity.json` | Node 24+ |
 | `node tools/aeo-audit.mjs` | SEO/AEO metadata, JSON-LD, FAQ parity, install command sync, and public hygiene audit | Node 24+ |
+| `node scripts/eval-motion-metrics.mjs --strict` | Objective kinematic telemetry across all 30 stories (both `move` and `bend()` vertices): delivery readability (`>= 2 CSS px`), living *ma*, overlap, single-arc focus, quiet tail, shadow decay, rest identity, and hard craft invariants | Node 24+ |
 
 The browser commands find Chrome in the usual places. Set `CHROME_PATH` for another one. You can run one part with `node scripts/verify-browser-cdp.mjs --only <name>`; the names are `stress200`, `firstPaintBytes`, `fallback`, `email`, `liveSite`, `stage`, `stateTransitions`, `readme` and `soak`.
 

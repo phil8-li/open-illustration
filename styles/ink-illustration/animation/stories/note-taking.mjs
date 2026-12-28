@@ -1,16 +1,17 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { inkStroke, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopBeat, loopEnvelope, smoother, spatialArc } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 4600;
 
-const APPROACH_START_MS = 220;
-const LAND_MS = 1080;
-const DRAW_START_MS = 1220;
-const DRAW_END_MS = 2520;
-const LIFT_END_MS = 2920;
-const RETURN_END_MS = 3960;
+const APPROACH_START_MS = 180;
+const LAND_MS = 1040;
+const DRAW_START_MS = 1120;
+const DRAW_END_MS = 2480;
+const LIFT_END_MS = 2740;
+const HOLD_END_MS = 3240;
+const RETURN_END_MS = 3980;
 
 const REST_TIP = [818, 667];
 
@@ -38,8 +39,8 @@ const END_PT = UNDERLINE_CENTERLINE[UNDERLINE_CENTERLINE.length - 1];
 const APPROACH_DX = START_PT[0] - REST_TIP[0];
 const APPROACH_DY = START_PT[1] - REST_TIP[1];
 
-const LIFT_TARGET_DX = 16;
-const LIFT_TARGET_DY = -22;
+const LIFT_TARGET_DX = 30;
+const LIFT_TARGET_DY = -78;
 const LIFT_STEP_DX = LIFT_TARGET_DX - (END_PT[0] - REST_TIP[0]);
 const LIFT_STEP_DY = LIFT_TARGET_DY - (END_PT[1] - REST_TIP[1]);
 
@@ -169,7 +170,16 @@ export default {
   ],
   rig: {
     basePivot: [640, 560],
-    actors: [],
+    actors: [
+      {
+        name: "shorthand-line",
+        islands: [4],
+        parent: "base",
+        pivot: [699, 695],
+        layer: "front",
+        reveal: { name: "shorthand-line", rect: [586, 654, 232, 84] },
+      },
+    ],
     cuts: [
       {
         name: "pen",
@@ -297,9 +307,9 @@ export default {
     ]);
     move(ctx, "base", { y: baseY, rotate: baseRot });
 
-    // Subtle localized paper give under the nib (zero snag recoil).
+    // Stronger localized paper give under the nib (zero snag recoil).
     const pageBuckle = (ms) =>
-      loopBeat(ms, { at: 1200, out: 240, hold: 1080, back: 440, amp: 3.4, easeOut: "soft", easeBack: "cinematic" });
+      loopBeat(ms, { at: 1100, out: 240, hold: 1160, back: 440, amp: 11.0, easeOut: "soft", easeBack: "cinematic" });
     bend(stage, ctx, "base", [
       {
         amount: pageBuckle,
@@ -312,9 +322,9 @@ export default {
       },
     ]);
 
-    // Low glide close to the page from rest to the left entrance of the line.
+    // High curved airborne lift clear of the page from rest to the left entrance of the line.
     const approachArc = spatialArc(APPROACH_DX, APPROACH_DY, {
-      bow: 18,
+      bow: 82,
       progress: (ms) => smoother(clamp01((ms - APPROACH_START_MS) / (LAND_MS - APPROACH_START_MS))),
       profile: "smooth",
     });
@@ -326,9 +336,9 @@ export default {
       return penCruise((ms - DRAW_START_MS) / (DRAW_END_MS - DRAW_START_MS));
     };
 
-    // Light lift clear of the finished stroke, then a calm monotonic glide directly home.
+    // High poised lift-off, brief reading ma (2820..3120 ms), then calm monotonic glide directly home.
     const liftProg = (ms) => smoother(clamp01((ms - DRAW_END_MS) / (LIFT_END_MS - DRAW_END_MS)));
-    const returnProg = (ms) => smoother(clamp01((ms - LIFT_END_MS) / (RETURN_END_MS - LIFT_END_MS)));
+    const returnProg = (ms) => smoother(clamp01((ms - HOLD_END_MS) / (RETURN_END_MS - HOLD_END_MS)));
 
     const penLocalXY = (ms) => {
       if (ms <= APPROACH_START_MS || ms >= RETURN_END_MS) return [0, 0];
@@ -343,22 +353,50 @@ export default {
           sy - REST_TIP[1] + LIFT_STEP_DY * lp,
         ];
       }
+      if (ms <= HOLD_END_MS) {
+        return [LIFT_TARGET_DX, LIFT_TARGET_DY];
+      }
       const k = 1 - returnProg(ms);
       return [LIFT_TARGET_DX * k, LIFT_TARGET_DY * k];
     };
 
-    // Restrained natural writing tilt (no pole-vault windup, no scaleX foreshortening).
-    const penRot = flow([
+    // Point on the paper directly beneath the nib so shadow tracks vertically and separates in 3D on lift.
+    const paperContact = (ms) => {
+      if (ms <= APPROACH_START_MS || ms >= RETURN_END_MS) return REST_TIP;
+      if (ms < LAND_MS) {
+        const p = smoother(clamp01((ms - APPROACH_START_MS) / (LAND_MS - APPROACH_START_MS)));
+        return [REST_TIP[0] + APPROACH_DX * p, REST_TIP[1] + APPROACH_DY * p];
+      }
+      if (ms <= DRAW_END_MS) return sampleUnderline(writeProg(ms));
+      if (ms <= LIFT_END_MS) {
+        const lp = liftProg(ms);
+        return [END_PT[0] + (REST_TIP[0] + LIFT_TARGET_DX - END_PT[0]) * lp, END_PT[1]];
+      }
+      if (ms <= HOLD_END_MS) return [REST_TIP[0] + LIFT_TARGET_DX, END_PT[1]];
+      const k = 1 - returnProg(ms);
+      return [REST_TIP[0] + LIFT_TARGET_DX * k, REST_TIP[1] + (END_PT[1] - REST_TIP[1]) * k];
+    };
+
+    // Natural writing tilt with expressive calligraphic cadence during the stroke and poised +8 deg lift-back ma.
+    const penRotBase = flow([
       [0, 0],
-      [220, 0],
-      [1080, -5.6],
-      [1260, -4.6],
-      [2500, 2.6],
-      [2920, 3.2],
-      [3520, 1.2],
+      [180, 0],
+      [560, -10.0],
+      [1040, -6.2],
+      [1180, -4.6],
+      [2460, 3.6],
+      [2740, 8.0],
+      [HOLD_END_MS, 7.6],
+      [3580, 2.4],
       [RETURN_END_MS, 0],
       [DURATION, 0],
     ]);
+    const penCadence = (ms) => {
+      if (ms <= DRAW_START_MS || ms >= DRAW_END_MS) return 0;
+      const u = (ms - DRAW_START_MS) / (DRAW_END_MS - DRAW_START_MS);
+      return 5.0 * Math.sin(u * Math.PI * 3) * Math.sin(u * Math.PI);
+    };
+    const penRot = (ms) => penRotBase(ms) + penCadence(ms);
 
     const penTracks = {
       x: (ms) => penLocalXY(ms)[0],
@@ -373,35 +411,51 @@ export default {
       opacity: (ms) => loopEnvelope(ms, APPROACH_START_MS, RETURN_END_MS, 140, 180),
     });
 
-    // Upper index tab stays calmly still so focus stays on the written line.
+    // Promote standalone island #4 to a clean reveal actor — zero double-ink artifact.
+    move(ctx, "shorthand-line", {
+      opacity: flow([
+        [0, 1],
+        [200, 1],
+        [520, 0],
+        [1080, 0],
+        [1120, 1],
+        [DURATION, 1],
+      ]),
+    });
+    ctx.sweepReveal("shorthand-line", {
+      axis: "width",
+      from: 0,
+      to: 232,
+      delay: 0,
+      duration: DURATION,
+      retractFirst: false,
+      ease: (u) => {
+        const ms = u * DURATION;
+        if (ms <= 520) return 1;
+        if (ms < DRAW_START_MS) return 0;
+        if (ms >= DRAW_END_MS) return 1;
+        return clamp01((sampleUnderline(writeProg(ms))[0] - 586) / 232);
+      },
+    });
 
-    // Tapered calligraphic wet-ink stroke + subtle height-coupled nib contact shadow.
-    if (stage.svg?.ownerDocument) {
-      inkStroke(stage, ctx, {
-        points: UNDERLINE_CENTERLINE,
-        widths: [4.0, 14.5, 16.5, 12.5, 4.5],
-        at: DRAW_START_MS,
-        dur: DRAW_END_MS - DRAW_START_MS,
-        hold: 320,
-        fadeAt: 2880,
-        fadeDur: 520,
-        settle: 160,
-        duration: DURATION,
-      });
-
-      mountContactShadow(stage, ctx, {
+    // Height-coupled nib contact shadow tracking vertically on the paper plane.
+    if (stage.svg?.ownerDocument && stage.layers) {
+      const shadowNodes = mountContactShadow(stage, ctx, {
         at: [REST_TIP[0], REST_TIP[1] + 18],
-        width: 68,
+        width: 72,
         strokes: 2,
         lift: (ms) => {
-          if (ms >= LAND_MS && ms <= DRAW_END_MS) return 0.08;
-          const dy = penLocalXY(ms)[1];
-          return clamp01(-dy / 65);
+          if (ms >= LAND_MS && ms <= DRAW_END_MS) return 0.06;
+          const nibY = REST_TIP[1] + penLocalXY(ms)[1];
+          return clamp01((paperContact(ms)[1] - nibY) / 72);
         },
-        travel: (ms) => penLocalXY(ms)[0],
-        show: (ms) => loopEnvelope(ms, APPROACH_START_MS + 40, RETURN_END_MS - 40, 200, 240) * 0.65,
+        travel: (ms) => paperContact(ms)[0] - REST_TIP[0],
+        show: (ms) => loopEnvelope(ms, APPROACH_START_MS + 20, RETURN_END_MS - 40, 180, 220) * 0.62,
         duration: DURATION,
       });
+      for (const node of shadowNodes) {
+        move(ctx, node, { y: (ms) => paperContact(ms)[1] - REST_TIP[1] });
+      }
     }
   },
 };

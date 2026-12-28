@@ -8,7 +8,7 @@
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8`
-- **Last updated:** 2026-12-27
+- **Last updated:** 2026-12-28
 
 ## Side-by-side comparison
 
@@ -78,9 +78,9 @@
 
 | Skill | Version | Files | Scope |
 | --- | --- | ---: | --- |
-| [`open-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md) | 2.0.0 | 5 | Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, physics, rigging, blind-eval rubric) |
+| [`open-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md) | 2.1.0 | 5 | Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, zero-WAAPI cinema kernel, physics, rigging, blind-eval rubric) |
 | [`ink-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration/SKILL.md) | Bundled | 1 | Ink drawing rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration |
-| [`ink-illustration-animation`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration-animation/SKILL.md) | Bundled | 3 | 12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification |
+| [`ink-illustration-animation`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration-animation/SKILL.md) | Bundled | 4 | 12-principles choreography, zero-WAAPI cinema kernel, spring preset mapping, hierarchical SVG rigging, and 5-dimension blind cinema evaluation framework |
 
 ## Questions about Open Illustration
 

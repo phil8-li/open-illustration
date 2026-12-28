@@ -597,10 +597,10 @@ export default {
     const still = [[0, 0], {}];
 
     // -------------------------------------------------------------------------
-    // The lean: a little from the hips, and more from the upper back.
+    // The lean: a little from the hips, and more from the upper back, keeping crisp head clearance at F6.
     // -------------------------------------------------------------------------
-    const lean = flow([[0, 0], [620, 0], [1400, -2], [2660, -2], [3340, -8], [3780, -8], [4860, 0], [DURATION, 0]]);
-    const round = flow([[0, 0], [560, 0], [1340, -3], [2600, -3], [3300, -11], [3740, -11], [4820, 0], [DURATION, 0]]);
+    const lean = flow([[0, 0], [320, 0], [1100, -2], [2680, -2], [3320, -6.5], [3760, -6.5], [4860, 0], [DURATION, 0]]);
+    const round = flow([[0, 0], [280, 0], [1060, -3], [2620, -3], [3280, -9], [3740, -9], [4820, 0], [DURATION, 0]]);
     const seat = { rotate: lean };
     const curl = { rotate: round };
     const ribs = (_x, y) => smooth((500 - y) / 115);
@@ -609,7 +609,7 @@ export default {
     // -------------------------------------------------------------------------
     // The cover: one slow turn around the spine, and the same way home.
     // -------------------------------------------------------------------------
-    const open = flow([[0, 0], [760, 0], [1700, -1], [3720, -1], [4880, 0], [DURATION, 0]]);
+    const open = flow([[0, 0], [320, 0], [1280, -1], [3720, -1], [4880, 0], [DURATION, 0]]);
     const coverAt = once((ms) => hinge(7.5 * open(ms), 1 + 0.13 * open(ms)));
     const parts = (solve) => {
       const at = once((ms) => decompose2x2(solve(ms)));
@@ -618,27 +618,27 @@ export default {
     const cover = parts(coverAt);
     move(ctx, "binder-cover", cover);
 
-    // The ribbon turns on the edge of the cover to keep hanging down, and its end arrives a little later.
-    const ribbon = { rotate: (ms) => -3 * open(ms) };
+    // The ribbon turns visibly to hang plumb with bold silk inertia.
+    const ribbon = { rotate: (ms) => -11 * open(ms) };
     move(ctx, "ribbon-bookmark", ribbon);
-    const [silk] = followChain((ms) => 9 * open(ms), { joints: 1, lag: 60, freq: 1.6, zeta: 0.75, duration: DURATION });
+    const [silk] = followChain((ms) => 44 * open(ms), { joints: 1, lag: 60, freq: 1.6, zeta: 0.70, duration: DURATION });
     const silkEnd = carried(RIBBON_PIVOT, { rotate: silk }, (_x, y) => smooth((y - 366) / 70));
 
     // -------------------------------------------------------------------------
-    // The page: the air of the cover lifts it, and the hand on it brings it down again.
+    // The page: sculptural S-curve arch visible across BOTH F3 (1344 ms) and F4 (2016 ms), then guided settle at F5.
     // -------------------------------------------------------------------------
-    const lift = flow([[0, 0], [1200, 0], [1880, 40], [2020, 40], [2660, 0], [DURATION, 0]]);
-    /** 25 points from the fold to the free edge, `v` of the way from the back to the front. The free edge is a little late. */
+    const lift = flow([[0, 0], [820, 0], [1420, 58], [2020, 58], [2620, 2], [2780, 8], [2980, 0], [DURATION, 0]]);
+    /** 25 points from the fold to the free edge, `v` of the way from the back to the front. The front corner trails the back. */
     const leaf = (ms, v) => {
       const mix = (a, b) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v];
       const [fx, fy] = mix(...SHEET_FLAT);
       let [x, y] = mix(...SHEET_FOLD);
-      const late = lift(ms - 90) - lift(ms);
+      const late = lift(ms - 120 - 65 * v) - lift(ms);
       const row = [];
       for (let k = 0; k <= 24; k++) {
         const u = k / 24;
         row.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
-        const turn = (lift(ms) * (0.55 + 0.45 * u) + late * u * u) * DEG;
+        const turn = (lift(ms) * (0.44 + 0.56 * u) + late * u * u + Math.sin(Math.PI * u) * 0.55 * late) * DEG;
         x += (fx * Math.cos(turn) + SHEET_UP[0] * Math.sin(turn)) / 24;
         y += (fy * Math.cos(turn) + SHEET_UP[1] * Math.sin(turn)) / 24;
       }
@@ -646,7 +646,7 @@ export default {
     };
     const across = (ms, v, from, to, n) => leaf(ms, v).filter((_, k) => k / 24 >= from - 1e-6 && k / 24 <= to + 1e-6 && k % n === 0);
     const doc = stage.svg.ownerDocument;
-    const sheet = [6, 3].map((width) => {
+    const sheet = [7, 3.5].map((width) => {
       const path = doc?.createElementNS(SVG_NS, "path");
       Object.entries({ fill: "none", stroke: "currentColor", "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" }).forEach(([name, value]) => path?.setAttribute(name, value));
       return path;
@@ -680,12 +680,16 @@ export default {
         ...carried(tip, { x: (ms) => at(ms).hx, y: (ms) => at(ms).hy, rotate: (ms) => -lean(ms) }, (x, y) => pastElbow(x, y) * inHand(x, y)),
       ];
     };
-    const gripAt = (ms) => apply2x2(coverAt(ms), COVER_GRIP, SPINE_A);
+    const gripAt = (ms) => {
+      const ease = 0.045 * smooth((-lean(ms) - 2) / 4.5);
+      const pt = [COVER_GRIP[0] + (SPINE_B[0] - COVER_GRIP[0]) * ease, COVER_GRIP[1] + (SPINE_B[1] - COVER_GRIP[1]) * ease];
+      return apply2x2(coverAt(ms), pt, SPINE_A);
+    };
     const flat = leaf(0, 0.2)[18];
     const guide = once((ms) => leaf(ms, 0.2)[18]);
     const palm = {
-      x: flow([[0, 0], [2760, 0], [3360, -80], [3700, -80], [4660, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [2760, 0], [3320, 76], [3460, 88], [3600, 80], [3700, 79], [4660, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [2840, 0], [3360, -80], [3700, -80], [4660, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [2840, 0], [3320, 76], [3460, 88], [3600, 80], [3700, 79], [4660, 0], [DURATION, 0]]),
     };
     const leftArm = armBend(LEFT_ARM, (ms) => [LEFT_ARM.tip[0] + guide(ms)[0] - flat[0] + palm.x(ms), LEFT_ARM.tip[1] + guide(ms)[1] - flat[1] + palm.y(ms)], (_x, y) => smooth((y - 376) / 84), (x, y) => smooth(((1050 - x) * 0.57 + (y - 498) * 0.82 + 62) / 124));
     const rightArm = armBend(RIGHT_ARM, gripAt, (x) => smooth((876 - x) / 70), (x) => smooth((858 - x) / 110), (x, y) => 1 - smooth(((x - 695) * 0.74 + (y - 326) * 0.67 - 40) / 44));
@@ -693,7 +697,7 @@ export default {
     // -------------------------------------------------------------------------
     // The look: the cover, the page, the checklist. The eyes go first, the head follows, and the hand comes last.
     // -------------------------------------------------------------------------
-    const look = flow([[0, 0], [260, 0], [700, 4], [1320, 4], [1860, -3], [2720, -3], [3240, 2], [3820, 2], [4900, 0], [DURATION, 0]]);
+    const look = flow([[0, 0], [200, 0], [640, 5], [1260, 2], [1920, -2.5], [2680, -3], [3260, 5.5], [3780, 5.5], [4840, 0], [DURATION, 0]]);
     const neck = once((ms) => rotatePt(NECK, THORAX, round(ms)));
     move(ctx, "person-head", { x: (ms) => neck(ms)[0] - NECK[0], y: (ms) => neck(ms)[1] - NECK[1], rotate: (ms) => round(ms) + look(ms) });
     const [hair] = followChain((ms) => look(ms) + round(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.75, duration: DURATION });
@@ -727,18 +731,39 @@ export default {
     bend(stage, ctx, "ribbon-bookmark", silkEnd, silkShape);
     bend(stage, ctx, "left-arm", leftArm, copies(LEFT_ARM_OCCLUDER, made));
     bend(stage, ctx, "right-arm", rightArm, copies(RIGHT_ARM_OCCLUDER, made));
+    // Subtle air flutter on the loose foreground desk sheets from the opening cover and turning page.
+    if (stage.layers?.base) {
+      const [draft] = followChain((ms) => 0.14 * lift(ms) - 4 * open(ms), { joints: 1, lag: 75, freq: 1.9, zeta: 0.72, duration: DURATION });
+      const loose = [...stage.layers.base.querySelectorAll("path[data-island]")].filter((p) => {
+        if (p.getAttribute("data-island") === "0") return false;
+        const d = p.getAttribute("d");
+        if (!d) return false;
+        const b = boxOf(d);
+        return (b[0] >= 340 && b[2] <= 640 && b[1] >= 555 && b[3] <= 718) || (b[0] >= 565 && b[2] <= 825 && b[1] >= 595 && b[3] <= 748);
+      });
+      if (loose.length) {
+        bend(stage, ctx, null, [{
+          amount: draft,
+          shape: (x, y) => {
+            const left = smooth(1 - Math.hypot(x - 380, y - 610) / 140);
+            const mid = smooth(1 - Math.hypot(x - 600, y - 625) / 130);
+            return [-0.5 * (left + 0.7 * mid), -1.4 * (left + 0.7 * mid)];
+          },
+        }], loose);
+      }
+    }
 
     const shadows = copies(SHEET_OCCLUDER, made);
     let shown = false;
     ctx.tween({
       onUpdate(_u, ms) {
-        const up = lift(ms) > 0.3;
+        const up = lift(ms) > 0.1 || lift(ms - 120) > 0.1 || lift(ms - 185) > 0.1;
         if (!up && !shown) return;
         shown = up;
         const edge = up ? [...across(ms, 0, 0, 1, 2), ...across(ms, 1, 0, 1, 2).reverse()] : SHEET_OCCLUDER;
         for (const polygon of shadows) polygon.setAttribute("points", edge.join(" "));
-        sheet[0].setAttribute("d", up ? `M${edge.join("L")}Z` : "");
-        sheet[1].setAttribute("d", up ? [0.24, 0.4, 0.56, 0.72].map((v, i) => `M${across(ms, v, i ? 0.17 : 0.25, i ? 0.84 : 0.7, 2).join("L")}`).join("") : "");
+        sheet[0]?.setAttribute("d", up ? `M${edge.join("L")}Z` : "");
+        sheet[1]?.setAttribute("d", up ? [0.24, 0.4, 0.56, 0.72].map((v, i) => `M${across(ms, v, i ? 0.17 : 0.25, i ? 0.84 : 0.7, 2).join("L")}`).join("") : "");
       },
     });
   },

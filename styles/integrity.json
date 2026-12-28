@@ -20,183 +20,183 @@
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/add-note-micro.mjs": {
-      "bytes": 9063,
+      "bytes": 10451,
       "role": "story",
-      "sha256": "73df0a6fc2862a7926e8262f75ca1f8df4b3ad50fc4a565b45b70d378c34f186",
+      "sha256": "3446a590549d82e5aad27976b6971a9b234dfbd45f3e359846e86a8a331d0675",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/artifacts.mjs": {
-      "bytes": 17751,
+      "bytes": 19488,
       "role": "story",
-      "sha256": "57b3024a3cd098b620070f86163796c7268f3ea37d7ec1232442b6074476a7d4",
+      "sha256": "4022e7f97ac282c9344d22e2cd3d247450066313604179fea8d971d7b61171b6",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/automations-canvas.mjs": {
-      "bytes": 28836,
+      "bytes": 29757,
       "role": "story",
-      "sha256": "e0767cfcff750615797e33b6f79813a62d71143d59947c3bf95c2f5e8cedc232",
+      "sha256": "3b4621af521e69d8f9018432bec297032bfbe4e45d111bf07f2e1ad2ce9ae5d9",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/automations.mjs": {
-      "bytes": 14431,
+      "bytes": 14809,
       "role": "story",
-      "sha256": "b7a3d85163acd5303b3c27e844e0487ff82dfc0b97bd9135599a91bc4b6ab0ec",
+      "sha256": "de1dc9aa8fa1e00a00001f6d33742a9acd7afb9bad80123698f5e66b0f897dc3",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/chats-canvas.mjs": {
-      "bytes": 39291,
+      "bytes": 40658,
       "role": "story",
-      "sha256": "71067a0c5af4a96eeb8942411101b8d1645b3d5649e7dc4d3c7e7b0b6a61b0d3",
+      "sha256": "3b349a86697334856358c171f8b5439bb9aab406ea4af607d3e97ce0934f16f3",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/chats.mjs": {
-      "bytes": 10770,
+      "bytes": 11414,
       "role": "story",
-      "sha256": "db478e423eb006efa2e97902da71062e0529702374db8bc917cda4125f85d5f1",
+      "sha256": "897f456941a279fad77b5ba3877c0e0812d77ce3090a1bae3920cd20aaa91980",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/collaboration.mjs": {
-      "bytes": 19512,
+      "bytes": 20067,
       "role": "story",
-      "sha256": "9a5f35531c57126035933612d538bfe238b618e89e6158c77eb44895c0b43152",
+      "sha256": "eff5079aa24a7d915afa8fd464526a50f711baeca41b74735ff315cab4c25929",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/context.mjs": {
-      "bytes": 15071,
+      "bytes": 16637,
       "role": "story",
-      "sha256": "5791a2c19cd7e30e5848c4c1918e2afb025aa1d423e467351da04961189e4927",
+      "sha256": "013e40ad73e839d0e2a450ecea7b9abe066a32213c047e0631a04ee365180f74",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/document-writing.mjs": {
-      "bytes": 20431,
+      "bytes": 21506,
       "role": "story",
-      "sha256": "5b296040a406bf39b28b2e865867dfc20a8b42779db6929d2feb403d135004fe",
+      "sha256": "fcba06ed10eef1c940e8d87e6ee9102af7890ec4518bc4ed03618b94618477c0",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/empty.mjs": {
-      "bytes": 3635,
+      "bytes": 5497,
       "role": "story",
-      "sha256": "9fb7a4e6d4600ed5049ba1055354a0ef46802bdb3ce6f3c0a2c979128866c008",
+      "sha256": "471b97a270efaa324ae50f6de3fbe0ae8f6a209f82d93a6dd4677b7191c7ec11",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/first-project-micro.mjs": {
-      "bytes": 11733,
+      "bytes": 12736,
       "role": "story",
-      "sha256": "6ec7816d3cc4893ee3ec10f68287d4f890a130d0a13a02b3fd8634c44c2eb004",
+      "sha256": "4004874e4ddfac3fc4e5db7b39cec670dcf13199b91d6897e57393d0f42bb878",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/first-project.mjs": {
-      "bytes": 13105,
+      "bytes": 13992,
       "role": "story",
-      "sha256": "60b79c694e96ec3088908c9b33e5a11f8a88f15a73bf7d2e2b50c8f3a97dfa57",
+      "sha256": "ff73d3b2fa37d060cc0a687eaba0c11fd9ab5314fcec58bc076c1cb60bc17470",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/legal-work.mjs": {
-      "bytes": 7953,
+      "bytes": 8824,
       "role": "story",
-      "sha256": "9713a74ea2280444ce4250605692bbd282aa4c41ba7981b7a35569386707e789",
+      "sha256": "4339c2cbbebe507df511fa7ca1dfd515d7b08c5540fa1e1af8cfb8570dc3eb39",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/load-error-micro.mjs": {
-      "bytes": 4456,
+      "bytes": 5903,
       "role": "story",
-      "sha256": "aad97137f0718901f0e68aa66bd6bb1ff4569894df88940d4da89a085065ee9a",
+      "sha256": "662a7f928265968beab436d25141a873024203458a3ec40b6b1468b45bf7bfd9",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/load-error.mjs": {
-      "bytes": 4956,
+      "bytes": 5958,
       "role": "story",
-      "sha256": "7c4b68c7f860070d6fe1baadfa91e999f701385b511b1e44d0f0b5008e6c0699",
+      "sha256": "d9c55894a417b87c3a78639ef5e8ca9007099f8280d10bbea80b9d01b4c481d0",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/loading-micro.mjs": {
-      "bytes": 5325,
+      "bytes": 6498,
       "role": "story",
-      "sha256": "16e60394a9b691829499945d1bc400fcf5f7fb22285bc79b09e00fa0c8953eb5",
+      "sha256": "88d96759a8f093ce8a3cc7298e22ff0c9f74fd1b90a74c244f99f280b98bc3da",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/loading.mjs": {
-      "bytes": 6052,
+      "bytes": 7155,
       "role": "story",
-      "sha256": "bc586612950f7ec7ef6e991982a9ea7a9ee60846ee72fe75e344708bb2c76bb0",
+      "sha256": "d00aca1f50d2b2cc1bd97e62225ca8b728c3d26bbabcbddac845405ac84058e0",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/memory.mjs": {
-      "bytes": 18434,
+      "bytes": 20182,
       "role": "story",
-      "sha256": "6531360bf06fc14ff321d13f74e7efe30436f4b54b9c1a7a40eaeb3aa30cdebb",
+      "sha256": "4c3635a596ee31619c177a2b401f13c3c3b20fc71b180e49d47761868ffd97b1",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/note-taking.mjs": {
-      "bytes": 11798,
+      "bytes": 13928,
       "role": "story",
-      "sha256": "f9e42c585f9452522bf320f5295033e915514b1473795c916139a6d37218caf6",
+      "sha256": "45ade91a1d845e1073acad2e1cf330ac2f2ee6b3f1fc788d9a02536566aca6ec",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/notifications-canvas.mjs": {
-      "bytes": 29870,
+      "bytes": 30562,
       "role": "story",
-      "sha256": "6f623147c5a819b2f0bf7c0a96a514f9751d29588b51364c87642d7590448cd6",
+      "sha256": "78fa51624a18afdfdcffe3e6a10a24515caad44c7978fd4cb40750c1f47b4d02",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/notifications.mjs": {
-      "bytes": 8665,
+      "bytes": 9460,
       "role": "story",
-      "sha256": "0bfc13b0ea0e2346da8ac7de6df6fb45618dcc9685ce6b2d0c570b682b8b7ecb",
+      "sha256": "f3767dd980e6653b1aa7619c9d19d322f745b896e04bafcea24175d52fd25d75",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/offline-micro.mjs": {
-      "bytes": 6029,
+      "bytes": 9675,
       "role": "story",
-      "sha256": "7fb7af05633dce18dcecc5b8a422cd1c69d63e35fcc28de7a54e7b2749f21e0d",
+      "sha256": "bef064c2fcf4b199d27353a05e854fa5b16cca992faba4ca9fca1e5ecc96504e",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/offline.mjs": {
-      "bytes": 6970,
+      "bytes": 9580,
       "role": "story",
-      "sha256": "6a1f61db5ddd9d9933de2121edb5b7fda588cb6ad31c7d579e1cd482151dd308",
+      "sha256": "5f1febee805d70771ec85dbc29044dd7ab9ee790694ed31f27479887ef6022f7",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/recents-canvas.mjs": {
-      "bytes": 31421,
+      "bytes": 32841,
       "role": "story",
-      "sha256": "31c528df5b4ed4890422e39d1f8dc4ffc8463ae5045cc36e0ce04151c0c257bf",
+      "sha256": "c59f94a29a9f74b945ee781d71cefa77be010df10ba9f55a494ddca6a0f5680b",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/recents.mjs": {
-      "bytes": 10115,
+      "bytes": 10582,
       "role": "story",
-      "sha256": "4d9636ab1a61624d178a4f16e12c24e573e703c59d8581bee7ed600ec0b5551f",
+      "sha256": "aa7df30a81770181da03025462a16d36baa091ca000ea80e3929182c9c506d56",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/share.mjs": {
-      "bytes": 8981,
+      "bytes": 8839,
       "role": "story",
-      "sha256": "83a4e84b5adec414e43e3cacaed308b3ea6a563dc9b8c8cebf080bdb2c80c64f",
+      "sha256": "aeb510e36a23df6edf2a8ab4cf75868ba6f1100355139889c2d85ace1758daaf",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/sign-in.mjs": {
-      "bytes": 14037,
+      "bytes": 14384,
       "role": "story",
-      "sha256": "da5cd6041c16d1cdb207a8d0ed162c3d0123b6ffc2982224486a89e5816cc592",
+      "sha256": "4e691a2f2ff026e88ff64734a960db4a011ac990c823e3400bee624c40319805",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/team.mjs": {
-      "bytes": 11551,
+      "bytes": 11763,
       "role": "story",
-      "sha256": "9c874800c6947b108201841ac60fbc8d96c1ee05e0cad190524ace808fbc2ce1",
+      "sha256": "b0965d65cfb93119ff938a9df1a970454cf8e0fa7c0a538ea9c98c21182ea8c6",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/welcome-canvas.mjs": {
-      "bytes": 21874,
+      "bytes": 23216,
       "role": "story",
-      "sha256": "4704faec9b6476342de5544074d1128d68b75b3212bf46339216bc3875e6ef14",
+      "sha256": "24e231424d0fc7c73e5570d23f9f981667a0886489fe4a1d14621b0617caae7f",
       "type": "text/javascript"
     },
     "ink-illustration/animation/stories/welcome.mjs": {
-      "bytes": 16034,
+      "bytes": 16109,
       "role": "story",
-      "sha256": "edad2e2eef412792cc814ace31fd0be6c25aa4b021b85bd1d323d848d443e64e",
+      "sha256": "48c967e17bb994351a26f3af42f04fe85b22549f3393dc980e700857a7016cc9",
       "type": "text/javascript"
     },
     "ink-illustration/animation/topology/add-note-micro.json": {

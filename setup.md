@@ -8,8 +8,8 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Repository (MIT): https://github.com/phil8-li/open-illustration
 - Owner: [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - Pinned commit: `6d601026ffc275440cdce964081dff77e70a93e8` (2026-12-27)
-- Runtime dependencies: 0 (packed tarball: 13.2 MB, 17.1 MB unpacked, 543 files)
-- Last updated: 2026-12-27
+- Runtime dependencies: 0 (packed tarball: 13.2 MB, 17.1 MB unpacked, 544 files)
+- Last updated: 2026-12-28
 
 ## 1. Check prerequisites
 
@@ -128,9 +128,9 @@ Call `detach()` when the element goes away. The scene starts after the pointer r
 
 Point your coding or design agent at these Markdown files inside the installed package or clone:
 
-- `skills/open-illustration/SKILL.md` — Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, physics, rigging, blind-eval rubric).
+- `skills/open-illustration/SKILL.md` — Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, zero-WAAPI cinema kernel, physics, rigging, blind-eval rubric).
 - `skills/ink-illustration/SKILL.md` — Ink drawing rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration.
-- `skills/ink-illustration-animation/SKILL.md` — 12-principles choreography, spring preset mapping, hierarchical SVG rigging, and 7-frame filmstrip verification.
+- `skills/ink-illustration-animation/SKILL.md` — 12-principles choreography, zero-WAAPI cinema kernel, spring preset mapping, hierarchical SVG rigging, and 5-dimension blind cinema evaluation framework.
 
 For example, add a pointer line to your project's local agent instructions file (such as `CLAUDE.local.md` or `AGENTS.md` — ask the user which file to edit):
 

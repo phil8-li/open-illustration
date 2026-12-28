@@ -43,11 +43,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Rung 2 adds only subtle contact strokes under the planted shoes as weight transfers. Knees, hips, spine, and necks move naturally over stationary soles while the envelope shifts gently between two pairs of hands and the card rests securely in its pocket.",
+    "Rung 2 adds subtle crouch-load contact strokes under the planted shoes only while knees absorb weight. One bold horizontal offer-and-receive handoff carries the open invitation across to the guest over opposing bent knees into a shared recognition pause with warm reciprocal nods, lagging envelope flap, and subtle inertial card breath.",
   means:
-    "One person smoothly transfers the weight of a large open invitation across to another. The guest absorbs it calmly through grounded knees, looks up to share one warm nod, and together they raise it slightly before setting it down to rest.",
+    "One person gathers briefly and lunges forward to hand a large open invitation decisively across to another. The guest cushions the transfer back through grounded knees, they share a warm recognition pause with reciprocal nods while the card stays honestly seated inside its pocket, and ease calmly back to rest.",
   says:
-    "One person transfers the weight of an open invitation; the guest absorbs it steadily, looks up with one warm nod, and with the giver leading slightly they share a calm lift before easing to rest.",
+    "The giver lunges forward to hand the open invitation boldly across in one arc; the guest cushions back through bent knees, they exchange warm reciprocal nods in a shared pause, and return calmly to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -56,13 +56,12 @@ export default {
     "Static SVG fallback with no transforms; both people and the open invitation with its star seal remain clear with motion off.",
   beats: [
     { at: 0, label: "Two people stand grounded holding one open invitation" },
-    { at: 400, label: "The giver gathers weight smoothly and passes the invitation across" },
-    { at: 1400, label: "The guest absorbs the weight calmly through grounded knees and hips" },
-    { at: 1660, label: "A still pause as the guest looks up at the giver and offers one natural nod" },
-    { at: 2380, label: "The giver cues a subtle shared lift, the guest joining 120 ms later" },
-    { at: 3100, label: "Held calmly together with the card seated cleanly in its pocket" },
-    { at: 3380, label: "Both lower the invitation steadily to rest with no rebound" },
-    { at: 4880, label: "Figures, envelope, and hair settle quietly at the starting pose" },
+    { at: 460, label: "The giver gathers briefly over bent knees to initiate the offer" },
+    { at: 960, label: "The giver lunges forward passing the invitation boldly right along one high arc while the flap lags" },
+    { at: 1840, label: "The guest cushions the incoming weight back through opposing bent knees" },
+    { at: 2320, label: "A shared recognition ma across F4-F6 as guest and giver exchange unmistakable warm reciprocal nods" },
+    { at: 3240, label: "Both ease the invitation monotonically home with no rebound" },
+    { at: 4480, label: "Figures, envelope, flap, card, and hair settle quietly at the starting pose" },
   ],
   rig: {
     basePivot: [700, 420],
@@ -158,33 +157,33 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Clear beats: smooth transfer (0..1460), quiet hold + guest nod (1460..2360), subtle shared lift (2380..3120), calm return (3380..4880).
+    // ONE bold horizontal handoff arc (x: +78 u, y: -32 u -> -24 u, zero double-bob!) -> F4-F6 ma + reciprocal nods -> monotonic return.
     const envelope = {
-      x: flow([[0, 0], [580, -10], [1400, 24], [2340, 22], [3080, 4], [3380, 4], [4120, 1.4], [4540, 0.2], [4880, 0]]),
-      y: flow([[0, 0], [580, 12], [1040, -8], [1460, 16], [2340, 16], [2580, 18], [3100, -34], [3380, -32], [4120, -10], [4540, -1.5], [4880, 0]]),
-      rotate: flow([[0, 0], [580, -2.6], [1460, 3.8], [2340, 3.6], [3100, -0.8], [3380, -0.7], [4120, -0.2], [4540, 0], [4880, 0]]),
+      x: flow([[0, 0], [440, -6], [1340, 52], [1840, 78], [3240, 74], [3520, 62], [4120, 15], [4460, 1], [4720, 0]]),
+      y: flow([[0, 0], [440, 5], [1320, -32], [1840, -24], [3240, -22], [3520, -18], [4120, -4.5], [4460, -0.3], [4720, 0]]),
+      rotate: flow([[0, 0], [440, -2], [1340, 6], [1840, 8], [3240, 7.2], [3520, 6], [4120, 1.5], [4460, 0.1], [4720, 0]]),
     };
-    const sag = flow([[0, 0], [600, 5], [1460, 7], [2360, 7], [2600, 8], [3120, -5], [3400, -4.4], [4140, -1.3], [4540, -0.2], [4880, 0]]);
+    const sag = flow([[0, 0], [460, 6], [1320, -14], [1880, 14], [3240, 4], [3520, 3.2], [4120, 0.8], [4460, 0], [4720, 0]]);
 
-    // Giver transfers weight calmly across planted feet and leads the shared lift by 120 ms.
+    // Giver gathers briefly over bent knees, then lunges boldly forward (+38 u, +11 deg) offering the invitation across.
     const giver = {
-      x: flow([[0, 0], [580, -10], [1380, 13], [2320, 12], [3000, -3], [3360, -2.8], [4100, -0.9], [4540, -0.15], [4880, 0]]),
-      y: flow([[0, 0], [580, 12], [1380, 5], [2320, 5], [2520, 10], [3000, -2], [3360, -1.8], [4100, -0.5], [4540, -0.1], [4880, 0]]),
-      rotate: flow([[0, 0], [580, -4.5], [1380, 5], [2320, 4.6], [3000, -2.6], [3360, -2.4], [4100, -0.7], [4540, -0.1], [4880, 0]]),
+      x: flow([[0, 0], [460, -8], [1760, 38], [3240, 35], [3520, 29], [4120, 7], [4460, 0.5], [4720, 0]]),
+      y: flow([[0, 0], [460, 10], [1320, 2], [1760, 6], [3240, 5], [3520, 4.2], [4120, 1], [4460, 0.08], [4720, 0]]),
+      rotate: flow([[0, 0], [460, -4], [1760, 11], [3240, 10], [3520, 8.4], [4120, 2], [4460, 0.15], [4720, 0]]),
     };
-    const giverChest = flow([[0, 0], [640, -1.8], [1420, 2], [2320, 1.8], [3040, -1.2], [3360, -1.1], [4100, -0.3], [4540, 0], [4880, 0]]);
+    const giverChest = flow([[0, 0], [480, -2], [1800, 5], [3240, 4.5], [3520, 3.8], [4120, 0.9], [4460, 0.08], [4720, 0]]);
 
-    // Guest holds poised until the transfer arrives, absorbs weight gently in knees/hips (<= 14 u), then joins the lift 120 ms later.
+    // Guest holds poised until receipt, then cushions incoming weight deeply back (+30 / +26 u, +9.5 deg) through opposing knees.
     const guest = {
-      x: flow([[0, 0], [960, 1], [1480, 10], [2440, 9.5], [3120, 3], [3400, 2.8], [4140, 0.9], [4540, 0.15], [4880, 0]]),
-      y: flow([[0, 0], [960, 1], [1480, 14], [2440, 13.5], [2640, 14], [3120, -2], [3400, -1.8], [4140, -0.5], [4540, -0.1], [4880, 0]]),
-      rotate: flow([[0, 0], [960, 0.5], [1480, 4.5], [2440, 4.2], [3120, 1.8], [3400, 1.6], [4140, 0.5], [4540, 0.08], [4880, 0]]),
+      x: flow([[0, 0], [880, 0], [1840, 30], [3240, 28], [3520, 23.5], [4120, 5.8], [4460, 0.4], [4720, 0]]),
+      y: flow([[0, 0], [880, 0], [1840, 26], [2600, 22], [3240, 20], [3520, 17], [4120, 4.2], [4460, 0.3], [4720, 0]]),
+      rotate: flow([[0, 0], [880, 0], [1840, 9.5], [3240, 8.6], [3520, 7.2], [4120, 1.8], [4460, 0.12], [4720, 0]]),
     };
-    const guestChest = flow([[0, 0], [1020, 0.2], [1520, 1.8], [2440, 1.6], [3160, 0.8], [3400, 0.7], [4140, 0.2], [4540, 0], [4880, 0]]);
+    const guestChest = flow([[0, 0], [920, 0], [1880, 4.5], [3240, 4], [3520, 3.4], [4120, 0.8], [4460, 0.06], [4720, 0]]);
 
-    // Quiet hold (1480..2360 ms): guest looks up at the giver and gives one warm, unhurried nod; giver meets the gaze.
-    const giverNod = flow([[0, 0], [600, 4], [1400, -2], [1940, 2.5], [2300, 4], [3040, -4.5], [3380, -4.1], [4120, -1.3], [4540, -0.2], [4900, 0]]);
-    const guestNod = flow([[0, 0], [1000, 0], [1480, 4], [1660, 4], [2000, -6.2], [2240, 4.5], [2440, -1.5], [3140, 5.2], [3400, 4.7], [4140, 1.5], [4540, 0.25], [4900, 0]]);
+    // Shared F4-F6 ma pause (1840..3240 ms): unmistakable warm reciprocal nods (-13 deg / +8 deg).
+    const giverNod = flow([[0, 0], [480, 3.5], [1780, -4], [2600, 8.5], [3240, 5], [3520, 4.1], [4120, 1], [4460, 0.08], [4720, 0]]);
+    const guestNod = flow([[0, 0], [960, 0], [1820, 5], [2320, -13], [2760, 8], [3240, 3], [3520, 2.4], [4120, 0.6], [4460, 0.05], [4720, 0]]);
 
     const person = (waist, chestPivot, pose, chestRot, neck, nod, headAt, side) => {
       const body = (x, y) => (side(x) ? 1 - held(x, y) : 0);
@@ -192,8 +191,8 @@ export default {
       return [
         ...carried(waist, pose, (x, y) => body(x, y) * standing(y)),
         ...carried(chestPivot, { x: ZERO, y: ZERO, rotate: chestRot }, (x, y) => body(x, y) * upperChest(y)),
-        { amount: pose.y, shape: (x, y) => [side(x) ? (waist[0] < 700 ? 0.32 : -0.32) * knees(y) : 0, 0] },
-        { amount: hem, shape: (x, y) => [side(x) ? 0.2 * smooth((y - 690) / 130) * smooth((886 - y) / 26) : 0, 0] },
+        { amount: pose.y, shape: (x, y) => [side(x) ? (waist[0] < 700 ? 0.72 : -0.72) * knees(y) : 0, 0] },
+        { amount: hem, shape: (x, y) => [side(x) ? 0.28 * smooth((y - 690) / 130) * smooth((886 - y) / 26) : 0, 0] },
         ...carried(neck, { x: ZERO, y: ZERO, rotate: nod }, (x, y) => body(x, y) * headAt(x, y)),
       ];
     };
@@ -206,21 +205,23 @@ export default {
       ...person(GIVER_WAIST, GIVER_CHEST, giver, giverChest, GIVER_NECK, giverNod, giverHead, (x) => x < 700),
       ...person(GUEST_WAIST, GUEST_CHEST, guest, guestChest, GUEST_NECK, guestNod, guestHead, (x) => x >= 700),
     ];
-    // Damped secondary hair follow-through (zeta >= 0.74), quiet amplitude.
+    // Damped secondary hair follow-through (zeta >= 0.74).
     const [, bun, loose] = followChain((ms) => guest.x(ms) - guest.y(ms) * 0.6 - guestNod(ms) * 1.1, { lag: 52, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 380 });
     figures.push(
-      { amount: bun, shape: (x, y) => [0.1 * smooth((x - 1130) / 60) * smooth((338 - y) / 60), 0.12 * smooth((x - 1110) / 50) * smooth((330 - y) / 50)] },
-      { amount: loose, shape: (x, y) => [0.24 * smooth((x - 1150) / 50) * smooth((y - 370) / 60) * smooth((468 - y) / 24), 0] }
+      { amount: bun, shape: (x, y) => [0.16 * smooth((x - 1130) / 60) * smooth((338 - y) / 60), 0.18 * smooth((x - 1110) / 50) * smooth((330 - y) / 50)] },
+      { amount: loose, shape: (x, y) => [0.36 * smooth((x - 1150) / 50) * smooth((y - 370) / 60) * smooth((468 - y) / 24), 0] }
     );
 
-    // The invitation card stays seated inside its pocket with only subtle weight shift.
-    const slip = flow([[0, 0], [1560, -8], [2500, -6], [3360, -7], [3520, -6.5], [4240, -2], [4560, -0.3], [4920, 0]]);
-    const tilt = flow([[0, 0], [1560, 1.2], [2500, 0.8], [3360, -0.8], [3520, -0.7], [4240, -0.2], [4560, 0], [4920, 0]]);
+    // Card stays honestly seated in its pocket with only gentle inertial breath (-6 u max, never levitating).
+    const slip = flow([[0, 0], [880, 0], [1840, -6], [3240, -5], [3520, -4], [4120, -1], [4460, -0.08], [4720, 0]]);
+    const tilt = flow([[0, 0], [880, 0], [1840, 1.4], [3240, 1.2], [3520, 1], [4120, 0.25], [4460, 0], [4720, 0]]);
     const card = [
       ...paper,
       { amount: slip, shape: () => [0.09, 1] },
       ...carried([700, 400], { x: ZERO, y: ZERO, rotate: tilt }, () => 1),
     ];
+    // Independent secondary lag on the triangular envelope flap.
+    const [flapLag] = followChain(envelope.y, { joints: 1, lag: 58, freq: 2.1, zeta: 0.72, duration: DURATION, fade: 360 });
 
     const mask = (name, polygon, actors) =>
       mountOccluder(stage, { name, targets: actors.map((actor) => ({ actor })), pivot: null, polygon })?.poly;
@@ -229,7 +230,10 @@ export default {
 
     bend(stage, ctx, "base", figures, [pocket]);
     bend(stage, ctx, "invitation-card", card, [cardFace]);
-    bend(stage, ctx, "envelope-flap", paper);
+    bend(stage, ctx, "envelope-flap", [
+      ...paper,
+      { amount: flapLag, shape: (_x, y) => [0, 0.52 * smooth((290 - y) / 160) ** 2] },
+    ]);
 
     if (!stage.layers) return;
     for (const [x, pose] of [[342, giver], [1118, guest]]) {
@@ -237,7 +241,7 @@ export default {
         at: [x, 967],
         width: 430,
         strokes: 2,
-        show: (ms) => clamp01(pose.y(ms) / 14) * 0.6 * loopEnvelope(ms, 180, 4760, 260, 320),
+        show: (ms) => clamp01((pose.y(ms) - 4) / 16) * 0.55 * loopEnvelope(ms, 200, 4440, 200, 260),
         travel: (ms) => pose.x(ms) * 0.16,
       });
     }

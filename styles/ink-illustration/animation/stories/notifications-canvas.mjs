@@ -1,5 +1,5 @@
 import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { blink, eyeDart, followChain, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
+import { blink, eyeDart, followChain, inkStroke, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopArc, loopPendulum, rotatePt, shortestAngleDeg, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
 import { createUserSpaceMask, wrapPivot } from "../../../../animation/engine/svg-rig.mjs";
 
@@ -628,19 +628,33 @@ export default {
     trimCuts(stage);
 
     // -------------------------------------------------------------------------
-    // The bell calls once: the dome rocks on its foot and one ring goes out.
+    // F2 (600 ms): bold bell jump, rock, and full fude-weight acoustic arcs.
     // -------------------------------------------------------------------------
-    move(ctx, "bell-dome", { rotate: (ms) => loopPendulum(ms, { peak: 4, period: 180, decay: 0.5, at: 60, dur: 680 }) });
-    move(ctx, "bell-ticks", loopArc(5, -5, { bow: -1, at: 80, out: 240, hold: 160, back: 520 }));
-    const rings = !stage.layers ? [] : particles(stage, ctx, { preset: "chime", origin: [1004, 580], spread: [0, 0], count: 1, birth: 60, life: 680, seed: 5 });
+    const bellDome = {
+      y: flow([[0, 0], [160, 0], [420, -14], [620, -11], [860, 0], [DURATION, 0]]),
+      rotate: (ms) => loopPendulum(ms, { peak: 14, period: 220, decay: 0.58, at: 160, dur: 960 }),
+    };
+    move(ctx, "bell-dome", bellDome);
+    move(ctx, "bell-ticks", loopArc(8, -8, { bow: -2, at: 180, out: 280, hold: 240, back: 460 }));
+    const arcPts = (r, a0, a1, n = 16) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
+        return [1004 + r * Math.cos(a), 560 + r * Math.sin(a)];
+      });
+    const rings = !stage.layers
+      ? []
+      : [
+          ...inkStroke(stage, ctx, { points: arcPts(62, -138, -68), widths: [3.5, 11.5, 11.5, 3.5], at: 160, dur: 300, hold: 240, fadeDur: 260 }),
+          ...inkStroke(stage, ctx, { points: arcPts(92, -138, -68), widths: [3.5, 11.5, 11.5, 3.5], at: 280, dur: 300, hold: 240, fadeDur: 260 }),
+        ];
 
     // -------------------------------------------------------------------------
-    // Weight: over the front foot and into a small lean that the ankles, the knees and the back share.
+    // Distinct 3-silhouette arc: F2 recoil -> F3-F4 deep lean across folio -> F5-F6 straighten & compare card.
     // -------------------------------------------------------------------------
-    const hipX = flow([[0, 0], [820, 0], [1520, 17], [2220, 18], [2560, 26], [3380, 26], [4400, 0], [DURATION, 0]]);
-    const hipY = flow([[0, 0], [820, 0], [1520, 5], [2220, 5], [2560, 7], [3380, 7], [4400, 0], [DURATION, 0]]);
-    const knee = flow([[0, 0], [820, 0], [1520, 8], [3380, 9], [4400, 0], [DURATION, 0]]);
-    const lean = flow([[0, 0], [940, 0], [1600, 7], [2220, 7], [2580, 8], [3380, 8], [4420, 0], [DURATION, 0]]);
+    const hipX = flow([[0, 0], [180, 0], [560, -10], [820, -8], [1360, 28], [2140, 28], [2620, 10], [3360, 10], [4360, 0], [DURATION, 0]]);
+    const hipY = flow([[0, 0], [180, 0], [560, 1], [820, 1], [1360, 10], [2140, 10], [2620, 3], [3360, 3], [4360, 0], [DURATION, 0]]);
+    const knee = flow([[0, 0], [180, 0], [560, -4], [820, -3], [1360, 22], [2140, 22], [2620, 8], [3360, 8], [4360, 0], [DURATION, 0]]);
+    const lean = flow([[0, 0], [180, 0], [560, -3], [840, -2], [1400, 15], [2140, 15], [2620, 4], [3360, 4], [4380, 0], [DURATION, 0]]);
     const legs = (y) => clamp01((897 - y) / 330);
     bend(stage, ctx, "person-lower", [
       { amount: hipX, shape: (_x, y) => [legs(y), 0] },
@@ -655,32 +669,32 @@ export default {
     // -------------------------------------------------------------------------
     // The card: still while the finger works, then up towards the eyes to compare.
     // -------------------------------------------------------------------------
-    const leftArm = { rotate: flow([[0, 0], [2880, 0], [3300, -10], [3480, -10], [4300, 0], [DURATION, 0]]) };
-    const heldCard = { rotate: flow([[0, 0], [2940, 0], [3360, 5], [3540, 5], [4360, 0], [DURATION, 0]]) };
+    const leftArm = { rotate: flow([[0, 0], [2160, 0], [2680, -38], [3380, -38], [4340, 0], [DURATION, 0]]) };
+    const heldCard = { rotate: flow([[0, 0], [2240, 0], [2760, 20], [3380, 20], [4360, 0], [DURATION, 0]]) };
     move(ctx, "left-reach", leftArm);
     const upperSleeve = carried(LEFT_SHOULDER, leftArm, (_x, y) => smooth((y - 306) / 105));
     move(ctx, "held-card-arm", heldCard);
     // The end of the sleeve goes along with the wrist.
     bend(stage, ctx, "left-arm", [...upperSleeve, ...carried(CARD_CUFF, heldCard, (x, y) => smooth(1.25 - Math.hypot(x - 262, y - 440) / 60))]);
-    const [flutter] = followChain((ms) => leftArm.rotate(ms) + heldCard.rotate(ms) + lean(ms), { joints: 1, lag: 30, freq: 2.6, zeta: 0.75, duration: DURATION });
-    const paper = { amount: flutter, shape: (x, y) => { const far = smooth((Math.hypot(x - 325, y - 420) - 34) / 90); return [-0.2 * far, 0.45 * far]; } };
+    const [flutter] = followChain((ms) => leftArm.rotate(ms) + heldCard.rotate(ms) + lean(ms), { joints: 1, lag: 30, freq: 2.6, zeta: 0.72, duration: DURATION });
+    const paper = { amount: flutter, shape: (x, y) => { const far = smooth((Math.hypot(x - 325, y - 420) - 34) / 90); return [-0.9 * far, 2.2 * far]; } };
 
     // -------------------------------------------------------------------------
-    // The finger: stays on the folio while the body arrives, traces the circle (y 400..437), then indicates the triangle.
+    // The finger: traces circle (F3-F4), taps triangle, then eases back as reader straightens to compare card.
     // -------------------------------------------------------------------------
-    const around = flow([[0, 0], [1640, 0], [2240, 2 * Math.PI], [DURATION, 2 * Math.PI]]);
-    const fingerX = flow([[0, 0], [1080, 0], [1600, 32], [2260, 32], [2600, 62], [2820, 66], [3020, 62], [3340, 60], [4400, 0], [DURATION, 0]]);
-    const fingerY = flow([[0, 0], [1080, 0], [1600, -14], [2260, -14], [2600, -6], [2820, -10], [3020, -4], [3340, -4], [4400, 0], [DURATION, 0]]);
+    const around = flow([[0, 0], [1380, 0], [1920, 2 * Math.PI], [DURATION, 2 * Math.PI]]);
+    const fingerX = flow([[0, 0], [920, 0], [1380, 32], [1920, 32], [2180, 62], [2340, 62], [2680, 32], [3360, 32], [4360, 0], [DURATION, 0]]);
+    const fingerY = flow([[0, 0], [920, 0], [1380, -14], [1920, -14], [2180, -8], [2340, -8], [2680, -4], [3360, -4], [4360, 0], [DURATION, 0]]);
     const finger = { x: (ms) => fingerX(ms) + 12 * (1 - Math.cos(around(ms))), y: (ms) => fingerY(ms) - 12 * Math.sin(around(ms)) };
     // The wrist gives a little later than the arm.
-    const pointingHand = { rotate: flow([[0, 0], [1180, 0], [1700, -5], [2280, -4], [2680, -7], [3380, -7], [4320, 0], [DURATION, 0]]) };
+    const pointingHand = { rotate: flow([[0, 0], [1000, 0], [1480, -5], [2200, -7], [2720, -4], [3380, -4], [4320, 0], [DURATION, 0]]) };
     const armAt = once((ms) => {
       const shoulder = xformPt(RIGHT_SHOULDER, PERSON_SPINE, hipX(ms), hipY(ms), lean(ms));
       const line = ([ax, ay], [bx, by]) => [Math.hypot(bx - ax, by - ay), (Math.atan2(by - ay, bx - ax) * 180) / Math.PI];
       const [restFar, restDeg] = line(RIGHT_SHOULDER, rotatePt(POINTING_TIP, POINTING_WRIST, pointingHand.rotate(ms)));
       const [far, deg] = line(shoulder, [POINTING_TIP[0] + finger.x(ms), POINTING_TIP[1] + finger.y(ms)]);
       // The lean does the reaching. The shoulder blade gives the last few units, behind the card.
-      const slide = Math.max(-10, Math.min(12, far - restFar));
+      const slide = Math.max(-22, Math.min(22, far - restFar));
       const along = ((deg - lean(ms)) * Math.PI) / 180;
       return { x: slide * Math.cos(along), y: slide * Math.sin(along), rotate: shortestAngleDeg(restDeg, deg) - lean(ms) };
     });
@@ -691,20 +705,20 @@ export default {
     // -------------------------------------------------------------------------
     // The look: every thought starts in the eyes, and the head follows.
     // -------------------------------------------------------------------------
-    const headTurn = flow([[0, 0], [280, 0], [660, -4], [940, -4], [1460, 4], [2860, 5], [3260, -4], [3460, -4], [4460, 0], [DURATION, 0]]);
+    const headTurn = flow([[0, 0], [200, 0], [560, -14], [840, -13], [1360, 12], [2160, 13], [2720, -13], [3380, -13], [4380, 0], [DURATION, 0]]);
     move(ctx, "person-head", { rotate: headTurn });
     // The curls arrive a little late.
-    const [hair] = followChain((ms) => headTurn(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.75, duration: DURATION });
+    const [hair] = followChain((ms) => headTurn(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.72, duration: DURATION });
     bend(stage, ctx, "person-head", [
       // The neck stays in the collar.
       ...carried(PERSON_NECK, { rotate: (ms) => -headTurn(ms) }, (_x, y) => smooth((y - 270) / 32)),
-      { amount: hair, shape: (x, y) => [0.8 * smooth((296 - y) / 120) * smooth((350 - x) / 80), -0.3 * smooth((330 - x) / 90) * smooth((296 - y) / 60)] },
+      { amount: hair, shape: (x, y) => [2.4 * smooth((296 - y) / 120) * smooth((350 - x) / 80), -0.9 * smooth((330 - x) / 90) * smooth((296 - y) / 60)] },
     ]);
     const eyeInk = stage.frames?.get?.("person-eye")?.inner.firstChild ?? null;
-    eyeDart(ctx, eyeInk, [[200, 7, 1], [860, 6, 6], [2280, 8, 5], [2820, 0, 7], [3280, 6, 5], [3620, 0, 0]]);
+    eyeDart(ctx, eyeInk, [[160, 8, 1], [820, 6, 6], [1980, 8, 5], [2200, -1, 6], [2680, 5, -3], [3580, 0, 0]]);
     blink(ctx, "person-eye", [840, 3560]);
 
-    const weight = (ms) => hipX(ms) / 26;
+    const weight = (ms) => Math.max(0, hipX(ms)) / 28;
     if (stage.layers) mountContactShadow(stage, ctx, { at: [342, 961], width: 180, travel: (ms) => 0.4 * hipX(ms), strokes: 2, show: weight });
 
     // -------------------------------------------------------------------------
@@ -719,7 +733,7 @@ export default {
     const knit = sweater.filter((child) => !child.hasAttribute("data-actor")).flatMap((child) => (child.tagName === "path" ? [child] : [...child.querySelectorAll("path")]));
     const cards = behind(stage, ctx, sweater, [PERSON_SPINE, chest, [], cardShape, [RIGHT_SHOULDER, pointingArm, [SLEEVE_ROOT_OCCLUDER]]]);
     if (sweater.length) {
-      behind(stage, ctx, rings, [BELL_FOOT, {}, [BELL_OCCLUDER]]);
+      behind(stage, ctx, rings, [BELL_FOOT, bellDome, [BELL_OCCLUDER]]);
       cards.push(...behind(stage, ctx, [node("pointing-arm")], cardShape, [[0, 0], {}, [CHEST_OCCLUDER]]));
       behind(stage, ctx, [node("person-lower")], [PERSON_WAIST, upper, [SWEATER_HEM_OCCLUDER]]);
     }

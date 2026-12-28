@@ -1,7 +1,13 @@
-import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, mountContactShadow, particles } from "../../../../animation/engine/cinema-fx.mjs";
-import { clamp01, loopBeat, loopEnvelope } from "../../../../animation/engine/physics.mjs";
+import { bend, carried, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { followChain, inkStroke } from "../../../../animation/engine/cinema-fx.mjs";
+import { clamp01, loopBeat, smooth } from "../../../../animation/engine/physics.mjs";
 import { extractIslandHole } from "../../../../animation/engine/svg-rig.mjs";
+
+const arcPoints = (cx, cy, r, degStart, degEnd, steps = 10) =>
+  Array.from({ length: steps + 1 }, (_, i) => {
+    const a = ((degStart + ((degEnd - degStart) * i) / steps) * Math.PI) / 180;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
 
 const DURATION = 5000;
 
@@ -146,16 +152,15 @@ export default {
       name: "clapper",
     });
 
-    // One clean physical bell ring (320..2480 ms), completely damped well before 65%.
+    // Strict sequential staging: F2 ONLY desk bell chimes sharply (200..1120 ms); hand waits still until 1060 ms!
     const bellRot = flow([
       [0, 0],
-      [320, 0],
-      [540, -9.8],
-      [880, 5.4],
-      [1240, -2.6],
-      [1620, 1.0],
-      [2040, -0.3],
-      [2460, 0],
+      [200, 0],
+      [420, -17.0],
+      [640, 9.0],
+      [840, -3.5],
+      [1000, 1.0],
+      [1120, 0],
       [DURATION, 0],
     ]);
     move(ctx, "bell", { rotate: bellRot });
@@ -163,79 +168,94 @@ export default {
     if (clapperMover) {
       const clapperRot = flow([
         [0, 0],
-        [380, 0],
-        [620, 12.8],
-        [960, -7.2],
-        [1340, 3.4],
-        [1740, -1.3],
-        [2160, 0.35],
-        [2580, 0],
+        [240, 0],
+        [460, 24.0],
+        [700, -13.0],
+        [900, 4.5],
+        [1040, -1.2],
+        [1100, 0],
         [DURATION, 0],
       ]);
       move(ctx, clapperMover, { rotate: clapperRot });
     }
 
-    // One restrained <=5u acoustic pulse on the rim ticks for the single ring (no second chime).
+    // One restrained <=5u acoustic pulse on the rim ticks for the single ring (done well before hand lifts).
     move(ctx, "bell-tick-low", {
-      x: (ms) => loopBeat(ms, { at: 360, out: 160, hold: 100, back: 440, amp: -4.8, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 360, out: 160, hold: 100, back: 440, amp: -2.2, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 280, out: 140, hold: 80, back: 360, amp: -4.8, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 280, out: 140, hold: 80, back: 360, amp: -2.2, easeOut: "soft", easeBack: "cinematic" }),
     });
     move(ctx, "bell-tick-high", {
-      x: (ms) => loopBeat(ms, { at: 410, out: 160, hold: 100, back: 440, amp: -3.6, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 410, out: 160, hold: 100, back: 440, amp: -4.4, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 330, out: 140, hold: 80, back: 360, amp: -3.6, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 330, out: 140, hold: 80, back: 360, amp: -4.4, easeOut: "soft", easeBack: "cinematic" }),
     });
 
-    // Cued by the bell, hand lifts the card wrist-first into a poised, gently living hold, then lowers softly.
+    // Tray gives subtly (+5u) right as the hand lifts the card free (once bell is already quiet, well before 68%).
+    move(ctx, "base", {
+      y: (ms) => loopBeat(ms, { at: 1120, out: 180, hold: 120, back: 460, amp: 5.0, easeOut: "soft", easeBack: "cinematic" }),
+    });
+
+    // Hand stays 100% STILL until 1060 ms, then lifts card HIGH (-116u) into quiet F5-F6 reading ma (bell === 0), then smooth settle.
     const cardX = flow([
       [0, 0],
-      [880, 0],
-      [1940, 34],
-      [2440, 36],
-      [2880, 32],
-      [3660, 12],
+      [1060, 0],
+      [1960, 34],
+      [2460, 36],
+      [2940, 32],
+      [3660, 11],
       [4280, 0],
       [DURATION, 0],
     ]);
     const cardY = flow([
       [0, 0],
-      [880, 0],
-      [1940, -112],
-      [2440, -116],
-      [2880, -108],
-      [3660, -40],
+      [1060, 0],
+      [1960, -112],
+      [2460, -116],
+      [2940, -108],
+      [3660, -38],
       [4280, 0],
       [DURATION, 0],
     ]);
     const cardRot = flow([
       [0, 0],
-      [840, 0],
-      [1880, 6.8],
-      [2420, 7.2],
-      [2880, 6.5],
-      [3660, 2.2],
+      [1060, 0],
+      [1920, 7.0],
+      [2440, 7.5],
+      [2940, 6.6],
+      [3660, 2.0],
       [4280, 0],
       [DURATION, 0],
     ]);
 
     move(ctx, "card-and-hand", { x: cardX, y: cardY, rotate: cardRot });
 
-    // Subtle paper flex + wrist-led cuff follow-through (well-damped, zeta >= 0.78).
+    // Richer paper drape (0.78), articulated wrist bend (-14 deg), and cuff follow-through (well-damped, zeta >= 0.78).
     const [, paperLagY] = followChain(cardY, { joints: 2, lag: 60, freq: 2.3, zeta: 0.78, duration: DURATION, fade: 220 });
     const [, cuffLagY] = followChain(cardY, { joints: 2, lag: 72, freq: 2.1, zeta: 0.82, duration: DURATION, fade: 220 });
     const wristLead = flow([
       [0, 0],
-      [760, 0],
-      [1480, -12],
-      [2340, -4],
-      [2860, 8],
-      [3760, 3],
-      [4300, 0],
+      [1060, 0],
+      [1540, -30],
+      [2380, -10],
+      [2920, 20],
+      [3760, 6],
+      [4280, 0],
+      [DURATION, 0],
+    ]);
+    const wristFlex = flow([
+      [0, 0],
+      [1060, 0],
+      [1540, -14],
+      [2380, -4],
+      [2960, 8.5],
+      [3760, 2.5],
+      [4280, 0],
       [DURATION, 0],
     ]);
 
     bend(stage, ctx, "card-and-hand", [
+      ...carried([1020, 290], { rotate: wristFlex }, (x) => smooth((x - 950) / 140)),
       {
-        amount: (ms) => paperLagY(ms) * 0.14,
+        amount: (ms) => paperLagY(ms) * 0.78,
         shape: (x, y) => {
           const left = clamp01((950 - x) / 420);
           const low = clamp01((y - 310) / 360);
@@ -244,7 +264,7 @@ export default {
         },
       },
       {
-        amount: (ms) => cuffLagY(ms) * 0.14 + wristLead(ms),
+        amount: (ms) => cuffLagY(ms) * 0.48 + wristLead(ms),
         shape: (x) => {
           const w = clamp01((x - 1035) / 240);
           return w > 0 ? [0, w * w * 0.75] : [0, 0];
@@ -252,27 +272,26 @@ export default {
       },
     ]);
 
-    // Card corner ticks stay quietly at rest (no cheering bloom).
-
-    // One acoustic chime ring around the bell + grounded bell contact shadow.
-    if (stage.svg?.ownerDocument) {
-      particles(stage, ctx, {
-        preset: "chime",
-        origin: [266, 658],
-        spread: [18, 18],
-        count: 2,
-        birth: 360,
-        life: 840,
+    // Two bold fude-weight acoustic chime arcs flanking the bell dome (220..900 ms), clear of handle and ticks.
+    if (stage.svg?.ownerDocument && stage.layers) {
+      inkStroke(stage, ctx, {
+        points: arcPoints(245, 700, 152, -112, -150),
+        widths: [3.5, 14, 15, 3.5],
+        at: 220,
+        dur: 240,
+        hold: 180,
+        fadeDur: 240,
+        settle: 140,
         duration: DURATION,
-        seed: 10,
       });
-      mountContactShadow(stage, ctx, {
-        at: [272, 876],
-        width: 165,
-        strokes: 2,
-        lift: (ms) => clamp01(Math.abs(bellRot(ms)) / 20),
-        travel: (ms) => -bellRot(ms) * 1.0,
-        show: (ms) => loopEnvelope(ms, 280, 2560, 180, 280) * 0.68,
+      inkStroke(stage, ctx, {
+        points: arcPoints(295, 680, 135, -56, -14),
+        widths: [3.5, 14, 15, 3.5],
+        at: 320,
+        dur: 240,
+        hold: 180,
+        fadeDur: 240,
+        settle: 140,
         duration: DURATION,
       });
     }

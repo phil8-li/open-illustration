@@ -1,5 +1,5 @@
 import { bend, flow, move, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
+import { followChain } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopBeat, loopEnvelope } from "../../../../animation/engine/physics.mjs";
 
 const DURATION = 4400;
@@ -311,41 +311,57 @@ export default {
     alignActorToShaft(handMover, KEYHOLE_PIVOT, SHAFT_ANGLE_DEG);
     const wallMaskMover = attachWallShaftMask(stage);
 
-    // Steady wrist pressure & axial key engagement (NEVER scale or skew the hand!).
+    // Steady axial key insertion (+46u) & natural wrist torque; hand softens during F5-F6 living ma hold.
     const keySlide = flow([
       [0, 0],
       [260, 0],
-      [1460, 26],
-      [1720, 30],
-      [2460, 26],
-      [3200, 9],
-      [3760, 0],
+      [1260, 46],
+      [1860, 46],
+      [2460, 44],
+      [2980, 42],
+      [3460, 12],
+      [3820, 0],
       [DURATION, 0],
     ]);
 
     const wristRoll = flow([
       [0, 0],
       [300, 0],
-      [1480, -6.2],
-      [1760, -7.8],
-      [2460, -5.8],
-      [3200, -2.0],
-      [3760, 0],
+      [1280, -2.4],
+      [1760, -2.2],
+      [2460, -1.6],
+      [2980, -1.2],
+      [3460, -0.3],
+      [3820, 0],
+      [DURATION, 0],
+    ]);
+
+    // Pronounced axial pronation/supination torque shear (±12u perp to shaft axis), softening gently in open ma.
+    const wristTorque = flow([
+      [0, 0],
+      [280, 0],
+      [1120, 12],
+      [1620, 12],
+      [2420, 9],
+      [2980, 7.5],
+      [3460, 2],
+      [3820, 0],
       [DURATION, 0],
     ]);
 
     // Heavy journal (`base`) stays completely still on the table.
-    // Rigid brass padlock body takes a brief torque load (+1.6 deg) and one crisp damped check (-1.8 deg).
+    // Tight, solid brass torque (-1.4 deg) and crisp release recoil (+1.8 deg) so padlock rim stays sealed to strap.
     const lockClickDeg = flow([
       [0, 0],
       [360, 0],
-      [1480, 1.6],
-      [1760, -1.8],
-      [2260, -0.3],
-      [2680, 0],
+      [1180, -1.4],
+      [1520, -1.2],
+      [1680, 1.8],
+      [2120, 0.4],
+      [2560, 0],
       [DURATION, 0],
     ]);
-    const lockClickY = (ms) => loopBeat(ms, { at: 1580, out: 160, hold: 80, back: 460, amp: 2.6, easeOut: "soft", easeBack: "cinematic" });
+    const lockClickY = (ms) => loopBeat(ms, { at: 1520, out: 160, hold: 90, back: 480, amp: 3.0, easeOut: "soft", easeBack: "cinematic" });
 
     move(ctx, "padlock-body", { y: lockClickY, rotate: lockClickDeg });
 
@@ -363,14 +379,24 @@ export default {
       rotate: wristRoll,
     });
 
-    // Well-damped sleeve cuff drag only (hand, fingers, and key x > 410 stay 100% rigid).
-    const [, cuffLag] = followChain(wristRoll, { joints: 2, lag: 56, freq: 2.3, zeta: 0.78, duration: DURATION, fade: 220 });
+    // Axial pronation/supination torque on hand/fingers (x: 380..620) + well-damped sleeve cuff lag.
+    const [, cuffLag] = followChain(wristTorque, { joints: 2, lag: 56, freq: 2.3, zeta: 0.76, duration: DURATION, fade: 220 });
     bend(stage, ctx, "hand-and-key", [
+      {
+        amount: wristTorque,
+        shape: (x, y) => {
+          const hx = clamp01((x - 360) / 80) * clamp01((640 - x) / 80);
+          if (hx <= 0) return [0, 0];
+          const side = Math.max(-1, Math.min(1, (470 - y) / 95));
+          const mag = hx * hx * side;
+          return [mag * -SIN_SHAFT, mag * COS_SHAFT];
+        },
+      },
       {
         amount: cuffLag,
         shape: (x, y) => {
           const w = clamp01((410 - x) / 210);
-          return w > 0 ? [w * w * ((y - 520) * 0.03), -w * w * 1.1] : [0, 0];
+          return w > 0 ? [w * w * ((y - 520) * 0.015), -w * w * 0.55] : [0, 0];
         },
       },
     ]);
@@ -386,26 +412,26 @@ export default {
       opacity: (ms) => loopEnvelope(ms, 220, 3800, 140, 180),
     });
 
-    // Padlock shackle opens cleanly 32u with one damped stop, holds briefly, then lowers monotonically to rest.
+    // NO downward compression at F2! Capped at +34u / -1.5 deg so shackle stays solid, sealed, and well clear of all burst ticks.
     const shackleTravel = flow([
       [0, 0],
-      [460, 0],
-      [1480, -6],
-      [1860, 32],
-      [2120, 29],
-      [2520, 29],
-      [3220, 10],
-      [3760, 0],
+      [1420, 0],
+      [1680, 34],
+      [2300, 33],
+      [2980, 32],
+      [3480, 10],
+      [3820, 0],
       [DURATION, 0],
     ]);
 
     const shackleSwivel = flow([
       [0, 0],
-      [1480, -0.6],
-      [1900, 4.8],
-      [2520, 4.4],
-      [3220, 1.4],
-      [3760, 0],
+      [1420, 0],
+      [1680, -1.5],
+      [2300, -1.4],
+      [2980, -1.2],
+      [3480, -0.3],
+      [3820, 0],
       [DURATION, 0],
     ]);
 
@@ -423,31 +449,18 @@ export default {
       rotate: shackleSwivel,
     });
 
-    // One tight <=5u acoustic click pulse right on latch release (completed before 65%).
+    // One tight <=5u acoustic click pulse right on latch release (completed before 2200 ms).
     move(ctx, "click-tick-top", {
-      x: (ms) => loopBeat(ms, { at: 1640, out: 140, hold: 100, back: 460, amp: 4.4, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 1640, out: 140, hold: 100, back: 460, amp: -2.6, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 1560, out: 130, hold: 80, back: 380, amp: 4.4, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 1560, out: 130, hold: 80, back: 380, amp: -2.6, easeOut: "soft", easeBack: "cinematic" }),
     });
     move(ctx, "click-tick-mid", {
-      x: (ms) => loopBeat(ms, { at: 1680, out: 140, hold: 100, back: 460, amp: 4.8, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 1680, out: 140, hold: 100, back: 460, amp: -0.8, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 1600, out: 130, hold: 80, back: 380, amp: 4.8, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 1600, out: 130, hold: 80, back: 380, amp: -0.8, easeOut: "soft", easeBack: "cinematic" }),
     });
     move(ctx, "click-tick-low", {
-      x: (ms) => loopBeat(ms, { at: 1720, out: 140, hold: 100, back: 460, amp: 4.0, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 1720, out: 140, hold: 100, back: 460, amp: 1.4, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 1640, out: 130, hold: 80, back: 380, amp: 4.0, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 1640, out: 130, hold: 80, back: 380, amp: 1.4, easeOut: "soft", easeBack: "cinematic" }),
     });
-
-    // Subtle grounded contact shadow beneath the still journal/padlock (no spark particles).
-    if (stage.svg?.ownerDocument) {
-      mountContactShadow(stage, ctx, {
-        at: [795, 964],
-        width: 255,
-        strokes: 2,
-        lift: () => 0.08,
-        travel: (ms) => -lockClickDeg(ms) * 0.9,
-        show: (ms) => loopEnvelope(ms, 340, 3760, 240, 280) * 0.58,
-        duration: DURATION,
-      });
-    }
   },
 };

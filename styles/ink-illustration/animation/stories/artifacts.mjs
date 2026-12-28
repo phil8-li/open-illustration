@@ -1,5 +1,5 @@
 import { bend, carried, drive, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
-import { followChain, inkStroke, particles } from "../../../../animation/engine/cinema-fx.mjs";
+import { followChain, inkStroke } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, invXformPt, rotatePt, smooth, xformPt } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
@@ -90,11 +90,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Rung 2 adds one light wind gust as the page corner lifts. The grounded grip holds the sheet steady while the free hand stays within natural arm length to catch the lifted corner and press it once cleanly flat before ribbon and posture settle calmly.",
+    "Rung 2 adds two bold brush-ink wind curls right as the loose corner billows. The grounded grip holds the right edge steady while the paperclip crouches into a brace, catches the raised corner within natural arm reach, holds a poised flat-press ma, and eases calmly to rest.",
   means:
-    "A gust lifts one corner of a drafted sheet while the paperclip holds the other side grounded. The free hand reaches within arm length, catches the raised edge, presses it smoothly flat, and lets the wrist ribbon settle.",
+    "A bold gust sweeps beneath a drafted sheet and billows its loose corner while the paperclip braces grounded on the right. The free hand reaches within arm length, catches the raised edge, holds a calm flat-press ma, and lets the wrist ribbon settle.",
   says:
-    "One gust lifts the sheet's loose corner while the grounded grip holds firm; the free hand reaches within arm length, catches the edge, presses it once cleanly flat, and eases to rest.",
+    "Bold brush-ink wind curls billow the loose corner while the paperclip braces grounded; the free hand catches the raised edge, holds a poised flat-press pause, and eases cleanly to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -103,12 +103,11 @@ export default {
     "Static SVG fallback with no transforms; the upright wire paperclip, drafted sheet with its diagram and lines, wrist ribbon and ticks stay clear with motion off.",
   beats: [
     { at: 0, label: "The paperclip holds the drafted sheet grounded in both hands" },
-    { at: 480, label: "A single gust slips beneath the loose corner while the grounded hand holds firm" },
-    { at: 1020, label: "The corner lifts and the free hand rises slightly within natural arm reach" },
-    { at: 1580, label: "The wire leans gently toward the page as the free hand arcs back to catch the edge" },
-    { at: 2320, label: "The hand catches the raised corner and presses it once smoothly flat" },
-    { at: 3200, label: "The page lies flat again and the wrist ribbon begins to settle" },
-    { at: 3400, label: "Posture, arms, and ribbon ease back calmly with no rebound" },
+    { at: 320, label: "Two bold brush-ink wind curls sweep under the loose corner as the wire crouches to brace" },
+    { at: 1260, label: "The sheet billows dramatically while the free hand rises within reach and the wrist ribbon flares" },
+    { at: 2260, label: "The paperclip leans in decisively to catch the corner and press the sheet flat" },
+    { at: 2620, label: "A poised flat-press ma holds the sheet calm while the wrist ribbon trails to rest" },
+    { at: 3400, label: "Posture, arms, sheet, and ribbon ease monotonically back with no rebound" },
     { at: 4720, label: "Wire, sheet, hands, and ribbon rest quietly at start" },
   ],
   rig: {
@@ -216,8 +215,9 @@ export default {
           [1092, 645],
           [1068, 705],
           [1025, 895],
-          [985, 975],
-          [140, 975],
+          [985, 1040],
+          [560, 1040],
+          [140, 1040],
         ],
         baseExcludePolygon: [
           [140, 445],
@@ -241,8 +241,9 @@ export default {
           [1092, 645],
           [1068, 705],
           [1025, 895],
-          [985, 975],
-          [140, 975],
+          [985, 1040],
+          [560, 1040],
+          [140, 1040],
         ],
         // The corner of the sheet goes on behind the left hand
         attachPaths: [{ d: "M 522 507 L 543 496 Q 566 481 586 495 T 641 525 L 654 531", strokeWidth: 11 }],
@@ -315,36 +316,38 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Calm grounded brace -> lean gently toward lifted corner -> one firm press by 3200 ms -> monotonic settle.
+    // Grounded crouch-brace against the gust -> recoil -> decisive catch & poised flat-press ma (2260..3240 ms) -> monotonic settle.
     const body = {
-      x: flow([[0, 0], [820, 6], [1420, 8], [2280, -12], [3180, -9], [3380, -8], [4020, -2.5], [4380, -0.4], [4720, 0]]),
-      y: flow([[0, 0], [820, 4], [1420, -5], [2280, 6], [3180, 9], [3380, 8], [4020, 2.5], [4380, 0.4], [4720, 0]]),
-      rotate: flow([[0, 0], [820, 1.8], [1420, 2.4], [2280, -4], [3180, -3.2], [3380, -2.9], [4020, -0.9], [4380, -0.15], [4720, 0]]),
+      x: flow([[0, 0], [720, 14], [1360, 20], [2260, -19], [2760, -18.5], [3240, -17.5], [3400, -15], [4020, -3.8], [4340, -0.3], [4640, 0]]),
+      y: flow([[0, 0], [720, 16], [1360, -11], [2260, 19], [2760, 18.5], [3240, 17.5], [3400, 15], [4020, 3.8], [4340, 0.3], [4640, 0]]),
+      rotate: flow([[0, 0], [720, 5.5], [1360, 8], [2260, -9], [2760, -8.8], [3240, -8.2], [3400, -7], [4020, -1.7], [4340, -0.15], [4640, 0]]),
     };
-    // The grounded hand holds the right edge steady while the loose corner lifts cleanly and is pressed flat once by 3200 ms.
+    // The grounded hand holds the right edge steady while the loose corner lifts high and is pressed firmly flat across F5-F6.
     const sheet = {
-      x: flow([[0, 0], [1360, -4], [2320, -2], [3180, 1.5], [3380, 1.4], [4020, 0.4], [4380, 0], [4720, 0]]),
-      y: flow([[0, 0], [1360, -4], [2320, 2], [3180, 4.5], [3380, 4], [4020, 1.2], [4380, 0.2], [4720, 0]]),
-      rotate: flow([[0, 0], [600, 0.8], [1360, 7.2], [1780, 6.4], [2320, 2.6], [3160, -0.6], [3380, -0.5], [4020, -0.15], [4380, 0], [4720, 0]]),
+      x: flow([[0, 0], [720, -3], [1360, -10], [2260, -4], [3240, 2], [3400, 1.7], [4020, 0.4], [4340, 0], [4640, 0]]),
+      y: flow([[0, 0], [720, -2], [1360, -10], [2260, 6], [3240, 7], [3400, 6], [4020, 1.5], [4340, 0.15], [4640, 0]]),
+      rotate: flow([[0, 0], [560, 2.2], [1360, 12.5], [1740, 11], [2260, 1.2], [2580, -1.8], [3240, -1.4], [3400, -1.1], [4020, -0.25], [4340, 0], [4640, 0]]),
     };
     const on = (point, pivot, pose) => (ms) => xformPt(point, pivot, pose.x(ms), pose.y(ms), pose.rotate(ms));
 
-    // The free hand lifts gently within natural arm reach (<= 66 u), arcs smoothly back to catch the edge, and presses once cleanly.
+    // Free hand lifts clearly within reach, catches with elbow/wrist bracing overlap at 2260 ms, and holds flat-press ma through 3240 ms.
     const gripped = on(HAND_PIVOT, SHEET_PIVOT, sheet);
-    const loose = flow([[0, 0], [920, 0], [1260, 1], [1740, 1], [2320, 0], [DURATION, 0]]);
+    const loose = flow([[0, 0], [740, 0], [1180, 1], [1720, 1], [2260, 0], [DURATION, 0]]);
     const free = {
-      x: flow([[920, 0], [1340, -10], [1720, -12], [2040, -6], [2320, 0]]),
-      y: flow([[920, -18], [1340, -64], [1720, -66], [2040, -42], [2320, -10]]),
-      rotate: flow([[920, 4], [1340, 14], [1720, 12], [2040, 6], [2320, 2]]),
+      x: flow([[740, 0], [1280, -18], [1700, -18], [2020, -9], [2260, 0]]),
+      y: flow([[740, -14], [1280, -78], [1700, -74], [2020, -38], [2260, 0]]),
+      rotate: flow([[740, 4], [1280, 22], [1700, 18], [2020, 8], [2260, 0]]),
     };
     const mix = (freeTrack, heldTrack) => (ms) => {
       const w = loose(ms);
       return w * freeTrack(ms) + (1 - w) * heldTrack(ms);
     };
+    // Subtle wrist bracing tilt overlap during the F5-F6 flat press.
+    const pressWrist = flow([[0, 0], [2180, 0], [2440, -9], [3180, -6.5], [3400, -5.2], [4020, -1.2], [4340, -0.1], [4640, 0]]);
     const hand = {
       x: mix(free.x, (ms) => gripped(ms)[0] - HAND_PIVOT[0]),
       y: mix(free.y, (ms) => gripped(ms)[1] - HAND_PIVOT[1]),
-      rotate: mix(free.rotate, sheet.rotate),
+      rotate: (ms) => mix(free.rotate, sheet.rotate)(ms) + (1 - loose(ms)) * pressWrist(ms),
     };
     drive(ctx, "base", body);
     drive(ctx, "sheet-and-hands", sheet);
@@ -361,10 +364,10 @@ export default {
       return (ms) => invXformPt(world(ms), BODY_PIVOT, body.x(ms), body.y(ms), body.rotate(ms));
     };
 
-    // Restrained wire flex with critically damped follow-through (zeta >= 0.74).
-    const spine = flow([[0, 0], [820, 14], [1420, 22], [2280, -26], [3180, -18], [3380, -16], [4020, -5], [4380, -0.8], [4720, 0]]);
+    // Expressive wire flex + elbow bracing bow during catch press -> critically damped settle (zeta >= 0.74).
+    const spine = flow([[0, 0], [720, 22], [1360, 36], [2260, -36], [2760, -32], [3240, -28], [3400, -24], [4020, -6], [4340, -0.6], [4640, 0]]);
     const [, whip] = followChain(spine, { joints: 2, lag: 42, freq: 2.4, zeta: 0.74, duration: DURATION, fade: 340 });
-    const crown = (ms) => spine(ms) + 0.22 * whip(ms);
+    const crown = (ms) => spine(ms) + 0.24 * whip(ms);
     const curve = (x, y) => {
       const h = Math.max(0, (540 - y) / 410) * smooth((x - 690) / 60);
       return [h * h, ((x - 993 + y * 0.22) * 2 * h) / 410];
@@ -373,8 +376,21 @@ export default {
       const [cx, cy] = curve(...root);
       return (ms) => [root[0] + crown(ms) * cx, root[1] + crown(ms) * cy];
     };
-    bend(stage, ctx, "left-arm", limb(LEFT_ARM, shoulder(LEFT_ARM), seen(LEFT_ARM.tip, HAND_PIVOT, hand)));
-    bend(stage, ctx, "right-arm", limb(RIGHT_ARM, shoulder(RIGHT_ARM), seen(RIGHT_ARM.tip, SHEET_PIVOT, sheet)));
+    // Subtle elbow bow overlap during the F5-F6 flat-press brace.
+    const elbowBow = flow([[0, 0], [2180, 0], [2480, 14], [3200, 10], [3400, 8.2], [4020, 2], [4340, 0.2], [4640, 0]]);
+    const armMid = ({ root, tip }) => (x, y) => {
+      const [dx, dy] = [tip[0] - root[0], tip[1] - root[1]];
+      const u = clamp01(((x - root[0]) * dx + (y - root[1]) * dy) / (dx * dx + dy * dy));
+      return Math.sin(Math.PI * u) ** 2;
+    };
+    bend(stage, ctx, "left-arm", [
+      ...limb(LEFT_ARM, shoulder(LEFT_ARM), seen(LEFT_ARM.tip, HAND_PIVOT, hand)),
+      { amount: elbowBow, shape: (x, y) => [-0.8 * armMid(LEFT_ARM)(x, y), -0.9 * armMid(LEFT_ARM)(x, y)] },
+    ]);
+    bend(stage, ctx, "right-arm", [
+      ...limb(RIGHT_ARM, shoulder(RIGHT_ARM), seen(RIGHT_ARM.tip, SHEET_PIVOT, sheet)),
+      { amount: elbowBow, shape: (x, y) => [0.6 * armMid(RIGHT_ARM)(x, y), -0.6 * armMid(RIGHT_ARM)(x, y)] },
+    ]);
     const edge = seen(BODY_PIVOT, SHEET_PIVOT, sheet);
     const foot = { x: (ms) => 0.35 * (edge(ms)[0] - BODY_PIVOT[0]), y: (ms) => Math.max(0, edge(ms)[1] - BODY_PIVOT[1]), rotate: (ms) => -body.rotate(ms) };
     bend(stage, ctx, "base", [
@@ -382,10 +398,11 @@ export default {
       { amount: crown, shape: curve },
     ]);
 
-    // Single gust lifts the loose corner, then one smooth press flattens it cleanly by 3200 ms with no late pop.
-    const lift = flow([[0, 0], [520, 0.08], [1360, 0.56], [1780, 0.48], [2320, 0.22], [3160, 0], [DURATION, 0]]);
-    const belly = flow([[0, 0], [540, 0.08], [1360, 0.42], [1860, 0.34], [2420, 0.14], [3180, 0], [DURATION, 0]]);
-    const rippleSize = flow([[0, 0], [540, 4], [1360, 11], [2200, 6], [3160, 0], [DURATION, 0]]);
+    // Dramatic paper billow peaking smoothly at F3 (lift 1.18, belly 0.92, ripple 28) with delayed lower-corner flutter, zero fold/tear, pressed flat by 2600 ms.
+    const lift = flow([[0, 0], [480, 0.18], [1260, 1.18], [1680, 1.08], [2260, 0.24], [2600, 0], [DURATION, 0]]);
+    const belly = flow([[0, 0], [500, 0.16], [1260, 0.92], [1700, 0.8], [2260, 0.2], [2620, 0], [DURATION, 0]]);
+    const rippleSize = flow([[0, 0], [500, 9], [1300, 28], [1820, 20], [2300, 7], [2620, 0], [DURATION, 0]]);
+    const [cornerLag] = followChain(lift, { joints: 1, lag: 85, freq: 2.3, zeta: 0.72, duration: DURATION, fade: 300 });
     const phase = (ms) => (ms / 1000) * 6;
     bend(
       stage,
@@ -407,6 +424,13 @@ export default {
           },
         },
         {
+          amount: cornerLag,
+          shape: (x, y) => {
+            const w = slack(x, y) * towardCorner(x, y) * smooth((y - 780) / 150);
+            return [14 * w, -24 * w];
+          },
+        },
+        {
           amount: (ms) => rippleSize(ms) * Math.cos(phase(ms)),
           shape: (x, y) => [0, slack(x, y) * Math.sin(RIPPLE * pageCoords(x, y)[1])],
         },
@@ -418,9 +442,9 @@ export default {
       [paper?.poly]
     );
 
-    // The wrist ribbon lifts once in the gust and settles naturally to rest — no continuous wave.
-    const ribbonDeg = flow([[0, 0], [560, -3], [1320, -16], [1920, -10], [2680, 4], [3380, 2.8], [4040, 0.8], [4380, 0.1], [4720, 0]]);
-    const ribbonTrail = flow([[0, 0], [600, 4], [1380, 12], [2280, 4], [3200, 0], [DURATION, 0]]);
+    // The wrist ribbon flares clearly upward in the gust (-36 deg), trails once (+10 deg), and clears completely before F7 (3560 ms).
+    const ribbonDeg = flow([[0, 0], [480, -8], [1240, -36], [1820, -20], [2500, 10], [3060, 4.5], [3380, 1.4], [3580, 0], [DURATION, 0]]);
+    const ribbonTrail = flow([[0, 0], [520, 10], [1280, 32], [2140, 12], [2620, 0], [DURATION, 0]]);
     drive(ctx, "ribbon-tail", { rotate: ribbonDeg });
     bend(stage, ctx, "ribbon-tail", [
       {
@@ -430,13 +454,14 @@ export default {
     ]);
 
     if (!stage.layers) return;
-    // One clean gust right before the corner lifts; no speed-line smear.
-    particles(stage, ctx, { count: 4, preset: "gust", origin: [140, 560], spread: [120, 320], wind: 720, birth: 480, life: 540, seed: 5 });
-    let [px, py] = [36, 486];
-    const curl = Array.from({ length: 40 }, (_, i) => {
-      const heading = 0.16 * Math.sin(i / 7) - 3.6 * Math.max(0, (i - 27) / 14) ** 1.4;
-      return [(px += 9 * Math.cos(heading)), (py += 9 * Math.sin(heading))];
+    // Two bold fude-weight brush-ink wind curls sweeping cleanly across x=40..420, y=470..560 in F2 and clearing well before F7.
+    let [px, py] = [40, 540];
+    const primaryCurl = Array.from({ length: 42 }, (_, i) => {
+      const heading = 0.14 * Math.sin(i / 6) - 4.2 * Math.max(0, (i - 25) / 17) ** 1.45;
+      return [(px += 10 * Math.cos(heading)), (py += 10 * Math.sin(heading))];
     });
-    inkStroke(stage, ctx, { points: curl, widths: [2, 7, 8, 5, 2], at: 480, dur: 320, hold: 20, fadeDur: 280 });
+    const secondaryCurl = primaryCurl.slice(0, 36).map(([cx, cy]) => [cx + 20, cy + 92]);
+    inkStroke(stage, ctx, { points: primaryCurl, widths: [3.5, 14, 15, 11, 3.5], at: 240, dur: 380, hold: 180, fadeDur: 280 });
+    inkStroke(stage, ctx, { points: secondaryCurl, widths: [3, 11, 12, 8, 3], at: 320, dur: 340, hold: 160, fadeDur: 260 });
   },
 };

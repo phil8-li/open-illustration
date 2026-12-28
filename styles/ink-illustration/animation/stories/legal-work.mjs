@@ -9,8 +9,6 @@ const FULCRUM = [666, 252];
 const HOOK_L = [334, 276];
 const HOOK_R = [999, 276];
 
-const BEAM_END_MS = 4560;
-
 function polarFulcrum(r, deg) {
   const rad = (deg * Math.PI) / 180;
   return [
@@ -205,30 +203,34 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    // Heavy rigid brass beam: tips once left, passes through one damped counterweight, then tapers cleanly to level.
+    // Act I (240..720 ms): left folio visibly settles/drops weight into left pan (+16u), triggering the tip.
+    // Act II (720..2640 ms): heavy brass beam tips deeply left (-13 deg) holding bottom-out ma (1320..1980 ms), counter-dips right (+5.2 deg at F6), settles cleanly by 4460 ms.
     const beamRot = flow([
       [0, 0],
-      [280, 0],
-      [1360, -7.8],
-      [1760, -7.4],
-      [2680, 2.6],
-      [3480, 0.7],
-      [4120, 0.2],
-      [BEAM_END_MS, 0],
+      [640, 0],
+      [1320, -13.0],
+      [1980, -12.6],
+      [2780, 4.6],
+      [3180, 5.2],
+      [3672, 2.0],
+      [4460, 0],
       [DURATION, 0],
     ]);
 
     move(ctx, "beam", { rotate: beamRot });
 
-    // Well-damped plumb pan swings (zeta >= 0.76) that trail the beam smoothly and settle calmly.
-    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 75, freq: 1.75, zeta: 0.78, duration: DURATION, fade: 320 });
-    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 90, freq: 1.9, zeta: 0.82, duration: DURATION, fade: 320 });
+    // Strict gravity-plumb chains with only a subtle damped inertial whisper (±3.8 deg max, zeta: 0.72) — zero sideways welding!
+    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 70, freq: 1.85, zeta: 0.72, duration: DURATION, fade: 320 });
+    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 84, freq: 2.0, zeta: 0.72, duration: DURATION, fade: 320 });
 
-    const panLeftSway = (ms) => Math.max(-7, Math.min(7, leftLag(ms) * 0.65));
-    const panRightSway = (ms) => Math.max(-7, Math.min(7, rightLag(ms) * 0.65));
+    const panLeftSway = (ms) => Math.max(-3.8, Math.min(3.8, leftLag(ms) * 0.52));
+    const panRightSway = (ms) => Math.max(-3.8, Math.min(3.8, rightLag(ms) * 0.52));
 
     const panLeftY = (ms) => hookOffset(HOOK_L, beamRot(ms))[1];
     const panRightY = (ms) => hookOffset(HOOK_R, beamRot(ms))[1];
+    // Pan base hangs ~540u below its hook pivot; exact horizontal center tracks rigid-body swing.
+    const panBottomTravel = (hook, swayDeg, ms) =>
+      hookOffset(hook, beamRot(ms))[0] - 540 * Math.sin((swayDeg(ms) * Math.PI) / 180);
 
     move(ctx, "pan-left", {
       x: (ms) => hookOffset(HOOK_L, beamRot(ms))[0],
@@ -242,35 +244,59 @@ export default {
       rotate: panRightSway,
     });
 
-    // Folios stay seated and still inside their respective pans (zero hops, zero scaleY flutter).
+    // Act I physical cause: left folio drops weight (+16u) into left pan, then both stacks lag subtly behind pan tilt.
+    const folioLeftY = flow([
+      [0, 0],
+      [240, 0],
+      [580, 16],
+      [1480, 12],
+      [2120, 4],
+      [3180, -3],
+      [3672, -1],
+      [4460, 0],
+      [DURATION, 0],
+    ]);
+    const folioLeftLag = flow([
+      [0, 0],
+      [420, 0],
+      [1480, 2.2],
+      [2060, 1.7],
+      [2940, -1.4],
+      [3672, -0.4],
+      [4460, 0],
+      [DURATION, 0],
+    ]);
+    const folioRightLag = flow([
+      [0, 0],
+      [440, 0],
+      [1500, -2.0],
+      [2080, -1.5],
+      [2960, 1.4],
+      [3672, 0.4],
+      [4460, 0],
+      [DURATION, 0],
+    ]);
+    move(ctx, "folio-left-lines", { y: folioLeftY, rotate: folioLeftLag });
+    move(ctx, "folio-right-lines", { rotate: folioRightLag });
 
-    // Grounded contact shadow under the heavy brass plinth + elevation-coupled pan shadows.
-    if (stage.svg?.ownerDocument) {
-      mountContactShadow(stage, ctx, {
-        at: [666, 974],
-        width: 345,
-        strokes: 2,
-        lift: () => 0.12,
-        travel: (ms) => beamRot(ms) * 0.4,
-        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.65,
-        duration: DURATION,
-      });
+    // Honest elevation-coupled pan shadows centered cleanly beneath each pan's true bottom position.
+    if (stage.svg?.ownerDocument && stage.layers) {
       mountContactShadow(stage, ctx, {
         at: [334, 836],
         width: 215,
         strokes: 2,
-        lift: (ms) => clamp01(0.45 - panLeftY(ms) / 145),
-        travel: (ms) => hookOffset(HOOK_L, beamRot(ms))[0] + panLeftSway(ms) * 2.0,
-        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.58,
+        lift: (ms) => clamp01(1 - panLeftY(ms) / 68),
+        travel: (ms) => panBottomTravel(HOOK_L, panLeftSway, ms),
+        show: (ms) => clamp01(panLeftY(ms) / 34) * 0.65 * loopEnvelope(ms, 220, 4480, 160, 220),
         duration: DURATION,
       });
       mountContactShadow(stage, ctx, {
         at: [999, 836],
         width: 215,
         strokes: 2,
-        lift: (ms) => clamp01(0.45 - panRightY(ms) / 145),
-        travel: (ms) => hookOffset(HOOK_R, beamRot(ms))[0] + panRightSway(ms) * 2.0,
-        show: (ms) => loopEnvelope(ms, 240, BEAM_END_MS - 60, 260, 320) * 0.58,
+        lift: (ms) => clamp01(1 - panRightY(ms) / 40),
+        travel: (ms) => panBottomTravel(HOOK_R, panRightSway, ms),
+        show: (ms) => clamp01(panRightY(ms) / 20) * 0.58 * loopEnvelope(ms, 220, 4480, 160, 220),
         duration: DURATION,
       });
     }

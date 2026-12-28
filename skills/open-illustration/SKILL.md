@@ -3,7 +3,7 @@ name: open-illustration
 description: Create, review, animate, and evolve domain-agnostic monochrome currentColor editorial illustrations for Open Illustration across Part A (GOLD-anchored fude-ink drawing, face canon, anti-repetition, rejection gate, tracing) and Part B (Pixar/Disney 12-principles mini-movies of several seconds that loop without a seam on hover and click, seam-safe rigging, film-strip verification). Use when commissioning, revising, critiquing, or animating editorial ink illustrations across any product domain (casual, knowledge work, technical, legal/formal). Do not use for 16-24 px geometric UI navigation icons, raster photography, decorative ambient background motion, or routine inline status/error chrome.
 license: MIT
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Open Illustration Design System
@@ -28,6 +28,7 @@ The system takes structure, not surface, from Sutter Health Scout (expressive dr
 | [Part B — Illustration Animation Guide](references/part-b-illustration-animation.md) | You write, rig or review a film. |
 | [Reference lineage and what not to copy](references/reference-principles.md) | You are near a reference brand, or two principles pull in different directions. |
 | [Evaluation and changelog](references/evolution-and-evaluation.md) | You run a blind test, score a batch, or change this skill. |
+| [Cinematic evaluation framework](../ink-illustration-animation/references/cinematic-eval-framework.md) | You run 9-frame blind vision scoring or kinematic telemetry on animated scenes. |
 
 Contracts and quickstarts: [style guide](../../styles/ink-illustration/README.md), [engine contract](../../animation/engine/README.md), [ink-illustration](../ink-illustration/SKILL.md), [ink-illustration-animation](../ink-illustration-animation/SKILL.md).
 
@@ -119,28 +120,28 @@ Every scene is a **Pixar/Disney 12-principles mini-movie in three acts that loop
 | **II. Hero action** | `60–70%` | One large verb on an arc, a readable extreme, followers in a chain with their own delay and material |
 | **III. Follow-through and return** | `100%` | Loose parts settle, and a *reason* brings the actor home on another path |
 
-**Duration:** `micro-spot` `2800–3500 ms`, `compact` `3600–5600 ms`, `canvas` `4800–5800 ms`. Choose the time that the action needs.
+**Duration:** `micro-spot` `2800–4200 ms`, `compact` `3600–5600 ms`, `canvas` `4800–5800 ms`. Choose the time that the action needs.
 
 ### Loop contract
 - `frame(0) === frame(duration) === the static illustration`: `0.00%` pixel difference, and zero speed and acceleration there (C2). No pop, no snap, no reversed tape.
-- The story exports `loop: true`, `holds: false`, `trigger: "hover+click"`. Everything outside `ctx.track` (masks, tweens, reveals, drawn ink) returns too; no test checks that.
-- Build tracks with `loopEnvelope`, `loopBeat`, `multiBeat`, `loopArc`, `loopPendulum` and `loopWave` from `animation/engine/physics.mjs`. `loopBeat` and `loopArc` need `easeOut: "cinematic"` near the seam ([table](references/part-b-illustration-animation.md#loop-primitives-animationenginephysicsmjs)).
+- The story exports `loop: true`, `holds: false`, `trigger: "hover+click"`. Drive scenes on the **zero-WAAPI cinema kernel** (`move`, `drive`, `bend`, `flow`, `restUncut` in `animation/engine/cinema.mjs`, plus `ctx.tween` and `ctx.sweepReveal`; never `ctx.track`, `ctx.waapi`, or `ctx.drawExtra`). Everything outside `move` returns cleanly too.
+- **Quiet endings & single-writer `bend()`:** combine all modes for a `data-island` path into **one** `bend()` call. Return monotonically from `68%` (`<= 2u` / `0.4°` overshoot or growth) and settle near rest from `88%` (`<= 5u` / `0.8°`). Build loop helpers from `animation/engine/physics.mjs` (`easeOut: "cinematic"` near `0`, [table](references/part-b-illustration-animation.md#loop-primitives-animationenginephysicsmjs)).
 - **Hover** plays until the pointer leaves. A **click or tap** keeps the film until the next click. The way to rest never cuts and takes at most `1.2 s`. Reduced motion plays nothing.
 
 ### Craft invariants
-- **Clarify, never decorate:** each moving part shows a cause, would be missed, and leaves the hero in charge.
+- **Clarify, never decorate:** commit to one clear narrative arc (no aimless double-bobs) with living *ma* (`280–650 ms`), not a dead static plateau. Each moving part shows a cause, would be missed, and leaves the hero in charge.
 - **All 12 principles** are answered in every scene, at the amplitude of its register ([table](references/part-b-illustration-animation.md#4-the-12-principles-in-constant-weight-ink)).
-- **Constant brush weight:** never scale ink. Squash and stretch happen in joints; `scaleX` `0.84–1.0` or `hingeAffine` only on a real hinge.
-- **Contacts and rigs:** locked feet, grips and nibs; whole islands first; integer pivots; `basePivot: [0, 0]` for a still base; luminance masks, never white patches; `validateRig` passes.
-- **Truth:** the film ends on a picture that is still true. A lost wheel stays lost.
+- **Constant brush weight:** never scale ink. Squash and stretch happen in joints (`bend()`); `scaleX` `0.84–1.03` or `hingeAffine` only on a real hinge.
+- **Honest FX & contact shadows:** match `inkStroke` widths to fude brush weight (never hairline `chime`/`gust`); use `mountContactShadow` only for real height/load shifts with `show === 0` by `88%`; use `ctx.sweepReveal` rather than double-ink overlays; never delete or pop immutable static ticks — stage trajectories cleanly clear of them.
+- **Contacts, rigs, and truth:** locked feet, grips and nibs; whole islands first; integer pivots; `basePivot: [0, 0]` for a still base; luminance masks, never white patches; `validateRig` passes; the film ends on a still-true picture.
 
 ### Verify
-Run `node scripts/build-animation-manifests.mjs` and `npm test`, then capture strips with `scripts/verify-animations.mjs`. The strips have seven frames, so also step through every beat and compare `seek(key, 0)` and `seek(key, duration)` with the static picture. Watch three turns, and leave in each act ([full list](references/part-b-illustration-animation.md#8-build-verify-reject)).
+Run `node scripts/build-animation-manifests.mjs`, `npm test`, and `node scripts/eval-motion-metrics.mjs --strict`, then inspect 9-frame anonymized strips (`0/12/24/36/48/60/72/86/96%`) and `scripts/verify-animations.mjs`. Step through every beat, compare `seek(key, 0)` and `seek(key, duration)` with the static picture, watch three turns, and leave in each act ([full list](references/part-b-illustration-animation.md#8-build-verify-reject)).
 
 ---
 
 ## Feedback loop
 
-1. **Blind test:** a fresh evaluator without brief, slug or title names the verb and the register from stripped art and stripped film strips. A separate critic with the brief checks the craft.
+1. **Blind test & telemetry:** run kinematic telemetry, score stripped art and anonymized 9-frame strips without brief/slug/title, and validate revisions with randomized 50/50 blind pairwise A/B ([framework](../ink-illustration-animation/references/cinematic-eval-framework.md)). A separate critic with the brief audits craft.
 2. **Score** five axes from 1 to 5. Ship at an average of `≥ 4.0`, no axis below `3`, and no broken invariant.
 3. **Fix the right layer:** the asset, the brief, or, after the same defect in two scenes, this skill and its changelog ([protocol](references/evolution-and-evaluation.md)).
