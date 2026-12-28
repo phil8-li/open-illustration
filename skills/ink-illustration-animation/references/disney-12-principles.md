@@ -12,7 +12,7 @@ The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight a
 
 - **Do:** Compress through joints. Knees soften and the pelvis drops in Act I. The spine and the arm extend at the extreme of Act II. The shoulders release in Act III.
 - **Do, for hinged planes only:** Let a door, cover or lid foreshorten with `scaleX` `0.84–1.03` or `hingeAffine`.
-- **Do, for a reach (Stanchfield line of action & Williams weight):** Keep the soles still and let the knees take the weight. Shift the hips up to `24–28` units (`hipX`) and drop them up to `14–18` units (`hipY`) on canvas/compact figures. Distribute a lean of up to `10–13°` along the spine via `bend()`. Turn the head `10–12°` at the neck. Keep the shoulder seated as the elbow opens.
+- **Do, for a reach (Stanchfield line of action & Williams weight):** Keep the soles still and let the knees take the weight. Shift the hips up to `24–28` units (`hipX`) and drop them up to `14–18` units (`hipY`) on canvas/compact figures. Distribute a lean of up to `10–13°` along the spine via `bend()`. Turn the head `10–12°` at the neck. Keep the shoulder seated as the elbow opens, and inspect `bend()` limb proportion and cut `attachPaths` clip headroom at 4× crop so bold amplitudes never rubber-stretch an arm or tear a seam.
 - **Do, for cropped hands and axial turns:** Break the welded-cardboard look with `carried(WRIST, ...)` + cuff lag + localized finger/knuckle curl inside **one** `bend()` call per path node. For a key or dial turning in a lock, create an **axial wrist-twist illusion** via opposing vertical `bend()` displacement across the bow edges instead of rocking the key in-plane like a lever.
 - **Do, for objects:** Let paper bow, a cord go slack under gravity, and a rigid thing lean and rock on its edge.
 - **Reject:** Any scaling of ink, rubber pencils, in-plane lever wiggling for axial twists, and `skewX` in place of a bent knee.
@@ -38,7 +38,7 @@ The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight a
 ## 5. Follow-Through & Overlapping Action: *parts never peak together*
 
 - **Do:** Build chains with `parent`: `pelvis → torso → shoulder → forearm → hand → prop`. Let the gaze lead (*Ed Hooks: the mind is the pilot*), then the head, chest and arm about `100 ms` apart. Let the wrist trail the elbow by `60–100 ms`. Bring the hand back first.
-- **Do (`followChain` offset + gravity-plumb):** `followChain` returns velocity-lag offset from its driver (`pos - base`), not an absolute angle. For hanging ribbons, chains, and cords, pair **gravity-plumb counter-rotation** (e.g. `-0.7 * parentRot(ms)`) with `3–4×` scaled `followChain` inertia and explicit damping (`zeta: 0.70–0.80` for cloth/silk, `0.68` default, never `< 0.65`). All parts land `80–120 ms` before the end.
+- **Do (`followChain` offset + gravity-plumb):** `followChain` returns velocity-lag offset from its driver (`pos - base`), not an absolute angle. For hanging ribbons, chains, and suspended pans, counter-rotate strictly by `-beamRot` (or `-0.7 * parentRot(ms)` for pinned ribbons) plus subtle `±3–5°` damped `followChain` inertial lag (never additive sway sign; explicit `zeta: 0.70–0.80` for cloth/silk/chains, `0.68` default, never `< 0.65`), and center any pan shadow beneath the pan's true rigid-body bottom. All parts land `80–120 ms` before the end.
 - **Reject:** Hand, sleeve and card moving as one rigid block, hanging silk scaled down to `1–2°` like welded steel, or a follower still moving at the seam.
 
 ## 6. Slow In & Slow Out: *spacing shows mass*
@@ -81,7 +81,7 @@ Give a head turn at least `320 ms`, a torso turn `450 ms` and a reach `500 ms`. 
 
 ## 11. Solid Drawing: *the same drawing in every frame*
 
-- **Do:** Lock contacts with `pinPoint`, `linkTracks`, `hingeAffine` and `twoBoneIK`; couple rolling wheels truthfully (`dx = r·dθ`). Keep each dry-brush fleck with its part. Close uncovered edges with hidden continuations and hollow shapes with luminance masks.
+- **Do:** Lock contacts with `pinPoint`, `linkTracks`, `hingeAffine` and `twoBoneIK`; couple rolling wheels truthfully (`dx = r·dθ`) and move tire ground dashes with the wheel. Keep ground tilts flush on the floor plane (zero sub-floor poke) and align placed notes/cards parallel to destination grid axes during *ma* holds. Keep each dry-brush fleck with its part; verify `bend()` limbs and `attachPaths` seam headroom at 4× crop. Close uncovered edges with hidden continuations and hollow shapes with luminance masks.
 - **Do (honest contact shadows):** Use `mountContactShadow` strictly when a prop lifts off or dips toward a supporting plane (or shifts foot load), decaying `show` to `0` by `88%`. Delete shadows under stationary props.
 - **Do (single-ink reveals & fude-weight FX):** Redraw existing strokes via `reveal` + `ctx.sweepReveal` (never layering a duplicate `inkStroke` on top of static ink). Match `inkStroke` accent widths to the scene's fude brush weight instead of hairline `chime`/`gust` particles.
 - **Do (inextensible cords):** When a hanging cord droops downward under gravity, pull its tip inward so total arc length stays realistic instead of stretching like rubber.

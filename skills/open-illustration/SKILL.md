@@ -142,6 +142,6 @@ Run `node scripts/build-animation-manifests.mjs`, `npm test`, and `node scripts/
 
 ## Feedback loop
 
-1. **Blind test & telemetry:** run kinematic telemetry and have a fresh evaluator without brief, slug or title score stripped art and anonymized 9-frame strips ([rubric](../ink-illustration-animation/references/cinematic-eval-framework.md)). A separate critic with the brief audits craft.
+1. **Blind test & telemetry:** run kinematic telemetry, score stripped art and anonymized 9-frame strips without brief/slug/title, and validate revisions with randomized 50/50 blind pairwise A/B ([framework](../ink-illustration-animation/references/cinematic-eval-framework.md)). A separate critic with the brief audits craft.
 2. **Score** five axes from 1 to 5. Ship at an average of `≥ 4.0`, no axis below `3`, and no broken invariant.
 3. **Fix the right layer:** the asset, the brief, or, after the same defect in two scenes, this skill and its changelog ([protocol](references/evolution-and-evaluation.md)).

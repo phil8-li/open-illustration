@@ -1,14 +1,18 @@
 # Cinematic Evaluation Framework & Kinematic Telemetry
 
-This framework pairs **anonymized 9-frame blind vision critique** with **objective kinematic telemetry** ([`scripts/eval-motion-metrics.mjs`](https://github.com/phil8-li/open-illustration/blob/main/scripts/eval-motion-metrics.mjs)) so animation quality is measured reproducibly across all optical families (`micro-spot`, `compact`, `canvas`) without overfitting to a single story.
+This framework uses a **three-pillar evaluation model** so animation quality is measured reproducibly across all optical families (`micro-spot`, `compact`, `canvas`) without overfitting or judge anchor drift:
+
+1. **Pillar 1 — Deterministic Kinematic Telemetry** ([`scripts/eval-motion-metrics.mjs`](https://github.com/phil8-li/open-illustration/blob/main/scripts/eval-motion-metrics.mjs)): objective frame-by-frame measurements across both `move` transforms and visible `bend()` path vertices.
+2. **Pillar 2 — Single-Sheet 5-Dimension Blind Vision Rubric**: anonymized 9-frame contact sheets catching absolute floor defects (`D1–D5`).
+3. **Pillar 3 — Randomized 50/50 Blind Pairwise A/B Preference**: blinded side-by-side comparison of candidate vs. baseline that eliminates single-sheet LLM-judge anchor compression (`±0.15`) and catches surgical visual regressions (seam tears, limb over-stretch, grid skew) before release.
 
 See [Ink Illustration Animation](../SKILL.md) for the authoring workflow, [Evaluation and changelog](../../open-illustration/references/evolution-and-evaluation.md) for overall release governance, and [cinema.mjs](../../../animation/engine/cinema.mjs) / [cinema-fx.mjs](../../../animation/engine/cinema-fx.mjs) for the runtime primitives.
 
 ---
 
-## 1. Five-Dimension Blind Vision Rubric
+## 1. Pillar 2: Single-Sheet Five-Dimension Blind Vision Rubric
 
-Score every scene from **1.0 to 5.0** across five weighted axes.
+Score every scene from **1.0 to 5.0** across five weighted axes. Single-sheet scores catch absolute floor failures; note that independent runs of vision-model judges exhibit **`±0.15` anchor compression** near the top of the scale, so always pair single-sheet scoring with **Pillar 3 (Randomized 50/50 Pairwise A/B)** to measure true hill-climb progress.
 
 ```text
 Composite = 0.25*D1 + 0.20*D2 + 0.20*D3 + 0.20*D4 + 0.15*D5
@@ -23,12 +27,13 @@ Composite = 0.25*D1 + 0.20*D2 + 0.20*D3 + 0.20*D4 + 0.15*D5
 | **D5 Craft & Subtlety** | `15%` | Hairline non-fude FX, double-ink overlays, clip artifacts, tick collisions, or rest-seam pop. | Clean seam and constant line weight, with 1 minor polish flaw (thin FX or tight tick clearance). | Crisp monochrome fude parity in light and dark, clean occlusion, zero collisions, exact `0.00%` rest identity. | Invisible engineering: every frame stands alone as a finished fude-ink editorial drawing. |
 
 ### Calibration & Release Gate
-- **Ship threshold:** `Composite >= 4.00 / 5.00`, **no dimension below `3.0`**, and **zero hard-craft or rest-identity violations**.
+- **Single-sheet floor:** aim for `Composite >= 4.00 / 5.00` (human review) or strictly monotonic lift across all 5 dimensions (vision-model judge), **no dimension below `3.0`**, and **zero hard-craft or rest-identity violations**.
+- **Pairwise hill-climb gate (Pillar 3):** require a decisive blind preference win rate on randomized 50/50 A/B sheets (e.g., `>= 85–90%` across a full batch, with zero unaddressed regression losses).
 - Reserve `5.0` for scenes with zero visible compromises; anchor `3.0` on technically valid loops that still feel timid, rigid, or mechanically timed.
 
 ---
 
-## 2. Nine-Frame Anonymized Blind Capture Protocol
+## 2. Nine-Frame Capture & Pillar 3: Randomized 50/50 Blind Pairwise A/B
 
 Standard 5- or 7-frame strips miss Act I anticipation and late-tail residuals. Blind reviews sample **9 normalized frames** across the loop:
 
@@ -37,15 +42,21 @@ Standard 5- or 7-frame strips miss Act I anticipation and late-tail residuals. B
 | **Clock %** | `0%` | `12%` | `24%` | `36%` | `48%` | `60%` | `72%` | `86%` | `96%` |
 | **Narrative check** | Exact rest | Act I load/gaze | Act I→II launch | Peak / extreme | Living *ma* hold | Hold / handoff | Act III return | Near-rest settle | Tail quietness |
 
-### Isolation & Context Rules
+### Isolation & Context Rules (Single-Sheet)
 1. **Strip all identifying metadata:** remove file slug, catalog title, `says` / `means` copy, beat labels, and automated pass/fail badges. Label strips neutrally (`C01..C30`).
 2. **Separate roles:** run a fresh-context blind evaluator on stripped sheets first to score `D1–D5` and describe the literal verb seen; run a brief-aware craft critic separately with source, rig, and telemetry access to diagnose root causes.
 3. **Immutable static-artwork rule:** rest-frame (`F1`) accent ticks, static speech bubbles, and initial tilted poses belong to immutable static SVG masters (`0.00%` pixel diff at `0` and `duration`). Do not penalize their existence; evaluate whether motion stages cleanly around them without collision, detached drifting, or unmotivated popping shadows.
 4. **Viewing-scale awareness:** when compact 9-frame contact sheets render every strip at `136 × 102 px`, `micro-spot` (`64 px`) and `compact` (`160 px`) read near real scale, whereas `canvas` (`520 px`) scenes are downscaled `3.8×` — inspect canvas fine eye/finger details at native `520 × 390 px` as well.
 
+### Randomized 50/50 Blind Pairwise A/B Protocol (Pillar 3)
+Use pairwise A/B whenever validating a revision or catalog hill-climb against a baseline:
+1. **Stack two unlabeled 9-frame strips per scene (`X` on top, `Y` on bottom):** assign Candidate vs. Baseline to `X` / `Y` via a **fresh 50/50 randomized coin flip per pair** (never put Candidate consistently on top or bottom; never reveal round IDs, filenames, or pass numbers).
+2. **Force preference per dimension (`D1–D5`) and overall winner:** ask a fresh-context evaluator to pick `X` or `Y` overall (zero ties on overall winner) and explain the decisive visual reason — pairwise contrast immediately exposes surgical craft regressions (seam tears, rubber arm stretch, grid skew, tick clipping, sub-floor poke) that single-sheet rubrics compress.
+3. **Verify fixes at 4× close-up:** for every pairwise loss, inspect 4× crops of the offending frames (`24% / 36% / 48% / 60%`) before re-running a freshly flipped 50/50 pairwise round.
+
 ---
 
-## 3. Objective Kinematic Telemetry Specification
+## 3. Pillar 1: Objective Kinematic Telemetry Specification
 
 Run the deterministic Node evaluator on all 30 scenes (or a single scene during iteration):
 
@@ -84,11 +95,11 @@ Unlike transform-only checks, `eval-motion-metrics.mjs` samples **both `ctx.move
 
 ## 4. Hill-Climb Iteration Loop
 
-1. **Baseline:** Run `node scripts/eval-motion-metrics.mjs --out ...` and capture anonymized 9-frame strips; collect fresh-context blind `D1–D5` scores.
-2. **Root-Cause Attribution:** Map every low score (`< 4.0`) to concrete physics, staging, or FX defects. If the same defect appears in **`>= 2` scenes**, log it as a skill/system gap rather than a one-off tweak.
-3. **Targeted Fix:** Upgrade story choreography and rigs while preserving immutable static SVGs and engine size budgets.
+1. **Baseline:** Run `node scripts/eval-motion-metrics.mjs --out ...` (Pillar 1) and capture anonymized 9-frame strips for single-sheet `D1–D5` scoring (Pillar 2).
+2. **Root-Cause Attribution:** Map every low score (`< 4.0`) or pairwise loss to concrete physics, staging, or FX defects. If the same defect appears in **`>= 2` scenes**, log it as a skill/system gap rather than a one-off tweak.
+3. **Targeted Fix:** Upgrade story choreography and rigs while preserving immutable static SVGs and engine size budgets. Inspect 4× close-ups of every cut seam, bent limb, and grid contact.
 4. **Automated Gate:** Run `node scripts/build-animation-manifests.mjs` (if metadata changed), `npm test` (including `motion-craft.test.mjs`, `cinema.test.mjs`, `animation.test.mjs`), and `node scripts/eval-motion-metrics.mjs --strict`.
-5. **Blind Re-Eval & Promote:** Re-score freshly anonymized 9-frame strips; ship when `Composite >= 4.00`, no axis `< 3.0`, and zero hard-craft violations. Codify recurring rules into the skills and bump the changelog.
+5. **Blind Re-Eval (Pillar 2 + Pillar 3) & Promote:** Verify monotonic single-sheet lift AND run a freshly flipped **50/50 randomized blind pairwise A/B** against baseline; fix any exposed surgical regression until blind preference is decisive with zero hard-craft violations. Codify recurring rules into the skills and bump the changelog.
 
 ---
 
@@ -108,3 +119,8 @@ Unlike transform-only checks, `eval-motion-metrics.mjs` samples **both `ctx.move
 | **Floating-easel / hovering-prop illusion** | Popping shadows under stationary legs paired with small hero lift makes the whole frame look detached. | Delete leg shadows completely and double the hero print/card lift so the stationary anchor contrasts unambiguously against the lifted subject. |
 | **Inverted balance-pan shadow** | Shadow opacity rises when a suspended pan lifts away from the floor instead of when it dips closer. | Drive `show` from positive downward dip (`clamp01(panY / threshold)`), keeping `show === 0` whenever the pan is at or above rest. |
 | **`bend()`-only telemetry blind spot** | Evaluating only `ctx.moves` reports `0` actors and fake low scores on pure-`bend()` scenes (`team`, `share`, `collaboration`). | Always sample visible `path[data-island]` vertex displacements alongside `ctx.moves` via `scripts/eval-motion-metrics.mjs`. |
+| **Shackle / cut `attachPaths` seam tear** | Amplifying lift/pull pushes a cut actor past its rest-hidden `attachPaths` headroom or `slotClip` edge, exposing a white break or double stroke. | Cap travel within measured `attachPaths` / `slotClip` margin and inspect 4× crops at `24% / 36% / 48% / 60%` to verify continuous ink overlap and tick clearance. |
+| **`bend()` arm rubber-stretch** | Excessive counterweight torso lean or prop travel stretches a single-piece bent limb beyond anatomical bone length. | Keep torso counterweight and hand travel within natural shoulder-to-wrist reach; verify limb proportion in 4× close-ups and never use `bend()` to elongate a rigid forearm. |
+| **Additive vs. plumb balance-chain sway** | Adding `followChain` lag with the same sign as `beamRot` (or omitting `-beamRot` counter-rotation) swings suspended chains stiffly sideways instead of hanging plumb. | Counter-rotate suspended pans/chains strictly by `-beamRot`, add subtle `±3–5°` damped inertial lag (`zeta >= 0.70`), and center each pan shadow on the pan's true rigid-body bottom (`hookX - L * sin(sway)`). |
+| **Sub-floor nose slump & stranded ground dashes** | Over-tilting a wheeled cart or barrow drives its front strut below the drawn floor line, while static tire dashes stay behind when the wheel rolls away. | Cap tilt so front struts settle flush on the floor plane; split tire ground dashes into a coupled actor tracking `x: wheelTravel` so no dash strands in mid-air. |
+| **Diagonal vs. grid-flush note alignment** | Placing a sticky note or card at an unaligned resting angle onto a calendar or table grid looks sloppy during the *ma* hold. | Rotate the wrist/note cleanly flush with the destination grid axes during the placement *ma* hold, and confirm edge parallelism in 4× crops. |
