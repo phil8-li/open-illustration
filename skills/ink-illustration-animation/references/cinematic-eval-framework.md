@@ -73,13 +73,13 @@ Unlike transform-only checks, `eval-motion-metrics.mjs` samples **both `ctx.move
 | `restExact` | **`true`** (`--strict` gate) | Any `d` or `transform` drift at `0` or `duration` after peak playback. |
 | `hardCraftPass` | **`true`** (`--strict` gate) | Camera transforms, unhinged `scale`/`skew`, `smear(`, `spark`, `cameraBreath(`, `followChain` missing `zeta` or `zeta < 0.65`, `NaN`/`Infinity`. |
 | `heroCssPx` / `readableAtDelivery` | **`>= 2.0 CSS px`** at delivery (`64 / 160 / 520 px`) | Under-staged timid motion invisible at real UI size (`stripCssPx` also reported at `136 px`). |
-| `maHoldMs` / `deadPlateauWarning` | **`220–1400 ms`** inside `22–70%`, `<= 42%` of duration | Missing recognition hold (`< 120 ms`) OR dead static plateau (`> 42%` of duration or unreadable). |
+| `maHoldMs` / `deadPlateauWarning` | **`220–1400 ms`** low-velocity window inside `22–70%`, `<= 42%` of duration | Missing recognition hold (`< 120 ms`) OR dead static plateau (`> 42%` of duration or unreadable). Note: measures the wider low-speed envelope (`<= 22%` peak speed, `>= 45%` peak displacement) rather than the narrower scripted `280–650 ms` *ma* hold. |
 | `timingContrast` | **`>= 6.0`** | Flat, metronomic velocity curves with no fast/slow rhythm contrast. |
 | `overlapSpreadMs` / `distinctPeakBuckets` | **`>= 120 ms`** / **`>= 2–3` buckets** | Cutout lockstep where all actors peak on the same frame. |
 | `peakCount` / `doubleBobWarning` | **`1`** (or `2` with distinct lead actors) | Aimless same-actor double-bob (`>= 30%` valley between same-actor peaks) or `>= 3` global peaks, while permitting distinct two-speaker turns (`chats`, `offline-micro`). |
 | `tailRatio` | **`<= 0.08`** in `88–100%` | Late motion leaking into the quiet tail (measured across both `move` and `bend`). |
 | `lateShadowResidual` | **`false`** at `92%` and `96%` | `mountContactShadow` left visible past `88%` (e.g., omitted `show` defaulting to `240 ms` end ramp). |
-| `bendSizeRatio` | **`0.80–1.25`** (non-hinged islands) | Hidden scale/zoom disguised inside `bend()` vertex displacements. |
+| `bendSizeRatio` | **`0.80–1.25`** diagnostic (non-hinged islands) | Advisory bounding-box diagonal check flagging hidden scale/zoom or limb over-stretch inside `bend()` (not gated by `hardCraftPass`; wide outstretched gestures such as `welcome` can legitimately widen bbox diagonal without scaling ink). |
 | `markers.hairlineFxPreset` | **`false`** | Hairline `particles({ preset: "chime" | "gust" })` breaking monochrome fude stroke weight. |
 
 ### `kinematicIndex` (`0–100`)

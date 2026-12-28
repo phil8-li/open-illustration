@@ -451,7 +451,7 @@ export async function evaluateStories(opts = {}) {
         }
       }
 
-      // Check camera stillness and unhinged scale/skew at every 5th sample (20 frames across the loop).
+      // Check camera stillness and unhinged scale/skew at every 5th sample (21 samples across 0..100%).
       if (i % 5 === 0) {
         for (const [node, attr, css] of cameraRest) {
           if ((node.getAttribute("transform") ?? "") !== attr || (node.style?.transform ?? "") !== css) {

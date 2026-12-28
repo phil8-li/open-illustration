@@ -56,7 +56,7 @@ The ink is a filled shape. `scaleX(1.06) scaleY(0.92)` changes its line weight a
 ## 8. Secondary Action: *a consequence, not a decoration*
 
 - **Do:** Show what the hero causes. A tray gives 2–3 units when the card leaves it, a ribbon swings after the cover, a head nods when the page makes sense.
-- **Do:** Keep ticks still unless a real contact calls for a single pulse of at most six units before 65%. A follower travels at most a fifth as far as the lead.
+- **Do:** Keep ticks still unless a real contact calls for a single pulse of at most five units (`<= 5u`) before 65%. A follower travels at most a fifth as far as the lead.
 - **Reject:** Smears, sparks, waves without a source and flickering ink.
 
 ## 9. Timing: *rhythm with living ma*
