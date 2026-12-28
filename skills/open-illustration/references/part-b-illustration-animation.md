@@ -214,7 +214,8 @@ Only `ζ = 1.0` is **critically damped**. Call `ζ = 0.86–0.96` near-critical 
 - **Sustained strokes keep moving.** For writing, sliding or wiping, ramp in, cruise, and ramp out. Avoid a curve that is 98% done at 70% of its window and then seems frozen.
 - **Lifts and flights:** `hoist` for a supported lift, `ballisticArc` for something in the air. `strideBob` only for figures whose feet are hidden.
 - **Contacts:** `pinPoint` locks a planted foot or a grip, `linkTracks` bridges two moving points, `hingeAffine` pins a cover to its spine, `twoBoneIK` bends knees and elbows. Point math: `rotatePt`, `xformPt`, `invXformPt`, `lerpPt`, `shortestAngleDeg`.
-- **Hanging parts:** parent a pan or a tag to the *moving* end of its beam and rotate it by `-beamRot` (gravity-plumb counter-rotation), adding scaled `followChain` lag (`zeta: 0.70–0.80`) for real inertia.
+- **Hanging parts:** parent a pan or a tag to the *moving* end of its beam and counter-rotate it strictly by `-beamRot` plus subtle `±3–5°` damped `followChain` inertial lag (`zeta: 0.70–0.80`, never additive sway sign); keep any pan contact shadow centered under the pan's true rigid-body bottom (`hookX - L * sin(sway)`).
+- **Grounded alignment & 4× crop headroom:** keep tilting wheels/struts flush on the drawn floor plane (moving any tire ground dashes with rolling wheels), align placed notes/cards parallel to destination grid axes during *ma* holds, and inspect `bend()` limb proportions plus `attachPaths` / `slotClip` seam headroom at 4× crop so decisive amplitudes never rubber-stretch an arm or tear a cut seam.
 - **Ink from a tool:** drive the nib and the reveal from one progress function, so that ink appears only under the tip.
 
 ### Fude-weight FX & contact shadows ([`cinema-fx.mjs`](../../../animation/engine/cinema-fx.mjs))
@@ -257,7 +258,7 @@ When a scene redraws an existing master stroke (`add-note-micro`, `note-taking`,
 5. **Seven frames are too few for a film of five seconds.** Standard strips sample `8 / 25 / 48 / 72 / 96%` only. Use **9-frame anonymized strips** (`0 / 12 / 24 / 36 / 48 / 60 / 72 / 86 / 96%`, [framework](../../ink-illustration-animation/references/cinematic-eval-framework.md)) and step through every beat and every `250 ms` with `window.__OPEN_ILLUS_LAB__.seek(key, ms)` in `animation/lab.html`.
 6. **Check the seam yourself.** The script compares only the restored static picture, and tolerates `0.5%`. Compare `seek(key, 0)` and `seek(key, duration)` with the static picture: both `0.00%`. Then watch three turns in a row at `1×` and at `0.25×`.
 7. **Check the exits:** leave at about `400 ms`, in the middle of Act II, and in the last second. Come back during the way to rest. Click, leave, click again. Switch on reduced motion.
-8. **Blind review:** strip slug, title, `says`, and pass/fail headers before scoring the 5D rubric ([cinematic evaluation framework](../../ink-illustration-animation/references/cinematic-eval-framework.md)).
+8. **Blind review (single-sheet + randomized pairwise A/B):** strip slug, title, `says`, and pass/fail headers before scoring the 5D rubric, and validate revisions with a freshly flipped **50/50 randomized blind pairwise A/B** comparison plus 4× seam/contact crops ([cinematic evaluation framework](../../ink-illustration-animation/references/cinematic-eval-framework.md)).
 
 ### Reject, even if every metric passes
 - **Seam:** a pop, a snap, a freeze, or a shimmer when the loop starts again.
