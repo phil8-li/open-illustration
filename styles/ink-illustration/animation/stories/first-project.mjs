@@ -156,32 +156,32 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Grounded effort: knees and hips take the weight (drop <= 13 u, shift <= 11 u), no shake, no launch.
+    // Deep Act I anticipation gather -> staggered wide cover open -> living admiring ma at F5-F6 -> monotonic return.
     const pull = {
-      x: flow([[0, 0], [560, -8], [1020, -11], [1980, 4], [2960, 6], [3500, 5.5], [4300, 2], [4740, 0.4], [5120, 0]]),
-      y: flow([[0, 0], [560, 10], [1020, 13], [1980, 3], [2960, 4], [3500, 4], [4300, 2], [4740, 0.4], [5120, 0]]),
-      rotate: flow([[0, 0], [560, -3.5], [1020, -5.2], [2000, 2.5], [2980, 3.8], [3500, 3.5], [4300, 1.3], [4740, 0.2], [5120, 0]]),
+      x: flow([[0, 0], [560, -16], [1040, -20], [2240, 8], [3180, 14], [3480, 13.5], [3672, 11.5], [4300, 2.8], [4700, 0]]),
+      y: flow([[0, 0], [560, 18], [1040, 22], [2240, 4], [3180, 2], [3480, 2], [3672, 1.7], [4300, 0.4], [4700, 0]]),
+      rotate: flow([[0, 0], [560, -7], [1040, -8.5], [2240, 3.5], [3180, 6.2], [3480, 5.8], [3672, 4.9], [4300, 1.2], [4700, 0]]),
     };
-    // Upper chest spreads the tension through the spine rather than pivoting rigidly at the waist.
-    const chest = flow([[0, 0], [620, -1.8], [1080, -2.4], [2080, 1.4], [3020, 2.2], [3520, 2], [4320, 0.7], [4740, 0.1], [5120, 0]]);
-    // Gaze steadies on the grip, then lifts naturally to follow the rising page before easing home.
-    const nod = flow([[0, 0], [480, 4.5], [1020, 5], [1960, -4.5], [2860, -6.5], [3460, -5.5], [4280, -2], [4740, -0.3], [5120, 0]]);
+    // Upper chest spreads tension through the spine during gather, then opens proudly as the sheet crests.
+    const chest = flow([[0, 0], [600, -3.2], [1080, -4], [2260, 2.2], [3180, 5], [3480, 4.6], [3672, 3.9], [4300, 0.9], [4700, 0]]);
+    // Gaze focuses down at the grip during gather, then nods warmly upward admiring the risen sheet during F5-F6 ma.
+    const nod = flow([[0, 0], [520, 6], [1040, 7.5], [2240, -6.5], [3180, -11.5], [3480, -10.8], [3672, -9.2], [4300, -2.2], [4700, 0]]);
 
-    // Rear cover opens smoothly once; the far corner trails 110 ms behind. Lowered once calmly with zero slam.
+    // Rear cover resists slightly on gather, then opens wide (-84 / -70 u) with the far corner trailing 140 ms behind.
     const near = {
-      x: flow([[0, 0], [940, -5], [2120, 10], [3500, 10], [4320, 3.5], [4740, 0.6], [5120, 0]]),
-      y: flow([[0, 0], [940, 6], [2120, -58], [3500, -56], [4320, -18], [4740, -2.5], [5120, 0]]),
+      x: flow([[0, 0], [1020, -8], [2240, 16], [3480, 15], [3672, 12.8], [4300, 3], [4700, 0]]),
+      y: flow([[0, 0], [1020, 10], [2240, -84], [3480, -80], [3672, -68], [4300, -16], [4700, 0]]),
     };
     const far = {
-      x: flow([[0, 0], [1020, -3], [2240, 13], [3540, 12], [4360, 4.2], [4760, 0.7], [5160, 0]]),
-      y: flow([[0, 0], [1020, 4], [2240, -48], [3540, -46], [4360, -15], [4760, -2], [5160, 0]]),
+      x: flow([[0, 0], [1120, -5], [2380, 20], [3520, 18], [3672, 15.5], [4320, 3.8], [4720, 0]]),
+      y: flow([[0, 0], [1120, 7], [2380, -70], [3520, -66], [3672, -56], [4320, -14], [4720, 0]]),
     };
-    // Subtle paper resistance as tension builds, then gentle release — no rebound waves.
-    const bow = flow([[0, 0], [980, 9], [1640, -5], [2240, 0], [3500, 0], [4120, -4], [4700, 0]]);
-    // Front cover tips open smoothly to clear the pocket, then closes once without bounce.
+    // Tactile cardboard resistance as tension builds, then crisp release.
+    const bow = flow([[0, 0], [1020, 16], [1680, -10], [2340, 0], [3480, 0], [4120, -7], [4680, 0]]);
+    // Front cover tips wide open to clear the pocket, then closes monotonically without bounce.
     const front = {
-      x: flow([[0, 0], [940, -3], [2140, -9], [3500, -8.5], [4320, -3], [4740, -0.5], [5120, 0]]),
-      y: flow([[0, 0], [940, 4], [2140, 38], [3500, 36], [4320, 12], [4740, 1.8], [5120, 0]]),
+      x: flow([[0, 0], [1020, -5], [2240, -14], [3480, -13], [3672, -11], [4300, -2.6], [4700, 0]]),
+      y: flow([[0, 0], [1020, 6], [2240, 54], [3480, 51], [3672, 43], [4300, 10], [4700, 0]]),
     };
     const share = (x) => clamp01((x - 560) / 620);
     const inBody = (point) => (ms) => {
@@ -193,7 +193,7 @@ export default {
       const hold = grip(...tip);
       return limb(root, tip, inBody(root), (ms) => [tip[0] + cover.x(ms) * hold, tip[1] + cover.y(ms) * hold], weight);
     };
-    // Critically damped hair bun follow-through (zeta >= 0.72), restrained amplitude.
+    // Critically damped hair bun follow-through (zeta >= 0.72).
     const [, bunUp] = followChain((ms) => pull.y(ms) + 1.2 * nod(ms), { joints: 2, lag: 56, freq: 2.2, zeta: 0.74, duration: DURATION, fade: 360 });
     const [, bunBack] = followChain((ms) => pull.x(ms) + 2.2 * pull.rotate(ms), { joints: 2, lag: 56, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 360 });
     const inBun = (x, y) => (x < 335 ? smooth((262 - y) / 40) * smooth((335 - x) / 40) : 0);
@@ -207,9 +207,9 @@ export default {
         ...carried(WAIST, pull, (x, y) => onBody(x, y) * standing(y)),
         ...carried(CHEST, { x: ZERO, y: ZERO, rotate: chest }, upperChest),
         ...carried(NECK, { x: ZERO, y: ZERO, rotate: nod }, (x, y) => onBody(x, y) * isHead(x, y)),
-        { amount: pull.y, shape: (x, y) => [0.36 * onBody(x, y) * knees(y), 0] },
-        { amount: bunUp, shape: (x, y) => [0, 0.16 * inBun(x, y)] },
-        { amount: bunBack, shape: (x, y) => [0.1 * inBun(x, y), 0] },
+        { amount: pull.y, shape: (x, y) => [0.56 * onBody(x, y) * knees(y), 0] },
+        { amount: bunUp, shape: (x, y) => [0, 0.2 * inBun(x, y)] },
+        { amount: bunBack, shape: (x, y) => [0.14 * inBun(x, y), 0] },
         ...arm(UPPER_ARM, near, (x, y) => onLid(x + 1, y), (x, y) => inUpperArm(x, y) * (1 - upperGrip(x, y))),
         ...arm(LOWER_ARM, front, onFront, (x, y) => (x < 545 && !isFrontEdge(x, y) ? inLowerArm(x, y) * (1 - lowerGrip(x)) : 0)),
         { amount: near.x, shape: (x, y) => [onLid(x, y) * (1 - share(x)), 0] },
@@ -223,16 +223,22 @@ export default {
       [pocket]
     );
 
-    // Once the covers open, the first sheet rises smoothly into view, holds calmly, and glides back without overshoot.
+    // Inner sheet lags behind the opening flap, surges high (-80 u) with visible corner-curl air drag, then settles smoothly.
     const page = {
-      x: flow([[0, 0], [1680, 0], [2860, 8], [3460, 7.5], [4280, 2.5], [4720, 0.4], [5080, 0]]),
-      y: flow([[0, 0], [1680, 0], [2860, -52], [3460, -50], [4280, -16], [4720, -2], [5080, 0]]),
-      rotate: flow([[0, 0], [1680, 0], [2780, -1.8], [3460, -1.6], [4280, -0.5], [4720, -0.1], [5080, 0]]),
+      x: flow([[0, 0], [1580, 0], [2720, 14], [3480, 13], [3672, 11], [4300, 2.6], [4700, 0]]),
+      y: flow([[0, 0], [1580, 0], [2720, -80], [3480, -76], [3672, -65], [4300, -15], [4700, 0]]),
+      rotate: flow([[0, 0], [1580, 0], [2680, -3.2], [3480, -2.8], [3672, -2.4], [4300, -0.5], [4700, 0]]),
     };
-    const flick = flow([[0, 0], [1800, 0], [2500, -7], [3060, -2], [3500, -1.5], [4280, 0]]);
+    const flick = flow([[0, 0], [1640, 0], [2320, -24], [2860, -9], [3480, -7], [4280, 0]]);
     bend(stage, ctx, "inner-page", [
       ...carried(PAGE_PIVOT, page, () => 1),
-      { amount: flick, shape: (x, y) => [0, smooth((460 - y) / 90) * Math.max(0, (x - 800) / 290) ** 2] },
+      {
+        amount: flick,
+        shape: (x, y) => [
+          0.22 * smooth((460 - y) / 90) * Math.sin(Math.PI * clamp01((x - 660) / 430)),
+          smooth((460 - y) / 90) * Math.max(0, (x - 760) / 330) ** 2,
+        ],
+      },
     ]);
 
     // The three drawn rays clear the rising sheet smoothly without outward bursting, rotation, or overshoot.
@@ -240,13 +246,13 @@ export default {
       drive(ctx, name, { y: (ms) => 0.84 * page.y(ms) });
     }
 
-    // Grounded contact strokes under the planted shoes as weight shifts into the legs.
+    // Crouch-only grounded contact strokes under the planted shoes, clearing cleanly before F9.
     if (stage.layers) {
       mountContactShadow(stage, ctx, {
         at: [312, 906],
         width: 400,
         strokes: 2,
-        show: (ms) => clamp01(pull.y(ms) / 13) * 0.65 * smooth(ms / 240) * smooth((DURATION - ms) / 360),
+        show: (ms) => clamp01((pull.y(ms) - 4) / 18) * 0.65 * smooth(ms / 220) * smooth((4660 - ms) / 260),
         travel: (ms) => pull.x(ms) * 0.16,
       });
     }
