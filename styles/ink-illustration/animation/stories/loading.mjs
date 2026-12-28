@@ -8,14 +8,14 @@ const PIVOT = [745, 945];
 const LEFT_HEEL = [528, 952];
 const RIGHT_HEEL = [952, 930];
 
-// Grounded rim-pivot +9.8-deg tilt straight to upright, steady flowing ma hold, then calm monotonic settle home.
+// Grounded rim-pivot +10.5-deg tilt upright by F2, holds straight while sand progressively drains across F3-F6, then settles calmly home.
 const angle = flow([
   [0, 0],
-  [260, 0],
-  [1080, 9.8],
-  [2480, 9.5],
-  [2992, 4.2],
-  [3780, 0],
+  [140, 0],
+  [600, 10.5],
+  [2680, 10.2],
+  [2992, 6.2],
+  [3740, 0],
   [DURATION, 0],
 ]);
 
@@ -36,9 +36,9 @@ export default {
   src: "artwork/loading-v2.svg",
   format: "compact",
   rung: 2,
-  rungWhy: "Rung 2 pivots the grounded hourglass +9.8 deg upright on its right rim and holds steady while a crisp ink trickle drains the upper sand visibly onto a rising, gravity-leveled lower mound before settling calmly home.",
-  means: "An hourglass rights itself upright on its grounded rim and holds steady as upper sand visibly drains in a crisp trickle onto the rising lower mound before settling calmly back to rest.",
-  says: "Grounded on its rim, the hourglass rights itself upright and holds steady while a crisp ink trickle drains the upper sand onto the rising lower mound before settling calmly home.",
+  rungWhy: "Rung 2 pivots the grounded hourglass +10.5 deg upright on its right rim by F2 and visibly, progressively drains the gravity-leveled upper sand into a rising, widening lower mound across F3-F6 before settling calmly home.",
+  means: "An hourglass rights itself upright on its grounded rim and visibly drains its gravity-leveled upper sand through a steady trickle onto a progressively rising lower mound, pausing as the last grain lands before settling calmly home.",
+  says: "Grounded on its rim, the hourglass rights itself upright as gravity-leveled upper sand visibly drains down a crisp trickle onto a progressively rising lower mound before settling calmly home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -46,10 +46,11 @@ export default {
   reducedMotion: "The drawn timer, sand, two drops and ticks stay still and clear.",
   beats: [
     { at: 0, label: "Hourglass grounded at rest with sand poised in the neck" },
-    { at: 260, label: "Pivots +9.8 deg upright on its grounded right rim" },
-    { at: 1120, label: "Steady upright ma hold as a crisp trickle drains upper sand onto the mound" },
-    { at: 2480, label: "Trickle finishes and the hourglass settles monotonically home" },
-    { at: 3780, label: "Timer and sand settled quietly at rest" },
+    { at: 140, label: "Pivots +10.5 deg upright on its grounded right rim" },
+    { at: 760, label: "Upper sand begins visibly draining down a crisp vertical trickle" },
+    { at: 1580, label: "Progressive pour deepens upper funnel as the lower mound rises and spreads" },
+    { at: 2120, label: "Final grains land into a calm settled mound ma" },
+    { at: 2680, label: "Hourglass settles monotonically home" },
   ],
   rig: {
     basePivot: PIVOT,
@@ -72,27 +73,33 @@ export default {
       rotate: angle,
     });
 
-    // Grains appear and vanish via opacity (zero scaleX/scaleY) and drift monotonically home after 68%.
+    // Grains fall cleanly during the progressive pour and return monotonically via opacity (zero scaleX/scaleY).
     const dropY = flow([
       [0, 0],
-      [340, 102],
-      [440, -24],
-      [1120, -14],
-      [2240, 104],
-      [2460, -24],
-      [2940, -22],
+      [260, 92],
+      [360, -24],
+      [760, -16],
+      [1580, 96],
+      [1720, -24],
+      [2460, 88],
+      [2620, -22],
+      [2992, -18],
       [3720, 0],
       [DURATION, 0],
     ]);
     const dropOpacity = flow([
       [0, 1],
-      [200, 1],
-      [340, 0],
-      [520, 0],
-      [780, 1],
-      [2060, 1],
-      [2240, 0],
-      [2880, 0],
+      [160, 1],
+      [260, 0],
+      [420, 0],
+      [620, 1],
+      [1460, 1],
+      [1580, 0],
+      [1720, 0],
+      [1860, 1],
+      [2340, 1],
+      [2460, 0],
+      [2920, 0],
       [3380, 1],
       [DURATION, 1],
     ]);
@@ -102,12 +109,12 @@ export default {
       [0, 0],
       [220, 44],
       [320, -96],
-      [1120, -96],
-      [1860, 44],
-      [1980, -96],
-      [2660, 44],
-      [2800, -26],
-      [2992, -24],
+      [840, -96],
+      [1440, 44],
+      [1560, -96],
+      [2280, 44],
+      [2480, -24],
+      [2992, -20],
       [3720, 0],
       [DURATION, 0],
     ]);
@@ -115,34 +122,71 @@ export default {
       [0, 1],
       [120, 1],
       [220, 0],
-      [1120, 0],
-      [1280, 1],
-      [1740, 1],
-      [1860, 0],
-      [1980, 0],
-      [2120, 1],
-      [2540, 1],
-      [2660, 0],
+      [840, 0],
+      [980, 1],
+      [1340, 1],
+      [1440, 0],
+      [1560, 0],
+      [1700, 1],
+      [2160, 1],
+      [2280, 0],
       [2940, 0],
       [3420, 1],
       [DURATION, 1],
     ]);
     move(ctx, "bead", { y: beadY, opacity: beadOpacity });
 
-    // Mass-conserving sand flow: both surfaces level horizontally under gravity as upper sand visibly depletes and lower mound rises.
-    const level = (ms) => 1.35 * Math.tan((angle(Math.max(0, ms - 100)) * Math.PI) / 180);
-    const dip = flow([[0, 0], [1040, 0], [2240, 44], [2640, 40], [3760, 0], [DURATION, 0]]);
+    // Exact horizontal gravity leveling (sand-top rest edge is -0.5 deg, mound rest base is -4.8 deg) + progressive funnel drainage F3->F4->F5->F6.
+    const levelTop = (ms) => Math.tan((angle(Math.max(0, ms - 60)) * Math.PI) / 180);
+    const levelMound = (ms) => 0.55 * Math.tan((angle(Math.max(0, ms - 80)) * Math.PI) / 180);
+    const dip = flow([
+      [0, 0],
+      [640, 0],
+      [1056, 16],
+      [1584, 44],
+      [2112, 72],
+      [2640, 70],
+      [2992, 42],
+      [3720, 0],
+      [DURATION, 0],
+    ]);
     bend(stage, ctx, "sand-top", [
-      { amount: level, shape: (x, y) => [0, -(x - 690) * clamp01((515 - y) / 90)] },
-      { amount: dip, shape: (x, y) => [0, clamp01((515 - y) / 70) * (0.45 + 0.55 * Math.exp(-(((x - 700) / 85) ** 2)))] },
+      { amount: levelTop, shape: (x, y) => [0, -(x - 690) * clamp01((520 - y) / 95)] },
+      {
+        amount: dip,
+        shape: (x, y) => {
+          const k = clamp01((525 - y) / 95);
+          return [-(x - 716) * 0.0042 * k, k * (0.62 + 0.38 * Math.exp(-(((x - 708) / 105) ** 2)))];
+        },
+      },
     ]);
 
-    const crest = flow([[0, 0], [1160, 0], [2340, -42], [2680, -38], [3760, 0], [DURATION, 0]]);
-    const spread = flow([[0, 0], [1200, 0], [2360, 18], [2720, 16], [3760, 0], [DURATION, 0]]);
+    const crest = flow([
+      [0, 0],
+      [680, 0],
+      [1056, -14],
+      [1584, -36],
+      [2112, -58],
+      [2640, -56],
+      [2992, -32],
+      [3720, 0],
+      [DURATION, 0],
+    ]);
+    const spread = flow([
+      [0, 0],
+      [680, 0],
+      [1056, 6],
+      [1584, 15],
+      [2112, 24],
+      [2640, 23],
+      [2992, 13],
+      [3720, 0],
+      [DURATION, 0],
+    ]);
     const height = (y) => clamp01((838 - y) / 100);
     bend(stage, ctx, "mound", [
-      { amount: level, shape: (x, y) => [0, -(x - 751) * 0.62 * height(y)] },
-      { amount: crest, shape: (x, y) => [0, Math.exp(-(((x - 748) / 68) ** 2)) * height(y)] },
+      { amount: levelMound, shape: (x, y) => [0, -(x - 751) * height(y)] },
+      { amount: crest, shape: (x, y) => [0, Math.exp(-(((x - 748) / 72) ** 2)) * height(y)] },
       { amount: spread, shape: (x, y) => [Math.max(-1, Math.min(1, (x - 751) / 100)) * height(y), 0] },
     ]);
 
@@ -154,21 +198,21 @@ export default {
     if (!inside) return;
     const trickle = inkStroke(stage, ctx, {
       points: [[720, 545], [734, 636], [748, 726]],
-      widths: [3, 9, 9, 3],
-      at: 1120,
-      dur: 460,
-      hold: 780,
-      fadeDur: 380,
+      widths: [3.5, 9.5, 9.5, 3.5],
+      at: 760,
+      dur: 380,
+      hold: 1120,
+      fadeDur: 340,
     });
     inside.append(...trickle);
-    [1160, 1500, 1840, 2180].forEach((birth, i) =>
+    [840, 1180, 1540, 1920].forEach((birth, i) =>
       inside.append(
         ...particles(stage, ctx, {
           preset: "sand",
           origin: [722, 560],
           spread: [10, 12],
           gravity: 1650,
-          wind: 180,
+          wind: 185,
           count: 10,
           birth,
           life: 440,
