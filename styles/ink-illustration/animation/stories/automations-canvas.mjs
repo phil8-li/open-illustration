@@ -638,13 +638,13 @@ export default {
     trimCuts(stage);
 
     // -------------------------------------------------------------------------
-    // Weight: over the front foot to reach, back to the middle to read, and over the front foot once more to press.
+    // Single inspect-and-press arc: F2 step back onto flat rear heel -> F3-F4 inspection ma -> F5-F6 confident press -> F7-F8 settle.
     // -------------------------------------------------------------------------
-    const hipX = flow([[0, 0], [260, 0], [1080, -13], [1560, -13], [2280, 4], [2920, 4], [3440, -11], [3660, -11], [4720, 0], [DURATION, 0]]);
-    const hipY = flow([[0, 0], [260, 0], [1080, 3], [1560, 3], [2280, 1], [2920, 1], [3440, 5], [3660, 5], [4720, 0], [DURATION, 0]]);
-    const knee = flow([[0, 0], [260, 0], [1080, -6], [1560, -6], [2280, 0], [2920, 0], [3440, -7], [3660, -7], [4720, 0], [DURATION, 0]]);
-    const heel = flow([[0, 0], [340, 0], [1140, -6], [1560, -6], [2280, 5.5], [2980, 5.5], [3440, -5], [3660, -5], [4640, 0], [DURATION, 0]]);
-    const lean = flow([[0, 0], [340, 0], [1160, -6], [1560, -6], [2300, 3], [2960, 3], [3460, -6], [3660, -6], [4740, 0], [DURATION, 0]]);
+    const hipX = flow([[0, 0], [200, 0], [880, 26], [2180, 26], [3060, -16], [3640, -16], [4700, 0], [DURATION, 0]]);
+    const hipY = flow([[0, 0], [200, 0], [880, 2], [2180, 2], [3060, 6], [3640, 6], [4700, 0], [DURATION, 0]]);
+    const knee = flow([[0, 0], [200, 0], [880, 6], [2180, 6], [3060, -10], [3640, -10], [4700, 0], [DURATION, 0]]);
+    const heel = flow([[0, 0], [260, 0], [920, 6], [2180, 6], [3060, -7], [3640, -7], [4640, 0], [DURATION, 0]]);
+    const lean = flow([[0, 0], [260, 0], [920, 6.5], [2200, 6.5], [3080, -8], [3640, -8], [4720, 0], [DURATION, 0]]);
     const legs = (y) => Math.max(0, Math.min(1, (912 - y) / 306));
     const stance = [
       { amount: hipX, shape: (_x, y) => [legs(y), 0] },
@@ -661,27 +661,27 @@ export default {
     move(ctx, "person-chest", chest);
 
     // -------------------------------------------------------------------------
-    // The note: straight under the finger, then one corner lifts while nothing else moves, and it is pressed flat.
+    // The note: corner curls visibly up during F3-F4 inspection ma, then one firm press flattens and straightens it.
     // -------------------------------------------------------------------------
-    const straight = flow([[0, 0], [1120, 0], [1480, 6], [3640, 6], [4280, 0], [DURATION, 0]]);
+    const straight = flow([[0, 0], [2860, 0], [3180, 6], [3640, 6], [4280, 0], [DURATION, 0]]);
     const note = { rotate: straight };
     move(ctx, "sticky-note", note);
-    const curl = flow([[0, 0], [2420, 0], [2860, 34], [3180, 34], [3380, 0], [DURATION, 0]]);
-    const press = flow([[0, 0], [3340, 0], [3440, 4.5], [3580, 2], [3660, 0], [DURATION, 0]]);
+    const curl = flow([[0, 0], [1080, 0], [1680, 42], [2540, 42], [3020, 0], [DURATION, 0]]);
+    const press = flow([[0, 0], [2960, 0], [3140, 6.5], [3520, 3], [3660, 0], [DURATION, 0]]);
     const peel = [
-      { amount: curl, shape: (x, y) => { const w = smooth(1 - Math.hypot(x - NOTE_CORNER[0], y - NOTE_CORNER[1]) / 74); return [-0.45 * w, -0.95 * w]; } },
+      { amount: curl, shape: (x, y) => { const w = smooth(1 - Math.hypot(x - NOTE_CORNER[0], y - NOTE_CORNER[1]) / 80); return [-0.48 * w, -0.98 * w]; } },
       { amount: press, shape: (x, y) => { const w = smooth(Math.hypot(x - NOTE_PIN[0], y - NOTE_PIN[1]) / 110); return [0.35 * w, 0.5 * w]; } },
     ];
 
     // -------------------------------------------------------------------------
-    // The hand: up to the pin, down to relax while reading, to the corner to press, and guiding the note back.
+    // The hand: drops relaxed in F2 to inspect, then reaches cleanly in F5-F6 to press flat and guide back.
     // -------------------------------------------------------------------------
     const finger = {
-      x: flow([[0, 0], [380, 0], [740, 12], [1200, -30], [1560, -30], [2240, 78], [2980, 78], [3380, 0], [3640, 0], [4120, -18], [4680, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [380, 0], [740, -4], [1200, -13], [1560, -13], [2240, 82], [2980, 82], [3380, 62], [3640, 62], [4120, 22], [4680, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [200, 0], [880, 105], [2200, 105], [3020, 0], [3640, 0], [4120, -16], [4680, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [200, 0], [880, 118], [2200, 118], [3020, 62], [3640, 62], [4120, 20], [4680, 0], [DURATION, 0]]),
     };
     const ARM_WRIST = [746, 250];
-    const relax = flow([[0, 0], [1920, 0], [2340, -16], [2920, -16], [3220, 0], [DURATION, 0]]);
+    const relax = flow([[0, 0], [340, 0], [880, -26], [2180, -26], [2680, 0], [DURATION, 0]]);
     const armAt = once((ms) => {
       const target = invXformPt([FINGERTIP[0] + finger.x(ms), FINGERTIP[1] + finger.y(ms)], SPINE, hipX(ms), hipY(ms), lean(ms));
       // The shoulder stays in its place: the lean and the elbow do the reaching.
@@ -699,32 +699,32 @@ export default {
     ];
 
     // -------------------------------------------------------------------------
-    // The look: the eyes go first and the head follows, to the pin, to the checklist and to the corner.
+    // The look: drops to inspect checklist/calendar in F2-F4, snaps up to the curling corner, then follows the press.
     // -------------------------------------------------------------------------
-    const look = flow([[0, 0], [220, 0], [720, 6], [1580, 6], [2160, -8], [2880, -8], [3260, 0], [DURATION, 0]]);
+    const look = flow([[0, 0], [180, 0], [780, -10], [1880, -10], [2360, 7], [3640, 7], [4700, 0], [DURATION, 0]]);
     move(ctx, "person-head", { rotate: look });
-    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.75, duration: DURATION });
+    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.72, duration: DURATION });
     bend(stage, ctx, "person-head", [
       // The neck stays in the collar.
       ...carried(NECK, { rotate: (ms) => -look(ms) }, (_x, y) => smooth((y - 290) / 30)),
-      { amount: hair, shape: (x, y) => [0.7 * smooth((x - 965) / 70) * smooth((300 - y) / 90), 0.25 * smooth((x - 1000) / 60) * smooth((310 - y) / 60)] },
+      { amount: hair, shape: (x, y) => [1.3 * smooth((x - 965) / 70) * smooth((300 - y) / 90), 0.45 * smooth((x - 1000) / 60) * smooth((310 - y) / 60)] },
     ]);
-    eyeDart(ctx, stage.frames?.get?.("person-eye")?.inner.firstChild ?? null, [[110, -7, -4], [1540, 5, 8], [2780, -7, 0], [3700, 0, 0]]);
-    blink(ctx, "person-eye", [1500, 3760]);
+    eyeDart(ctx, stage.frames?.get?.("person-eye")?.inner.firstChild ?? null, [[120, 5, 8], [1840, -8, -3], [3680, 0, 0]]);
+    blink(ctx, "person-eye", [1800, 3720]);
 
-    // The checklist comes up a little to be read.
-    const read = flow([[0, 0], [1700, 0], [2260, 1], [2920, 1], [3420, 0], [DURATION, 0]]);
-    const list = { y: (ms) => -5 * read(ms), rotate: (ms) => -3 * read(ms) };
+    // The checklist lifts actively during F2-F4 inspection.
+    const read = flow([[0, 0], [280, 0], [920, 1], [2160, 1], [2840, 0], [DURATION, 0]]);
+    const list = { y: (ms) => -14 * read(ms), rotate: (ms) => -7 * read(ms) };
     move(ctx, "clipboard-and-hand", list);
 
-    // The ticks keep clear of the curls. They open once, when the finger rests on the pin.
+    // Subtle confirmation pulse right on the press.
     const pop = (dx, dy) => {
-      const arc = loopArc(dx, dy, { bow: -1, at: 1220, out: 220, hold: 140, back: 480 });
-      return { x: (ms) => arc.x(ms) + Math.max(0, hipX(ms) + 3 * lean(ms)), y: arc.y };
+      const arc = loopArc(dx, dy, { bow: -1, at: 3000, out: 200, hold: 120, back: 360 });
+      return { x: (ms) => arc.x(ms) + Math.max(0, 0.35 * hipX(ms) + 2 * lean(ms)), y: arc.y };
     };
     move(ctx, "tick-top", pop(5, -3));
     move(ctx, "tick-bottom", pop(5, 2));
-    const weight = (ms) => Math.max(0, -hipX(ms)) / 13;
+    const weight = (ms) => Math.max(0, -hipX(ms)) / 16;
     if (stage.layers) mountContactShadow(stage, ctx, { at: [1014, 981], width: 190, strokes: 2, travel: (ms) => 0.4 * hipX(ms), show: weight });
 
     // -------------------------------------------------------------------------
@@ -748,5 +748,18 @@ export default {
     bend(stage, ctx, "person-torso", ribs);
     bend(stage, ctx, "reaching-arm", arm, [...copies(ARM_OCCLUDER, front), ...copies(HAND_OCCLUDER, front)]);
     bend(stage, ctx, "sticky-note", peel, [...copies(NOTE_OCCLUDER, front), stage.layers && ctx.extra("note-corner-complete")]);
+    // Subtle localized wall-calendar cushion right under the pressing corner.
+    const calFlex = flow([[0, 0], [2980, 0], [3140, 1], [3400, 0], [DURATION, 0]]);
+    const basePaths = stage.layers?.base ? [...stage.layers.base.querySelectorAll('path[data-island="0"]')] : [];
+    if (basePaths.length) {
+      bend(stage, ctx, null, [{
+        amount: calFlex,
+        shape: (x, y) => {
+          if (x < 460 || x > 780 || y < 170 || y > 480) return [0, 0];
+          const w = smooth(1 - Math.hypot(x - 640, y - 310) / 170);
+          return [-1.8 * w, 3.2 * w];
+        },
+      }], basePaths);
+    }
   },
 };

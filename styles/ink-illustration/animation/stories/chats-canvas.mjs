@@ -886,12 +886,13 @@ export default {
     const still = [[0, 0], {}];
 
     // -------------------------------------------------------------------------
-    // Presenter: explains one line, stops and waits, looks at the answer, and nods once.
+    // Turn 1 (F2-F3): presenter leans strongly forward and raises sheet while colleague listens slightly back.
+    // Turn 2 (F5-F6): presenter eases upright and nods warmly while colleague leans boldly forward.
     // -------------------------------------------------------------------------
-    const standX = flow([[0, 0], [220, 0], [520, -5], [1100, 14], [2580, 14], [3060, 22], [3440, 22], [4360, 0], [DURATION, 0]]);
-    const standY = flow([[0, 0], [220, 0], [520, 1], [1100, 4], [2580, 4], [3060, 7], [3440, 7], [4360, 0], [DURATION, 0]]);
-    const knee = flow([[0, 0], [220, 0], [520, -2], [1100, 7], [2580, 7], [3060, 12], [3440, 12], [4360, 0], [DURATION, 0]]);
-    const explain = flow([[0, 0], [240, 0], [540, -1.5], [1160, 6.5], [2600, 6.5], [3080, 10.5], [3420, 10.5], [4380, 0], [DURATION, 0]]);
+    const standX = flow([[0, 0], [220, 0], [420, -4], [860, 28], [1480, 28], [1980, 4], [3480, 4], [4340, 0], [DURATION, 0]]);
+    const standY = flow([[0, 0], [220, 0], [420, 1], [860, 8], [1480, 8], [1980, 1], [3480, 1], [4340, 0], [DURATION, 0]]);
+    const knee = flow([[0, 0], [220, 0], [420, -2], [860, 16], [1480, 16], [1980, 2], [3480, 2], [4340, 0], [DURATION, 0]]);
+    const explain = flow([[0, 0], [260, 0], [460, -1.5], [900, 13], [1480, 13], [1980, 1], [3480, 1], [4360, 0], [DURATION, 0]]);
     const legs = (y) => Math.max(0, Math.min(1, (843 - y) / 288));
     const stride = [
       { amount: standX, shape: (_x, y) => [legs(y), 0] },
@@ -903,22 +904,22 @@ export default {
     move(ctx, "presenter-torso", stand);
     move(ctx, "presenter-chest", chest);
 
-    const nod = flow([[0, 0], [340, 0], [860, 4.5], [1440, 4.5], [1780, 0], [2600, 0], [2960, 4], [3180, 11], [3420, 4], [4300, 0], [DURATION, 0]]);
+    const nod = flow([[0, 0], [260, 0], [800, 6], [1440, 6], [1820, -1], [2780, -1], [3120, 12], [3480, 5], [4320, 0], [DURATION, 0]]);
     move(ctx, "presenter-head", { rotate: nod });
     // The neck stays in the collar.
     const collar = carried(PRESENTER_NECK, { rotate: (ms) => -nod(ms) }, (_x, y) => smooth((y - 308) / 26));
-    eyeDart(ctx, stage.frames?.get?.("presenter-eye")?.inner.firstChild ?? null, [[240, 5, 7], [1440, 8, 0], [2560, 8, 8], [3480, 0, 0]]);
+    eyeDart(ctx, stage.frames?.get?.("presenter-eye")?.inner.firstChild ?? null, [[200, 6, 7], [1440, 8, 0], [2480, 8, 8], [3500, 0, 0]]);
     blink(ctx, "presenter-eye", [1400, 3460]);
 
-    // The page is held in one hand. It comes up a little to be read, and goes down out of the way of the look.
+    // The page rises with brisk flex during Turn 1, then lowers gently out of the sightline in Turn 2.
     const page = {
-      x: flow([[0, 0], [480, 0], [1120, 3], [2620, 3], [3100, -4], [3420, -4], [4300, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [480, 0], [1120, -5], [2620, -5], [3100, 4], [3420, 4], [4300, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [480, 0], [1120, -4], [2620, -4], [3100, -7], [3420, -7], [4300, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [320, 0], [840, 8], [1480, 8], [2020, -5], [3460, -5], [4300, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [320, 0], [840, -12], [1480, -12], [2020, 7], [3460, 7], [4300, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [320, 0], [840, -7], [1480, -7], [2020, -9], [3460, -9], [4300, 0], [DURATION, 0]]),
     };
     move(ctx, "presenter-gesture", page);
-    const [flap] = followChain((ms) => page.rotate(ms) + explain(ms), { joints: 1, lag: 40, freq: 2.4, zeta: 0.72, duration: DURATION });
-    const paper = [{ amount: flap, shape: (x, y) => { const far = smooth((Math.hypot(x - 478, y - 452) - 40) / 150); return [-0.8 * far, 2.2 * far]; } }];
+    const [flap] = followChain((ms) => page.rotate(ms) + explain(ms), { joints: 1, lag: 40, freq: 2.3, zeta: 0.72, duration: DURATION });
+    const paper = [{ amount: flap, shape: (x, y) => { const far = smooth((Math.hypot(x - 478, y - 452) - 40) / 150); return [-1.1 * far, 3.0 * far]; } }];
 
     // The fingertip in the page: once along a line. Then it stays there until the way back.
     const tip = {
@@ -936,12 +937,12 @@ export default {
     move(ctx, "presenter-hand", pointing);
 
     // -------------------------------------------------------------------------
-    // Colleague: she keeps still to listen. Then she finds the answer, leans in on her elbow and lays her hand on it.
+    // Colleague: listens slightly back during Turn 1, then leans boldly forward in Turn 2.
     // -------------------------------------------------------------------------
-    const leanX = flow([[0, 0], [1760, 0], [2320, -20], [3520, -20], [4360, 0], [DURATION, 0]]);
-    const leanY = flow([[0, 0], [1760, 0], [2320, 3.5], [3520, 3.5], [4360, 0], [DURATION, 0]]);
-    const herKnee = flow([[0, 0], [1760, 0], [2320, -10], [3520, -10], [4360, 0], [DURATION, 0]]);
-    const bow = flow([[0, 0], [1820, 0], [2360, -8], [3520, -8], [4380, 0], [DURATION, 0]]);
+    const leanX = flow([[0, 0], [340, 0], [880, 10], [1500, 10], [1980, 0], [2500, -26], [3500, -26], [4400, 0], [DURATION, 0]]);
+    const leanY = flow([[0, 0], [340, 0], [880, -2], [1500, -2], [1980, 0], [2500, 4], [3500, 4], [4400, 0], [DURATION, 0]]);
+    const herKnee = flow([[0, 0], [340, 0], [880, 3], [1500, 3], [1980, 0], [2500, -14], [3500, -14], [4400, 0], [DURATION, 0]]);
+    const bow = flow([[0, 0], [380, 0], [920, 3.5], [1500, 3.5], [1980, 0], [2520, -11], [3500, -11], [4420, 0], [DURATION, 0]]);
     const her = { x: leanX, y: leanY, rotate: bow };
     const herLegs = (y) => Math.max(0, Math.min(1, (838 - y) / 270));
     const step = [
@@ -951,11 +952,11 @@ export default {
     ];
     move(ctx, "colleague-chest", her);
 
-    // The free hand slides up on its fingertips and comes down on the answer once.
+    // The free hand lifts decisively in Turn 2 and lands cleanly on the answer once.
     const hand = {
-      x: flow([[0, 0], [1960, 0], [2400, -17], [3520, -17], [4360, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [1960, 0], [2220, -9], [2480, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [1960, 0], [2200, 8], [2520, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [2020, 0], [2520, -24], [3500, -24], [4380, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [2020, 0], [2280, -14], [2540, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [2020, 0], [2260, 11], [2560, 0], [DURATION, 0]]),
     };
     move(ctx, "colleague-hand", hand);
     const planted = (x, y) => smooth((1150 - x) / 30) * smooth((y - 520) / 45);
@@ -966,15 +967,15 @@ export default {
       ...carried(COLLEAGUE_WRIST, { x: hand.x, y: hand.y }, planted),
     ];
 
-    // Her head finds the answer before her body does.
-    const gaze = flow([[0, 0], [1620, 0], [2080, -7], [2860, -7], [3260, -2], [3520, -2], [4420, 0], [DURATION, 0]]);
+    // Her head listens openly in Turn 1, then drops to find the answer before her body in Turn 2.
+    const gaze = flow([[0, 0], [340, 0], [880, 2.5], [1480, 2.5], [1860, -2], [2340, -9], [2940, -9], [3300, -3], [3500, -3], [4420, 0], [DURATION, 0]]);
     move(ctx, "colleague-head", { rotate: gaze });
     const inRoom = (ms) => gaze(ms) + bow(ms);
     // Her hair arrives a little late, anchored at its roots via bend() so it flows without detaching.
     const [bun] = followChain(inRoom, { joints: 1, lag: 50, freq: 2.4, zeta: 0.72, duration: DURATION });
     const [tail] = followChain(inRoom, { joints: 1, lag: 60, freq: 1.8, zeta: 0.72, duration: DURATION });
-    eyeDart(ctx, stage.frames?.get?.("colleague-eye")?.inner.firstChild ?? null, [[260, -6, 1], [1560, -3, 8], [2800, -7, 0], [3620, 0, 0]]);
-    blink(ctx, "colleague-eye", [1520, 3600]);
+    eyeDart(ctx, stage.frames?.get?.("colleague-eye")?.inner.firstChild ?? null, [[240, -6, 1], [1760, -3, 8], [2860, -7, 0], [3620, 0, 0]]);
+    blink(ctx, "colleague-eye", [1720, 3600]);
 
     // The elbow stays anchored on the table (y <= 548), and the fist goes along with the chin that rests on it.
     const chin = once((ms) => {
@@ -987,22 +988,22 @@ export default {
     move(ctx, "chest-front", { opacity: (ms) => smooth(-leanX(ms) / 3) });
 
     // -------------------------------------------------------------------------
-    // Clear conversational bubble turn-taking: active speaker rises, listener yields.
+    // Clear alternating conversational bubble turn-taking: active speaker rises, listener yields.
     // -------------------------------------------------------------------------
     const leftBubble = {
-      x: flow([[0, 0], [400, 0], [880, 10], [1420, 10], [1780, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [400, 0], [880, -26], [1420, -26], [1780, 0], [1980, 0], [2380, 10], [3480, 10], [4300, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [400, 0], [880, -2.8], [1420, -2.8], [1780, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [280, 0], [780, 12], [1480, 12], [1840, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [280, 0], [780, -32], [1480, -32], [1840, 0], [2020, 0], [2480, 12], [3500, 12], [4340, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [280, 0], [780, -3.5], [1480, -3.5], [1840, 0], [DURATION, 0]]),
     };
     move(ctx, "bubble-left", leftBubble);
     move(ctx, "bubble-right", {
-      x: flow([[0, 0], [1980, 0], [2380, -10], [3480, -10], [4340, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [440, 0], [920, 10], [1420, 10], [1780, 0], [1980, 0], [2380, -28], [3480, -28], [4340, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [1980, 0], [2380, 2.8], [3480, 2.8], [4340, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [2020, 0], [2480, -12], [3500, -12], [4380, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [320, 0], [820, 14], [1480, 14], [1840, 0], [2020, 0], [2480, -34], [3500, -34], [4380, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [2020, 0], [2480, 3.5], [3500, 3.5], [4380, 0], [DURATION, 0]]),
     });
 
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [214, 920], width: 160, strokes: 2, travel: (ms) => 0.4 * standX(ms), show: (ms) => Math.max(0, standX(ms)) / 22 });
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [1262, 948], width: 120, strokes: 2, travel: (ms) => 0.4 * leanX(ms), show: (ms) => Math.max(0, -leanX(ms)) / 20 });
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [214, 920], width: 160, strokes: 2, travel: (ms) => 0.4 * standX(ms), show: (ms) => Math.max(0, standX(ms)) / 28 });
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [1262, 948], width: 120, strokes: 2, travel: (ms) => 0.4 * leanX(ms), show: (ms) => Math.max(0, -leanX(ms)) / 26 });
 
     // -------------------------------------------------------------------------
     // What lies in front hides what lies behind.
@@ -1028,7 +1029,7 @@ export default {
     bend(stage, ctx, "colleague-lower", step);
     bend(stage, ctx, "colleague-torso", sweater, [...copies(COLLEAGUE_SWEATER_OCCLUDER, front), stage.layers && ctx.extra("chest-front")]);
     bend(stage, ctx, "colleague-support", support, copies(SUPPORT_ARM_OCCLUDER, front));
-    bend(stage, ctx, "colleague-bun", carried(COLLEAGUE_BUN, { rotate: (ms) => 0.45 * bun(ms) }, (x, y) => smooth(Math.hypot(x - COLLEAGUE_BUN[0], y - COLLEAGUE_BUN[1]) / 28)));
-    bend(stage, ctx, "colleague-tail", carried(COLLEAGUE_TAIL, { rotate: (ms) => 0.45 * tail(ms) }, (x, y) => smooth(Math.hypot(x - COLLEAGUE_TAIL[0], y - COLLEAGUE_TAIL[1]) / 36)));
+    bend(stage, ctx, "colleague-bun", carried(COLLEAGUE_BUN, { rotate: (ms) => 0.65 * bun(ms) }, (x, y) => smooth(Math.hypot(x - COLLEAGUE_BUN[0], y - COLLEAGUE_BUN[1]) / 28)));
+    bend(stage, ctx, "colleague-tail", carried(COLLEAGUE_TAIL, { rotate: (ms) => 0.65 * tail(ms) }, (x, y) => smooth(Math.hypot(x - COLLEAGUE_TAIL[0], y - COLLEAGUE_TAIL[1]) / 36)));
   },
 };

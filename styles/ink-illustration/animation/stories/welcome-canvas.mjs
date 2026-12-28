@@ -391,10 +391,10 @@ export default {
     /** Poses with the drawn pose at both ends. */
     const pose = (points, rest = 0) => flow([[0, rest], ...points, [DURATION, rest]]);
 
-    // The door is heavy: one slow push, and the same way home.
-    const open = pose([[420, 0], [1360, 1], [3620, 1], [4720, 0]]);
-    const doorDeg = (ms) => -7.5 * open(ms);
-    const doorSx = (ms) => 1 - 0.15 * open(ms);
+    // The door is heavy: one slow push starting early for F2 clarity, and the same way home.
+    const open = pose([[260, 0], [1160, 1], [3620, 1], [4700, 0]]);
+    const doorDeg = (ms) => -8.5 * open(ms);
+    const doorSx = (ms) => 1 - 0.155 * open(ms);
     const doorSy = (ms) => Math.cos((doorDeg(ms) * Math.PI) / 180);
     const door = { rotate: doorDeg, skewX: doorDeg, scaleX: doorSx, scaleY: doorSy };
     move(ctx, "door", door);
@@ -404,26 +404,27 @@ export default {
       return rotatePt([DOOR_HINGE[0] + x, DOOR_HINGE[1] + y], DOOR_HINGE, doorDeg(ms));
     };
 
-    // Weight: towards the door to push it, then over the foot that steps in with sustained knee flexion.
-    const hipX = pose([[520, 0], [1080, -4], [1260, -3], [1820, 15], [3600, 15], [4560, 0]]);
-    const hipY = pose([[520, 0], [1080, 4], [1480, 2], [1840, 7], [3600, 7], [4560, 0]]);
-    const footX = pose([[1240, 0], [1700, 34], [3640, 34], [4240, 0]]);
-    const footY = pose([[1240, 0], [1450, -24], [1700, 0], [3640, 0], [3940, -14], [4240, 0]]);
-    const frontKnee = pose([[520, 0], [1080, 6], [1480, 18], [1860, 14], [3580, 14], [4540, 0]]);
-    const backKnee = pose([[1240, 0], [1840, 12], [3580, 12], [4480, 0]]);
-    const heel = pose([[1360, 0], [1860, 11], [3600, 11], [4400, 0]]);
-    const lean = pose([[480, 0], [1080, -3], [1820, -3], [2520, -3], [3020, -6], [3560, -6], [4640, 0]]);
+    // Weight: gather back toward the door, then cohesive step with visible F3 foot lift and deep knee drop.
+    const hipX = pose([[420, 0], [920, -5], [1080, -4], [1740, 16], [3580, 16], [4540, 0]]);
+    const hipY = pose([[420, 0], [920, 5], [1280, 2], [1760, 10], [3580, 10], [4540, 0]]);
+    const footX = pose([[1000, 0], [1580, 22], [3620, 22], [4260, 0]]);
+    const footY = pose([[1000, 0], [1280, -28], [1580, 0], [3620, 0], [3940, -16], [4260, 0]]);
+    const frontKnee = pose([[420, 0], [920, 8], [1300, 22], [1760, 20], [3580, 20], [4540, 0]]);
+    const backKnee = pose([[1060, 0], [1740, 14], [3580, 14], [4480, 0]]);
+    const heel = pose([[1140, 0], [1740, 13], [3580, 13], [4400, 0]]);
+    const lean = pose([[420, 0], [960, -3.5], [1760, -2.5], [2480, -2.5], [3000, -5], [3560, -5], [4620, 0]]);
 
-    // The eyes go first, and the head follows on the neck: into the room, up to the wall, and round to the viewer.
-    const look = pose([[220, 0], [660, 3.5], [1300, 3.5], [1860, 2], [2200, -7], [2400, -7], [2860, 8], [3580, 8], [4620, 0]]);
-    const round = pose([[2320, 0], [2820, 1.5], [3600, 1.5], [4480, 0]]);
-    const eyeX = pose([[120, 0], [190, 4], [1160, 4], [1230, 2], [2240, 3], [2320, -9], [3620, -9], [3720, 0]]);
-    const eyeY = pose([[1160, 0], [1230, 3], [1780, 3], [1850, -5], [2240, -5], [2320, 1], [3620, 1], [3720, 0]]);
-    const lid = (ms) => [1150, 2240, 3620].reduce((all, at) => Math.max(all, ms < at || ms > at + 180 ? 0 : ms < at + 70 ? smooth((ms - at) / 70) : 1 - smooth((ms - at - 70) / 110)), 0);
+    // Gaze leads: greet the arriving guest at the threshold FIRST in F2, glance to the room/wall, then warmly back.
+    const look = pose([[180, 0], [640, 12], [1040, 11], [1560, -4], [1980, -9], [2300, -8], [2820, 9], [3580, 9], [4620, 0]]);
+    const round = pose([[160, 0], [620, 1.8], [1080, 1.5], [1640, 0], [2280, 0], [2780, 1.6], [3580, 1.6], [4480, 0]]);
+    const eyeX = pose([[100, 0], [180, -10], [1060, -9], [1160, 4], [2240, 3], [2320, -10], [3620, -10], [3720, 0]]);
+    const eyeY = pose([[100, 0], [180, 2], [1160, 2], [1260, -5], [2240, -5], [2320, 1], [3620, 1], [3720, 0]]);
+    const lid = (ms) => [1080, 2240, 3620].reduce((all, at) => Math.max(all, ms < at || ms > at + 180 ? 0 : ms < at + 70 ? smooth((ms - at) / 70) : 1 - smooth((ms - at - 70) / 110)), 0);
     const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 50, freq: 2.2, zeta: 0.72, duration: DURATION });
-    // The arm opens cleanly outward and slightly upward into the room, clearing both sweater hem and desk.
-    const upper = pose([[2080, 0], [2620, -48], [3500, -48], [4480, 0]]);
-    const fore = pose([[2170, 0], [2710, -68], [3500, -68], [4400, 0]]);
+    // Graceful bent-elbow editorial invite (not horizontal T-pose), with slight secondary portfolio follow-through.
+    const upper = pose([[2060, 0], [2620, -26], [3500, -26], [4460, 0]]);
+    const fore = pose([[2180, 0], [2740, -24], [3500, -24], [4380, 0]]);
+    const [folioLag] = followChain((ms) => upper(ms) + fore(ms), { joints: 1, lag: 45, freq: 2.2, zeta: 0.72, duration: DURATION });
 
     const now = once((ms) => {
       const hand = onDoor(DOOR_GRIP, ms);
@@ -431,7 +432,7 @@ export default {
       return {
         lean: lean(ms), x: hipX(ms), y: hipY(ms), footX: footX(ms), footY: footY(ms), frontKnee: frontKnee(ms), backKnee: backKnee(ms), heel: heel(ms), ax: ankle[0] - BACK_ANKLE[0], ay: ankle[1] - BACK_ANKLE[1],
         look: look(ms), round: round(ms), hair: hair(ms), eyeX: eyeX(ms), eyeY: eyeY(ms), lid: lid(ms),
-        handX: hand[0] - DOOR_GRIP[0], handY: hand[1] - DOOR_GRIP[1], upper: upper(ms), fore: fore(ms),
+        handX: hand[0] - DOOR_GRIP[0], handY: hand[1] - DOOR_GRIP[1], upper: upper(ms), fore: fore(ms), folioLag: folioLag(ms),
       };
     });
     const chest = (x, y, share, p) => {
@@ -497,29 +498,35 @@ export default {
       },
     };
     const arm = {
-      prepare: (x, y) => ({ swing: smooth((y - 404) / 56), fore: smooth(((552 - x) * 0.9 + (y - 515) * 0.44 + 16) / 30), chest: smooth((604 - y) / 76) }),
+      prepare: (x, y) => ({
+        swing: smooth((y - 404) / 56),
+        fore: smooth(((552 - x) * 0.9 + (y - 515) * 0.44 + 16) / 30),
+        folio: smooth((548 - y) / 68) * smooth((512 - x) / 36),
+        chest: smooth((604 - y) / 76),
+      }),
       move(d, x, y, ms) {
         const p = now(ms);
-        const bent = rotatePt([x, y], ELBOW, p.fore * d.fore);
+        const lagged = d.folio ? rotatePt([x, y], [492, 548], -0.45 * p.folioLag * d.folio) : [x, y];
+        const bent = rotatePt(lagged, ELBOW, p.fore * d.fore);
         const [sx, sy] = rotatePt(bent, SHOULDER, p.upper * d.swing);
         return chest(sx, sy, d.chest, p);
       },
     };
 
-    // The air of the door stirs the two sheets on the wall once, with soft lower-edge billow.
-    const stir = (at, peak) => ({ rotate: (ms) => loopPendulum(ms, { peak, period: 860, decay: 0.3, at, dur: 1700 }) });
-    const posterTrack = stir(860, 5.5);
-    const checkTrack = stir(980, 3.8);
+    // The door draft stirs both wall sheets clearly with responsive lower-edge billow.
+    const stir = (at, peak, dur = 2200) => ({ rotate: (ms) => loopPendulum(ms, { peak, period: 900, decay: 0.42, at, dur }) });
+    const posterTrack = stir(720, 8.0);
+    const checkTrack = stir(860, 6.0);
     move(ctx, "wall-poster-left", posterTrack);
     move(ctx, "wall-checklist", checkTrack);
-    const [posterLag] = followChain(posterTrack.rotate, { joints: 1, lag: 55, freq: 2.0, zeta: 0.72, duration: DURATION });
-    const [checkLag] = followChain(checkTrack.rotate, { joints: 1, lag: 60, freq: 2.0, zeta: 0.72, duration: DURATION });
-    bend(stage, ctx, "wall-poster-left", [{ amount: posterLag, shape: (_x, y) => [smooth((y - 310) / 180) ** 2 * 1.4, 0] }]);
-    bend(stage, ctx, "wall-checklist", [{ amount: checkLag, shape: (_x, y) => [smooth((y - 310) / 180) ** 2 * 1.4, 0] }]);
-    move(ctx, "door-ticks", loopArc(-5, -2, { bow: -1, at: 520, out: 260, hold: 160, back: 520 }));
+    const [posterLag] = followChain(posterTrack.rotate, { joints: 1, lag: 55, freq: 2.0, zeta: 0.70, duration: DURATION });
+    const [checkLag] = followChain(checkTrack.rotate, { joints: 1, lag: 60, freq: 2.0, zeta: 0.70, duration: DURATION });
+    bend(stage, ctx, "wall-poster-left", [{ amount: posterLag, shape: (_x, y) => [smooth((y - 310) / 180) ** 2 * 3.0, 0] }]);
+    bend(stage, ctx, "wall-checklist", [{ amount: checkLag, shape: (_x, y) => [smooth((y - 310) / 180) ** 2 * 2.8, 0] }]);
+    move(ctx, "door-ticks", loopArc(-6, -2, { bow: -1, at: 360, out: 260, hold: 160, back: 520 }));
     // The ticks go along with the head.
     move(ctx, "welcome-ticks", { x: (ms) => hipX(ms) + 4 * lean(ms), y: hipY });
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [500, 868], width: 120, strokes: 2, travel: footX, show: (ms) => (footX(ms) / 34) * Math.max(0, 1 + footY(ms) / 24) });
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [500, 868], width: 120, strokes: 2, travel: footX, show: (ms) => (footX(ms) / 22) * Math.max(0, 1 + footY(ms) / 28) });
 
     // What lies in front hides what lies behind.
     const node = (name) => stage.frames?.get?.(name)?.outer;
