@@ -392,9 +392,9 @@ export default {
     const pose = (points, rest = 0) => flow([[0, rest], ...points, [DURATION, rest]]);
 
     // The door is heavy: one slow push, and the same way home.
-    const open = pose([[560, 0], [1420, 1], [3640, 1], [4780, 0]]);
-    const doorDeg = (ms) => -4 * open(ms);
-    const doorSx = (ms) => 1 - 0.1 * open(ms);
+    const open = pose([[420, 0], [1360, 1], [3620, 1], [4720, 0]]);
+    const doorDeg = (ms) => -7.5 * open(ms);
+    const doorSx = (ms) => 1 - 0.15 * open(ms);
     const doorSy = (ms) => Math.cos((doorDeg(ms) * Math.PI) / 180);
     const door = { rotate: doorDeg, skewX: doorDeg, scaleX: doorSx, scaleY: doorSy };
     move(ctx, "door", door);
@@ -404,31 +404,32 @@ export default {
       return rotatePt([DOOR_HINGE[0] + x, DOOR_HINGE[1] + y], DOOR_HINGE, doorDeg(ms));
     };
 
-    // Weight: towards the door to push it, then over the foot that steps in. The chest stays near the door, so the arm on
-    // the door keeps its length.
-    const hipX = pose([[520, 0], [1080, -4], [1260, -3], [1820, 13], [3600, 13], [4560, 0]]);
-    const hipY = pose([[520, 0], [1080, 3], [1840, 5], [3600, 5], [4560, 0]]);
-    const footX = pose([[1240, 0], [1700, 28], [3680, 28], [4240, 0]]);
-    const footY = pose([[1240, 0], [1450, -9], [1700, 0], [3680, 0], [3940, -7], [4240, 0]]);
-    const heel = pose([[1360, 0], [1860, 9], [3600, 9], [4400, 0]]);
+    // Weight: towards the door to push it, then over the foot that steps in with sustained knee flexion.
+    const hipX = pose([[520, 0], [1080, -4], [1260, -3], [1820, 15], [3600, 15], [4560, 0]]);
+    const hipY = pose([[520, 0], [1080, 4], [1480, 2], [1840, 7], [3600, 7], [4560, 0]]);
+    const footX = pose([[1240, 0], [1700, 34], [3640, 34], [4240, 0]]);
+    const footY = pose([[1240, 0], [1450, -24], [1700, 0], [3640, 0], [3940, -14], [4240, 0]]);
+    const frontKnee = pose([[520, 0], [1080, 6], [1480, 18], [1860, 14], [3580, 14], [4540, 0]]);
+    const backKnee = pose([[1240, 0], [1840, 12], [3580, 12], [4480, 0]]);
+    const heel = pose([[1360, 0], [1860, 11], [3600, 11], [4400, 0]]);
     const lean = pose([[480, 0], [1080, -3], [1820, -3], [2520, -3], [3020, -6], [3560, -6], [4640, 0]]);
 
     // The eyes go first, and the head follows on the neck: into the room, up to the wall, and round to the viewer.
-    const look = pose([[260, 0], [700, 3], [1300, 3], [1900, 2], [2260, -5], [2460, -5], [2940, 5], [3620, 5], [4660, 0]]);
-    const round = pose([[2420, 0], [2900, 1], [3640, 1], [4500, 0]]);
-    const eyeX = pose([[120, 0], [190, 4], [1160, 4], [1230, 2], [2320, 3], [2400, -9], [3660, -9], [3740, 0]]);
-    const eyeY = pose([[1160, 0], [1230, 3], [1820, 3], [1890, -5], [2320, -5], [2400, 1], [3660, 1], [3740, 0]]);
-    const lid = (ms) => [1150, 2320, 3650].reduce((all, at) => Math.max(all, ms < at || ms > at + 180 ? 0 : ms < at + 70 ? smooth((ms - at) / 70) : 1 - smooth((ms - at - 70) / 110)), 0);
-    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 50, freq: 2.2, zeta: 0.75, duration: DURATION });
-    // The arm opens at the shoulder, and the forearm with the portfolio opens more and a little later.
-    const upper = pose([[2580, 0], [3100, -13], [3560, -13], [4480, 0]]);
-    const fore = pose([[2660, 0], [3240, -30], [3540, -30], [4400, 0]]);
+    const look = pose([[220, 0], [660, 3.5], [1300, 3.5], [1860, 2], [2200, -7], [2400, -7], [2860, 8], [3580, 8], [4620, 0]]);
+    const round = pose([[2320, 0], [2820, 1.5], [3600, 1.5], [4480, 0]]);
+    const eyeX = pose([[120, 0], [190, 4], [1160, 4], [1230, 2], [2240, 3], [2320, -9], [3620, -9], [3720, 0]]);
+    const eyeY = pose([[1160, 0], [1230, 3], [1780, 3], [1850, -5], [2240, -5], [2320, 1], [3620, 1], [3720, 0]]);
+    const lid = (ms) => [1150, 2240, 3620].reduce((all, at) => Math.max(all, ms < at || ms > at + 180 ? 0 : ms < at + 70 ? smooth((ms - at) / 70) : 1 - smooth((ms - at - 70) / 110)), 0);
+    const [hair] = followChain((ms) => look(ms) + lean(ms), { joints: 1, lag: 50, freq: 2.2, zeta: 0.72, duration: DURATION });
+    // The arm opens cleanly outward and slightly upward into the room, clearing both sweater hem and desk.
+    const upper = pose([[2080, 0], [2620, -48], [3500, -48], [4480, 0]]);
+    const fore = pose([[2170, 0], [2710, -68], [3500, -68], [4400, 0]]);
 
     const now = once((ms) => {
       const hand = onDoor(DOOR_GRIP, ms);
       const ankle = rotatePt(BACK_ANKLE, BACK_TOE, heel(ms));
       return {
-        lean: lean(ms), x: hipX(ms), y: hipY(ms), footX: footX(ms), footY: footY(ms), heel: heel(ms), ax: ankle[0] - BACK_ANKLE[0], ay: ankle[1] - BACK_ANKLE[1],
+        lean: lean(ms), x: hipX(ms), y: hipY(ms), footX: footX(ms), footY: footY(ms), frontKnee: frontKnee(ms), backKnee: backKnee(ms), heel: heel(ms), ax: ankle[0] - BACK_ANKLE[0], ay: ankle[1] - BACK_ANKLE[1],
         look: look(ms), round: round(ms), hair: hair(ms), eyeX: eyeX(ms), eyeY: eyeY(ms), lid: lid(ms),
         handX: hand[0] - DOOR_GRIP[0], handY: hand[1] - DOOR_GRIP[1], upper: upper(ms), fore: fore(ms),
       };
@@ -458,9 +459,9 @@ export default {
         if (y0 <= 586) [x, y] = chest(x, y, d.chest, p);
         else {
           const hip = chest(x, y, d.chest, p);
-          const bendKnee = Math.sin(Math.PI * d.down) * -0.55 * p.footY;
-          const front = [x + p.x * (1 - d.down) + p.footX * d.down + bendKnee, y + p.y * (1 - d.down) + p.footY * d.down];
-          let back = [x + p.x * (1 - d.down) + p.ax * d.down, y + p.y * (1 - d.down) + p.ay * d.down];
+          const kneeArc = Math.sin(Math.PI * d.down);
+          const front = [x + p.x * (1 - d.down) + p.footX * d.down + kneeArc * p.frontKnee, y + p.y * (1 - d.down) + p.footY * d.down];
+          let back = [x + p.x * (1 - d.down) + p.ax * d.down + kneeArc * p.backKnee, y + p.y * (1 - d.down) + p.ay * d.down];
           if (d.shoe) {
             const [sx, sy] = rotatePt([x, y], BACK_TOE, p.heel);
             back = [back[0] + (sx - back[0]) * d.shoe, back[1] + (sy - back[1]) * d.shoe];
@@ -505,14 +506,20 @@ export default {
       },
     };
 
-    // The air of the door stirs the two sheets on the wall once. Everything else in the room is still.
+    // The air of the door stirs the two sheets on the wall once, with soft lower-edge billow.
     const stir = (at, peak) => ({ rotate: (ms) => loopPendulum(ms, { peak, period: 860, decay: 0.3, at, dur: 1700 }) });
-    move(ctx, "wall-poster-left", stir(960, 2.4));
-    move(ctx, "wall-checklist", stir(1080, 1.6));
-    move(ctx, "door-ticks", loopArc(-5, -2, { bow: -1, at: 640, out: 260, hold: 160, back: 520 }));
+    const posterTrack = stir(860, 5.5);
+    const checkTrack = stir(980, 3.8);
+    move(ctx, "wall-poster-left", posterTrack);
+    move(ctx, "wall-checklist", checkTrack);
+    const [posterLag] = followChain(posterTrack.rotate, { joints: 1, lag: 55, freq: 2.0, zeta: 0.72, duration: DURATION });
+    const [checkLag] = followChain(checkTrack.rotate, { joints: 1, lag: 60, freq: 2.0, zeta: 0.72, duration: DURATION });
+    bend(stage, ctx, "wall-poster-left", [{ amount: posterLag, shape: (_x, y) => [smooth((y - 310) / 180) ** 2 * 1.4, 0] }]);
+    bend(stage, ctx, "wall-checklist", [{ amount: checkLag, shape: (_x, y) => [smooth((y - 310) / 180) ** 2 * 1.4, 0] }]);
+    move(ctx, "door-ticks", loopArc(-5, -2, { bow: -1, at: 520, out: 260, hold: 160, back: 520 }));
     // The ticks go along with the head.
     move(ctx, "welcome-ticks", { x: (ms) => hipX(ms) + 4 * lean(ms), y: hipY });
-    if (stage.layers) mountContactShadow(stage, ctx, { at: [500, 868], width: 120, strokes: 2, travel: footX, show: (ms) => (footX(ms) / 28) * (1 + footY(ms) / 14) });
+    if (stage.layers) mountContactShadow(stage, ctx, { at: [500, 868], width: 120, strokes: 2, travel: footX, show: (ms) => (footX(ms) / 34) * Math.max(0, 1 + footY(ms) / 24) });
 
     // What lies in front hides what lies behind.
     const node = (name) => stage.frames?.get?.(name)?.outer;
@@ -522,6 +529,7 @@ export default {
     if (node("visitor")) {
       extras.push(ctx.extra("sweater-side"), ctx.extra("heel"), ctx.extra("cuff"));
       const made = behind(stage, ctx, [node("visitor"), node("sweater-side")], [...still, [free]]);
+      if (stage.layers?.base) made.push(...behind(stage, ctx, [stage.layers.base], [...still, [free]]));
       bend(stage, ctx, "portfolio-arm", [arm], made);
       behind(stage, ctx, [node("lintel")], [DOOR_HINGE, door, [DOOR_OCCLUDER]]);
       behind(stage, ctx, [node("heel"), node("cuff")], [DOOR_HINGE, door, [DOOR_OCCLUDER.map(([x, y]) => [x === 351 ? 357 : x, y])]]);
