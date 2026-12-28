@@ -152,16 +152,15 @@ export default {
       name: "clapper",
     });
 
-    // Bold physical bell ring (320..2460 ms), completely damped well before 68%.
+    // Strict sequential staging: F2 ONLY desk bell chimes sharply (200..1120 ms); hand waits still until 1060 ms!
     const bellRot = flow([
       [0, 0],
-      [320, 0],
-      [540, -15.5],
-      [880, 8.8],
-      [1240, -4.2],
-      [1620, 1.6],
-      [2040, -0.4],
-      [2460, 0],
+      [200, 0],
+      [420, -17.0],
+      [640, 9.0],
+      [840, -3.5],
+      [1000, 1.0],
+      [1120, 0],
       [DURATION, 0],
     ]);
     move(ctx, "bell", { rotate: bellRot });
@@ -169,90 +168,94 @@ export default {
     if (clapperMover) {
       const clapperRot = flow([
         [0, 0],
-        [380, 0],
-        [620, 22],
-        [960, -13],
-        [1340, 6],
-        [1740, -2],
-        [2160, 0.4],
-        [2580, 0],
+        [240, 0],
+        [460, 24.0],
+        [700, -13.0],
+        [900, 4.5],
+        [1040, -1.2],
+        [1100, 0],
         [DURATION, 0],
       ]);
       move(ctx, clapperMover, { rotate: clapperRot });
     }
 
-    // One restrained <=5u acoustic pulse on the rim ticks for the single ring (no second chime).
+    // One restrained <=5u acoustic pulse on the rim ticks for the single ring (done well before hand lifts).
     move(ctx, "bell-tick-low", {
-      x: (ms) => loopBeat(ms, { at: 360, out: 160, hold: 100, back: 440, amp: -4.8, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 360, out: 160, hold: 100, back: 440, amp: -2.2, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 280, out: 140, hold: 80, back: 360, amp: -4.8, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 280, out: 140, hold: 80, back: 360, amp: -2.2, easeOut: "soft", easeBack: "cinematic" }),
     });
     move(ctx, "bell-tick-high", {
-      x: (ms) => loopBeat(ms, { at: 410, out: 160, hold: 100, back: 440, amp: -3.6, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 410, out: 160, hold: 100, back: 440, amp: -4.4, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 330, out: 140, hold: 80, back: 360, amp: -3.6, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 330, out: 140, hold: 80, back: 360, amp: -4.4, easeOut: "soft", easeBack: "cinematic" }),
     });
 
-    // Cued by the bell, hand lifts the card wrist-first into a poised, gently living hold, then lowers softly.
+    // Tray gives subtly (+5u) right as the hand lifts the card free (once bell is already quiet, well before 68%).
+    move(ctx, "base", {
+      y: (ms) => loopBeat(ms, { at: 1120, out: 180, hold: 120, back: 460, amp: 5.0, easeOut: "soft", easeBack: "cinematic" }),
+    });
+
+    // Hand stays 100% STILL until 1060 ms, then lifts card HIGH (-116u) into quiet F5-F6 reading ma (bell === 0), then smooth settle.
     const cardX = flow([
       [0, 0],
-      [880, 0],
-      [1940, 34],
-      [2440, 36],
-      [2880, 32],
-      [3660, 12],
+      [1060, 0],
+      [1960, 34],
+      [2460, 36],
+      [2940, 32],
+      [3660, 11],
       [4280, 0],
       [DURATION, 0],
     ]);
     const cardY = flow([
       [0, 0],
-      [880, 0],
-      [1940, -112],
-      [2440, -116],
-      [2880, -108],
-      [3660, -40],
+      [1060, 0],
+      [1960, -112],
+      [2460, -116],
+      [2940, -108],
+      [3660, -38],
       [4280, 0],
       [DURATION, 0],
     ]);
     const cardRot = flow([
       [0, 0],
-      [840, 0],
-      [1880, 6.8],
-      [2420, 7.2],
-      [2880, 6.5],
-      [3660, 2.2],
+      [1060, 0],
+      [1920, 7.0],
+      [2440, 7.5],
+      [2940, 6.6],
+      [3660, 2.0],
       [4280, 0],
       [DURATION, 0],
     ]);
 
     move(ctx, "card-and-hand", { x: cardX, y: cardY, rotate: cardRot });
 
-    // Richer paper drape, articulated wrist bend, and cuff follow-through (well-damped, zeta >= 0.78).
+    // Richer paper drape (0.78), articulated wrist bend (-14 deg), and cuff follow-through (well-damped, zeta >= 0.78).
     const [, paperLagY] = followChain(cardY, { joints: 2, lag: 60, freq: 2.3, zeta: 0.78, duration: DURATION, fade: 220 });
     const [, cuffLagY] = followChain(cardY, { joints: 2, lag: 72, freq: 2.1, zeta: 0.82, duration: DURATION, fade: 220 });
     const wristLead = flow([
       [0, 0],
-      [760, 0],
-      [1480, -28],
-      [2340, -10],
-      [2860, 20],
+      [1060, 0],
+      [1540, -30],
+      [2380, -10],
+      [2920, 20],
       [3760, 6],
-      [4300, 0],
+      [4280, 0],
       [DURATION, 0],
     ]);
     const wristFlex = flow([
       [0, 0],
-      [760, 0],
-      [1480, -11],
-      [2340, -4],
-      [2960, 8],
+      [1060, 0],
+      [1540, -14],
+      [2380, -4],
+      [2960, 8.5],
       [3760, 2.5],
-      [4300, 0],
+      [4280, 0],
       [DURATION, 0],
     ]);
 
     bend(stage, ctx, "card-and-hand", [
       ...carried([1020, 290], { rotate: wristFlex }, (x) => smooth((x - 950) / 140)),
       {
-        amount: (ms) => paperLagY(ms) * 0.58,
+        amount: (ms) => paperLagY(ms) * 0.78,
         shape: (x, y) => {
           const left = clamp01((950 - x) / 420);
           const low = clamp01((y - 310) / 360);
@@ -269,26 +272,26 @@ export default {
       },
     ]);
 
-    // Two bold fude-weight acoustic chime arcs flanking the bell dome, clear of handle and ticks.
+    // Two bold fude-weight acoustic chime arcs flanking the bell dome (220..900 ms), clear of handle and ticks.
     if (stage.svg?.ownerDocument && stage.layers) {
       inkStroke(stage, ctx, {
         points: arcPoints(245, 700, 152, -112, -150),
         widths: [3.5, 14, 15, 3.5],
-        at: 360,
-        dur: 280,
-        hold: 200,
-        fadeDur: 260,
-        settle: 160,
+        at: 220,
+        dur: 240,
+        hold: 180,
+        fadeDur: 240,
+        settle: 140,
         duration: DURATION,
       });
       inkStroke(stage, ctx, {
         points: arcPoints(295, 680, 135, -56, -14),
         widths: [3.5, 14, 15, 3.5],
-        at: 480,
-        dur: 280,
-        hold: 200,
-        fadeDur: 260,
-        settle: 160,
+        at: 320,
+        dur: 240,
+        hold: 180,
+        fadeDur: 240,
+        settle: 140,
         duration: DURATION,
       });
     }

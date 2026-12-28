@@ -147,19 +147,14 @@ function mountCalendarOcclusion(stage) {
   return { occMover: mover, occPoly: poly, extGroup };
 }
 
-/** Mechanical 6-step 360-deg clock escapement: crisp 60-deg steps, settling cleanly without late overshoot. */
+/** Strictly monotonic 5-step 360-deg clockwise escapement (72 deg per tick): zero backward dip, lands exact 360. */
 function buildEscapement(times) {
   const poses = [[0, 0]];
   let angle = 0;
-  times.forEach((at, idx) => {
+  times.forEach((at) => {
     poses.push([at - 20, angle]);
-    angle += 60;
-    if (idx < times.length - 1) {
-      poses.push([at + 58, angle + 2.2]);
-      poses.push([at + 130, angle]);
-    } else {
-      poses.push([at + 110, angle]);
-    }
+    angle += 72;
+    poses.push([at + 90, angle]);
   });
   poses.push([DURATION, 360]);
   return flow(poses);
@@ -345,51 +340,54 @@ export default {
     mountClockBehindCalendarMask(stage);
     const { occMover, occPoly, extGroup } = mountCalendarOcclusion(stage);
 
-    // Wall clock stays grounded; six crisp 60-deg steps (0 -> 360 deg), collision-free at F4 and zero overshoot past 360.
-    const clockSecondRot = buildEscapement([320, 820, 1320, 1760, 2440, 3160]);
+    // Wall clock stays grounded; strictly monotonic clockwise 72-deg steps (0 -> 360 deg by 3250 ms), zero dip or collision.
+    const clockSecondRot = buildEscapement([340, 960, 1620, 2320, 3160]);
     move(ctx, "clock-second", { rotate: clockSecondRot });
 
-    // Desk calendar takes one tactile, heavy cushion when the card is placed.
+    // Desk calendar takes a tactile, heavy cushion when the card stamps down.
     move(ctx, "base", {
-      y: (ms) => loopBeat(ms, { at: 2280, out: 180, hold: 220, back: 600, amp: 7.5, easeOut: "soft", easeBack: "cinematic" }),
-      rotate: (ms) => loopBeat(ms, { at: 2280, out: 180, hold: 220, back: 600, amp: -2.2, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 2260, out: 180, hold: 280, back: 620, amp: 10, easeOut: "soft", easeBack: "cinematic" }),
+      rotate: (ms) => loopBeat(ms, { at: 2260, out: 180, hold: 280, back: 620, amp: -3.2, easeOut: "soft", easeBack: "cinematic" }),
     });
 
-    // Checked task & cuffed hand: low lift clears place-tick-right [826, 312], committed placement ma (2340..3260 ms), calm return.
+    // F2 anticipation lift clear of place-tick-right, bold curved arc down-left to stamp onto calendar, held ma (F5-F6), wrist-led return.
     const handX = flow([
       [0, 0],
-      [340, 0],
-      [1080, -58],
-      [1880, -96],
-      [2340, -102],
-      [3260, -100],
+      [300, 0],
+      [620, 20],
+      [1240, -54],
+      [1860, -98],
+      [2300, -106],
+      [3240, -104],
       [3940, -32],
-      [4460, -2],
+      [4460, -1],
       [4720, 0],
       [DURATION, 0],
     ]);
     const handY = flow([
       [0, 0],
-      [340, 0],
-      [1080, -16],
-      [1880, 26],
-      [2340, 58],
-      [2580, 60],
-      [3260, 56],
-      [3860, 18],
-      [4440, 1.5],
+      [300, 0],
+      [620, -28],
+      [1240, -6],
+      [1860, 34],
+      [2300, 68],
+      [2520, 70],
+      [3240, 66],
+      [3860, 20],
+      [4440, 1],
       [4720, 0],
       [DURATION, 0],
     ]);
     const handRot = flow([
       [0, 0],
-      [320, 0],
-      [1020, -4.6],
-      [1780, 1.8],
-      [2340, 5.4],
-      [3260, 5.0],
+      [300, 0],
+      [620, -4.5],
+      [1240, -2.8],
+      [1860, 2.4],
+      [2300, 6.2],
+      [3240, 5.6],
       [3880, 1.8],
-      [4440, 0.2],
+      [4440, 0],
       [4720, 0],
       [DURATION, 0],
     ]);
@@ -404,10 +402,10 @@ export default {
     const wristLead = flow([
       [0, 0],
       [260, 0],
-      [820, -24],
-      [1660, 10],
-      [2300, 28],
-      [3180, 18],
+      [620, -26],
+      [1660, 12],
+      [2300, 30],
+      [3180, 20],
       [3920, 4],
       [4460, 0],
       [DURATION, 0],
@@ -415,10 +413,10 @@ export default {
     const wristFlex = flow([
       [0, 0],
       [280, 0],
-      [980, -9],
-      [1760, 3],
-      [2340, 8],
-      [3200, 6],
+      [620, -10],
+      [1760, 3.5],
+      [2300, 9],
+      [3200, 6.5],
       [3920, 1.5],
       [4460, 0],
       [DURATION, 0],
@@ -430,14 +428,14 @@ export default {
       [
         ...carried([1020, 390], { rotate: wristFlex }, (x) => clamp01((x - 940) / 180)),
         {
-          amount: (ms) => cardLagY(ms) * 0.56,
+          amount: (ms) => cardLagY(ms) * 0.68,
           shape: (x, y) => {
             const w = clamp01((900 - x) / 210) * clamp01((y - 510) / 220);
             return w > 0 ? [-w * w * 0.25, w * w * 0.8] : [0, 0];
           },
         },
         {
-          amount: (ms) => cuffLagY(ms) * 0.48 + wristLead(ms),
+          amount: (ms) => cuffLagY(ms) * 0.56 + wristLead(ms),
           shape: (x) => {
             const w = clamp01((x - 1030) / 260);
             return w > 0 ? [0, w * w * 0.75] : [0, 0];
