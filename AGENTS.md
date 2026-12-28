@@ -54,7 +54,7 @@ The reasons are in `docs/ARCHITECTURE.md`.
 | `./html`, `./email`, `./react`, `./catalog`, `./animation/lazy`, gzipped | 6.7, 7.9, 9.1, 10.0, 14.0 KB; `test/size.test.mjs` is stricter |
 | Page load plus first hover | 78,574 bytes. Check `docs/PERFORMANCE.md` for current headroom |
 | `npm run assets:verify` | 6 CPU seconds |
-| First screen of the website; its fonts | 147,721 bytes; 52,000 bytes |
+| First screen of the website without the lazy scene thumbnails; its fonts | 147,721 bytes; 83,000 bytes |
 | Layout shift when a picture loads or a scene plays | 0 |
 | Package | 9 exports, and `files` is `animation`, `styles`, `skills`, `dist` |
 

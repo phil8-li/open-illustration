@@ -14,7 +14,7 @@ All marketing telemetry is cookieless, respects Do Not Track (`DNT`) and Global 
 | Intent | 30s visible engagement rate | `engaged:30s / visits` | GoatCounter |
 | Intent | Mid-page scroll rate | `scroll:50 / visits` | GoatCounter |
 | Intent | Deep scroll rate | `scroll:90 / visits` | GoatCounter |
-| Intent | Interactive scene/inspector demo rate | `demo:interaction / visits` | GoatCounter |
+| Intent | Interactive scene demo rate | `demo:interaction / visits` | GoatCounter |
 | Activation (Primary) | Developer install/adopt rate | `(copy:install-commands + copy:clone-commands + download:tarball) / visits` | GoatCounter |
 | Activation (Secondary) | Skill/lab exploration rate | `(copy:snippet + click:docs + click:compare + click:github-repo) / visits` | GoatCounter |
 | Downstream Proof | GitHub adoption signals | Unique visitors, referring sites, stars, forks, tarball installs | GitHub Traffic & Insights |
@@ -23,7 +23,7 @@ All marketing telemetry is cookieless, respects Do Not Track (`DNT`) and Global 
 Tracked custom events in [`site/track.js`](../site/track.js):
 - Attribution (once/pageview): `source:<utm_source|ref_host|direct>`, `campaign:<utm_campaign>`
 - Primary activation: `copy:install-commands`, `copy:clone-commands`, `download:tarball`, `download:dmg`, `download:zip`
-- Secondary exploration: `copy:snippet` (bundled agent skill paths), `click:github-repo`, `click:releases`, `click:compare`, `click:docs` (`animation/lab.html`, `setup.md`, `llms.txt`, `llms-full.txt`, `index.md`)
+- Secondary exploration: `copy:snippet` (the quick start code and the SVG of a scene), `click:github-repo`, `click:releases`, `click:compare`, `click:docs` (`animation/lab.html`, `setup.md`, `llms.txt`, `llms-full.txt`, `index.md`)
 - Intent & engagement (once/pageview): `demo:interaction`, `scroll:50`, `scroll:90`, `engaged:30s`
 
 ---

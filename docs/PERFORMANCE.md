@@ -28,6 +28,8 @@
 
 n = 1 for each, because a byte count does not vary. The default stays `svg`: a smaller default points to files that hosts of 0.1 may not have copied. The rig moved from page load to the first hover, so a page where nobody hovers loads 15,237 bytes less, and a page with a hover loads 2,916 bytes more. Of the website's gain, 26,912 bytes come from its redesign and 69,524 from smaller fonts and later loading.
 
+The website has a new landing page since this table. Its first screen is about 139,400 bytes, of which 82,556 are the two fonts, with gzip for text files and the same number on desktop and phone (Chromium, 28 December 2026). The 30 thumbnails of the demo add 129,710 bytes. They load lazily and do not block the first screen.
+
 ### With the master already in the page
 
 Measured after the table above, with Node.js 24.23.0 and Chrome 159.0.8154.112 on Linux, one new page for each row. The scene is `ink/welcome` at 224 px. Bytes are the gzipped size of each file that the first hover asks for. The second hover asks for nothing.

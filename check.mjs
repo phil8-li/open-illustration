@@ -8,11 +8,12 @@
  * - Head metadata (lang, single title, description, canonical/og:url parity, og:image, icon)
  * - Heading order (single h1, zero skipped heading levels)
  * - DESIGN.md archetype metadata (hero_archetype, footer_archetype, closing_device) & token parity
- * - Zero raw hex literals outside :root and html[data-theme="dark"] in site/styles.css
+ * - Zero raw hex literals outside :root in site/styles.css
  * - Banned repo palette hexes (#D97757, #FAF9F5) and forbidden internal strings/paths
  * - Local links, fragments, CSS url() references, and JS imports resolve inside repo root
  * - External target="_blank" links include rel="noopener"
  * - Zero orphaned WebGL shader files or canvas shader hosts
+ * - The black, white, black page: one hero, one paper part, one last frame, all scenes in the static HTML, both fonts
  * - Core package.json#files untouched
  */
 
@@ -173,10 +174,8 @@ check("no-inline-handlers-and-noopener", () => {
 
 check("css-no-raw-hex-outside-tokens", () => {
   const clean = stripCssComments(css);
-  // Remove top-level :root { ... } and html[data-theme="dark"] { ... } blocks
-  const stripped = clean
-    .replace(/(^|\n):root\s*\{[^}]*\}/g, "\n")
-    .replace(/(^|\n)html\[data-theme="dark"\]\s*\{[^}]*\}/g, "\n");
+  // Remove the top-level :root { ... } block
+  const stripped = clean.replace(/(^|\n):root\s*\{[^}]*\}/g, "\n");
   const hexes = stripped.match(/#[0-9a-fA-F]{3,8}\b/g) || [];
   assert(hexes.length === 0, `Raw hex literal(s) outside token blocks: ${[...new Set(hexes)].join(", ")}`);
   return "0 raw hex literals";
@@ -195,11 +194,10 @@ check("css-banned-patterns", () => {
 
 check("design-token-parity", () => {
   const { sections: fm, scalars } = parseDesignFrontmatter(designMd);
-  assert(scalars.hero_archetype === "H4", `Expected hero_archetype=H4, got "${scalars.hero_archetype || ""}"`);
-  assert(scalars.footer_archetype === "F5", `Expected footer_archetype=F5, got "${scalars.footer_archetype || ""}"`);
+  assert(scalars.hero_archetype === "three-prints", `Expected hero_archetype=three-prints, got "${scalars.hero_archetype || ""}"`);
+  assert(scalars.footer_archetype === "drawing-on-black", `Expected footer_archetype=drawing-on-black, got "${scalars.footer_archetype || ""}"`);
   assert(Boolean(scalars.closing_device), "DESIGN.md missing closing_device");
   const rootVars = extractCssBlockVars(css, /(?:^|\n):root\s*\{([^}]*)\}/g);
-  const darkVars = extractCssBlockVars(css, /(?:^|\n)html\[data-theme="dark"\]\s*\{([^}]*)\}/g);
 
   const checkGroup = (sectionName, target) => {
     const entries = Object.entries(fm[sectionName] || {});
@@ -220,7 +218,7 @@ check("design-token-parity", () => {
   total += checkGroup("rounded", rootVars);
   total += checkGroup("spacing", rootVars);
   total += checkGroup("typography", rootVars);
-  total += checkGroup("colors-dark", darkVars);
+  assert(!fm["colors-dark"] && !/data-theme/.test(css), "The page has one theme: no dark token group");
   return `${total} tokens match 1:1 (${scalars.hero_archetype} + ${scalars.footer_archetype})`;
 });
 
@@ -331,6 +329,22 @@ check("forbidden-strings-and-paths", () => {
   }
   assert(hits.length === 0, `Forbidden strings/paths: ${hits.join("; ")}`);
   return `${files.length} files clean`;
+});
+
+check("page-parts", () => {
+  const count = (re) => (html.match(re) || []).length;
+  assert(count(/\sdata-hero(?=[\s>])/g) === 1, "Expected data-hero once");
+  assert(count(/\sdata-paper(?=[\s>])/g) === 1, "Expected data-paper once");
+  assert(count(/\bid="footer-stage"/g) === 1, "Expected #footer-stage once");
+  const sections = [...html.matchAll(/<section class="section wrap" id="([^"]+)"/g)].map((m) => m[1]);
+  assert(sections.join() === "demo,start,compatibility,contribute", `Unexpected paper sections: ${sections.join(", ")}`);
+  const catalog = JSON.parse(readUtf8("styles/ink-illustration/catalog.json"));
+  const missing = Object.keys(catalog).filter((name) => !html.includes(`data-value="${name}"`));
+  assert(missing.length === 0, `Scenes missing from the demo index: ${missing.join(", ")}`);
+  const fonts = fs.readdirSync(path.join(ROOT, "site/fonts")).filter((f) => f.endsWith(".woff2")).sort();
+  assert(fonts.join() === "FragmentMono-latin.woff2,InstrumentSans-wdth-wght-latin.woff2", `Unexpected fonts: ${fonts.join(", ")}`);
+  assert(!/data-theme-toggle|theme-toggle/.test(html), "Residual theme toggle in index.html");
+  return `${sections.length} paper sections, ${Object.keys(catalog).length} scenes, ${fonts.length} fonts`;
 });
 
 check("no-orphaned-shaders", () => {

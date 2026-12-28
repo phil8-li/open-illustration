@@ -582,7 +582,7 @@ test("every install command on the landing page is the pinned one", () => {
   const { entity } = readPinnedCommit();
   const page = fs.readFileSync(path.join(REPO_ROOT, "index.html"), "utf8");
   const copied = [...page.matchAll(/data-copy-install(?:="([^"]*)")?/g)].map((m) => m[1]);
-  assert.ok(copied.length >= 2, "index.html must have the install pills");
+  assert.ok(copied.length >= 1, "index.html must have an install button");
   assert.deepEqual(new Set(copied), new Set([entity.installCommand]));
   const shas = [...page.matchAll(/tar\.gz\/([0-9a-f]{7,40})/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(shas.map((sha) => sha.slice(0, 7)))], [entity.pinnedCommitShort]);

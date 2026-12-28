@@ -2,13 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compare Open Illustration with peer SVG and animation tools</title>
   <meta name="description" content="Compare Open Illustration with unDraw, Open Peeps, Open Doodles, Storyset, Lottie, and Rive on licensing, dark mode, animation, dependencies, and agent skills.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf9f5">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191816">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://phil8-li.github.io/open-illustration/compare/">
   <link rel="alternate" type="text/markdown" href="index.md" title="Compare Open Illustration (Markdown)">
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Open Illustration for AI agents (llms.txt)">
@@ -20,16 +19,17 @@
   <meta property="og:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.">
+  <meta property="og:image:alt" content="Open Illustration on black. Three tilted prints stand in a row, and the center one shows a person who walks through an open door in black ink over an orange disc.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Compare Open Illustration with peer SVG and animation tools">
   <meta name="twitter:description" content="Compare Open Illustration with unDraw, Open Peeps, Open Doodles, Storyset, Lottie, and Rive on licensing, dark mode, animation, dependencies, and agent skills.">
   <meta name="twitter:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
-  <meta name="twitter:image:alt" content="Open Illustration hero on warm archival paper with a stone-colored editorial wordmark behind an interactive monochrome fude-ink SVG scene.">
+  <meta name="twitter:image:alt" content="Open Illustration on black. Three tilted prints stand in a row, and the center one shows a person who walks through an open door in black ink over an orange disc.">
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" href="../site/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="../site/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../site/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../site/fonts/InstrumentSans-wdth-wght-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../site/fonts/FragmentMono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../site/styles.css">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -263,520 +263,55 @@
   ]
 }
   </script>
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem("open-illustration-theme");
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.dataset.theme = saved;
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <style>
-    @font-face {
-      font-family: "Instrument Sans";
-      src: url("../site/fonts/InstrumentSans-latin.woff2") format("woff2");
-      font-weight: 400 700;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Inter";
-      src: url("../site/fonts/InterVariable-latin.woff2") format("woff2");
-      font-weight: 400 700;
-      font-style: normal;
-      font-display: swap;
-    }
-    :root {
-      color-scheme: light;
-      --bg: light-dark(#fbf9f5, #191816);
-      --band-alt: light-dark(#eae4d8, #141210);
-      --surface: light-dark(#f2ede4, #22201d);
-      --surface-hover: light-dark(#e7e0d2, #2c2925);
-      --text: light-dark(#191816, #f5f1e8);
-      --text-2: light-dark(#5c564d, #bfb7a8);
-      --text-3: light-dark(#686157, #a39b8d);
-      --accent: light-dark(#e65c00, #f27a2e);
-      --accent-text: light-dark(#b34300, #f58e4c);
-      --accent-tint: light-dark(rgb(230 92 0 / 0.06), rgb(242 122 46 / 0.1));
-      --line: light-dark(rgb(25 24 22 / 0.12), rgb(245 241 232 / 0.14));
-      --line-strong: light-dark(rgb(25 24 22 / 0.22), rgb(245 241 232 / 0.24));
-      --line-hi: light-dark(rgb(25 24 22 / 0.36), rgb(245 241 232 / 0.36));
-      --line-strong-hi: light-dark(rgb(25 24 22 / 0.56), rgb(245 241 232 / 0.58));
-      --btn-primary-bg: light-dark(#191816, #f5f1e8);
-      --btn-primary-fg: light-dark(#fbf9f5, #141210);
-      --btn-primary-hover: light-dark(#2d2a26, #ffffff);
-      --btn-secondary-bg: light-dark(rgb(242 237 228 / 0.72), rgb(34 32 29 / 0.78));
-      --btn-secondary-hover: light-dark(#eae4d8, #2c2925);
-      --nav-frost: light-dark(rgb(251 249 245 / 0.88), rgb(25 24 22 / 0.88));
-      --link-rule: light-dark(rgb(179 67 0 / 0.35), rgb(245 142 76 / 0.4));
-      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      --display: "Instrument Sans", var(--font);
-      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-      --wrap: 1120px;
-      --wrap-wide: 1240px;
-      --gutter: clamp(16px, 4vw, 40px);
-      --radius-control: 10px;
-      --radius-table: 14px;
-      --radius-frame: 20px;
-      --ease-hover: cubic-bezier(0.4, 0, 0.2, 1);
-      --frost: blur(18px) saturate(1.5);
-    }
-    html[data-theme="dark"] {
-      color-scheme: dark;
-    }
-    @media (prefers-contrast: more) {
-      :root {
-        --line: var(--line-hi);
-        --line-strong: var(--line-strong-hi);
-        --text-2: var(--text);
-        --text-3: var(--text);
-      }
-    }
-    @media (prefers-reduced-transparency: reduce) {
-      :root {
-        --frost: none;
-        --nav-frost: var(--bg);
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 1rem;
-      line-height: 1.625;
-      font-feature-settings: "cv11", "ss01";
-      -webkit-font-smoothing: antialiased;
-      -webkit-text-size-adjust: 100%;
-      -webkit-tap-highlight-color: transparent;
-      scrollbar-gutter: stable;
-      scroll-behavior: smooth;
-      scroll-padding-block-start: 80px;
-      overflow-x: clip;
-    }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-    body {
-      margin: 0;
-      width: 100%;
-      min-height: 100svh;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: clip;
-    }
-    a {
-      color: var(--accent-text);
-      text-decoration-color: var(--link-rule);
-      text-underline-offset: 0.2em;
-      text-decoration-thickness: 1px;
-      transition: color 150ms var(--ease-hover), text-decoration-color 150ms var(--ease-hover);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      a:hover { text-decoration-color: currentColor; }
-    }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-    .skip {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      z-index: 100;
-      padding: 10px 14px;
-      border-radius: var(--radius-control);
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-fg);
-      font-weight: 600;
-      text-decoration: none;
-      transform: translateY(-220%);
-    }
-    .skip:focus-visible { transform: none; }
-    .wrap {
-      width: 100%;
-      max-width: calc(var(--wrap-wide) + 2 * var(--gutter));
-      margin-inline: auto;
-      padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
-      padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
-    }
-    .site-nav {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      width: 100%;
-      background: var(--nav-frost);
-      -webkit-backdrop-filter: var(--frost);
-      backdrop-filter: var(--frost);
-      border-bottom: 1px solid var(--line);
-    }
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 24px;
-      min-height: 64px;
-      padding-block: 10px;
-      flex-wrap: wrap;
-    }
-    .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      font: 600 0.9375rem/1 var(--display);
-      letter-spacing: -0.02em;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .brand img { display: block; flex: none; border-radius: 5px; }
-    .crumb-sep { color: var(--text-3); font-family: var(--mono); font-size: 0.8125rem; }
-    .crumb-cur { color: var(--text-2); font-size: 0.875rem; white-space: nowrap; }
-    .nav-links { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
-    .nav-links a:not(.btn) {
-      text-decoration: none;
-      color: var(--text-2);
-      font-size: 0.875rem;
-      white-space: nowrap;
-      min-height: 32px;
-      display: inline-flex;
-      align-items: center;
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .nav-links a:not(.btn):hover { color: var(--text); text-decoration: underline; }
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 0 18px;
-      border-radius: var(--radius-control);
-      font: 500 0.9375rem/1 var(--font);
-      letter-spacing: -0.01em;
-      text-decoration: none;
-      white-space: nowrap;
-      border: 1px solid transparent;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: background-color 150ms var(--ease-hover), border-color 150ms var(--ease-hover), color 150ms var(--ease-hover);
-    }
-    .btn-sm { min-height: 36px; padding: 0 14px; font-size: 0.875rem; }
-    .btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
-    .btn-secondary {
-      background: var(--btn-secondary-bg);
-      color: var(--text);
-      border-color: var(--line-strong);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .btn-primary:hover { background: var(--btn-primary-hover); text-decoration: none; }
-      .btn-secondary:hover { background: var(--btn-secondary-hover); text-decoration: none; }
-    }
-    .theme-btn {
-      background: var(--btn-secondary-bg);
-      color: var(--text);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-control);
-      min-height: 36px;
-      padding: 0 12px;
-      font: 500 0.875rem/1 var(--font);
-      cursor: pointer;
-      touch-action: manipulation;
-      white-space: nowrap;
-      transition: background-color 150ms var(--ease-hover), border-color 150ms var(--ease-hover);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .theme-btn:hover { background: var(--btn-secondary-hover); }
-    }
-    .band { width: 100%; padding-block: clamp(48px, 6.5vw, 88px); border-bottom: 1px solid var(--line); }
-    .band-0 { background: var(--bg); }
-    .band-1 { background: var(--band-alt); }
-    .hero { padding-block: clamp(48px, 6.5vw, 84px) clamp(40px, 5vw, 64px); }
-    h1 {
-      margin: 0 0 18px;
-      font: 500 clamp(2rem, 4.6vw, 3.5rem)/1.1 var(--display);
-      letter-spacing: -0.035em;
-      color: var(--text);
-      text-wrap: balance;
-      max-width: 24ch;
-    }
-    .lead {
-      margin: 0 0 26px;
-      font-size: clamp(1rem, 1.3vw, 1.125rem);
-      line-height: 1.62;
-      color: var(--text-2);
-      max-width: 78ch;
-      text-wrap: pretty;
-    }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 20px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      font-size: 0.875rem;
-      color: var(--text-3);
-    }
-    .meta-strip a { color: var(--accent-text); }
-    .section-head { margin-bottom: 26px; }
-    h2 {
-      margin: 0 0 10px;
-      font: 500 clamp(1.5rem, 2.8vw, 2.375rem)/1.14 var(--display);
-      letter-spacing: -0.03em;
-      color: var(--text);
-      text-wrap: balance;
-    }
-    .section-summary {
-      margin: 0;
-      font-size: 0.96875rem;
-      line-height: 1.6;
-      color: var(--text-2);
-      max-width: 72ch;
-      text-wrap: pretty;
-    }
-    h3 {
-      margin: 0 0 8px;
-      font: 600 1.0625rem/1.35 var(--display);
-      letter-spacing: -0.015em;
-      color: var(--text);
-    }
-    .scroll-hint { display: none; margin: 0 0 10px; font-family: var(--mono); font-size: 0.8125rem; color: var(--text-3); }
-    @media (max-width: 1120px) { .scroll-hint { display: block; } }
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-table);
-      background: var(--surface);
-    }
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      text-align: left;
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-    caption {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-      border: 0;
-    }
-    .compare-table { min-width: 980px; font-size: 0.84375rem; line-height: 1.48; }
-    .support-table { min-width: 720px; }
-    thead th {
-      padding: 14px;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: var(--text);
-      background: var(--surface);
-      border-bottom: 1px solid var(--line-strong);
-      vertical-align: bottom;
-    }
-    tbody th, tbody td {
-      padding: 13px 14px;
-      vertical-align: top;
-      border-bottom: 1px solid var(--line);
-    }
-    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
-    tbody th { font-weight: 500; color: var(--text); width: 164px; }
-    .support-table tbody th { width: 230px; }
-    tbody td { color: var(--text-2); }
-    .compare-table thead th:first-child,
-    .compare-table tbody th,
-    .support-table thead th:first-child,
-    .support-table tbody th {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: var(--surface);
-      border-right: 1px solid var(--line);
-    }
-    .compare-table .col-oi {
-      background: var(--accent-tint);
-      color: var(--text);
-      border-left: 1px solid var(--line-strong);
-      border-right: 1px solid var(--line-strong);
-    }
-    .compare-table thead .col-oi {
-      background: var(--accent-tint);
-      box-shadow: inset 0 2px 0 0 var(--accent);
-    }
-    .oi-tag { display: inline-flex; align-items: center; gap: 7px; color: var(--accent-text); }
-    .oi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
-    .table-note {
-      margin: 16px 0 0;
-      font-size: 0.875rem;
-      line-height: 1.55;
-      color: var(--text-3);
-      max-width: 86ch;
-      text-wrap: pretty;
-    }
-    code {
-      font-family: var(--mono);
-      font-size: 0.86em;
-      color: var(--text);
-      word-break: break-word;
-    }
-    .fit-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-frame);
-      overflow: hidden;
-      background: var(--surface);
-    }
-    .fit-cell { padding: 24px 26px; border-bottom: 1px solid var(--line); }
-    .fit-cell:nth-child(odd) { border-right: 1px solid var(--line); }
-    .fit-cell.span-2 { grid-column: 1 / -1; border-right: 0; border-bottom: 0; }
-    .fit-cell p { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
-    @media (max-width: 760px) {
-      .fit-grid { grid-template-columns: minmax(0, 1fr); }
-      .fit-cell { padding: 20px; }
-      .fit-cell:nth-child(odd) { border-right: 0; }
-      .fit-cell.span-2 { grid-column: auto; }
-    }
-    .alt-heading { margin-top: 44px; margin-bottom: 18px; }
-    .alt-list {
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-frame);
-      overflow: hidden;
-      background: var(--surface);
-    }
-    .alt-row {
-      display: grid;
-      grid-template-columns: minmax(190px, 260px) minmax(0, 1fr);
-      gap: 8px 24px;
-      padding: 20px 26px;
-      border-bottom: 1px solid var(--line);
-    }
-    .alt-row:last-child { border-bottom: 0; }
-    .alt-name { margin: 0; font: 600 0.96875rem/1.4 var(--display); color: var(--text); }
-    .alt-body { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-2); text-wrap: pretty; }
-    @media (max-width: 680px) {
-      .alt-row { grid-template-columns: minmax(0, 1fr); padding: 18px 20px; }
-    }
-    .sub-heading { margin: 34px 0 14px; }
-    .qa-list { border-top: 1px solid var(--line-strong); }
-    .qa-item { padding-block: 22px; border-bottom: 1px solid var(--line); }
-    .qa-item h3 { margin: 0 0 10px; font-size: 1.125rem; font-weight: 500; }
-    .qa-a { margin: 0; font-size: 0.96875rem; line-height: 1.65; color: var(--text-2); max-width: 78ch; text-wrap: pretty; }
-    .site-footer { width: 100%; background: var(--bg); padding-block: clamp(40px, 5vw, 64px); }
-    .footer-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px 28px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--line);
-    }
-    .footer-links {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 20px;
-      font-size: 0.875rem;
-    }
-    .footer-links a { color: var(--text-2); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
-    @media (hover: hover) and (pointer: fine) {
-      .footer-links a:hover { color: var(--text); text-decoration: underline; }
-    }
-    .footer-meta {
-      margin-top: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px 18px;
-      font-size: 0.84375rem;
-      color: var(--text-3);
-    }
-    @media (max-width: 640px) {
-      .site-nav { position: static; }
-      .nav-inner { gap: 10px 14px; }
-      .nav-links { gap: 8px 12px; }
-      .support-table tbody th { width: 164px; }
-    }
-  </style>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-nav">
-    <div class="wrap nav-inner">
-      <div class="brand-group">
-        <a class="brand" href="../"><img src="../site/favicon.svg" width="24" height="24" alt="">Open Illustration</a>
-        <span class="crumb-sep" aria-hidden="true">/</span>
-        <span class="crumb-cur">Compare tools</span>
-      </div>
-      <nav class="nav-links" aria-label="Comparison sections">
-        <a href="#comparison">Matrix</a>
-        <a href="#fit">When it fits</a>
-        <a href="#specs">Specs and exports</a>
-        <a href="#faq">FAQ</a>
-        <a href="../setup.md">Setup for agents</a>
-        <button type="button" class="theme-btn" id="compare-theme-toggle" aria-label="Switch to dark theme" aria-pressed="false">Dark</button>
-        <a class="btn btn-primary btn-sm" href="../#browse">Browse 30</a>
-      </nav>
+<header class="nav" data-nav data-on="paper">
+  <div class="nav-id">
+    <a class="nav-home" href="https://www.haoyangli.com/"><span aria-hidden="true">←&nbsp;</span>Phil Li</a>
+    <a class="nav-name" href="../">Open Illustration</a>
+  </div>
+  <nav class="nav-links" aria-label="Page">
+    <a href="../#demo" data-wide>Demo</a>
+    <a href="../#start">How to use it</a>
+    <a href="https://github.com/phil8-li/open-illustration">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+  <article class="wrap doc">
+    <h1 class="poster-title">Compare Open Illustration with peer SVG and animation tools</h1>
+    <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 30 editable scenes, 30 PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
+    <p class="note">Updated <time datetime="2026-12-28">December 28, 2026</time>. MIT License, 0 runtime dependencies.</p>
+    <div class="doc-links">
+      <a class="link" href="../#demo">Browse all 30 scenes</a>
+      <a class="link" href="../setup.md">Setup for agents</a>
+      <a class="link" href="../animation/lab.html">Animation lab</a>
+      <a class="link" href="index.md">Read as Markdown</a>
     </div>
-  </header>
 
-  <main id="main" tabindex="-1">
-    <section class="band band-0 hero" aria-labelledby="page-title">
-      <div class="wrap">
-        <h1 id="page-title">Compare Open Illustration with peer SVG and animation tools</h1>
-        <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 30 editable scenes, 30 PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="../#browse">Browse all 30 scenes</a>
-          <a class="btn btn-secondary" href="../setup.md">Setup for agents</a>
-          <a class="btn btn-secondary" href="https://github.com/phil8-li/open-illustration" target="_blank" rel="noopener">View on GitHub</a>
-        </div>
-        <div class="meta-strip">
-          <span>Updated <time datetime="2026-12-28">December 28, 2026</time></span>
-          <span>MIT License · 0 runtime dependencies</span>
-          <a href="index.md">Read as Markdown</a>
-          <a href="../llms.txt">llms.txt</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="band band-1" id="comparison" aria-labelledby="h-comparison">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-comparison">How Open Illustration compares with peer libraries and runtimes</h2>
-          <p class="section-summary">Compare scope, license terms, file formats, dark-mode handling, interactive motion, runtime dependencies, and agent skills side by side.</p>
-        </div>
-        <p class="scroll-hint" aria-hidden="true">Scroll horizontally to view all columns &rarr;</p>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Illustration libraries and runtimes comparison table">
-          <table class="compare-table">
-            <caption>Side-by-side comparison of Open Illustration, unDraw, Open Peeps, Open Doodles, Storyset, Lottie dotLottie, and Rive</caption>
-            <thead>
-              <tr>
-                <th scope="col">Dimension</th>
-              <th scope="col" class="col-oi"><span class="oi-tag"><span class="oi-dot" aria-hidden="true"></span>Open Illustration</span></th>
+    <h2 id="comparison">How Open Illustration compares with peer libraries and runtimes</h2>
+    <p>Compare scope, license terms, file formats, dark-mode handling, interactive motion, runtime dependencies, and agent skills side by side.</p>
+    <div class="table" data-wide tabindex="0" role="region" aria-label="Illustration libraries and runtimes comparison table">
+      <table>
+        <caption>Side-by-side comparison of Open Illustration, unDraw, Open Peeps, Open Doodles, Storyset, Lottie dotLottie, and Rive</caption>
+        <thead>
+            <tr>
+              <th scope="col">Dimension</th>
+              <th scope="col">Open Illustration</th>
               <th scope="col">unDraw</th>
               <th scope="col">Open Peeps</th>
               <th scope="col">Open Doodles</th>
               <th scope="col">Storyset</th>
               <th scope="col">Lottie (dotLottie)</th>
               <th scope="col">Rive</th>
-              </tr>
-            </thead>
-            <tbody>
+            </tr>
+        </thead>
+        <tbody>
             <tr>
               <th scope="row">Primary category</th>
-              <td class="col-oi">Editorial SVG library + motion engine + agent skills</td>
+              <td>Editorial SVG library + motion engine + agent skills</td>
               <td>General-purpose web illustration gallery</td>
               <td>Mix-and-match hand-drawn character kit</td>
               <td>Sketchy hand-drawn scene gallery</td>
@@ -786,7 +321,7 @@
             </tr>
             <tr>
               <th scope="row">Catalog vs format</th>
-              <td class="col-oi">30 fixed scenes + skills to author more</td>
+              <td>30 fixed scenes + skills to author more</td>
               <td>Large hosted gallery of standalone scenes</td>
               <td>Modular body, pose, and expression parts</td>
               <td>Static scene gallery and Blush integration</td>
@@ -796,7 +331,7 @@
             </tr>
             <tr>
               <th scope="row">License</th>
-              <td class="col-oi">MIT (code, SVGs, PNGs, skills)</td>
+              <td>MIT (code, SVGs, PNGs, skills)</td>
               <td>Custom free license (no attribution; no packs or AI training)</td>
               <td>CC0 1.0 Public Domain</td>
               <td>CC0 1.0 Public Domain</td>
@@ -806,7 +341,7 @@
             </tr>
             <tr>
               <th scope="row">Asset formats</th>
-              <td class="col-oi">SVG, PNG masters, React TSX, ESM stories</td>
+              <td>SVG, PNG masters, React TSX, ESM stories</td>
               <td>SVG, PNG</td>
               <td>Figma, Sketch, XD, Studio, SVG, PNG</td>
               <td>SVG, PNG, animated GIF</td>
@@ -816,7 +351,7 @@
             </tr>
             <tr>
               <th scope="row">Dark mode &amp; theming</th>
-              <td class="col-oi">Native currentColor, follows the page text color</td>
+              <td>Native currentColor, follows the page text color</td>
               <td>Pick 1 accent color before download</td>
               <td>Recolor manually in SVG or design tool</td>
               <td>Recolor manually in SVG or editor</td>
@@ -826,7 +361,7 @@
             </tr>
             <tr>
               <th scope="row">Interactive animation</th>
-              <td class="col-oi">Hover/click/scrub engine with looping; static SVG at rest</td>
+              <td>Hover/click/scrub engine with looping; static SVG at rest</td>
               <td>Static only</td>
               <td>Static only</td>
               <td>Static (plus limited GIFs)</td>
@@ -836,7 +371,7 @@
             </tr>
             <tr>
               <th scope="row">Runtime dependencies</th>
-              <td class="col-oi">0 dependencies (vanilla ESM)</td>
+              <td>0 dependencies (vanilla ESM)</td>
               <td>None (static files)</td>
               <td>None (static files)</td>
               <td>None (static files)</td>
@@ -846,7 +381,7 @@
             </tr>
             <tr>
               <th scope="row">Provenance &amp; agent skills</th>
-              <td class="col-oi">SHA-256 checksums + 3 MIT Markdown skills</td>
+              <td>SHA-256 checksums + 3 MIT Markdown skills</td>
               <td>None</td>
               <td>None</td>
               <td>None</td>
@@ -854,100 +389,74 @@
               <td>None</td>
               <td>None</td>
             </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="table-note">Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.</p>
-      </div>
-    </section>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.</p>
 
-    <section class="band band-0" id="fit" aria-labelledby="h-fit">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-fit">When Open Illustration fits your project</h2>
-          <p class="section-summary">Open Illustration suits teams that want lightweight, theme-aware editorial artwork and verifiable files inside their own repository.</p>
-        </div>
-        <div class="fit-grid">
-        <article class="fit-cell">
-          <h3>You want monochrome artwork that follows light and dark themes automatically</h3>
-          <p>All 30 Ink Illustration SVGs are transparent path-only drawings using fill=&quot;currentColor&quot; with zero opaque white patches, and delivery: &quot;mask&quot; applies the same currentColor rule to 4.5 KB lossless WebP variants.</p>
-        </article>
-        <article class="fit-cell">
-          <h3>You want hover and click motion with zero runtime packages</h3>
-          <p>Every scene keeps the host's static node in place at rest and during playback, overlays a rigged SVG stage on hover, click, or opt-in entrance from one shared requestAnimationFrame clock driving crisp direct SVG transforms, settles smoothly back to rest on leave, and shuts off automatically when prefers-reduced-motion or lowPower is active.</p>
-        </article>
-        <article class="fit-cell">
-          <h3>You need a standard MIT license and verifiable provenance</h3>
-          <p>Every SVG, PNG master, story module, React renderer, and agent skill is MIT-licensed in one Git repository, with SHA-256 digests and lossless subpath topology checked by npm test.</p>
-        </article>
-        <article class="fit-cell">
-          <h3>You work in plain HTML or React with TypeScript</h3>
-          <p>Mount static SVGs from any same-origin folder with zero build step, or import typed Illustration and MicroSpotIllustration components with optional React 18+ support and enforced micro-spot sizing.</p>
-        </article>
-        <article class="fit-cell span-2">
-          <h3>You extend the catalog with AI coding or design agents</h3>
-          <p>Three bundled MIT Markdown skills define visual grammar, optical sizes (64 x 48, 224 x 168, 520 x 390), Potrace tracing flags, spring presets, occlusion masks, and 7-frame filmstrip checks.</p>
-        </article>
-        </div>
+    <h2 id="fit">When Open Illustration fits your project</h2>
+    <p>Open Illustration suits teams that want lightweight, theme-aware editorial artwork and verifiable files inside their own repository.</p>
+      <article>
+        <h3>You want monochrome artwork that follows light and dark themes automatically</h3>
+        <p>All 30 Ink Illustration SVGs are transparent path-only drawings using fill=&quot;currentColor&quot; with zero opaque white patches, and delivery: &quot;mask&quot; applies the same currentColor rule to 4.5 KB lossless WebP variants.</p>
+      </article>
+      <article>
+        <h3>You want hover and click motion with zero runtime packages</h3>
+        <p>Every scene keeps the host's static node in place at rest and during playback, overlays a rigged SVG stage on hover, click, or opt-in entrance from one shared requestAnimationFrame clock driving crisp direct SVG transforms, settles smoothly back to rest on leave, and shuts off automatically when prefers-reduced-motion or lowPower is active.</p>
+      </article>
+      <article>
+        <h3>You need a standard MIT license and verifiable provenance</h3>
+        <p>Every SVG, PNG master, story module, React renderer, and agent skill is MIT-licensed in one Git repository, with SHA-256 digests and lossless subpath topology checked by npm test.</p>
+      </article>
+      <article>
+        <h3>You work in plain HTML or React with TypeScript</h3>
+        <p>Mount static SVGs from any same-origin folder with zero build step, or import typed Illustration and MicroSpotIllustration components with optional React 18+ support and enforced micro-spot sizing.</p>
+      </article>
+      <article>
+        <h3>You extend the catalog with AI coding or design agents</h3>
+        <p>Three bundled MIT Markdown skills define visual grammar, optical sizes (64 x 48, 224 x 168, 520 x 390), Potrace tracing flags, spring presets, occlusion masks, and 7-frame filmstrip checks.</p>
+      </article>
 
-        <div class="section-head alt-heading">
-          <h2 id="h-alternatives">When another tool fits better</h2>
-          <p class="section-summary">Choose one of these alternatives when its catalog size, authoring app, or output format matches your needs.</p>
-        </div>
-        <div class="alt-list">
-        <div class="alt-row">
-          <h3 class="alt-name">unDraw</h3>
-          <p class="alt-body">Pick unDraw when you need a broad, ready-made gallery of hundreds of flat accent-colored static scenes right away and its custom license fits your product (with no redistribution or AI training).</p>
-        </div>
-        <div class="alt-row">
-          <h3 class="alt-name">Open Peeps and Open Doodles</h3>
-          <p class="alt-body">Pick Open Peeps or Open Doodles when you want CC0 public-domain character kits with native Figma, Sketch, or Adobe XD component libraries and interchangeable poses.</p>
-        </div>
-        <div class="alt-row">
-          <h3 class="alt-name">Storyset</h3>
-          <p class="alt-body">Pick Storyset when you want multi-style colorful illustrations customizable inside a browser editor with quick HTML, GIF, MP4, or Lottie exports, and either attribution or a paid license works for you.</p>
-        </div>
-        <div class="alt-row">
-          <h3 class="alt-name">Lottie (lottie-web and dotLottie)</h3>
-          <p class="alt-body">Pick Lottie when your motion designer already exports complex After Effects timelines to .json or .lottie files and you want shared playback across web, iOS, and Android runtimes.</p>
-        </div>
-        <div class="alt-row">
-          <h3 class="alt-name">Rive</h3>
-          <p class="alt-body">Pick Rive when you need full mesh deformation, skeletal rigging authored visually in a dedicated editor, or complex multi-input state machines running inside Canvas or WebGL2 via WASM.</p>
-        </div>
-        <div class="alt-row">
-          <h3 class="alt-name">UI icon libraries (such as Open Icon Library)</h3>
-          <p class="alt-body">Open Illustration targets editorial scenes from 64 x 48 micro-spots up to 520 x 390 canvases. For 16 to 24 px toolbar glyphs, chevrons, or navigation icons, use a dedicated icon library.</p>
-        </div>
-        <div class="alt-row">
-          <h3 class="alt-name">Figma-native kits or hosted CDNs</h3>
-          <p class="alt-body">Open Illustration ships no Figma, Sketch, Illustrator, Lottie, or Rive source files, and no hosted CDN or public API. Assets live in Git and are served from your own origin.</p>
-        </div>
-        </div>
-      </div>
-    </section>
+    <h2 id="alternatives">When another tool fits better</h2>
+    <p>Choose one of these alternatives when its catalog size, authoring app, or output format matches your needs.</p>
+      <article>
+        <h3>unDraw</h3>
+        <p>Pick unDraw when you need a broad, ready-made gallery of hundreds of flat accent-colored static scenes right away and its custom license fits your product (with no redistribution or AI training).</p>
+      </article>
+      <article>
+        <h3>Open Peeps and Open Doodles</h3>
+        <p>Pick Open Peeps or Open Doodles when you want CC0 public-domain character kits with native Figma, Sketch, or Adobe XD component libraries and interchangeable poses.</p>
+      </article>
+      <article>
+        <h3>Storyset</h3>
+        <p>Pick Storyset when you want multi-style colorful illustrations customizable inside a browser editor with quick HTML, GIF, MP4, or Lottie exports, and either attribution or a paid license works for you.</p>
+      </article>
+      <article>
+        <h3>Lottie (lottie-web and dotLottie)</h3>
+        <p>Pick Lottie when your motion designer already exports complex After Effects timelines to .json or .lottie files and you want shared playback across web, iOS, and Android runtimes.</p>
+      </article>
+      <article>
+        <h3>Rive</h3>
+        <p>Pick Rive when you need full mesh deformation, skeletal rigging authored visually in a dedicated editor, or complex multi-input state machines running inside Canvas or WebGL2 via WASM.</p>
+      </article>
+      <article>
+        <h3>UI icon libraries (such as Open Icon Library)</h3>
+        <p>Open Illustration targets editorial scenes from 64 x 48 micro-spots up to 520 x 390 canvases. For 16 to 24 px toolbar glyphs, chevrons, or navigation icons, use a dedicated icon library.</p>
+      </article>
+      <article>
+        <h3>Figma-native kits or hosted CDNs</h3>
+        <p>Open Illustration ships no Figma, Sketch, Illustrator, Lottie, or Rive source files, and no hosted CDN or public API. Assets live in Git and are served from your own origin.</p>
+      </article>
 
-    <section class="band band-1" id="specs" aria-labelledby="h-specs">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-specs">Optical sizes, package exports, runtimes, and agent skills</h2>
-          <p class="section-summary">Install <code>@phil8-li/open-illustration</code> from its pinned GitHub tarball (commit <code>6d60102</code>). The package defines 9 subpath exports with no root export.</p>
-        </div>
+    <h2 id="specs">Optical sizes, package exports, runtimes, and agent skills</h2>
+    <p>Install <code>@phil8-li/open-illustration</code> from its pinned GitHub tarball (commit <code>6d60102</code>). The package defines 9 subpath exports with no root export.</p>
 
-        <h3 class="sub-heading">Optical sizes</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Optical sizes specification table">
-          <table class="support-table">
-            <caption>The three optical sizes of the Ink Illustration style</caption>
-            <thead>
-              <tr>
-                <th scope="col">Optical size</th>
-                <th scope="col">Scenes</th>
-                <th scope="col">Frame</th>
-                <th scope="col">Typical size option</th>
-                <th scope="col">Use</th>
-              </tr>
-            </thead>
-            <tbody>
+    <h3>Optical sizes</h3>
+    <div class="table" tabindex="0" role="region" aria-label="Optical sizes specification table">
+      <table>
+        <caption>The three optical sizes of the Ink Illustration style</caption>
+        <thead><tr><th scope="col">Optical size</th><th scope="col">Scenes</th><th scope="col">Frame</th><th scope="col">Typical size option</th><th scope="col">Use</th></tr></thead>
+        <tbody>
             <tr>
               <th scope="row">Micro-spot</th>
               <td>5 scenes</td>
@@ -969,23 +478,16 @@
               <td>canvas</td>
               <td>A person at work in a full setting, for onboarding and first-run pages</td>
             </tr>
-            </tbody>
-          </table>
-        </div>
+        </tbody>
+      </table>
+    </div>
 
-        <h3 class="sub-heading">Package subpath exports</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Package subpath exports table">
-          <table class="support-table">
-            <caption>Subpath exports in @phil8-li/open-illustration package.json</caption>
-            <thead>
-              <tr>
-                <th scope="col">Subpath</th>
-                <th scope="col">Target</th>
-                <th scope="col">Runtime</th>
-                <th scope="col">Contents</th>
-              </tr>
-            </thead>
-            <tbody>
+    <h3>Package subpath exports</h3>
+    <div class="table" tabindex="0" role="region" aria-label="Package subpath exports table">
+      <table>
+        <caption>Subpath exports in @phil8-li/open-illustration package.json</caption>
+        <thead><tr><th scope="col">Subpath</th><th scope="col">Target</th><th scope="col">Runtime</th><th scope="col">Contents</th></tr></thead>
+        <tbody>
             <tr>
               <th scope="row"><code>./catalog</code></th>
               <td><code>./dist/ink-catalog.js (+ .d.ts)</code></td>
@@ -1040,23 +542,16 @@
               <td>Node.js / bundlers</td>
               <td>Package metadata and version lookup</td>
             </tr>
-            </tbody>
-          </table>
-        </div>
+        </tbody>
+      </table>
+    </div>
 
-        <h3 class="sub-heading">Supported runtimes and integration paths</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Supported runtimes table">
-          <table class="support-table">
-            <caption>How Open Illustration integrates with HTML, React, email, and AI agents</caption>
-            <thead>
-              <tr>
-                <th scope="col">Environment</th>
-                <th scope="col">Integration</th>
-                <th scope="col">Animation</th>
-                <th scope="col">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
+    <h3>Supported runtimes and integration paths</h3>
+    <div class="table" tabindex="0" role="region" aria-label="Supported runtimes table">
+      <table>
+        <caption>How Open Illustration integrates with HTML, React, email, and AI agents</caption>
+        <thead><tr><th scope="col">Environment</th><th scope="col">Integration</th><th scope="col">Animation</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
             <tr>
               <th scope="row">Plain HTML and static sites</th>
               <td>Serve SVGs from a same-origin path and mount &lt;svg&gt;&lt;use href=&quot;.../file.svg#ink&quot;/&gt;&lt;/svg&gt; or inline SVG</td>
@@ -1081,23 +576,16 @@
               <td>Follow Part B of skills/open-illustration or skills/ink-illustration-animation</td>
               <td>No MCP server or daemon; plain MIT Markdown files bundled in the package</td>
             </tr>
-            </tbody>
-          </table>
-        </div>
+        </tbody>
+      </table>
+    </div>
 
-        <h3 class="sub-heading">Bundled AI agent skills</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Bundled AI agent skills table">
-          <table class="support-table">
-            <caption>Three MIT-licensed Markdown agent skills bundled in Open Illustration</caption>
-            <thead>
-              <tr>
-                <th scope="col">Skill</th>
-                <th scope="col">Version</th>
-                <th scope="col">Files</th>
-                <th scope="col">Scope</th>
-              </tr>
-            </thead>
-            <tbody>
+    <h3>Bundled AI agent skills</h3>
+    <div class="table" tabindex="0" role="region" aria-label="Bundled AI agent skills table">
+      <table>
+        <caption>Three MIT-licensed Markdown agent skills bundled in Open Illustration</caption>
+        <thead><tr><th scope="col">Skill</th><th scope="col">Version</th><th scope="col">Files</th><th scope="col">Scope</th></tr></thead>
+        <tbody>
             <tr>
               <th scope="row"><a href="https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md" target="_blank" rel="noopener"><code>open-illustration</code></a></th>
               <td>2.1.0</td>
@@ -1116,19 +604,12 @@
               <td>4</td>
               <td>12-principles choreography, zero-WAAPI cinema kernel, spring preset mapping, hierarchical SVG rigging, and 5-dimension blind cinema evaluation framework</td>
             </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+        </tbody>
+      </table>
+    </div>
 
-    <section class="band band-0" id="faq" aria-labelledby="h-faq">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 id="h-faq">Questions about Open Illustration</h2>
-          <p class="section-summary">Direct answers covering scope, dark mode, the animation engine, installation, licensing, peer comparisons, and contributing.</p>
-        </div>
-        <div class="qa-list">
+    <h2 id="faq">Questions about Open Illustration</h2>
+    <p>Direct answers covering scope, dark mode, the animation engine, installation, licensing, peer comparisons, and contributing.</p>
         <article class="qa-item">
           <h3>What is Open Illustration?</h3>
           <p class="qa-a">Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 30 editable SVG scenes, 30 matching PNG masters, 30 lossless topology JSON maps, a zero-dependency interactive hover and click animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.</p>
@@ -1177,54 +658,55 @@
           <h3>How can I contribute a fix, scene, or animation story?</h3>
           <p class="qa-a">Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), src/ink-core.ts and guide.json (what the scene means), analyzed for topology, and checked with npm test. The section Add an ink scene in CONTRIBUTING.md has the order of the steps.</p>
         </article>
-        </div>
-      </div>
-    </section>
-  </main>
+  </article>
+</main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer-row">
-        <a class="brand" href="../"><img src="../site/favicon.svg" width="24" height="24" alt="">Open Illustration</a>
-        <ul class="footer-links">
-          <li><a href="../">Home</a></li>
-          <li><a href="../#browse">Browse scenes</a></li>
-          <li><a href="../#start">Get started</a></li>
-          <li><a href="../setup.md">Setup for agents</a></li>
-          <li><a href="../animation/lab.html">Animation lab</a></li>
-          <li><a href="index.md">Compare as Markdown</a></li>
-          <li><a href="../llms.txt">llms.txt</a></li>
-          <li><a href="../index.md">Markdown home</a></li>
-          <li><a href="https://github.com/phil8-li/open-illustration" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="../LICENSE">MIT License</a></li>
-        </ul>
-      </div>
-      <div class="footer-meta">
-        <span>Copyright (c) 2026 Haoyang Li (<a href="https://www.haoyangli.com" target="_blank" rel="noopener">Phil Li</a>).</span>
-        <span>Updated <time datetime="2026-12-28">December 28, 2026</time></span>
-      </div>
+<footer class="footer stage-section" data-compact>
+  <div class="utility">
+    <nav aria-label="Project">
+      <ul>
+        <li><a href="https://github.com/phil8-li/open-illustration">GitHub</a></li>
+        <li><a href="../setup.md">Setup guide</a></li>
+        <li><span aria-current="page">Compare</span></li>
+        <li><a href="../index.md">Markdown page</a></li>
+        <li><a href="../llms.txt">llms.txt</a></li>
+        <li><a href="https://github.com/phil8-li/open-illustration/issues">Issues</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Open source by Phil Li">
+      <details open data-more>
+      <summary>More open source</summary>
+      <ul>
+        <li><a href="https://phil8-li.github.io/open-design-system/">Design System</a></li>
+        <li><a href="https://phil8-li.github.io/open-icon-library/">Icon Library</a></li>
+        <li><a href="../">Illustration</a></li>
+        <li><a href="https://phil8-li.github.io/open-note-editor/">Note Editor</a></li>
+        <li><a href="https://phil8-li.github.io/open-local-voice-runtime/">Local Voice Runtime</a></li>
+        <li><a href="https://phil8-li.github.io/open-answer-markdown/">Answer Markdown</a></li>
+        <li><a href="https://phil8-li.github.io/open-genui-protocol/">GenUI Protocol</a></li>
+        <li><a href="https://phil8-li.github.io/open-ios-web-shell/">iOS Web Shell</a></li>
+        <li><a href="https://phil8-li.github.io/open-resumable-chat-stream/">Resumable Chat Stream</a></li>
+        <li><a href="https://www.haoyangli.com/">haoyangli.com</a></li>
+      </ul>
+      </details>
+    </nav>
+    <div class="utility-end">
+      <details class="notices">
+        <summary>Licenses and notices</summary>
+        <p>Copyright © 2026 Haoyang Li. Open Illustration is available under the <a href="../LICENSE">MIT License</a>.</p>
+        <p>This page uses <a href="../site/fonts/OFL-InstrumentSans.txt">Instrument Sans</a> and <a href="../site/fonts/OFL-FragmentMono.txt">Fragment Mono</a>, both under the SIL Open Font License 1.1.</p>
+        <p>The asset scripts use potrace (GPL-2.0), sharp (Apache-2.0) and pako (MIT and Zlib) during development. The package contains none of them.</p>
+      </details>
+      <a href="#top">Back to top <span aria-hidden="true">&nbsp;↑</span></a>
     </div>
-  </footer>
-
-  <script>
-    (function () {
-      var btn = document.getElementById("compare-theme-toggle");
-      if (!btn) return;
-      function sync() {
-        var dark = document.documentElement.dataset.theme === "dark";
-        btn.textContent = dark ? "Light" : "Dark";
-        btn.setAttribute("aria-pressed", String(dark));
-        btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-      }
-      btn.addEventListener("click", function () {
-        var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem("open-illustration-theme", next); } catch (e) {}
-        sync();
-      });
-      sync();
-    })();
-  </script>
-  <script type="module">const t=()=>import("../site/track.js").then(m=>m.initTracking?.()).catch(()=>{});document.readyState==="complete"?t():addEventListener("load",t,{once:true});</script>
+  </div>
+</footer>
+<script type="module">
+import { initFamily } from "../site/family-motion.js";
+initFamily();
+const track = () => import("../site/track.js").then((module) => module.initTracking?.()).catch(() => {});
+if (document.readyState === "complete") track();
+else addEventListener("load", track, { once: true });
+</script>
 </body>
 </html>

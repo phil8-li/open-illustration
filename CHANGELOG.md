@@ -10,6 +10,13 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 - **Removed the archived colour scenes and the interface study:** the export `./react/filled` (`LegacyIllustration`), `styles/command-space-filled/`, `styles/interface-studies/`, the story keys `filled/…` and `study/…`, and `buildFilledStage` and `buildStudyStage` of `svg-rig.mjs`. The package has 30 scenes and 9 exports.
 - **A click plays a scene by default.** `clickToReplay` of `attachIllustrationAnimation` is now `true`, and `bindHost` has `playOnClick`, also `true`. The second click brings the scene to rest; before, it started it again. [Migration](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md#upgrade-to-the-ink-only-package) has the options for hover only.
 
+### Website
+
+- **New landing page (`index.html`, `site/`, `compare/`).** It opens with three standing prints on black, explains the library on white paper in four sections, and ends with the chosen scene in white ink on black. **Open the door** plays one turn of the `welcome` story. The demo shows all 30 scenes with Play, a black and paper switch, and Copy SVG.
+- **The page plays scenes with `animation/lazy.mjs`,** the same entry that the package exports, and loads it on the first press. The player that only the website had is gone.
+- **Removed from the page:** the theme switch, filters, story inspector, showcase loop, three-size section and skill cards. The sizes, exports and skills stay in `compare/` and `setup.md`, and `animation/lab.html` has the frame-by-frame view.
+- **Fonts:** Instrument Sans with its width axis, and Fragment Mono. `tools/subset-fonts.py` is gone with the old subsets.
+
 ### Added
 
 - **Zero-WAAPI cinema motion kernel (`animation/engine/cinema.mjs`, `animation/engine/cinema-fx.mjs`) and shared clock (`player.mjs`):** replaced per-element WAAPI transform keyframes across all 30 stories with direct SVG `transform` / `opacity` evaluation (`move`, `drive`), typed-array visibility-culled `bend` deformation with an adaptive frame-time governor, `carried` pin constraints, `restUncut`, and calligraphic ink accents (`blink`, `eyeDart`, `followChain`, `particles`, `smear`, `inkStroke`, `mountContactShadow`, `breath`, `cameraBreath`). All active runs share a single module-level `requestAnimationFrame` clock, eliminating WAAPI first-frame softness blur and cutting startup and multi-scene frame cost.

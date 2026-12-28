@@ -181,4 +181,4 @@ Three Markdown skills in [`skills/`](skills/open-illustration/SKILL.md) teach a 
 
 ## License
 
-[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The asset scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0) and `pako` (MIT and Zlib) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Inter under the [SIL Open Font License 1.1](https://github.com/phil8-li/open-illustration/blob/main/site/fonts/LICENSE-OFL.txt).
+[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The asset scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0) and `pako` (MIT and Zlib) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Fragment Mono under the [SIL Open Font License 1.1](https://github.com/phil8-li/open-illustration/blob/main/site/fonts/OFL-InstrumentSans.txt).
