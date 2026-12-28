@@ -58,11 +58,11 @@ export default {
   format: "compact",
   rung: 1,
   rungWhy:
-    "Rung 1 acts with the drawn ink alone: the reader stays seated on the heavy open book, looks up, straightens their spine, draws the star ribbon smoothly with both hands, tucks it once into the fold, and settles unhurriedly to rest.",
+    "Rung 1 acts with the drawn ink alone: the perched reader leans down to grip the ribbon, straightens proudly as both hands hoist the star ribbon while shortening the bottom tail in 1:1 continuity, pauses in a warm admiration ma as the pages breathe gently, and settles unhurriedly to rest.",
   means:
-    "A small reader seated on a heavy open book finds a passage worth keeping. They look up, straighten their back, draw the star ribbon smoothly with coordinated arms, press it gently into the fold, and settle back calmly.",
+    "A small reader perched on a heavy open book leans down to grip the ribbon, then straightens their spine and gazes upward as they hoist the star high while pulling the forked tail visibly into the bottom spine, holding a poetic admiration pause before easing back to rest.",
   says:
-    "Seated on a heavy open book, the reader looks up, straightens their spine, draws the star ribbon up and tucks it once into the fold before returning calmly to rest.",
+    "Perched on an open book, the reader leans to grip and proudly hoists the star ribbon high as the bottom tail shortens in sync, pausing in warm admiration before returning calmly to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -70,14 +70,13 @@ export default {
   reducedMotion:
     "Static SVG fallback with no transforms; the open book, tall star ribbon and seated reader remain clear with motion off.",
   beats: [
-    { at: 0, label: "A small reader sits grounded on the heavy open book, bent gently over the page" },
-    { at: 520, label: "Gaze pauses on a passage worth keeping" },
-    { at: 720, label: "Head lifts first, followed smoothly by the spine straightening while staying seated" },
-    { at: 1380, label: "Both arms draw the star ribbon smoothly upward from the fold" },
-    { at: 2200, label: "Leaning gently forward, the reader tucks the ribbon once cleanly into the gutter" },
-    { at: 3040, label: "A quiet, still moment with the place safely marked" },
-    { at: 3360, label: "Head, posture, ribbon, and forked tail ease back calmly to rest" },
-    { at: 4920, label: "The heavy book, star ribbon, and seated reader rest cleanly at start" },
+    { at: 0, label: "A small reader sits perched on the open book beside the star ribbon" },
+    { at: 620, label: "The reader leans intently forward over the page to gather a firm grip" },
+    { at: 1080, label: "Spine straightens and gaze rises as both hands hoist the star ribbon high" },
+    { at: 2220, label: "The star crests aloft with a crisp breath of the ticks while the bottom tail shortens into the spine" },
+    { at: 2260, label: "A warm admiration ma holds the star high while the open pages breathe gently" },
+    { at: 3360, label: "Posture, star ribbon, forked tail, and book pages ease monotonically back to rest" },
+    { at: 4600, label: "The heavy book, star ribbon, and seated reader rest cleanly at start" },
   ],
   rig: {
     basePivot: [724, 650],
@@ -350,13 +349,13 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Smooth seated draw of the ribbon (1380..2160 ms) followed by one calm tuck into the fold (2200..3040 ms) and unhurried return.
+    // Continuous 1:1 ribbon hoist (1080..2200 ms) -> living admiration ma (2260..3360 ms) -> monotonic settle (3360..4600 ms).
     const shaft = {
-      x: flow([[0, 0], [1380, 0], [2100, 3.5], [3020, -3], [3360, -2.8], [4120, -0.9], [4600, -0.12], [4920, 0]]),
-      y: flow([[0, 0], [1360, 0], [2100, -34], [2320, -32], [3040, 10], [3360, 9.4], [4140, 3], [4600, 0.4], [4920, 0]]),
-      rotate: flow([[0, 0], [1360, 0], [2120, 2.8], [3040, -1.6], [3360, -1.5], [4140, -0.45], [4600, -0.06], [4920, 0]]),
+      x: flow([[0, 0], [1060, -2], [2200, 6], [3360, 5], [3590, 4.2], [4180, 1.1], [4600, 0]]),
+      y: flow([[0, 0], [1060, 4], [2200, -64], [2820, -60], [3360, -56], [3590, -47], [4180, -12], [4600, 0]]),
+      rotate: flow([[0, 0], [1060, -1.2], [2200, 4], [3360, 3.5], [3590, 2.9], [4180, 0.8], [4600, 0]]),
     };
-    const bow = flow([[0, 0], [1380, 0], [2120, 8], [3000, -5], [3360, -4.5], [4140, -1.3], [4600, -0.18], [4920, 0]]);
+    const bow = flow([[0, 0], [1080, -3], [2180, 13], [2860, 4], [3360, 3.5], [3590, 2.9], [4180, 0.8], [4600, 0]]);
     const ribbonAt = ([x, y], ms) => {
       const w = freeRibbon(y);
       const [tx, ty] = xformPt([x, y], SHAFT_PIVOT, shaft.x(ms), shaft.y(ms), shaft.rotate(ms));
@@ -367,26 +366,29 @@ export default {
       { amount: bow, shape: (_x, y) => [bowOf(y), 0] },
     ]);
 
-    // Critically damped star finial lag (zeta >= 0.76), settling cleanly with the shaft.
-    const [star] = followChain((ms) => 1.6 * shaft.rotate(ms) + 0.14 * bow(ms), { joints: 1, lag: 56, freq: 2.0, zeta: 0.76, duration: DURATION, fade: 360 });
+    // Critically damped star finial lag (zeta >= 0.74), settling cleanly with the shaft.
+    const [star] = followChain((ms) => 1.4 * shaft.rotate(ms) + 0.1 * bow(ms), { joints: 1, lag: 56, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 360 });
     drive(ctx, "bookmark-star", {
       x: (ms) => ribbonAt([STAR_PIVOT[0], 262], ms)[0] - STAR_PIVOT[0],
       y: (ms) => ribbonAt([STAR_PIVOT[0], 262], ms)[1] - 262,
-      rotate: (ms) => shaft.rotate(ms) + 0.35 * star(ms),
+      rotate: (ms) => shaft.rotate(ms) + 0.22 * star(ms),
     });
 
-    // The open book stays heavy and grounded: only a whisper of cushion under the seat during the tuck (no hop, puff, or heaving).
-    const dip = flow([[0, 0], [2200, 0], [3020, 3], [3360, 2.8], [4140, 0.8], [4600, 0.1], [4920, 0]]);
+    // Subtle cushion under the seat during the grip anticipation + gentle book-page breath during hoist/admiration.
+    const dip = flow([[0, 0], [1060, 4], [2240, -1.5], [3360, -1], [3590, -0.8], [4180, -0.2], [4600, 0]]);
+    const pageBreath = flow([[0, 0], [1060, 4.5], [2240, -5], [3360, -4], [3590, -3.4], [4180, -0.9], [4600, 0]]);
     const underSeat = (x, y) => Math.exp(-(((x - 910) / 150) ** 2) - ((y - 455) / 90) ** 2);
+    const outerPages = (x, y) =>
+      (smooth((580 - x) / 220) + smooth((x - 860) / 220)) * smooth((y - 450) / 200) * (1 - smooth((y - 840) / 100));
 
-    // Seated posture: gentle read, smooth spine straightening (head -> chest -> waist), one calm forward tuck, monotonic return.
+    // Active hoisting posture: grip anticipation crouch -> proud upright hoist -> admiring ma -> monotonic return.
     const lean = {
-      x: flow([[0, 0], [520, -2.5], [1380, 4.5], [2120, 5.5], [3040, -4.5], [3360, -4.2], [4140, -1.2], [4600, -0.15], [4920, 0]]),
-      y: flow([[0, 0], [520, 2.5], [1380, -3.5], [2120, -4], [3040, 4.5], [3360, 4.2], [4140, 1.2], [4600, 0.15], [4920, 0]]),
-      rotate: flow([[0, 0], [520, -2.8], [840, -2.5], [1400, 4], [2140, 4.5], [3040, -4.2], [3360, -4], [4140, -1.2], [4600, -0.15], [4920, 0]]),
+      x: flow([[0, 0], [620, -4], [1060, -5], [2260, 10], [3360, 9], [3590, 7.6], [4180, 2], [4600, 0]]),
+      y: flow([[0, 0], [620, 6], [1060, 7], [2260, -7], [3360, -6], [3590, -5.1], [4180, -1.3], [4600, 0]]),
+      rotate: flow([[0, 0], [620, -5.5], [1060, -6.5], [2260, 11.5], [3360, 10.5], [3590, 8.8], [4180, 2.3], [4600, 0]]),
     };
-    const chest = flow([[0, 0], [540, -1.6], [820, -1.5], [1340, 2.8], [2140, 3], [3040, -2.4], [3360, -2.2], [4140, -0.6], [4600, -0.08], [4920, 0]]);
-    const slide = flow([[0, 0], [1360, 0], [2120, 8], [3040, 18], [3360, 17], [4140, 5], [4600, 0.7], [4920, 0]]);
+    const chest = flow([[0, 0], [640, -3], [1060, -3.5], [2260, 6.5], [3360, 6], [3590, 5], [4180, 1.3], [4600, 0]]);
+    const slide = flow([[0, 0], [1080, 0], [2200, 12], [3360, 10], [3590, 8.4], [4180, 2.2], [4600, 0]]);
 
     const torsoAt = (pt, ms) => {
       const b = xformPt(pt, SEAT_PIVOT, lean.x(ms), lean.y(ms), lean.rotate(ms));
@@ -394,7 +396,7 @@ export default {
       return rotatePt(b, c, chest(ms) * upperBack(...pt));
     };
 
-    // Both hands stay seated on the ribbon edge as arms draw and tuck it.
+    // Both hands stay seated on the ribbon edge as arms hoist and hold it aloft.
     const gripTracks = (grip, along) => {
       const goal = (ms) => {
         const [x, y] = ribbonAt([grip[0], grip[1] + along(ms)], ms);
@@ -405,8 +407,8 @@ export default {
       return { x: (ms) => goal(ms)[0], y: (ms) => goal(ms)[1], rotate: (ms) => shaft.rotate(ms) - (lean.rotate(ms) + chest(ms)) * 0.5 };
     };
 
-    // Eyes/head lead the look up at 740 ms, follow the rising star softly, incline into the tuck, and settle cleanly (no late double-nod).
-    const nod = flow([[0, 0], [480, -4.5], [720, -4.5], [1180, 6.2], [2140, 7.2], [3020, -3.5], [3360, -3.2], [4140, -1], [4600, -0.15], [4920, 0]]);
+    // Head leans down onto the grip during anticipation, then gazes proudly upward at the raised star through ma.
+    const nod = flow([[0, 0], [560, -6], [1040, -7], [2260, 12], [3360, 11], [3590, 9.2], [4180, 2.4], [4600, 0]]);
     const reader = [
       { amount: dip, shape: () => [0, 1] },
       ...carried(SEAT_PIVOT, lean, leaning),
@@ -429,13 +431,14 @@ export default {
       rotate: (ms) => lean.rotate(ms) + chest(ms) + nod(ms),
     });
 
-    // Subtle gutter continuity and quiet under-seat page cushion; opposite page and written lines remain completely steady.
-    const pulse = flow([[0, 0], [1400, 0], [2140, 6], [3060, -7], [3360, -6.5], [4140, -1.8], [4600, -0.25], [4920, 0]]);
+    // Subtle gutter continuity, under-seat cushion, and gentle outer book-page breath (all in one bend() on base).
+    const pulse = flow([[0, 0], [1080, -3], [2220, 11], [3360, 8], [3590, 6.8], [4180, 1.8], [4600, 0]]);
     bend(stage, ctx, "page-rim-bridge", [{ amount: dip, shape: (x, y) => [0, underSeat(x, y)] }]);
     const rimEnd = [710, 445];
     const beside = (x, y) => smooth((x - 628) / 80) * smooth((744 - x) / 20) * smooth((y - 340) / 60) * smooth((520 - y) / 60);
     bend(stage, ctx, "base", [
       { amount: dip, shape: (x, y) => [0, underSeat(x, y)] },
+      { amount: pageBreath, shape: (x, y) => [0, outerPages(x, y)] },
       { amount: (ms) => ribbonAt(rimEnd, ms)[0] - rimEnd[0], shape: (x, y) => [beside(x, y), 0] },
       { amount: (ms) => ribbonAt(rimEnd, ms)[1] - rimEnd[1], shape: (x, y) => [0, beside(x, y)] },
       {
@@ -447,19 +450,28 @@ export default {
       },
     ]);
 
-    // The forked tail answers the draw and tuck smoothly with critically damped silk inertia (zeta >= 0.74).
-    const tail = {
-      x: ZERO,
-      y: flow([[0, 0], [1420, 0], [2160, -14], [3060, 8], [3360, 7.5], [4140, 2.2], [4600, 0.3], [4920, 0]]),
-      rotate: flow([[0, 0], [1440, 0], [2180, -6], [3080, 7], [3380, 6.5], [4160, 1.8], [4600, 0.25], [4920, 0]]),
-    };
-    const [near, far] = followChain((ms) => tail.rotate(ms), { joints: 2, lag: 64, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 360 });
+    // Gentle sympathetic breath on interior page lines matching the book-page cushion.
+    for (const name of ["page-left-top", "page-left-bot", "page-right-top", "page-right-bot"]) {
+      drive(ctx, name, { y: (ms) => 0.45 * pageBreath(ms) });
+    }
+
+    // Single crisp outward breath (<= 4.5 u) on star arrival at 2220 ms, returning cleanly by 2900 ms.
+    const starArrive = flow([[0, 0], [1980, 0], [2220, 1], [2900, 0], [DURATION, 0]]);
+    for (const [name, dx, dy] of [["tick-top", -3, -3.5], ["tick-mid", -4.2, -1], ["tick-bot", -3.2, 2.5]]) {
+      drive(ctx, name, { x: (ms) => dx * starArrive(ms), y: (ms) => dy * starArrive(ms) });
+    }
+
+    // Bottom swallowtail pulls visibly upward (-50 u) along the -0.247 spine slope into slotClip with expressive damped silk sway.
+    const tailSlide = flow([[0, 0], [1080, 2], [2220, -50], [3360, -46], [3590, -38], [4180, -10], [4600, 0]]);
+    const tailRot = flow([[0, 0], [1080, 2], [2280, -14], [2960, 6], [3360, 4.5], [3590, 3.6], [4180, 0.9], [4600, 0]]);
+    const [near, far] = followChain(tailRot, { joints: 2, lag: 64, freq: 2.0, zeta: 0.72, duration: DURATION, fade: 360 });
     const below = (y) => smooth((y - 893) / 40);
     const tip = (y) => smooth((y - 910) / 60);
     bend(stage, ctx, "bookmark-tail", [
-      ...carried(TAIL_PIVOT, tail, (_x, y) => below(y)),
-      { amount: near, shape: (x, y) => [-0.48 * tip(y) * smooth((604 - x) / 24), 0] },
-      { amount: far, shape: (x, y) => [-0.48 * tip(y) * (1 - smooth((604 - x) / 24)), 0] },
+      { amount: tailSlide, shape: () => [-0.247, 1] },
+      ...carried(TAIL_PIVOT, { x: ZERO, y: ZERO, rotate: tailRot }, (_x, y) => below(y)),
+      { amount: near, shape: (x, y) => [-1.1 * tip(y) * smooth((604 - x) / 24), 0] },
+      { amount: far, shape: (x, y) => [-1.1 * tip(y) * (1 - smooth((604 - x) / 24)), 0] },
     ]);
   },
 };

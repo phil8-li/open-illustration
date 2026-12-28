@@ -149,8 +149,8 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Steady push into the door: stops cleanly on the pencil with no bounce, holds, then eases monotonically home.
-    const open = flow([[0, 0], [420, 3], [960, 18], [1540, 44], [1740, 43], [3380, 43], [4120, 16], [4560, 2.5], [4960, 0]]);
+    // Decisive door push (78 u) into the pencil doorstop: stops cleanly with no bounce, holds warm ma, then eases home.
+    const open = flow([[0, 0], [460, 4], [1020, 34], [1460, 78], [1660, 76], [3400, 76], [4100, 26], [4540, 3], [4920, 0]]);
     const pencil = { x: ZERO, y: ZERO, rotate: (ms) => (-open(ms) * 180) / Math.PI / 384 };
     const isPencil = (x, y) => past(x, y) * smooth((907 + (x - 895) * 0.17 - y) / 10);
     const doorShare = (x) => clamp01((x - HINGE_X) / 195);
@@ -161,14 +161,14 @@ export default {
       ...carried(PENCIL_TIP, pencil, isPencil),
     ];
 
-    // Grounded step: hips settle slightly, advance smoothly into the push, open subtly toward the viewer, and return calmly.
+    // Decisive grounded step: anticipation gather -> committed push -> open chest welcoming ma -> monotonic return.
     const body = {
-      x: flow([[0, 0], [460, -7], [1040, 6], [1540, 13], [2440, 12], [3380, 11], [4140, 4], [4560, 1], [4960, 0]]),
-      y: flow([[0, 0], [480, 11], [1020, 5], [1540, 8], [2440, 3], [3380, 3], [4140, 1.5], [4560, 0.5], [4960, 0]]),
-      rotate: flow([[0, 0], [480, -3], [1060, 2.5], [1540, 4], [1920, 3.6], [2440, -3.2], [3380, -3], [4140, -1.1], [4560, -0.2], [4960, 0]]),
+      x: flow([[0, 0], [480, -12], [1040, 12], [1460, 24], [2420, 22], [3400, 20], [4100, 7], [4540, 1], [4920, 0]]),
+      y: flow([[0, 0], [480, 16], [1040, 8], [1460, 10], [2420, 4], [3400, 4], [4100, 1.5], [4540, 0.2], [4920, 0]]),
+      rotate: flow([[0, 0], [480, -5], [1040, 4], [1460, 7], [1860, 6], [2380, -5.5], [3400, -5], [4100, -1.8], [4540, -0.2], [4920, 0]]),
     };
-    // Upper chest opens softly 160 ms after the head turns, spreading the lean along the spine.
-    const chestOpen = flow([[0, 0], [1040, 1.2], [1540, 1.8], [1940, 1.4], [2460, -3.4], [3380, -3.2], [4120, -1.1], [4560, -0.2], [4960, 0]]);
+    // Upper chest opens cleanly after the head turns, spreading the welcoming posture along the spine.
+    const chestOpen = flow([[0, 0], [1040, 2.2], [1460, 3.2], [1900, 2], [2420, -6], [3400, -5.5], [4100, -1.9], [4540, -0.25], [4920, 0]]);
     const inBody = (point) => (ms) => xformPt(point, PELVIS, body.x(ms), body.y(ms), body.rotate(ms));
     const inUpper = (point) => (ms) => {
       const b = inBody(point)(ms);
@@ -176,17 +176,17 @@ export default {
       return rotatePt(b, c, chestOpen(ms));
     };
 
-    // Front shoe steps cleanly down onto the floor by 960 ms and stays firmly planted until the quiet return.
+    // Front shoe steps decisively down by 1040 ms and stays firmly planted through the welcoming ma.
     const shoe = {
-      x: flow([[0, 0], [460, 3], [960, 8], [3440, 8], [4140, 3], [4560, 0.8], [4960, 0]]),
-      y: flow([[0, 0], [460, 5], [960, 10], [3440, 10], [4140, 3.5], [4560, 0.8], [4960, 0]]),
-      rotate: flow([[0, 0], [460, 5], [960, 10], [3440, 10], [4140, 3.5], [4560, 0.8], [4960, 0]]),
+      x: flow([[0, 0], [460, 6], [1040, 20], [3420, 20], [4120, 7], [4540, 1], [4920, 0]]),
+      y: flow([[0, 0], [460, 8], [1040, 18], [3420, 18], [4120, 6], [4540, 0.8], [4920, 0]]),
+      rotate: flow([[0, 0], [460, 6], [1040, 14], [3420, 14], [4120, 5], [4540, 0.6], [4920, 0]]),
     };
-    // Rear toe remains planted with zero travel; only the heel yields gently as weight shifts forward.
-    const heel = { x: ZERO, y: ZERO, rotate: flow([[0, 0], [500, 1], [1040, 6], [1540, 11], [2440, 9], [3400, 8.5], [4140, 3], [4560, 0.6], [4960, 0]]) };
+    // Rear toe remains planted with zero travel; heel yields naturally as weight transfers forward.
+    const heel = { x: ZERO, y: ZERO, rotate: flow([[0, 0], [480, 2], [1040, 10], [1460, 16], [2420, 13], [3400, 12], [4120, 4], [4540, 0.5], [4920, 0]]) };
     const ankleOf = (point, pivot, part) => (ms) => xformPt(point, pivot, part.x(ms), part.y(ms), part.rotate(ms));
 
-    // Palm stays planted on the door while the pushing elbow folds subtly as the shoulder approaches.
+    // Palm stays planted on the door while the pushing elbow folds naturally as the shoulder approaches.
     const onPalm = {
       x: (ms) => open(ms) * onDoor(...PUSHING_ARM.tip)[0],
       y: (ms) => open(ms) * onDoor(...PUSHING_ARM.tip)[1],
@@ -195,13 +195,13 @@ export default {
     const arm = (ms) => [PUSHING_ARM.tip[0] + onPalm.x(ms), PUSHING_ARM.tip[1] + onPalm.y(ms)];
     const elbow = (x) => Math.sin(Math.PI * clamp01((x - 612) / 96)) ** 2;
 
-    // Sequential order: head turns calmly first (1760..2160 ms), chest follows (1940..2460 ms), then one elbow-led arm sweep.
-    const look = flow([[0, 0], [500, 3], [1080, -2], [1540, -2.5], [1760, -2.5], [2180, -9.2], [3380, -8.8], [4100, -3.2], [4560, -0.5], [4960, 0]]);
-    // Damped ponytail inertia trailing head and torso turns.
-    const [, tail] = followChain((ms) => -look(ms) * 0.7 - body.rotate(ms) * 0.5, { joints: 2, lag: 64, freq: 2.0, zeta: 0.74, duration: DURATION, fade: 360 });
-    // One calm elbow-led inviting gesture: upper arm opens, forearm unfolds 90 ms later; hand leaves first on return.
-    const welcomeUpper = flow([[0, 0], [520, -4], [1540, 5], [2100, 5], [2740, 26], [3360, 25], [4080, 9], [4540, 1.5], [4940, 0]]);
-    const welcomeForearm = flow([[0, 0], [1540, 2], [2190, 2], [2840, 16], [3300, 15.5], [3980, 5.5], [4480, 0.8], [4900, 0]]);
+    // Sequential peek (1560..2080) -> chest open (1900..2420) -> welcoming arm sweep holding warm ma (2560..3400 ms).
+    const look = flow([[0, 0], [480, 4.5], [1080, -3], [1560, -4], [2080, -14], [3400, -13.5], [4100, -4.5], [4540, -0.6], [4920, 0]]);
+    // Expressive damped ponytail inertia trailing head and torso turns (1.8x amplitude, zeta >= 0.72).
+    const [, tail] = followChain((ms) => -look(ms) * 1.25 - body.rotate(ms) * 0.9, { joints: 2, lag: 64, freq: 2.0, zeta: 0.72, duration: DURATION, fade: 360 });
+    // Elbow-led welcoming sweep: upper arm opens to 42 deg, forearm unfolds to 28 deg; hand leads return.
+    const welcomeUpper = flow([[0, 0], [500, -6], [1460, 8], [1920, 8], [2560, 42], [3400, 40], [4080, 14], [4540, 2], [4900, 0]]);
+    const welcomeForearm = flow([[0, 0], [1460, 4], [2020, 4], [2680, 28], [3360, 27], [4000, 9.5], [4480, 1.2], [4860, 0]]);
 
     const trunk = (x, y) => (x > 650 && y < 455 ? 0 : 1) * (1 - inPush(x, y)) * (1 - inLegs(x, y));
     const upperTrunk = (x, y) => trunk(x, y) * smooth((600 - y) / 60);
@@ -222,7 +222,7 @@ export default {
       ...carried(FRONT_HEEL, shoe, (x, y) => front(x, y) * frontFoot(x, y)),
       ...limb(REAR_LEG.root, REAR_LEG.tip, inBody(REAR_LEG.root), ankleOf(REAR_LEG.tip, REAR_TOE, heel), (x, y) => rear(x, y) * (1 - rearFoot(x, y))),
       ...carried(REAR_TOE, heel, (x, y) => rear(x, y) * rearFoot(x, y) * smooth((953 - y) / 10)),
-      { amount: body.y, shape: (x, y) => [0.35 * front(x, y) * Math.sin(Math.PI * clamp01(along(FRONT_LEG, x, y))) ** 2, 0] },
+      { amount: body.y, shape: (x, y) => [0.58 * front(x, y) * Math.sin(Math.PI * clamp01(along(FRONT_LEG, x, y))) ** 2, 0] },
     ];
 
     // The frame stays with the house: its ink in this layer leaves the picture.
@@ -247,8 +247,8 @@ export default {
     bend(stage, ctx, "frame-behind", [{ amount: bared, shape: (x, y) => [0, x < 500 && y < 730 ? (x < 420 ? -100 : -134) : 0] }]);
     bend(stage, ctx, "person", modes, holes);
 
-    // One quiet contact pulse (<= 4 u) beside the pencil when the door meets it; head ticks remain at rest.
-    const pencilPulse = flow([[0, 0], [1480, 0], [1640, 1], [2180, 0], [DURATION, 0]]);
+    // Single quiet contact pulse (<= 4 u) beside the pencil right on door contact (1420..2080 ms); head ticks remain at rest.
+    const pencilPulse = flow([[0, 0], [1360, 0], [1480, 1], [2080, 0], [DURATION, 0]]);
     for (const [name, dx, dy] of [["pencil-tick-1", 2, -3.5], ["pencil-tick-2", 3.5, -2], ["pencil-tick-3", 3.5, 1]]) {
       drive(ctx, name, { x: (ms) => dx * pencilPulse(ms), y: (ms) => dy * pencilPulse(ms) });
     }

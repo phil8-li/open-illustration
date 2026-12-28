@@ -1,4 +1,4 @@
-import { bend, carried, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
+import { bend, carried, drive, flow, restUncut } from "../../../../animation/engine/cinema.mjs";
 import { followChain, mountContactShadow } from "../../../../animation/engine/cinema-fx.mjs";
 import { clamp01, loopEnvelope, loopWave, smooth } from "../../../../animation/engine/physics.mjs";
 import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
@@ -84,11 +84,11 @@ export default {
   format: "compact",
   rung: 2,
   rungWhy:
-    "Rung 2 adds only quiet contact strokes under the planted shoes as weight shifts. Both the compact paperclip and tall pencil keep their feet grounded throughout, pausing to exchange a glance before lifting the shared sheet together and settling calmly.",
+    "Rung 2 adds subtle crouch-only contact strokes under the planted shoes during anticipation. Paperclip and tall pencil gather into a staggered crouch, hoist the illustrated sheet together in one committed synchronized lift with a rich billowing wave, hold a proud living ma, and lower monotonically to rest.",
   means:
-    "A paperclip and a tall pencil hold one sheet between them. The paperclip leans and pulls slightly early while the pencil shifts its weight with both feet grounded; they pause to look at each other, then raise the sheet together slowly and set it down calmly.",
+    "A paperclip and a tall pencil crouch in staggered anticipation over planted feet, then rise together in one synchronized lift to hold their shared illustrated sheet proudly aloft as a ripple sweeps across the paper before lowering it calmly to rest.",
   says:
-    "The paperclip pulls slightly early while the tall pencil shifts weight with both feet planted; they pause to share a glance, then lift the sheet together smoothly and settle calmly to rest.",
+    "Paperclip and pencil dip into a staggered grounded crouch, hoist the shared sheet high in one synchronized lift with a billowing wave, hold it proudly in a calm pause, and lower smoothly to rest.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -97,13 +97,12 @@ export default {
     "Static SVG fallback with no transforms; the paperclip, the pencil and the shared illustrated sheet remain clear with motion off.",
   beats: [
     { at: 0, label: "Two grounded partners hold one illustrated sheet between them" },
-    { at: 360, label: "The paperclip leans back and lifts its side slightly early" },
-    { at: 700, label: "The tall pencil absorbs the pull by shifting weight across both planted feet" },
-    { at: 1500, label: "Both ease the tension and pause for a quiet shared glance" },
-    { at: 2120, label: "Knees soften together in quiet agreement" },
-    { at: 2520, label: "A slow, level synchronized lift brings the sheet up smoothly by 3140 ms" },
-    { at: 3460, label: "Both lower the sheet steadily onto soft knees with no rebound" },
-    { at: 5060, label: "Partners, sheet, and planted shoes rest cleanly at the starting pose" },
+    { at: 720, label: "The paperclip dips first into a deep grounded crouch, cueing the shared lift" },
+    { at: 880, label: "The tall pencil answers 160 ms later, softening its knees as the sheet sags gently" },
+    { at: 1360, label: "Both partners drive upward together in one unified lift as a wave billows across the sheet" },
+    { at: 2280, label: "The raised banner crests proudly aloft for a living shared ma hold" },
+    { at: 3460, label: "Both lower the sheet monotonically onto grounded knees with no rebound" },
+    { at: 4700, label: "Partners, sheet, and planted shoes rest cleanly at the starting pose" },
   ],
   rig: {
     basePivot: [724, 900],
@@ -418,35 +417,33 @@ export default {
     // Every part of the big island is in some cut. Without the copy in the base, no hairline stays along the cuts and no mask is painted.
     stage.frames?.get("base").inner.querySelector('[data-island="0"]')?.remove();
 
-    // Grounded paperclip leans/pulls slightly early, eases for the shared glance, then joins a slow level lift by 3140 ms.
+    // Act I (0..1180): staggered crouch anticipation -> Act II (1180..2280): ONE unified lift -> ma hold (2280..3460) -> monotonic return (3460..4700).
     const clip = {
-      x: flow([[0, 0], [420, 4], [940, -11], [1600, 5], [2080, 5], [2480, 2], [3120, -6], [3460, -5.5], [4260, -1.8], [4720, -0.25], [5060, 0]]),
-      y: flow([[0, 0], [420, 10], [940, 4], [1600, 6], [2080, 6], [2480, 12], [3120, -3], [3460, -2.8], [4260, -0.9], [4720, -0.12], [5060, 0]]),
-      rotate: flow([[0, 0], [420, 2.4], [940, -5.8], [1600, 3.6], [2080, 3.6], [2480, 2], [3120, -3.5], [3460, -3.2], [4260, -1], [4720, -0.15], [5060, 0]]),
+      x: flow([[0, 0], [720, 6], [1140, 5], [2160, -8], [3460, -6], [3672, -5.2], [4300, -1.4], [4700, 0]]),
+      y: flow([[0, 0], [720, 20], [1140, 18], [2160, -6], [3460, -5], [3672, -4.3], [4300, -1.1], [4700, 0]]),
+      rotate: flow([[0, 0], [720, 5], [1140, 4.5], [2160, -5.5], [2960, -3.5], [3460, -3.2], [3672, -2.8], [4300, -0.7], [4700, 0]]),
     };
-    // Tall pencil keeps both feet grounded throughout: shifts weight calmly, shares the look, and lifts slowly with the clip.
+    // Tall pencil follows 160 ms later into crouch and 120 ms later into the synchronized lift, both feet grounded.
     const pencil = {
-      x: flow([[0, 0], [520, 0], [1040, -6], [1500, 4], [1800, -2], [2100, -2], [2520, -2], [3140, 3], [3460, 2.8], [4260, 0.9], [4720, 0.12], [5060, 0]]),
-      y: flow([[0, 0], [520, 1], [1040, 7], [1500, 6], [1800, 6], [2100, 6], [2520, 10], [3140, -2], [3460, -1.8], [4260, -0.6], [4720, -0.08], [5060, 0]]),
-      rotate: flow([[0, 0], [520, 0.5], [1040, -4.2], [1500, 2.2], [1800, -2.4], [2100, -2.4], [2520, -1.6], [3140, 3], [3460, 2.8], [4260, 0.9], [4720, 0.12], [5060, 0]]),
+      x: flow([[0, 0], [880, -6], [1240, -5], [2280, 6], [3460, 5], [3672, 4.3], [4300, 1.1], [4700, 0]]),
+      y: flow([[0, 0], [880, 18], [1240, 16], [2280, -4], [3460, -3.5], [3672, -3], [4300, -0.8], [4700, 0]]),
+      rotate: flow([[0, 0], [880, -4.5], [1240, -4], [2280, 5], [2960, 3.2], [3460, 3], [3672, 2.6], [4300, 0.7], [4700, 0]]),
     };
 
-    // Sheet motion driven by each pair of hands: modest early left pull, level pause, slow synchronized lift by 3140 ms, quiet return.
+    // ONE unified lift: gather down (+16) -> committed high lift (-72 / -68) -> living proud ma -> monotonic lower.
     const left = {
-      x: flow([[0, 0], [420, 4], [940, -15], [1600, 8], [2080, 8], [2480, 4], [3120, -5], [3460, -4.5], [4260, -1.4], [4720, -0.2], [5060, 0]]),
-      y: flow([[0, 0], [420, 8], [940, -40], [1600, 8], [2080, 8], [2480, 16], [3120, -46], [3460, -44], [4260, -14], [4720, -1.8], [5060, 0]]),
+      x: flow([[0, 0], [720, 6], [1140, 5], [2160, -10], [3460, -8], [3672, -6.8], [4300, -1.8], [4700, 0]]),
+      y: flow([[0, 0], [720, 16], [1140, 15], [2160, -72], [2960, -68], [3460, -66], [3672, -57], [4300, -14], [4700, 0]]),
     };
     const right = {
-      x: flow([[0, 0], [520, 0], [1040, -14], [1500, 10], [1800, -4], [2100, -4], [2520, -4], [3140, 5], [3460, 4.5], [4260, 1.4], [4720, 0.2], [5060, 0]]),
-      y: flow([[0, 0], [520, 2], [1040, 8], [1500, -8], [1800, 8], [2100, 8], [2520, 16], [3140, -44], [3460, -42], [4260, -13], [4720, -1.7], [5060, 0]]),
+      x: flow([[0, 0], [880, -6], [1240, -5], [2280, 10], [3460, 8], [3672, 6.8], [4300, 1.8], [4700, 0]]),
+      y: flow([[0, 0], [880, 16], [1240, 15], [2280, -68], [2960, -65], [3460, -64], [3672, -55], [4300, -13.5], [4700, 0]]),
     };
-    const sag = flow([[0, 0], [440, 8], [960, -2], [1640, 16], [2100, 16], [2520, 20], [3140, -8], [3460, -7.5], [4260, -2.3], [4720, -0.3], [5060, 0]]);
+    const sag = flow([[0, 0], [820, 24], [1220, 22], [2180, -16], [2880, 4], [3460, 3], [3672, 2.4], [4300, 0.6], [4700, 0]]);
 
     const belly = (x) => Math.sin(Math.PI * across(x));
-    const ripple = (ms) =>
-      loopWave(ms, { amp: 6, cycles: 0, phase: Math.PI / 2, at: 520, dur: 1100, fadeIn: 240, fadeOut: 520 }) +
-      loopWave(ms, { amp: 5, cycles: 0, phase: Math.PI / 2, at: 2660, dur: 900, fadeIn: 220, fadeOut: 460 });
-    const phase = (ms) => (ms - 520) / 180;
+    const ripple = (ms) => loopWave(ms, { amp: 20, cycles: 0, phase: Math.PI / 2, at: 1360, dur: 1700, fadeIn: 280, fadeOut: 640 });
+    const phase = (ms) => (ms - 1360) / 180;
     const wave = (x) => (across(x) * 3 * Math.PI) / 2;
     const paper = [
       { amount: left.x, shape: (x) => [1 - across(x), 0] },
@@ -485,19 +482,19 @@ export default {
       [
         ...carried(CLIP_PIVOT, clip, (x, y) => clipBody(x, y) * (1 - clipForearm(x, y))),
         ...held(leftHands, clipForearm),
-        { amount: clip.y, shape: (x, y) => [clipKnee(x, y) * (x > 300 ? 0.36 : -0.26), 0] },
-        { amount: whip, shape: (x, y) => [0.14 * high(y) * (1 - clipForearm(x, y)), 0] },
+        { amount: clip.y, shape: (x, y) => [clipKnee(x, y) * (x > 300 ? 0.58 : -0.42), 0] },
+        { amount: whip, shape: (x, y) => [0.2 * high(y) * (1 - clipForearm(x, y)), 0] },
       ],
       [clipMask]
     );
-    // Tall pencil keeps both feet grounded: gentle knee absorption with zero mid-air kick.
+    // Tall pencil keeps both feet grounded: deeper knee absorption during anticipation crouch.
     bend(
       stage,
       ctx,
       "pencil",
       [
         ...carried(PENCIL_PIVOT, pencil, pencilBody),
-        { amount: pencil.y, shape: (x, y) => [0.3 * pencilLeg(x, y) * Math.sin(Math.PI * clamp01((y - 700) / 92)) ** 2, 0] },
+        { amount: pencil.y, shape: (x, y) => [0.52 * pencilLeg(x, y) * Math.sin(Math.PI * clamp01((y - 700) / 92)) ** 2, 0] },
       ],
       [pencilMask]
     );
@@ -509,18 +506,24 @@ export default {
     const toLowerHand = (x) => smooth((1164 - x) / 78);
     bend(stage, ctx, "pencil-forearm", [...carried(PENCIL_PIVOT, pencil, (x) => 1 - toLowerHand(x)), ...held(rightHands, toLowerHand)]);
 
+    // Glide the four drawn accent ticks smoothly above the raised hands so they never collide with the lifted banner.
+    const leftTickY = flow([[0, 0], [1220, 0], [2160, -64], [3460, -58], [3672, -50], [4300, -12], [4700, 0]]);
+    const rightTickY = flow([[0, 0], [1340, 0], [2280, -60], [3460, -56], [3672, -48], [4300, -11.5], [4700, 0]]);
+    for (const name of ["clip-tick-low", "clip-tick-top"]) drive(ctx, name, { y: leftTickY });
+    for (const name of ["pencil-tick-top", "pencil-tick-out"]) drive(ctx, name, { y: rightTickY });
+
     if (!stage.layers) return;
     mountContactShadow(stage, ctx, {
       at: [304, 916],
       width: 380,
       strokes: 2,
-      show: (ms) => clamp01(clip.y(ms) / 12) * 0.55 * loopEnvelope(ms, 180, 4860, 260, 320),
+      show: (ms) => clamp01((clip.y(ms) - 2) / 16) * 0.55 * loopEnvelope(ms, 180, 4660, 220, 260),
     });
     mountContactShadow(stage, ctx, {
       at: [1010, 914],
       width: 210,
       strokes: 2,
-      show: (ms) => clamp01(pencil.y(ms) / 10) * 0.55 * loopEnvelope(ms, 180, 4860, 260, 320),
+      show: (ms) => clamp01((pencil.y(ms) - 2) / 14) * 0.55 * loopEnvelope(ms, 180, 4660, 220, 260),
     });
   },
 };
