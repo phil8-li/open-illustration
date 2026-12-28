@@ -10,9 +10,9 @@
       "src": "artwork/add-note-micro-v2.svg",
       "format": "micro-spot",
       "rung": 2,
-      "rungWhy": "Rung 2 turns the drawn pencil in one low arc close to the note to erase the wave cleanly with subtle eraser crumbs, turns back, redraws it in one steady pass, and settles calmly.",
-      "means": "A pencil turns over close to the note, cleanly erases its first line with a few quiet crumbs, turns back to the nib, draws the wave anew, and comes calmly to rest.",
-      "says": "The pencil turns over in one low arc close to the paper, erases cleanly with subtle crumbs, turns back, draws the line in one sure stroke, and settles calmly.",
+      "rungWhy": "Rung 2 flips the pencil onto its eraser to scrub the wave away with wrist-rocking force, holds a crisp blank-page ma while crumbs drift off, flips back to the nib, redraws the stroke with tangible note give, and eases into a poised finish settle.",
+      "means": "A pencil flips onto its eraser, scrubs away its first mark as the note flexes and crumbs drift off, pauses over the clean blank slate, flips back to the nib, draws the wave anew, and settles with a poised finish.",
+      "says": "The pencil flips over to scrub the wave away with wrist-rocking force, pauses over the crisp blank slate while crumbs drift off, flips back to redraw the stroke with paper give, and eases into a poised finish.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -24,24 +24,28 @@
           "label": "Pencil poised at the end of the drawn wave"
         },
         {
-          "at": 220,
-          "label": "Turns over in one low arc close to the paper"
+          "at": 160,
+          "label": "Turns over in a low mid-air arc onto its eraser"
         },
         {
-          "at": 700,
-          "label": "Erases the wave cleanly in one smooth pass with subtle crumbs"
+          "at": 640,
+          "label": "Wrist-rocking scrub erases the wave as the note flexes and crumbs scatter"
         },
         {
-          "at": 1380,
-          "label": "Turns back to the nib over the start of the line"
+          "at": 1260,
+          "label": "Crisp blank-page ma hold while eraser crumbs drift away"
         },
         {
-          "at": 1920,
-          "label": "Draws the wave cleanly back to its resting tip"
+          "at": 1580,
+          "label": "Turns back 180 deg in mid-air to the graphite nib"
         },
         {
-          "at": 2800,
-          "label": "Pencil and note settle quietly to rest"
+          "at": 2020,
+          "label": "Draws the wave cleanly across the page in one sure stroke"
+        },
+        {
+          "at": 2740,
+          "label": "Poised finish settle into quiet rest"
         }
       ]
     },
@@ -54,9 +58,9 @@
       "src": "artwork/first-project-micro-v2.svg",
       "format": "micro-spot",
       "rung": 2,
-      "rungWhy": "Rung 2 hinges the folder front open once smoothly while the rigid hand guides the lightly flexing paper into the pocket and the cover closes calmly to rest.",
-      "means": "A steady hand lifts the first page as the folder front hinges open once, slips the sheet cleanly into the pocket while only the paper flexes lightly, and lets the cover close to rest.",
-      "says": "The folder hinges open smoothly as a steady hand slides the lightly flexing page cleanly into the pocket and the cover closes once to rest.",
+      "rungWhy": "Rung 2 opens the folder front widely as an articulated wrist presses lightly, lifts the flexing page cleanly up-right, tucks it deep into the pocket for a seated ma hold, and lets the cover close cleanly to rest.",
+      "means": "With a gentle anticipation press and natural wrist cock, a hand lifts the first page as the folder front hinges wide open, bows the paper lightly against the air as it slides deep into the pocket, holds seated in ma, and lets the cover close cleanly to rest.",
+      "says": "After a light anticipation press, the hand cocks its wrist to lift the flexing page as the folder hinges wide open, tucks the sheet deep into the pocket for a calm seated pause, and closes cleanly to rest.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -65,23 +69,31 @@
       "beats": [
         {
           "at": 0,
-          "label": "Hand, first page, and folder at rest"
+          "label": "Hand, first page, and folder resting on the table"
         },
         {
-          "at": 300,
-          "label": "Folder front hinges open smoothly while hand lifts the page"
+          "at": 200,
+          "label": "Light anticipation press before lifting"
         },
         {
-          "at": 1440,
-          "label": "Steady hand slides the lightly flexing sheet cleanly into the pocket"
+          "at": 440,
+          "label": "Folder hinges wide open as the wrist cocks to lift the flexing page"
         },
         {
-          "at": 2480,
-          "label": "Page seats inside and the folder cover closes once without bounce"
+          "at": 1120,
+          "label": "Brief peek apex before filing"
         },
         {
-          "at": 3620,
-          "label": "Everything settled quietly at rest"
+          "at": 1460,
+          "label": "Confident tuck slides the flexing sheet deep into the pocket"
+        },
+        {
+          "at": 2240,
+          "label": "Seated ma hold with the first page home inside"
+        },
+        {
+          "at": 2720,
+          "label": "Cover closes and hand settles monotonically back to rest"
         }
       ]
     },
@@ -94,9 +106,9 @@
       "src": "artwork/artifacts-v3.svg",
       "format": "compact",
       "rung": 2,
-      "rungWhy": "Rung 2 adds one light wind gust as the page corner lifts. The grounded grip holds the sheet steady while the free hand stays within natural arm length to catch the lifted corner and press it once cleanly flat before ribbon and posture settle calmly.",
-      "means": "A gust lifts one corner of a drafted sheet while the paperclip holds the other side grounded. The free hand reaches within arm length, catches the raised edge, presses it smoothly flat, and lets the wrist ribbon settle.",
-      "says": "One gust lifts the sheet's loose corner while the grounded grip holds firm; the free hand reaches within arm length, catches the edge, presses it once cleanly flat, and eases to rest.",
+      "rungWhy": "Rung 2 adds two bold brush-ink wind curls right as the loose corner billows. The grounded grip holds the right edge steady while the paperclip crouches into a brace, catches the raised corner within natural arm reach, holds a poised flat-press ma, and eases calmly to rest.",
+      "means": "A bold gust sweeps beneath a drafted sheet and billows its loose corner while the paperclip braces grounded on the right. The free hand reaches within arm length, catches the raised edge, holds a calm flat-press ma, and lets the wrist ribbon settle.",
+      "says": "Bold brush-ink wind curls billow the loose corner while the paperclip braces grounded; the free hand catches the raised edge, holds a poised flat-press pause, and eases cleanly to rest.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -108,28 +120,24 @@
           "label": "The paperclip holds the drafted sheet grounded in both hands"
         },
         {
-          "at": 480,
-          "label": "A single gust slips beneath the loose corner while the grounded hand holds firm"
+          "at": 320,
+          "label": "Two bold brush-ink wind curls sweep under the loose corner as the wire crouches to brace"
         },
         {
-          "at": 1020,
-          "label": "The corner lifts and the free hand rises slightly within natural arm reach"
+          "at": 1260,
+          "label": "The sheet billows dramatically while the free hand rises within reach and the wrist ribbon flares"
         },
         {
-          "at": 1580,
-          "label": "The wire leans gently toward the page as the free hand arcs back to catch the edge"
+          "at": 2260,
+          "label": "The paperclip leans in decisively to catch the corner and press the sheet flat"
         },
         {
-          "at": 2320,
-          "label": "The hand catches the raised corner and presses it once smoothly flat"
-        },
-        {
-          "at": 3200,
-          "label": "The page lies flat again and the wrist ribbon begins to settle"
+          "at": 2620,
+          "label": "A poised flat-press ma holds the sheet calm while the wrist ribbon trails to rest"
         },
         {
           "at": 3400,
-          "label": "Posture, arms, and ribbon ease back calmly with no rebound"
+          "label": "Posture, arms, sheet, and ribbon ease monotonically back with no rebound"
         },
         {
           "at": 4720,
@@ -146,9 +154,9 @@
       "src": "artwork/memory-v3.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "Rung 1 acts with the drawn ink alone: the reader stays seated on the heavy open book, looks up, straightens their spine, draws the star ribbon smoothly with both hands, tucks it once into the fold, and settles unhurriedly to rest.",
-      "means": "A small reader seated on a heavy open book finds a passage worth keeping. They look up, straighten their back, draw the star ribbon smoothly with coordinated arms, press it gently into the fold, and settle back calmly.",
-      "says": "Seated on a heavy open book, the reader looks up, straightens their spine, draws the star ribbon up and tucks it once into the fold before returning calmly to rest.",
+      "rungWhy": "Rung 1 acts with the drawn ink alone: the perched reader leans down to grip the ribbon, straightens proudly as both hands hoist the star ribbon while shortening the bottom tail in 1:1 continuity, pauses in a warm admiration ma as the pages breathe gently, and settles unhurriedly to rest.",
+      "means": "A small reader perched on a heavy open book leans down to grip the ribbon, then straightens their spine and gazes upward as they hoist the star high while pulling the forked tail visibly into the bottom spine, holding a poetic admiration pause before easing back to rest.",
+      "says": "Perched on an open book, the reader leans to grip and proudly hoists the star ribbon high as the bottom tail shortens in sync, pausing in warm admiration before returning calmly to rest.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -157,34 +165,30 @@
       "beats": [
         {
           "at": 0,
-          "label": "A small reader sits grounded on the heavy open book, bent gently over the page"
+          "label": "A small reader sits perched on the open book beside the star ribbon"
         },
         {
-          "at": 520,
-          "label": "Gaze pauses on a passage worth keeping"
+          "at": 620,
+          "label": "The reader leans intently forward over the page to gather a firm grip"
         },
         {
-          "at": 720,
-          "label": "Head lifts first, followed smoothly by the spine straightening while staying seated"
+          "at": 1080,
+          "label": "Spine straightens and gaze rises as both hands hoist the star ribbon high"
         },
         {
-          "at": 1380,
-          "label": "Both arms draw the star ribbon smoothly upward from the fold"
+          "at": 2220,
+          "label": "The star crests aloft with a crisp breath of the ticks while the bottom tail shortens into the spine"
         },
         {
-          "at": 2200,
-          "label": "Leaning gently forward, the reader tucks the ribbon once cleanly into the gutter"
-        },
-        {
-          "at": 3040,
-          "label": "A quiet, still moment with the place safely marked"
+          "at": 2260,
+          "label": "A warm admiration ma holds the star high while the open pages breathe gently"
         },
         {
           "at": 3360,
-          "label": "Head, posture, ribbon, and forked tail ease back calmly to rest"
+          "label": "Posture, star ribbon, forked tail, and book pages ease monotonically back to rest"
         },
         {
-          "at": 4920,
+          "at": 4600,
           "label": "The heavy book, star ribbon, and seated reader rest cleanly at start"
         }
       ]
@@ -198,9 +202,9 @@
       "src": "artwork/team-v3.svg",
       "format": "compact",
       "rung": 2,
-      "rungWhy": "Rung 2 adds only subtle contact strokes under the planted shoes as weight transfers. Knees, hips, spine, and necks move naturally over stationary soles while the envelope shifts gently between two pairs of hands and the card rests securely in its pocket.",
-      "means": "One person smoothly transfers the weight of a large open invitation across to another. The guest absorbs it calmly through grounded knees, looks up to share one warm nod, and together they raise it slightly before setting it down to rest.",
-      "says": "One person transfers the weight of an open invitation; the guest absorbs it steadily, looks up with one warm nod, and with the giver leading slightly they share a calm lift before easing to rest.",
+      "rungWhy": "Rung 2 adds subtle crouch-load contact strokes under the planted shoes only while knees absorb weight. One committed offer-and-receive arc transfers the open invitation cleanly across opposing knees into a shared recognition pause with reciprocal nods, lagging envelope flap, and peeking card.",
+      "means": "One person gathers weight and carries a large open invitation across in one warm arc to another. The guest cushions the transfer through grounded knees as the card peeks higher, they share a still recognition pause with reciprocal nods, and ease calmly back to rest.",
+      "says": "The giver gathers and offers the open invitation along one clean arc; the guest cushions the weight through bent knees as the card peeks up, they exchange warm reciprocal nods in a shared pause, and return calmly to rest.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -212,32 +216,28 @@
           "label": "Two people stand grounded holding one open invitation"
         },
         {
-          "at": 400,
-          "label": "The giver gathers weight smoothly and passes the invitation across"
+          "at": 480,
+          "label": "The giver gathers back over bent knees, loading weight for the offer"
         },
         {
-          "at": 1400,
-          "label": "The guest absorbs the weight calmly through grounded knees and hips"
+          "at": 1020,
+          "label": "The giver lunges forward carrying the invitation along one high arc while the flap lags"
         },
         {
-          "at": 1660,
-          "label": "A still pause as the guest looks up at the giver and offers one natural nod"
+          "at": 2080,
+          "label": "The guest cushions the incoming weight through opposing bent knees as the card peeks higher"
         },
         {
-          "at": 2380,
-          "label": "The giver cues a subtle shared lift, the guest joining 120 ms later"
+          "at": 2420,
+          "label": "A shared recognition pause as guest and giver exchange unmistakable warm reciprocal nods"
         },
         {
-          "at": 3100,
-          "label": "Held calmly together with the card seated cleanly in its pocket"
+          "at": 3280,
+          "label": "Both lower and ease the invitation monotonically home with no rebound"
         },
         {
-          "at": 3380,
-          "label": "Both lower the invitation steadily to rest with no rebound"
-        },
-        {
-          "at": 4880,
-          "label": "Figures, envelope, and hair settle quietly at the starting pose"
+          "at": 4520,
+          "label": "Figures, envelope, flap, card, and hair settle quietly at the starting pose"
         }
       ]
     },
@@ -393,10 +393,10 @@
       "title": "Choose what to share",
       "src": "artwork/share-v3.svg",
       "format": "compact",
-      "rung": 2,
-      "rungWhy": "Rung 2 adds only subtle contact strokes under the easel legs as the page lands. The wrist tilts first, the forearm lifts the sunrise sheet smoothly off the easel while the paper lags softly, holds still for a clear view, and returns corner first with no scaling or extra pat.",
-      "means": "A hand tilts at the wrist and smoothly lifts the sunrise page off its easel, holding it still so the viewer can see it clearly while the strapped notebook remains closed beside it, then sets the page back corner first.",
-      "says": "The wrist leads a smooth lift of the sunrise page off its easel while the paper drapes softly behind; after a calm hold to show the picture, it settles back corner first beside the strapped notebook.",
+      "rung": 1,
+      "rungWhy": "Rung 1 acts with the drawn ink alone while the wooden easel stays planted motionless on the table. The wrist tilts first, the forearm lifts the sunrise print unmistakably clear of the stationary A-frame while paper drapes softly behind, holds a calm gallery presentation ma, and settles back corner first.",
+      "means": "A hand tilts at the wrist and lifts the sunrise print cleanly off its stationary wooden easel, exposing the A-frame behind while holding the artwork calmly for a clear view beside the closed strapped notebook, then returns it corner first.",
+      "says": "The wrist leads a clear lift of the sunrise print off its stationary easel with soft paper drape; after an unhurried gallery pause exposing the A-frame behind, it returns corner first beside the closed notebook.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -405,31 +405,31 @@
       "beats": [
         {
           "at": 0,
-          "label": "A strapped notebook rests closed beside the sunrise page on its easel"
+          "label": "A strapped notebook rests closed beside the sunrise print on its stationary easel"
         },
         {
           "at": 380,
-          "label": "Fingers settle softly on the top edge as the wrist tilts first"
+          "label": "Fingers settle into the top edge as the wrist rolls into anticipation"
         },
         {
-          "at": 720,
-          "label": "Forearm lifts smoothly while the sunrise page trails with gentle drape"
+          "at": 700,
+          "label": "Forearm lifts the print unmistakably clear of the A-frame while the paper drapes behind"
         },
         {
-          "at": 1760,
-          "label": "A calm, unhurried hold presents the sunrise clearly at true scale"
+          "at": 1620,
+          "label": "A calm gallery presentation ma holds the print aloft with the wooden easel exposed behind it"
         },
         {
-          "at": 2680,
-          "label": "Wrist guides the page back along one smooth arc toward the rail"
+          "at": 2860,
+          "label": "Wrist guides the print down along one monotonic arc toward the rail"
         },
         {
-          "at": 3500,
-          "label": "The lower left corner touches the rail first, letting the edge settle flat"
+          "at": 3480,
+          "label": "The lower left corner kisses the rail first before the edge settles flat"
         },
         {
-          "at": 4200,
-          "label": "Hand, wrist, cuff, and page rest quietly at the starting pose"
+          "at": 4180,
+          "label": "Hand, wrist, cuff, and print rest quietly at the starting pose"
         }
       ]
     },
@@ -442,9 +442,9 @@
       "src": "artwork/collaboration-v3.svg",
       "format": "compact",
       "rung": 2,
-      "rungWhy": "Rung 2 adds only quiet contact strokes under the planted shoes as weight shifts. Both the compact paperclip and tall pencil keep their feet grounded throughout, pausing to exchange a glance before lifting the shared sheet together and settling calmly.",
-      "means": "A paperclip and a tall pencil hold one sheet between them. The paperclip leans and pulls slightly early while the pencil shifts its weight with both feet grounded; they pause to look at each other, then raise the sheet together slowly and set it down calmly.",
-      "says": "The paperclip pulls slightly early while the tall pencil shifts weight with both feet planted; they pause to share a glance, then lift the sheet together smoothly and settle calmly to rest.",
+      "rungWhy": "Rung 2 adds subtle crouch-only contact strokes under the planted shoes during anticipation. Paperclip and tall pencil gather into a staggered crouch, hoist the illustrated sheet together in one committed synchronized lift with a rich billowing wave, hold a proud living ma, and lower monotonically to rest.",
+      "means": "A paperclip and a tall pencil crouch in staggered anticipation over planted feet, then rise together in one synchronized lift to hold their shared illustrated sheet proudly aloft as a ripple sweeps across the paper before lowering it calmly to rest.",
+      "says": "Paperclip and pencil dip into a staggered grounded crouch, hoist the shared sheet high in one synchronized lift with a billowing wave, hold it proudly in a calm pause, and lower smoothly to rest.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -456,31 +456,27 @@
           "label": "Two grounded partners hold one illustrated sheet between them"
         },
         {
-          "at": 360,
-          "label": "The paperclip leans back and lifts its side slightly early"
+          "at": 720,
+          "label": "The paperclip dips first into a deep grounded crouch, cueing the shared lift"
         },
         {
-          "at": 700,
-          "label": "The tall pencil absorbs the pull by shifting weight across both planted feet"
+          "at": 880,
+          "label": "The tall pencil answers 160 ms later, softening its knees as the sheet sags gently"
         },
         {
-          "at": 1500,
-          "label": "Both ease the tension and pause for a quiet shared glance"
+          "at": 1360,
+          "label": "Both partners drive upward together in one unified lift as a wave billows across the sheet"
         },
         {
-          "at": 2120,
-          "label": "Knees soften together in quiet agreement"
-        },
-        {
-          "at": 2520,
-          "label": "A slow, level synchronized lift brings the sheet up smoothly by 3140 ms"
+          "at": 2280,
+          "label": "The raised banner crests proudly aloft for a living shared ma hold"
         },
         {
           "at": 3460,
-          "label": "Both lower the sheet steadily onto soft knees with no rebound"
+          "label": "Both lower the sheet monotonically onto grounded knees with no rebound"
         },
         {
-          "at": 5060,
+          "at": 4700,
           "label": "Partners, sheet, and planted shoes rest cleanly at the starting pose"
         }
       ]
@@ -762,9 +758,9 @@
       "src": "artwork/document-writing-v1.svg",
       "format": "compact",
       "rung": 2,
-      "rungWhy": "Drives the standing writer with subtle grounded hip shift over planted shoes, articulated upper-arm, elbow, and wrist follow-through guiding the oversized fountain pen, a calm manuscript surface, a fresh tapered calligraphic stroke written beneath the nib, and quiet contact strokes under both shoes.",
-      "means": "A craftsman shifts weight subtly onto the rear foot to position an oversized fountain pen, holds their breath as elbow and wrist guide a steady calligraphic stroke across the draft while their gaze follows the nib, lifts the pen cleanly, and returns quietly to stance.",
-      "says": "The writer shifts weight subtly to set the nib, holds a quiet breath as shoulder, elbow, and wrist guide a deliberate calligraphic stroke across the calm page, then lifts the pen and eases back to stance.",
+      "rungWhy": "Rung 2 adds one bold fude-weight calligraphic ink line written live beneath the moving split nib across the open blank baseline. The standing writer shifts weight over planted shoes, lifts the nib clear to the left margin, draws one sustained stroke with articulated IK arm follow-through, and holds a high lifted-nib admiration ma before easing home.",
+      "means": "A craftsman shifts weight back and lifts the oversized fountain pen clear to the left margin, holds their breath to draw one confident fresh calligraphic line across the open baseline, lifts the nib high in an admiring pause as the page corner curls gently, and eases back to stance.",
+      "says": "The writer lifts the nib high to the margin, draws one bold fresh calligraphic line across the open baseline, pauses with the nib lifted high to admire the stroke, and returns calmly to stance.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -776,27 +772,27 @@
           "label": "Balanced standing writer holding the oversized split-nib fountain pen beside the manuscript at rest."
         },
         {
-          "at": 520,
-          "label": "Gaze settles onto the start of the line as weight shifts slightly back and the elbow lifts the nib into place."
+          "at": 560,
+          "label": "Weight shifts back and the wrist lifts the nib clear above the page toward the left margin."
         },
         {
-          "at": 1300,
-          "label": "Breath pauses quietly as the nib touches down and begins a steady, controlled calligraphic stroke."
+          "at": 1180,
+          "label": "The nib touches down at the margin and begins one sustained, confident calligraphic stroke."
         },
         {
-          "at": 2300,
-          "label": "Torso leans gently forward while upper arm, forearm, and wrist unfold in sequence, eyes tracking the nib."
+          "at": 2100,
+          "label": "Torso leans forward with articulated arm and head tracking the bold fresh ink line across the page."
         },
         {
-          "at": 3160,
-          "label": "The stroke finishes cleanly on the calm page and the wrist lifts the nib clear of the fresh ink."
+          "at": 2920,
+          "label": "The stroke finishes cleanly and the wrist lifts the nib high into a poised admiration ma as the page curls."
         },
         {
-          "at": 3640,
-          "label": "Hand leads an unhurried recovery as torso, head, and weight glide smoothly back with no overshoot."
+          "at": 3660,
+          "label": "Hand leads an unhurried monotonic recovery as torso, head, and pen glide smoothly back to rest."
         },
         {
-          "at": 5280,
+          "at": 4880,
           "label": "Stance, articulated arm, fountain pen, manuscript, and planted shoes rest cleanly at start."
         }
       ]
@@ -1118,9 +1114,9 @@
       "src": "artwork/loading-v2.svg",
       "format": "compact",
       "rung": 2,
-      "rungWhy": "Rung 2 tilts the grounded hourglass gently on its rim to free one steady sand stream into a smoothly rising mound, using opacity rather than scaling on the falling grains.",
-      "means": "An hourglass tilts subtly toward upright, freeing a calm stream of sand that gathers smoothly onto the lower mound before settling back to rest.",
-      "says": "A gentle tilt frees one steady stream of sand into a smoothly rising mound before the hourglass settles calmly back to rest.",
+      "rungWhy": "Rung 2 pivots the grounded hourglass +9.8 deg upright on its right rim and holds steady while a crisp ink trickle drains the upper sand visibly onto a rising, gravity-leveled lower mound before settling calmly home.",
+      "means": "An hourglass rights itself upright on its grounded rim and holds steady as upper sand visibly drains in a crisp trickle onto the rising lower mound before settling calmly back to rest.",
+      "says": "Grounded on its rim, the hourglass rights itself upright and holds steady while a crisp ink trickle drains the upper sand onto the rising lower mound before settling calmly home.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1132,20 +1128,20 @@
           "label": "Hourglass grounded at rest with sand poised in the neck"
         },
         {
-          "at": 320,
-          "label": "A gentle tilt toward upright frees the flow"
+          "at": 260,
+          "label": "Pivots +9.8 deg upright on its grounded right rim"
         },
         {
-          "at": 1180,
-          "label": "One steady stream of sand falls through the neck"
+          "at": 1120,
+          "label": "Steady upright ma hold as a crisp trickle drains upper sand onto the mound"
         },
         {
-          "at": 2150,
-          "label": "The lower mound rises smoothly beneath the pour"
+          "at": 2480,
+          "label": "Trickle finishes and the hourglass settles monotonically home"
         },
         {
-          "at": 2950,
-          "label": "The flow eases and the hourglass settles calmly back to rest"
+          "at": 3780,
+          "label": "Timer and sand settled quietly at rest"
         }
       ]
     },
@@ -1158,9 +1154,9 @@
       "src": "artwork/load-error-v3.svg",
       "format": "compact",
       "rung": 2,
-      "rungWhy": "Rung 2 rolls the loose wheel smoothly along the floor with matched perspective rotation to touch the bare axle, gives the heavy handcart a subtle 1.6-deg shift, and rolls the wheel calmly back to rest.",
-      "means": "A loose wheel rolls smoothly along the floor to meet its bare axle, nudges the cart slightly without catching, and rolls calmly back where it rests.",
-      "says": "The loose wheel rolls along the floor with matched rotation to gently touch the axle; the cart gives slightly and the wheel rolls calmly back to rest.",
+      "rungWhy": "Rung 2 gives the loose wheel an anticipation rock before rolling left with matched perspective rotation to kiss the bare axle, jolting the cart -5.8 deg upward while both pause in a defeated wobble hold and the wheel rolls heavily away to rest.",
+      "means": "A loose wheel rocks slightly back, rolls earnestly along the floor to kiss its bare axle, jolts the heavy cart backward without catching, pauses defeated against the strut, and rolls heavily back to rest.",
+      "says": "After a slight anticipation roll back, the loose wheel rolls left to kiss the bare axle; the cart recoils -5.8 deg, both pause in defeated stillness as the wheel wobbles, and it rolls heavily back to rest.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1172,19 +1168,27 @@
           "label": "Cart and loose wheel resting on the floor"
         },
         {
-          "at": 420,
-          "label": "The wheel rolls smoothly left toward the bare axle"
+          "at": 240,
+          "label": "Anticipation rock slightly right on the uneven floor"
         },
         {
-          "at": 1660,
-          "label": "Gentle contact — wheel touches the axle and the cart gives 1.6 deg"
+          "at": 560,
+          "label": "Loose wheel rolls earnestly left toward the bare axle"
         },
         {
-          "at": 2140,
-          "label": "No catch — the wheel rolls calmly back along the floor"
+          "at": 1480,
+          "label": "Axle kiss — cart recoils -5.8 deg and axle mark pops"
         },
         {
-          "at": 3920,
+          "at": 1680,
+          "label": "Defeated ma hold — cart and wobbling wheel pause against the bare axle without catching"
+        },
+        {
+          "at": 2180,
+          "label": "Resigned roll home with slowing deceleration"
+        },
+        {
+          "at": 3980,
           "label": "Wheel and cart settled still on the floor"
         }
       ]
@@ -1198,9 +1202,9 @@
       "src": "artwork/offline-v2.svg",
       "format": "compact",
       "rung": 2,
-      "rungWhy": "Rung 2 tilts the grounded left can gently to cast the cord just short of the eyelet so it hangs under gravity, while the right can waits and leans 2.6 deg before both ease home.",
-      "means": "Grounded on the table, the left tin can tilts gently to cast its cord toward the eyelet; the knot falls just short and hangs naturally while the right can pauses, leans subtly in response, and both settle back.",
-      "says": "A small grounded tilt from the left can casts the cord just short where it hangs under gravity; the right can waits, leans slightly in response, and both ease calmly home.",
+      "rungWhy": "Rung 2 gathers and casts the grounded left can boldly forward to whip the inextensible cord near the eyelet before falling short into a heavy gravity droop, while the right can leans sadly across the gap in shared ma before both settle home.",
+      "means": "Grounded on the table, the left tin can gathers back and casts forward to whip its loose cord close to the eyelet; falling short, the frayed knot drops heavily under gravity as the right can leans sadly across the empty gap before both ease home.",
+      "says": "The left can gathers back and casts forward, whipping the cord close to the eyelet before it falls short and drops heavily under gravity; the right can leans sadly across the gap in shared ma before both settle home.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1212,24 +1216,24 @@
           "label": "Two grounded cans, a loose cord, and an empty eyelet"
         },
         {
-          "at": 780,
-          "label": "Left can gathers slightly on its base"
+          "at": 260,
+          "label": "Left can draws back to gather momentum"
         },
         {
-          "at": 1480,
-          "label": "A gentle tilt casts the cord toward the eyelet"
+          "at": 760,
+          "label": "Bold forward cast whips the cord taut toward the eyelet"
         },
         {
-          "at": 2120,
-          "label": "The knot falls just short and hangs naturally"
+          "at": 1520,
+          "label": "Shortfall — the knot misses and drops heavily under gravity"
         },
         {
-          "at": 2560,
-          "label": "After a quiet beat, the right can leans 2.6 deg in response"
+          "at": 1980,
+          "label": "Shared drooping ma as the right can leans sadly across the gap"
         },
         {
-          "at": 3980,
-          "label": "Both cans and the hanging cord settle calmly to rest"
+          "at": 2820,
+          "label": "Both cans and the hanging cord ease monotonically home"
         }
       ]
     },
@@ -1242,9 +1246,9 @@
       "src": "artwork/empty-v2.svg",
       "format": "compact",
       "rung": 2,
-      "rungWhy": "Rung 2 opens the leaning lid cleanly on its grounded rim while the solid pot stays completely still, adding one quiet ink curl of air rising from inside.",
-      "means": "A solid pot rests still on the floor while its leaning lid tilts open, letting one quiet wisp of air curl out before closing softly back.",
-      "says": "The solid pot stays still on the floor while the leaning lid tilts open, one thin curl of air rises out, and the lid returns softly.",
+      "rungWhy": "Rung 2 gives the empty pot a gentle hollow nudge before its leaning lid slides slightly flatter against the pot wall with continuous contact, releasing two staggered full-weight ink air curls during an open ma hold before easing softly back.",
+      "means": "An open pot gives a gentle hollow nudge as its leaning lid slides slightly flatter along the pot wall, letting two staggered curls of cool air drift out through a calm pause before easing softly back.",
+      "says": "A gentle hollow nudge on the pot lets the leaning lid slide slightly flatter against the pot wall while two full-weight ink air curls drift out during a calm open pause before returning softly.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1253,23 +1257,27 @@
       "beats": [
         {
           "at": 0,
-          "label": "A still pot and its leaning lid"
+          "label": "A still empty pot and its leaning lid"
         },
         {
-          "at": 460,
-          "label": "The leaning lid tilts smoothly open on its rim"
+          "at": 280,
+          "label": "Gentle hollow nudge rocks the empty pot lightly"
         },
         {
-          "at": 1520,
-          "label": "One thin curl of air rises from the open pot"
+          "at": 880,
+          "label": "Leaning lid slides slightly flatter against the pot wall"
         },
         {
-          "at": 2680,
-          "label": "The curl fades and the lid eases softly back"
+          "at": 1120,
+          "label": "Two staggered full-weight ink curls of air drift from the open mouth"
         },
         {
-          "at": 4000,
-          "label": "Quiet stillness, ready to be filled"
+          "at": 1760,
+          "label": "Calm open ma hold while the air curls unfurl and fade"
+        },
+        {
+          "at": 2860,
+          "label": "Lid slides monotonically back along the wall to rest"
         }
       ]
     },
@@ -1282,9 +1290,9 @@
       "src": "artwork/loading-micro-v3.svg",
       "format": "micro-spot",
       "rung": 2,
-      "rungWhy": "Rung 2 tilts the grounded micro hourglass gently on its heel to free one calm sand stream into a smoothly rising mound, fading the falling grain by opacity without scaling.",
-      "means": "A small grounded hourglass leans slightly upright, releasing one quiet pour of sand onto the lower mound before settling calmly back to rest.",
-      "says": "One gentle tilt frees a steady stream of sand into a smoothly rising mound before the little hourglass settles calmly back to rest.",
+      "rungWhy": "Rung 2 pivots the grounded micro hourglass -10.5 deg upright on its heel and holds steady while a crisp ink trickle drains the upper sand visibly onto a rising, gravity-leveled lower mound before settling calmly home.",
+      "means": "A small grounded hourglass rights itself upright on its heel and holds steady as upper sand visibly drains in a crisp trickle onto the rising lower mound before settling calmly back to rest.",
+      "says": "Grounded on its heel, the hourglass rights itself upright and holds steady while a crisp ink trickle drains the upper sand onto the rising lower mound before settling calmly home.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1293,23 +1301,23 @@
       "beats": [
         {
           "at": 0,
-          "label": "Small hourglass grounded at rest with a grain at the neck"
+          "label": "Small hourglass grounded at rest with sand poised at the neck"
         },
         {
-          "at": 260,
-          "label": "One gentle tilt toward upright frees the flow"
+          "at": 220,
+          "label": "Pivots -10.5 deg upright on its grounded heel"
         },
         {
-          "at": 1040,
-          "label": "A steady stream of sand falls onto the mound"
+          "at": 960,
+          "label": "Steady upright ma hold as a crisp trickle drains upper sand onto the mound"
         },
         {
-          "at": 1920,
-          "label": "The lower mound rises smoothly beneath the pour"
+          "at": 2080,
+          "label": "Trickle finishes and the hourglass settles monotonically back"
         },
         {
-          "at": 2620,
-          "label": "The timer and sand settle calmly back to rest"
+          "at": 3260,
+          "label": "Timer and sand settled quietly at rest"
         }
       ]
     },
@@ -1322,9 +1330,9 @@
       "src": "artwork/load-error-micro-v3.svg",
       "format": "micro-spot",
       "rung": 2,
-      "rungWhy": "Rung 2 rolls the loose wheel smoothly along the floor with matched perspective rotation for one light touch on the axle, gives the cart a 1.8-deg shift, and rolls the wheel calmly home while the marks remain still.",
-      "means": "A loose wheel rolls smoothly along the floor to touch its bare axle, nudges the cart lightly without catching, and rolls calmly back to rest.",
-      "says": "The loose wheel rolls along the floor with matched rotation for one gentle axle touch; the cart gives slightly and the wheel rolls calmly home while the marks stay still.",
+      "rungWhy": "Rung 2 gives the loose wheel an anticipation rock before rolling left with matched perspective rotation to kiss the bare axle, tilting the cart -6.2 deg as both pause in a defeated rock hold and the wheel rolls heavily home while marks stay still.",
+      "means": "A loose wheel rocks back, rolls along the floor to kiss its bare axle, jolts the cart backward without catching, pauses defeated against the strut, and rolls heavily home while the marks remain still.",
+      "says": "After a slight anticipation roll right, the loose wheel rolls left to kiss the bare axle; the cart recoils -6.2 deg, both pause in defeated stillness as the wheel rocks, and it rolls heavily home while marks stay still.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1336,19 +1344,23 @@
           "label": "Cart, loose wheel, and marks resting on the floor"
         },
         {
-          "at": 320,
-          "label": "The wheel rolls smoothly left toward the bare axle"
+          "at": 180,
+          "label": "Anticipation roll slightly right"
         },
         {
-          "at": 1260,
-          "label": "One gentle touch — the cart gives 1.8 deg"
+          "at": 440,
+          "label": "Loose wheel rolls left toward the bare axle"
         },
         {
-          "at": 1620,
-          "label": "No catch — the wheel rolls calmly back along the floor"
+          "at": 1160,
+          "label": "Axle kiss — cart recoils -6.2 deg and both hold a defeated pause"
         },
         {
-          "at": 2920,
+          "at": 1820,
+          "label": "No catch — wheel rolls heavily home along the floor"
+        },
+        {
+          "at": 2960,
           "label": "Everything settled quietly at rest"
         }
       ]
@@ -1362,9 +1374,9 @@
       "src": "artwork/offline-micro-v2.svg",
       "format": "micro-spot",
       "rung": 2,
-      "rungWhy": "Rung 2 gives the two grounded cans calm, staggered turns — left leans gently with a soft cord pulse, pauses in quiet stillness, then right leans gently before easing home.",
-      "means": "Two grounded tin cans test a broken line in quiet turns: the left leans gently and settles, silence passes across the gap, then the right leans gently in answer before resting.",
-      "says": "Grounded on the floor, the left can leans gently with a soft cord pulse, pauses in silence, then the right can leans gently and settles calmly back to rest.",
+      "rungWhy": "Rung 2 stages a poignant dead-line call and response: the left can draws back and leans boldly to whip its cord across the gap before the line drops limp under gravity, dead-air silence passes, then the right can answers and both cords hold a shared defeated droop before easing home.",
+      "means": "Two grounded tin cans test a snapped line in expressive turns: the left can gathers, leans boldly to cast its cord outward, and watches it drop slack under gravity; after a beat of silence, the right can leans in answer until both cords hang limp before easing quietly home.",
+      "says": "Grounded on the floor, the left can draws back and leans boldly to whip its cord across the gap before it drops limp; after a dead-air pause, the right can answers into a shared gravity droop and both settle calmly home.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1376,20 +1388,28 @@
           "label": "Two grounded cans and a broken line at rest"
         },
         {
-          "at": 260,
-          "label": "Left can leans gently and sends a soft pulse along its cord"
+          "at": 200,
+          "label": "Left can draws back to gather momentum"
         },
         {
-          "at": 1320,
-          "label": "Quiet pause across the open gap"
+          "at": 540,
+          "label": "Left can leans boldly right, whipping its cord across the gap"
         },
         {
-          "at": 1520,
-          "label": "Right can leans gently in answer with a soft cord pulse"
+          "at": 1080,
+          "label": "Cord drops slack under gravity into dead-air silence"
         },
         {
-          "at": 2450,
-          "label": "Calm return to exact grounded rest"
+          "at": 1380,
+          "label": "Right can gathers and leans boldly left in answer"
+        },
+        {
+          "at": 1960,
+          "label": "Shared defeated ma hold as both cords hang limp"
+        },
+        {
+          "at": 2440,
+          "label": "Both cans and slack cords ease monotonically home"
         }
       ]
     }
