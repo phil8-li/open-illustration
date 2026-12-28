@@ -204,59 +204,59 @@ export default {
       polygon: RIBBON_OCCLUDER,
     });
 
-    // Rear folder stack (base): bolder friction slip lagged 120 ms behind extraction, monotonic return.
+    // Rear folder stack (base): stronger friction counter-lean lagged behind extraction, settling cleanly by 4080 ms.
     const baseRot = flow([
       [0, 0],
-      [960, 0],
-      [2080, -4.5],
-      [2960, -3.8],
-      [3720, -1.1],
-      [4240, 0],
+      [780, 0],
+      [2080, -6.5],
+      [3040, -5.8],
+      [3640, -1.5],
+      [4080, 0],
       [DURATION, 0],
     ]);
     const baseX = flow([
       [0, 0],
-      [960, 0],
-      [2080, -26],
-      [2960, -22],
-      [3720, -6],
-      [4240, 0],
+      [780, 0],
+      [2080, -36],
+      [3040, -32],
+      [3640, -8],
+      [4080, 0],
       [DURATION, 0],
     ]);
     move(ctx, "base", { x: baseX, rotate: baseRot });
 
-    // Front folder + hand: steered rightward/lower (+124u, -48u, +4.8 deg) to clear tab ticks cleanly by >100u.
+    // Front folder + hand: crisp F2 grip anticipation -> ONE bold diagonal draw (+152u, -64u, +6.5 deg) -> generous F5-F6 inspection ma -> soft settle by 4080 ms.
     const folderX = flow([
       [0, 0],
-      [420, -4],
-      [680, -4],
-      [1980, 120],
-      [2460, 124],
-      [2920, 118],
-      [3720, 38],
-      [4300, 0],
+      [380, -6],
+      [620, -6],
+      [1980, 148],
+      [2480, 152],
+      [3080, 146],
+      [3640, 40],
+      [4080, 0],
       [DURATION, 0],
     ]);
     const folderY = flow([
       [0, 0],
-      [420, 4],
-      [680, 4],
-      [1980, -46],
-      [2460, -48],
-      [2920, -44],
-      [3720, -14],
-      [4300, 0],
+      [380, 5],
+      [620, 5],
+      [1980, -62],
+      [2480, -64],
+      [3080, -60],
+      [3640, -16],
+      [4080, 0],
       [DURATION, 0],
     ]);
     const folderRot = flow([
       [0, 0],
-      [440, -0.8],
-      [700, -0.7],
-      [2020, 4.5],
-      [2480, 4.8],
-      [2940, 4.4],
-      [3720, 1.4],
-      [4300, 0],
+      [400, -1.0],
+      [640, -0.8],
+      [2000, 6.2],
+      [2480, 6.5],
+      [3080, 6.0],
+      [3640, 1.6],
+      [4080, 0],
       [DURATION, 0],
     ]);
 
@@ -268,17 +268,17 @@ export default {
     move(ctx, "front-folder", folderTracks);
     if (folderOcc?.mover) move(ctx, folderOcc.mover, folderTracks);
 
-    // Richer cardstock lag, wrist articulation, and cuff follow-through (well-damped, zeta >= 0.78).
-    const [, cardLagX] = followChain(folderX, { joints: 2, lag: 54, freq: 2.5, zeta: 0.78, duration: DURATION, fade: 220 });
-    const [, cardLagY] = followChain(folderY, { joints: 2, lag: 60, freq: 2.3, zeta: 0.8, duration: DURATION, fade: 220 });
+    // Richer left-side gravity hang/flex, wrist articulation, and cuff follow-through (well-damped, zeta >= 0.78).
+    const [, cardLagX] = followChain(folderX, { joints: 2, lag: 54, freq: 2.5, zeta: 0.78, duration: DURATION, fade: 360 });
+    const [, cardLagY] = followChain(folderY, { joints: 2, lag: 60, freq: 2.3, zeta: 0.8, duration: DURATION, fade: 360 });
     const wristFlex = flow([
       [0, 0],
-      [420, 0],
-      [1480, -7],
-      [2460, -3],
-      [3200, 6],
-      [3860, 1.5],
-      [4300, 0],
+      [400, 0],
+      [1480, -8],
+      [2480, -3],
+      [3140, 6],
+      [3720, 1.5],
+      [4080, 0],
       [DURATION, 0],
     ]);
     bend(
@@ -288,14 +288,14 @@ export default {
       [
         ...carried([1020, 380], { rotate: wristFlex }, (x) => clamp01((x - 940) / 180)),
         {
-          amount: (ms) => cardLagX(ms) * 0.48,
+          amount: (ms) => cardLagX(ms) * 0.42,
           shape: (x, y) => {
             const w = clamp01((760 - x) / 360) * clamp01((y - 460) / 440);
             return w > 0 ? [w * w * 0.85, w * w * 0.3] : [0, 0];
           },
         },
         {
-          amount: (ms) => cardLagY(ms) * 0.48,
+          amount: (ms) => cardLagY(ms) * 0.42,
           shape: (x) => {
             const w = clamp01((x - 1060) / 220);
             return w > 0 ? [0, w * w * 0.75] : [0, 0];
@@ -305,18 +305,18 @@ export default {
       folderOcc?.poly ? [folderOcc.poly] : []
     );
 
-    // Living silk bookmark ribbon: gravity-plumb counter-rotation + amplified inertial lag (zeta: 0.70).
-    const ribbonDriver = (ms) => folderX(ms) * 0.35 - folderY(ms) * 0.25 + folderRot(ms) * 2.2;
+    // Living silk bookmark ribbon pendulum trail (zeta: 0.78, non-stretchy silk bend, settles cleanly before 4400 ms).
+    const ribbonDriver = (ms) => folderX(ms) * 0.28 - folderY(ms) * 0.2 + folderRot(ms) * 2.0;
     const [ribRoot, ribMid, ribTip] = followChain(ribbonDriver, {
       joints: 3,
-      lag: 56,
-      freq: 2.0,
-      zeta: 0.7,
+      lag: 42,
+      freq: 2.5,
+      zeta: 0.8,
       duration: DURATION,
-      fade: 240,
+      fade: 420,
     });
     const ribbonTracks = {
-      rotate: (ms) => Math.max(-22, Math.min(22, -folderRot(ms) * 0.78 - ribRoot(ms) * 1.9)),
+      rotate: (ms) => Math.max(-24, Math.min(24, -folderRot(ms) * 0.88 - ribRoot(ms) * 0.72)),
     };
     move(ctx, "bookmark-ribbon", ribbonTracks);
     if (ribbonOcc?.mover) move(ctx, ribbonOcc.mover, ribbonTracks);
@@ -327,14 +327,14 @@ export default {
       "bookmark-ribbon",
       [
         {
-          amount: (ms) => -ribMid(ms) * 1.6,
+          amount: (ms) => -ribMid(ms) * 0.85,
           shape: (_x, y) => {
             const u = clamp01((y - 420) / 132);
             return u > 0 ? [u * u * 1.0, -u * u * 0.18] : [0, 0];
           },
         },
         {
-          amount: (ms) => -ribTip(ms) * 2.2,
+          amount: (ms) => -ribTip(ms) * 0.95,
           shape: (_x, y) => {
             const u = clamp01((y - 455) / 100);
             return u > 0 ? [u * u * u * 1.15, -u * u * 0.14] : [0, 0];
@@ -352,9 +352,9 @@ export default {
         at: [665, 964],
         width: 300,
         strokes: 2,
-        lift: (ms) => clamp01(-folderY(ms) / 52),
+        lift: (ms) => clamp01(-folderY(ms) / 64),
         travel: (ms) => folderX(ms) * 0.24,
-        show: (ms) => clamp01(-folderY(ms) / 16) * 0.65 * loopEnvelope(ms, 280, 4280, 200, 260),
+        show: (ms) => clamp01(-folderY(ms) / 16) * 0.65 * loopEnvelope(ms, 280, 4080, 200, 260),
         duration: DURATION,
       });
     }

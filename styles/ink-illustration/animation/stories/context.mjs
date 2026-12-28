@@ -265,47 +265,47 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Bolder verification tug (2400..3360 ms, -58u peak), then one calm descent to exact rest without bounce.
-    const baseX = flow([[0, 0], [2420, 0], [2860, 11], [3360, 10], [4000, 2.5], [4440, 0], [DURATION, 0]]);
-    const baseY = flow([[0, 0], [2400, 0], [2880, -58], [3360, -54], [4020, -12], [4460, 0], [DURATION, 0]]);
-    const baseRot = flow([[0, 0], [2420, 0], [2880, -3.6], [3360, -3.2], [4020, -0.7], [4460, 0], [DURATION, 0]]);
+    // One clean causal arc: F2 squeeze wide open & align sheets -> F3-F4 slide deeply into jaws -> F5-F6 snap shut + ONE confident lift (-66u) held in ma -> F7-F8 gentle release reopen & ease home.
+    const baseX = flow([[0, 0], [2380, 0], [2820, 12], [3340, 11], [4000, 2], [4440, 0], [DURATION, 0]]);
+    const baseY = flow([[0, 0], [2360, 0], [2820, -66], [3340, -62], [4020, -10], [4460, 0], [DURATION, 0]]);
+    const baseRot = flow([[0, 0], [2380, 0], [2820, -4.0], [3340, -3.6], [4020, -0.6], [4460, 0], [DURATION, 0]]);
     drive(ctx, "base", { x: baseX, y: baseY, rotate: baseRot });
 
-    // Honest jaw mechanics: stronger squeeze (+20 deg), snap shut for the tug, then genuine reopen (+16 deg) to release sheets.
+    // Honest jaw mechanics: wide open squeeze (+24 deg, jaws ±15u), snap shut for the tug, gentle reopen (+16 deg) to release sheets.
     const spring = flow([
       [0, 0],
-      [300, 0],
-      [760, 9],
-      [1240, 19],
-      [1960, 20],
-      [2220, 0.8],
-      [2440, 0],
-      [3220, 0],
-      [3560, 16],
-      [4180, 0],
+      [260, 0],
+      [620, 22],
+      [1240, 24],
+      [1940, 24],
+      [2160, 0.5],
+      [2380, 0],
+      [3400, 0],
+      [3720, 16],
+      [4260, 0],
       [DURATION, 0],
     ]);
     const squeeze = {
-      x: flow([[0, 0], [360, 6], [1160, 3], [2020, 0], [3220, 0], [3560, 4], [4180, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [360, 6], [1160, 3], [2020, 0], [3220, 0], [3560, 4], [4180, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [320, 7], [1160, 4], [2020, 0], [3400, 0], [3720, 4], [4260, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [320, 7], [1160, 4], [2020, 0], [3400, 0], [3720, 4], [4260, 0], [DURATION, 0]]),
       rotate: spring,
     };
     const cuff = flow([
       [0, 0],
-      [420, -6],
+      [400, -6],
       [1260, 14],
       [2040, 10],
-      [2380, -5],
+      [2400, -4],
       [2920, 8],
-      [3520, 10],
-      [4220, 0],
+      [3680, 9],
+      [4260, 0],
       [DURATION, 0],
     ]);
-    const rightFingerCurl = (ms) => (spring(ms) / 20) * 9;
+    const rightFingerCurl = (ms) => (spring(ms) / 24) * 10;
     const clip = [
       ...carried(SOCKET, squeeze, sprung),
       {
-        amount: (ms) => (spring(ms) / 20) * 11,
+        amount: (ms) => (spring(ms) / 24) * 15,
         shape: (x, y) => {
           const inJawX = smooth((x - 580) / 35) * smooth((920 - x) / 35);
           const inJawY = smooth((y - 605) / 22) * smooth((700 - y) / 32);
@@ -325,36 +325,36 @@ export default {
       { amount: cuff, shape: (x, y) => [0, smooth((x - 1040) / 140) * isRightHand(x, y)] },
     ];
 
-    // Pages open slightly, then gather calmly into the clip, hold through the tug, and fan softly home.
+    // Single smooth gather (no F2 counter-peak causing double-bob): sheets align gently and slide deeply into open jaws, hold through lift, then fan home.
     const diagram = {
-      x: flow([[0, 0], [580, -9], [1120, -6], [1920, 18], [2280, 20], [3260, 18], [4020, 5], [4480, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [580, -12], [1120, -8], [1920, 16], [2280, 20], [3260, 18], [4020, 5], [4480, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [580, -4.5], [1120, -3], [1920, 8.5], [2280, 9.5], [3260, 8.5], [4020, 2.2], [4480, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [620, 4], [1240, 14], [1900, 22], [2280, 24], [3340, 22], [4040, 5], [4460, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [620, 2], [1240, 12], [1900, 20], [2280, 24], [3340, 22], [4040, 5], [4460, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [620, 1.5], [1240, 6], [1900, 9.5], [2280, 10.5], [3340, 9.5], [4040, 2.2], [4460, 0], [DURATION, 0]]),
     };
     const notes = {
-      x: flow([[0, 0], [660, -14], [1220, -10], [2020, 20], [2320, 22], [3300, 20], [4080, 6], [4520, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [660, -16], [1220, -11], [2020, 18], [2320, 22], [3300, 20], [4080, 6], [4520, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [660, -7], [1220, -4.8], [2020, 11], [2320, 12], [3300, 11], [4080, 3], [4520, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [680, 4], [1300, 16], [1960, 24], [2320, 26], [3360, 24], [4080, 6], [4480, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [680, 2], [1300, 14], [1960, 22], [2320, 26], [3360, 24], [4080, 6], [4480, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [680, 2], [1300, 8], [1960, 12], [2320, 13], [3360, 12], [4080, 3], [4480, 0], [DURATION, 0]]),
     };
     const checklist = {
-      x: flow([[0, 0], [620, 9], [1180, 6], [1980, -14], [2300, -16], [3280, -14], [4060, -4], [4500, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [620, -10], [1180, -7], [1980, 16], [2300, 20], [3280, 18], [4060, 5], [4500, 0], [DURATION, 0]]),
-      rotate: flow([[0, 0], [620, 5.5], [1180, 3.8], [1980, -7.5], [2300, -8.5], [3280, -7.5], [4060, -2], [4500, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [650, -3], [1260, -10], [1940, -16], [2300, -18], [3350, -16], [4060, -4], [4470, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [650, 2], [1260, 12], [1940, 20], [2300, 24], [3350, 22], [4060, 5], [4470, 0], [DURATION, 0]]),
+      rotate: flow([[0, 0], [650, -1.5], [1260, -5], [1940, -8.5], [2300, -9.5], [3350, -8.5], [4060, -2], [4470, 0], [DURATION, 0]]),
     };
 
-    // Stronger paper-top drag during gather and gentle fan return.
+    // Stronger staggered paper-top drag during gather (32u) and gentle fan release.
     const paper = (late) => [
       {
         amount: flow([
           [0, 0],
-          [520 + late, 18],
-          [1160 + late, 8],
-          [1740 + late, -26],
-          [2220 + late, 10],
-          [2780 + late, 0],
-          [3460 + late, 16],
-          [4160 + late, 4],
-          [4560, 0],
+          [620 + late, -10],
+          [1320 + late, -32],
+          [1940 + late, -28],
+          [2280 + late, -8],
+          [2820 + late, 0],
+          [3580 + late, 16],
+          [4200 + late, 3],
+          [4520, 0],
           [DURATION, 0],
         ]),
         shape: (_x, y) => [upper(y) ** 2, 0],

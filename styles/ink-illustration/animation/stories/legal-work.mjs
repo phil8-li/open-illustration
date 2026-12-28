@@ -9,8 +9,6 @@ const FULCRUM = [666, 252];
 const HOOK_L = [334, 276];
 const HOOK_R = [999, 276];
 
-const BEAM_END_MS = 4560;
-
 function polarFulcrum(r, deg) {
   const rad = (deg * Math.PI) / 180;
   return [
@@ -205,28 +203,28 @@ export default {
   },
   animate(stage, ctx) {
     restUncut(stage, ctx);
-    // Heavy rigid brass beam: tiny anticipation, deep -11.5 deg tip with 580 ms bottom-out ma, counterweight swing, quiet level settle.
+    // Act I (240..720 ms): left folio visibly settles/drops weight into left pan (+16u), triggering the tip.
+    // Act II (720..2640 ms): heavy brass beam tips deeply left (-13 deg) holding bottom-out ma (1320..1980 ms), counter-dips right (+5.2 deg at F6), settles cleanly by 4460 ms.
     const beamRot = flow([
       [0, 0],
-      [260, 0],
-      [520, 0.9],
-      [1360, -11.5],
-      [1940, -11.0],
-      [2820, 4.4],
-      [3220, 3.6],
-      [3672, 1.8],
-      [4480, 0],
+      [640, 0],
+      [1320, -13.0],
+      [1980, -12.6],
+      [2780, 4.6],
+      [3180, 5.2],
+      [3672, 2.0],
+      [4460, 0],
       [DURATION, 0],
     ]);
 
     move(ctx, "beam", { rotate: beamRot });
 
-    // Amplified pendulum pan swings (zeta: 0.70) that visibly trail acceleration and reversal.
-    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 75, freq: 1.75, zeta: 0.7, duration: DURATION, fade: 320 });
-    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 90, freq: 1.9, zeta: 0.7, duration: DURATION, fade: 320 });
+    // Real pendulum chain sway (±14.5 deg, zeta: 0.68) swinging visibly out of vertical on acceleration and reversal.
+    const [, leftLag] = followChain(beamRot, { joints: 2, lag: 75, freq: 1.75, zeta: 0.68, duration: DURATION, fade: 320 });
+    const [, rightLag] = followChain(beamRot, { joints: 2, lag: 90, freq: 1.9, zeta: 0.68, duration: DURATION, fade: 320 });
 
-    const panLeftSway = (ms) => Math.max(-10.5, Math.min(10.5, leftLag(ms) * 1.85));
-    const panRightSway = (ms) => Math.max(-10.5, Math.min(10.5, rightLag(ms) * 1.85));
+    const panLeftSway = (ms) => Math.max(-14.5, Math.min(14.5, leftLag(ms) * 2.4));
+    const panRightSway = (ms) => Math.max(-14.5, Math.min(14.5, rightLag(ms) * 2.4));
 
     const panLeftY = (ms) => hookOffset(HOOK_L, beamRot(ms))[1];
     const panRightY = (ms) => hookOffset(HOOK_R, beamRot(ms))[1];
@@ -243,13 +241,24 @@ export default {
       rotate: panRightSway,
     });
 
-    // Subtle folio top-sheet lag (~110 ms behind pan tilt) settling monotonically to zero.
+    // Act I physical cause: left folio drops weight (+16u) into left pan, then both stacks lag subtly behind pan tilt.
+    const folioLeftY = flow([
+      [0, 0],
+      [240, 0],
+      [580, 16],
+      [1480, 12],
+      [2120, 4],
+      [3180, -3],
+      [3672, -1],
+      [4460, 0],
+      [DURATION, 0],
+    ]);
     const folioLeftLag = flow([
       [0, 0],
       [420, 0],
-      [1480, 2.5],
-      [2060, 2.0],
-      [2940, -1.6],
+      [1480, 2.8],
+      [2060, 2.2],
+      [2940, -1.8],
       [3672, -0.5],
       [4460, 0],
       [DURATION, 0],
@@ -257,14 +266,14 @@ export default {
     const folioRightLag = flow([
       [0, 0],
       [440, 0],
-      [1500, -2.4],
-      [2080, -1.9],
-      [2960, 1.5],
+      [1500, -2.6],
+      [2080, -2.0],
+      [2960, 1.8],
       [3672, 0.5],
       [4460, 0],
       [DURATION, 0],
     ]);
-    move(ctx, "folio-left-lines", { rotate: folioLeftLag });
+    move(ctx, "folio-left-lines", { y: folioLeftY, rotate: folioLeftLag });
     move(ctx, "folio-right-lines", { rotate: folioRightLag });
 
     // Honest elevation-coupled pan shadows (strictly zero when pan is at or above rest; stationary plinth shadow removed).

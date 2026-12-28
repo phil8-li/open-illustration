@@ -5,13 +5,13 @@ import { mountOccluder } from "../../../../animation/engine/svg-rig.mjs";
 
 const DURATION = 4600;
 
-const APPROACH_START_MS = 220;
-const LAND_MS = 1080;
-const DRAW_START_MS = 1220;
-const DRAW_END_MS = 2520;
-const LIFT_END_MS = 2820;
-const HOLD_END_MS = 3120;
-const RETURN_END_MS = 3960;
+const APPROACH_START_MS = 180;
+const LAND_MS = 1040;
+const DRAW_START_MS = 1120;
+const DRAW_END_MS = 2480;
+const LIFT_END_MS = 2740;
+const HOLD_END_MS = 3240;
+const RETURN_END_MS = 3980;
 
 const REST_TIP = [818, 667];
 
@@ -39,8 +39,8 @@ const END_PT = UNDERLINE_CENTERLINE[UNDERLINE_CENTERLINE.length - 1];
 const APPROACH_DX = START_PT[0] - REST_TIP[0];
 const APPROACH_DY = START_PT[1] - REST_TIP[1];
 
-const LIFT_TARGET_DX = 26;
-const LIFT_TARGET_DY = -62;
+const LIFT_TARGET_DX = 30;
+const LIFT_TARGET_DY = -78;
 const LIFT_STEP_DX = LIFT_TARGET_DX - (END_PT[0] - REST_TIP[0]);
 const LIFT_STEP_DY = LIFT_TARGET_DY - (END_PT[1] - REST_TIP[1]);
 
@@ -309,7 +309,7 @@ export default {
 
     // Stronger localized paper give under the nib (zero snag recoil).
     const pageBuckle = (ms) =>
-      loopBeat(ms, { at: 1200, out: 240, hold: 1080, back: 440, amp: 8.0, easeOut: "soft", easeBack: "cinematic" });
+      loopBeat(ms, { at: 1100, out: 240, hold: 1160, back: 440, amp: 11.0, easeOut: "soft", easeBack: "cinematic" });
     bend(stage, ctx, "base", [
       {
         amount: pageBuckle,
@@ -322,9 +322,9 @@ export default {
       },
     ]);
 
-    // High lift arc clear of the page from rest to the left entrance of the line.
+    // High curved airborne lift clear of the page from rest to the left entrance of the line.
     const approachArc = spatialArc(APPROACH_DX, APPROACH_DY, {
-      bow: 74,
+      bow: 82,
       progress: (ms) => smoother(clamp01((ms - APPROACH_START_MS) / (LAND_MS - APPROACH_START_MS))),
       profile: "smooth",
     });
@@ -377,23 +377,24 @@ export default {
       return [REST_TIP[0] + LIFT_TARGET_DX * k, REST_TIP[1] + (END_PT[1] - REST_TIP[1]) * k];
     };
 
-    // Natural writing tilt with subtle calligraphic cadence during the stroke.
+    // Natural writing tilt with expressive calligraphic cadence during the stroke and poised +8 deg lift-back ma.
     const penRotBase = flow([
       [0, 0],
-      [220, 0],
-      [1080, -5.6],
-      [1260, -4.6],
-      [2500, 2.6],
-      [2820, 3.8],
-      [3120, 3.4],
-      [3560, 1.2],
+      [180, 0],
+      [560, -10.0],
+      [1040, -6.2],
+      [1180, -4.6],
+      [2460, 3.6],
+      [2740, 8.0],
+      [HOLD_END_MS, 7.6],
+      [3580, 2.4],
       [RETURN_END_MS, 0],
       [DURATION, 0],
     ]);
     const penCadence = (ms) => {
       if (ms <= DRAW_START_MS || ms >= DRAW_END_MS) return 0;
       const u = (ms - DRAW_START_MS) / (DRAW_END_MS - DRAW_START_MS);
-      return 2.6 * Math.sin(u * Math.PI * 3) * Math.sin(u * Math.PI);
+      return 5.0 * Math.sin(u * Math.PI * 3) * Math.sin(u * Math.PI);
     };
     const penRot = (ms) => penRotBase(ms) + penCadence(ms);
 
@@ -414,10 +415,10 @@ export default {
     move(ctx, "shorthand-line", {
       opacity: flow([
         [0, 1],
-        [240, 1],
-        [660, 0],
-        [1160, 0],
-        [1210, 1],
+        [200, 1],
+        [520, 0],
+        [1080, 0],
+        [1120, 1],
         [DURATION, 1],
       ]),
     });
@@ -430,7 +431,7 @@ export default {
       retractFirst: false,
       ease: (u) => {
         const ms = u * DURATION;
-        if (ms <= 660) return 1;
+        if (ms <= 520) return 1;
         if (ms < DRAW_START_MS) return 0;
         if (ms >= DRAW_END_MS) return 1;
         return clamp01((sampleUnderline(writeProg(ms))[0] - 586) / 232);

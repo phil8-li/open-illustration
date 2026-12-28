@@ -311,53 +311,57 @@ export default {
     alignActorToShaft(handMover, KEYHOLE_PIVOT, SHAFT_ANGLE_DEG);
     const wallMaskMover = attachWallShaftMask(stage);
 
-    // Steady axial key insertion & natural wrist torque (NEVER scale, skew, or lever-bend the key!).
+    // Steady axial key insertion (+46u) & natural wrist torque; hand softens during F5-F6 living ma hold.
     const keySlide = flow([
       [0, 0],
       [260, 0],
-      [1460, 38],
-      [1720, 44],
-      [2680, 40],
-      [3300, 12],
-      [3780, 0],
+      [1260, 46],
+      [1860, 46],
+      [2460, 44],
+      [2980, 42],
+      [3460, 12],
+      [3820, 0],
       [DURATION, 0],
     ]);
 
     const wristRoll = flow([
       [0, 0],
       [300, 0],
-      [1480, -1.8],
+      [1280, -2.4],
       [1760, -2.2],
-      [2680, -1.8],
-      [3300, -0.5],
-      [3780, 0],
+      [2460, -1.6],
+      [2980, -1.2],
+      [3460, -0.3],
+      [3820, 0],
       [DURATION, 0],
     ]);
 
-    // Pronation/supination torque shear perpendicular to the key shaft axis (sells axial wrist twist in 2D ink).
+    // Pronounced axial pronation/supination torque shear (±16u perp to shaft axis), softening gently in open ma.
     const wristTorque = flow([
       [0, 0],
-      [320, 0],
-      [1280, 11],
-      [1760, 12],
-      [2520, 9],
-      [3280, 3],
-      [3760, 0],
+      [280, 0],
+      [1120, 16],
+      [1620, 16],
+      [2420, 12],
+      [2980, 10],
+      [3460, 2.5],
+      [3820, 0],
       [DURATION, 0],
     ]);
 
     // Heavy journal (`base`) stays completely still on the table.
-    // Rigid brass padlock body takes a brief torque load (+1.8 deg) and one crisp release recoil (-3.2 deg).
+    // Padlock body twists/shudders under torque (-4.5 deg) then recoils cleanly (+5 deg) on latch pop.
     const lockClickDeg = flow([
       [0, 0],
       [360, 0],
-      [1420, 1.8],
-      [1680, -3.2],
-      [2160, -0.8],
-      [2600, 0],
+      [1180, -4.5],
+      [1520, -4.2],
+      [1680, 5.0],
+      [2120, 1.2],
+      [2560, 0],
       [DURATION, 0],
     ]);
-    const lockClickY = (ms) => loopBeat(ms, { at: 1560, out: 160, hold: 90, back: 480, amp: 4.5, easeOut: "soft", easeBack: "cinematic" });
+    const lockClickY = (ms) => loopBeat(ms, { at: 1520, out: 160, hold: 90, back: 480, amp: 5.5, easeOut: "soft", easeBack: "cinematic" });
 
     move(ctx, "padlock-body", { y: lockClickY, rotate: lockClickDeg });
 
@@ -408,27 +412,26 @@ export default {
       opacity: (ms) => loopEnvelope(ms, 220, 3800, 140, 180),
     });
 
-    // Padlock shackle compresses under torque (-22u), pops crisply open (+72u, +12.5 deg), holds open ma (1760..2680 ms), then returns monotonically.
+    // NO downward compression at F2! Shackle stays cleanly 0 until latch pop, shoots HIGH (+82u, +14 deg), holds living ma (2300..2980 ms), returns smoothly by 3820 ms.
     const shackleTravel = flow([
       [0, 0],
-      [420, 0],
-      [1380, -22],
-      [1760, 72],
-      [2040, 68],
-      [2680, 68],
-      [3320, 20],
-      [3780, 0],
+      [1420, 0],
+      [1680, 82],
+      [2300, 80],
+      [2980, 78],
+      [3480, 22],
+      [3820, 0],
       [DURATION, 0],
     ]);
 
     const shackleSwivel = flow([
       [0, 0],
-      [1380, -1.4],
-      [1760, 12.5],
-      [2040, 11.8],
-      [2680, 11.8],
-      [3320, 3.2],
-      [3780, 0],
+      [1420, 0],
+      [1680, 14.0],
+      [2300, 13.6],
+      [2980, 13.2],
+      [3480, 3.6],
+      [3820, 0],
       [DURATION, 0],
     ]);
 

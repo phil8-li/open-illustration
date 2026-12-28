@@ -189,48 +189,48 @@ export default {
     });
     const maskMover = occ?.mover ?? null;
 
-    // Bold conversational turn-taking with strict handoff pause and monotonic return.
-    // Turn 1 (220..1700 ms): Left speaks (+36u, -28u, +6.5 deg) while Right yields (+26u, +20u, +4 deg).
-    // Pause (1700..1940 ms): quiet beat before Right answers.
-    // Turn 2 (1940..3200 ms): Right replies (-38u, -30u, -7 deg) while Left yields (-24u, +16u, -4 deg).
-    // Return (3200..4180 ms): Left then Right ease straight back to rest with zero overshoot.
+    // Bold conversational turn-taking with strict sequential staging and listening ma pause at F4.
+    // Turn 1 (220..1600 ms): Left speaks (+46u, -34u, +8 deg); Right stays STILL listening!
+    // Pause (1600..1900 ms): quiet listening beat covering F4 (1728 ms).
+    // Turn 2 (1900..3120 ms): Right replies (-48u, -36u, -8.5 deg); Left yields softly (-20u, +14u, -3.5 deg).
+    // Return (3120..4120 ms): strictly monotonic to exact rest.
     const leftX = flow([
       [0, 0],
       [220, 0],
-      [860, 36],
-      [1340, 36],
-      [1700, 0],
-      [1960, 0],
-      [2480, -24],
-      [2960, -24],
-      [3680, -7],
-      [4060, 0],
+      [780, 46],
+      [1260, 46],
+      [1600, 0],
+      [1920, 0],
+      [2420, -20],
+      [2980, -20],
+      [3640, -6],
+      [4040, 0],
       [DURATION, 0],
     ]);
     const leftY = flow([
       [0, 0],
       [220, 0],
-      [860, -28],
-      [1340, -28],
-      [1700, 0],
-      [1960, 0],
-      [2480, 16],
-      [2960, 16],
-      [3680, 5],
-      [4060, 0],
+      [780, -34],
+      [1260, -34],
+      [1600, 0],
+      [1920, 0],
+      [2420, 14],
+      [2980, 14],
+      [3640, 4],
+      [4040, 0],
       [DURATION, 0],
     ]);
     const leftRot = flow([
       [0, 0],
       [240, 0],
-      [880, 6.5],
-      [1340, 6.5],
-      [1700, 0],
-      [1960, 0],
-      [2500, -4],
-      [2960, -4],
-      [3680, -1.1],
-      [4060, 0],
+      [800, 8],
+      [1260, 8],
+      [1600, 0],
+      [1920, 0],
+      [2440, -3.5],
+      [2980, -3.5],
+      [3640, -1],
+      [4040, 0],
       [DURATION, 0],
     ]);
     const leftTracks = { x: leftX, y: leftY, rotate: leftRot };
@@ -240,41 +240,29 @@ export default {
 
     const rightX = flow([
       [0, 0],
-      [340, 0],
-      [900, 26],
-      [1380, 26],
-      [1740, 0],
-      [1940, 0],
-      [2480, -38],
-      [3040, -38],
-      [3820, -11],
-      [4180, 0],
+      [1900, 0],
+      [2420, -48],
+      [3120, -48],
+      [3760, -12],
+      [4120, 0],
       [DURATION, 0],
     ]);
     const rightY = flow([
       [0, 0],
-      [340, 0],
-      [900, 20],
-      [1380, 20],
-      [1740, 0],
-      [1940, 0],
-      [2480, -30],
-      [3040, -30],
-      [3820, -9],
-      [4180, 0],
+      [1900, 0],
+      [2420, -36],
+      [3120, -36],
+      [3760, -9],
+      [4120, 0],
       [DURATION, 0],
     ]);
     const rightRot = flow([
       [0, 0],
-      [360, 0],
-      [920, 4],
-      [1380, 4],
-      [1740, 0],
-      [1940, 0],
-      [2500, -7],
-      [3040, -7],
-      [3820, -2],
-      [4180, 0],
+      [1900, 0],
+      [2440, -8.5],
+      [3120, -8.5],
+      [3760, -2.2],
+      [4120, 0],
       [DURATION, 0],
     ]);
     move(ctx, "right-chat", { x: rightX, y: rightY, rotate: rightRot });
@@ -285,27 +273,23 @@ export default {
     const leftWristBend = flow([
       [0, 0],
       [220, 0],
-      [780, -6],
-      [1340, -4],
-      [1700, 0],
-      [2040, 0],
-      [2500, 5.5],
-      [2960, 4],
-      [3700, 1],
-      [4060, 0],
+      [740, -6.5],
+      [1260, -4],
+      [1600, 0],
+      [1960, 0],
+      [2440, 5.5],
+      [2980, 4],
+      [3660, 1],
+      [4040, 0],
       [DURATION, 0],
     ]);
     const rightWristBend = flow([
       [0, 0],
-      [340, 0],
-      [880, -5],
-      [1380, -3.5],
-      [1740, 0],
-      [1980, 0],
-      [2500, 6],
-      [3040, 4.5],
-      [3820, 1.2],
-      [4180, 0],
+      [1900, 0],
+      [2440, 6.5],
+      [3120, 4.5],
+      [3780, 1.2],
+      [4120, 0],
       [DURATION, 0],
     ]);
 
@@ -337,39 +321,39 @@ export default {
       },
     ]);
 
-    // Three typing dots: bold staggered vertical ripple during Left's turn, zero scaling.
+    // Three typing dots: bold staggered vertical ripple across F2-F3 during Left's turn, zero scaling.
     const dotSpecs = [
-      { name: "dot-1", at: 620 },
-      { name: "dot-2", at: 800 },
-      { name: "dot-3", at: 980 },
+      { name: "dot-1", at: 480 },
+      { name: "dot-2", at: 680 },
+      { name: "dot-3", at: 880 },
     ];
     for (const d of dotSpecs) {
       move(ctx, d.name, {
-        y: (ms) => loopBeat(ms, { at: d.at, out: 180, hold: 80, back: 300, amp: -24, easeOut: "soft", easeBack: "cinematic" }),
+        y: (ms) => loopBeat(ms, { at: d.at, out: 180, hold: 80, back: 300, amp: -34, easeOut: "soft", easeBack: "cinematic" }),
       });
     }
 
     // Left ticks give a single restrained <=4u breath during Left's turn; central sparks stay quietly at rest.
     move(ctx, "left-tick-top", {
-      x: (ms) => loopBeat(ms, { at: 860, out: 260, hold: 200, back: 460, amp: -3.5, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 860, out: 260, hold: 200, back: 460, amp: -3.5, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 760, out: 240, hold: 180, back: 420, amp: -3.5, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 760, out: 240, hold: 180, back: 420, amp: -3.5, easeOut: "soft", easeBack: "cinematic" }),
     });
     move(ctx, "left-tick-mid", {
-      x: (ms) => loopBeat(ms, { at: 910, out: 260, hold: 200, back: 460, amp: -4.0, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 810, out: 240, hold: 180, back: 420, amp: -4.0, easeOut: "soft", easeBack: "cinematic" }),
     });
     move(ctx, "left-tick-low", {
-      x: (ms) => loopBeat(ms, { at: 960, out: 260, hold: 200, back: 460, amp: -3.2, easeOut: "soft", easeBack: "cinematic" }),
-      y: (ms) => loopBeat(ms, { at: 960, out: 260, hold: 200, back: 460, amp: 2.0, easeOut: "soft", easeBack: "cinematic" }),
+      x: (ms) => loopBeat(ms, { at: 860, out: 240, hold: 180, back: 420, amp: -3.2, easeOut: "soft", easeBack: "cinematic" }),
+      y: (ms) => loopBeat(ms, { at: 860, out: 240, hold: 180, back: 420, amp: 2.0, easeOut: "soft", easeBack: "cinematic" }),
     });
 
-    // Reply lines: fade both out cleanly together during Left's turn, reset sweep hidden at opacity 0,
-    // then sweep left-to-right sequentially (line 1: 1960..2440 ms, line 2: 2240..2720 ms). Zero orphaned dot!
+    // Reply lines: clear completely by 440 ms (< F2=576 ms) so F2-F4 are cleanly blank,
+    // then sweep left-to-right sequentially (line 1: 1940..2360 ms, line 2: 2180..2680 ms) into F6 ma.
     const replyOpacity = flow([
       [0, 1],
-      [260, 1],
-      [620, 0],
-      [1920, 0],
-      [1980, 1],
+      [180, 1],
+      [440, 0],
+      [1900, 0],
+      [1940, 1],
       [DURATION, 1],
     ]);
     move(ctx, "reply-line-1", { opacity: replyOpacity });
@@ -377,7 +361,7 @@ export default {
 
     const makeReplyWrite = (startMs, endMs) => (u) => {
       const ms = u * DURATION;
-      if (ms <= 620) return 1;
+      if (ms <= 440) return 1;
       if (ms < startMs) return 0;
       if (ms >= endMs) return 1;
       return EASES.draw(clamp01((ms - startMs) / (endMs - startMs)));
@@ -390,7 +374,7 @@ export default {
       delay: 0,
       duration: DURATION,
       retractFirst: false,
-      ease: makeReplyWrite(1960, 2440),
+      ease: makeReplyWrite(1940, 2360),
     });
     ctx.sweepReveal("reply-line-2", {
       axis: "width",
@@ -399,7 +383,7 @@ export default {
       delay: 0,
       duration: DURATION,
       retractFirst: false,
-      ease: makeReplyWrite(2240, 2720),
+      ease: makeReplyWrite(2180, 2680),
     });
   },
 };
