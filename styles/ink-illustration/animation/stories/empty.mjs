@@ -18,9 +18,9 @@ export default {
   src: "artwork/empty-v2.svg",
   format: "compact",
   rung: 2,
-  rungWhy: "Rung 2 gives the empty pot a gentle hollow nudge before its leaning lid slides slightly flatter against the pot wall with continuous contact, releasing two staggered full-weight ink air curls during an open ma hold before easing softly back.",
-  means: "An open pot gives a gentle hollow nudge as its leaning lid slides slightly flatter along the pot wall, letting two staggered curls of cool air drift out through a calm pause before easing softly back.",
-  says: "A gentle hollow nudge on the pot lets the leaning lid slide slightly flatter against the pot wall while two full-weight ink air curls drift out during a calm open pause before returning softly.",
+  rungWhy: "Rung 2 gives the empty pot a warm grounded hollow tilt (-4.8 deg) as its leaning lid slides widely flatter against the pot wall (+92u, -14.5 deg) with continuous wall contact, releasing two bold fude-weight cool-air curls during an open ma hold before easing softly home.",
+  means: "An open pot gives a warm grounded hollow tilt as its leaning lid slides wider and flatter along the pot wall, letting two bold staggered curls of air rise out through a calm open pause before returning softly.",
+  says: "A warm hollow tilt on the pot slides the leaning lid wider and flatter against the pot wall while two bold fude-weight air curls rise out during a calm open pause and clear before returning softly.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -28,11 +28,11 @@ export default {
   reducedMotion: "The drawn pot, leaning lid, handles and marks stay still and clear.",
   beats: [
     { at: 0, label: "A still empty pot and its leaning lid" },
-    { at: 280, label: "Gentle hollow nudge rocks the empty pot lightly" },
-    { at: 880, label: "Leaning lid slides slightly flatter against the pot wall" },
-    { at: 1120, label: "Two staggered full-weight ink curls of air drift from the open mouth" },
-    { at: 1760, label: "Calm open ma hold while the air curls unfurl and fade" },
-    { at: 2860, label: "Lid slides monotonically back along the wall to rest" },
+    { at: 220, label: "Warm grounded hollow tilt rocks the empty pot (-4.8 deg)" },
+    { at: 780, label: "Leaning lid slides wider and flatter against the pot wall" },
+    { at: 1080, label: "Two bold full-weight ink curls of air rise from the open mouth" },
+    { at: 1700, label: "Calm open ma hold while the air curls unfurl and clear before F7" },
+    { at: 2820, label: "Lid slides monotonically back along the wall to rest" },
   ],
   rig: {
     basePivot: [575, 905],
@@ -47,77 +47,77 @@ export default {
   animate(stage, ctx) {
     restUncut(stage, ctx);
 
-    // Act I: Gentle hollow check/nudge on the pot (zero separation because lid follows lightly before sliding out).
+    // Act I: Warm grounded hollow tilt on the pot (-4.8 deg across F2-F3, coupled with lid so zero wall gap opens).
     move(ctx, "base", {
       rotate: flow([
         [0, 0],
-        [280, 0],
-        [680, -2.2],
-        [940, -1.2],
-        [1180, 0],
+        [220, 0],
+        [660, -4.8],
+        [1080, -4.2],
+        [1660, 0],
         [DURATION, 0],
       ]),
     });
 
-    // Act II-III: Grounded lid slides slightly flatter against WALL (x: +56, rotate: -8.8 deg) — continuous wall contact, zero floating gap.
+    // Act II-III: Grounded lid slides widely flatter against WALL (x: +92, rotate: -14.5 deg) — continuous wall contact, zero floating gap.
     const lidX = flow([
       [0, 0],
-      [780, 0],
-      [1760, 56],
-      [2860, 54],
-      [3380, 24],
-      [3980, 0],
+      [660, 0],
+      [1680, 92],
+      [2820, 90],
+      [3128, 62],
+      [3940, 0],
       [DURATION, 0],
     ]);
     const lidRot = flow([
       [0, 0],
-      [280, 0],
-      [680, -1.8],
-      [1760, -8.8],
-      [2860, -8.5],
-      [3380, -3.8],
-      [3980, 0],
+      [220, 0],
+      [660, -4.8],
+      [1680, -14.5],
+      [2820, -14.2],
+      [3128, -9.8],
+      [3940, 0],
       [DURATION, 0],
     ]);
     move(ctx, "lid", { x: lidX, rotate: lidRot });
 
     // Subtle <=4u outward echo breath on the upper-left marks when the first air curl peaks.
-    const echo = (ms) => loopBeat(ms, { at: 1460, out: 280, hold: 120, back: 380, amp: 1, easeOut: "soft", easeBack: "cinematic" });
+    const echo = (ms) => loopBeat(ms, { at: 1440, out: 280, hold: 120, back: 380, amp: 1, easeOut: "soft", easeBack: "cinematic" });
     move(ctx, "mark-long", { x: (ms) => -2.8 * echo(ms), y: (ms) => -2.8 * echo(ms) });
     move(ctx, "mark-low", { x: (ms) => -3.4 * echo(ms), y: (ms) => -1.4 * echo(ms) });
     move(ctx, "mark-high", { x: (ms) => -1.4 * echo(ms), y: (ms) => -3.4 * echo(ms) });
 
     if (!stage.layers) return;
-    // Two staggered, full fude-weight cool-air/breeze curls rising gracefully from inside the open pot mouth.
+    // Two bold, taller fude-weight cool-air/breeze curls rising gracefully from inside the open pot mouth and clearing cleanly before F7.
     const ribbonCurl = (x0, y0, cx, cy, radius, turns, dir = 1) =>
       Array.from({ length: 36 }, (_, i) => {
         const u = i / 35;
         if (u < 0.34) {
           const k = u / 0.34;
-          const bx = x0 + (cx - x0) * k + dir * 24 * Math.sin(Math.PI * k);
+          const bx = x0 + (cx - x0) * k + dir * 26 * Math.sin(Math.PI * k);
           const by = y0 + (cy + radius - y0) * k;
           return [bx, by];
         }
         const v = (u - 0.34) / 0.66;
         const turn = Math.PI * (0.5 - dir * turns * v);
-        const r = radius * (1 - 0.56 * v);
+        const r = radius * (1 - 0.54 * v);
         return [cx + r * Math.cos(turn), cy + r * Math.sin(turn)];
       });
 
     inkStroke(stage, ctx, {
-      points: ribbonCurl(535, 332, 484, 146, 84, 1.65, -1),
-      widths: [4, 16, 15, 11, 4],
-      at: 1120,
-      dur: 860,
-      hold: 520,
-      fadeDur: 480,
+      points: ribbonCurl(535, 330, 480, 134, 92, 1.7, -1),
+      widths: [4.5, 18, 17, 12, 4],
+      at: 1080,
+      dur: 800,
+      hold: 540,
+      fadeDur: 460,
     });
     inkStroke(stage, ctx, {
-      points: ribbonCurl(642, 340, 708, 168, 64, 1.55, 1),
-      widths: [3, 13, 12, 8, 3],
-      at: 1460,
-      dur: 760,
-      hold: 420,
+      points: ribbonCurl(642, 338, 712, 154, 72, 1.6, 1),
+      widths: [3.5, 15, 14, 10, 3.5],
+      at: 1400,
+      dur: 740,
+      hold: 460,
       fadeDur: 440,
     });
   },

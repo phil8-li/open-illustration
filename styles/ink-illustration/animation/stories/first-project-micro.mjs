@@ -107,41 +107,45 @@ function mountFrontCoverMask(stage) {
   return mover;
 }
 
-// Anticipation press, crisp lift up-right (clearing left ticks), peek beat, deep pocket tuck (+78u) with seated ma, monotonic return.
+// Single clean "draw-out reveal" arc (zero doubleBob seesaw): wide open + wrist gather -> bold smooth draw-out -> poised inspection ma -> curved monotonic return.
 const slide = flow([
   [0, 0],
-  [200, 0],
-  [440, 14],
-  [1120, -98],
-  [1460, -94],
-  [2240, 78],
-  [2720, 74],
-  [2856, 60],
-  [3620, 0],
+  [260, 0],
+  [1360, -118],
+  [2180, -116],
+  [2560, -112],
+  [2856, -84],
+  [3580, 0],
   [DURATION, 0],
 ]);
 const shift = flow([
   [0, 0],
-  [200, 0],
-  [440, -3],
-  [1120, 20],
-  [1460, 18],
-  [2240, -10],
-  [2720, -9],
-  [2856, -7.2],
-  [3620, 0],
+  [260, 0],
+  [1360, 26],
+  [2180, 25],
+  [2560, 24],
+  [2856, 20],
+  [3580, 0],
   [DURATION, 0],
 ]);
 const pageTilt = flow([
   [0, 0],
-  [200, 0],
-  [440, -1.2],
-  [1120, 7.5],
-  [1460, 7.0],
-  [2240, -3.5],
-  [2720, -3.2],
-  [2856, -2.5],
-  [3620, 0],
+  [260, 0],
+  [1360, 9.0],
+  [2180, 8.6],
+  [2560, 8.2],
+  [2856, 5.8],
+  [3580, 0],
+  [DURATION, 0],
+]);
+// Sympathetic grounded folder tilt (-2.5 deg around SPINE_PIVOT) as the drawn sheet drags lightly on the pocket lip.
+const folderGive = flow([
+  [0, 0],
+  [440, 0],
+  [1240, -2.5],
+  [2380, -2.2],
+  [2856, -1.2],
+  [3560, 0],
   [DURATION, 0],
 ]);
 
@@ -154,9 +158,9 @@ export default {
   src: "artwork/first-project-micro-v2.svg",
   format: "micro-spot",
   rung: 2,
-  rungWhy: "Rung 2 opens the folder front widely as an articulated wrist presses lightly, lifts the flexing page cleanly up-right, tucks it deep into the pocket for a seated ma hold, and lets the cover close cleanly to rest.",
-  means: "With a gentle anticipation press and natural wrist cock, a hand lifts the first page as the folder front hinges wide open, bows the paper lightly against the air as it slides deep into the pocket, holds seated in ma, and lets the cover close cleanly to rest.",
-  says: "After a light anticipation press, the hand cocks its wrist to lift the flexing page as the folder hinges wide open, tucks the sheet deep into the pocket for a calm seated pause, and closes cleanly to rest.",
+  rungWhy: "Rung 2 commits to one clean draw-out reveal arc: the folder hinges wide open (0.76) with a subtle sympathetic tilt as the articulated wrist draws the flexing page boldly up-right into a poised ma hold before returning smoothly to rest.",
+  means: "As the folder hinges wide open with a sympathetic tilt, a hand cocks its wrist and draws the flexing first page cleanly out in one committed arc, holds it poised for inspection, and returns smoothly along a calm bow to rest.",
+  says: "The folder hinges wide open with a light sympathetic tilt as the articulated wrist draws the flexing page cleanly up-right in one committed reveal arc, holds poised in ma, and settles smoothly home.",
   trigger: "hover+click",
   holds: false,
   loop: true,
@@ -164,15 +168,14 @@ export default {
   reducedMotion: "The drawn hand, page, labeled folder and three marks stay still and clear.",
   beats: [
     { at: 0, label: "Hand, first page, and folder resting on the table" },
-    { at: 200, label: "Light anticipation press before lifting" },
-    { at: 440, label: "Folder hinges wide open as the wrist cocks to lift the flexing page" },
-    { at: 1120, label: "Brief peek apex before filing" },
-    { at: 1460, label: "Confident tuck slides the flexing sheet deep into the pocket" },
-    { at: 2240, label: "Seated ma hold with the first page home inside" },
-    { at: 2720, label: "Cover closes and hand settles monotonically back to rest" },
+    { at: 260, label: "Folder hinges wide open as the wrist gathers to draw the sheet" },
+    { at: 760, label: "Bold draw-out lifts the flexing page up-right as the folder tilts sympathetically" },
+    { at: 1580, label: "Poised inspection ma hold with the page clearly drawn out" },
+    { at: 2560, label: "Smooth monotonic return along a calm bow into the closing folder" },
+    { at: 3580, label: "Everything settled quietly at rest" },
   ],
   rig: {
-    basePivot: [686, 588],
+    basePivot: SPINE_PIVOT,
     actors: [
       // Island #4: upper-left bold motion tick; inner(482,318) -> tip(442,248), outward (-0.50, -0.87)
       { name: "tick-upper", islands: [4], pivot: [480, 318], layer: "front" },
@@ -293,15 +296,14 @@ export default {
     restUncut(stage, ctx);
     const coverOccMover = mountFrontCoverMask(stage);
 
-    // Wide calm hinged open and close (strictly within 0.84..1.03 foreshortening, zero reversals).
+    // Wide calm hinged open (0.76, strictly within 0.84..1.03) + sympathetic folder tilt (-2.5 deg) locked 1:1 on SPINE_PIVOT.
     const opening = flow([
       [0, 0],
-      [260, 0],
-      [1140, 0.72],
-      [2240, 0.7],
-      [2720, 0.56],
-      [2856, 0.42],
-      [3620, 0],
+      [180, 0],
+      [880, 0.76],
+      [2520, 0.74],
+      [2856, 0.56],
+      [3560, 0],
       [DURATION, 0],
     ]);
     const coverPose = (ms) => {
@@ -309,11 +311,12 @@ export default {
       return hingeAffine({ hingeL: SPINE_PIVOT, hingeR: SPINE_LEFT, gripRest: COVER_LIP_REST }, [COVER_LIP_REST[0] - 88 * p, COVER_LIP_REST[1] + 24 * p]);
     };
     const cover = {
-      rotate: (ms) => coverPose(ms).rotate,
+      rotate: (ms) => coverPose(ms).rotate + folderGive(ms),
       skewX: (ms) => coverPose(ms).skewX,
       scaleX: (ms) => coverPose(ms).scaleX,
       scaleY: (ms) => coverPose(ms).scaleY,
     };
+    move(ctx, "base", { rotate: folderGive });
     move(ctx, "folder-front", cover);
     if (coverOccMover) move(ctx, coverOccMover, cover);
 
@@ -323,32 +326,31 @@ export default {
       rotate: pageTilt,
     });
 
-    // Combine visible free-sheet paper flex (followChain lag + bow) and forearm/wrist articulation into ONE bend() call.
+    // Combine strong free-sheet paper flex (40u + followChain lag) and articulated wrist cock into ONE bend() call.
     const [paperLag] = followChain(slide, { joints: 1, lag: 52, freq: 2.3, zeta: 0.74, duration: DURATION });
     const sheetFlex = flow([
       [0, 0],
-      [440, 6],
-      [960, -18],
-      [1460, -10],
-      [2040, 34],
-      [2640, 14],
+      [420, 8],
+      [1260, -40],
+      [2120, -28],
+      [2560, -18],
+      [3040, 14],
       [3520, 0],
       [DURATION, 0],
     ]);
     const wristFlex = flow([
       [0, 0],
-      [200, 0],
-      [440, 3.5],
-      [980, -10],
-      [1460, -8],
-      [2160, 9],
-      [2720, 8],
-      [3560, 0],
+      [180, 0],
+      [520, 5.5],
+      [1280, -12],
+      [2180, -7],
+      [2680, 5],
+      [3520, 0],
       [DURATION, 0],
     ]);
     bend(stage, ctx, "page-and-hand", [
       {
-        amount: (ms) => sheetFlex(ms) - paperLag(ms) * 0.42,
+        amount: (ms) => sheetFlex(ms) - paperLag(ms) * 0.45,
         shape: (x, y) => {
           const paperX = clamp01((875 - x) / 180);
           const paperY = clamp01((565 - y) / 160) * 0.5 + 0.5;
