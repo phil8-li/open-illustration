@@ -643,7 +643,7 @@ export default {
     const hipX = flow([[0, 0], [260, 0], [1080, -13], [1560, -13], [2280, 4], [2920, 4], [3440, -11], [3660, -11], [4720, 0], [DURATION, 0]]);
     const hipY = flow([[0, 0], [260, 0], [1080, 3], [1560, 3], [2280, 1], [2920, 1], [3440, 5], [3660, 5], [4720, 0], [DURATION, 0]]);
     const knee = flow([[0, 0], [260, 0], [1080, -6], [1560, -6], [2280, 0], [2920, 0], [3440, -7], [3660, -7], [4720, 0], [DURATION, 0]]);
-    const heel = flow([[0, 0], [340, 0], [1140, -6], [1560, -6], [2280, 0], [2980, 0], [3440, -5], [3660, -5], [4640, 0], [DURATION, 0]]);
+    const heel = flow([[0, 0], [340, 0], [1140, -6], [1560, -6], [2280, 5.5], [2980, 5.5], [3440, -5], [3660, -5], [4640, 0], [DURATION, 0]]);
     const lean = flow([[0, 0], [340, 0], [1160, -6], [1560, -6], [2300, 3], [2960, 3], [3460, -6], [3660, -6], [4740, 0], [DURATION, 0]]);
     const legs = (y) => Math.max(0, Math.min(1, (912 - y) / 306));
     const stance = [
@@ -663,19 +663,25 @@ export default {
     // -------------------------------------------------------------------------
     // The note: straight under the finger, then one corner lifts while nothing else moves, and it is pressed flat.
     // -------------------------------------------------------------------------
-    const straight = flow([[0, 0], [1120, 0], [1480, 5], [3680, 5], [4700, 0], [DURATION, 0]]);
+    const straight = flow([[0, 0], [1120, 0], [1480, 6], [3640, 6], [4280, 0], [DURATION, 0]]);
     const note = { rotate: straight };
     move(ctx, "sticky-note", note);
-    const curl = flow([[0, 0], [2420, 0], [2860, 27], [3240, 27], [3480, 0], [DURATION, 0]]);
-    const peel = [{ amount: curl, shape: (x, y) => { const w = smooth(1 - Math.hypot(x - NOTE_CORNER[0], y - NOTE_CORNER[1]) / 74); return [-0.45 * w, -0.95 * w]; } }];
+    const curl = flow([[0, 0], [2420, 0], [2860, 34], [3180, 34], [3380, 0], [DURATION, 0]]);
+    const press = flow([[0, 0], [3340, 0], [3440, 4.5], [3580, 2], [3660, 0], [DURATION, 0]]);
+    const peel = [
+      { amount: curl, shape: (x, y) => { const w = smooth(1 - Math.hypot(x - NOTE_CORNER[0], y - NOTE_CORNER[1]) / 74); return [-0.45 * w, -0.95 * w]; } },
+      { amount: press, shape: (x, y) => { const w = smooth(Math.hypot(x - NOTE_PIN[0], y - NOTE_PIN[1]) / 110); return [0.35 * w, 0.5 * w]; } },
+    ];
 
     // -------------------------------------------------------------------------
-    // The hand: up to the pin, down to rest in the air, and once to the corner. The elbow leads each reach.
+    // The hand: up to the pin, down to relax while reading, to the corner to press, and guiding the note back.
     // -------------------------------------------------------------------------
     const finger = {
-      x: flow([[0, 0], [380, 0], [740, 12], [1200, -30], [1560, -30], [2240, 78], [2980, 78], [3440, 2], [3640, 2], [4560, 0], [DURATION, 0]]),
-      y: flow([[0, 0], [380, 0], [740, -4], [1200, -13], [1560, -13], [2240, 82], [2980, 82], [3440, 66], [3640, 66], [4560, 0], [DURATION, 0]]),
+      x: flow([[0, 0], [380, 0], [740, 12], [1200, -30], [1560, -30], [2240, 78], [2980, 78], [3380, 0], [3640, 0], [4120, -18], [4680, 0], [DURATION, 0]]),
+      y: flow([[0, 0], [380, 0], [740, -4], [1200, -13], [1560, -13], [2240, 82], [2980, 82], [3380, 62], [3640, 62], [4120, 22], [4680, 0], [DURATION, 0]]),
     };
+    const ARM_WRIST = [746, 250];
+    const relax = flow([[0, 0], [1920, 0], [2340, -16], [2920, -16], [3220, 0], [DURATION, 0]]);
     const armAt = once((ms) => {
       const target = invXformPt([FINGERTIP[0] + finger.x(ms), FINGERTIP[1] + finger.y(ms)], SPINE, hipX(ms), hipY(ms), lean(ms));
       // The shoulder stays in its place: the lean and the elbow do the reaching.
@@ -689,6 +695,7 @@ export default {
     const arm = [
       ...carried(SHOULDER, { rotate: (ms) => armAt(ms).upper }, (x, y) => pastShoulder(x, y) * (1 - pastElbow(x, y))),
       ...carried(ELBOW, { x: (ms) => armAt(ms).ex, y: (ms) => armAt(ms).ey, rotate: (ms) => armAt(ms).lower }, (x, y) => pastShoulder(x, y) * pastElbow(x, y)),
+      ...carried(ARM_WRIST, { rotate: relax }, (x, y) => smooth((750 - x) / 40) * pastElbow(x, y)),
     ];
 
     // -------------------------------------------------------------------------

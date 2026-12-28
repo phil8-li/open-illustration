@@ -599,8 +599,8 @@ export default {
     // -------------------------------------------------------------------------
     // The lean: a little from the hips, and more from the upper back.
     // -------------------------------------------------------------------------
-    const lean = flow([[0, 0], [620, 0], [1400, -2], [2660, -2], [3340, -8], [3780, -8], [4860, 0], [DURATION, 0]]);
-    const round = flow([[0, 0], [560, 0], [1340, -3], [2600, -3], [3300, -11], [3740, -11], [4820, 0], [DURATION, 0]]);
+    const lean = flow([[0, 0], [380, 0], [1260, -2], [2620, -2], [3320, -8], [3760, -8], [4860, 0], [DURATION, 0]]);
+    const round = flow([[0, 0], [340, 0], [1200, -3], [2560, -3], [3280, -11], [3740, -11], [4820, 0], [DURATION, 0]]);
     const seat = { rotate: lean };
     const curl = { rotate: round };
     const ribs = (_x, y) => smooth((500 - y) / 115);
@@ -609,7 +609,7 @@ export default {
     // -------------------------------------------------------------------------
     // The cover: one slow turn around the spine, and the same way home.
     // -------------------------------------------------------------------------
-    const open = flow([[0, 0], [760, 0], [1700, -1], [3720, -1], [4880, 0], [DURATION, 0]]);
+    const open = flow([[0, 0], [420, 0], [1480, -1], [3720, -1], [4880, 0], [DURATION, 0]]);
     const coverAt = once((ms) => hinge(7.5 * open(ms), 1 + 0.13 * open(ms)));
     const parts = (solve) => {
       const at = once((ms) => decompose2x2(solve(ms)));
@@ -619,26 +619,26 @@ export default {
     move(ctx, "binder-cover", cover);
 
     // The ribbon turns on the edge of the cover to keep hanging down, and its end arrives a little later.
-    const ribbon = { rotate: (ms) => -3 * open(ms) };
+    const ribbon = { rotate: (ms) => -7.5 * open(ms) };
     move(ctx, "ribbon-bookmark", ribbon);
-    const [silk] = followChain((ms) => 9 * open(ms), { joints: 1, lag: 60, freq: 1.6, zeta: 0.75, duration: DURATION });
+    const [silk] = followChain((ms) => 32 * open(ms), { joints: 1, lag: 60, freq: 1.6, zeta: 0.72, duration: DURATION });
     const silkEnd = carried(RIBBON_PIVOT, { rotate: silk }, (_x, y) => smooth((y - 366) / 70));
 
     // -------------------------------------------------------------------------
-    // The page: the air of the cover lifts it, and the hand on it brings it down again.
+    // The page: the air of the cover lifts it with an S-curve wave and soft air-cushion settle.
     // -------------------------------------------------------------------------
-    const lift = flow([[0, 0], [1200, 0], [1880, 40], [2020, 40], [2660, 0], [DURATION, 0]]);
-    /** 25 points from the fold to the free edge, `v` of the way from the back to the front. The free edge is a little late. */
+    const lift = flow([[0, 0], [1160, 0], [1840, 48], [2000, 48], [2560, 0.8], [2700, 5], [2880, 0], [DURATION, 0]]);
+    /** 25 points from the fold to the free edge, `v` of the way from the back to the front. The front corner trails the back. */
     const leaf = (ms, v) => {
       const mix = (a, b) => [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v];
       const [fx, fy] = mix(...SHEET_FLAT);
       let [x, y] = mix(...SHEET_FOLD);
-      const late = lift(ms - 90) - lift(ms);
+      const late = lift(ms - 110 - 55 * v) - lift(ms);
       const row = [];
       for (let k = 0; k <= 24; k++) {
         const u = k / 24;
         row.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
-        const turn = (lift(ms) * (0.55 + 0.45 * u) + late * u * u) * DEG;
+        const turn = (lift(ms) * (0.48 + 0.52 * u) + late * u * u + Math.sin(Math.PI * u) * 0.45 * late) * DEG;
         x += (fx * Math.cos(turn) + SHEET_UP[0] * Math.sin(turn)) / 24;
         y += (fy * Math.cos(turn) + SHEET_UP[1] * Math.sin(turn)) / 24;
       }
@@ -680,7 +680,11 @@ export default {
         ...carried(tip, { x: (ms) => at(ms).hx, y: (ms) => at(ms).hy, rotate: (ms) => -lean(ms) }, (x, y) => pastElbow(x, y) * inHand(x, y)),
       ];
     };
-    const gripAt = (ms) => apply2x2(coverAt(ms), COVER_GRIP, SPINE_A);
+    const gripAt = (ms) => {
+      const ease = 0.045 * smooth((-lean(ms) - 2) / 6);
+      const pt = [COVER_GRIP[0] + (SPINE_B[0] - COVER_GRIP[0]) * ease, COVER_GRIP[1] + (SPINE_B[1] - COVER_GRIP[1]) * ease];
+      return apply2x2(coverAt(ms), pt, SPINE_A);
+    };
     const flat = leaf(0, 0.2)[18];
     const guide = once((ms) => leaf(ms, 0.2)[18]);
     const palm = {
@@ -693,7 +697,7 @@ export default {
     // -------------------------------------------------------------------------
     // The look: the cover, the page, the checklist. The eyes go first, the head follows, and the hand comes last.
     // -------------------------------------------------------------------------
-    const look = flow([[0, 0], [260, 0], [700, 4], [1320, 4], [1860, -3], [2720, -3], [3240, 2], [3820, 2], [4900, 0], [DURATION, 0]]);
+    const look = flow([[0, 0], [200, 0], [660, 5], [1300, 3], [1960, -2], [2680, -3], [3260, 4], [3780, 4], [4840, 0], [DURATION, 0]]);
     const neck = once((ms) => rotatePt(NECK, THORAX, round(ms)));
     move(ctx, "person-head", { x: (ms) => neck(ms)[0] - NECK[0], y: (ms) => neck(ms)[1] - NECK[1], rotate: (ms) => round(ms) + look(ms) });
     const [hair] = followChain((ms) => look(ms) + round(ms) + lean(ms), { joints: 1, lag: 40, freq: 2.2, zeta: 0.75, duration: DURATION });
@@ -732,13 +736,13 @@ export default {
     let shown = false;
     ctx.tween({
       onUpdate(_u, ms) {
-        const up = lift(ms) > 0.3;
+        const up = lift(ms) > 0.1 || lift(ms - 110) > 0.1 || lift(ms - 165) > 0.1;
         if (!up && !shown) return;
         shown = up;
         const edge = up ? [...across(ms, 0, 0, 1, 2), ...across(ms, 1, 0, 1, 2).reverse()] : SHEET_OCCLUDER;
         for (const polygon of shadows) polygon.setAttribute("points", edge.join(" "));
-        sheet[0].setAttribute("d", up ? `M${edge.join("L")}Z` : "");
-        sheet[1].setAttribute("d", up ? [0.24, 0.4, 0.56, 0.72].map((v, i) => `M${across(ms, v, i ? 0.17 : 0.25, i ? 0.84 : 0.7, 2).join("L")}`).join("") : "");
+        sheet[0]?.setAttribute("d", up ? `M${edge.join("L")}Z` : "");
+        sheet[1]?.setAttribute("d", up ? [0.24, 0.4, 0.56, 0.72].map((v, i) => `M${across(ms, v, i ? 0.17 : 0.25, i ? 0.84 : 0.7, 2).join("L")}`).join("") : "");
       },
     });
   },
