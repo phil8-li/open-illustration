@@ -212,8 +212,12 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .hero-status { min-height: 1.5em; color: var(--on-stage-3); font: 400 var(--text-meta) / 1.5 var(--font-mono); }
 .hero-scene[data-title="bottom"] { grid-template: "stage" minmax(300px, 1fr) "copy" auto "act" auto / minmax(0, 1fr); }
 .hero-scene[data-title="bottom"] .hero-act { margin-top: 18px; }
+/* Scene shadows stay behind the text and buttons next to them. */
+.hero-act, .footer-close { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  /* Keyboard focus jumps, so smooth scrolling never leaves the focused control off screen. */
+  html:has(:focus-visible) { scroll-behavior: auto; }
   .motion-ready .hero { position: sticky; top: var(--hero-top, 0px); }
 }
 
@@ -272,6 +276,7 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .demo-preview { display: grid; min-height: clamp(360px, 44vw, 600px); padding: clamp(24px, 5vw, 64px); align-items: center; }
 .demo-preview > * { min-width: 0; }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 16px; color: var(--ink-3); }
+.demo-bar .link { color: var(--ink); }
 
 /* ---------- Quickstart ---------- */
 .steps { border-top: 1px solid var(--rule-strong); }
@@ -324,6 +329,7 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 .doc h3 { font-size: 1.25rem; font-weight: 400; line-height: 1.3; }
 .doc p, .doc li { max-width: 46rem; color: var(--ink-2); }
 .doc li + li { margin-top: 8px; }
+.doc :is(p, li) { overflow-wrap: anywhere; }
 .table { overflow-x: auto; }
 .table table { width: 100%; min-width: 640px; border-collapse: collapse; line-height: 1.5; }
 .table :is(th, td) { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--rule-strong); text-align: start; vertical-align: top; }
@@ -377,6 +383,10 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
   .utility ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* Fragment Mono joins two hyphens into one dash, which breaks flags and token names.
+   This stays below every rule that uses the font shorthand, because the shorthand resets it. */
+:is(code, kbd, pre, .code pre, .meta, .hero-status, .code-bar) { font-variant-ligatures: none; }
+
 /* ---------- Preferences ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -403,9 +413,6 @@ code, kbd { font-family: var(--font-mono); font-size: 0.9em; }
 
 
 /* ==================== Scene ==================== */
-
-/* With the keyboard, the page jumps to the focused control. A smooth scroll falls behind the Tab key on a long page. */
-html:has(:focus-visible) { scroll-behavior: auto; }
 
 /* ---------- Drawings: one viewBox for the ink and the disc behind it ---------- */
 .art { position: absolute; top: 50%; left: 50%; width: 100%; aspect-ratio: 4 / 3; transform: translate(-50%, -50%); }
@@ -481,7 +488,6 @@ html:has(:focus-visible) { scroll-behavior: auto; }
 .demo-preview[data-ground="paper"] .ground button { color: var(--ink-2); }
 .demo-preview[data-ground="paper"] .ground button[aria-pressed="true"] { background: var(--rule); color: var(--ink); }
 .demo-preview[data-ground="paper"] :focus-visible { outline-color: var(--focus); }
-#demo-copy { color: var(--ink); }
 .scene-list { margin-top: 32px; }
 .scene-list table + table { margin-top: 32px; }
 .scene-list th:first-child { width: 4rem; }
@@ -507,10 +513,8 @@ html:has(:focus-visible) { scroll-behavior: auto; }
 
 /* ---------- Text page ---------- */
 .table caption { padding-bottom: 12px; color: var(--ink-3); font-size: var(--text-meta); text-align: start; }
-.table[data-wide] table { min-width: 1160px; }
-@media (min-width: 1320px) { .table[data-wide] { width: 1160px; margin-left: -100px; } }
-.doc .poster-title { max-width: 30ch; }
-.doc p { overflow-wrap: anywhere; }
+/* Wide enough to cut a column at the edge, so that the table looks like it scrolls. */
+.table[data-wide] table { min-width: 1240px; }
 .doc .lead { color: var(--ink-2); font-size: var(--text-lead); }
 .doc-links { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .doc .note { color: var(--ink-3); font-size: var(--text-meta); }

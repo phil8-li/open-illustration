@@ -914,7 +914,7 @@ ${safeJson}
 
 <main id="main" tabindex="-1">
   <article class="wrap doc">
-    <h1 class="poster-title">Compare Open Illustration with peer SVG and animation tools</h1>
+    <h1 class="section-title">Compare Open Illustration with peer SVG and animation tools</h1>
     <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.handle)}) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
     <p class="note">Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time>. MIT License, ${entity.counts.runtimeDependencies} runtime dependencies.</p>
     <div class="doc-links">
