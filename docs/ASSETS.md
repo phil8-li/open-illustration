@@ -64,9 +64,9 @@ node scripts/build-variants.mjs --check
 - **Atomic replace**: write mode stages into `variants.next-<pid>/`, moves `variants/` to `variants.old-<pid>/`, promotes `variants.next-<pid>/` into place, removes `variants.old-<pid>/`, and calls `recordAssets`. Stale temporary directories from dead processes are cleaned up (and recovered if `variants/` is absent) at startup.
 - **Drift classification in `--check`**: each drift line starts with `encoder-bytes` (bytes differ, pixels match) or `pixels` (pixels, dimensions, or file presence differ), followed by a remediation line.
 
-## Tracing masters
+## Tracing and compiling masters
 
-Trace all 30 PNG masters from `catalog.json` or verify that committed SVGs match fresh Potrace traces without writing:
+The 30 original masters (A01–A30) are traced from PNGs with Potrace. The 5 compiled scenes (A31–A35) are generated directly from geometry in `styles/ink-illustration/scenes/*.mjs` via `npm run scenes:build` (never rasterized and traced); do not overwrite them with `vectorize-ink.mjs`. Trace or verify a PNG master with explicit paths:
 
 ```sh
 node scripts/vectorize-ink.mjs --all
@@ -77,5 +77,5 @@ node scripts/vectorize-ink.mjs input.png output.svg
 ## Line endings and limits
 
 - `.gitattributes` enforces LF line endings for all text assets (`* text=auto eol=lf`) and marks `.png`, `.webp`, `.woff2`, and `.jpg` as binary so Windows checkouts preserve exact SHA-256 digests.
-- `pako` is pinned to `2.1.0`. Upgrading `pako` can change compressed PNG bytes while leaving decoded pixels unchanged; compare decoded RGBA across all 170 PNG files before bumping the pin.
+- `pako` is pinned to `2.1.0`. Upgrading `pako` can change compressed PNG bytes while leaving decoded pixels unchanged; compare decoded RGBA across all PNG variants (and compiled PNG masters) before bumping the pin.
 - WebP variants use lossless `VP8L` at effort `6` via `sharp`. A full rebuild runs in memory and takes roughly 200 to 250 CPU seconds on a development machine; use `node scripts/assets.mjs verify` for routine verification (a few CPU seconds).

@@ -1,7 +1,7 @@
 {
   "name": "@phil8-li/open-illustration",
   "version": "0.2.0",
-  "description": "Open-source library of 30 editable, animated SVG illustrations: transparent fude-ink scenes in three optical sizes, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
+  "description": "Open-source library of 35 editable, animated SVG illustrations: transparent fude-ink scenes in three optical sizes, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
   "homepage": "https://phil8-li.github.io/open-illustration/",
   "keywords": [
     "open-illustration",
@@ -26,6 +26,10 @@
     "styles",
     "skills",
     "dist"
+  ],
+  "sideEffects": [
+    "./animation/**",
+    "./styles/**"
   ],
   "exports": {
     "./animation": "./animation/index.mjs",
@@ -66,6 +70,9 @@
     "test:stress": "node scripts/verify-browser-cdp.mjs --only stress200,fallback,email,readme",
     "test:soak": "node scripts/verify-browser-cdp.mjs --only soak",
     "trace": "node scripts/vectorize-ink.mjs",
+    "scenes:build": "node scripts/scene-compiler/cli.mjs build",
+    "scenes:pack": "node scripts/scene-compiler/cli.mjs pack",
+    "scenes:dev": "node scripts/scene-compiler/cli.mjs dev",
     "variants": "node scripts/build-variants.mjs",
     "variants:check": "node scripts/build-variants.mjs --check",
     "assets:verify": "node scripts/assets.mjs verify",
@@ -73,15 +80,16 @@
     "guide": "node scripts/build-guide.mjs",
     "guide:check": "node scripts/build-guide.mjs --check",
     "check:static": "node check.mjs --only static",
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc"
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc --removeComments --declaration false && tsc --emitDeclarationOnly"
   },
   "devDependencies": {
+    "@types/react": "19.2.17",
+    "lottie-web": "5.13.0",
     "pako": "2.1.0",
     "potrace": "2.1.8",
+    "react": "19.2.4",
     "sharp": "0.35.5",
-    "typescript": "5.9.3",
-    "@types/react": "19.2.17",
-    "react": "19.2.4"
+    "typescript": "5.9.3"
   },
   "peerDependencies": {
     "react": ">=18"

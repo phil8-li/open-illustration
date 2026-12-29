@@ -16,7 +16,7 @@ Read before you write a story:
 - [Cinematic evaluation framework](references/cinematic-eval-framework.md): 5D blind vision rubric, 9-frame capture protocol, kinematic telemetry
 - [GOLD Ink Grammar](../../styles/ink-illustration/references/gold-ink-grammar.md): the drawing that motion must not damage
 
-Source: [cinema.mjs](../../animation/engine/cinema.mjs), [cinema-fx.mjs](../../animation/engine/cinema-fx.mjs), [physics.mjs](../../animation/engine/physics.mjs), [svg-rig.mjs](../../animation/engine/svg-rig.mjs), [player.mjs](../../animation/engine/player.mjs).
+Source: [cinema.mjs](../../animation/engine/cinema.mjs), [cinema-fx.mjs](../../animation/engine/cinema-fx.mjs), [motion-player.mjs](../../animation/engine/motion-player.mjs), [physics.mjs](../../animation/engine/physics.mjs), [svg-rig.mjs](../../animation/engine/svg-rig.mjs), [player.mjs](../../animation/engine/player.mjs).
 
 ---
 

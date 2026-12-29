@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phil8-li.github.io/open-illustration/animation/motion.schema.json",
+  "title": "Open Illustration Motion Scene v1",
+  "description": "Canonical layered vector motion description. Parts are ordered back to front; for each part, erase everything below with transformed `hide` (destination-out), then paint transformed `ink`. At 0 and durationMs every target displays the master still path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "name", "format", "width", "height", "durationMs", "loop", "parts"],
+  "properties": {
+    "version": { "const": 1 },
+    "name": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "format": { "type": "string", "enum": ["micro-spot", "compact", "canvas"] },
+    "width": { "type": "number", "exclusiveMinimum": 0 },
+    "height": { "type": "number", "exclusiveMinimum": 0 },
+    "durationMs": { "type": "integer", "minimum": 1 },
+    "loop": { "type": "boolean" },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/part" }
+    }
+  },
+  "$defs": {
+    "point": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "keyframe": {
+      "oneOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "number" }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "number" },
+            { "$ref": "#/$defs/unit" },
+            { "$ref": "#/$defs/unit" },
+            { "$ref": "#/$defs/unit" },
+            { "$ref": "#/$defs/unit" }
+          ],
+          "minItems": 6,
+          "maxItems": 6,
+          "description": "Cubic Bezier [x1, y1, x2, y2] in 0..1 for the segment arriving at this keyframe."
+        }
+      ]
+    },
+    "track": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/keyframe" }
+    },
+    "bendShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ink"],
+      "properties": {
+        "ink": { "type": "string" },
+        "hide": { "type": ["string", "null"] }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "pivot", "ink", "tracks"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9_:-]+$" },
+        "parent": { "type": ["string", "null"] },
+        "pivot": { "$ref": "#/$defs/point" },
+        "ink": { "type": "string" },
+        "hide": { "type": ["string", "null"] },
+        "draw": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["d", "width"],
+          "properties": {
+            "d": { "type": "string", "minLength": 1 },
+            "width": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "bend": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/bendShape" }
+        },
+        "tracks": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "x": { "$ref": "#/$defs/track" },
+            "y": { "$ref": "#/$defs/track" },
+            "rotate": { "$ref": "#/$defs/track" },
+            "opacity": { "$ref": "#/$defs/track" },
+            "drawOn": { "$ref": "#/$defs/track" },
+            "bend": { "$ref": "#/$defs/track" }
+          }
+        }
+      }
+    }
+  }
+}

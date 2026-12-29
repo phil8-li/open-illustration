@@ -15,9 +15,12 @@ To *use* the package in an app, read `README.md` and `setup.md`, not this file.
 | `src/html.ts`, `src/email.ts`, `src/ink.tsx` | The three renderers | Yes |
 | `src/ink-guide-data.ts` | Made from `styles/ink-illustration/guide.json` | No: `npm run guide` |
 | `dist/` | Made from `src/` | No: `npm run build` |
-| `animation/engine/`, `animation/lazy.mjs` | The player | Yes |
+| `animation/engine/`, `animation/lazy.mjs` | The player (including on-demand `motion-player.mjs` for `motion.json` v1) | Yes |
+| `animation/motion.schema.json` | JSON Schema Draft 2020-12 for `motion.json` v1 | Yes |
 | `animation/index.mjs`, `animation/manifest.json`, `styles/ink-illustration/animation/index.mjs` | Made from the stories | No: `node scripts/build-animation-manifests.mjs` |
-| `styles/ink-illustration/artwork/` | Masters | **Never** |
+| `styles/ink-illustration/scenes/*.mjs` | Declarative scene programs for the compiler (no imports) | Yes, then `npm run scenes:build` |
+| `styles/ink-illustration/{motion,offline,lottie}/` | Generated `motion.json`, offline SVG ESM, and Lottie JSON | No: `npm run scenes:build` |
+| `styles/ink-illustration/artwork/` | Masters (30 traced; 5 compiled from `scenes/`) | **Never** edit the 30 released masters |
 | `styles/ink-illustration/variants/` | Made from the masters | No: `npm run variants` |
 | `styles/integrity.json` | Digest of every file in `styles/` | No: `npm run assets:record` |
 | `tools/entity.json` | Facts and texts of the website | Yes, then `node tools/aeo-gen.mjs` |
@@ -44,6 +47,7 @@ The reasons are in `docs/ARCHITECTURE.md`.
 | After an edit in `src/` | `npm run build && npm run test:smoke` |
 | After an edit in the player | `node --test test/stage.test.mjs test/lifecycle.test.mjs test/reuse.test.mjs test/state.test.mjs`, then `node scripts/verify-browser-cdp.mjs --only stage,stateTransitions,soak` |
 | After an edit in `styles/` | `npm run assets:record && npm run assets:verify` |
+| After an edit in `styles/ink-illustration/scenes/` | `npm run scenes:build <name> && npm run build && npm run variants && npm run assets:record && npm run assets:verify` |
 | After an edit in the README, `docs/` or `tools/entity.json` | `node tools/aeo-gen.mjs && node tools/aeo-audit.mjs && npm run check:static && node --test test/types.test.mjs test/pin.test.mjs` |
 | Before a commit | The list in `CONTRIBUTING.md` |
 

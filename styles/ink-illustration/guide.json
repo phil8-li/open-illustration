@@ -360,6 +360,66 @@
       "recommendedSizes": ["micro-spot"],
       "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
       "motion": { "story": "ink/offline-micro", "durationMs": 3600, "holds": false, "fallback": "static" }
+    },
+    "search": {
+      "intent": ["search"],
+      "emotion": "focused",
+      "contexts": ["empty", "inline"],
+      "avoid": ["error", "loading", "success"],
+      "keywords": ["search", "find", "look", "flashlight", "light", "discover", "query"],
+      "alt": "A hand shines a flashlight on a small pile of notes",
+      "density": "low",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/search", "durationMs": 5200, "holds": false, "fallback": "static" }
+    },
+    "missing-page": {
+      "intent": ["recover"],
+      "emotion": "calm",
+      "contexts": ["error", "recovery", "inline"],
+      "avoid": ["empty", "loading", "success"],
+      "keywords": ["missing", "page", "broken", "gone", "puzzle", "piece", "404", "lost"],
+      "alt": "A hand holding a tilted document page with a jigsaw piece missing from its corner",
+      "density": "low",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/missing-page", "durationMs": 4600, "holds": false, "fallback": "static" }
+    },
+    "all-done": {
+      "intent": ["finish"],
+      "emotion": "proud",
+      "contexts": ["success", "empty", "inline"],
+      "avoid": ["error", "loading"],
+      "keywords": ["all", "done", "complete", "checklist", "tasks", "finished", "tick"],
+      "alt": "A tilted clipboard with three ticked boxes, celebratory accent ticks, and a pencil at rest",
+      "density": "low",
+      "recommendedSizes": ["inline", "compact", "spot", "hero"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/all-done", "durationMs": 5200, "holds": false, "fallback": "static" }
+    },
+    "add-link-micro": {
+      "intent": ["connect"],
+      "emotion": "focused",
+      "contexts": ["micro", "empty"],
+      "avoid": ["error", "loading"],
+      "keywords": ["add", "link", "connect", "attach", "chain", "url", "micro"],
+      "alt": "Two sheets of paper joined by two weaving links",
+      "density": "low",
+      "recommendedSizes": ["micro-spot"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/add-link-micro", "durationMs": 3300, "holds": false, "fallback": "static" }
+    },
+    "invite-micro": {
+      "intent": ["invite"],
+      "emotion": "warm",
+      "contexts": ["micro", "onboarding"],
+      "avoid": ["error", "loading"],
+      "keywords": ["invite", "invitation", "envelope", "card", "seal", "join", "guest", "micro"],
+      "alt": "A card with two eyes peeking out of a wax-sealed invitation envelope",
+      "density": "low",
+      "recommendedSizes": ["micro-spot"],
+      "colors": { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" },
+      "motion": { "story": "ink/invite-micro", "durationMs": 3300, "holds": false, "fallback": "static" }
     }
   }
 }

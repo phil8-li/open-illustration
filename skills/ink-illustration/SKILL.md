@@ -29,9 +29,9 @@ Start with the product surface and the person's situation. Name the verb, the ne
 
 - **One unmistakable action** that reads without its caption.
 - **No branding:** no Command symbol (`⌘`), wordmarks, badges, letters or readable text. Uneven strokes may stand for lines of prose if they stay subordinate.
-- **Reuse first.** Commission a new scene only when the story differs. Routine status, inline errors, search and verification codes need text or glyphs, not illustration.
+- **Reuse first.** Commission a new scene only when the story differs. Routine status, inline errors, search fields, zero-match search results, menus, table rows, dialogs, settings, and verification codes need text or glyphs, not illustration (an unused, empty search *page* before any query is entered is allowed). See [MICRO-SPOTS.md](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md).
 
-All 30 masters are `1448 × 1086` (4:3). They belong to three composition families with six app size tokens (`src/ink-core.ts`):
+All 35 masters are `1448 × 1086` (4:3). They belong to three composition families with six app size tokens (`src/ink-core.ts`):
 
 | Family | App size tokens (max px) | Primary review size | Construction |
 | --- | --- | --- | --- |
@@ -96,7 +96,11 @@ Make about four candidates. Describe each one **before** you read its title, the
 
 ---
 
-## 6. Trace, register, and deliver
+## 6. Compile (or trace), register, and deliver
+
+For **new** scenes, write a short zero-import program in `styles/ink-illustration/scenes/<name>.mjs` (using the 20 built-in parts or `use: "custom"`), preview live with `npm run scenes:dev <name>`, and run `npm run scenes:build <name>`. The compiler checks geometry, motion, and style, writes the SVG/PNG masters, `motion.json`, offline SVG module, Lottie JSON, story, and topology, and registers `catalog.json`, `provenance.json`, `src/ink-core.ts`, and `guide.json` automatically — see [CONTRIBUTING.md](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) for the full part table and commands.
+
+For **legacy traced redraws** (A01–A30):
 
 1. Save the accepted PNG master under a new version beside its SVG in `styles/ink-illustration/artwork/`. Never overwrite a published master.
 2. Run `npm ci`, then trace with explicit paths (not `--all`): `npm run trace -- <master.png> <drawing.svg>`. Compare the trace with the PNG.

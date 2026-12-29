@@ -30,7 +30,7 @@ The system takes structure, not surface, from Sutter Health Scout (expressive dr
 | [Evaluation and changelog](references/evolution-and-evaluation.md) | You run a blind test, score a batch, or change this skill. |
 | [Cinematic evaluation framework](../ink-illustration-animation/references/cinematic-eval-framework.md) | You run 9-frame blind vision scoring or kinematic telemetry on animated scenes. |
 
-Contracts and quickstarts: [style guide](../../styles/ink-illustration/README.md), [engine contract](../../animation/engine/README.md), [ink-illustration](../ink-illustration/SKILL.md), [ink-illustration-animation](../ink-illustration-animation/SKILL.md).
+Contracts and quickstarts: [style guide](../../styles/ink-illustration/README.md), [engine contract](../../animation/engine/README.md), [ink-illustration](../ink-illustration/SKILL.md), [ink-illustration-animation](../ink-illustration-animation/SKILL.md), and the [scene compiler guide](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) / [micro-spot placement rules](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md).
 
 ---
 

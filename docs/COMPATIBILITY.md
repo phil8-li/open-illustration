@@ -28,6 +28,8 @@ Tested means that a person or a script ran it on the code of commit `89128d7`, o
 | Mail clients (Outlook, Apple Mail, Gmail) | **Not tested**. Mail was drawn in headless Chromium without JavaScript | Not used |
 | Paper | **Not tested**. PDF files were made and opened on macOS | Not used |
 | No JavaScript | Tested in Chromium | Nothing plays |
+| `lottie-web` 5.13.0 (`svg` and `canvas` renderers) | — | Tested on all 5 compiled scenes (`search`, `missing-page`, `all-done`, `add-link-micro`, `invite-micro`) plus synthetic parity fixtures in Chrome 159 headless (`<= 1.49%` ink error); other Lottie runtimes **not tested** |
+| Swift (iOS 16+ / macOS 13+) | **Not built or tested** | Spec only in [SWIFT.md](SWIFT.md) |
 
 The code needs ES modules, the Web Animations API, CSS `mask-image` and `aspect-ratio`.
 
@@ -37,7 +39,7 @@ Whether every browser refetches a failed external `<use href>` file after a Reac
 
 - **Icons.** The drawings are too detailed for 16 to 24 px. Use [Open Icon Library](https://phil8-li.github.io/open-icon-library/) there.
 - **Hosting.** There is no CDN. You copy the files and serve them over HTTP or HTTPS.
-- **Design files.** There are no Figma, Sketch, Lottie or Rive sources. The SVG is the source.
+- **Design files.** There are no Figma, Sketch or Rive sources. The SVG (or declarative `scenes/*.mjs` program for compiled scenes) is the source. Compiled scenes ship Lottie JSON exports under `styles/ink-illustration/lottie/`.
 
 ## Themes
 

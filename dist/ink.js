@@ -4,7 +4,6 @@ import { Component, createRef } from "react";
 import { illustrationAsset, illustrationWidths, microSpotIllustrations, oneOf, selectIllustrationVariant, } from "./ink-core.js";
 import { formatOf, maskImages, pictureSources } from "./html.js";
 export { illustrationNames, illustrationCatalog, illustrationAsset, illustrationSizeFor, microSpotIllustrations } from "./ink-core.js";
-/** Shared by loaded art and account-data placeholders. Artwork never shifts the host. */
 function frameStyle(size, maxWidth = illustrationWidths[size]) {
     return { display: "block", width: "100%", minWidth: 0, maxWidth, height: "auto", aspectRatio: "4 / 3", flexShrink: 0 };
 }
@@ -18,10 +17,8 @@ function renderErrorFrame(variant, label, fallback) {
 function renderSvgElement(variant, label, onError) {
     const { name, size: resolvedSize } = variant;
     const asset = illustrationAsset(name);
-    // The colour is on the <svg> itself, where browsers do not force it by default.
     return _jsx("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: `0 0 ${asset.width} ${asset.height}`, width: "100%", height: "100%", display: "block", style: { ...frameStyle(resolvedSize, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)", forcedColorAdjust: "auto" }, "data-illustration-frame": resolvedSize, "data-illustration": name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, focusable: "false", onErrorCapture: onError, children: _jsx("use", { href: `${variant.src}#ink`, onError: onError }) });
 }
-/** The frame holds the colour and the inner span paints with it: forced colours reach a mask only from a parent. */
 function renderMaskElement(variant, label, props, retry) {
     const { mask, imageSet } = maskImages(props);
     return _jsx("span", { style: { ...frameStyle(variant.size, variant.displayWidth), color: variant.tone === "light-ink" ? "#f4ecde" : "var(--foreground)" }, "data-illustration-frame": variant.size, "data-illustration": variant.name, "aria-hidden": label ? undefined : true, "aria-label": label, role: label ? "img" : undefined, children: _jsx("span", { style: {
@@ -29,7 +26,6 @@ function renderMaskElement(variant, label, props, retry) {
                 WebkitPrintColorAdjust: "exact", printColorAdjust: "exact", WebkitMask: mask, mask, ...(imageSet ? { maskImage: imageSet } : undefined),
             } }, (imageSet || mask) + retry) });
 }
-/** Raster frames manage img error state. A different source remounts this component. */
 class RasterIllustration extends Component {
     state = { failed: false };
     handledError = false;
@@ -42,7 +38,6 @@ class RasterIllustration extends Component {
     };
     image = this.props.retryKey === undefined ? null : createRef();
     componentDidMount() {
-        // An SSR image may have failed before hydration attached its error handler.
         const img = this.image?.current;
         if (img && img.complete && img.naturalWidth === 0)
             this.handleError();
@@ -64,11 +59,6 @@ class RasterIllustration extends Component {
         return _jsxs("picture", { style: frame.style, children: [pictureSources(this.props).map(source => _jsx("source", { ...source }, `${source.media}-${source.type}`)), image] });
     }
 }
-/**
- * Stateful SVG wrapper for `fallback`, `onError` or `retryKey`.
- * Note: browser `<use>` error events vary across engines; prefer `delivery="picture"`
- * or `"img"` when deterministic load-error fallback is required in every browser.
- */
 class SvgIllustration extends Component {
     state = { failed: false };
     handledError = false;
@@ -87,7 +77,6 @@ class SvgIllustration extends Component {
         return renderSvgElement(variant, label, this.handleError);
     }
 }
-/** Render transparent vector ink by default. Opt in to raster, mask or optimized delivery. */
 export function Illustration(props) {
     const { delivery = "svg" } = props;
     const label = props.label?.trim() || undefined;
@@ -97,7 +86,6 @@ export function Illustration(props) {
     if (delivery === "mask")
         return renderMaskElement(variant, label, props, retry);
     if (format === "png") {
-        // saveData shortens a picture's srcset and can leave `src` as it was. An img has only `src`.
         const saving = delivery === "picture" && props.saveData ? ":saveData" : "";
         return _jsx(RasterIllustration, { ...props, label: label, variant: variant }, `${delivery}:${variant.src}:${props.darkTone ?? "light-ink"}${saving}${retry}`);
     }
@@ -106,7 +94,6 @@ export function Illustration(props) {
     }
     return renderSvgElement(variant, label);
 }
-/** Decorative card art: action is the only required caller decision; text remains live UI. */
 export function MicroSpotIllustration({ action, ...rest }) {
     oneOf(action, "micro-spot action", Object.keys(microSpotIllustrations));
     return _jsx(Illustration, { name: microSpotIllustrations[action], ...rest });

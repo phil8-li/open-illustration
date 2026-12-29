@@ -30,6 +30,27 @@ jobs:
       - run: node scripts/verify-browser-cdp.mjs --only readme,stage,soak --cycles 500
       - run: npm pack --dry-run
 
+  scenes-reproducible:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Offline deterministic double build and committed-byte check
+        shell: bash
+        run: |
+          NODE_BIN="$(dirname "$(command -v node)")"
+          OUT_A="$(mktemp -d)"
+          OUT_B="$(mktemp -d)"
+          trap 'rm -rf "$OUT_A" "$OUT_B"' EXIT
+          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n npm run scenes:build -- --out "$OUT_A"
+          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n npm run scenes:build -- --out "$OUT_B"
+          diff -r "$OUT_A" "$OUT_B"
+          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n npm run scenes:build -- --check
+
   assets:
     strategy:
       fail-fast: false
@@ -54,3 +75,6 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm run assets:verify
+      - name: Check committed scene compiler outputs on macOS
+        if: matrix.os == 'macos-15'
+        run: npm run scenes:build -- --check

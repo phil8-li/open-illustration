@@ -183,9 +183,10 @@ Everything else loads the master once, as before: another scene, another version
 | `./animation/lazy` | `attachIllustrationAnimation`, `createLazyIllustrationPlayer`, `LazyIllustrationPlayer`, `loadIllustrationStory(key, { loader })`, `clearStoryCache(loader?)`, `storyModuleRelativePath(key)` |
 | `./animation/engine/player.mjs` | `IllustrationMotionPlayer`, `IllustrationRun`, `prefersReducedMotion()`, `INTENT_MS` (50), `LEAVE_RATE` (1.4) |
 | `./animation/engine/entrance.mjs` | `playEntrance`, `bindEntrance`, `replayEntrances`, `buildEntranceStage`, `classifyTopology`, `splitSubpaths`, `contourLength`, `easeSettle`, `FORMAT_DURATIONS` |
+| `./animation/engine/motion-player.mjs` | `playMotion`, `poseAt` (zero-import on-demand player for `motion.json` v1 stories; `<= 4,000 B` gzipped, loaded only when a compiled story runs) |
 | `./animation/engine/cinema.mjs` | `move`, `drive`, `bend`, `carried`, `restUncut`, `flow`, `flowCubic` (zero-WAAPI direct SVG transform & adaptive bend kernel) |
 | `./animation/engine/cinema-fx.mjs` | `blink`, `eyeDart`, `followChain`, `particles`, `smear`, `inkStroke`, `mountContactShadow`, `breath`, `cameraBreath` |
-| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 30 stories, so use it for tools and not on a page |
+| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all stories (currently 35), so use it for tools and not on a page |
 
 | Method of a player | What it does |
 | --- | --- |
@@ -213,3 +214,29 @@ node scripts/verify-browser-cdp.mjs --only stateTransitions # Chromium: loading,
 ```
 
 The browser check needs Chrome or Chromium; set `CHROME_PATH` if it is not in a usual place. [Compatibility](COMPATIBILITY.md) says where the stage was tested.
+
+## Portable formats (`motion.json`, offline SVG, Lottie, Swift)
+
+Compiled scenes share one layered format, validated against `animation/motion.schema.json` (JSON Schema Draft 2020-12, `additionalProperties: false`, at most `20,000 B` gzipped per scene). Every renderer applies the same paint rule back to front: erase below with `hide` (scaled by the part's own `opacity`), then paint `ink` (clipped by `drawOn` when `< 1`). Parent links carry position and rotation, never opacity. Keyframes are `[ms, value]` or `[ms, value, x1, y1, x2, y2]` where all four Bézier handles lie in `0..1` and describe the segment arriving at that keyframe. At `0` and `durationMs`, browser and offline targets show the unmodified master path so rest is exact.
+
+| Target | Producer / entry | Budget (gzipped) | Notes |
+| --- | --- | --- | --- |
+| Browser (`motion.json` v1) | `animation/engine/motion-player.mjs` (`playMotion`, `poseAt`) | `<= 4,000 B` player + story | Imported only by compiled story modules (`rig: {}`); adds 0 bytes to `./animation/lazy` and existing scenes. Uses nested `userSpaceOnUse` luminance `<mask>` elements prefixed with `stage.uid` and zero WAAPI |
+| Offline / zero-network SVG | `scripts/scene-compiler/exporters/offline-svg.mjs` (`offlineSvg`, `offlineModule`) | `<= 35,000 B` animated SVG | Single self-contained SVG with synchronized SMIL animation and `@media (prefers-reduced-motion: reduce)` showing the exact still. `offlineModule` emits a zero-import ES module (`.mjs` + `.d.mts`) exporting `name`, `width`, `height`, `stillSvg`, `animatedSvg`, and `renderOfflineHtml({ idPrefix, ... })` with the same family and `targetWidth` bounds as `./html` |
+| Lottie JSON | `scripts/scene-compiler/exporters/lottie.mjs` (`compileLottie`, `recolorLottie`) | `<= 20,000 B` JSON | Fixed ink fill (`tone: "ink"` `#262c28` or `"light-ink"` `#f4ecde`, or custom `color`). Call `recolorLottie(lottie, hex)` to produce a deep copy with every `ink` fill recolored without altering matte layers |
+| Swift (iOS / macOS) | [SWIFT.md](SWIFT.md) | — | Written specification only; the package is not built and nobody has run Swift code yet |
+
+### Lottie required features and tested renderers
+
+Compiled Lottie files (`v: "5.7.4"`) require these player features (`LOTTIE_REQUIRED_FEATURES`):
+
+- `shape-layers` (`ty: 4`), `bezier-paths` (`sh`), `evenodd-fill` (`fl`, `r: 2`)
+- `split-position` (`p.s: true`), `cubic-bezier-easing` (`i`/`o` handles)
+- `layer-parenting` (`parent` Null layers carrying position/rotation without opacity)
+- `precompositions` (`ty: 0`) with `alpha-inverted-matte` (`tt: 2`, `tp` + `ind - 1`) for `hide`
+- `alpha-matte` (`tt: 1`, `tp` + `ind - 1`) with stroked `trim-paths` (`tm`, round caps/joins) for `drawOn`
+- `animated-path-morph` (`ks.a: 1`) for `bend`
+
+Layer `op` is set to `comp.op + 1` because Lottie layer out-points are exclusive, so seeking directly to `comp.op` renders the end frame. Each `hide` precomposition also includes a transparent (`o: 0`, `nm: "b"`) full-canvas `bounds` rectangle (`[0, 0, W, H]`, placed above Null parent layers) so SVG renderers that emit `<mask>` with default `maskUnits="objectBoundingBox"` do not subpixel-blur non-integer bounding boxes.
+
+Verified in `lottie-web@5.13.0` (MIT, dev-only) using both its `svg` and `canvas` renderers in sandboxed headless Chrome against `scripts/scene-compiler/exporters/reference.mjs` (`672 × 504`, transparent alpha, `<= 1.5%` ink error on every sampled frame) across all 5 compiled scenes (`search` `1.37%`/`1.39%`, `missing-page` `1.38%`/`1.41%`, `all-done` `1.25%`/`1.25%`, `add-link-micro` `1.39%`/`1.49%`, `invite-micro` `1.20%`/`1.25%`). Other Lottie runtimes (`dotlottie-web`, `lottie-ios`, `lottie-android`, ThorVG) have not been tested.

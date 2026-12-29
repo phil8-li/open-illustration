@@ -20,7 +20,7 @@ if (args.some(arg => arg !== "--check")) {
 // The one list of allowed words. The generated module exports it, and the public types come from there.
 const contexts = ["micro", "inline", "empty", "onboarding", "full-page", "loading", "success", "error", "recovery"]
 const intents = ["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate",
-  "converse", "share", "notify", "schedule", "review", "sign-in", "wait", "retry", "reconnect"]
+  "converse", "share", "notify", "schedule", "review", "sign-in", "wait", "retry", "reconnect", "search", "recover", "finish", "connect"]
 const emotions = ["calm", "warm", "focused", "proud", "curious"]
 
 const colors = { vector: "currentColor", ink: "#262c28", "light-ink": "#f4ecde" }
@@ -28,6 +28,9 @@ const densityOf = subpaths => subpaths < 110 ? "low" : subpaths < 180 ? "medium"
 const sizesOf = (format, density) => format === "micro-spot" ? ["micro-spot"]
   : format === "canvas" ? ["canvas", "hero"]
   : density === "high" ? ["spot", "hero"] : ["inline", "compact", "spot", "hero"]
+
+// The same rule as `formatForScene` in build-variants.mjs. The guide runs before the variants of a new scene exist.
+const formatOf = scene => scene.endsWith("-micro") ? "micro-spot" : scene.endsWith("-canvas") ? "canvas" : "compact"
 
 const problems = []
 
@@ -76,7 +79,6 @@ function complete(scene, entry, { format, subpathCount, story }) {
 
 const readJson = async path => JSON.parse(await readFile(path, "utf8"))
 const names = Object.keys(await readJson(join(inkRoot, "catalog.json")))
-const variants = (await readJson(join(inkRoot, "variants/manifest.json"))).assets
 const guide = await readJson(guidePath)
 if (guide.schemaVersion !== 1 || !guide.scenes) throw new Error("guide.json needs schemaVersion 1 and scenes")
 for (const scene of Object.keys(guide.scenes)) if (!names.includes(scene)) problems.push(`${scene}: not in catalog.json`)
@@ -91,7 +93,7 @@ for (const scene of names) {
   }
   const topology = await readJson(join(inkRoot, `animation/topology/${scene}.json`))
   const { default: story } = await import(pathToFileURL(join(inkRoot, `animation/stories/${scene}.mjs`)))
-  scenes[scene] = complete(scene, entry, { format: variants[scene]?.format, subpathCount: topology.subpathCount, story })
+  scenes[scene] = complete(scene, entry, { format: formatOf(scene), subpathCount: topology.subpathCount, story })
   const unknown = Object.keys(entry).filter(field => !Object.hasOwn(scenes[scene], field))
   if (unknown.length) problems.push(`${scene}: unknown field ${unknown.join(", ")}`)
   if (altOwners.has(entry.alt)) problems.push(`${scene}: same alt as ${altOwners.get(entry.alt)}`)

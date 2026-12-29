@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { total } from "./fixtures/scene-counts.mjs";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TAR_CMD = "tar";
 
@@ -205,10 +206,11 @@ import pkgJson from "@phil8-li/open-illustration/package.json" with { type: "jso
 
 assert.equal(pkgJson.name, "@phil8-li/open-illustration");
 assert.equal(catalog.selectIllustrationVariant("welcome").name, "welcome");
-assert.equal(catalog.getCatalogManifest().count, 30);
+
+assert.equal(catalog.getCatalogManifest().count, ${total});
 assert.ok(html.renderIllustrationHtml({ name: "welcome", assetBase: "/a" }).html.includes("welcome-v3.svg"));
 assert.ok(email.renderEmailIllustrationHtml({ name: "welcome", assetBase: "https://cdn.example.org/a" }).html.includes("<table"));
-assert.equal(anim.storyList.length, 30);
+assert.equal(anim.storyList.length, ${total});
 assert.deepEqual(catalog.resolveStateIllustration("error"), { state: "error", name: "load-error", retry: true });
 assert.deepEqual(catalog.resolveStateIllustration("offline", { targetWidth: 64 }), { state: "offline", name: "offline-micro", retry: true });
 assert.ok(anim.storiesByKey["ink/welcome"]);
@@ -269,6 +271,20 @@ console.log("with-react-ok");
       encoding: "utf8",
     });
     assert.match(withReactOut, /with-react-ok/);
+
+    // 6. Execute the README's exact first JS example verbatim in a clean empty temp directory (unpacked tarball only).
+    const readmeDir = path.join(tmpRoot, "readme-verbatim");
+    const readmePkg = path.join(readmeDir, "node_modules", "@phil8-li", "open-illustration");
+    fs.mkdirSync(path.dirname(readmePkg), { recursive: true });
+    fs.cpSync(pkgDir, readmePkg, { recursive: true });
+    const readmeText = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
+    const firstJs = readmeText.match(/```js\r?\n([\s\S]*?)```/)?.[1];
+    assert.ok(firstJs && firstJs.includes("renderIllustrationHtml"), "README.md must start with the quick-start JS example");
+    fs.writeFileSync(path.join(readmeDir, "welcome.mjs"), firstJs, "utf8");
+    const readmeHtml = execFileSync(process.execPath, ["welcome.mjs"], { cwd: readmeDir, encoding: "utf8" });
+    assert.match(readmeHtml, /^<!doctype html><title>Welcome<\/title>/i);
+    assert.match(readmeHtml, /welcome-320w\.webp|welcome-v3\.svg/);
+    assert.match(readmeHtml, /role="img"/);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }

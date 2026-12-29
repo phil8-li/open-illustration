@@ -1,15 +1,15 @@
 import { illustrationCatalog, illustrationFormatFor, illustrationNames, illustrationWidths, oneOf, roundTargetWidth, widthFits, } from "./ink-core.js";
 import { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents } from "./ink-guide-data.js";
 export { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents };
+const refused = ["menu", "table-row", "dialog", "settings", "search-field", "search-no-results"];
+export const illustrationPlacements = Object.freeze(["page", "empty-panel", "card", "onboarding", "search-start", ...refused]);
 const densities = ["low", "medium", "high"];
-const queryFields = ["context", "intent", "emotion", "maxDensity", "targetWidth", "text"];
-// Ignore common words in titles such as "the".
+const queryFields = ["context", "intent", "emotion", "maxDensity", "targetWidth", "text", "placement"];
 const fillerWords = new Set("a an and are at for from has have i in is it my no not of off on or that the there this to up we what when where with you your".split(" "));
 function wordsOf(text) {
     const words = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(word => word && !fillerWords.has(word));
     return new Set(words.map(word => word.length > 1 ? word.replace(/s$/, "") : word));
 }
-/** Best match first, catalog order for ties. No match returns []. */
 export function findIllustrations(query = {}, options = {}) {
     if (typeof query !== "object" || query === null || Array.isArray(query)) {
         throw new Error(`A query must be an object with any of: ${queryFields.join(", ")}`);
@@ -36,9 +36,10 @@ export function findIllustrations(query = {}, options = {}) {
     const text = (query.text ?? "").slice(0, 200);
     const words = [...wordsOf(text)];
     const onlyWords = text.trim() !== "" && !context && !emotion && !intents.length;
+    if (query.placement !== undefined && refused.includes(oneOf(query.placement, "placement", illustrationPlacements)))
+        return [];
     const matches = [];
     for (const name of illustrationNames) {
-        // Hosts can add names such as "constructor".
         if (!Object.hasOwn(illustrationGuide, name))
             continue;
         const guide = illustrationGuide[name];

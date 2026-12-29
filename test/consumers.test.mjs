@@ -5,12 +5,13 @@ import {
   CATALOG_LICENSE, CATALOG_SCHEMA_VERSION, CATALOG_VERSION, buildIllustrationSrcSet,
   getCatalogManifest, illustrationAliases, illustrationAsset, illustrationFormatFor,
   illustrationNames, illustrationSizeFor, illustrationVariantWidths, illustrationWidths,
-  resolveIllustrationName, selectIllustrationVariant,
+  microSpotIllustrations, resolveIllustrationName, selectIllustrationVariant,
 } from "@phil8-li/open-illustration/catalog"
 import { renderIllustrationHtml } from "@phil8-li/open-illustration/html"
 import { renderEmailIllustrationHtml } from "@phil8-li/open-illustration/email"
 import { Illustration, IllustrationFrame, MicroSpotIllustration } from "@phil8-li/open-illustration/react"
 
+import { canvas, compact, micro, total } from "./fixtures/scene-counts.mjs"
 const assetBase = "https://example.org/illustrations/"
 
 test("the three standalone entry points work in a fresh process without React", () => {
@@ -33,7 +34,7 @@ test("the versioned manifest preserves every canonical ID, frame tier and master
   const manifest = getCatalogManifest()
   assert.deepEqual([CATALOG_SCHEMA_VERSION, CATALOG_VERSION, CATALOG_LICENSE], [1, "1.1.0", "MIT"])
   assert.deepEqual([manifest.schemaVersion, manifest.version, manifest.license], [1, "1.1.0", "MIT"])
-  assert.equal(manifest.count, 30)
+  assert.equal(manifest.count, total)
   assert.deepEqual(manifest.aliases, illustrationAliases)
   assert.deepEqual(manifest.widths, illustrationWidths)
   assert.deepEqual(manifest.variantWidths, illustrationVariantWidths)
@@ -52,7 +53,7 @@ test("the versioned manifest preserves every canonical ID, frame tier and master
     assert.equal(variant.masterRasterSrc, entry.rasterSrc)
     assert.deepEqual([variant.naturalWidth, variant.naturalHeight], [1448, 1086])
   }
-  assert.deepEqual(counts, { "micro-spot": 5, compact: 20, canvas: 5 })
+  assert.deepEqual(counts, { "micro-spot": micro, compact, canvas })
 })
 
 test("aliases resolve without changing the asset inventory or accepting inherited keys", () => {
@@ -580,7 +581,7 @@ test("a light PNG falls back to a light PNG of another width, and an ink PNG kee
     }
     assert.ok(seen.size >= 2)
   }
-  assert.equal(changed, 25 * 5 * 4 + 5 * 4)
+  assert.equal(changed, (compact + canvas) * 5 * 4 + micro * 4)
   const mail = renderEmailIllustrationHtml({ name: "welcome", assetBase, tone: "light-ink" })
   assert.equal(mail.fallbackSrc, `${assetBase}variants/png/welcome-800w-dark.png`)
 })
@@ -600,7 +601,7 @@ test("a wrong option names itself and every allowed value, in every renderer", (
     [() => Illustration({ name: "welcome", delivery: "picture", darkTone: "dark" }), 'Unknown darkTone "dark". Use one of: light-ink, none'],
     [() => renderEmailIllustrationHtml({ ...mail, align: "top" }), 'Unknown email illustration alignment "top". Use one of: left, center, right'],
     [() => renderEmailIllustrationHtml({ ...mail, surface: "card" }), 'Unknown email illustration surface "card". Use one of: paper-card, transparent'],
-    [() => MicroSpotIllustration({ action: "x" }), 'Unknown micro-spot action "x". Use one of: create-project, add-note, wait, retry, reconnect'],
+    [() => MicroSpotIllustration({ action: "x" }), `Unknown micro-spot action "x". Use one of: ${Object.keys(microSpotIllustrations).join(", ")}`],
   ]) assert.throws(call, { name: "Error", message })
   // A value that is missing, or an empty `darkTone` from a condition in JavaScript, means the default.
   for (const darkTone of [undefined, null]) assert.match(renderIllustrationHtml({ name: "welcome", delivery: "picture", darkTone }).html, /prefers-color-scheme/)

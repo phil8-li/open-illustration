@@ -268,5 +268,50 @@
     "rasterSrc": "artwork/offline-micro-v2.png",
     "width": 1448,
     "height": 1086
+  },
+  "search": {
+    "id": "A31",
+    "title": "Shine a light on it",
+    "description": "A flashlight finds a page in a small pile of notes.",
+    "src": "artwork/search-v1.svg",
+    "rasterSrc": "artwork/search-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "missing-page": {
+    "id": "A32",
+    "title": "This page is missing",
+    "description": "A hand holds up a document page with a jigsaw piece missing from its corner.",
+    "src": "artwork/missing-page-v1.svg",
+    "rasterSrc": "artwork/missing-page-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "all-done": {
+    "id": "A33",
+    "title": "Every box is ticked",
+    "description": "A clipboard has all boxes ticked, and the pencil rests.",
+    "src": "artwork/all-done-v1.svg",
+    "rasterSrc": "artwork/all-done-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "add-link-micro": {
+    "id": "A34",
+    "title": "Two pages, one link",
+    "description": "Two sheets are joined by two links of a chain.",
+    "src": "artwork/add-link-micro-v1.svg",
+    "rasterSrc": "artwork/add-link-micro-v1.png",
+    "width": 1448,
+    "height": 1086
+  },
+  "invite-micro": {
+    "id": "A35",
+    "title": "Come on in",
+    "description": "A card with two eyes pops out of a wax-sealed invitation envelope.",
+    "src": "artwork/invite-micro-v1.svg",
+    "rasterSrc": "artwork/invite-micro-v1.png",
+    "width": 1448,
+    "height": 1086
   }
 }

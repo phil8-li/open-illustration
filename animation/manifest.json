@@ -1,5 +1,5 @@
 {
-  "count": 30,
+  "count": 35,
   "stories": [
     {
       "key": "ink/add-note-micro",
@@ -1410,6 +1410,206 @@
         {
           "at": 2440,
           "label": "Both cans and limp cords ease monotonically home"
+        }
+      ]
+    },
+    {
+      "key": "ink/search",
+      "style": "ink",
+      "name": "search",
+      "id": "A31",
+      "title": "Shine a light on it",
+      "src": "artwork/search-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "Sweeping the light and tracking one rising page tells discovery in one linked beat.",
+      "means": "A hand sweeps a flashlight away, snaps the light back onto a pile of notes, and tracks the found page as it rises out of the pile into the light.",
+      "says": "The light scans away, finds the pile, and follows one page as it rises.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 5200,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The light rests on the pile"
+        },
+        {
+          "at": 260,
+          "label": "The wrist pivots the flashlight up and away"
+        },
+        {
+          "at": 1420,
+          "label": "The beam sweeps back onto the pile"
+        },
+        {
+          "at": 2140,
+          "label": "The found page rises from the pile as the beam tracks it"
+        },
+        {
+          "at": 3620,
+          "label": "Both settle quietly back to rest"
+        }
+      ]
+    },
+    {
+      "key": "ink/missing-page",
+      "style": "ink",
+      "name": "missing-page",
+      "id": "A32",
+      "title": "This page is missing",
+      "src": "artwork/missing-page-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "A document page with a jigsaw cutout missing tells 404 without a signpost or caption.",
+      "means": "A hand dips slightly, then lifts and tilts a bowed document page decisively to show an empty jigsaw cutout as three accent marks flare in the gap, pauses, and settles.",
+      "says": "The hand tilts the broken page up to show the missing corner piece, pauses, and settles.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 4600,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The hand holds a document page missing a puzzle piece"
+        },
+        {
+          "at": 180,
+          "label": "The hand dips cleanly before lifting"
+        },
+        {
+          "at": 600,
+          "label": "It lifts and tilts the page to inspect the empty cutout as ticks flare"
+        },
+        {
+          "at": 1500,
+          "label": "It pauses to show the missing piece"
+        },
+        {
+          "at": 2420,
+          "label": "It lowers smoothly and rests"
+        }
+      ]
+    },
+    {
+      "key": "ink/all-done",
+      "style": "ink",
+      "name": "all-done",
+      "id": "A33",
+      "title": "Every box is ticked",
+      "src": "artwork/all-done-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "Erasing and redrawing the final tick shows a real cause while starting and ending all-done.",
+      "means": "The pencil turns to wipe out the last tick with its eraser, turns back to draw the tick again cleanly as celebratory ticks pop, and comes to rest.",
+      "says": "The pencil erases the last tick, draws it back cleanly, and rests.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 5200,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "All boxes are ticked and the pencil rests"
+        },
+        {
+          "at": 180,
+          "label": "The pencil turns its eraser toward the last tick"
+        },
+        {
+          "at": 1100,
+          "label": "The eraser wipes the last tick away"
+        },
+        {
+          "at": 1650,
+          "label": "The pencil flips back to its tip"
+        },
+        {
+          "at": 2450,
+          "label": "It redraws the last tick and accent marks pop"
+        },
+        {
+          "at": 3150,
+          "label": "It settles quietly back to rest"
+        }
+      ]
+    },
+    {
+      "key": "ink/add-link-micro",
+      "style": "ink",
+      "name": "add-link-micro",
+      "id": "A34",
+      "title": "Two pages, one link",
+      "src": "artwork/add-link-micro-v1.svg",
+      "format": "micro-spot",
+      "rung": 1,
+      "rungWhy": "Links that stay interlocked through a single clean cinch tell connection unmistakably.",
+      "means": "Two linked sheets gather slightly against their interlocked chain, swing snugly closer together as accent ticks pop above the link, pause, and settle calmly.",
+      "says": "The interlocked links pull tight, swing both sheets closer, and settle.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 3300,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "Two sheets hang on two weaving links"
+        },
+        {
+          "at": 160,
+          "label": "The sheets gather slightly against the links"
+        },
+        {
+          "at": 540,
+          "label": "The tight links swing both sheets snugly closer as ticks pop"
+        },
+        {
+          "at": 1780,
+          "label": "The sheets settle calmly back to rest"
+        }
+      ]
+    },
+    {
+      "key": "ink/invite-micro",
+      "style": "ink",
+      "name": "invite-micro",
+      "id": "A35",
+      "title": "Come on in",
+      "src": "artwork/invite-micro-v1.svg",
+      "format": "micro-spot",
+      "rung": 1,
+      "rungWhy": "A wax-sealed envelope, a joyful peek, and welcoming ticks read clearly as an invitation.",
+      "means": "A friendly card dips into a wax-sealed invitation envelope, springs high with a welcoming glance as the envelope cushions it, pauses, and settles.",
+      "says": "The invitation card dips, springs out cheerfully, waits a moment and settles.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 3300,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The eyed card looks out of the sealed envelope"
+        },
+        {
+          "at": 150,
+          "label": "It dips down as the envelope cushions it"
+        },
+        {
+          "at": 560,
+          "label": "It springs high out of the envelope with welcoming ticks"
+        },
+        {
+          "at": 1200,
+          "label": "It pauses and glances warmly"
+        },
+        {
+          "at": 1740,
+          "label": "It settles back to rest"
         }
       ]
     }
