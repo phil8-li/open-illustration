@@ -13,7 +13,7 @@
  * - Local links, fragments, CSS url() references, and JS imports resolve inside repo root
  * - External target="_blank" links include rel="noopener"
  * - Zero orphaned WebGL shader files or canvas shader hosts
- * - The black, white, black page: one hero, one paper part, one scroll story, four facts, one last frame, all scenes in the static HTML, both fonts
+ * - The page: one hero, then the gallery as the first part of the paper, an empty stage dialog, four facts, one footer row of five scenes, all scenes in the static HTML, both fonts
  * - Core package.json#files untouched
  */
 
@@ -194,8 +194,8 @@ check("css-banned-patterns", () => {
 
 check("design-token-parity", () => {
   const { sections: fm, scalars } = parseDesignFrontmatter(designMd);
-  assert(scalars.hero_archetype === "door-ajar", `Expected hero_archetype=door-ajar, got "${scalars.hero_archetype || ""}"`);
-  assert(scalars.footer_archetype === "far-side-of-the-door", `Expected footer_archetype=far-side-of-the-door, got "${scalars.footer_archetype || ""}"`);
+  assert(scalars.hero_archetype === "sunlit-print-room", `Expected hero_archetype=sunlit-print-room, got "${scalars.hero_archetype || ""}"`);
+  assert(scalars.footer_archetype === "standing-line", `Expected footer_archetype=standing-line, got "${scalars.footer_archetype || ""}"`);
   assert(Boolean(scalars.closing_device), "DESIGN.md missing closing_device");
   const rootVars = extractCssBlockVars(css, /(?:^|\n):root\s*\{([^}]*)\}/g);
 
@@ -337,12 +337,18 @@ check("page-parts", () => {
   assert(count(/\sdata-paper(?=[\s>])/g) === 1, "Expected data-paper once");
   assert(count(/\bid="footer-stage"/g) === 1, "Expected #footer-stage once");
   const sections = [...html.matchAll(/<section class="chapter(?: beat)?" id="([^"]+)"/g)].map((m) => m[1]);
-  assert(sections.join() === "story,demo,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
+  assert(sections.join() === "demo,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
   assert(count(/\bid="contribute"/g) === 1, "Expected #contribute once");
-  assert(count(/\sdata-beat(?=[\s>])/g) === 1, "Expected data-beat once");
+  // The gallery comes directly after the hero, and the stage loads no drawing before somebody opens it.
+  assert(/<div class="rise" data-paper>\s*<section class="chapter" id="demo"/.test(html), "Expected #demo as the first part of the paper");
+  assert(/<dialog\b[^>]*\bid="stage"/.test(html) && /<div\b[^>]*\bid="demo-slot"[^>]*><\/div>/.test(html), "Expected dialog#stage with an empty #demo-slot");
+  const catalog = JSON.parse(readUtf8("styles/ink-illustration/catalog.json"));
+  const sceneCount = Object.keys(catalog).length;
+  const tiles = html.match(/<!-- AEO:SCENES:START -->([\s\S]*?)<!-- AEO:SCENES:END -->/)?.[1] || "";
+  assert((tiles.match(/<span class="tile-art"><img [^>]*\bsrcset=[^>]*\bloading="lazy"/g) || []).length === sceneCount, `Expected ${sceneCount} lazy tiles with srcset`);
+  assert(count(/<span class="figure[ "]/g) === 5, "Expected five scenes in the footer row");
   const facts = html.match(/<ul class="facts" id="facts">([\s\S]*?)<\/ul>/)?.[1].match(/<li\b/g) || [];
   assert(facts.length === 4, `Expected 4 items in #facts, found ${facts.length}`);
-  const catalog = JSON.parse(readUtf8("styles/ink-illustration/catalog.json"));
   const missing = Object.keys(catalog).filter((name) => !html.includes(`data-value="${name}"`));
   assert(missing.length === 0, `Scenes missing from the demo index: ${missing.join(", ")}`);
   const fonts = fs.readdirSync(path.join(ROOT, "site/fonts")).filter((f) => f.endsWith(".woff2")).sort();

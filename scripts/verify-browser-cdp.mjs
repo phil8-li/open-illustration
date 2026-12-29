@@ -1487,13 +1487,14 @@ async function runLiveSiteSuite(cdp, origin) {
   const text = (selector) => page.evaluate(`document.querySelector(${JSON.stringify(selector)}).textContent`);
   try {
     await page.goto(`${origin}/`);
-    const ready = await untilTrue(page, `window.__oiReady === true && !document.querySelector("#demo-copy").disabled`);
+    const ready = await untilTrue(page, `window.__oiReady === true && !document.querySelector("#footer-run").disabled`);
     await sleep(300);
 
     const initial = await page.evaluate(`({
       scenes: document.querySelectorAll("#demo-index button[data-value]").length,
       chosen: document.querySelector('#demo-index [aria-pressed="true"]').dataset.value,
-      state: document.querySelector('#demo-states [aria-pressed="true"]').dataset.value,
+      galleryTop: Math.round(document.querySelector("#demo").getBoundingClientRect().top + scrollY),
+      stageEmpty: !document.querySelector("#stage").open && document.querySelector("#demo-slot").childElementCount === 0,
       last: document.querySelector("#last-art").dataset.scene,
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     })`);
@@ -1505,13 +1506,14 @@ async function runLiveSiteSuite(cdp, origin) {
     const heroPlays = await untilTrue(page, `document.querySelector('#hero-slot [data-fx-active="true"]')`);
     const heroRests = await untilTrue(page, `!document.querySelector('#hero-slot [data-fx-active="true"]') && /finished/.test(document.querySelector("#hero-status").textContent)`, 12000);
 
-    // One choice changes the preview, the copied source and the last frame.
+    // One choice opens the stage and changes its drawing, the copied source and the footer.
     await page.evaluate(`document.querySelector("#demo").scrollIntoView({ behavior: "instant" })`);
     await page.evaluate(`document.querySelector('#demo-index [data-value="chats"]').click()`);
     const chosen = await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "chats"`);
     const source = fs.readFileSync(path.join(ROOT, "styles/ink-illustration/variants/svg/chats-v3.svg"), "utf8");
     const choice = {
       chosen,
+      opens: await page.evaluate(`document.querySelector("#stage").open`),
       preview: await page.evaluate(`document.querySelector("#demo-slot use").getAttribute("href").includes("chats-v3.svg")`),
       source: (await text("#scene-source")) === source,
       lastSource: (await text("#footer-source")) === source,
@@ -1520,14 +1522,43 @@ async function runLiveSiteSuite(cdp, origin) {
     await page.evaluate(`document.querySelector("#demo-play").click()`);
     choice.plays = await untilTrue(page, `document.querySelector('#demo-slot [data-fx-active="true"]')?.dataset.rigStory === "chats"`);
     await page.evaluate(`document.querySelector('#demo-index [data-value="welcome"]').click()`);
-    choice.nextStopsIt = await untilTrue(page, `!document.querySelector('#demo-slot [data-fx-active="true"]') && document.querySelector("#last-art").dataset.scene === "welcome"`);
-    // A state button and a thumbnail are the same choice.
-    await page.evaluate(`document.querySelector('#demo-states [data-value="offline"]').click()`);
-    choice.stateButton = await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "offline" && document.querySelector('#demo-index [aria-pressed="true"]').dataset.value === "offline"`);
-    // The story shows one file on paper, on charcoal and on a page. The ink takes the text color of each.
-    const inks = await page.evaluate(`[...document.querySelectorAll("#story .ground > svg")].map((svg) => getComputedStyle(svg).color)`);
-    const files = await page.evaluate(`new Set([...document.querySelectorAll("#story .ground > svg use")].map((use) => use.getAttribute("href"))).size`);
-    choice.inkFollowsGround = inks.length === 3 && inks[0] !== inks[1] && inks[0] === inks[2] && files === 1;
+    // The next scene plays by itself, so look for the story of the one before.
+    choice.nextStopsIt = await untilTrue(page, `!document.querySelector('#demo-slot [data-rig-story="chats"]') && document.querySelector("#last-art").dataset.scene === "welcome"`);
+    choice.nextPlays = await untilTrue(page, `document.querySelector('#demo-slot [data-fx-active="true"]')?.dataset.rigStory === "welcome"`);
+    await page.evaluate(`document.querySelector("#stage-next").click()`);
+    choice.steps = await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "context"`);
+    await page.evaluate(`document.querySelector("#stage-close").click()`);
+    choice.closes = await untilTrue(page, `!document.querySelector("#stage").open && !document.querySelector("#demo-slot [data-fx-active]") && document.activeElement.dataset.value === "context"`);
+    // A filter shows the scenes of its contexts, and a scene from it is the same choice. A filter moves the page below it,
+    // so press it with a real pointer: browsers count that move as an answer to the visitor, and the script's own shifts stay in the sum.
+    const input = inputOf(cdp, page);
+    const press = async (selector) => input.click(...(await page.evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`)));
+    await press('#demo-filter [data-value="waiting"]');
+    const seen = `[...document.querySelectorAll("#demo-index button:not([hidden])")].map((tile) => tile.dataset.value).sort().join()`;
+    choice.filter = await untilTrue(page, `${seen} === "load-error,load-error-micro,loading,loading-micro,missing-page,offline,offline-micro"`);
+    await page.evaluate(`document.querySelector('#demo-index [data-value="offline"]').click()`);
+    choice.filtered = await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "offline" && document.querySelector('#demo-index [aria-pressed="true"]').dataset.value === "offline"`);
+    await page.evaluate(`document.querySelector("#stage-close").click()`);
+    await untilTrue(page, `!document.querySelector("#stage").open`);
+    await press('#demo-filter [data-value="all"]');
+    choice.allAgain = await untilTrue(page, `document.querySelectorAll("#demo-index button:not([hidden])").length === ${SCENE_COUNT}`);
+    // One press gives all drawings another ground and its ink. Both src and srcset must change, or dense screens keep the old ink.
+    const surfaces = { night: ["rgb(27, 32, 29)", "rgb(244, 236, 222)", true], stage: ["rgb(255, 198, 26)", "rgb(38, 44, 40)", false], paper: ["rgb(255, 255, 255)", "rgb(38, 44, 40)", false] };
+    for (const [name, [ground, ink, dark]] of Object.entries(surfaces)) {
+      await page.evaluate(`document.querySelector('#demo-surface [data-value="${name}"]').click()`);
+      choice[`surface-${name}`] = await untilTrue(page, `(() => {
+        const demo = document.querySelector("#demo"), images = [...demo.querySelectorAll(".tile-art img")];
+        const files = images.flatMap((img) => [img.getAttribute("src"), ...img.getAttribute("srcset").split(", ")]);
+        return demo.dataset.surface === ${JSON.stringify(name)} && getComputedStyle(demo).backgroundColor === ${JSON.stringify(ground)}
+          && [...demo.querySelectorAll(".tile-art")].every((tile) => getComputedStyle(tile).color === ${JSON.stringify(ink)})
+          && images.length > 20 && files.every((file) => file.includes("-dark.webp") === ${dark});
+      })()`);
+    }
+    // Play all starts the drawings on the screen, and the same button stops them.
+    await page.evaluate(`document.querySelector("#demo-wave").click()`);
+    choice.wave = await untilTrue(page, `document.querySelectorAll('#demo-index [data-fx-active="true"]').length >= 4`);
+    await page.evaluate(`document.querySelector("#demo-wave").click()`);
+    choice.waveStops = await untilTrue(page, `!document.querySelector('#demo-index [data-fx-active="true"]')`);
 
     // Rotate to 390x844 mobile portrait and 844x390 landscape
     const wide = `document.documentElement.scrollWidth > document.documentElement.clientWidth`;
@@ -1562,8 +1593,9 @@ async function runLiveSiteSuite(cdp, origin) {
       pass:
         ready &&
         initial.scenes === SCENE_COUNT &&
-        initial.chosen === "loading" &&
-        initial.state === "loading" &&
+        initial.chosen === "welcome" &&
+        initial.galleryTop <= 900 &&
+        initial.stageEmpty &&
         initial.last === "welcome" &&
         !initial.overflow &&
         initialEngineRequests === 0 &&
@@ -2347,9 +2379,9 @@ async function checkSiteFailures(cdp, origin, server) {
     })()`);
   try {
     await page.goto(`${origin}/`);
-    expect(await untilTrue(page, `window.__oiReady && !document.querySelector("#demo-copy").disabled`), "the website did not start");
+    expect(await untilTrue(page, `window.__oiReady`), "the website did not start");
     await choose("welcome");
-    expect(await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "welcome" && document.querySelector("#demo-slot use").getAttribute("href").includes("welcome-v3")`), "the welcome scene was not chosen");
+    expect(await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "welcome" && document.querySelector("#demo-slot use")?.getAttribute("href").includes("welcome-v3")`), "the welcome scene was not chosen");
 
     for (const answer of ["404", "html"]) {
       server.rules.set(url("chats"), { answer });
