@@ -140,6 +140,21 @@ test("compileLottie validates inputs and emits valid layers, null parents, matte
   // Only one precomp (ring's hide over bg). Backmost bg.hide must NOT create an empty precomp.
   assert.equal(lottie.assets.length, 1);
   assert.equal(lottie.assets[0].id, "c0");
+  // Every precomp includes a transparent full-canvas bounds layer so SVG alpha masks anchor at [0, 0, W, H]
+  // (avoids lottie-web 5.13.0 SVG renderer objectBoundingBox subpixel blur).
+  for (const asset of lottie.assets) {
+    const bounds = asset.layers.find((l) => l.nm === "bounds");
+    assert.ok(bounds, `precomp ${asset.id} missing transparent full-canvas bounds layer`);
+    assert.equal(bounds.ty, 4);
+    assert.equal(bounds.op, 97);
+    const items = bounds.shapes[0].it;
+    const rc = items.find((it) => it.ty === "rc");
+    const fl = items.find((it) => it.ty === "fl");
+    assert.deepEqual(rc.p.k, [724, 543]);
+    assert.deepEqual(rc.s.k, [1448, 1086]);
+    assert.equal(fl.o.k, 0);
+    assert.notEqual(fl.nm, "ink");
+  }
 
   // Every layer in root and precomps uses op = compOp + 1 so seeking to end frame renders.
   for (const layers of [lottie.layers, ...lottie.assets.map((a) => a.layers)]) {
@@ -278,6 +293,9 @@ test("recolorLottie returns a deep copy, updates only ink fills (including preco
   assert.deepEqual(bgFill.c.k, [0.957, 0.925, 0.871, 1]);
   const hideFill = light.layers.find((l) => l.nm === "h:ring").shapes[0].it.find((it) => it.ty === "fl");
   assert.deepEqual(hideFill.c.k, [0, 0, 0, 1]);
+  const boundsFill = light.assets[0].layers.find((l) => l.nm === "bounds").shapes[0].it.find((it) => it.ty === "fl");
+  assert.deepEqual(boundsFill.c.k, [0, 0, 0, 1]);
+  assert.deepEqual(boundsFill.o, { a: 0, k: 0 });
   const fullFill = light.layers.find((l) => l.nm === "d:tick").shapes.find((g) => g.nm === "full").it.find((it) => it.ty === "fl");
   assert.deepEqual(fullFill.c.k, [1, 1, 1, 1]);
 
