@@ -13,7 +13,7 @@ const part = (draw, options = "") => ({ draw, options: options.split(" ").filter
 /** `options` are the fields that a scene can set besides the common ones. */
 export const PARTS = {
   hand: part(hand, "grip scale"),
-  sheet: part(paper.sheet, "fold foldSize bow lines radius heavy"),
+  sheet: part(paper.sheet, "fold foldSize foldInk bow lines radius heavy"),
   card: part(paper.card, "mark radius eyeGap eyeY eyeSize"),
   envelope: part(paper.envelope, "flap dip lining front"),
   folder: part(paper.folder, "open label front"),

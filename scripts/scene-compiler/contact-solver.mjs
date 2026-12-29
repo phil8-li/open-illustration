@@ -44,6 +44,12 @@ export function solveContacts({ scene, layers, contacts, duration }) {
       if (next && (contact.to ?? duration) > (next.from ?? 0)) throw new SceneError("CONTACT_CONFLICT", `parts.${id}`, `has two position contacts at ${next.from ?? 0} ms`, { scene, at: layer.pivot, hint: "Give each one its own from and to" });
     });
     layer.tracks ??= {};
+    // Two parts that always turn together are one body. A parent says that without a single key.
+    const [only] = mine;
+    if (mine.length === 1 && only.turn && only.from === undefined && !layer.parent && !Object.keys(layer.tracks).length) {
+      layer.parent = only.b.part;
+      continue;
+    }
     const rest = [[0, 0], [duration, 0]];
     for (const contact of mine) {
       const [from, to] = [contact.from ?? 0, contact.to ?? duration];
@@ -79,6 +85,5 @@ function splice(own, solved, from, to) {
   const after = own.filter(([ms]) => ms > to);
   const [first, ...rest] = solved;
   const handles = (key) => (key.length > 2 && Array.isArray(key[2]) ? key : key.length > 2 ? [key[0], key[1], key.slice(2)] : [key[0], key[1], "linear"]);
-  const keep = own === undefined ? [] : before.map(handles);
-  return [...keep, before.length ? [first[0], first[1], "inOut"] : [first[0], first[1]], ...rest.map(handles), ...after.map(([ms, value, ...more]) => (more.length ? handles([ms, value, ...more]) : [ms, value, "inOut"]))];
+  return [...before.map(handles), before.length ? [first[0], first[1], "inOut"] : [first[0], first[1]], ...rest.map(handles), ...after.map(([ms, value, ...more]) => (more.length ? handles([ms, value, ...more]) : [ms, value, "inOut"]))];
 }

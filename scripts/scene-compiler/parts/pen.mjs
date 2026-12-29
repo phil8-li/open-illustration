@@ -22,6 +22,8 @@ const GESTURE = {
   drag: [1.05, 1.24, 1.12, 1.3, 1.04, 0.9, 0.6],
   /** Once around a closed form from its top left corner, heaviest at the lower right. */
   loop: [0.94, 1.04, 0.9, 1.08, 1.22, 1.46, 1.3, 1.12, 0.92, 1.02],
+  /** The dark inside of something, seen past a lip. */
+  lining: [0.7, 1.7, 2, 2, 2, 1.7, 0.7],
   /** A short mark: a fat landing and a pointed lift. */
   dab: [0.92, 1.16, 1, 0.74, 0.42],
   /** A line of writing. */

@@ -5,7 +5,7 @@ export function pencil({ w: length = 460, h: w = 100 }, kit) {
   const b = w / 2;
   const cone = w * 1.18;
   const end = length;
-  const band = end - w * 0.95;
+  const band = end - w * 1.2;
   const wave = [[cone, -b], [cone + w * 0.09, -b * 0.55], [cone + w * 0.3, -b * 0.3], [cone + w * 0.12, b * 0.08], [cone + w * 0.27, b * 0.42], [cone * 0.98, b * 0.98]];
   const lead = 0.44;
   const strokes = [
@@ -14,8 +14,8 @@ export function pencil({ w: length = 460, h: w = 100 }, kit) {
     kit.stroke("shaving", kit.curve(wave), "edge", "line"),
     kit.stroke("facet", kit.route([[cone + w * 0.32, -b * 0.26], [band - w * 0.1, -b * 0.24]], { bow: 0.012 }), "sweep", "thin"),
     kit.stroke("band", kit.curve([[band, -b * 1.12], [band + w * 0.09, 0], [band + 2, b * 1.12]]), "edge", "load"),
-    kit.stroke("band-2", kit.curve([[band + w * 0.3, -b * 1.12], [band + w * 0.39, b * 0.05], [band + w * 0.29, b * 1.1]]), "edge", "line"),
-    kit.stroke("eraser", kit.route([[band + w * 0.2, -b * 1.02], [end, -b * 0.96], [end + w * 0.02, b * 0.94], [band + w * 0.2, b * 1.02]], { radius: w * 0.32, bow: 0.02 }), "edge", "load"),
+    kit.stroke("band-2", kit.curve([[band + w * 0.47, -b * 1.12], [band + w * 0.56, b * 0.05], [band + w * 0.46, b * 1.1]]), "edge", "line"),
+    kit.stroke("eraser", kit.route([[band + w * 0.44, -b * 1.02], [end, -b * 0.96], [end + w * 0.02, b * 0.94], [band + w * 0.44, b * 1.02]], { radius: w * 0.32, bow: 0.02 }), "edge", "load"),
   ];
   const fills = [kit.route([[0, 0], [cone * lead, -b * lead * 1.12], [cone * lead * 1.16, b * 0.02], [cone * lead, b * lead * 1.1]], { radius: [3, 8, 14, 8], bow: 0.02, close: true })];
   return {

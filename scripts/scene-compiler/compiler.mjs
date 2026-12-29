@@ -105,9 +105,14 @@ function weave(layer, layers, scene) {
   const [mine, theirs] = [flatten(own.band, 0.3), flatten(other.band, 0.3)];
   const meet = crossings([...mine, ...theirs]).filter((p, i, all) => all.findIndex((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 4) === i).sort((a, b) => a[1] - b[1]);
   if (meet.length < 2) throw new SceneError("CONTACT_CONFLICT", path, `the two links do not go through each other`, { scene, at: own.pivot, hint: "Move them closer" });
-  const [x, y] = meet[layer.weave.over === 1 ? meet.length - 1 : 0];
-  const r = layer.gauge * 1.15;
-  const patch = [Array.from({ length: 20 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 10), y + r * Math.sin((i * Math.PI) / 10)])];
+  const [on, under] = layer.weave.over === 1 ? [meet.at(-1), meet[0]] : [meet[0], meet.at(-1)];
+  // Everything nearer to this crossing than to the other one. The cut then lies in open ground, also when the links move.
+  const r = layer.gauge * 3;
+  const [dx, dy] = [under[0] - on[0], under[1] - on[1]];
+  const reach = Math.hypot(dx, dy) / 2;
+  const [ux, uy] = [dx / (2 * reach), dy / (2 * reach)];
+  const corner = (along, across) => [on[0] + ux * along - uy * across, on[1] + uy * along + ux * across];
+  const patch = [[corner(-r, -r), corner(reach, -r), corner(reach, r), corner(-r, r)]];
   layer.rings = intersection(own.rings, patch);
   layer.ink = toPath(layer.rings);
   layer.silhouette = toPath(intersection(flatten(own.silhouette, 0.1), patch));

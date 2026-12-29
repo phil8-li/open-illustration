@@ -18,4 +18,11 @@ export default ({ seed = 1207 } = {}) => ({
       rotate: [[0, 0], [2350, 0], [2650, 2], [3150, -5], [3500, -5], [4550, 0], [5200, 0]],
     },
   },
+  meta: {
+    id: "A31", title: "Shine a light on it", description: "A flashlight finds a page in a small pile of notes.", references: ["sign-in", "notifications", "chats"],
+    means: "A hand turns a flashlight away, sweeps the light back over a pile of notes, and the page that it finds rises into the light.",
+    says: "The light looks elsewhere first, comes back to the pile, and one page answers it.", rungWhy: "Turning the light and lifting one page is enough to say that something was found.",
+    beats: [[0, "The light rests on the pile"], [300, "The hand turns the light up and away"], [1500, "The light comes back down"], [2350, "It finds the pile and one page rises"], [3500, "The page settles in the light"]],
+    guide: { intent: ["search"], emotion: "focused", contexts: ["empty", "inline"], avoid: ["error", "loading", "success"], keywords: ["search", "find", "look", "flashlight", "light", "discover", "query"], alt: "A hand shines a flashlight on a small pile of notes" },
+  },
 });

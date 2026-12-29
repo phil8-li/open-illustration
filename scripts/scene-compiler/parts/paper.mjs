@@ -21,11 +21,12 @@ export function lines(kit, { count, x = 0, y = 0, w, gap, base = "line" }) {
 }
 
 /** A sheet of paper. `fold` names the corner that is turned over: `tl`, `tr`, `br` or `bl`. */
-export function sheet({ w = 320, h = 420, fold, foldSize = 0.2, bow = 0.014, lines: count = 0, radius, heavy = "load" }, kit) {
+export function sheet({ w = 320, h = 420, fold, foldSize = 0.2, foldInk = false, bow = 0.014, lines: count = 0, radius, heavy = "load" }, kit) {
   const q = quad(w, h);
   const r = radius ?? kit.weight.radius * 0.55;
   const ring = [...q];
   const strokes = [];
+  const fills = [];
   const index = ["tl", "tr", "br", "bl"].indexOf(fold);
   let start = 0;
   if (index >= 0) {
@@ -37,6 +38,7 @@ export function sheet({ w = 320, h = 420, fold, foldSize = 0.2, bow = 0.014, lin
     const inner = [enter[0] + leave[0] - p[0], enter[1] + leave[1] - p[1]];
     ring.splice(index, 1, enter, leave);
     strokes.push(kit.stroke("fold", kit.route([enter, inner, leave], { radius: r }), "edge", "line"));
+    if (foldInk) fills.push(kit.route([enter, inner, leave], { radius: r, close: true }));
     start = index + 1;
   }
   const turned = [...ring.slice(start), ...ring.slice(0, start)];
@@ -46,7 +48,7 @@ export function sheet({ w = 320, h = 420, fold, foldSize = 0.2, bow = 0.014, lin
     kit.stroke("far", kit.route([...turned.slice(cut), turned[0]], { radius: r, bow }), "drag", heavy, { tooth: [0.42] }),
   );
   if (count) strokes.push(...lines(kit, { count, y: h * 0.02, w: w * 0.62, gap: Math.min(h * 0.17, kit.weight.line * 4.6) }));
-  return { strokes, silhouette: kit.route(turned, { radius: r, bow, close: true }), pivot: kit.mix(q[2], q[3], 0.5), anchors: corners(q, kit) };
+  return { strokes, fills, silhouette: kit.route(turned, { radius: r, bow, close: true }), pivot: kit.mix(q[2], q[3], 0.5), anchors: corners(q, kit) };
 }
 
 /** A stiff card with round corners. `mark`: `lines`, `eyes` (two dots, no smile) or nothing. */
@@ -73,8 +75,11 @@ export function envelope({ w = 620, h = 380, flap = 0.62, dip = 0.4, lining = tr
   const peak = [w * 0.03, tl[1] - h * flap];
   const heart = [w * 0.015, tl[1] + h * dip];
   const back = {
-    strokes: [kit.stroke("flap", kit.route([tl, peak, tr], { radius: r * 2.1, bow: [0.02, 0.025] }), "sweep", "load", { tooth: [0.3] })],
-    fills: lining ? [kit.route([tl, kit.mix(tl, peak, 0.16), [heart[0] - w * 0.04, tl[1] - h * 0.02], kit.mix(tr, peak, 0.12), tr, heart], { radius: r * 0.7, bow: -0.02, close: true })] : [],
+    strokes: [
+      kit.stroke("flap", kit.route([tl, peak, tr], { radius: r * 2.1, bow: [0.02, 0.025] }), "sweep", "load", { tooth: [0.3] }),
+      // The dark inside of the envelope, along the lip. The card covers its middle.
+      ...(lining ? [kit.stroke("lining", kit.route([kit.mix(tl, heart, 0.04), kit.mix(heart, peak, 0.05), kit.mix(tr, heart, 0.04)], { radius: r, bow: [-0.02, -0.02] }), "lining", "heavy")] : []),
+    ],
     silhouette: kit.route([tl, peak, tr, heart], { radius: [r * 0.3, r * 2.1, r * 0.3, r], bow: 0.02, close: true }),
     pivot: kit.mix(bl, br, 0.5),
     anchors: { peak, mouth: kit.mix(tl, tr, 0.5) },
