@@ -48,6 +48,7 @@ const ON_DEMAND = {
   "animation/engine/cinema.mjs": 4420,
   "animation/engine/cinema-fx.mjs": 4450,
   "animation/engine/entrance.mjs": 7800,
+  "animation/engine/motion-player.mjs": 4000,
 };
 
 for (const [file, limit] of Object.entries(ON_DEMAND)) {
@@ -58,7 +59,7 @@ for (const [file, limit] of Object.entries(ON_DEMAND)) {
 }
 
 test("the player loads none of the on-demand modules at once", () => {
-  assert.deepEqual([...graph("animation/lazy.mjs")].filter((file) => /entrance|cinema|svg-rig/.test(file)), []);
+  assert.deepEqual([...graph("animation/lazy.mjs")].filter((file) => /entrance|cinema|svg-rig|motion-player/.test(file)), []);
 });
 
 test("no renderer loads the search data", () => {
