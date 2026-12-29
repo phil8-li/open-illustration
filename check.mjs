@@ -13,7 +13,7 @@
  * - Local links, fragments, CSS url() references, and JS imports resolve inside repo root
  * - External target="_blank" links include rel="noopener"
  * - Zero orphaned WebGL shader files or canvas shader hosts
- * - The black, white, black page: one hero, one paper part, one last frame, all scenes in the static HTML, both fonts
+ * - The black, white, black page: one hero, one paper part, one scroll story, four facts, one last frame, all scenes in the static HTML, both fonts
  * - Core package.json#files untouched
  */
 
@@ -194,8 +194,8 @@ check("css-banned-patterns", () => {
 
 check("design-token-parity", () => {
   const { sections: fm, scalars } = parseDesignFrontmatter(designMd);
-  assert(scalars.hero_archetype === "three-prints", `Expected hero_archetype=three-prints, got "${scalars.hero_archetype || ""}"`);
-  assert(scalars.footer_archetype === "drawing-on-black", `Expected footer_archetype=drawing-on-black, got "${scalars.footer_archetype || ""}"`);
+  assert(scalars.hero_archetype === "door-ajar", `Expected hero_archetype=door-ajar, got "${scalars.hero_archetype || ""}"`);
+  assert(scalars.footer_archetype === "far-side-of-the-door", `Expected footer_archetype=far-side-of-the-door, got "${scalars.footer_archetype || ""}"`);
   assert(Boolean(scalars.closing_device), "DESIGN.md missing closing_device");
   const rootVars = extractCssBlockVars(css, /(?:^|\n):root\s*\{([^}]*)\}/g);
 
@@ -336,8 +336,12 @@ check("page-parts", () => {
   assert(count(/\sdata-hero(?=[\s>])/g) === 1, "Expected data-hero once");
   assert(count(/\sdata-paper(?=[\s>])/g) === 1, "Expected data-paper once");
   assert(count(/\bid="footer-stage"/g) === 1, "Expected #footer-stage once");
-  const sections = [...html.matchAll(/<section class="section wrap" id="([^"]+)"/g)].map((m) => m[1]);
-  assert(sections.join() === "demo,start,compatibility,contribute", `Unexpected paper sections: ${sections.join(", ")}`);
+  const sections = [...html.matchAll(/<section class="chapter(?: beat)?" id="([^"]+)"/g)].map((m) => m[1]);
+  assert(sections.join() === "story,demo,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
+  assert(count(/\bid="contribute"/g) === 1, "Expected #contribute once");
+  assert(count(/\sdata-beat(?=[\s>])/g) === 1, "Expected data-beat once");
+  const facts = html.match(/<ul class="facts" id="facts">([\s\S]*?)<\/ul>/)?.[1].match(/<li\b/g) || [];
+  assert(facts.length === 4, `Expected 4 items in #facts, found ${facts.length}`);
   const catalog = JSON.parse(readUtf8("styles/ink-illustration/catalog.json"));
   const missing = Object.keys(catalog).filter((name) => !html.includes(`data-value="${name}"`));
   assert(missing.length === 0, `Scenes missing from the demo index: ${missing.join(", ")}`);

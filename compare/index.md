@@ -8,7 +8,7 @@
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8`
-- **Last updated:** 2026-12-28
+- **Last updated:** 2026-12-29
 
 ## Side-by-side comparison
 
