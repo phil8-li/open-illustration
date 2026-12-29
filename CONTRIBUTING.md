@@ -33,30 +33,30 @@ Export an optional `ranges` object (numeric `[min, max]` bounds used for randomi
 
 ```js
 /** A friendly eyed card pops cheerfully out of a wax-sealed invitation envelope. */
-export const ranges = { tilt: [-12, -6], cardTilt: [4, 10], envW: [790, 860], rise: [-102, -82] };
+export const ranges = { tilt: [-12, -7], cardTilt: [5, 10], envW: [790, 856], rise: [-88, -72] };
 
-export default ({ seed = 1207, tilt = -9, cardTilt = 7, envW = 824, rise = -94 } = {}) => ({
+export default ({ seed = 1207, tilt = -10, cardTilt = 8, envW = 824, rise = -80 } = {}) => ({
   version: 1,
   name: "invite-micro",   // must match the filename without .mjs
   family: "micro-spot",   // "micro-spot" | "compact" | "canvas"
   seed,                   // integer seed for deterministic brush variation
   duration: 3300,         // ms: micro-spot 3000–3500, compact 4000–5600, canvas 4800–5800
   parts: {
-    pocket: { use: "envelope", at: [714, 704], size: [envW, 436], tilt, depth: 1, front: 3, flap: 0.64, dip: 0.36, lining: true, seal: true },
-    card: { use: "card", at: [734, 534], size: [452, 646], tilt: cardTilt, depth: 2 },
+    pocket: { use: "envelope", at: [706, 712], size: [envW, 430], tilt, depth: 1, front: 3, flap: 0.62, dip: 0.36, lining: true, seal: true },
+    card: { use: "card", at: [736, 548], size: [436, 634], tilt: cardTilt, depth: 2 },
     eyes: {
-      use: "custom", at: [734, 534], tilt: cardTilt, parent: "card", depth: 2.5,
-      fills: ["M-88 -164C-88 -188 -42 -188 -42 -162C-42 -136 -88 -136 -88 -164Z", "M38 -158C38 -184 84 -184 84 -156C84 -130 38 -130 38 -158Z"],
+      use: "custom", at: [736, 548], tilt: cardTilt, parent: "card", depth: 2.5,
+      fills: ["M-90 -168C-90 -196 -38 -196 -38 -166C-38 -138 -90 -138 -90 -168Z", "M38 -160C38 -190 90 -190 90 -158C90 -130 38 -130 38 -160Z"],
     },
-    marks: { use: "tickCluster", at: [1084, 286], size: [86, 0], tilt: 48, depth: 4, count: 3, reach: 78, spread: 36 },
+    marks: { use: "tickCluster", at: [1084, 286], size: [84, 0], tilt: 48, depth: 4, count: 3, reach: 76, spread: 36 },
   },
   contacts: [{ behind: "card", lip: "pocket.lip" }],
   overlaps: [["card", "pocket"], ["eyes", "card"], ["eyes", "pocket"]],
   motion: {
     pocket: { y: [[0, 0], [150, 0], [560, 18], [1200, -10, "out"], [1720, -10], [2750, 0], [3300, 0]], rotate: [[0, 0], [150, 0], [560, -3.2], [1200, 2.4, "out"], [1720, 2.4], [2750, 0], [3300, 0]] },
-    card: { y: [[0, 0], [150, 0], [560, 32], [1180, rise, "out"], [1740, rise], [2720, 0], [3300, 0]], rotate: [[0, 0], [150, 0], [560, -4], [1220, 7.5, "out"], [1740, 7.5], [2720, 0], [3300, 0]] },
+    card: { y: [[0, 0], [150, 0], [560, 34], [1180, rise, "out"], [1740, rise], [2720, 0], [3300, 0]], rotate: [[0, 0], [150, 0], [560, -4], [1220, 7.5, "out"], [1740, 7.5], [2720, 0], [3300, 0]] },
     eyes: { x: [[0, 0], [950, 0], [1340, 14, "out"], [1740, 14], [2500, 0], [3300, 0]], y: [[0, 0], [950, 0], [1340, -12, "out"], [1740, -12], [2500, 0], [3300, 0]] },
-    marks: { x: [[0, 0], [560, 0], [1220, 36, "out"], [1740, 36], [2680, 0], [3300, 0]], y: [[0, 0], [560, 0], [1220, -30, "out"], [1740, -30], [2680, 0], [3300, 0]], rotate: [[0, 0], [560, 0], [1220, 11, "out"], [1740, 11], [2680, 0], [3300, 0]] },
+    marks: { x: [[0, 0], [560, 0], [1220, 34, "out"], [1740, 34], [2680, 0], [3300, 0]], y: [[0, 0], [560, 0], [1220, -28, "out"], [1740, -28], [2680, 0], [3300, 0]], rotate: [[0, 0], [560, 0], [1220, 10, "out"], [1740, 10], [2680, 0], [3300, 0]] },
   },
   meta: {
     id: "A36", // next unused id

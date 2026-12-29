@@ -28,7 +28,7 @@ Tested means that a person or a script ran it on the code of commit `89128d7`, o
 | Mail clients (Outlook, Apple Mail, Gmail) | **Not tested**. Mail was drawn in headless Chromium without JavaScript | Not used |
 | Paper | **Not tested**. PDF files were made and opened on macOS | Not used |
 | No JavaScript | Tested in Chromium | Nothing plays |
-| `lottie-web` 5.13.0 (`svg` and `canvas` renderers) | — | Tested on all 5 compiled scenes (`search`, `missing-page`, `all-done`, `add-link-micro`, `invite-micro`) plus synthetic parity fixtures in Chrome 159 headless (`<= 1.44%` ink error); other Lottie runtimes **not tested** |
+| `lottie-web` 5.13.0 (`svg` and `canvas` renderers) | — | Tested on all 5 compiled scenes (`search`, `missing-page`, `all-done`, `add-link-micro`, `invite-micro`) plus synthetic parity fixtures in Chrome 159 headless (`<= 1.49%` ink error); other Lottie runtimes **not tested** |
 | Swift (iOS 16+ / macOS 13+) | **Not built or tested** | Spec only in [SWIFT.md](SWIFT.md) |
 
 The code needs ES modules, the Web Animations API, CSS `mask-image` and `aspect-ratio`.

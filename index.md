@@ -28,7 +28,7 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 
 - **35** editable scenes with animated stories (7 micro-spot, 23 compact, 5 canvas)
 - **35** matching 1448 x 1086 PNG masters with SHA-256 provenance
-- **35** lossless ink topology maps (4,224 subpaths, 1,233 islands)
+- **35** lossless ink topology maps (4,205 subpaths, 1,233 islands)
 - **228** animation beats across 3,300 to 5,600 ms (8 Rung 1, 27 Rung 2; 35 seamless looping)
 - **3** MIT agent skills across 10 Markdown files
 - **0** runtime dependencies in the engine (optional `react >= 18`, `node >= 24` for build and test)

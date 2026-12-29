@@ -99,7 +99,7 @@ Longer and shorter text moves the cards below it, and the suite counts those shi
 
 Before, a full build was the only proof. With fewer than 20 runs there is no p95, so the largest value stands beside the median. Five more runs of the proof on the same machine, under a higher load, gave 5.39 s (5.66).
 
-At 35 scenes (427 pictures, 602 files, `110,654,400` pixels), after zero-compromise hot-path optimizations in `scripts/{png,build-variants,assets}.mjs` (Node.js 24.23.0, Linux), five consecutive runs of `npm run assets:verify` measured **`4.75` CPU s median** (`4.61–4.95` CPU s, wall `1.62–1.70` s; under heavy concurrent load a separate run measured `6.51` CPU s, wall `2.50` s).
+At 35 scenes (427 pictures, 602 files, `110,654,400` pixels), after zero-compromise hot-path optimizations in `scripts/{png,build-variants,assets}.mjs` (Node.js 24.23.0, Linux), five consecutive runs of `npm run assets:verify` measured **`4.80` CPU s median** (`4.72–4.84` CPU s, wall `1.60–1.67` s; under heavy concurrent load a separate run measured `6.51` CPU s, wall `2.50` s).
 
 ## Measure again
 
