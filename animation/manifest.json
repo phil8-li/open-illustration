@@ -1422,9 +1422,9 @@
       "src": "artwork/search-v1.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "Turning the light and lifting one page is enough to say that something was found.",
-      "means": "A hand turns a flashlight away, sweeps the light back over a pile of notes, and the page that it finds rises into the light.",
-      "says": "The light looks elsewhere first, comes back to the pile, and one page answers it.",
+      "rungWhy": "Sweeping the light and lifting one page clear of the pile tells discovery in one beat.",
+      "means": "A hand pivots a flashlight away, sweeps the light briskly back onto a pile of notes, and the found page lifts clear into the light as the pile shifts beneath it.",
+      "says": "The light scans away, snaps back onto the pile, and one page rises into the spotlight.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1436,20 +1436,20 @@
           "label": "The light rests on the pile"
         },
         {
-          "at": 300,
-          "label": "The hand turns the light up and away"
+          "at": 260,
+          "label": "The wrist pivots the flashlight up and away"
         },
         {
-          "at": 1500,
-          "label": "The light comes back down"
+          "at": 1480,
+          "label": "The beam snaps back onto the pile"
         },
         {
-          "at": 2350,
-          "label": "It finds the pile and one page rises"
+          "at": 2280,
+          "label": "The found page lifts clear into the light as the lower sheet shifts"
         },
         {
-          "at": 3500,
-          "label": "The page settles in the light"
+          "at": 3560,
+          "label": "The page settles back onto the pile"
         }
       ]
     },
@@ -1462,9 +1462,9 @@
       "src": "artwork/missing-page-v1.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "One beat pulling away from the jagged tear tells the whole story of a missing page.",
-      "means": "A torn page pulls away from the jagged stub of a spiral notepad to show the break, pauses, and settles back.",
-      "says": "The torn sheet drifts clear of the notepad stub, then settles.",
+      "rungWhy": "A document page with a jigsaw cutout missing tells 404 without a signpost or caption.",
+      "means": "A hand lifts and tilts a bowed document page to reveal an empty jigsaw-puzzle cutout in its corner as three accent marks pop in the gap, pauses, and settles.",
+      "says": "The hand tilts the broken page up to show the missing corner piece, pauses, and settles.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1473,22 +1473,22 @@
       "beats": [
         {
           "at": 0,
-          "label": "The torn page hovers beside the notepad stub"
+          "label": "The hand holds a document page missing a puzzle piece"
         },
         {
           "at": 200,
-          "label": "The page dips slightly toward the stub"
+          "label": "The hand dips slightly before lifting"
         },
         {
-          "at": 750,
-          "label": "It drifts up and away across the tear"
+          "at": 660,
+          "label": "It lifts and tilts the page to reveal the empty cutout as ticks pop"
         },
         {
-          "at": 1950,
-          "label": "It pauses to show the break"
+          "at": 1620,
+          "label": "It pauses to show the missing piece"
         },
         {
-          "at": 2550,
+          "at": 2380,
           "label": "It settles quietly back to rest"
         }
       ]
@@ -1503,7 +1503,7 @@
       "format": "compact",
       "rung": 1,
       "rungWhy": "Erasing and redrawing the final tick shows a real cause while starting and ending all-done.",
-      "means": "The pencil turns to wipe out the last tick with its eraser, turns back to draw the tick again cleanly, and comes to rest.",
+      "means": "The pencil turns to wipe out the last tick with its eraser, turns back to draw the tick again cleanly as celebratory ticks pop, and comes to rest.",
       "says": "The pencil erases the last tick, draws it back cleanly, and rests.",
       "trigger": "hover+click",
       "holds": false,
@@ -1529,7 +1529,7 @@
         },
         {
           "at": 2450,
-          "label": "It redraws the last tick"
+          "label": "It redraws the last tick and accent marks pop"
         },
         {
           "at": 3150,
@@ -1546,9 +1546,9 @@
       "src": "artwork/add-link-micro-v1.svg",
       "format": "micro-spot",
       "rung": 1,
-      "rungWhy": "Links that go over and under each other already say that the sheets belong together.",
-      "means": "Two linked sheets pull their links tight, and the tight links swing the sheets closer together.",
-      "says": "The links take the pull, and the two sheets come closer.",
+      "rungWhy": "Chunky links weaving over and under each other carry the tug and snap cleanly.",
+      "means": "Two linked sheets tug their chain links briskly taut, snap snugly closer together as accent ticks pop above the link, and settle back.",
+      "says": "The sheets pull the links taut, snap closer, and settle.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1557,19 +1557,19 @@
       "beats": [
         {
           "at": 0,
-          "label": "Two sheets hang on two links"
+          "label": "Two sheets hang on two weaving links"
         },
         {
           "at": 150,
-          "label": "The sheets pull the links tight"
+          "label": "The sheets tug outward until the links pull taut"
         },
         {
-          "at": 950,
-          "label": "The links draw the sheets together"
+          "at": 960,
+          "label": "The tight links draw the sheets snugly together"
         },
         {
-          "at": 1900,
-          "label": "The sheets swing back"
+          "at": 1920,
+          "label": "The sheets relax back to rest"
         }
       ]
     },
@@ -1582,9 +1582,9 @@
       "src": "artwork/invite-micro-v1.svg",
       "format": "micro-spot",
       "rung": 1,
-      "rungWhy": "A dip, a rise and a pause are enough for a card that wants company.",
-      "means": "A card ducks into its envelope, rises above its place, waits for an answer and settles back.",
-      "says": "The card ducks, looks out, waits a moment and settles.",
+      "rungWhy": "A wax-sealed envelope, a joyful peek, and welcoming ticks read clearly as an invitation.",
+      "means": "A friendly card dips into a wax-sealed invitation envelope, springs high with a welcoming glance as the envelope cushions it, pauses, and settles.",
+      "says": "The invitation card dips, springs out cheerfully, waits a moment and settles.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1593,23 +1593,23 @@
       "beats": [
         {
           "at": 0,
-          "label": "The card looks out of the envelope"
+          "label": "The eyed card looks out of the sealed envelope"
         },
         {
           "at": 150,
-          "label": "It ducks"
+          "label": "It dips down as the envelope cushions it"
         },
         {
           "at": 560,
-          "label": "It rises above its place"
+          "label": "It springs high out of the envelope with welcoming ticks"
         },
         {
           "at": 1200,
-          "label": "It waits"
+          "label": "It pauses and glances warmly"
         },
         {
-          "at": 1700,
-          "label": "It settles back"
+          "at": 1740,
+          "label": "It settles back to rest"
         }
       ]
     }

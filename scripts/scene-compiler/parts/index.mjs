@@ -15,7 +15,7 @@ export const PARTS = {
   hand: part(hand, "grip scale"),
   sheet: part(paper.sheet, "fold foldSize foldInk bow lines radius heavy"),
   card: part(paper.card, "mark radius eyeGap eyeY eyeSize"),
-  envelope: part(paper.envelope, "flap dip lining front"),
+  envelope: part(paper.envelope, "flap dip lining seal front"),
   folder: part(paper.folder, "open label front"),
   tray: part(paper.tray, "reach notch front"),
   clipboard: part(paper.clipboard, "clip margin"),

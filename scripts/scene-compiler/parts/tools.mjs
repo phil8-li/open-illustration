@@ -8,14 +8,15 @@ export function pencil({ w: length = 460, h: w = 100 }, kit) {
   const band = end - w * 1.2;
   const wave = [[cone, -b], [cone + w * 0.09, -b * 0.55], [cone + w * 0.3, -b * 0.3], [cone + w * 0.12, b * 0.08], [cone + w * 0.27, b * 0.42], [cone * 0.98, b * 0.98]];
   const lead = 0.44;
+  const editorial = kit.family !== "micro-spot";
   const strokes = [
-    kit.stroke("upper", kit.route([[cone * 0.12, -b * 0.12], [cone, -b], [band, -b * 1.03]], { radius: 14, bow: 0.008 }), "sweep", "line", { tooth: [0.72] }),
-    kit.stroke("lower", kit.route([[cone * 0.12, b * 0.12], [cone * 0.98, b], [band, b * 0.99]], { radius: 14, bow: -0.01 }), "drag", "load", { tooth: [0.5] }),
-    kit.stroke("shaving", kit.curve(wave), "edge", "line"),
-    kit.stroke("facet", kit.route([[cone + w * 0.32, -b * 0.26], [band - w * 0.1, -b * 0.24]], { bow: 0.012 }), "sweep", "thin"),
+    kit.stroke("upper", kit.route([[cone * 0.12, -b * 0.12], [cone, -b], [band, -b * 1.03]], { radius: 14, bow: 0.01 }), "sweep", "line", { tooth: [0.72] }),
+    kit.stroke("lower", kit.route([[cone * 0.12, b * 0.12], [cone * 0.98, b], [band, b * 0.99]], { radius: 14, bow: -0.012 }), "drag", editorial ? "heavy" : "load", { tooth: [0.5] }),
+    kit.stroke("shaving", kit.curve(wave), "edge", editorial ? "thin" : "line"),
+    kit.stroke("facet", kit.route([[cone + w * 0.32, -b * 0.26], [band - w * 0.1, -b * 0.24]], { bow: 0.012 }), "sweep", "thin", { fray: editorial }),
     kit.stroke("band", kit.curve([[band, -b * 1.12], [band + w * 0.09, 0], [band + 2, b * 1.12]]), "edge", "load"),
-    kit.stroke("band-2", kit.curve([[band + w * 0.47, -b * 1.12], [band + w * 0.56, b * 0.05], [band + w * 0.46, b * 1.1]]), "edge", "line"),
-kit.stroke("eraser", kit.route([[band, -b * 1.02], [end, -b * 0.96], [end + w * 0.02, b * 0.94], [band, b * 1.02]], { radius: w * 0.32, bow: 0.015 }), "edge", "load"),
+    kit.stroke("band-2", kit.curve([[band + w * 0.47, -b * 1.12], [band + w * 0.56, b * 0.05], [band + w * 0.46, b * 1.1]]), "edge", editorial ? "thin" : "line"),
+    kit.stroke("eraser", kit.route([[band, -b * 1.02], [end, -b * 0.96], [end + w * 0.02, b * 0.94], [band, b * 1.02]], { radius: w * 0.32, bow: 0.015 }), "sweep", "load"),
   ];
   const fills = [kit.route([[0, 0], [cone * lead, -b * lead * 1.12], [cone * lead * 1.16, b * 0.02], [cone * lead, b * lead * 1.1]], { radius: [3, 8, 14, 8], bow: 0.02, close: true })];
   return {
@@ -102,11 +103,11 @@ export function signpost({ w = 44, h = 640, arms = [{ y: 0.12, w: 320, turn: -4,
   return [post, ...boards];
 }
 
-/** The middle of the band of a link, for the search of the places where two links cross. */
+/** The middle of the band of a link, with subtle hand-drawn shoulder asymmetry so it never reads as a CAD pill. */
 const linkRing = (length, w, inset) => {
   const [l, h] = [length / 2 - inset, w / 2 - inset];
   const c = Math.min(l, h);
-  return [[l, h * 0.04], [l - c * 0.3, h * 0.74], [l - c, h], [-l + c * 0.94, h * 0.98], [-l + c * 0.27, h * 0.7], [-l, -h * 0.03], [-l + c * 0.31, -h * 0.75], [-l + c * 1.04, -h], [l - c * 0.95, -h * 0.97], [l - c * 0.26, -h * 0.72]];
+  return [[l * 1.02, h * 0.06], [l - c * 0.28, h * 0.78], [l - c * 0.94, h * 1.03], [-l + c * 0.92, h * 0.95], [-l + c * 0.24, h * 0.68], [-l * 0.99, -h * 0.04], [-l + c * 0.34, -h * 0.79], [-l + c * 1.06, -h * 1.02], [l - c * 0.92, -h * 0.94], [l - c * 0.24, -h * 0.69]];
 };
 
 /**
@@ -116,7 +117,7 @@ const linkRing = (length, w, inset) => {
 export function chainLink({ w: length = 320, h: w = 190, gauge = 44, weave, front }, kit) {
   const ring = (inset) => kit.curve(linkRing(length, w, inset), { close: true, tension: 0.52 });
   const whole = {
-    strokes: [kit.stroke("rim", ring(0), "loop", "load", { tooth: [0.32] }), kit.stroke("hole", ring(gauge), "edge", "line")],
+    strokes: [kit.stroke("rim", ring(0), "loop", "load", { tooth: [0.32, 0.74] }), kit.stroke("hole", ring(gauge), "edge", "line")],
     silhouette: `${ring(0)}${kit.curve(linkRing(length, w, gauge).reverse(), { close: true, tension: 0.52 })}`,
     band: ring(gauge / 2),
     pivot: [0, 0],

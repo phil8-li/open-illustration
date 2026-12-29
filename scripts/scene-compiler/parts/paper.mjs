@@ -16,14 +16,15 @@ export function lines(kit, { count, x = 0, y = 0, w, gap, base = "line" }) {
     const long = w * LINE_LENGTHS[i % LINE_LENGTHS.length];
     const top = y + (i - (count - 1) / 2) * gap;
     const left = x - w / 2 + (i % 2) * w * 0.02;
-    return kit.stroke(`line-${i + 1}`, kit.route([[left, top], [left + long, top + long * 0.022]], { bow: -0.014 }), "prose", base, { noFlip: true, at: [x, top], tooth: i === 0 ? [0.8] : undefined });
+    return kit.stroke(`line-${i + 1}`, kit.route([[left, top], [left + long, top + long * 0.022]], { bow: -0.014 }), "prose", base, { noFlip: true, at: [x, top], fray: kit.family !== "micro-spot", tooth: i === 0 ? [0.8] : undefined });
   });
 }
 
 /** A sheet of paper. `fold` names the corner that is turned over: `tl`, `tr`, `br` or `bl`. */
 export function sheet({ w = 320, h = 420, fold, foldSize = 0.2, foldInk = false, bow = 0.014, lines: count = 0, radius, heavy = "load" }, kit) {
   const q = quad(w, h);
-  const r = radius ?? kit.weight.radius * 0.55;
+  const micro = kit.family === "micro-spot";
+  const r = radius ?? kit.weight.radius * (micro ? 1.05 : 0.65);
   const ring = [...q];
   const strokes = [];
   const fills = [];
@@ -37,16 +38,29 @@ export function sheet({ w = 320, h = 420, fold, foldSize = 0.2, foldInk = false,
     const leave = toward(p, after, f * 0.94);
     const inner = [enter[0] + leave[0] - p[0], enter[1] + leave[1] - p[1]];
     ring.splice(index, 1, enter, leave);
-    strokes.push(kit.stroke("fold", kit.route([enter, inner, leave], { radius: r }), "edge", "line"));
-    if (foldInk) fills.push(kit.route([enter, inner, leave], { radius: r, close: true }));
+    strokes.push(kit.stroke("fold", kit.route([enter, inner, leave], { radius: r * (micro ? 0.55 : 0.9) }), "edge", "line"));
+    if (foldInk) fills.push(kit.route([enter, inner, leave], { radius: r * 0.8, close: true }));
     start = index + 1;
   }
   const turned = [...ring.slice(start), ...ring.slice(0, start)];
-  const cut = Math.ceil(turned.length / 2);
-  strokes.unshift(
-    kit.stroke("near", kit.route(turned.slice(0, cut + 1), { radius: r, bow }), "sweep", "line", { tooth: [0.68] }),
-    kit.stroke("far", kit.route([...turned.slice(cut), turned[0]], { radius: r, bow }), "drag", heavy, { tooth: [0.42] }),
-  );
+  if (micro && index < 0) {
+    // One continuous closed loop keeps all four corners softly rounded with zero seam loops.
+    strokes.unshift(kit.stroke("rim", kit.route(turned, { radius: r, bow, close: true }), "loop", heavy, { tooth: [0.35, 0.72] }));
+  } else if (micro && index >= 0) {
+    // Start and end at the folded corner so every real corner rounds continuously.
+    const [lead, ...rest] = turned;
+    const foldEdge = kit.route([turned.at(-1), lead], { bow: 0.01 });
+    strokes.unshift(
+      kit.stroke("perimeter", kit.route([lead, ...rest], { radius: r, bow }), "loop", heavy, { tooth: [0.22, 0.58, 0.84] }),
+      kit.stroke("crease-edge", foldEdge, "edge", "line"),
+    );
+  } else {
+    const cut = Math.ceil(turned.length / 2);
+    strokes.unshift(
+      kit.stroke("near", kit.route(turned.slice(0, cut + 1), { radius: r, bow }), "sweep", "line", { tooth: [0.68] }),
+      kit.stroke("far", kit.route([...turned.slice(cut), turned[0]], { radius: r, bow }), "drag", heavy, { tooth: [0.42] }),
+    );
+  }
   if (count) strokes.push(...lines(kit, { count, y: h * 0.02, w: w * 0.62, gap: Math.min(h * 0.17, kit.weight.line * 4.6) }));
   return { strokes, fills, silhouette: kit.route(turned, { radius: r, bow, close: true }), pivot: kit.mix(q[2], q[3], 0.5), anchors: corners(q, kit) };
 }
@@ -68,12 +82,14 @@ export function card({ w = 420, h = 280, mark, radius, eyeGap = 0.2, eyeY = 0, e
 }
 
 /** An open envelope. The pocket is its own layer at depth `front`, so that a card can stand between both. */
-export function envelope({ w = 620, h = 380, flap = 0.62, dip = 0.4, lining = true, front }, kit) {
+export function envelope({ w = 620, h = 380, flap = 0.62, dip = 0.4, lining = true, seal = false, front }, kit) {
   const q = quad(w, h, 1.4);
-  const r = kit.weight.radius * 1.2;
+  const micro = kit.family === "micro-spot";
+  const r = kit.weight.radius * (micro ? 1.05 : 1.2);
   const [tl, tr, br, bl] = q;
   const peak = [w * 0.03, tl[1] - h * flap];
   const heart = [w * 0.015, tl[1] + h * dip];
+  const seamStyle = micro ? "edge" : "dab";
   const back = {
     strokes: [
       kit.stroke("flap", kit.route([tl, peak, tr], { radius: r * 2.1, bow: [0.02, 0.025] }), "sweep", "load", { tooth: [0.3] }),
@@ -84,15 +100,29 @@ export function envelope({ w = 620, h = 380, flap = 0.62, dip = 0.4, lining = tr
     pivot: kit.mix(bl, br, 0.5),
     anchors: { peak, mouth: kit.mix(tl, tr, 0.5) },
   };
+  const seamBase = micro ? "line" : "load";
+  const pocketStrokes = [
+    kit.stroke("fold", kit.route([tl, heart, tr], { radius: r * 1.2, bow: [-0.02, -0.02] }), "edge", "load", { tooth: [0.72] }),
+    kit.stroke("left-seam", kit.route([kit.mix(bl, heart, 0.02), kit.mix(bl, heart, seal ? 0.54 : 0.74)], { bow: 0.03 }), seamStyle, seamBase),
+    kit.stroke("right-seam", kit.route([kit.mix(br, heart, 0.02), kit.mix(br, heart, seal ? 0.52 : 0.7)], { bow: -0.03 }), seamStyle, seamBase),
+    kit.stroke("body", kit.route([tl, bl, br, tr], { radius: r, bow: 0.014 }), "sweep", "heavy", { tooth: [0.45, 0.62] }),
+  ];
+  const pocketFills = [];
+  if (seal) {
+    const s = Math.min(w, h) * 0.132;
+    const sc = [heart[0], heart[1] + s * 0.62];
+    const sealRing = kit.blob(sc, s, 1.04);
+    pocketStrokes.push(
+      kit.stroke("seal", sealRing, "loop", "heavy"),
+      kit.stroke("ribbon-l", kit.route([[sc[0] - s * 0.42, sc[1] + s * 0.85], [sc[0] - s * 1.15, sc[1] + s * 2.05]], { bow: 0.06 }), "dab", "load"),
+      kit.stroke("ribbon-r", kit.route([[sc[0] + s * 0.45, sc[1] + s * 0.85], [sc[0] + s * 1.22, sc[1] + s * 1.98]], { bow: -0.06 }), "dab", "load"),
+    );
+  }
   const pocket = {
     suffix: "front",
     depth: front,
-    strokes: [
-      kit.stroke("fold", kit.route([tl, heart, tr], { radius: r * 1.2, bow: [-0.02, -0.02] }), "edge", "load", { tooth: [0.72] }),
-      kit.stroke("left-seam", kit.route([kit.mix(bl, heart, 0.02), kit.mix(bl, heart, 0.74)], { bow: 0.03 }), "dab", "load"),
-      kit.stroke("right-seam", kit.route([kit.mix(br, heart, 0.02), kit.mix(br, heart, 0.7)], { bow: -0.03 }), "dab", "load"),
-      kit.stroke("body", kit.route([tl, bl, br, tr], { radius: r, bow: 0.014 }), "sweep", "heavy", { tooth: [0.45, 0.62] }),
-    ],
+    strokes: pocketStrokes,
+    fills: pocketFills,
     silhouette: kit.route([tl, heart, tr, br, bl], { radius: [2, r * 1.2, 2, r, r], bow: [-0.02, -0.02, 0.014, 0.014, 0.014], close: true }),
     pivot: kit.mix(bl, br, 0.5),
     anchors: { ...corners(q, kit), heart, lip: [[tl[0] * 0.9, heart[1]], [tr[0] * 0.9, heart[1]]] },
@@ -150,24 +180,38 @@ export function tray({ w = 600, h = 160, reach = 120, front, notch = true }, kit
   ];
 }
 
-/** A clipboard with a sheet under a solid black clip. */
+/** A clipboard with an oblique 3D board edge and a yielding sheet under a solid black clip. */
 export function clipboard({ w = 460, h = 600, clip = 0.42, margin = 0.1 }, kit) {
   const r = kit.weight.radius;
-  const board = quad(w, h, 0.8);
+  const board = quad(w, h, 1.3);
   const m = w * margin;
-  const paper = [[board[0][0] + m, board[0][1] + m * 1.35], [board[1][0] - m * 0.95, board[1][1] + m * 1.45], [board[2][0] - m, board[2][1] - m * 0.95], [board[3][0] + m * 0.95, board[3][1] - m]];
+  const dx = w * 0.058, dy = h * 0.044;
+  // Leave the board edge at a crisp ~55-degree bevel so no acute wedge pocket traps white islands.
+  const depthEdge = [[board[1][0] - 4, board[1][1] + r * 2.2], [board[1][0] + dx, board[1][1] + r * 2.2 + dy * 1.15], [board[2][0] + dx * 0.96, board[2][1] + dy], [board[3][0] + dx * 0.72, board[3][1] + dy * 0.95], [board[3][0] + r * 1.8, board[3][1] - 4]];
+  const curl = Math.min(w, h) * 0.14;
+  const pbl = [board[3][0] + m * 0.95, board[3][1] - m];
+  const paper = [
+    [board[0][0] + m, board[0][1] + m * 1.35],
+    [board[1][0] - m * 0.95, board[1][1] + m * 1.45],
+    [board[2][0] - m, board[2][1] - m * 0.95],
+    [pbl[0] + curl * 1.05, pbl[1]],
+    [pbl[0], pbl[1] - curl],
+  ];
+  const curlIn = [paper[4][0] + curl * 0.96, paper[3][1] - curl * 0.92];
   const cw = w * clip;
   const [cx, cy] = kit.mix(board[0], board[1], 0.5);
   const jaw = [[cx - cw * 0.35, cy - h * 0.038], [cx + cw * 0.36, cy - h * 0.042], [cx + cw * 0.5, cy + h * 0.052], [cx - cw * 0.48, cy + h * 0.055]];
   const bail = [[cx - cw * 0.2, cy - h * 0.045], [cx - cw * 0.17, cy - h * 0.1], [cx + cw * 0.19, cy - h * 0.104], [cx + cw * 0.21, cy - h * 0.045]];
   return {
     strokes: [
-      kit.stroke("board", kit.route(board, { radius: r * 1.7, bow: 0.008, close: true }), "loop", "load", { tooth: [0.42, 0.63, 0.86] }),
-      kit.stroke("paper", kit.route([[paper[0][0] + cw * 0.3, paper[0][1]], paper[0], paper[3], paper[2], paper[1], [paper[1][0] - cw * 0.3, paper[1][1]]], { radius: r * 0.5 }), "sweep", "line", { tooth: [0.7] }),
+      kit.stroke("board", kit.route(board, { radius: r * 1.7, bow: [0.014, 0.018, 0.016, -0.014], close: true }), "loop", "load", { tooth: [0.42, 0.63, 0.86] }),
+      kit.stroke("thickness", kit.route(depthEdge, { radius: r * 1.4, bow: 0.01 }), "sweep", "load", { tooth: [0.48, 0.72] }),
+      kit.stroke("paper", kit.route([[paper[0][0] + cw * 0.3, paper[0][1]], paper[0], paper[4], paper[3], paper[2], paper[1], [paper[1][0] - cw * 0.3, paper[1][1]]], { radius: [r * 0.5, r * 0.6, r * 0.3, r * 0.3, r * 0.6, r * 0.6, r * 0.5], bow: 0.012 }), "sweep", "line", { fray: kit.family !== "micro-spot", tooth: [0.7] }),
+      kit.stroke("paper-curl", kit.route([paper[4], curlIn, paper[3]], { radius: r * 0.5 }), "edge", "thin"),
       kit.stroke("bail", kit.route(bail, { radius: r * 1.6 }), "edge", "load"),
     ],
     fills: [kit.route(jaw, { radius: r * 0.8, bow: 0.02, close: true })],
-    silhouette: kit.route([board[0], jaw[3], jaw[0], bail[1], bail[2], jaw[1], jaw[2], board[1], board[2], board[3]], { radius: r * 0.8, close: true }),
+    silhouette: kit.route([board[0], jaw[3], jaw[0], bail[1], bail[2], jaw[1], jaw[2], board[1], depthEdge[1], depthEdge[2], depthEdge[3], board[3]], { radius: r * 0.8, close: true }),
     pivot: kit.mix(board[2], board[3], 0.5),
     anchors: { ...corners(board, kit), clip: [cx, cy] },
   };

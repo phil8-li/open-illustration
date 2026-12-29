@@ -5,7 +5,7 @@ export default ({ seed = 1207 } = {}) => ({
     page: { use: "sheet", at: [612, 652], size: [540, 480], tilt: -13, depth: 1, fold: "tl", foldSize: 0.24, radius: 40, heavy: "heavy" },
     mark: { use: "custom", at: [700, 640], depth: 2, strokes: [{ name: "swoop", d: "M-190 8C-160 -30 -122 -34 -88 -6C-54 22 -18 26 14 -12", width: [14, 20, 22, 23, 24, 21, 17] }], anchors: { end: [0, 0] } },
     pencil: { use: "pencil", size: [620, 138], tilt: -44, depth: 3 },
-    marks: { use: "tickCluster", at: [676, 412], size: [84, 0], tilt: -8, depth: 4, count: 2, reach: 84, spread: 20 },
+    marks: { use: "tickCluster", at: [676, 400], size: [84, 0], tilt: -8, depth: 4, count: 2, reach: 96, spread: 24 },
   },
   contacts: [{ follow: "pencil.tip", path: "mark.end", from: 700, to: 1500 }],
   overlaps: [["page", "pencil"], ["mark", "pencil"]],
