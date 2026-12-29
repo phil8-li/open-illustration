@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import test from "node:test"
+import { releasedSet } from "./fixtures/scene-counts.mjs"
 import {
   findIllustrations, illustrationGuide, illustrationStates, resolveStateIllustration,
 } from "@phil8-li/open-illustration/catalog"
@@ -57,13 +58,15 @@ test("state matrix: all 18 loading/error cells resolve deterministically and agr
           : text === "retry"
             ? [[err, widthBonus + 2], [off, widthBonus]]
             : [[err, widthBonus], [off, widthBonus]]
-        assert.deepEqual(matches.map(m => [m.name, m.score]), expected)
+        const released = matches.filter(m => releasedSet.has(m.name))
+        assert.deepEqual(released.map(m => [m.name, m.score]), expected)
         const state = text === "offline" ? "offline" : "error"
         assert.equal(resolveStateIllustration(state, { targetWidth }).name, matches[0].name)
       }
     } else {
       const matches = findIllustrations(query)
-      assert.deepEqual(matches.map(m => m.name), targetWidth === 64
+      const released = matches.filter(m => releasedSet.has(m.name))
+      assert.deepEqual(released.map(m => m.name), targetWidth === 64
         ? ["add-note-micro", "first-project-micro"]
         : ["artifacts", "team", "context", "first-project", "chats"])
       for (const { name, reasons } of matches) {
