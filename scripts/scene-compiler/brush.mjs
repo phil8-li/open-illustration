@@ -93,11 +93,12 @@ function rotate(v,a) {
 function cap({p,n,left,right}, start, fray, random) {
   const direction=start ? normal(n) : normal(n).map(x => -x)
   const size=(left+right)/2, reach=size*(.64+.49*random()), skew=(random()-.5)*.55
-  const points=[], count=fray ? 9+Math.floor(random()*12) : 10
+  const points=[], count=fray ? 7+Math.floor(random()*10) : 10
+  const drag = fray ? .5+random()*1.45 : 0
   for (let i=1; i<count; i++) {
     const theta=i*Math.PI/count, a=(start ? 1 : -1)*Math.cos(theta)
     const offset=(right-left)/2+size*a
-    const tooth = fray ? size*(random()-.35)*(random()+.7) : 0
+    const tooth = fray ? size*drag*(random()-.28)*(random()+.7) : 0
     points.push(add(add(p,n,offset),direction,Math.sin(theta)*(reach*(1+a*skew)+tooth)))
   }
   return points
@@ -122,6 +123,9 @@ function outline({samples,closed},fray,random) {
   // elbow. A real loop (as opposed to a hairpin) keeps its white interior.
   const minimum = Math.min(...samples.map(p => p.left+p.right))
   return repair(raw).filter(r => area(r)>0 || -area(r)>minimum**2*(closed ? .25 : Math.PI))
+    // Intersections retained at higher precision than SVG can be less than
+    // one export unit apart. Merge those vertices before fitting the bend.
+    .map(r => r.filter((p,i) => norm(sub(p,r.at(i-1)))>.002))
 }
 
 function cutTeeth(spine, places, pigment, size, rings, random) {
@@ -131,19 +135,21 @@ function cutTeeth(spine, places, pigment, size, rings, random) {
     const donor = pigment.slits[Math.floor(random()*pigment.slits.length)]
     const roll = donor ? Math.min(1,(donor[1]-donor[0])*3) : random()
     const reach = Math.min(size.streak*(.45+.4*roll+.15*random()),length*.41)
-    const count = 1 + Math.floor(random()*3)
+    const count = 1 + Math.floor(random()*(size.load>=25 ? 3 : 2))
     const shift = donor ? donor[2]*.27 : (random()-.5)*.14
     for (let i=0; i<count; i++) {
       const offset=(i-(count-1)/2)*.235 + shift
       const at=centre*length+(random()-.5)*reach*.47, span=reach*(.6+.4*random())
       const row=samples.filter(p => Math.abs(p.s-at)<span/2)
       if (row.length<6 || row.some(p => Math.abs(p.angle)>.21)) continue
-      const wide=size.slit*(.9+.6*random())*(donor ? .85+Math.min(.4,donor[3]) : 1)
+      const wide=size.slit*(.8+.51*random())*(donor ? .85+Math.min(.4,donor[3]) : 1)
+      const taper=.35+random()*.31
       const a=[], b=[]
       for (const [j,{p,n,angle,left,right}] of row.entries()) {
         const t=j/(row.length-1), axis=rotate(n,angle/2)
         const center=(right-left)/2+(left+right)*offset
-        const radius=Math.min(wide/2,(left+right)*.085)*4*t*(1-t)*(.71+random()*.46)
+        const phase = t<taper ? t/taper : (1-t)/(1-taper)
+        const radius=Math.min(wide/2,(left+right)*.085)*phase*(2-phase)*(.56+random()*.76)
         a.push(add(p,axis,center-radius))
         b.push(add(p,axis,center+radius))
       }
