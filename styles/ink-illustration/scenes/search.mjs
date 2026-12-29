@@ -1,13 +1,21 @@
 /** A hand sweeps a flashlight over a small pile of notes, and one sheet lifts into the light. */
 export default ({ seed = 1207 } = {}) => ({
-  version: 1, name: "search", family: "compact", seed,
+  version: 1, name: "search", family: "compact", seed, duration: 5200,
   parts: {
     low: { use: "sheet", at: [985, 880], size: [210, 330], tilt: 76, depth: 1 },
     mid: { use: "sheet", at: [1060, 850], size: [215, 320], tilt: 104, depth: 2 },
     find: { use: "sheet", at: [1120, 675], size: [230, 300], tilt: 12, depth: 3, lines: 3, fold: "tr", foldSize: 0.26 },
-    torch: { use: "flashlight", at: [610, 455], size: [360, 84], tilt: 31, depth: 5, front: 4, lens: 170, beam: { reach: 430, high: 0.8, low: 0.74, spread: 17 } },
+    torch: { use: "flashlight", at: [610, 455], size: [360, 84], tilt: 31, depth: 5, front: 0, pivot: [160, 640], lens: 170, beam: { reach: 430, high: 0.8, low: 0.74, spread: 17 } },
     hand: { use: "hand", grip: "wrap-edge", tilt: 31, depth: 6 },
   },
-  contacts: [{ hold: "hand.grip", on: "torch.grip" }],
+  contacts: [{ hold: "hand.grip", on: "torch.grip", turn: true }],
   overlaps: [["low", "mid"], ["low", "find"], ["mid", "find"]],
+  motion: {
+    torch: { rotate: [[0, 0], [300, 0], [1150, -15], [1500, -15], [2350, 3.2], [2800, 0], [5200, 0]] },
+    find: {
+      x: [[0, 0], [2450, 0], [3100, 20], [3500, 20], [4550, 0], [5200, 0]],
+      y: [[0, 0], [2350, 0], [3100, -78], [3500, -78], [4600, 0], [5200, 0]],
+      rotate: [[0, 0], [2350, 0], [2650, 2], [3150, -5], [3500, -5], [4550, 0], [5200, 0]],
+    },
+  },
 });

@@ -2,8 +2,9 @@
 import { createBrush, hashSeed } from "./brush.mjs";
 import { SceneError, choose } from "./errors.mjs";
 import { checkFormat, contactOf, reference } from "./format.mjs";
-import { area, bounds, flatten, intersection, toPath, union, crossings } from "./geometry.mjs";
-import * as geometry from "./geometry.mjs";
+import { area, bounds, flatten, intersection, toPath, union, crossings, composeStill } from "./geometry.mjs";
+import { solveContacts } from "./contact-solver.mjs";
+import { poser, tenth, writeKeys, writeMotion } from "./motion.mjs";
 import { PARTS, hand, pen } from "./parts/index.mjs";
 import { apply, place, transformPath } from "./transform.mjs";
 
@@ -151,9 +152,21 @@ export function compile(program, { engine = "harvested", excludeScene } = {}) {
   const of = (id) => layers.filter((layer) => layer.id.split(":")[0] === id).map((layer) => layer.id);
   const overlaps = (program.overlaps ?? []).flatMap(([a, b]) => of(a).flatMap((x) => of(b).map((y) => [x, y])));
   for (const layer of layers) if (layer.id.includes(":")) overlaps.push([layer.parent, layer.id]);
-  const clean = layers.map(({ id, parent, pivot, depth, ink, silhouette, accent, rest }) => ({ id, parent, pivot, depth, ink, silhouette, accent, rest }));
-  const strokes = new Map(layers.map((layer) => [layer.id, layer.strokes ?? []]));
-  return { name: scene, family, seed, width: WIDTH, height: HEIGHT, duration: program.duration, still: geometry.composeStill(clean), layers: clean, texture, contacts, overlaps, anchors, strokes };
+  const clean = layers.map(({ id, parent, pivot, depth, ink, silhouette, accent, rest, strokes = [] }) => {
+    const tracks = Object.fromEntries(Object.entries(program.motion?.[id] ?? {}).map(([track, keys]) => [track, writeKeys(keys)]));
+    // Only a part with one stroke can be drawn on, because one line has to uncover all of its ink.
+    const draw = strokes.length === 1 && (tracks.drawOn || contacts.some(({ kind, b }) => kind === "follow" && b.part === id))
+      ? { d: strokes[0].d, width: Math.ceil(Math.max(...[strokes[0].width].flat()) * 1.7) } : undefined;
+    if (tracks.drawOn && !draw) throw new SceneError("CONTACT_CONFLICT", `motion.${id}.drawOn`, `needs a part with one stroke, and "${id}" has ${strokes.length}`, { scene });
+    return { id, parent, pivot: pivot.map(tenth), depth, ink, silhouette, accent, rest, draw, tracks };
+  });
+  const result = { name: scene, family, seed, width: WIDTH, height: HEIGHT, duration: program.duration, still: composeStill(clean), layers: clean, texture, contacts, overlaps, anchors };
+  if (program.duration) {
+    solveContacts({ scene, layers: clean, contacts, duration: program.duration });
+    result.motion = writeMotion(result);
+    result.poseAt = poser(clean);
+  }
+  return result;
 }
 
 export const toSvg = (d) =>

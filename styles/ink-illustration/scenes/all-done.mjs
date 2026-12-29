@@ -9,12 +9,20 @@ export default ({ seed = 1207 } = {}) => {
     ];
   });
   return {
-    version: 1, name: "all-done", family: "compact", seed,
+    version: 1, name: "all-done", family: "compact", seed, duration: 5200,
     parts: {
       board: { use: "clipboard", at: [640, 565], size: [590, 720], tilt: -8, depth: 1, clip: 0.38 },
       ...Object.fromEntries(rows),
       pencil: { use: "pencil", at: [842, 806], size: [470, 92], tilt: -44, depth: 40 },
     },
+    contacts: [{ follow: "pencil.tip", path: "tick3.end", from: 2500, to: 3200 }],
     overlaps: [["pencil", "board"], ["tick1", "box1"], ["tick2", "box2"], ["tick3", "box3"]],
+    motion: {
+      pencil: {
+        x: [[0, 0], [150, 0], [850, -240], [1100, -240], [1650, -222], [1900, -222], [4650, 0], [5200, 0]],
+        y: [[0, 0], [150, 0], [850, -440], [1000, -420], [1100, -440], [1650, -290], [1800, -268], [1900, -290], [4650, 0], [5200, 0]],
+        rotate: [[0, 0], [850, -7], [1900, -4], [3200, -8], [4650, 0], [5200, 0]],
+      },
+    },
   };
 };
