@@ -21,7 +21,7 @@ export async function harvestHands(styleDir = STYLE_DIR) {
     const master = await readFile(path.join(styleDir, source));
     const ink = flatten(String(master).match(/ d="([^"]+)"/)[1], 0.1);
     // Loose flecks of the sleeve and crumbs of the neighbouring line would be marks of their own. The slits stay.
-    const rings = intersection(ink, [cut]).filter((ring) => (area(ring) > 0 ? area(ring) >= 260 : area(ring) <= -4));
+    const rings = intersection(ink, [cut]).filter((ring) => (area(ring) > 0 ? area(ring) >= 700 : area(ring) <= -4));
     hands[name] = {
       family,
       sourceFile: source,

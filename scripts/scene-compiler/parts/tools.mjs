@@ -15,13 +15,13 @@ export function pencil({ w: length = 460, h: w = 100 }, kit) {
     kit.stroke("facet", kit.route([[cone + w * 0.32, -b * 0.26], [band - w * 0.1, -b * 0.24]], { bow: 0.012 }), "sweep", "thin"),
     kit.stroke("band", kit.curve([[band, -b * 1.12], [band + w * 0.09, 0], [band + 2, b * 1.12]]), "edge", "load"),
     kit.stroke("band-2", kit.curve([[band + w * 0.47, -b * 1.12], [band + w * 0.56, b * 0.05], [band + w * 0.46, b * 1.1]]), "edge", "line"),
-    kit.stroke("eraser", kit.route([[band + w * 0.44, -b * 1.02], [end, -b * 0.96], [end + w * 0.02, b * 0.94], [band + w * 0.44, b * 1.02]], { radius: w * 0.32, bow: 0.02 }), "edge", "load"),
+kit.stroke("eraser", kit.route([[band, -b * 1.02], [end, -b * 0.96], [end + w * 0.02, b * 0.94], [band, b * 1.02]], { radius: w * 0.32, bow: 0.015 }), "edge", "load"),
   ];
   const fills = [kit.route([[0, 0], [cone * lead, -b * lead * 1.12], [cone * lead * 1.16, b * 0.02], [cone * lead, b * lead * 1.1]], { radius: [3, 8, 14, 8], bow: 0.02, close: true })];
   return {
     strokes,
     fills,
-    silhouette: kit.route([[0, 0], [cone, -b], [band, -b], [end, -b], [end, b], [band, b], [cone, b]], { radius: [2, 14, 2, w * 0.3, w * 0.3, 2, 14], close: true, bow: 0 }),
+    silhouette: kit.route([[cone * lead * 0.5, 0], [cone, -b], [band, -b], [end, -b], [end, b], [band, b], [cone, b]], { radius: [2, 14, 2, w * 0.3, w * 0.3, 2, 14], close: true, bow: 0 }),
     pivot: [0, 0],
     anchors: { tip: [0, 0], end: [end, 0], middle: [length * 0.55, 0] },
   };

@@ -91,10 +91,29 @@ function layout(program) {
 }
 
 /** White slits that a harvested part already has. They are texture and not accidental holes. */
-const slits = (rings) => rings.filter((ring) => area(ring) < 0 && area(ring) > -900).map((ring) => {
-  const box = bounds([ring]);
-  return { at: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], box, motif: hashSeed(0, ring.map(([x, y]) => [x - box[0], y - box[1]]).join(";")) };
-});
+const slits = (rings) => {
+  // A mirrored part winds the other way round, so holes are what turns against the biggest outline.
+  const [outline] = rings.map(area).sort((a, b) => Math.abs(b) - Math.abs(a));
+  const hole = (ring) => area(ring) * Math.sign(outline) < 0 && Math.abs(area(ring)) < 900;
+  return rings.filter(hole).map((ring) => {
+    const box = bounds([ring]);
+    return { at: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], box, motif: hashSeed(0, ring.map(([x, y]) => [x - box[0], y - box[1]]).join(";")) };
+  });
+};
+
+/**
+ * Keep a silhouette inside the ink of its part. The brush rounds a corner that the plan leaves sharp, and what
+ * sticks out would erase a sliver of the parts below. An outline that stands open, like a sleeve, is left alone.
+ */
+function trim(layer) {
+  if (!layer.silhouette) return;
+  const size = (rings) => Math.abs(rings.reduce((sum, ring) => sum + area(ring), 0));
+  const plan = flatten(layer.silhouette, 0.1);
+  const [outline] = layer.rings.map(area).sort((a, b) => Math.abs(b) - Math.abs(a));
+  const solid = union(...layer.rings.filter((ring) => area(ring) * Math.sign(outline) > 0).map((ring) => [ring]));
+  const inside = intersection(plan, solid);
+  if (size(inside) > size(plan) * 0.9) layer.silhouette = toPath(inside);
+}
 
 /** The part of a link that lies on top: a piece of the band around one of the two places where the links cross. */
 function weave(layer, layers, scene) {
@@ -142,6 +161,7 @@ export function compile(program, { engine = "harvested", excludeScene } = {}) {
     layer.rings = pieces.length > 1 ? union(...pieces) : pieces[0];
     layer.ink = toPath(layer.rings);
   }
+  for (const layer of layers) if (!layer.weave) trim(layer);
   for (const layer of layers) if (layer.weave) weave(layer, layers, scene);
   layers.sort((a, b) => a.depth - b.depth);
 
@@ -151,7 +171,10 @@ export function compile(program, { engine = "harvested", excludeScene } = {}) {
     const end = (text, field) => ({ part: reference(text).part, at: anchorOf(scene, anchors, reference(text), `${path}.${field}`) });
     if (kind === "behind") return { kind, a: { part: a, at: anchorOf(scene, anchors, { part: a, anchor: "foot" }, `${path}.behind`) }, b: { ...end(b, "lip"), part: layers.some(({ id }) => id === `${reference(b).part}:front`) ? `${reference(b).part}:front` : reference(b).part } };
     const first = end(a, kind);
-    return { kind, a: first, b: kind === "plant" ? { part: null, at: first.at } : end(b, kind === "follow" ? "path" : "on"), ...(line.from === undefined ? {} : { from: line.from, to: line.to }), ...(line.turn ? { turn: true } : {}) };
+    const second = kind === "plant" ? null : end(b, kind === "follow" ? "path" : "on");
+    const apart = second && line.from === undefined ? Math.hypot(first.at[0] - second.at[0], first.at[1] - second.at[1]) : 0;
+    if (apart > 6) throw new SceneError("CONTACT_CONFLICT", path, `holds from the start, but its two points are ${Math.round(apart)} units apart at rest`, { scene, at: first.at, hint: `Leave out parts.${first.part}.at, or give the contact from and to` });
+    return { kind, a: first, b: second ?? { part: null, at: first.at }, ...(line.from === undefined ? {} : { from: line.from, to: line.to }), ...(line.turn ? { turn: true } : {}) };
   });
   // A pair in the program means all layers of both parts. Layers of one part always meet.
   const of = (id) => layers.filter((layer) => layer.id.split(":")[0] === id).map((layer) => layer.id);
