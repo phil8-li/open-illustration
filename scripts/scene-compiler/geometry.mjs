@@ -290,21 +290,46 @@ function fitPath(rings,tolerance) {
   return d
 }
 
+function pinch(ring) {
+  let current = ring
+  for (let pass = 0; pass < 8; pass++) {
+    const seen = new Map()
+    let cut = null
+    for (let i = 0; i < current.length; i++) {
+      const key = `${current[i][0]}:${current[i][1]}`
+      if (seen.has(key)) { cut = [seen.get(key), i]; break }
+      seen.set(key, i)
+    }
+    if (!cut) break
+    const [i, j] = cut
+    const a = current.slice(i, j), b = [...current.slice(0, i), ...current.slice(j)]
+    const keepA = a.length >= 3 && Math.abs(area(a)) >= 2
+    const keepB = b.length >= 3 && Math.abs(area(b)) >= 2
+    if (keepA && keepB) return [...pinch(a), ...pinch(b)]
+    current = Math.abs(area(a)) >= Math.abs(area(b)) ? a : b
+  }
+  return current.length >= 3 && Math.abs(area(current)) >= 0.05 ? [current] : []
+}
+
 export function toPath(rings,tolerance=.25) {
   const valid = rings.filter(r => r.length>=3)
-  const d = fitPath(valid,tolerance)
+  let d = fitPath(valid,tolerance)
   if (!tolerance || d.includes('C')) return d
-  // A perfectly simple folded edge can double back after snapping to the
-  // master's 0.1 grid. Re-node each snapped contour in its original winding
-  // separately so even a reversed hole cannot disappear into its parent.
-  const snapped = flatten(d)
-  if (!crossings(snapped).length) return d
-  const clean = snapped.flatMap(ring => {
-    const reverse = area(ring)<0
-    const result = repair([reverse ? ring.toReversed() : ring])
-    return reverse ? result.map(r => r.toReversed()) : result
-  })
-  return fitPath(clean,tolerance)
+  // A perfectly simple folded edge can double back or pinch at a degree-4
+  // vertex after snapping to the master's 0.1 grid. Re-node each snapped
+  // contour in its original winding and drop microscopic snapped slivers.
+  for (let pass = 0; pass < 4; pass++) {
+    const snapped = flatten(d)
+    if (!crossings(snapped).length) return d
+    const clean = snapped.flatMap(ring => {
+      const reverse = area(ring)<0
+      const result = repair([reverse ? ring.toReversed() : ring]).flatMap(pinch)
+      return reverse ? result.map(r => r.toReversed()) : result
+    })
+    d = fitPath(clean,tolerance)
+    if (d.includes('C')) return d
+  }
+  return d
 }
 
 // Front to back: gather the masks above each deposit, then union the

@@ -1,12 +1,16 @@
-// One asymmetric load, then a short relaxation and a heavier shoulder.
-// Width is the *whole* footprint. Edges get separate smooth pressure histories.
+// Asymmetric edge pressure calibrated per optical family. Width is the full
+// footprint; left and right edges follow separate smooth pressure histories.
 export function interpolate(values,t) {
   const x = t*(values.length-1), i = Math.floor(x), u = x-i
   return values[i] + ((values[i+1] ?? values[i])-values[i])*u*u*(3-2*u)
 }
 
-export function synthetic(random) {
-  const profile = () => [0, .09, -.05, .08, -.04, .06, 0].map(x => x*(random()+.45) + random()*.09-.045)
+const gain = { 'micro-spot': 0.56, compact: 0.78, canvas: 0.88 }
+
+export function synthetic(random, { family = 'compact' } = {}) {
+  const scale = gain[family] ?? gain.compact
+  const profile = () => [0, .08, -.05, .07, -.04, .05, 0]
+    .map(x => (x*(random()+.45) + random()*.08-.04)*scale)
   const left = profile(), right = profile()
   if (random()>.5) right.reverse()
   return {
