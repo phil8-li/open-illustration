@@ -51,7 +51,7 @@ test("a hand puts its grip on the requested point and turns with the held edge",
 });
 
 test("a hand refuses a scale that would change its line weight, and an unknown grip", () => {
-  for (const scale of [0.79, 1.26, NaN]) assert.throws(() => hand({ grip: "pinch-above", at: [0, 0], scale }), { name: "SceneError", code: "SCALE_OUT_OF_BOUNDS" });
+  for (const scale of [0.79, 1.26, NaN]) assert.throws(() => hand({ grip: "pinch-above", at: [0, 0], scale }), { name: "SceneError", code: "SCALE_OUT_OF_RANGE" });
   for (const scale of [0.8, 1.25]) assert.equal(hand({ grip: "pinch-above", at: [0, 0], scale }).scale, scale);
-  assert.throws(() => hand({ grip: "point", at: [0, 0] }), { name: "SceneError", code: "UNKNOWN_GRIP" });
+  assert.throws(() => hand({ grip: "point", at: [0, 0] }), { name: "SceneError", code: "UNKNOWN_PART" });
 });

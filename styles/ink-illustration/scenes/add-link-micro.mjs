@@ -2,9 +2,10 @@
 export default ({ seed = 1207 } = {}) => ({
   version: 1, name: "add-link-micro", family: "micro-spot", seed,
   parts: {
-    left: { part: "sheet", at: [425, 590], angle: -9, depth: 1, w: 400, h: 560, heavy: "heavy" },
-    right: { part: "sheet", at: [1030, 520], angle: 8, depth: 1, w: 400, h: 560, fold: "tr" },
-    near: { part: "chainLink", at: [645, 575], angle: 12, depth: 2, length: 330, w: 190, gauge: 60 },
-    far: { part: "chainLink", at: [825, 540], angle: -14, depth: 3, length: 330, w: 190, gauge: 60 },
+    left: { use: "sheet", at: [362, 600], size: [370, 560], tilt: -8, depth: 1, heavy: "heavy" },
+    right: { use: "sheet", at: [1088, 500], size: [370, 560], tilt: 8, depth: 2, fold: "tr", foldSize: 0.27 },
+    ringA: { use: "chainLink", at: [595, 590], size: [400, 230], tilt: 10, depth: 4, gauge: 56 },
+    ringB: { use: "chainLink", at: [858, 535], size: [400, 230], tilt: -16, depth: 3, front: 5, gauge: 56, weave: { with: "ringA", over: 0 } },
   },
+  overlaps: [["left", "ringA"], ["right", "ringB"], ["ringA", "ringB"]],
 });

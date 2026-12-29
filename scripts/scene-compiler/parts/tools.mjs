@@ -1,21 +1,21 @@
 /** Tools and hardware. A tool lies along the x axis, with its working end at the origin. */
 
 /** A short pencil. The tip is the origin and the eraser points along +x. */
-export function pencil({ length = 460, w = 100 }, kit) {
+export function pencil({ w: length = 460, h: w = 100 }, kit) {
   const b = w / 2;
   const cone = w * 1.18;
   const end = length;
   const band = end - w * 0.95;
   const wave = [[cone, -b], [cone + w * 0.09, -b * 0.55], [cone + w * 0.3, -b * 0.3], [cone + w * 0.12, b * 0.08], [cone + w * 0.27, b * 0.42], [cone * 0.98, b * 0.98]];
-  const lead = 0.4;
+  const lead = 0.44;
   const strokes = [
-    kit.stroke("upper", kit.route([[cone * lead * 0.6, -b * lead * 0.62], [cone, -b], [band, -b * 1.03]], { radius: 14, bow: 0.008 }), "sweep", "line", { tooth: [0.72] }),
-    kit.stroke("lower", kit.route([[cone * lead * 0.6, b * lead * 0.6], [cone * 0.98, b], [band, b * 0.99]], { radius: 14, bow: -0.01 }), "drag", "load", { tooth: [0.5] }),
+    kit.stroke("upper", kit.route([[cone * 0.12, -b * 0.12], [cone, -b], [band, -b * 1.03]], { radius: 14, bow: 0.008 }), "sweep", "line", { tooth: [0.72] }),
+    kit.stroke("lower", kit.route([[cone * 0.12, b * 0.12], [cone * 0.98, b], [band, b * 0.99]], { radius: 14, bow: -0.01 }), "drag", "load", { tooth: [0.5] }),
     kit.stroke("shaving", kit.curve(wave), "edge", "line"),
     kit.stroke("facet", kit.route([[cone + w * 0.32, -b * 0.26], [band - w * 0.1, -b * 0.24]], { bow: 0.012 }), "sweep", "thin"),
     kit.stroke("band", kit.curve([[band, -b * 1.12], [band + w * 0.09, 0], [band + 2, b * 1.12]]), "edge", "load"),
     kit.stroke("band-2", kit.curve([[band + w * 0.3, -b * 1.12], [band + w * 0.39, b * 0.05], [band + w * 0.29, b * 1.1]]), "edge", "line"),
-    kit.stroke("eraser", kit.route([[band + w * 0.3, -b * 1.08], [end, -b * 0.98], [end + w * 0.02, b * 0.96], [band + w * 0.28, b * 1.06]], { radius: w * 0.32, bow: 0.02 }), "edge", "load"),
+    kit.stroke("eraser", kit.route([[band + w * 0.2, -b * 1.02], [end, -b * 0.96], [end + w * 0.02, b * 0.94], [band + w * 0.2, b * 1.02]], { radius: w * 0.32, bow: 0.02 }), "edge", "load"),
   ];
   const fills = [kit.route([[0, 0], [cone * lead, -b * lead * 1.12], [cone * lead * 1.16, b * 0.02], [cone * lead, b * lead * 1.1]], { radius: [3, 8, 14, 8], bow: 0.02, close: true })];
   return {
@@ -32,7 +32,7 @@ export function pencil({ length = 460, w = 100 }, kit) {
  * The beam is a second layer: loose strokes that start clear of the lens, thin out and leave the light open.
  * It has no outline and no fill, so it cannot read as a solid cone.
  */
-export function flashlight({ length = 400, w = 96, lens = 176, beam, front }, kit) {
+export function flashlight({ w: length = 400, h: w = 96, lens = 176, beam, front }, kit) {
   const b = w / 2;
   const m = lens / 2;
   const neck = -lens * 0.62;
@@ -48,22 +48,21 @@ export function flashlight({ length = 400, w = 96, lens = 176, beam, front }, ki
     ],
     fills: [
       kit.route([[neck, -b], [neck * 0.5, -m * 0.95], [neck * 0.42, m * 0.97], [neck, b]], { radius: [4, r, r, 4], bow: [0, 0.05, 0, 0.05], close: true }),
-      kit.route([[neck * 2, -b * 1.02], [neck * 1.52, -b * 1.02], [neck * 1.55, -b * 0.52], [neck * 1.98, -b * 0.5]], { radius: 8, close: true }),
     ],
     silhouette: kit.route([[0, -m], [lens * 0.12, 0], [0, m], [neck * 0.45, m * 0.98], [neck, b], [tail, b], [tail - w * 0.12, 0], [tail, -b], [neck, -b], [neck * 0.45, -m * 0.98]], { radius: r, close: true, bow: 0 }),
     pivot: [(neck + tail) / 2, 0],
     anchors: { lens: [0, 0], grip: [(neck + tail) / 2, 0], tail: [tail, 0] },
   };
   if (!beam) return body;
-  const { reach = 520, spread = 17, rays = 3 } = beam;
+  const { reach = 520, high = 1, low = 0.93, spread = 17, rays = 3 } = beam;
   const strokes = [];
   const at = (deg, near, far, off) => {
     const t = Math.tan((deg * Math.PI) / 180);
     const line = (x) => [x, off + (x - 0) * t];
     return [line(near), line(far)];
   };
-  strokes.push(kit.stroke("ray-high", kit.route(at(-spread, lens * 0.32, reach, -m * 0.84), { bow: 0.012 }), "drag", "line", { fray: true, tooth: [0.75] }));
-  strokes.push(kit.stroke("ray-low", kit.route(at(spread * 0.94, lens * 0.34, reach * 0.93, m * 0.86), { bow: -0.012 }), "drag", "line", { fray: true, tooth: [0.7] }));
+  strokes.push(kit.stroke("ray-high", kit.route(at(-spread, lens * 0.32, reach * high, -m * 0.84), { bow: 0.012 }), "drag", "line", { fray: true, tooth: [0.75] }));
+  strokes.push(kit.stroke("ray-low", kit.route(at(spread * 0.94, lens * 0.34, reach * low, m * 0.86), { bow: -0.012 }), "drag", "line", { fray: true, tooth: [0.7] }));
   const inner = [[-0.36, 0.34, 0.62], [0.05, 0.44, 0.86], [0.42, 0.33, 0.56], [-0.62, 0.6, 0.88], [0.7, 0.62, 0.86]];
   for (let i = 0; i < rays; i++) {
     const [k, near, far] = inner[i];
@@ -73,7 +72,7 @@ export function flashlight({ length = 400, w = 96, lens = 176, beam, front }, ki
 }
 
 /** A post with up to three pointing boards. `arms`: `[{ y, w, turn, side }]`, `side` 1 points right. */
-export function signpost({ h = 640, w = 44, arms = [{ y: 0.12, w: 320, turn: -4, side: 1 }, { y: 0.36, w: 280, turn: 5, side: -1 }] }, kit) {
+export function signpost({ w = 44, h = 640, arms = [{ y: 0.12, w: 320, turn: -4, side: 1 }, { y: 0.36, w: 280, turn: 5, side: -1 }] }, kit) {
   const r = kit.weight.radius;
   const top = [2, -h];
   const post = {
@@ -103,27 +102,27 @@ export function signpost({ h = 640, w = 44, arms = [{ y: 0.12, w: 320, turn: -4,
   return [post, ...boards];
 }
 
+/** The middle of the band of a link, for the search of the places where two links cross. */
+const linkRing = (length, w, inset) => {
+  const [l, h] = [length / 2 - inset, w / 2 - inset];
+  const c = Math.min(l, h);
+  return [[l, h * 0.04], [l - c * 0.3, h * 0.74], [l - c, h], [-l + c * 0.94, h * 0.98], [-l + c * 0.27, h * 0.7], [-l, -h * 0.03], [-l + c * 0.31, -h * 0.75], [-l + c * 1.04, -h], [l - c * 0.95, -h * 0.97], [l - c * 0.26, -h * 0.72]];
+};
+
 /**
- * One chunky link along the x axis. `over: { at: [0.1, 0.35], depth }` draws that share of the ring again on top,
- * so that the link passes over its neighbour there and under it everywhere else. The share runs clockwise from the right end.
+ * One chunky link along the x axis. `weave: { with, over }` lets it pass over the other link at one of their two
+ * crossings and under it at the other: its back lies at `depth` and the piece on top at `front`.
  */
-export function chainLink({ length = 320, w = 190, gauge = 44, over }, kit) {
-  const outer = (inset) => {
-    const [l, h] = [length / 2 - inset, w / 2 - inset];
-    const c = Math.min(l, h);
-    return [[l, h * 0.04], [l - c * 0.3, h * 0.74], [l - c, h], [-l + c * 0.94, h * 0.98], [-l + c * 0.27, h * 0.7], [-l, -h * 0.03], [-l + c * 0.31, -h * 0.75], [-l + c * 1.04, -h], [l - c * 0.95, -h * 0.97], [l - c * 0.26, -h * 0.72]];
-  };
-  const a = outer(0);
-  const b = outer(gauge);
-  const ring = (points) => kit.curve(points, { close: true, tension: 0.52 });
+export function chainLink({ w: length = 320, h: w = 190, gauge = 44, weave, front }, kit) {
+  const ring = (inset) => kit.curve(linkRing(length, w, inset), { close: true, tension: 0.52 });
   const whole = {
-    strokes: [kit.stroke("rim", ring(a), "edge", "load", { tooth: [0.32] }), kit.stroke("hole", ring(b), "edge", "line")],
-    silhouette: `${ring(a)}${ring([...b].reverse())}`,
+    strokes: [kit.stroke("rim", ring(0), "loop", "load", { tooth: [0.32] }), kit.stroke("hole", ring(gauge), "edge", "line")],
+    silhouette: `${ring(0)}${kit.curve(linkRing(length, w, gauge).reverse(), { close: true, tension: 0.52 })}`,
+    band: ring(gauge / 2),
     pivot: [0, 0],
     anchors: { left: [-length / 2 + gauge / 2, 0], right: [length / 2 - gauge / 2, 0], center: [0, 0] },
   };
-  if (!over) return whole;
-  return [whole, { suffix: "over", depth: over.depth, copyOf: "", sector: { center: [0, 0], from: over.at[0], to: over.at[1], reach: length }, pivot: [0, 0], anchors: {} }];
+  return weave ? [whole, { suffix: "front", depth: front, weave, gauge, pivot: [0, 0], anchors: {} }] : whole;
 }
 
 /** A padlock. `open` lifts the shackle and turns it out of its left hole. */

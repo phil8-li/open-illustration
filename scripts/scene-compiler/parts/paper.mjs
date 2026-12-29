@@ -7,7 +7,7 @@ const quad = (w, h, k = 1) => [
   [w * 0.505, h * 0.492],
   [-w * 0.485, h * 0.5 + h * 0.01 * k],
 ];
-const corners = ([tl, tr, br, bl], { mix }) => ({ tl, tr, br, bl, top: mix(tl, tr, 0.5), right: mix(tr, br, 0.5), bottom: mix(bl, br, 0.5), left: mix(tl, bl, 0.5), center: [0, 0] });
+const corners = ([tl, tr, br, bl], { mix }) => ({ tl, tr, br, bl, top: mix(tl, tr, 0.5), foot: [bl, br], right: mix(tr, br, 0.5), bottom: mix(bl, br, 0.5), left: mix(tl, bl, 0.5), center: [0, 0] });
 const LINE_LENGTHS = [0.94, 0.78, 1, 0.6, 0.86];
 
 /** Lines of writing, inside a box around `[x, y]`. They never flip: writing starts at the left. */
@@ -50,7 +50,7 @@ export function sheet({ w = 320, h = 420, fold, foldSize = 0.2, bow = 0.014, lin
 }
 
 /** A stiff card with round corners. `mark`: `lines`, `eyes` (two dots, no smile) or nothing. */
-export function card({ w = 420, h = 280, mark, radius, eyeGap = 0.2, eyeY = 0 }, kit) {
+export function card({ w = 420, h = 280, mark, radius, eyeGap = 0.2, eyeY = 0, eyeSize = 1 }, kit) {
   const q = quad(w, h, -0.6);
   const r = radius ?? kit.weight.radius * 1.5;
   const strokes = [
@@ -59,7 +59,7 @@ export function card({ w = 420, h = 280, mark, radius, eyeGap = 0.2, eyeY = 0 },
   const fills = [];
   if (mark === "lines") strokes.push(...lines(kit, { count: 2, w: w * 0.56, gap: h * 0.26 }));
   if (mark === "eyes") {
-    const e = kit.weight.heavy * 0.62;
+    const e = kit.weight.heavy * 0.95 * eyeSize;
     for (const [side, k] of [[-1, 0.9], [1, 0.87]]) fills.push(kit.blob([side * w * eyeGap * 0.5, h * eyeY + side * e * 0.12], e, k));
   }
   return { strokes, fills, silhouette: kit.route(q, { radius: r, bow: 0.012, close: true }), pivot: kit.mix(q[2], q[3], 0.5), anchors: corners(q, kit) };
@@ -84,13 +84,13 @@ export function envelope({ w = 620, h = 380, flap = 0.62, dip = 0.4, lining = tr
     depth: front,
     strokes: [
       kit.stroke("fold", kit.route([tl, heart, tr], { radius: r * 1.2, bow: [-0.02, -0.02] }), "edge", "load", { tooth: [0.72] }),
-      kit.stroke("left-seam", kit.route([bl, kit.mix(bl, heart, 0.74)], { bow: 0.03 }), "dab", "load"),
-      kit.stroke("right-seam", kit.route([br, kit.mix(br, heart, 0.7)], { bow: -0.03 }), "dab", "load"),
+      kit.stroke("left-seam", kit.route([kit.mix(bl, heart, 0.09), kit.mix(bl, heart, 0.74)], { bow: 0.03 }), "dab", "load"),
+      kit.stroke("right-seam", kit.route([kit.mix(br, heart, 0.1), kit.mix(br, heart, 0.7)], { bow: -0.03 }), "dab", "load"),
       kit.stroke("body", kit.route([tl, bl, br, tr], { radius: r, bow: 0.014 }), "sweep", "heavy", { tooth: [0.45, 0.62] }),
     ],
     silhouette: kit.route([tl, heart, tr, br, bl], { radius: [2, r * 1.2, 2, r, r], bow: [-0.02, -0.02, 0.014, 0.014, 0.014], close: true }),
     pivot: kit.mix(bl, br, 0.5),
-    anchors: { ...corners(q, kit), heart },
+    anchors: { ...corners(q, kit), heart, lip: [[tl[0] * 0.9, heart[1]], [tr[0] * 0.9, heart[1]]] },
   };
   return [back, pocket];
 }
@@ -113,12 +113,12 @@ export function folder({ w = 640, h = 420, open = 0.12, label = true, front }, k
   }
   return [
     { strokes: [kit.stroke("back", kit.route(tabs, { radius: r * 1.3, bow: 0.01 }), "sweep", "load", { tooth: [0.6] })], silhouette: kit.route([...tabs, bl], { radius: r, close: true }), pivot: bl, anchors: { mouth: kit.mix(tl, tr, 0.5) } },
-    { suffix: "front", depth: front, strokes, silhouette: kit.route(step, { radius: r, close: true, bow: 0.01 }), pivot: kit.mix(bl, br, 0.5), anchors: { ...corners([tl, tr, br, bl], kit), lip: step[2] } },
+    { suffix: "front", depth: front, strokes, silhouette: kit.route(step, { radius: r, close: true, bow: 0.01 }), pivot: kit.mix(bl, br, 0.5), anchors: { ...corners([tl, tr, br, bl], kit), lip: [step[2], step[3]] } },
   ];
 }
 
 /** An open letter tray, seen from a little above. The front wall is its own layer at depth `front`. */
-export function tray({ w = 600, h = 160, depth: reach = 120, front, notch = true }, kit) {
+export function tray({ w = 600, h = 160, reach = 120, front, notch = true }, kit) {
   const r = kit.weight.radius * 0.6;
   const [l, t] = [-w * 0.56, -h * 0.35];
   const a = [l, t], b = [l + w, t + w * 0.1], c = [l + w * 0.99, t + w * 0.1 + h], d = [l + w * 0.02, t + h * 0.96];
@@ -140,7 +140,7 @@ export function tray({ w = 600, h = 160, depth: reach = 120, front, notch = true
       ],
       silhouette: kit.route([...lip, f, g, c, d], { radius: r, close: true, bow: 0.008 }),
       pivot: kit.mix(c, d, 0.5),
-      anchors: { lip: kit.mix(a, b, 0.5), left: a, right: f, foot: kit.mix(c, d, 0.5) },
+      anchors: { lip: [a, b], left: a, right: f, foot: kit.mix(c, d, 0.5) },
     },
   ];
 }

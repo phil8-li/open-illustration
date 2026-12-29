@@ -10,22 +10,22 @@ export const prose = ({ count = 2, w = 240, gap }, kit) => ({
 });
 
 const tickStroke = (kit, s) =>
-  kit.stroke("tick", kit.route([[-s * 0.5, -s * 0.02], [-s * 0.14, s * 0.42], [s * 0.62, -s * 0.58]], { radius: kit.weight.radius * 0.45, bow: [0.03, -0.05] }), "drag", "load", { noFlip: true, at: [0, 0], fray: true });
+  kit.stroke("tick", kit.route([[-s * 0.5, -s * 0.02], [-s * 0.14, s * 0.42], [s * 0.62, -s * 0.58]], { radius: kit.weight.radius * 0.45, bow: [0.03, -0.05] }), "drag", "line", { noFlip: true, at: [0, 0], fray: true });
 
 /** A tick on its own, so that it can be drawn on. `end` is where the pencil leaves it. */
-export const tick = ({ size = 90 }, kit) => ({ strokes: [tickStroke(kit, size)], silhouette: null, pivot: [0, 0], anchors: { start: [-size * 0.5, -size * 0.02], turn: [-size * 0.14, size * 0.42], end: [size * 0.62, -size * 0.58] } });
+export const tick = ({ w: size = 90 }, kit) => ({ strokes: [tickStroke(kit, size)], silhouette: null, pivot: [0, 0], anchors: { start: [-size * 0.5, -size * 0.02], turn: [-size * 0.14, size * 0.42], end: [size * 0.62, -size * 0.58] } });
 
 /** A box to tick. */
-export function checkbox({ size = 84, ticked = true }, kit) {
+export function checkbox({ w: size = 84, ticked = true }, kit) {
   const s = size / 2;
   const box = [[-s, -s * 0.94], [s * 0.96, -s], [s, s * 0.95], [-s * 0.95, s]];
-  const strokes = [kit.stroke("box", kit.route(box, { radius: kit.weight.radius * 0.6, close: true, bow: 0.02 }), "edge", "line")];
+  const strokes = [kit.stroke("box", kit.route(box, { radius: kit.weight.radius * 0.6, close: true, bow: 0.02 }), "edge", "thin")];
   if (ticked) strokes.push(tickStroke(kit, size * 0.95));
   return { strokes, silhouette: null, pivot: [0, 0], anchors: { center: [0, 0], end: [size * 0.6, -size * 0.55] } };
 }
 
 /** One to three short accents that point away from an event at the origin, around `-y`. */
-export function tickCluster({ count = 3, reach = 74, size = 62, spread = 34 }, kit) {
+export function tickCluster({ count = 3, reach = 74, w: size = 62, spread = 34 }, kit) {
   const shape = [[-1, 0.94, 0.9], [0.06, 1.1, 1.14], [1, 0.98, 0.82]];
   const picks = count === 1 ? [shape[1]] : count === 2 ? [shape[0], shape[2]] : shape;
   const strokes = picks.map(([k, far, long], i) => {

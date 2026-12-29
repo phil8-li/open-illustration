@@ -5,7 +5,7 @@
 
 /** Middle of the ranges in `gold-ink-grammar.md` §3. */
 const WEIGHT = {
-  "micro-spot": { thin: 17, line: 22, load: 29, heavy: 38, radius: 30 },
+  "micro-spot": { thin: 15, line: 17, load: 20, heavy: 25, radius: 30 },
   compact: { thin: 10, line: 14, load: 20, heavy: 29, radius: 16 },
   canvas: { thin: 5, line: 8, load: 12, heavy: 20, radius: 9 },
 };
@@ -14,6 +14,8 @@ const WEIGHT = {
 const GESTURE = {
   /** Lands lightly, swells late, lifts. */
   sweep: [0.62, 0.95, 1.05, 0.92, 1.28, 1.16, 0.96, 0.66],
+  /** Comes in light, leans on the turn and lifts. */
+  swell: [0.5, 0.74, 1.02, 1.42, 1.1, 0.84, 0.52],
   /** Joined at both ends. */
   edge: [0.98, 1.08, 0.9, 1.02, 1.2, 1.06, 0.94],
   /** Loaded from the start, dry at the end. */
@@ -23,7 +25,7 @@ const GESTURE = {
   /** A short mark: a fat landing and a pointed lift. */
   dab: [0.92, 1.16, 1, 0.74, 0.42],
   /** A line of writing. */
-  prose: [0.7, 1.1, 1.24, 1.02, 1.12, 0.8, 0.5],
+  prose: [0.78, 1.12, 1.2, 1.14, 1, 0.78, 0.5],
 };
 
 const fixed = (n) => String(Math.round(n * 100) / 100);

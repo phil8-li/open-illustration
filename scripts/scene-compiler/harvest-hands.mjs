@@ -20,8 +20,8 @@ export async function harvestHands(styleDir = STYLE_DIR) {
   for (const [name, { family, source, grip, angle, pivot, cut, silhouette }] of Object.entries(HAND_CUTS)) {
     const master = await readFile(path.join(styleDir, source));
     const ink = flatten(String(master).match(/ d="([^"]+)"/)[1], 0.1);
-    // A crumb of the neighbouring line can stay behind at the cut. Bristle slits are kept, also small ones.
-    const rings = intersection(ink, [cut]).filter((ring) => Math.abs(area(ring)) >= 4);
+    // Loose flecks of the sleeve and crumbs of the neighbouring line would be marks of their own. The slits stay.
+    const rings = intersection(ink, [cut]).filter((ring) => (area(ring) > 0 ? area(ring) >= 260 : area(ring) <= -4));
     hands[name] = {
       family,
       sourceFile: source,
