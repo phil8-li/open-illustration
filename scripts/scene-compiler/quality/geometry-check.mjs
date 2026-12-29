@@ -1,17 +1,5 @@
-import { area, bounds, crossings, difference, flatten, inside, toPath, union } from "../geometry.mjs"
-
-// Front to back, collect the masks *above* each deposit. Union only the
-// visible ink. This is destination-out then paint, without a paper colour.
-export function composeStill(layers) {
-  const visible = []
-  let mask = []
-  for (const layer of layers.toReversed()) {
-    const ink = flatten(layer.ink)
-    visible.push(mask.length ? difference(ink, mask) : ink)
-    if (layer.silhouette) mask = union(mask, flatten(layer.silhouette))
-  }
-  return toPath(union(...visible))
-}
+import { area, bounds, crossings, flatten, inside } from "../geometry.mjs"
+export { composeStill } from "../geometry.mjs"
 
 // Rings are closed implicitly. A nearest pair on nonintersecting straight
 // segments always contains an endpoint; projecting it also handles parallel
@@ -147,7 +135,7 @@ function smallPocket({ box: [l, t, r, b], size, ring }, limit) {
  * Texture bounds come from actual brush cuts, not a blanket exemption for
  * an entire stroke. Allow one source unit for curve fitting and clipping.
  */
-export function checkGeometry({ d, family, texture = [], layers = [], contacts = [], overlaps = [] }) {
+export function checkGeometry({ still, d = still, family, texture = [], layers = [], contacts = [], overlaps = [] }) {
   const limit = { "micro-spot": 34, compact: 18, canvas: 7 }[family]
   if (!limit) throw new RangeError(`Unknown size family: ${family}`)
   const rings = flatten(d, .05), all = contours(rings), issues = []
@@ -165,7 +153,7 @@ export function checkGeometry({ d, family, texture = [], layers = [], contacts =
   const { gap: minGap } = clearance(all, limit, ({ gap, at }) => {
     issues.push({ code: "small-gap", at, gap, message: `Leave ${limit} units between separate marks` })
   })
-  const raw = layers.map(({ id, ink, accent }) => {
+  const raw = layers.filter(layer => layer.rest !== 'hidden').map(({ id, ink, accent }) => {
     const rings = flatten(ink, .05)
     for (const at of crossings(rings)) {
       issues.push({ code: "self-crossing", at, message: `${id} has a crossing before union` })
