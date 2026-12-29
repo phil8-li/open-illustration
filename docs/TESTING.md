@@ -35,4 +35,4 @@ The browser commands find Chrome in the usual places. Set `CHROME_PATH` for anot
 - `test/pin.test.mjs` reads the commit of the install command with `git show` and looks for every name that the documents import. In CI a missing commit fails the test; on your machine it is skipped with a message. It also fails between a release commit and its pin commit, see [Handoff](HANDOFF.md#release).
 - `node scripts/verify-animations.mjs --mode pilot` draws seven frames of every scene. It needs `playwright-core`; set `PLAYWRIGHT_CORE_PATH` to its folder.
 
-[Compatibility](COMPATIBILITY.md) has the results and what nobody tested.
+[Compatibility](COMPATIBILITY.md) has the results and what nobody tested. [Drafts](DRAFTS.md) preserves the 10-subject fresh-author scale-proof gallery outside the published catalog.
