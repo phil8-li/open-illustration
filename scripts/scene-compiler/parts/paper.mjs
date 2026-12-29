@@ -89,8 +89,8 @@ export function envelope({ w = 620, h = 380, flap = 0.62, dip = 0.4, lining = tr
     depth: front,
     strokes: [
       kit.stroke("fold", kit.route([tl, heart, tr], { radius: r * 1.2, bow: [-0.02, -0.02] }), "edge", "load", { tooth: [0.72] }),
-      kit.stroke("left-seam", kit.route([kit.mix(bl, heart, 0.09), kit.mix(bl, heart, 0.74)], { bow: 0.03 }), "dab", "load"),
-      kit.stroke("right-seam", kit.route([kit.mix(br, heart, 0.1), kit.mix(br, heart, 0.7)], { bow: -0.03 }), "dab", "load"),
+      kit.stroke("left-seam", kit.route([kit.mix(bl, heart, 0.02), kit.mix(bl, heart, 0.74)], { bow: 0.03 }), "dab", "load"),
+      kit.stroke("right-seam", kit.route([kit.mix(br, heart, 0.02), kit.mix(br, heart, 0.7)], { bow: -0.03 }), "dab", "load"),
       kit.stroke("body", kit.route([tl, bl, br, tr], { radius: r, bow: 0.014 }), "sweep", "heavy", { tooth: [0.45, 0.62] }),
     ],
     silhouette: kit.route([tl, heart, tr, br, bl], { radius: [2, r * 1.2, 2, r, r], bow: [-0.02, -0.02, 0.014, 0.014, 0.014], close: true }),
@@ -158,7 +158,7 @@ export function clipboard({ w = 460, h = 600, clip = 0.42, margin = 0.1 }, kit) 
   const paper = [[board[0][0] + m, board[0][1] + m * 1.35], [board[1][0] - m * 0.95, board[1][1] + m * 1.45], [board[2][0] - m, board[2][1] - m * 0.95], [board[3][0] + m * 0.95, board[3][1] - m]];
   const cw = w * clip;
   const [cx, cy] = kit.mix(board[0], board[1], 0.5);
-  const jaw = [[cx - cw * 0.36, cy - h * 0.045], [cx + cw * 0.37, cy - h * 0.05], [cx + cw * 0.52, cy + h * 0.06], [cx - cw * 0.5, cy + h * 0.064]];
+  const jaw = [[cx - cw * 0.35, cy - h * 0.038], [cx + cw * 0.36, cy - h * 0.042], [cx + cw * 0.5, cy + h * 0.052], [cx - cw * 0.48, cy + h * 0.055]];
   const bail = [[cx - cw * 0.2, cy - h * 0.045], [cx - cw * 0.17, cy - h * 0.1], [cx + cw * 0.19, cy - h * 0.104], [cx + cw * 0.21, cy - h * 0.045]];
   return {
     strokes: [

@@ -45,6 +45,10 @@ function checkKeys(add, path, keys, track, duration) {
   }
   if (keys[0][0] !== 0 || keys.at(-1)[0] !== duration) return add("BAD_KEYFRAMES", path, `runs from ${keys[0][0]} to ${keys.at(-1)[0]} ms and not from 0 to ${duration}`);
   if (keys[0][1] !== keys.at(-1)[1]) return add("BAD_KEYFRAMES", path, `starts at ${keys[0][1]} and ends at ${keys.at(-1)[1]}, so the loop has a jump`);
+  for (const [i, [, value]] of keys.entries()) {
+    if ((track === "opacity" || track === "drawOn") && (value < 0 || value > 1)) add("BAD_KEYFRAMES", `${path}[${i}]`, `is ${value}, outside 0 to 1`);
+    if (track === "bend" && (!Number.isInteger(value) || value < 0 || (i && Math.abs(value - keys[i - 1][1]) > 1))) add("BAD_KEYFRAMES", `${path}[${i}]`, `must be a whole step in 0..N, got ${value}`);
+  }
   const rest = track === "drawOn" ? 1 : 0;
   if (track !== "opacity" && keys[0][1] !== rest) add("BAD_KEYFRAMES", path, `is ${keys[0][1]} at rest and must be ${rest}`);
   return undefined;

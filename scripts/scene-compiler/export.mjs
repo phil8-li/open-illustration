@@ -3,6 +3,8 @@ import pako from "pako";
 import sharp from "sharp";
 import { makePngChunk, PNG_SIGNATURE } from "../png.mjs";
 import { HEIGHT, WIDTH, toSvg } from "./compiler.mjs";
+import { SceneError } from "./errors.mjs";
+import { assertValidMotion } from "./exporters/motion-schema.mjs";
 import { offlineModule } from "./exporters/offline-svg.mjs";
 
 /** Black ink on white, 8-bit RGB. `pako` packs it, so the bytes do not depend on the zlib of the host. */
@@ -49,7 +51,19 @@ ${Object.entries(fields).map(([key, value]) => `  ${key}: ${JSON.stringify(value
 export async function exportScene(scene, meta) {
   const { name } = scene;
   const svg = toSvg(scene.still);
-  const { mjs, dts } = offlineModule(scene.motion, scene.still);
+  try {
+    assertValidMotion(scene.motion, { checkBudget: true });
+  } catch (error) {
+    if (/exceeds|limit|gzip/i.test(error.message)) throw new SceneError("OVER_BUDGET", "motion", error.message, { scene: name });
+    throw error;
+  }
+  let mjs, dts;
+  try {
+    ({ mjs, dts } = offlineModule(scene.motion, scene.still, { checkBudget: true }));
+  } catch (error) {
+    if (/exceeds|limit|gzip/i.test(error.message)) throw new SceneError("OVER_BUDGET", "offline", error.message, { scene: name });
+    throw error;
+  }
   return new Map([
     [`artwork/${name}-v1.svg`, svg],
     [`artwork/${name}-v1.png`, await renderMaster(svg)],

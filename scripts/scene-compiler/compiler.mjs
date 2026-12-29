@@ -132,9 +132,10 @@ function weave(layer, layers, scene) {
   const [ux, uy] = [dx / (2 * reach), dy / (2 * reach)];
   const corner = (along, across) => [on[0] + ux * along - uy * across, on[1] + uy * along + ux * across];
   const patch = [[corner(-r, -r), corner(reach, -r), corner(reach, r), corner(-r, r)]];
+  const hidePatch = [[corner(-r + 2, -r + 2), corner(reach - 1.5, -r + 2), corner(reach - 1.5, r - 2), corner(-r + 2, r - 2)]];
   layer.rings = intersection(own.rings, patch);
   layer.ink = toPath(layer.rings);
-  layer.silhouette = toPath(intersection(flatten(own.silhouette, 0.1), patch));
+  layer.silhouette = toPath(intersection(flatten(own.silhouette, 0.1), hidePatch));
 }
 
 export function compile(program, { engine = "harvested", excludeScene } = {}) {
@@ -148,6 +149,7 @@ export function compile(program, { engine = "harvested", excludeScene } = {}) {
     if (layer.weave) continue;
     if (layer.ready) {
       layer.rings = flatten(layer.ready, 0.08);
+      if (crossings(layer.rings).length) layer.rings = union(layer.rings);
       layer.ink = toPath(layer.rings);
       texture.push(...slits(layer.rings));
       continue;
@@ -188,7 +190,12 @@ export function compile(program, { engine = "harvested", excludeScene } = {}) {
     if (tracks.drawOn && !draw) throw new SceneError("CONTACT_CONFLICT", `motion.${id}.drawOn`, `needs a part with one stroke, and "${id}" has ${strokes.length}`, { scene });
     return { id, parent, pivot: pivot.map(tenth), depth, ink, silhouette, accent, rest, draw, tracks };
   });
-  const result = { name: scene, family, seed, width: WIDTH, height: HEIGHT, duration: program.duration, still: composeStill(clean), layers: clean, texture, contacts, overlaps, anchors };
+  const still = composeStill(clean);
+  const [left, top, right, bottom] = bounds(flatten(still, 0.2));
+  if (left < 0 || top < 0 || right > WIDTH || bottom > HEIGHT) {
+    throw new SceneError("OUT_OF_FRAME", "parts", `reach [${Math.round(left)}, ${Math.round(top)}] to [${Math.round(right)}, ${Math.round(bottom)}] outside ${WIDTH} × ${HEIGHT}`, { scene, at: [Math.min(Math.max(left, 0), WIDTH), Math.min(Math.max(top, 0), HEIGHT)] });
+  }
+  const result = { name: scene, family, seed, width: WIDTH, height: HEIGHT, duration: program.duration, still, layers: clean, texture, contacts, overlaps, anchors };
   if (program.duration) {
     solveContacts({ scene, layers: clean, contacts, duration: program.duration });
     result.motion = writeMotion(result);

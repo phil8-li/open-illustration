@@ -6,21 +6,18 @@ export default ({ seed = 1207, tilt = -8, boardW = 590, pencilTilt = -44, pencil
     const [x, y] = [520 + i * 21, 425 + i * 150];
     return [
       [`box${i + 1}`, { use: "checkbox", at: [x, y], size: [112, 112], tilt, depth: 10 + i, ticked: false }],
-      [`line${i + 1}`, { use: "prose", at: [x + 200 - i * 14, y - 29], size: [205 - i * 34, 20], tilt, depth: 20 + i, count: 1 }],
+      [`line${i + 1}`, { use: "prose", at: [x + 190 - i * 14, y - 28], size: [boardW * 0.31 - i * 28, 20], tilt, depth: 20 + i, count: 1 }],
       [`tick${i + 1}`, { use: "tick", at: [x + 12, y - 14], size: [118, 118], tilt: tilt + i * 4, depth: 30 + i }],
     ];
   });
   return {
     version: 1, name: "all-done", family: "compact", seed, duration: 5200,
     parts: {
-      board: { use: "clipboard", at: [640, 565], size: [boardW, 720], tilt, depth: 1, clip: 0.38 },
+      board: { use: "clipboard", at: [640, 565], size: [boardW, 720], tilt, depth: 1, clip: 0.36 },
       ...Object.fromEntries(rows),
       pencil: { use: "pencil", at: [842 + pencilDx, 806], size: [470, 92], tilt: pencilTilt, pivot: "middle", depth: 40 },
     },
-    contacts: [
-      { follow: "pencil.end", path: "tick3.end", from: 1100, to: 1650 },
-      { follow: "pencil.tip", path: "tick3.end", from: 2450, to: 3150 },
-    ],
+    contacts: [{ follow: "pencil.end", path: "tick3.end", from: 1100, to: 1650 }, { follow: "pencil.tip", path: "tick3.end", from: 2450, to: 3150 }],
     overlaps: [["pencil", "board"], ["tick1", "box1"], ["tick2", "box2"], ["tick3", "box3"]],
     motion: {
       tick3: { drawOn: [[0, 1], [1100, 1], [1650, 0, "inOut"], [2450, 0], [3150, 1, "out"], [5200, 1]] },

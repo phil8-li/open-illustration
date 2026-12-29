@@ -114,7 +114,7 @@ function reveal(ink, { d, width }, share) {
 /** The `motion.json` of compiled layers with tracks. This is the only place where `silhouette` becomes `hide`. */
 export function writeMotion({ name, family, width, height, duration, layers }) {
   return {
-    version: 1, name, width, height, durationMs: duration, format: family,
+    version: 1, name, format: family, width, height, durationMs: duration, loop: true,
     parts: layers.map(({ id, parent, pivot, ink, silhouette, draw, tracks }) => ({
       id,
       ...(parent ? { parent } : {}),
@@ -122,7 +122,7 @@ export function writeMotion({ name, family, width, height, duration, layers }) {
       ink,
       ...(silhouette ? { hide: silhouette } : {}),
       ...(draw ? { draw } : {}),
-      ...(tracks && Object.keys(tracks).length ? { tracks } : {}),
+      tracks: tracks ?? {},
     })),
   };
 }
