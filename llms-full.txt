@@ -31,7 +31,7 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 
 | Optical size | Scenes | Frame | Typical `size` | Use |
 | --- | --- | --- | --- | --- |
-| Micro-spot | 5 scenes | 64 x 48 px | micro-spot | One object and one action, for menus, table rows and small empty panels |
+| Micro-spot | 5 scenes | 64 x 48 px | micro-spot | One object and at most one helper, for compact empty panels, cards, and onboarding slots (not menus, table rows, dialogs, or settings) |
 | Compact | 20 scenes | 224 x 168 px | inline, compact, spot (default), hero | One physical story, for empty states, UI states, cards and feature pages |
 | Canvas | 5 scenes | 520 x 390 px | canvas | A person at work in a full setting, for onboarding and first-run pages |
 
@@ -297,7 +297,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 30 animation stories |
 | `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation (hover, click, and opt-in viewport/mount entrance) with lowPower mode for single-scene on-demand playback |
-| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/motion-player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, motion.schema.json, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 
@@ -345,7 +345,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | Runtime dependencies | 0 dependencies (vanilla ESM) | None (static files) | None (static files) | None (static files) | None for CSS/SVG; player needed for Lottie | lottie-web or dotlottie-web (WASM/ThorVG) | Rive runtime package (Canvas/WebGL2 + WASM) |
 | Provenance & agent skills | SHA-256 checksums + 3 MIT Markdown skills | None | None | None | None | None | None |
 
-*Note:* Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.
+*Note:* Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build and verification tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib; lottie-web, MIT) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.
 
 ## When Open Illustration fits your project
 
@@ -369,7 +369,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 
 | Optical size | Scenes | Frame | Typical `size` | Use |
 | --- | --- | --- | --- | --- |
-| Micro-spot | 5 scenes | 64 x 48 px | micro-spot | One object and one action, for menus, table rows and small empty panels |
+| Micro-spot | 5 scenes | 64 x 48 px | micro-spot | One object and at most one helper, for compact empty panels, cards, and onboarding slots (not menus, table rows, dialogs, or settings) |
 | Compact | 20 scenes | 224 x 168 px | inline, compact, spot (default), hero | One physical story, for empty states, UI states, cards and feature pages |
 | Canvas | 5 scenes | 520 x 390 px | canvas | A person at work in a full setting, for onboarding and first-run pages |
 
@@ -383,7 +383,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 | `./react` | `./dist/ink.js (+ .d.ts)` | React 18+ (optional peer) | Illustration (svg, svg-optimized, mask, picture, img, saveData, retryKey, fallback, onError), MicroSpotIllustration, IllustrationFrame, catalog helpers |
 | `./animation` | `./animation/index.mjs (+ .d.mts)` | Browser ES modules, zero deps | storyList and storiesByKey barrel for all 30 animation stories |
 | `./animation/lazy` | `./animation/lazy.mjs (+ .d.ts)` | Browser ES modules, zero deps | loadIllustrationStory, createLazyIllustrationPlayer, attachIllustrationAnimation (hover, click, and opt-in viewport/mount entrance) with lowPower mode for single-scene on-demand playback |
-| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html |
+| `./animation/*` | `./animation/*` | Browser ES modules, zero deps | engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/motion-player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, motion.schema.json, manifest.json, lab.html |
 | `./styles/*` | `./styles/*` | Any static HTTP host or bundler | Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules |
 | `./package.json` | `./package.json` | Node.js / bundlers | Package metadata and version lookup |
 
@@ -444,7 +444,7 @@ Serve the artwork and variant files from a same-origin HTTP route (not file://).
 
 ### What license covers Open Illustration and its tracing scripts?
 
-Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and inspection scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), and pako (MIT and Zlib); none is bundled into dist/ or the published npm tarball.
+Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and verification scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), pako (MIT and Zlib), and lottie-web (MIT); none is bundled into dist/ or the published npm tarball.
 
 ### How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?
 

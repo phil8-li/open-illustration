@@ -9,10 +9,10 @@
   "labUrl": "https://phil8-li.github.io/open-illustration/animation/lab.html",
   "ogImage": "https://phil8-li.github.io/open-illustration/site/assets/og.jpg",
   "ogImageAlt": "A freestanding door in white ink on black. A person steps through it into warm light, and a large pencil holds it open.",
-  "title": "Open Illustration: 30 open-source editable, animated SVG scenes",
-  "description": "Open Illustration by Haoyang (Phil) Li: 30 MIT-licensed editable SVG scenes, 30 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
-  "githubDescription": "Open-source library of 30 editable, animated SVG illustrations: transparent fude-ink scenes in three optical sizes, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
-  "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 30 editable Ink Illustration scenes: transparent currentColor fude-ink SVGs in three optical sizes (5 micro-spot, 20 compact, 5 canvas) with 30 PNG masters and lossless topology maps, plus a zero-dependency single-clock hover and click animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.",
+  "title": "Open Illustration: {{totalScenes}} open-source editable, animated SVG scenes",
+  "description": "Open Illustration by Haoyang (Phil) Li: {{totalScenes}} MIT-licensed editable SVG scenes, {{inkPngMasters}} PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
+  "githubDescription": "Open-source library of {{totalScenes}} editable, animated SVG illustrations: transparent fude-ink scenes in three optical sizes, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
+  "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing {{totalScenes}} editable Ink Illustration scenes: transparent currentColor fude-ink SVGs in three optical sizes ({{inkMicroSpot}} micro-spot, {{inkCompact}} compact, {{inkCanvas}} canvas) with {{inkPngMasters}} PNG masters and lossless topology maps, plus a zero-dependency single-clock hover and click animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.",
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "Open-source SVG illustration library",
   "operatingSystem": "Cross-platform (web browsers, macOS, Linux, Windows)",
@@ -104,12 +104,12 @@
     "unpackedSizeMb": "17.1 MB"
   },
   "featureList": [
-    "30 editable Ink Illustration scenes in three optical sizes: 5 micro-spot, 20 compact, and 5 canvas",
+    "{{totalScenes}} editable Ink Illustration scenes in three optical sizes: {{inkMicroSpot}} micro-spot, {{inkCompact}} compact, and {{inkCanvas}} canvas",
     "Transparent currentColor fude-ink SVGs (1448 x 1086, 4:3, evenodd paths) that adapt automatically to light and dark surfaces",
-    "30 matching PNG masters with SHA-256 checksum provenance verified by npm test",
-    "30 lossless ink topology JSON maps preserving 4,013 subpaths across 1,195 atomic islands",
-    "Zero-dependency shared-clock SVG animation engine (player.mjs, cinema.mjs, cinema-fx.mjs, entrance.mjs, physics.mjs, svg-rig.mjs) driving direct crisp SVG transforms, adaptive bend deformation, reveal clips, luminance masks, and calligraphic ink accents",
-    "30 seamless looping interactive animation stories (203 beats, 3,400 to 5,600 ms) with grounded editorial choreography, zero camera zoom, and calm endings that play on hover (50 ms intent) or click and settle smoothly onto the unmodified static SVG rest state, plus a snappy clipped-ink contour draw-on entrance animation (300 to 460 ms)",
+    "{{inkPngMasters}} matching PNG masters with SHA-256 checksum provenance verified by npm test",
+    "{{topologyMaps}} lossless ink topology JSON maps preserving {{totalSubpaths:comma}} subpaths across {{totalIslands:comma}} atomic islands",
+    "Zero-dependency shared-clock SVG animation engine (player.mjs, cinema.mjs, cinema-fx.mjs, entrance.mjs, motion-player.mjs, physics.mjs, svg-rig.mjs) driving direct crisp SVG transforms, adaptive bend deformation, reveal clips, luminance masks, and calligraphic ink accents",
+    "{{loopingStories}} seamless looping interactive animation stories ({{timelineBeats}} beats, {{minDurationMs:comma}} to {{maxDurationMs:comma}} ms) with grounded editorial choreography, zero camera zoom, and calm endings that play on hover (50 ms intent) or click and settle smoothly onto the unmodified static SVG rest state, plus a snappy clipped-ink contour draw-on entrance animation (300 to 460 ms)",
     "Automatic prefers-reduced-motion shutdown plus explicit static mode support",
     "React-free ./catalog, ./html, and ./email entries plus an optional React 18+ entry (./react) and ./animation/lazy with TypeScript declarations and enforced micro-spot vs non-micro sizing",
     "3 MIT-licensed Markdown AI agent skills (10 files) for creating, reviewing, tracing, and animating matching illustrations"
@@ -118,21 +118,21 @@
   "opticalSizes": [
     {
       "name": "Micro-spot",
-      "count": "5 scenes",
+      "count": "{{inkMicroSpot}} scenes",
       "frame": "64 x 48 px",
       "tokens": "micro-spot",
-      "use": "One object and one action, for menus, table rows and small empty panels"
+      "use": "One object and at most one helper, for compact empty panels, cards, and onboarding slots (not menus, table rows, dialogs, or settings)"
     },
     {
       "name": "Compact",
-      "count": "20 scenes",
+      "count": "{{inkCompact}} scenes",
       "frame": "224 x 168 px",
       "tokens": "inline, compact, spot (default), hero",
       "use": "One physical story, for empty states, UI states, cards and feature pages"
     },
     {
       "name": "Canvas",
-      "count": "5 scenes",
+      "count": "{{inkCanvas}} scenes",
       "frame": "520 x 390 px",
       "tokens": "canvas",
       "use": "A person at work in a full setting, for onboarding and first-run pages"
@@ -167,7 +167,7 @@
       "subpath": "./animation",
       "target": "./animation/index.mjs (+ .d.mts)",
       "runtime": "Browser ES modules, zero deps",
-      "contents": "storyList and storiesByKey barrel for all 30 animation stories"
+      "contents": "storyList and storiesByKey barrel for all {{animatedStories}} animation stories"
     },
     {
       "subpath": "./animation/lazy",
@@ -179,7 +179,7 @@
       "subpath": "./animation/*",
       "target": "./animation/*",
       "runtime": "Browser ES modules, zero deps",
-      "contents": "engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html"
+      "contents": "engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/motion-player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, motion.schema.json, manifest.json, lab.html"
     },
     {
       "subpath": "./styles/*",
@@ -288,7 +288,7 @@
       },
       {
         "label": "Catalog vs format",
-        "oi": "30 fixed scenes + skills to author more",
+        "oi": "{{totalScenes}} fixed scenes + skills to author more",
         "undraw": "Large hosted gallery of standalone scenes",
         "openpeeps": "Modular body, pose, and expression parts",
         "opendoodles": "Static scene gallery and Blush integration",
@@ -357,12 +357,12 @@
         "rive": "None"
       }
     ],
-    "note": "Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set."
+    "note": "Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build and verification tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib; lottie-web, MIT) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set."
   },
   "whenItFits": [
     {
       "title": "You want monochrome artwork that follows light and dark themes automatically",
-      "body": "All 30 Ink Illustration SVGs are transparent path-only drawings using fill=\"currentColor\" with zero opaque white patches, and delivery: \"mask\" applies the same currentColor rule to 4.5 KB lossless WebP variants."
+      "body": "All {{totalScenes}} Ink Illustration SVGs are transparent path-only drawings using fill=\"currentColor\" with zero opaque white patches, and delivery: \"mask\" applies the same currentColor rule to 4.5 KB lossless WebP variants."
     },
     {
       "title": "You want hover and click motion with zero runtime packages",
@@ -414,7 +414,7 @@
   "faq": [
     {
       "q": "What is Open Illustration?",
-      "a": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 30 editable SVG scenes, 30 matching PNG masters, 30 lossless topology JSON maps, a zero-dependency interactive hover and click animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills."
+      "a": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes {{totalScenes}} editable SVG scenes, {{inkPngMasters}} matching PNG masters, {{topologyMaps}} lossless topology JSON maps, a zero-dependency interactive hover and click animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills."
     },
     {
       "q": "What problems does Open Illustration solve?",
@@ -426,11 +426,11 @@
     },
     {
       "q": "What artwork and capabilities are included?",
-      "a": "The catalog contains 30 Ink Illustration scenes, all monochrome fude-ink drawings: 5 micro-spot (64 x 48), 20 compact (224 x 168) and 5 canvas (520 x 390), with 30 PNG masters. Every scene includes an interactive animation story."
+      "a": "The catalog contains {{totalScenes}} Ink Illustration scenes, all monochrome fude-ink drawings: {{inkMicroSpot}} micro-spot (64 x 48), {{inkCompact}} compact (224 x 168) and {{inkCanvas}} canvas (520 x 390), with {{inkPngMasters}} PNG masters. Every scene includes an interactive animation story."
     },
     {
       "q": "How do the animation engine and reduced motion work?",
-      "a": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover or click, the engine loads the rig and story on demand, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and drives direct SVG transforms, adaptive bend deformation, reveal clips, and luminance masks from one shared requestAnimationFrame clock. A hover starts after 50 ms. All 30 stories are seamless multi-second loops (3,400 to 5,600 ms) that begin and end on the exact static illustration keyframe, repeat continuously while hovered or clicked, and return smoothly to rest on pointer leave or a second click. Opt-in snappy clipped-ink contour draw-on entrance animations (300 to 460 ms, distinct from hover loops) sketch the illustration strictly in place without fetching story modules and hand off cleanly to hover or click. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
+      "a": "Every slot keeps the host's static node in place at rest with zero extra DOM. On pointer hover or click, the engine loads the rig and story on demand, overlays a rigged SVG stage over the static node while hiding only the static node's opacity, and drives direct SVG transforms, adaptive bend deformation, reveal clips, and luminance masks from one shared requestAnimationFrame clock. A hover starts after 50 ms. All {{loopingStories}} stories are seamless multi-second loops ({{minDurationMs:comma}} to {{maxDurationMs:comma}} ms) that begin and end on the exact static illustration keyframe, repeat continuously while hovered or clicked, and return smoothly to rest on pointer leave or a second click. Opt-in snappy clipped-ink contour draw-on entrance animations (300 to 460 ms, distinct from hover loops) sketch the illustration strictly in place without fetching story modules and hand off cleanly to hover or click. When prefers-reduced-motion: reduce or lowPower is active, playback stops automatically and static artwork stays visible."
     },
     {
       "q": "How do illustrations adapt to light mode, dark mode, and brand colors?",
@@ -450,11 +450,11 @@
     },
     {
       "q": "What license covers Open Illustration and its tracing scripts?",
-      "a": "Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and inspection scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), and pako (MIT and Zlib); none is bundled into dist/ or the published npm tarball."
+      "a": "Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and verification scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), pako (MIT and Zlib), and lottie-web (MIT); none is bundled into dist/ or the published npm tarball."
     },
     {
       "q": "How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?",
-      "a": "Open Illustration is much smaller than galleries like unDraw or Storyset (30 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover and click animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
+      "a": "Open Illustration is much smaller than galleries like unDraw or Storyset ({{totalScenes}} scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover and click animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
     },
     {
       "q": "How can I contribute a fix, scene, or animation story?",

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -292,4 +293,33 @@ test("exporters and M2 tests have no internal plan/section references or --no-sa
   }
   const verifier = fs.readFileSync(path.join(ROOT, "scripts/scene-compiler/exporters/verify-exports.mjs"), "utf8");
   assert.doesNotMatch(verifier, /--no-sandbox|google-chrome|\/Applications\//, "verify-exports.mjs must stay sandboxed and avoid hardcoded brand paths");
+});
+
+test("aeo-gen rejects drifted derived counts and unknown entity.json tokens", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "oi-aeo-drift-"));
+  try {
+    for (const rel of ["tools/aeo-gen.mjs", "tools/entity.json", "index.html", "styles/ink-illustration/catalog.json", "animation/manifest.json", "animation/lab.html"]) {
+      const dst = path.join(tmp, rel);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(path.join(ROOT, rel), dst);
+    }
+    const ep = path.join(tmp, "tools/entity.json");
+    const orig = fs.readFileSync(ep, "utf8");
+
+    const drifted = JSON.parse(orig);
+    drifted.counts.timelineBeats = 999999;
+    fs.writeFileSync(ep, JSON.stringify(drifted, null, 2));
+    const r1 = spawnSync(process.execPath, ["tools/aeo-gen.mjs", "--check"], { cwd: tmp, encoding: "utf8" });
+    assert.notEqual(r1.status, 0);
+    assert.match(r1.stderr, /timelineBeats: repo has \d+, entity\.json has 999999/);
+
+    const badTok = JSON.parse(orig);
+    badTok.title = "Open Illustration {{noSuchCount}}";
+    fs.writeFileSync(ep, JSON.stringify(badTok, null, 2));
+    const r2 = spawnSync(process.execPath, ["tools/aeo-gen.mjs"], { cwd: tmp, encoding: "utf8" });
+    assert.notEqual(r2.status, 0);
+    assert.match(r2.stderr, /Unknown entity\.json count token: \{\{noSuchCount\}\}/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

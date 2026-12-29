@@ -27,6 +27,7 @@ In motion: pointer ─► player checks reduced motion, data saving and visibili
 | `src/ink.tsx` (`./react`) | React components | Meaning data |
 | `animation/lazy.mjs`, `engine/player.mjs`, `engine/timeline.mjs`, `engine/cache.mjs` | Life cycle: start, stop, clock, bounded caches. Loads with the page | The rig and the motion maths, statically |
 | `animation/engine/svg-rig.mjs`, `physics.mjs` | Builds the stage and moves it. Loads when a pointer enters | |
+| `animation/engine/motion-player.mjs`, `animation/motion.schema.json` | Zero-import player for `motion.json` v1 stories (`<= 4,000 B` gzipped) and its Draft 2020-12 schema. Loads only when a compiled story runs | Anything |
 | `scripts/` | Trace, build, proof and browser checks. Not in the package | |
 | `index.html`, `compare/`, `site/`, `tools/` | The website and its generator. Not in the package | |
 
