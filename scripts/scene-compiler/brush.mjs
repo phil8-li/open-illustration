@@ -24,12 +24,12 @@ export function prng(seed) {
 // fine, broken longitudinal dry-brush streaks rather than wide parallel bars.
 const sizes = {
   'micro-spot': {
-    load:23, turn:34, slit:1.85, streak:185,
-    swell:[.06,.05], explicitMix:.42,
-    cap:[.46,.24], skew:.24, fray:[.16,.34],
-    open:[.84,.99,1.06,.97,1.04,1.11,.96,.82],
-    closed:[.96,1.08,.94,1.03,1.10,.96],
-    bite:[1.0,2.1],
+    load:24, turn:40, slit:2.75, streak:175,
+    swell:[.14,.06], explicitMix:.68,
+    cap:[.54,.30], skew:.34, fray:[.22,.46],
+    open:[.70,1.01,1.14,.95,1.09,1.22,.93,.68],
+    closed:[.94,1.12,.91,1.04,1.15,.95],
+    bite:[0,0], slitMax:.26,
   },
   compact: {
     load:16, turn:29, slit:1.6, streak:165,
@@ -37,7 +37,7 @@ const sizes = {
     cap:[.46,.28], skew:.30, fray:[.18,.42],
     open:[.72,1.00,1.13,.93,1.09,1.22,.91,.68],
     closed:[.92,1.12,.90,1.04,1.14,.94],
-    bite:[.9,1.9],
+    bite:[.9,1.9], slitMax:.34,
   },
   canvas: {
     load:9, turn:22, slit:1.25, streak:105,
@@ -45,7 +45,7 @@ const sizes = {
     cap:[.46,.28], skew:.30, fray:[.18,.42],
     open:[.68,1.00,1.15,.93,1.10,1.24,.89,.66],
     closed:[.92,1.13,.89,1.05,1.15,.94],
-    bite:[.5,1.1],
+    bite:[.5,1.1], slitMax:.34,
   },
 }
 
@@ -113,7 +113,7 @@ function load(spine, stroke, size, pigment, width, places, random) {
   }
   // Subtle, shallow outer-edge dry-brush bite inside declared tooth stretches
   // avoids razor-clean vector borders without creating detached flecks or wobble.
-  if (length >= 135 && places.length) {
+  if (length >= 135 && places.length && size.bite[1] > 0) {
     for (const requested of places) {
       const centre = requested ?? .35+.35*random()
       const bites = 1 + Math.floor(random()*3)
@@ -219,11 +219,12 @@ function cutTeeth(spine, places, pigment, size, rings, random) {
     // 1–2 irregular staggered lanes split into broken collinear dashes, matching
     // traced GOLD dry-brush streaks (narrow, skipped) instead of comb bars.
     const lanes = localWidth >= 19 && random() < .68 ? 2 : 1
-    const baseOffset = donor ? Math.max(-.30, Math.min(.30, donor[2]*.75)) : (random()-.5)*.44
+    const baseLimit = size.slitMax === .34 ? .30 : size.slitMax - .04
+    const baseOffset = donor ? Math.max(-baseLimit, Math.min(baseLimit, donor[2]*.75)) : (random()-.5)*(baseLimit/.30)*.44
     let added = 0
     for (let lane=0; lane<lanes; lane++) {
       const sign = random() < .5 ? -1 : 1
-      const offset = lane === 0 ? baseOffset : Math.max(-.34, Math.min(.34, baseOffset + sign*(.22+random()*.18)))
+      const offset = lane === 0 ? baseOffset : Math.max(-size.slitMax, Math.min(size.slitMax, baseOffset + sign*(.22+random()*.18)))
       const dashes = 1 + Math.floor(random()*(length >= 220 ? 3 : 2))
       const window = Math.min(size.streak*(.55+.45*random()), length*.48)
       let cursor = centre*length - window/2 + random()*18

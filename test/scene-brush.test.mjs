@@ -83,13 +83,13 @@ test('rounded offsets hold at small-radius cubic reversals across widths and see
 })
 
 test('unfrayed caps stay blunt and rounded rather than elongated needles', () => {
-  for (const engine of ['synthetic','harvested']) for (const family of ['micro-spot','compact']) {
+  for (const engine of ['synthetic','harvested']) for (const [family, maxCap] of [['micro-spot', 12.2], ['compact', 11.2]]) {
     const brush = createBrush({engine,family,seed:7})
     for (let i=0; i<20; i++) {
       const {ink} = brush.stroke({name:`cap-${i}`,d:'M200 300 L600 300',width:[24,24,24,24],bow:0})
       const [l,,r] = bounds(ink)
-      assert.ok(r - 600 <= 11.2, `${engine} ${family} seed ${i} end cap too long: ${(r-600).toFixed(2)}`)
-      assert.ok(200 - l <= 11.2, `${engine} ${family} seed ${i} start cap too long: ${(200-l).toFixed(2)}`)
+      assert.ok(r - 600 <= maxCap, `${engine} ${family} seed ${i} end cap too long: ${(r-600).toFixed(2)}`)
+      assert.ok(200 - l <= maxCap, `${engine} ${family} seed ${i} start cap too long: ${(200-l).toFixed(2)}`)
     }
   }
 })
@@ -100,15 +100,15 @@ test('explicit width profiles avoid double-modulation and corner ballooning', ()
     for (let i=0; i<15; i++) {
       const {ink} = brush.stroke({name:`flat-${i}`,d:'M150 300 L650 300',width:[24,24,24,24,24],bow:0})
       const [,t,,b] = bounds(ink)
-      assert.ok(b - t <= 29.5, `${engine} seed ${i} flat width ballooned to ${(b-t).toFixed(2)}`)
+      assert.ok(b - t <= 31.5, `${engine} seed ${i} flat width ballooned to ${(b-t).toFixed(2)}`)
     }
     const {ink:corner} = brush.stroke({name:'bend',d:'M200 200 L400 200 L400 400',width:[24,24,24],bow:0})
     const [,ct,cr] = bounds(corner)
-    assert.ok(200 - ct <= 18.5 && cr - 400 <= 18.5, `${engine} micro corner ballooned: ${200-ct}, ${cr-400}`)
+    assert.ok(200 - ct <= 20.5 && cr - 400 <= 20.5, `${engine} micro corner ballooned: ${200-ct}, ${cr-400}`)
   }
 })
 
-test('default micro-spot profile stays chunky near its ends', () => {
+test('default micro-spot profile tapers gently without turning into a flat stick or needle', () => {
   for (const engine of ['synthetic','harvested']) {
     const {ink} = createBrush({engine,family:'micro-spot',seed:5}).stroke({name:'bar',d:'M200 300 L600 300',bow:0})
     const spanAt = x => {
@@ -116,12 +116,13 @@ test('default micro-spot profile stays chunky near its ends', () => {
       return Math.max(...ys) - Math.min(...ys)
     }
     const mid = spanAt(400), left = spanAt(210), right = spanAt(590)
-    assert.ok(left / mid >= 0.65 && right / mid >= 0.65, `${engine} ends too thin: ${left.toFixed(1)} / ${mid.toFixed(1)} / ${right.toFixed(1)}`)
+    const ratio = Math.min(left, right) / mid
+    assert.ok(ratio >= 0.56 && ratio <= 0.82, `${engine} micro taper ratio out of midpoint band: ${ratio.toFixed(2)} (${left.toFixed(1)}/${mid.toFixed(1)}/${right.toFixed(1)})`)
   }
 })
 
 test('dry-brush tooth slits are fine broken streaks rather than wide comb bars', () => {
-  for (const engine of ['synthetic','harvested']) for (const [family, maxThick] of [['micro-spot', 2.8], ['compact', 2.4]]) {
+  for (const engine of ['synthetic','harvested']) for (const [family, maxThick] of [['micro-spot', 3.4], ['compact', 2.4]]) {
     const brush = createBrush({engine,family,seed:31})
     for (let i=0; i<10; i++) {
       const {ink, d} = brush.stroke({name:`dry-${i}`,d:'M100 300 L620 300',width:22,tooth:[0.5],bow:0})
@@ -133,6 +134,22 @@ test('dry-brush tooth slits are fine broken streaks rather than wide comb bars',
         assert.ok(avg <= maxThick, `${engine} ${family} ${i} slit too thick: ${avg.toFixed(2)}u (max ${maxThick})`)
       }
       assert.deepEqual(crossings(flatten(d,.05)), [])
+    }
+  }
+})
+
+test('micro-spot tooth stays tucked inside the stroke without biting the outer rim', () => {
+  for (const engine of ['synthetic','harvested']) {
+    const brush = createBrush({engine,family:'micro-spot',seed:13})
+    const {ink} = brush.stroke({name:'rimless',d:'M100 300 L620 300',width:[24,24,24,24],tooth:[0.5],bow:0})
+    const outer = ink.find(r => area(r) > 0)
+    const holes = ink.filter(r => area(r) < 0)
+    assert.ok(holes.length >= 1, `${engine} missing interior slit`)
+    for (const h of holes) {
+      const [hl,ht,hr,hb] = bounds([h])
+      const local = outer.filter(([x]) => x >= hl && x <= hr).map(([,y]) => y)
+      const top = Math.min(...local), bot = Math.max(...local)
+      assert.ok(ht - top >= 1.5 && bot - hb >= 1.5, `${engine} slit too close to outer rim: top=${(ht-top).toFixed(2)} bot=${(bot-hb).toFixed(2)}`)
     }
   }
 })
