@@ -45,7 +45,7 @@ export function speechBubble({ w = 480, h = 360, tail = "left", mark = "dots" },
   const outline = kit.curve(body, { tension: 0.5 });
   const hook = `M${kit.pair(body[0])}C${kit.pair([s * a * 0.98, b * 0.5])} ${kit.pair([s * a * 1.08, b * 0.76])} ${kit.pair(tip)}`;
   const back = `M${kit.pair(tip)}C${kit.pair([s * a * 1, b * 0.9])} ${kit.pair([s * a * 0.8, b * 0.94])} ${kit.pair(body.at(-1))}`;
-  const strokes = [kit.stroke("round", outline, "sweep", "load", { tooth: [0.3, 0.75] }), kit.stroke("hook", hook, "drag", "load"), kit.stroke("return", back, "edge", "line")];
+  const strokes = [kit.stroke("round", outline, "sweep", 17, { tooth: [0.3, 0.75] }), kit.stroke("hook", hook, "drag", "load"), kit.stroke("return", back, "edge", "line")];
   const fills = [];
   if (mark === "lines") strokes.push(...lines(kit, { count: 2, w: w * 0.5, gap: h * 0.19, base: "load" }));
   if (mark === "dots") {

@@ -54,7 +54,7 @@ async function renderCell(svg, width, bg, fg) {
   return sharp(Buffer.from(colored)).flatten({ background: bg }).png().toBuffer();
 }
 
-export async function buildSpecimens({ out, families = ["micro-spot", "compact", "canvas"], engine = "harvested" }) {
+export async function buildSpecimens({ out, families = ["micro-spot", "compact", "canvas"], engine } = {}) {
   await mkdir(out, { recursive: true });
   const manifest = [];
   for (const family of families) {
@@ -98,6 +98,6 @@ export async function buildSpecimens({ out, families = ["micro-spot", "compact",
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { values } = parseArgs({ options: { out: { type: "string" }, engine: { type: "string" } } });
   const out = path.resolve(values.out ?? path.join(ROOT, ".local/specimens"));
-  const sheets = await buildSpecimens({ out, engine: values.engine ?? "harvested" });
+  const sheets = await buildSpecimens({ out, engine: values.engine });
   console.log(`Wrote ${sheets.length} specimen sheets to ${out}`);
 }

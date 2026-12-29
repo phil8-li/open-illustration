@@ -10,6 +10,8 @@ import { apply, place, transformPath } from "./transform.mjs";
 
 export const WIDTH = 1448;
 export const HEIGHT = 1086;
+/** Winning brush engine per optical family (chosen by blind brush gate). */
+export const DEFAULT_ENGINE = { compact: "synthetic", "micro-spot": "harvested", canvas: "synthetic" };
 const MOST_LAYERS = 14;
 const COMMON = new Set(["use", "at", "size", "tilt", "mirror", "depth", "parent", "pivot", "anchors", "silhouette", "accent", "rest"]);
 
@@ -138,12 +140,12 @@ function weave(layer, layers, scene) {
   layer.silhouette = toPath(intersection(flatten(own.silhouette, 0.1), hidePatch));
 }
 
-export function compile(program, { engine = "harvested", excludeScene } = {}) {
+export function compile(program, { engine, excludeScene } = {}) {
   checkFormat(program);
   const { name: scene, family, seed } = program;
   const { layers, anchors } = layout(program);
   if (layers.length > MOST_LAYERS) throw new SceneError("TOO_MANY_LAYERS", "parts", `make ${layers.length} layers`, { scene, hint: `Use at most ${MOST_LAYERS}` });
-  const brush = createBrush({ engine, excludeScene });
+  const brush = createBrush({ engine: engine ?? DEFAULT_ENGINE[family] ?? "synthetic", excludeScene });
   const texture = [];
   for (const layer of layers) {
     if (layer.weave) continue;

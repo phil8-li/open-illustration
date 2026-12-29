@@ -25,7 +25,7 @@ const GESTURE = {
   /** The dark inside of something, seen past a lip. */
   lining: [0.7, 1.7, 2, 2, 2, 1.7, 0.7],
   /** A short mark: a fat landing and a pointed lift. */
-  dab: [0.94, 1.0, 0.92, 0.8, 0.66],
+  dab: [0.96, 1.02, 0.92, 0.78, 0.58],
   /** A line of writing. */
   prose: [0.84, 1.1, 1.16, 1.08, 0.98, 0.86, 0.72],
 };
