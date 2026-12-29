@@ -32,13 +32,13 @@ findIllustrations({ context: "micro", targetWidth: 64, placement: "menu" });
 // []
 ```
 
-`placement` filters only by surface, not by tonal register. Do not place playful micro-spots such as `invite-micro` in formal email or legal pages — the API does not enforce that rule.
+`placement` filters only by surface, not by tonal register. Do not place playful micro-spots in formal mail — the API does not enforce tonal register.
 
 ## Size and scaling limits
 
 - **Standard and minimum display size:** `64 × 48` CSS px (4:3). At this size, the minimum `34`-unit gap in the `1448 × 1086` master measures exactly `1.5 px` (`34 × 64 / 1448 ≈ 1.50 px`). Do not shrink a micro-spot below `64 × 48` (if the slot is `48 px` wide or narrower, use a `16–24 px` icon or text instead).
 - **Maximum display size:** `96 × 72` CSS px. Above `96 px`, use a dedicated `compact` scene (`inline`, `compact`, `spot`, or `hero`).
-- **Never shrink a larger scene.** `illustrationSizeFor` and `selectIllustrationVariant` reject `compact` and `canvas` scenes whenever `size: "micro-spot"` is passed or the rounded `targetWidth` is `<= 72 px`, and reject micro-spots whenever `size` is anything other than `"micro-spot"` or the rounded `targetWidth` is `> 96 px`. Always pair a micro-spot slot with a dedicated `*-micro` master (or `MicroSpotIllustration` action).
+- **Never shrink a larger scene.** `illustrationSizeFor` rejects `size: "micro-spot"` on `compact` and `canvas` scenes and rejects every non-`"micro-spot"` token on micro-spots; `selectIllustrationVariant` additionally rejects rounded `targetWidth <= 72 px` for full scenes and `> 96 px` for micro-spots. Always pair a micro-spot slot with a dedicated `*-micro` master (or `MicroSpotIllustration` action).
 
 ## Composition budget
 
@@ -53,4 +53,4 @@ Micro-spots simplify the *subject*, never the quality of the brush hand (see [GO
 
 - **Reserve the 4:3 frame** (`width="64" height="48"`, `aspect-ratio: 4 / 3`, `flex-shrink: 0`) before load so nothing shifts when the picture arrives or plays.
 - **Separation from text:** keep at least `12–16 px` between the micro-spot frame and the adjacent heading, label, or button, and at least `16 px` from the enclosing panel or card edge so the silhouette reads as a calm vignette rather than colliding with type.
-- **Accessibility:** when the illustration sits beside a heading or button that already states the same action, omit `alt` / `label` (or pass `decorative: true`) so assistive technology does not announce it twice.
+- **Accessibility:** when the illustration sits beside a heading or button that already states the same action, omit `alt` or pass `decorative: true` in `./html` and `./email` (in `./react`, omit `label`) so assistive technology does not announce it twice.

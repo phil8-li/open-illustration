@@ -44,7 +44,7 @@ const REAL_ROOT = fs.realpathSync(ROOT);
 /** The scenes, one card each on the website. */
 const SCENE_COUNT = JSON.parse(fs.readFileSync(path.join(ROOT, "animation/manifest.json"), "utf8")).stories.length;
 
-function findChrome() {
+export function findChrome() {
   const candidates = [
     process.env.CHROME_PATH,
     "/usr/bin/google-chrome",
@@ -1869,9 +1869,13 @@ async function runReadmeSuite(cdp) {
         let verbatimOk = true;
         if (name === "README.md") {
           await page.goto(`http://127.0.0.1:${server.address().port}/welcome-verbatim.html`);
-          await sleep(150);
+          const maskLoaded = () => page.network.requests.some((r) => /welcome-\d+w\.webp$/.test(r.pathname) && r.status === 200 && r.finished);
+          for (let i = 0; i < 100 && !maskLoaded(); i++) {
+            await page.evaluate("new Promise((r) => requestAnimationFrame(() => r(true)))");
+          }
+          const ready = await page.evaluate("document.readyState === 'complete'");
           const box = await page.evaluate(`(() => { const el = document.querySelector('[role="img"]'); if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })()`);
-          verbatimOk = Boolean(box && box.w === 224 && box.h === 168 && !page.network.failed.length && !page.network.pageErrors.length);
+          verbatimOk = Boolean(ready && maskLoaded() && box && box.w === 224 && box.h === 168 && !page.network.failed.length && !page.network.pageErrors.length);
         }
         await page.goto(`http://127.0.0.1:${server.address().port}/welcome.html`);
         const move = (x, y) => cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, page.sessionId);
@@ -2451,7 +2455,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
