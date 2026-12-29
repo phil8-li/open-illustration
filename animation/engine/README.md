@@ -16,6 +16,7 @@ For the full Disney 12-principles choreography guide, rigging patterns, and film
 | `cinema.mjs` | with a story | zero-WAAPI direct SVG transform driver (`move`, `drive`), typed-array visibility-culled `bend` deformation with adaptive 2x–3x stepping under heavy load, `carried` pin constraints, `restUncut` seamless wrap, and `flow` / `flowCubic` |
 | `cinema-fx.mjs` | with a story | pure-ink secondary-action helpers: `blink`, `eyeDart`, `followChain`, `particles`, `smear`, `inkStroke`, `mountContactShadow`, `breath`, and `cameraBreath` |
 | `entrance.mjs` | only when `entrance` is enabled or `playEntrance` is called | in-place ink draw-on (`300 / 380 / 460 ms` for micro-spot / compact / canvas) from topology and SVG, without fetching a story |
+| `motion-player.mjs` | only when a compiled `motion.json` story loads | zero-import on-demand driver (`playMotion`, `poseAt`, `<= 4,000 B` gzipped) for `motion.json` v1 stories (`rig: {}`), using nested `userSpaceOnUse` luminance masks and zero WAAPI |
 
 The player never removes, moves or renames the host's picture. A story changes only the stage that it receives, never the slot or the picture. What a host can expect is in [docs/MOTION.md](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md).
 

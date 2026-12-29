@@ -1154,8 +1154,86 @@ function buildSitemapXml(entity, fallbackDate) {
   ].join("\n");
 }
 
+function deriveCounts(scenes, manifest) {
+  const stories = Array.isArray(manifest.stories) ? manifest.stories : [];
+  const durs = stories.map((s) => s.duration).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+  const mid = Math.floor(durs.length / 2);
+  const medianDurationMs = durs.length === 0 ? 0 : durs.length % 2 ? durs[mid] : Math.round((durs[mid - 1] + durs[mid]) / 2);
+  const derived = {
+    totalScenes: scenes.length,
+    inkScenes: scenes.length,
+    inkMicroSpot: scenes.filter((s) => s.format === "micro-spot").length,
+    inkCompact: scenes.filter((s) => s.format === "compact").length,
+    inkCanvas: scenes.filter((s) => s.format === "canvas").length,
+    inkPngMasters: scenes.length,
+    animatedStories: stories.length,
+    rung1Stories: stories.filter((s) => s.rung === 1).length,
+    rung2Stories: stories.filter((s) => s.rung === 2).length,
+    rung3Stories: stories.filter((s) => s.rung === 3).length,
+    heldStories: stories.filter((s) => s.holds).length,
+    oneShotStories: stories.filter((s) => !s.loop && !s.holds).length,
+    loopingStories: stories.filter((s) => s.loop).length,
+    timelineBeats: stories.reduce((acc, s) => acc + (s.beats?.length ?? 0), 0),
+    minDurationMs: durs[0] ?? 0,
+    medianDurationMs,
+    maxDurationMs: durs[durs.length - 1] ?? 0,
+    topologyMaps: scenes.length,
+  };
+  const topoDir = path.join(ROOT, "styles", "ink-illustration", "animation", "topology");
+  if (fs.existsSync(topoDir)) {
+    const topoFiles = fs.readdirSync(topoDir).filter((f) => f.endsWith(".json")).sort();
+    let totalSubpaths = 0;
+    let totalIslands = 0;
+    for (const f of topoFiles) {
+      const t = JSON.parse(fs.readFileSync(path.join(topoDir, f), "utf8"));
+      totalSubpaths += t.subpathCount ?? t.subpaths?.length ?? 0;
+      totalIslands += t.islandCount ?? t.islands?.length ?? 0;
+    }
+    derived.topologyMaps = topoFiles.length;
+    derived.totalSubpaths = totalSubpaths;
+    derived.totalIslands = totalIslands;
+  }
+  return derived;
+}
+
+function expandEntityTokens(value, counts) {
+  if (typeof value === "string") {
+    return value.replace(/\{\{([a-zA-Z0-9_]+)(?::(comma))?\}\}/g, (_, key, fmt) => {
+      if (!Object.prototype.hasOwnProperty.call(counts, key)) {
+        throw new Error(`Unknown entity.json count token: {{${key}${fmt ? `:${fmt}` : ""}}}`);
+      }
+      const raw = counts[key];
+      return fmt === "comma" && typeof raw === "number" ? raw.toLocaleString("en-US") : String(raw);
+    });
+  }
+  if (Array.isArray(value)) return value.map((item) => expandEntityTokens(item, counts));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = expandEntityTokens(v, counts);
+    return out;
+  }
+  return value;
+}
+
 function run() {
-  const entity = JSON.parse(fs.readFileSync(ENTITY_PATH, "utf8"));
+  const rawEntity = JSON.parse(fs.readFileSync(ENTITY_PATH, "utf8"));
+  const inkCatalog = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8"));
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
+  const rawIndex = fs.readFileSync(INDEX_PATH, "utf8");
+  const scenes = collectScenes(inkCatalog, manifest);
+  const derived = deriveCounts(scenes, manifest);
+
+  // Guard against catalog/manifest/topology/entity drift before generating outputs.
+  const mismatches = [];
+  for (const [key, expected] of Object.entries(derived)) {
+    const actual = rawEntity.counts?.[key];
+    if (actual !== expected) mismatches.push(`${key}: repo has ${expected}, entity.json has ${actual}`);
+  }
+  if (mismatches.length) {
+    throw new Error(`Count mismatch:\n  - ${mismatches.join("\n  - ")}`);
+  }
+
+  const entity = expandEntityTokens(rawEntity, { ...rawEntity.counts, ...derived });
   if (Array.isArray(entity.faq) && entity.tarballUrl) {
     entity.faq = entity.faq.map(({ q, a }) => ({
       q,
@@ -1165,18 +1243,7 @@ function run() {
       ),
     }));
   }
-  const inkCatalog = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8"));
-  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
-  const rawIndex = fs.readFileSync(INDEX_PATH, "utf8");
   const dateModified = entity.updatedDate;
-  const scenes = collectScenes(inkCatalog, manifest);
-
-  // Guard against catalog/entity drift before generating outputs.
-  if (scenes.length !== entity.counts.totalScenes) {
-    throw new Error(
-      `Scene count mismatch: repo has ${scenes.length}, entity.json has ${entity.counts.totalScenes}`
-    );
-  }
 
   const nextIndex = injectHomeBlocks(rawIndex, entity, scenes, dateModified);
   const indexMd = buildIndexMd(entity, scenes, dateModified);
@@ -1193,6 +1260,11 @@ function run() {
     [path.join(ROOT, "robots.txt"), buildRobotsTxt(entity)],
     [path.join(ROOT, "sitemap.xml"), buildSitemapXml(entity, dateModified)],
   ];
+
+  for (const [file, content] of outputs) {
+    const leftover = content.match(/\{\{[a-zA-Z0-9_:]+\}\}/);
+    if (leftover) throw new Error(`Unexpanded token ${leftover[0]} in ${path.relative(ROOT, file)}`);
+  }
 
   if (CHECK_MODE) {
     const stale = [];

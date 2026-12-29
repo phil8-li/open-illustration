@@ -118,7 +118,7 @@ export async function launchChrome() {
       const pathname = new URL(req.url, "http://127.0.0.1").pathname;
       if (pathname === "/harness.html") {
         res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-        res.end(`<!doctype html><meta charset="utf-8"><style>html,body{margin:0;padding:0;width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px;overflow:hidden;background:transparent;color:#000}#host{width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px}#host>svg{display:block;width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px}</style><div id="host"></div>`);
+        res.end(`<!doctype html><meta charset="utf-8"><style>html,body{margin:0;padding:0;width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px;overflow:hidden;background:transparent;color:#000}#host{width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px}#host>svg,#host>canvas{display:block;width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px}</style><div id="host"></div>`);
         return;
       }
       const file = resolvePath(REAL_ROOT, pathname);
@@ -394,7 +394,15 @@ async function main() {
   const get = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : null; };
   const sceneName = get("--scene");
   const motionPath = get("--motion") || (sceneName ? path.join(ROOT, `styles/ink-illustration/motion/${sceneName}.json`) : null);
-  const stillPath = get("--still") || (sceneName ? path.join(ROOT, `styles/ink-illustration/artwork/${sceneName}-v1.svg`) : null);
+  let stillPath = get("--still");
+  if (!stillPath && sceneName) {
+    const catalogPath = path.join(ROOT, "styles/ink-illustration/catalog.json");
+    const catalog = fs.existsSync(catalogPath) ? JSON.parse(fs.readFileSync(catalogPath, "utf8")) : {};
+    const entry = catalog[sceneName];
+    stillPath = entry?.src
+      ? path.join(ROOT, "styles/ink-illustration", entry.src)
+      : path.join(ROOT, `styles/ink-illustration/artwork/${sceneName}-v1.svg`);
+  }
   const targets = (get("--targets") || "browser,offline").split(",").map((s) => s.trim()).filter(Boolean);
   if (!motionPath || !stillPath) {
     console.error("Usage: verify-exports.mjs --scene <name> [--targets browser,offline,lottie-svg,lottie-canvas]");

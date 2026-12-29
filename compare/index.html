@@ -81,7 +81,7 @@
         "Transparent currentColor fude-ink SVGs (1448 x 1086, 4:3, evenodd paths) that adapt automatically to light and dark surfaces",
         "30 matching PNG masters with SHA-256 checksum provenance verified by npm test",
         "30 lossless ink topology JSON maps preserving 4,013 subpaths across 1,195 atomic islands",
-        "Zero-dependency shared-clock SVG animation engine (player.mjs, cinema.mjs, cinema-fx.mjs, entrance.mjs, physics.mjs, svg-rig.mjs) driving direct crisp SVG transforms, adaptive bend deformation, reveal clips, luminance masks, and calligraphic ink accents",
+        "Zero-dependency shared-clock SVG animation engine (player.mjs, cinema.mjs, cinema-fx.mjs, entrance.mjs, motion-player.mjs, physics.mjs, svg-rig.mjs) driving direct crisp SVG transforms, adaptive bend deformation, reveal clips, luminance masks, and calligraphic ink accents",
         "30 seamless looping interactive animation stories (203 beats, 3,400 to 5,600 ms) with grounded editorial choreography, zero camera zoom, and calm endings that play on hover (50 ms intent) or click and settle smoothly onto the unmodified static SVG rest state, plus a snappy clipped-ink contour draw-on entrance animation (300 to 460 ms)",
         "Automatic prefers-reduced-motion shutdown plus explicit static mode support",
         "React-free ./catalog, ./html, and ./email entries plus an optional React 18+ entry (./react) and ./animation/lazy with TypeScript declarations and enforced micro-spot vs non-micro sizing",
@@ -239,7 +239,7 @@
           "name": "What license covers Open Illustration and its tracing scripts?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and inspection scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), and pako (MIT and Zlib); none is bundled into dist/ or the published npm tarball."
+            "text": "Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and verification scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), pako (MIT and Zlib), and lottie-web (MIT); none is bundled into dist/ or the published npm tarball."
           }
         },
         {
@@ -392,7 +392,7 @@
         </tbody>
       </table>
     </div>
-    <p class="note">Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.</p>
+    <p class="note">Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build and verification tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib; lottie-web, MIT) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.</p>
 
     <h2 id="fit">When Open Illustration fits your project</h2>
     <p>Open Illustration suits teams that want lightweight, theme-aware editorial artwork and verifiable files inside their own repository.</p>
@@ -462,7 +462,7 @@
               <td>5 scenes</td>
               <td>64 x 48 px</td>
               <td>micro-spot</td>
-              <td>One object and one action, for menus, table rows and small empty panels</td>
+              <td>One object and at most one helper, for compact empty panels, cards, and onboarding slots (not menus, table rows, dialogs, or settings)</td>
             </tr>
             <tr>
               <th scope="row">Compact</th>
@@ -528,7 +528,7 @@
               <th scope="row"><code>./animation/*</code></th>
               <td><code>./animation/*</code></td>
               <td>Browser ES modules, zero deps</td>
-              <td>engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, manifest.json, lab.html</td>
+              <td>engine/player.mjs (+ .d.mts), engine/cinema.mjs, engine/cinema-fx.mjs, engine/entrance.mjs (+ .d.mts), engine/motion-player.mjs (+ .d.mts), engine/physics.mjs, engine/timeline.mjs, engine/svg-rig.mjs, engine/cache.mjs, motion.schema.json, manifest.json, lab.html</td>
             </tr>
             <tr>
               <th scope="row"><code>./styles/*</code></th>
@@ -648,7 +648,7 @@
         </article>
         <article class="qa-item">
           <h3>What license covers Open Illustration and its tracing scripts?</h3>
-          <p class="qa-a">Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and inspection scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), and pako (MIT and Zlib); none is bundled into dist/ or the published npm tarball.</p>
+          <p class="qa-a">Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang Li), covering the SVGs, PNG masters, variants, animation engine, React renderers, and agent skills. Development-only asset build and verification scripts depend on potrace (GPL-2.0), sharp (Apache-2.0), pako (MIT and Zlib), and lottie-web (MIT); none is bundled into dist/ or the published npm tarball.</p>
         </article>
         <article class="qa-item">
           <h3>How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?</h3>

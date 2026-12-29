@@ -58,7 +58,7 @@ const matches = findIllustrations({ context: "empty", intent: "write", targetWid
 // [{ name: "note-taking", score: 7, reasons: [...] }, { name: "document-writing", score: 5, reasons: [...] }]
 ```
 
-`context`, `intent`, `emotion`, `maxDensity` and `targetWidth` remove scenes. `text` only ranks them; alone, it returns only scenes that match a word. Read `reasons` before you trust a result. An empty list means that no drawing fits.
+`context`, `intent`, `emotion`, `maxDensity`, `targetWidth` and `placement` remove scenes (`menu`, `table-row`, `dialog`, `settings`, `search-field` and `search-no-results` always return `[]`; see [Micro-spots](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md)). `text` only ranks them; alone, it returns only scenes that match a word. Read `reasons` before you trust a result. An empty list means that no drawing fits.
 
 ## Choose a delivery
 
@@ -169,7 +169,9 @@ Your picture stays in the page, and the animation lies on top of it. A click or 
 | Read this | To |
 | --- | --- |
 | [API](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md) | See every export and option of `./catalog`, `./html`, `./email` and `./react` |
-| [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) | Play scenes, with every export of `./animation` and `./animation/lazy` |
+| [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) | Play scenes, with every export of `./animation` and `./animation/lazy`, plus `motion.json`, offline SVG and Lottie |
+| [Micro-spots](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md) | Where 64 × 48 micro-spots fit, where `placement` refuses them, and spacing rules |
+| [Swift](https://github.com/phil8-li/open-illustration/blob/main/docs/SWIFT.md) | Unbuilt specification for an iOS / macOS `OpenIllustration` Swift package |
 | [Troubleshooting](https://github.com/phil8-li/open-illustration/blob/main/docs/TROUBLESHOOTING.md) | Find an error message or a symptom, and what to do |
 | [Migration](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md) | Go from 0.1 to 0.2, or back |
 | [Compatibility](https://github.com/phil8-li/open-illustration/blob/main/docs/COMPATIBILITY.md) and [Performance](https://github.com/phil8-li/open-illustration/blob/main/docs/PERFORMANCE.md) | See what was tested and measured, and what was not |
@@ -181,4 +183,4 @@ Three Markdown skills in [`skills/`](skills/open-illustration/SKILL.md) teach a 
 
 ## License
 
-[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The asset scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0) and `pako` (MIT and Zlib) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Fragment Mono under the [SIL Open Font License 1.1](https://github.com/phil8-li/open-illustration/blob/main/site/fonts/OFL-InstrumentSans.txt).
+[MIT](LICENSE), Copyright (c) 2026 Haoyang (Phil) Li. The asset and export-check scripts use `potrace` (GPL-2.0), `sharp` (Apache-2.0), `pako` (MIT and Zlib) and `lottie-web` (MIT) during development; the package contains none of them. The website hosts subsets of Instrument Sans and Fragment Mono under the [SIL Open Font License 1.1](https://github.com/phil8-li/open-illustration/blob/main/site/fonts/OFL-InstrumentSans.txt).

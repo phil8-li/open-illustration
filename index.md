@@ -20,7 +20,7 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 
 | Optical size | Scenes | Frame | Typical `size` | Use |
 | --- | --- | --- | --- | --- |
-| Micro-spot | 5 scenes | 64 x 48 px | micro-spot | One object and one action, for menus, table rows and small empty panels |
+| Micro-spot | 5 scenes | 64 x 48 px | micro-spot | One object and at most one helper, for compact empty panels, cards, and onboarding slots (not menus, table rows, dialogs, or settings) |
 | Compact | 20 scenes | 224 x 168 px | inline, compact, spot (default), hero | One physical story, for empty states, UI states, cards and feature pages |
 | Canvas | 5 scenes | 520 x 390 px | canvas | A person at work in a full setting, for onboarding and first-run pages |
 

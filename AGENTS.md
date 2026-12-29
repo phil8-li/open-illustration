@@ -15,7 +15,8 @@ To *use* the package in an app, read `README.md` and `setup.md`, not this file.
 | `src/html.ts`, `src/email.ts`, `src/ink.tsx` | The three renderers | Yes |
 | `src/ink-guide-data.ts` | Made from `styles/ink-illustration/guide.json` | No: `npm run guide` |
 | `dist/` | Made from `src/` | No: `npm run build` |
-| `animation/engine/`, `animation/lazy.mjs` | The player | Yes |
+| `animation/engine/`, `animation/lazy.mjs` | The player (including on-demand `motion-player.mjs` for `motion.json` v1) | Yes |
+| `animation/motion.schema.json` | JSON Schema Draft 2020-12 for `motion.json` v1 | Yes |
 | `animation/index.mjs`, `animation/manifest.json`, `styles/ink-illustration/animation/index.mjs` | Made from the stories | No: `node scripts/build-animation-manifests.mjs` |
 | `styles/ink-illustration/artwork/` | Masters | **Never** |
 | `styles/ink-illustration/variants/` | Made from the masters | No: `npm run variants` |
