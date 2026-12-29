@@ -235,7 +235,7 @@ export const repair = rings => clip([rings], w => w[0]>0)
 // Fit Beziers to the noded contours. Solve a two-variable least squares
 // problem for handle lengths on the two endpoint tangents; split at the
 // worst residual. Corners get their own tangents, never a rounded shortcut.
-const number = n => String(Math.round(n*1000)/1000)
+const number = n => String(Math.round(n*10)/10)
 const pair = ([x,y]) => `${number(x)} ${number(y)}`
 function fit(p, l,r, left,right, tolerance) {
   const a=p[l], b=p[r], chord = sub(b,a), length = norm(chord)
@@ -285,8 +285,22 @@ function contour(ring,tolerance) {
 
 export function toPath(rings,tolerance=.25) {
   const valid = rings.filter(r => r.length>=3)
-  const d = valid.map(r => contour(r,tolerance)).join('')
+  const d = valid.map(r => contour(r,tolerance)).join('').replace(/[MLCZ]/g, ' $& ').trim().replaceAll('  ', ' ')
   // Narrow channels need tighter handles, sometimes the original segments.
   if (tolerance && crossings(flatten(d,.05)).length) return toPath(valid, tolerance>.04 ? tolerance/4 : 0)
   return d
+}
+
+// Front to back: gather the masks above each deposit, then union the
+// remaining ink. Equivalent to destination-out then paint back to front.
+export function composeStill(layers) {
+  const visible = []
+  let mask = []
+  for (const layer of layers.toReversed()) {
+    if (layer.rest === 'hidden') continue
+    const ink = flatten(layer.ink)
+    visible.push(mask.length ? difference(ink,mask) : ink)
+    if (layer.silhouette) mask = union(mask,flatten(layer.silhouette))
+  }
+  return toPath(visible.length===1 ? visible[0] : union(...visible))
 }

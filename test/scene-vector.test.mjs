@@ -37,3 +37,9 @@ test('adaptive cubic fitting preserves topology and area after silhouette subtra
   assert.deepEqual(crossings(restored), [])
   assert.throws(() => flatten('M0,0 C1,2'), /path/i)
 })
+
+test('canonical masters use tenths and spaced absolute commands, omitting hidden layers', async () => {
+  const {composeStill}=await import('../scripts/scene-compiler/geometry.mjs')
+  const ink='M100.172 100L200 100L200 200L100 200Z'
+  assert.equal(composeStill([{ink},{ink:'M500 20L200 900L100 500Z',rest:'hidden'}]),'M 100.2 100 L 200 100 L 200 200 L 100 200 L 100.2 100 Z')
+})

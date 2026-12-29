@@ -29,7 +29,8 @@ function localShape(id, d, matrix, cache) {
 
 // Compute the distance independently of the solver: transform the two rest
 // coordinates by their *world* matrices. A planted target lives in the world.
-function world({ part, at }, poses) {
+function world({ part, at }, poses, ms) {
+  if (typeof at === 'function') at = at(ms)
   if (!at || at.length !== 2 || !at.every(Number.isFinite)) throw new TypeError(`Invalid anchor for ${part}`)
   if (part === null) return at
   if (!poses.has(part)) throw new RangeError(`Unknown contact layer: ${part}`)
@@ -72,7 +73,8 @@ export function checkMotion({ width = 1448, height = 1086, duration, still, laye
       const { id } = layer, pose = poses.get(id)
       checkPose(pose, id, ms)
       if (frame === 0 || frame === last) {
-        if (!atRest(pose.matrix) || pose.opacity !== 1 || pose.draw !== 1 ||
+        if (!atRest(pose.matrix) || pose.opacity !== (layer.rest === 'hidden' ? 0 : 1) || pose.draw !== 1 ||
+            (pose.silhouette != null && pose.silhouette !== layer.silhouette) ||
             (pose.d != null && pose.d !== layer.ink)) {
           issues.push({ code: "open-loop", ms, at: layer.pivot ?? flatten(layer.ink)[0][0],
             message: `${id} is not at rest` })
@@ -92,8 +94,11 @@ export function checkMotion({ width = 1448, height = 1086, duration, still, laye
     }
     const active = contacts.filter(c => (c.from ?? 0) <= ms && ms <= (c.to ?? duration))
     for (const { kind, a, b } of active) {
-      const at = world(a, poses), to = world(b, poses)
+      const at = world(a, poses, ms), to = world(b, poses, ms)
       if (kind === "behind") {
+        if (at[1] < to[1] - 6) {
+          issues.push({ code: 'lip-slip', ms, at, to, message: `${a.part} lifts clear of ${b.part}` })
+        }
         if (!(order.get(a.part) < order.get(b.part))) {
           issues.push({ code: "depth", ms, at, message: `${a.part} must be behind ${b.part}` })
         }

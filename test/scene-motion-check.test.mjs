@@ -99,3 +99,20 @@ test("a moving hollow form may not wipe a stationary accent away with its silhou
   const reveal = ms => ms === 50 ? pose(150) : pose()
   assert.ok(audit(reveal, options).issues.some(x => x.code === "accent-collision"))
 })
+
+test('a moving local anchor and an initially hidden accent participate in the same loop', () => {
+  const contact = {kind:'follow',a:anchor('block'),b:{part:null,at:t=>t===50?[113,100]:[100,100]}}
+  const layers = [block,{...tick,rest:'hidden'}]
+  const options = {layers,contacts:[contact],poseAt:t=>new Map([
+    ['block',pose(t===50?13:0)], ['tick',{...pose(),opacity:t===50?1:0}],
+  ])}
+  assert.equal(audit(stillPose,options).ok,true)
+  assert.ok(audit(stillPose,{...options,poseAt:()=>new Map([['block',pose()],['tick',pose()]])}).issues.some(i=>i.code==='open-loop'))
+})
+
+test('the lower edge cannot lift out of a stationary lip during a behind contact', () => {
+  const layers = [block,{...tick,accent:false}]
+  const contacts = [{kind:'behind',a:anchor('block'),b:anchor('tick')}]
+  const result=audit(ms=>ms===50 ? pose(0,-7) : pose(),{layers,contacts,still:square+tick.ink})
+  assert.ok(result.issues.some(i=>i.ms===50 && i.code==='lip-slip'))
+})
