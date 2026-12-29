@@ -283,12 +283,28 @@ function contour(ring,tolerance) {
   return d+'Z'
 }
 
+function fitPath(rings,tolerance) {
+  const d = rings.map(r => contour(r,tolerance)).join('').replace(/[MLCZ]/g, ' $& ').trim().replaceAll('  ', ' ')
+  // Narrow channels need tighter handles, sometimes the original segments.
+  if (tolerance && crossings(flatten(d,.05)).length) return fitPath(rings, tolerance>.04 ? tolerance/4 : 0)
+  return d
+}
+
 export function toPath(rings,tolerance=.25) {
   const valid = rings.filter(r => r.length>=3)
-  const d = valid.map(r => contour(r,tolerance)).join('').replace(/[MLCZ]/g, ' $& ').trim().replaceAll('  ', ' ')
-  // Narrow channels need tighter handles, sometimes the original segments.
-  if (tolerance && crossings(flatten(d,.05)).length) return toPath(valid, tolerance>.04 ? tolerance/4 : 0)
-  return d
+  const d = fitPath(valid,tolerance)
+  if (!tolerance || d.includes('C')) return d
+  // A perfectly simple folded edge can double back after snapping to the
+  // master's 0.1 grid. Re-node each snapped contour in its original winding
+  // separately so even a reversed hole cannot disappear into its parent.
+  const snapped = flatten(d)
+  if (!crossings(snapped).length) return d
+  const clean = snapped.flatMap(ring => {
+    const reverse = area(ring)<0
+    const result = repair([reverse ? ring.toReversed() : ring])
+    return reverse ? result.map(r => r.toReversed()) : result
+  })
+  return fitPath(clean,tolerance)
 }
 
 // Front to back: gather the masks above each deposit, then union the

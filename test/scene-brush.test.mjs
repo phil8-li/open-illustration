@@ -57,3 +57,27 @@ test('subpixel vertices at a returning tangent do not reverse a rounded segment'
   assert.deepEqual(crossings(ink),[])
   assert.deepEqual(crossings(flatten(path,.05)),[])
 })
+
+test('snapping near-reversed elbows to tenths removes the folded strand', () => {
+  for (const [engine,seed,d] of [
+    ['synthetic',36,'M200 278.972444916144L685.6430380605161 278.972444916144L210 281.79200309794396'],
+    ['harvested',1,'M200 338.1374932359904L758.6809169966727 338.1374932359904L210 341.28975748317316'],
+  ]) {
+    const s=createBrush({engine,seed}).stroke({name:'hairpin',d,width:[28,42,40]})
+    assert.deepEqual(crossings(flatten(s.d,.05)),[])
+    assert.match(s.d,/C /)
+  }
+})
+
+test('rounded offsets hold at small-radius cubic reversals across widths and seeds', () => {
+  const defects=[]
+  for (const engine of ['synthetic','harvested']) {
+    for (const width of [18,24,36,48]) for (const gap of [1,4,9,15]) for (let seed=0; seed<15; seed++) {
+      const y=300+gap, d=`M200 300 L450 300 C460 300 460 ${y} 450 ${y} L200 ${y}`
+      const ink=createBrush({engine,seed}).stroke({name:'turn',d,width}).d
+      const hits=crossings(flatten(ink,.05))
+      if (hits.length) defects.push({engine,width,gap,seed,hits})
+    }
+  }
+  assert.deepEqual(defects,[])
+})
