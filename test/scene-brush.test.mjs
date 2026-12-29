@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createBrush, hashSeed } from '../scripts/scene-compiler/brush.mjs'
+import { area, bounds, crossings, flatten, inside } from '../scripts/scene-compiler/geometry.mjs'
+
+const line = { name:'edge', d:'M200 150L812 150', tooth:[.42], fray:true }
+for (const engine of ['synthetic','harvested']) {
+  const brush = createBrush({engine, family:'compact', seed:110, excludeScene:'notifications'})
+  test(`${engine}: names isolate the random stream; no repeated slits`, () => {
+    const a=brush.stroke(line), b=brush.stroke({...line,name:'new'})
+    assert.deepEqual(brush.stroke(line),a)
+    assert.notEqual(a.d,b.d)
+    assert.ok(a.texture.length>0)
+    assert.notDeepEqual(a.texture,b.texture)
+    assert.ok(a.rings.some(r => area(r)<0))
+    assert.deepEqual(crossings(flatten(a.d,.05)),[])
+    if (engine==='harvested') {
+      assert.ok(a.source && a.source!== 'notifications')
+      assert.ok(a.profile!==b.profile)
+    }
+  })
+  test(`${engine}: double coverage stays solid at a folded offset`, () => {
+    for (const d of ['M10 20L230 20L35 29', 'M10 20C320 20 320 28 10 28', 'M10 20L220 20L220 35L10 35']) {
+      const {rings,d:ink}=brush.stroke({name:'elbow',d,width:[36,42,34],bow:0})
+      assert.equal(rings.length,1)
+      assert.deepEqual(crossings(flatten(ink,.05)),[])
+      for (let x=35;x<210;x+=8) assert.ok(inside([x,23],rings),`${d} lost the joint at ${x}`)
+    }
+  })
+  test(`${engine}: white ground survives a real closed ring`, () => {
+    const {rings}=brush.stroke({name:'rim',d:'M120 20L350 20L350 240L120 240Z'})
+    assert.ok(!inside([200,90],rings))
+    assert.equal(rings.length,2)
+    assert.deepEqual(crossings(rings),[])
+  })
+  test(`${engine}: optical families graduate stroke weight`, () => {
+    const heft = ['canvas','compact','micro-spot'].map(family => {
+      const {rings}=createBrush({engine,family,seed:14}).stroke({name:'axis',d:line.d,bow:0})
+      const [l,t,r,b]=bounds(rings)
+      assert.ok(r-l>600 && b-t>6)
+      return rings.reduce((n,r)=>n+area(r),0)
+    })
+    assert.ok(heft[0]<heft[1] && heft[1]<heft[2])
+  })
+}
+
+test('seeds separate names and unsupported inputs fail early', () => {
+  assert.notEqual(hashSeed(12,'3'),hashSeed(1,'23'))
+  assert.throws(()=>createBrush({engine:'air'}),/brush/i)
+  assert.throws(()=>createBrush().stroke({...line,width:-1}),/width/i)
+  assert.throws(()=>createBrush().stroke({...line,name:''}),/name/i)
+})
