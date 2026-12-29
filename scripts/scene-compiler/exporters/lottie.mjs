@@ -375,6 +375,32 @@ export function compileLottie(motion, { tone = "ink", color, fps = 60, checkBudg
 
     if (p.hide && hasVisual) {
       const compId = `c${compSeq++}`;
+      // Pin each precomp's objectBoundingBox to [0, 0, W, H] with a transparent rect above null layers so
+      // SVG renderers using default maskUnits="objectBoundingBox" do not subpixel-blur non-integer bboxes.
+      const boundsLayer = {
+        ddd: 0,
+        ind: scope.nextInd++,
+        ty: 4,
+        nm: "bounds",
+        sr: 1,
+        ks: identityTransform(),
+        shapes: [
+          {
+            ty: "gr",
+            nm: "g",
+            it: [
+              { ty: "rc", p: { a: 0, k: [r1(W / 2), r1(H / 2)] }, s: { a: 0, k: [W, H] }, r: { a: 0, k: 0 }, nm: "r" },
+              { ty: "fl", c: { a: 0, k: [0, 0, 0, 1] }, o: { a: 0, k: 0 }, r: 1, nm: "b" },
+              { ty: "tr", p: { a: 0, k: [0, 0] }, a: { a: 0, k: [0, 0] }, s: { a: 0, k: [100, 100] }, r: { a: 0, k: 0 }, o: { a: 0, k: 100 } },
+            ],
+          },
+        ],
+        ip: 0,
+        op: layerOp,
+        st: 0,
+      };
+      const firstNull = scope.layers.findIndex((l) => l.ty === 3);
+      scope.layers.splice(firstNull < 0 ? scope.layers.length : firstNull, 0, boundsLayer);
       assets.push({ id: compId, w: W, h: H, layers: scope.layers });
       scope = newScope();
       const parentInd = ensureParentNulls(scope, p);
