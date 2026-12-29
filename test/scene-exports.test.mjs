@@ -241,6 +241,22 @@ test("offlineSvg bypasses narrow draw.width clip during drawOn=1 hold", () => {
   assert.match(animatedSvg, /<mask id="oi-wide-draw-d0"[^>]*>[\s\S]*<rect width="200" height="150" fill="#fff"/);
 });
 
+test("offlineSvg uses 3-item discrete keyTimes so [0.9999, 1) renders stillD on non-binary loop durations", () => {
+  for (const durationMs of [3300, 4800, 5200]) {
+    const m = {
+      version: 1, name: `smil-${durationMs}`, format: "micro-spot", width: 200, height: 150, durationMs, loop: true,
+      parts: [{
+        id: "p", pivot: [100, 75], ink: "M 10 10 L 50 10 L 50 50 Z",
+        tracks: { x: [[0, 0], [1000, 10], [durationMs, 0]] },
+      }],
+    };
+    const { animatedSvg } = offlineSvg(m, "M 10 10 L 50 10 L 50 50 Z");
+    assert.match(animatedSvg, /calcMode="discrete" keyTimes="0;0\.0001;0\.9999" values="none;inline;none"/);
+    assert.match(animatedSvg, /calcMode="discrete" keyTimes="0;0\.0001;0\.9999" values="inline;none;inline"/);
+    assert.doesNotMatch(animatedSvg, /keyTimes="0;0\.0001;0\.9999;1"/);
+  }
+});
+
 test("verify-exports fails closed on bad targets, missing lottieJson, mismatched alpha, and uses exact timestamps", async () => {
   const m = validMotion();
   for (const args of [
@@ -264,6 +280,7 @@ test("exporters and M2 tests have no internal plan/section references or --no-sa
   const files = [
     "scripts/scene-compiler/exporters/motion-schema.mjs",
     "scripts/scene-compiler/exporters/offline-svg.mjs",
+    "scripts/scene-compiler/exporters/lottie.mjs",
     "scripts/scene-compiler/exporters/reference.mjs",
     "scripts/scene-compiler/exporters/verify-exports.mjs",
     "animation/engine/motion-player.mjs",

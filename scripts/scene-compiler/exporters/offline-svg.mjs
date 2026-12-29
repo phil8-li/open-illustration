@@ -237,8 +237,9 @@ export function offlineSvg(motion, stillD, { idPrefix = `oi-${motion?.name ?? "s
   // Exact still is visible before SMIL starts, at both loop ends, and under prefers-reduced-motion: reduce.
   const style = `<style>@media(prefers-reduced-motion:reduce){.${idPrefix}-a{display:none!important}.${idPrefix}-s{display:inline!important}}</style>`;
   const defsXml = defs.length ? `<defs>${defs.join("")}</defs>` : "";
-  const showAnim = `<animate attributeName="display" dur="${dur}" repeatCount="${repeat}" calcMode="discrete" keyTimes="0;0.0001;0.9999;1" values="none;inline;inline;none"/>`;
-  const showStill = `<animate attributeName="display" dur="${dur}" repeatCount="${repeat}" calcMode="discrete" keyTimes="0;0.0001;0.9999;1" values="inline;none;none;inline"/>`;
+  // SMIL discrete mode holds the last value across [0.9999, 1], keeping stillD on non-binary durations (e.g. 3.3s, 5.2s).
+  const showAnim = `<animate attributeName="display" dur="${dur}" repeatCount="${repeat}" calcMode="discrete" keyTimes="0;0.0001;0.9999" values="none;inline;none"/>`;
+  const showStill = `<animate attributeName="display" dur="${dur}" repeatCount="${repeat}" calcMode="discrete" keyTimes="0;0.0001;0.9999" values="inline;none;inline"/>`;
   const animatedSvg = `<svg xmlns="${SVG_NS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${style}${defsXml}<g class="${idPrefix}-a" fill="currentColor" display="none">${showAnim}${stack}</g><g class="${idPrefix}-s" fill="currentColor" display="inline">${showStill}<path fill-rule="evenodd" d="${stillD}"/></g></svg>`;
 
   if (checkBudget) {
