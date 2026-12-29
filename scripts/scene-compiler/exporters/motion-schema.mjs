@@ -1,5 +1,5 @@
 /**
- * Zero-dependency validator for `motion.json` v1 scenes (architecture-plan.md §5).
+ * Zero-dependency validator for `motion.json` v1 scenes (see `animation/motion.schema.json`).
  */
 
 import { gzipSync } from "node:zlib";
@@ -17,8 +17,51 @@ const REST_VALUE = { x: 0, y: 0, rotate: 0, drawOn: 1, bend: 0 };
 
 const NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ID_RE = /^[A-Za-z0-9_:-]+$/;
-const SAFE_PATH_RE = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.+\-,\s]*$/;
+const ARITY = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, Z: 0 };
 const NUM_RE = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g;
+const PATH_STEP_RE = /[\s,]+|([MmLlHhVvCcSsQqTtZz])|([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)/y;
+
+/** Validate an SVG path `d` against the supported command set, strict finite numbers, and command arities. */
+export function validateSvgPath(value, { allowEmpty = false } = {}) {
+  if (typeof value !== "string") return "must be a string";
+  const s = value.trim();
+  if (!s) return allowEmpty ? null : "must not be empty";
+  let pos = 0;
+  let cmd = "";
+  let argCount = 0;
+  let sawFirst = false;
+
+  const flush = () => {
+    if (!cmd) return null;
+    const arity = ARITY[cmd.toUpperCase()];
+    if (arity === 0) return argCount === 0 ? null : `command ${cmd} takes no arguments`;
+    if (argCount === 0 || argCount % arity !== 0) return `command ${cmd} expects a multiple of ${arity} numbers (got ${argCount})`;
+    return null;
+  };
+
+  while (pos < s.length) {
+    PATH_STEP_RE.lastIndex = pos;
+    const m = PATH_STEP_RE.exec(s);
+    if (!m) return `unexpected token near "${s.slice(pos, pos + 16)}"`;
+    pos = PATH_STEP_RE.lastIndex;
+    if (m[1]) {
+      const err = flush();
+      if (err) return err;
+      if (!sawFirst && m[1].toUpperCase() !== "M") return `path must start with M/m (got ${m[1]})`;
+      sawFirst = true;
+      cmd = m[1];
+      argCount = 0;
+    } else if (m[2]) {
+      if (!cmd) return `number before initial command near "${m[2]}"`;
+      // Reject glued malformed decimals such as "1.2.3" (where a '.' immediately follows digits after a decimal).
+      if (m[2].includes(".") && s[pos] === ".") return `malformed number "${m[2]}."`;
+      const n = Number(m[2]);
+      if (!Number.isFinite(n)) return `non-finite number "${m[2]}"`;
+      argCount++;
+    }
+  }
+  return flush();
+}
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
@@ -34,8 +77,9 @@ function unknownKeys(obj, allowed, where, errors) {
 }
 
 function checkPath(value, where, errors, allowEmpty = false) {
-  if (typeof value !== "string" || (!allowEmpty && !value.trim()) || !SAFE_PATH_RE.test(value)) {
-    errors.push(`${where}: invalid SVG path string`);
+  const err = validateSvgPath(value, { allowEmpty });
+  if (err) {
+    errors.push(`${where}: invalid SVG path (${err})`);
     return false;
   }
   return true;

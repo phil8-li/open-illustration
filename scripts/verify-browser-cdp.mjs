@@ -44,7 +44,7 @@ const REAL_ROOT = fs.realpathSync(ROOT);
 /** The scenes, one card each on the website. */
 const SCENE_COUNT = JSON.parse(fs.readFileSync(path.join(ROOT, "animation/manifest.json"), "utf8")).stories.length;
 
-function findChrome() {
+export function findChrome() {
   const candidates = [
     process.env.CHROME_PATH,
     "/usr/bin/google-chrome",
@@ -2455,7 +2455,9 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -208,17 +208,17 @@ export function playMotion(stage, ctx, motion) {
     duration: dur,
     onUpdate(_u, ms) {
       const rest = ms <= 0 || ms >= dur;
+      if (rest && wasRest) return;
       if (rest !== wasRest) { wasRest = rest; if (base) base.style.display = rest ? "" : "none"; layerRoot.style.display = rest ? "none" : ""; }
-      if (rest) return;
-      const poses = poseAt(motion, ms);
+      const poses = poseAt(motion, rest ? 0 : ms);
       for (const it of items) {
         const s = poses.get(it.id), tf = fmtMat(s.matrix), op = s.opacity >= 0.9999 ? "" : fmt(s.opacity, 1e4), pv = it.pv;
         put(it.mover, pv, "t", "transform", tf);
         put(it.mover, pv, "o", "opacity", op);
         if (it.hideGroup) { put(it.hideGroup, pv, "ht", "transform", tf); put(it.hideGroup, pv, "ho", "opacity", op); }
-        if (it.bi) put(it.inkPath, pv, "di", "d", mixBend(it.bi, s.bend));
-        if (it.bh) put(it.hidePath, pv, "dh", "d", mixBend(it.bh, s.bend));
-        if (it.drawPath) {
+        if (it.bi && it.inkPath) put(it.inkPath, pv, "di", "d", mixBend(it.bi, s.bend));
+        if (it.bh && it.hidePath) put(it.hidePath, pv, "dh", "d", mixBend(it.bh, s.bend));
+        if (it.drawPath && it.inkPath) {
           if (s.draw >= 0.9999) { put(it.inkPath, pv, "v", "visibility", ""); put(it.inkPath, pv, "dm", "mask", ""); }
           else if (s.draw <= 1e-4) put(it.inkPath, pv, "v", "visibility", "hidden");
           else {

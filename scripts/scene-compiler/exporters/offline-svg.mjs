@@ -1,5 +1,5 @@
 /**
- * Self-contained, zero-network offline SVG compiler for `motion.json` v1 (§5.2).
+ * Self-contained, zero-network offline SVG compiler for `motion.json` v1 (see `animation/motion.schema.json`).
  * Uses SMIL for synchronized motion (including masks and bent path data) and a single
  * `@media (prefers-reduced-motion: reduce)` rule to switch to the exact still path.
  *
@@ -7,9 +7,10 @@
  */
 
 import { gzipSync } from "node:zlib";
-import { assertValidMotion } from "./motion-schema.mjs";
+import { assertValidMotion, validateSvgPath } from "./motion-schema.mjs";
 
 export const OFFLINE_SVG_MAX_GZIP_BYTES = 35000;
+export const CSS_IDENT_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const fmt = (v, k = 100) => {
@@ -141,6 +142,26 @@ function drawOnVisibilityAnim(track, durationMs, dur, repeat) {
   return `<animate attributeName="visibility" dur="${dur}" repeatCount="${repeat}" calcMode="discrete" keyTimes="${times.join(";")}" values="${vals.join(";")}"/>`;
 }
 
+/** Discrete visibility toggling a full-canvas white mask flood rect whenever drawOn >= 0.9999 (bypasses narrow draw.width clip). */
+function drawOnFullBypassAnim(track, durationMs, dur, repeat) {
+  const times = [];
+  const vals = [];
+  for (let i = 0; i < track.length; i++) {
+    const u = track[i][0] / durationMs;
+    const full = track[i][1] >= 0.9999;
+    times.push(fmtKt(u));
+    vals.push(full ? "visible" : "hidden");
+    if (i + 1 < track.length && full && track[i + 1][1] < 0.9999) {
+      const nextU = Math.min(1, u + 0.0001);
+      if (nextU < track[i + 1][0] / durationMs) {
+        times.push(fmtKt(nextU));
+        vals.push("hidden");
+      }
+    }
+  }
+  return `<animate attributeName="visibility" dur="${dur}" repeatCount="${repeat}" calcMode="discrete" keyTimes="${times.join(";")}" values="${vals.join(";")}"/>`;
+}
+
 function hasMotion(motion) {
   return motion.parts.some((p) =>
     ["x", "y", "rotate", "opacity", "drawOn", "bend"].some((k) => !isConstant(p.tracks[k]))
@@ -150,8 +171,10 @@ function hasMotion(motion) {
 /** Compile a `motion.json` v1 scene + master `stillD` into `{ stillSvg, animatedSvg }`. */
 export function offlineSvg(motion, stillD, { idPrefix = `oi-${motion?.name ?? "scene"}`, checkBudget = false } = {}) {
   assertValidMotion(motion);
-  if (typeof stillD !== "string" || !stillD.trim()) {
-    throw new Error("offlineSvg requires a non-empty master stillD path string");
+  const stillErr = validateSvgPath(stillD, { allowEmpty: false });
+  if (stillErr) throw new Error(`offlineSvg invalid stillD SVG path (${stillErr})`);
+  if (typeof idPrefix !== "string" || !CSS_IDENT_RE.test(idPrefix)) {
+    throw new Error(`offlineSvg idPrefix "${String(idPrefix)}" must be a valid CSS identifier matching ${CSS_IDENT_RE}`);
   }
   const { width: W, height: H, durationMs, parts } = motion;
   const stillSvg = `<svg xmlns="${SVG_NS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g fill="currentColor"><path fill-rule="evenodd" d="${stillD}"/></g></svg>`;
@@ -196,7 +219,8 @@ export function offlineSvg(motion, stillD, { idPrefix = `oi-${motion?.name ?? "s
         const did = `${idPrefix}-d${i}`;
         const len = measureLength(p.draw.d);
         const vis = drawOnVisibilityAnim(tr.drawOn, durationMs, dur, repeat);
-        defs.push(`<mask id="${did}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#000"/><path d="${p.draw.d}" fill="none" stroke="#fff" stroke-width="${p.draw.width}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${fmt(len)} ${fmt(len + 4)}" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" dur="${dur}" repeatCount="${repeat}" ${smilTrack(tr.drawOn, durationMs, (v) => fmt(len * (1 - v)))}/>${vis}</path></mask>`);
+        const bypass = drawOnFullBypassAnim(tr.drawOn, durationMs, dur, repeat);
+        defs.push(`<mask id="${did}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#000"/><path d="${p.draw.d}" fill="none" stroke="#fff" stroke-width="${p.draw.width}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${fmt(len)} ${fmt(len + 4)}" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" dur="${dur}" repeatCount="${repeat}" ${smilTrack(tr.drawOn, durationMs, (v) => fmt(len * (1 - v)))}/>${vis}</path><rect width="${W}" height="${H}" fill="#fff" visibility="visible">${bypass}</rect></mask>`);
         maskAttr = ` mask="url(#${did})"`;
       }
       let inkEl;
@@ -239,13 +263,31 @@ export const stillSvg = ${JSON.stringify(stillSvg)};
 export const animatedSvg = ${JSON.stringify(animatedSvg)};
 
 const WIDTHS = { "micro-spot": 64, inline: 112, compact: 160, spot: 224, hero: 400, canvas: 520 };
+const MICRO = ${JSON.stringify(motion.format === "micro-spot")};
 const BASE = ${JSON.stringify(basePrefix)};
+const IDENT = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 export function renderOfflineHtml(options = {}) {
   const { animated = true, size, targetWidth, alt: rawAlt, decorative: rawDec = false, className, id, idPrefix, tone } = options;
-  const w = targetWidth !== undefined ? Math.max(1, Math.round(Number(targetWidth))) : (WIDTHS[size] ?? ${defaultWidth});
-  if (!Number.isFinite(w) || w <= 0) throw new RangeError("targetWidth must be finite and positive");
+  let resolvedSize = MICRO ? "micro-spot" : "spot";
+  if (size !== undefined) {
+    if (!Object.hasOwn(WIDTHS, size)) throw new Error(\`Unknown illustration size "\${String(size)}". Use one of: \${Object.keys(WIDTHS).join(", ")}\`);
+    resolvedSize = size;
+  }
+  if (MICRO !== (resolvedSize === "micro-spot")) {
+    throw new Error(\`Illustration \${name} cannot use \${resolvedSize}: micro-spots require a dedicated micro master and frame\`);
+  }
+  let w = WIDTHS[resolvedSize];
+  if (targetWidth !== undefined) {
+    if (typeof targetWidth !== "number" || !Number.isFinite(targetWidth) || targetWidth <= 0) {
+      throw new RangeError("targetWidth must be finite and positive");
+    }
+    w = Math.max(1, Math.round(targetWidth));
+    if (MICRO ? w > 96 : w <= 72) {
+      throw new RangeError(\`Illustration \${name} cannot use targetWidth \${targetWidth} (rounds to \${w}px): micro-spots require <= 96px and full scenes > 72px\`);
+    }
+  }
   const h = Math.round(w * (height / width));
   const alt = rawDec ? "" : (rawAlt ?? "").trim();
   const decorative = !alt;
@@ -254,8 +296,11 @@ export function renderOfflineHtml(options = {}) {
   const extra = (id ? \` id="\${esc(id)}"\` : "") + (className ? \` class="\${esc(className)}"\` : "");
   const frame = \`display:block;width:100%;max-width:min(100%,\${w}px);height:auto;aspect-ratio:\${width}/\${height};min-width:0;border:0;margin:0\${color}\`;
   let svg = animated ? animatedSvg : stillSvg;
-  if (idPrefix && typeof idPrefix === "string" && idPrefix !== BASE) {
-    svg = svg.replaceAll(BASE, idPrefix.replace(/[^A-Za-z0-9_-]/g, "_"));
+  if (idPrefix !== undefined) {
+    if (typeof idPrefix !== "string" || !IDENT.test(idPrefix)) {
+      throw new Error(\`idPrefix "\${String(idPrefix)}" must be a valid CSS identifier\`);
+    }
+    if (idPrefix !== BASE) svg = svg.replaceAll(BASE, idPrefix);
   }
   const html = svg.replace(/^<svg\\b[^>]*>/, \`<svg xmlns="${SVG_NS}" viewBox="0 0 \${width} \${height}" width="\${w}" height="\${h}" style="\${frame}" focusable="false" \${aria}\${extra}>\`);
   return { html, width: w, height: h, decorative, alt };

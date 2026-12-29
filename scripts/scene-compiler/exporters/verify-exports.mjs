@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cross-target pixel-parity verifier for `motion.json` v1 scenes (§5.4).
+ * Cross-target pixel-parity verifier for `motion.json` v1 scenes (see `animation/motion.schema.json`).
  *
  * Uses headless Chrome via Node 24's built-in WebSocket (zero Playwright/Puppeteer deps)
  * with transparent background to compare alpha channels at 672 x 504 against the
@@ -27,7 +27,8 @@ import sharp from "sharp";
 
 import { MIME, resolvePath } from "../../../serve.mjs";
 import { stopProcess } from "../../stop-process.mjs";
-import { assertValidMotion } from "./motion-schema.mjs";
+import { findChrome } from "../../verify-browser-cdp.mjs";
+import { assertValidMotion, validateSvgPath } from "./motion-schema.mjs";
 import { offlineSvg } from "./offline-svg.mjs";
 import { renderReferenceSvg } from "./reference.mjs";
 
@@ -37,19 +38,8 @@ const REAL_ROOT = fs.realpathSync(ROOT);
 export const VERIFY_WIDTH = 672;
 export const VERIFY_HEIGHT = 504;
 export const MAX_INK_ERROR = 0.015;
-
-function findChrome() {
-  for (const c of [
-    process.env.CHROME_PATH,
-    "/usr/bin/google-chrome",
-    "/usr/bin/chromium",
-    "/usr/bin/chromium-browser",
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  ]) {
-    if (c && fs.existsSync(c)) return c;
-  }
-  throw new Error("No Chrome/Chromium binary found. Set CHROME_PATH.");
-}
+export const ALLOWED_TARGETS = Object.freeze(["browser", "offline", "lottie-svg", "lottie-canvas"]);
+const ALLOWED_SET = new Set(ALLOWED_TARGETS);
 
 class Cdp {
   constructor(ws) {
@@ -81,95 +71,106 @@ class Cdp {
 
 export async function launchChrome() {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "oi-verify-exp-"));
-  const proc = spawn(findChrome(), [
-    "--headless=new",
-    "--no-sandbox",
-    "--disable-gpu",
-    "--disable-dev-shm-usage",
-    "--disable-background-timer-throttling",
-    "--remote-debugging-port=0",
-    `--user-data-dir=${userDataDir}`,
-    "about:blank",
-  ], { stdio: ["ignore", "pipe", "pipe"] });
-  let stderr = "";
-  const wsUrl = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`Chrome startup timeout: ${stderr}`)), 15000);
-    proc.stderr.on("data", (chunk) => {
-      stderr += chunk.toString();
-      const match = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-      if (match) { clearTimeout(timer); resolve(match[1]); }
-    });
-    proc.once("exit", (code) => { clearTimeout(timer); reject(new Error(`Chrome exited (${code}): ${stderr}`)); });
-  });
-  const ws = new WebSocket(wsUrl);
-  await new Promise((resolve, reject) => { ws.addEventListener("open", resolve, { once: true }); ws.addEventListener("error", reject, { once: true }); });
-  const cdp = new Cdp(ws);
-  const { browserContextId } = await cdp.send("Target.createBrowserContext", { disposeOnDetach: true });
-  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId });
-  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
-  await cdp.send("Page.enable", {}, sessionId);
-  await cdp.send("Runtime.enable", {}, sessionId);
-  await cdp.send("Emulation.setDeviceMetricsOverride", { width: VERIFY_WIDTH, height: VERIFY_HEIGHT, deviceScaleFactor: 1, mobile: false }, sessionId);
-  await cdp.send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } }, sessionId);
-
-  const server = http.createServer((req, res) => {
-    const pathname = new URL(req.url, "http://127.0.0.1").pathname;
-    if (pathname === "/harness.html") {
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(`<!doctype html><meta charset="utf-8"><style>html,body{margin:0;padding:0;width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px;overflow:hidden;background:transparent;color:#000}#host{width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px}#host>svg{display:block;width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px}</style><div id="host"></div>`);
-      return;
-    }
-    const file = resolvePath(REAL_ROOT, pathname);
-    const ok = file && fs.statSync(file, { throwIfNoEntry: false })?.isFile();
-    res.writeHead(ok ? 200 : 404, { "Content-Type": (ok && MIME[path.extname(file)]) || "application/octet-stream" });
-    res.end(ok ? fs.readFileSync(file) : "not found");
-  });
-  await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  const origin = `http://127.0.0.1:${server.address().port}`;
-  await cdp.send("Page.navigate", { url: `${origin}/harness.html` }, sessionId);
-  await cdp.send("Runtime.evaluate", {
-    expression: `new Promise((r) => document.readyState === "complete" ? r(1) : window.addEventListener("load", () => r(1), { once: true }))`,
-    awaitPromise: true,
-  }, sessionId);
-
-  async function evalJs(expression) {
-    const res = await cdp.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, sessionId);
-    if (res.exceptionDetails) {
-      throw new Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text);
-    }
-    return res.result?.value;
-  }
-
-  async function captureAlpha() {
-    await evalJs(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))`);
-    const { data } = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true }, sessionId);
-    const buf = Buffer.from(data, "base64");
-    const { data: rgba, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    if (info.width !== VERIFY_WIDTH || info.height !== VERIFY_HEIGHT) {
-      throw new Error(`Expected ${VERIFY_WIDTH}x${VERIFY_HEIGHT}, got ${info.width}x${info.height}`);
-    }
-    const alpha = new Uint8Array(info.width * info.height);
-    for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
-    return alpha;
-  }
+  let proc = null;
+  let ws = null;
+  let server = null;
 
   async function close() {
-    try { ws.close(); } catch {}
-    server.closeAllConnections?.();
-    server.close();
-    await stopProcess(proc);
+    try { ws?.close(); } catch {}
+    try { server?.closeAllConnections?.(); server?.close(); } catch {}
+    if (proc) await stopProcess(proc).catch(() => {});
     try { fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
   }
 
-  return { cdp, sessionId, origin, evalJs, captureAlpha, close };
+  try {
+    proc = spawn(findChrome(), [
+      "--headless=new",
+      "--disable-gpu",
+      "--disable-dev-shm-usage",
+      "--disable-background-timer-throttling",
+      "--remote-debugging-port=0",
+      `--user-data-dir=${userDataDir}`,
+      "about:blank",
+    ], { stdio: ["ignore", "pipe", "pipe"] });
+    let stderr = "";
+    const wsUrl = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`Browser startup timeout: ${stderr}`)), 15000);
+      proc.stderr.on("data", (chunk) => {
+        stderr += chunk.toString();
+        const match = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
+        if (match) { clearTimeout(timer); resolve(match[1]); }
+      });
+      proc.once("error", (err) => { clearTimeout(timer); reject(err); });
+      proc.once("exit", (code) => { clearTimeout(timer); reject(new Error(`Browser exited (${code}): ${stderr}`)); });
+    });
+    ws = new WebSocket(wsUrl);
+    await new Promise((resolve, reject) => { ws.addEventListener("open", resolve, { once: true }); ws.addEventListener("error", reject, { once: true }); });
+    const cdp = new Cdp(ws);
+    const { browserContextId } = await cdp.send("Target.createBrowserContext", { disposeOnDetach: true });
+    const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank", browserContextId });
+    const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+    await cdp.send("Page.enable", {}, sessionId);
+    await cdp.send("Runtime.enable", {}, sessionId);
+    await cdp.send("Emulation.setDeviceMetricsOverride", { width: VERIFY_WIDTH, height: VERIFY_HEIGHT, deviceScaleFactor: 1, mobile: false }, sessionId);
+    await cdp.send("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } }, sessionId);
+
+    server = http.createServer((req, res) => {
+      const pathname = new URL(req.url, "http://127.0.0.1").pathname;
+      if (pathname === "/harness.html") {
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(`<!doctype html><meta charset="utf-8"><style>html,body{margin:0;padding:0;width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px;overflow:hidden;background:transparent;color:#000}#host{width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px}#host>svg{display:block;width:${VERIFY_WIDTH}px;height:${VERIFY_HEIGHT}px}</style><div id="host"></div>`);
+        return;
+      }
+      const file = resolvePath(REAL_ROOT, pathname);
+      const ok = file && fs.statSync(file, { throwIfNoEntry: false })?.isFile();
+      res.writeHead(ok ? 200 : 404, { "Content-Type": (ok && MIME[path.extname(file)]) || "application/octet-stream" });
+      res.end(ok ? fs.readFileSync(file) : "not found");
+    });
+    await new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(0, "127.0.0.1", resolve);
+    });
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    await cdp.send("Page.navigate", { url: `${origin}/harness.html` }, sessionId);
+    await cdp.send("Runtime.evaluate", {
+      expression: `new Promise((r) => document.readyState === "complete" ? r(1) : window.addEventListener("load", () => r(1), { once: true }))`,
+      awaitPromise: true,
+    }, sessionId);
+
+    async function evalJs(expression) {
+      const res = await cdp.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, sessionId);
+      if (res.exceptionDetails) {
+        throw new Error(res.exceptionDetails.exception?.description || res.exceptionDetails.text);
+      }
+      return res.result?.value;
+    }
+
+    async function captureAlpha() {
+      await evalJs(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))`);
+      const { data } = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true }, sessionId);
+      const buf = Buffer.from(data, "base64");
+      const { data: rgba, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      if (info.width !== VERIFY_WIDTH || info.height !== VERIFY_HEIGHT) {
+        throw new Error(`Expected ${VERIFY_WIDTH}x${VERIFY_HEIGHT}, got ${info.width}x${info.height}`);
+      }
+      const alpha = new Uint8Array(info.width * info.height);
+      for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[i * 4 + 3];
+      return alpha;
+    }
+
+    return { cdp, sessionId, origin, evalJs, captureAlpha, close };
+  } catch (err) {
+    await close();
+    throw err;
+  }
 }
 
-/** Sample timestamps: 0, 1/8, ..., 8/8 plus every 60 fps frame where a drawOn track changes. */
+/** Exact sample timestamps: durationMs*i/8 (i=0..8) plus every k*1000/fps frame where a drawOn track changes. */
 export function sampleTimestamps(motion, fps = 60) {
+  if (!Number.isFinite(fps) || fps <= 0) throw new RangeError("fps must be finite and positive");
   const times = new Set();
   const dur = motion.durationMs;
-  for (let i = 0; i <= 8; i++) times.add(Math.round((dur * i) / 8));
-  const step = 1000 / fps;
+  for (let i = 0; i <= 8; i++) times.add((dur * i) / 8);
   for (const p of motion.parts) {
     const tr = p.tracks?.drawOn;
     if (!tr || tr.length < 2) continue;
@@ -178,8 +179,10 @@ export function sampleTimestamps(motion, fps = 60) {
       const t0 = tr[i - 1][0], t1 = tr[i][0];
       times.add(t0);
       times.add(t1);
-      for (let t = Math.ceil(t0 / step) * step; t < t1; t += step) {
-        const ms = Math.round(t);
+      const kStart = Math.floor((t0 * fps) / 1000) + 1;
+      const kEnd = Math.ceil((t1 * fps) / 1000) - 1;
+      for (let k = kStart; k <= kEnd; k++) {
+        const ms = (k * 1000) / fps;
         if (ms > t0 && ms < t1) times.add(ms);
       }
     }
@@ -188,14 +191,28 @@ export function sampleTimestamps(motion, fps = 60) {
 }
 
 export function computeInkError(targetAlpha, refAlpha) {
+  if (!targetAlpha || !refAlpha || typeof targetAlpha.length !== "number" || typeof refAlpha.length !== "number") {
+    throw new TypeError("targetAlpha and refAlpha must be array-like");
+  }
+  if (targetAlpha.length !== refAlpha.length) {
+    throw new RangeError(`Alpha buffer length mismatch: target=${targetAlpha.length}, ref=${refAlpha.length}`);
+  }
+  if (refAlpha.length === 0) {
+    throw new RangeError("Alpha buffer must not be empty");
+  }
   let diff = 0;
   let refSum = 0;
   let changedPixels = 0;
   for (let i = 0; i < refAlpha.length; i++) {
-    const d = Math.abs(targetAlpha[i] - refAlpha[i]);
+    const tv = targetAlpha[i];
+    const rv = refAlpha[i];
+    if (!Number.isFinite(tv) || !Number.isFinite(rv)) {
+      throw new RangeError(`Non-finite alpha value at index ${i}`);
+    }
+    const d = Math.abs(tv - rv);
     if (d > 0) changedPixels++;
     diff += d;
-    refSum += refAlpha[i];
+    refSum += rv;
   }
   if (refSum === 0) throw new Error("Reference frame is completely empty (sum(alpha_ref) === 0)");
   return { error: diff / refSum, changedPixels, refSum };
@@ -211,6 +228,21 @@ export async function verifyMotionExports({
   chrome = null,
 }) {
   assertValidMotion(motion);
+  if (!Array.isArray(targets) || targets.length === 0) {
+    throw new Error(`targets must be a non-empty list of: ${ALLOWED_TARGETS.join(", ")}`);
+  }
+  const uniqueTargets = [...new Set(targets)];
+  for (const t of uniqueTargets) {
+    if (!ALLOWED_SET.has(t)) throw new Error(`Unknown export target "${String(t)}". Use: ${ALLOWED_TARGETS.join(", ")}`);
+  }
+  if ((uniqueTargets.includes("lottie-svg") || uniqueTargets.includes("lottie-canvas")) && (!lottieJson || typeof lottieJson !== "object")) {
+    throw new Error("lottieJson is required when verifying lottie-svg or lottie-canvas targets");
+  }
+  if (stillD !== null && stillD !== undefined) {
+    const err = validateSvgPath(stillD, { allowEmpty: false });
+    if (err) throw new Error(`Invalid stillD SVG path (${err})`);
+  }
+  targets = uniqueTargets;
   const owned = !chrome;
   const ctx = chrome ?? (await launchChrome());
   const times = sampleTimestamps(motion, fps);

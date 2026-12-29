@@ -18,6 +18,7 @@ import {
   offlineSvg,
 } from "../scripts/scene-compiler/exporters/offline-svg.mjs";
 import { renderReferenceSvg } from "../scripts/scene-compiler/exporters/reference.mjs";
+import { computeInkError, sampleTimestamps, verifyMotionExports } from "../scripts/scene-compiler/exporters/verify-exports.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -71,7 +72,7 @@ function validMotion(overrides = {}) {
   };
 }
 
-test("animation/motion.schema.json follows Draft 2020-12 and Section 5 contract", () => {
+test("animation/motion.schema.json follows Draft 2020-12 contract", () => {
   const schema = JSON.parse(fs.readFileSync(path.join(ROOT, "animation/motion.schema.json"), "utf8"));
   assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
   assert.equal(schema.additionalProperties, false);
@@ -81,7 +82,7 @@ test("animation/motion.schema.json follows Draft 2020-12 and Section 5 contract"
   assert.equal(OFFLINE_SVG_MAX_GZIP_BYTES, 35000);
 });
 
-test("validateMotion accepts valid scene and rejects invalid Section 5 fields", () => {
+test("validateMotion accepts valid scene and rejects invalid motion.json fields", () => {
   assert.deepEqual(validateMotion(validMotion()), { ok: true, errors: [] });
   assert.doesNotThrow(() => assertValidMotion(validMotion(), { checkBudget: true }));
 
@@ -182,4 +183,96 @@ test("reference.mjs and offline-svg.mjs do not import motion-player.mjs", () => 
       .replace(/(^|[^:\\])\/\/[^\n]*/g, "$1");
     assert.doesNotMatch(src, /motion-player/, rel);
   }
+});
+
+test("validateMotion and offlineSvg reject malformed or unsupported SVG paths and invalid idPrefix", () => {
+  const m = validMotion();
+  for (const bad of ["M 10", "L 10 20", "M 0 0 C 1 2 3 4", "M 0 0 A 10 10 0 0 1 20 20", "M 1.2.3 4", "M 0 1e999", 'M 0 0" x="1', "M + 0"]) {
+    const copy = structuredClone(m);
+    copy.parts[0].ink = bad;
+    assert.equal(validateMotion(copy).ok, false, `expected motion reject for path: ${bad}`);
+    assert.throws(() => offlineSvg(m, bad), /path|SVG/i, `expected stillD reject for: ${bad}`);
+  }
+  for (const badPrefix of ["", "1abc", "0-test", "-1bad", "a b", "a}b{color:red", "x.y"]) {
+    assert.throws(() => offlineSvg(m, m.parts[0].ink, { idPrefix: badPrefix }), /idPrefix/i, `offlineSvg prefix: ${badPrefix}`);
+  }
+});
+
+test("offlineModule renderOfflineHtml enforces family/size/targetWidth and idPrefix constraints", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "oi-off-bounds-"));
+  try {
+    const compact = validMotion({ format: "compact" });
+    const micro = {
+      version: 1, name: "micro-sample", format: "micro-spot", width: 1448, height: 1086, durationMs: 1000, loop: true,
+      parts: [{ id: "a", pivot: [0, 0], ink: "M 10 10 L 50 10 L 50 50 Z", tracks: {} }],
+    };
+    fs.writeFileSync(path.join(tmp, "c.mjs"), offlineModule(compact, compact.parts[0].ink).mjs);
+    fs.writeFileSync(path.join(tmp, "m.mjs"), offlineModule(micro, micro.parts[0].ink).mjs);
+    const cMod = await import(pathToFileURL(path.join(tmp, "c.mjs")).href);
+    const mMod = await import(pathToFileURL(path.join(tmp, "m.mjs")).href);
+
+    for (const opts of [{ size: "micro-spot" }, { size: "huge" }, { targetWidth: 64 }, { targetWidth: 72 }, { targetWidth: 0 }, { targetWidth: -5 }, { targetWidth: NaN }, { targetWidth: "160" }, { targetWidth: null }, { idPrefix: "1bad" }, { idPrefix: "a{b" }]) {
+      assert.throws(() => cMod.renderOfflineHtml(opts), `compact should reject ${JSON.stringify(opts)}`);
+    }
+    assert.equal(cMod.renderOfflineHtml({ targetWidth: 72.5 }).width, 73);
+
+    for (const opts of [{ size: "spot" }, { size: "inline" }, { targetWidth: 97 }, { targetWidth: 96.5 }, { targetWidth: 0 }]) {
+      assert.throws(() => mMod.renderOfflineHtml(opts), `micro should reject ${JSON.stringify(opts)}`);
+    }
+    assert.equal(mMod.renderOfflineHtml({ targetWidth: 96.4 }).width, 96);
+    assert.equal(mMod.renderOfflineHtml({ size: "micro-spot" }).width, 64);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("offlineSvg bypasses narrow draw.width clip during drawOn=1 hold", () => {
+  const wide = {
+    version: 1, name: "wide-draw", format: "micro-spot", width: 200, height: 150, durationMs: 1000, loop: true,
+    parts: [{
+      id: "bar", pivot: [100, 75],
+      ink: "M 10 10 L 190 10 L 190 140 L 10 140 Z",
+      draw: { d: "M 10 75 L 190 75", width: 10 },
+      tracks: { drawOn: [[0, 1], [300, 0], [600, 1], [1000, 1]] },
+    }],
+  };
+  const { animatedSvg } = offlineSvg(wide, wide.parts[0].ink);
+  // Expect a full-canvas white flood rect inside the reveal mask toggled via visibility during full drawOn=1.
+  assert.match(animatedSvg, /<mask id="oi-wide-draw-d0"[^>]*>[\s\S]*<rect width="200" height="150" fill="#fff"/);
+});
+
+test("verify-exports fails closed on bad targets, missing lottieJson, mismatched alpha, and uses exact timestamps", async () => {
+  const m = validMotion();
+  for (const args of [
+    { motion: m, stillD: m.parts[0].ink, targets: [] },
+    { motion: m, stillD: m.parts[0].ink, targets: ["gif"] },
+    { motion: m, stillD: m.parts[0].ink, targets: ["lottie-svg"] },
+  ]) {
+    await assert.rejects(() => verifyMotionExports(args), /target|lottieJson/i);
+  }
+  assert.throws(() => computeInkError(new Uint8Array([255]), new Uint8Array([255, 255])), /length/i);
+  assert.throws(() => computeInkError([], []), /empty/i);
+  assert.throws(() => computeInkError([NaN], [255]), /finite/i);
+  assert.throws(() => computeInkError([0], [0]), /empty/i);
+
+  const ts = sampleTimestamps(m, 60);
+  assert.ok(ts.includes(4000 / 8), "expected exact duration/8");
+  assert.ok(ts.includes(1000 / 60), "expected exact 1000/60 timestamp");
+});
+
+test("exporters and M2 tests have no internal plan/section references or --no-sandbox / brand browser paths", () => {
+  const files = [
+    "scripts/scene-compiler/exporters/motion-schema.mjs",
+    "scripts/scene-compiler/exporters/offline-svg.mjs",
+    "scripts/scene-compiler/exporters/reference.mjs",
+    "scripts/scene-compiler/exporters/verify-exports.mjs",
+    "animation/engine/motion-player.mjs",
+    "animation/engine/motion-player.d.mts",
+  ];
+  for (const rel of files) {
+    const text = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    assert.doesNotMatch(text, /architecture-plan|§\d|Section \d/, `${rel} mentions internal plan/section`);
+  }
+  const verifier = fs.readFileSync(path.join(ROOT, "scripts/scene-compiler/exporters/verify-exports.mjs"), "utf8");
+  assert.doesNotMatch(verifier, /--no-sandbox|google-chrome|\/Applications\//, "verify-exports.mjs must stay sandboxed and avoid hardcoded brand paths");
 });

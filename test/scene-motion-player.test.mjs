@@ -87,7 +87,7 @@ test("poseAt composes parent position/rotation but NOT parent opacity, with arri
   const y = m[1] * 140 + m[3] * 75 + m[5];
   assert.ok(Math.hypot(x - 120, y - 115) < 1e-6);
 
-  // Parent opacity is 0.25 at 500ms, child opacity MUST remain 1 (Section 5).
+  // Parent opacity is 0.25 at 500ms, child opacity MUST remain 1 (motion.schema.json contract).
   assert.ok(Math.abs(f500.get("arm").opacity - 0.25) < 1e-6);
   assert.equal(f500.get("ring:front").opacity, 1);
 
@@ -160,11 +160,23 @@ test("playMotion toggles base vs layers at rest, nests luminance masks, uses zer
   tweens[0].onUpdate(0.5, 500);
   assert.equal(stage.layers.base.style.display, "none");
   assert.equal(layers.style.display, "");
+  const allNodes = layers.all();
+  const ringMover = allNodes.find((n) => n.getAttribute("data-mover") === "ring:front");
+  assert.ok(ringMover.getAttribute("transform"), "ring mover must be transformed at 500ms");
+  assert.notEqual(ringMover.children[0].getAttribute("d"), motion.parts[2].ink, "ring ink must bend at 500ms");
 
-  // Return to rest (1000ms).
+  // Return to rest (1000ms): base shown, layers hidden, AND all hidden layer attributes reset to exact rest.
   tweens[0].onUpdate(1, 1000);
   assert.equal(stage.layers.base.style.display, "");
   assert.equal(layers.style.display, "none");
+  assert.equal(ringMover.getAttribute("transform"), null, "transform must be cleared at rest");
+  assert.equal(ringMover.getAttribute("opacity"), null, "opacity must be cleared at rest");
+  assert.equal(ringMover.children[0].getAttribute("d"), motion.parts[2].ink, "bent ink d must reset at rest");
+  assert.equal(ringMover.children[0].getAttribute("mask"), null, "drawOn mask must be cleared at rest");
+  assert.equal(ringMover.children[0].getAttribute("visibility"), null, "visibility must be cleared at rest");
+  const armMover = allNodes.find((n) => n.getAttribute("data-mover") === "arm");
+  assert.equal(armMover.getAttribute("transform"), null, "arm transform must be cleared at rest");
+  assert.equal(armMover.getAttribute("opacity"), null, "arm opacity must be cleared at rest");
 });
 
 test("playMotion handles missing ctx.moves and headless dry-run stage (no ownerDocument)", () => {
@@ -186,4 +198,31 @@ test("independent reference renderer matches poseAt occlusion pixels and transpa
   assert.equal(a(5, 5), 0, "background must be transparent");
   assert.ok(a(100, 20) > 200, "top of bg bar visible");
   assert.equal(a(115, 75), 0, "bg bar erased inside moved hide silhouette");
+});
+
+test("playMotion handles backmost part with hide and bend hide without crashing", () => {
+  const motion = {
+    version: 1,
+    name: "backmost-hide-bend",
+    format: "micro-spot",
+    width: 100,
+    height: 75,
+    durationMs: 1000,
+    loop: true,
+    parts: [
+      {
+        id: "first",
+        pivot: [50, 37.5],
+        ink: "M 10 10 L 90 10 L 90 60 L 10 60 Z",
+        hide: "M 20 20 L 80 20 L 80 50 L 20 50 Z",
+        bend: [{ ink: "M 10 15 L 90 15 L 90 65 L 10 65 Z", hide: "M 20 25 L 80 25 L 80 55 L 20 55 Z" }],
+        tracks: { bend: [[0, 0], [500, 1], [1000, 0]] },
+      },
+    ],
+  };
+  const stage = makeFakeStage();
+  let update;
+  playMotion(stage, { story: { duration: 1000 }, tween: ({ onUpdate }) => (update = onUpdate) }, motion);
+  assert.doesNotThrow(() => update(0.5, 500));
+  assert.doesNotThrow(() => update(1, 1000));
 });
