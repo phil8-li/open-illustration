@@ -5,29 +5,41 @@
 
 /** Middle of the ranges in `gold-ink-grammar.md` §3. */
 const WEIGHT = {
-  "micro-spot": { thin: 15, line: 17, load: 20, heavy: 25, radius: 30 },
-  compact: { thin: 10, line: 14, load: 20, heavy: 29, radius: 16 },
+  "micro-spot": { thin: 13, line: 16, load: 20, heavy: 24, radius: 34 },
+  compact: { thin: 8, line: 13, load: 20, heavy: 29, radius: 16 },
   canvas: { thin: 5, line: 8, load: 12, heavy: 20, radius: 9 },
 };
 
 /** How the pressure runs through a gesture, as a share of its weight. No two neighbours are equal. */
-const GESTURE = {
+const GESTURE_EDITORIAL = {
   /** Lands lightly, swells late, lifts. */
-  sweep: [0.62, 0.95, 1.05, 0.92, 1.28, 1.16, 0.96, 0.66],
+  sweep: [0.52, 0.86, 1.02, 0.9, 1.32, 1.18, 0.94, 0.54],
   /** Comes in light, leans on the turn and lifts. */
-  swell: [0.5, 0.74, 1.02, 1.42, 1.1, 0.84, 0.52],
+  swell: [0.46, 0.74, 1.04, 1.44, 1.12, 0.82, 0.48],
   /** Joined at both ends. */
-  edge: [0.98, 1.08, 0.9, 1.02, 1.2, 1.06, 0.94],
+  edge: [0.76, 1.04, 0.86, 1.02, 1.24, 1.08, 0.78],
   /** Loaded from the start, dry at the end. */
-  drag: [1.05, 1.24, 1.12, 1.3, 1.04, 0.9, 0.6],
+  drag: [1.06, 1.28, 1.12, 1.34, 1.02, 0.82, 0.44],
   /** Once around a closed form from its top left corner, heaviest at the lower right. */
-  loop: [0.94, 1.04, 0.9, 1.08, 1.22, 1.46, 1.3, 1.12, 0.92, 1.02],
+  loop: [0.74, 0.96, 0.82, 1.04, 1.26, 1.48, 1.32, 1.08, 0.84, 0.78],
   /** The dark inside of something, seen past a lip. */
-  lining: [0.7, 1.7, 2, 2, 2, 1.7, 0.7],
-  /** A short mark: a fat landing and a pointed lift. */
-  dab: [0.96, 1.02, 0.92, 0.78, 0.58],
+  lining: [0.65, 1.65, 1.95, 1.95, 1.95, 1.65, 0.65],
+  /** A short mark: a bold landing and a feathered lift. */
+  dab: [1.12, 0.94, 0.62, 0.3],
   /** A line of writing. */
-  prose: [0.84, 1.1, 1.16, 1.08, 0.98, 0.86, 0.72],
+  prose: [0.64, 1.08, 1.14, 1.02, 0.9, 0.7, 0.42],
+};
+
+/** Chunky steady fude-marker gestures for 64 px micro-spots (blunt caps, gentle swell). */
+const GESTURE_MICRO = {
+  sweep: [0.88, 0.96, 1.04, 0.98, 1.14, 1.1, 1.02, 0.88],
+  swell: [0.86, 0.94, 1.06, 1.18, 1.08, 0.96, 0.86],
+  edge: [0.95, 1.03, 0.96, 1.04, 1.09, 1.01, 0.95],
+  drag: [0.98, 1.08, 1.04, 1.15, 1.06, 0.96, 0.88],
+  loop: [0.94, 1.0, 0.95, 1.04, 1.12, 1.18, 1.12, 1.04, 0.96, 0.98],
+  lining: [0.85, 1.45, 1.7, 1.7, 1.7, 1.45, 0.85],
+  dab: [1.04, 0.94, 0.78, 0.54],
+  prose: [0.88, 1.02, 1.08, 1.02, 0.96, 0.88],
 };
 
 const fixed = (n) => String(Math.round(n * 100) / 100);
@@ -37,7 +49,8 @@ const length = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
 export function pen(family) {
   const weight = WEIGHT[family];
-  const press = (gesture, base = "line") => GESTURE[gesture].map((k) => Math.round(k * (weight[base] ?? base) * 10) / 10);
+  const gestures = family === "micro-spot" ? GESTURE_MICRO : GESTURE_EDITORIAL;
+  const press = (gesture, base = "line") => gestures[gesture].map((k) => Math.round(k * (weight[base] ?? base) * 10) / 10);
 
   /** One curved piece from `a` to `b`. `bow` is a share of the length, to the left of the travel in a y-down frame. */
   function side(a, b, bow = 0) {
@@ -92,5 +105,5 @@ export function pen(family) {
   }
 
   const stroke = (name, d, gesture = "edge", base = "line", extra = {}) => ({ name, d, width: press(gesture, base), ...extra });
-  return { weight, press, route, curve, blob, side, stroke, mix, pair };
+  return { family, weight, press, route, curve, blob, side, stroke, mix, pair };
 }

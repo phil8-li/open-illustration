@@ -281,7 +281,7 @@
   "missing-page": {
     "id": "A32",
     "title": "This page is missing",
-    "description": "A torn sheet drifts away from a spiral notepad stub.",
+    "description": "A hand holds up a document page with a jigsaw piece missing from its corner.",
     "src": "artwork/missing-page-v1.svg",
     "rasterSrc": "artwork/missing-page-v1.png",
     "width": 1448,
@@ -308,7 +308,7 @@
   "invite-micro": {
     "id": "A35",
     "title": "Come on in",
-    "description": "A card with two eyes looks out of an open envelope.",
+    "description": "A card with two eyes pops out of a wax-sealed invitation envelope.",
     "src": "artwork/invite-micro-v1.svg",
     "rasterSrc": "artwork/invite-micro-v1.png",
     "width": 1448,

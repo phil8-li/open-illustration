@@ -1,26 +1,30 @@
-/** A card with two dot eyes looks out of an open envelope. */
-export const ranges = { tilt: [-8, -2], cardTilt: [2, 8], envW: [790, 860], rise: [-84, -64] };
+/** A friendly eyed card pops cheerfully out of a wax-sealed invitation envelope. */
+export const ranges = { tilt: [-12, -6], cardTilt: [4, 10], envW: [790, 860], rise: [-102, -82] };
 
-export default ({ seed = 1207, tilt = -5, cardTilt = 5, envW = 820, rise = -74 } = {}) => ({
+export default ({ seed = 1207, tilt = -9, cardTilt = 7, envW = 824, rise = -94 } = {}) => ({
   version: 1, name: "invite-micro", family: "micro-spot", seed, duration: 3300,
   parts: {
-    pocket: { use: "envelope", at: [724, 700], size: [envW, 440], tilt, depth: 1, front: 3, flap: 0.56, dip: 0.46, lining: true },
-    card: { use: "card", at: [732, 526], size: [470, 642], tilt: cardTilt, depth: 2, mark: "eyes", eyeGap: 0.27, eyeY: -0.22, eyeSize: 1.08 },
-    marks: { use: "tickCluster", at: [1066, 306], size: [100, 0], tilt: 52, depth: 4, count: 2, reach: 62, spread: 24 },
+    pocket: { use: "envelope", at: [714, 704], size: [envW, 436], tilt, depth: 1, front: 3, flap: 0.64, dip: 0.36, lining: true, seal: true },
+    card: { use: "card", at: [734, 534], size: [452, 646], tilt: cardTilt, depth: 2 },
+    eyes: {
+      use: "custom", at: [734, 534], tilt: cardTilt, parent: "card", depth: 2.5,
+      fills: ["M-88 -164C-88 -188 -42 -188 -42 -162C-42 -136 -88 -136 -88 -164Z", "M38 -158C38 -184 84 -184 84 -156C84 -130 38 -130 38 -158Z"],
+    },
+    marks: { use: "tickCluster", at: [1084, 286], size: [86, 0], tilt: 48, depth: 4, count: 3, reach: 78, spread: 36 },
   },
   contacts: [{ behind: "card", lip: "pocket.lip" }],
-  overlaps: [["card", "pocket"]],
+  overlaps: [["card", "pocket"], ["eyes", "card"], ["eyes", "pocket"]],
   motion: {
-    card: {
-      y: [[0, 0], [150, 0], [560, 34], [1200, rise], [1700, rise], [2750, 0], [3300, 0]],
-      rotate: [[0, 0], [150, 0], [560, -1.5], [1250, 3.5], [1700, 3.5], [2750, 0], [3300, 0]],
-    },
+    pocket: { y: [[0, 0], [150, 0], [560, 18], [1200, -10, "out"], [1720, -10], [2750, 0], [3300, 0]], rotate: [[0, 0], [150, 0], [560, -3.2], [1200, 2.4, "out"], [1720, 2.4], [2750, 0], [3300, 0]] },
+    card: { y: [[0, 0], [150, 0], [560, 32], [1180, rise, "out"], [1740, rise], [2720, 0], [3300, 0]], rotate: [[0, 0], [150, 0], [560, -4], [1220, 7.5, "out"], [1740, 7.5], [2720, 0], [3300, 0]] },
+    eyes: { x: [[0, 0], [950, 0], [1340, 14, "out"], [1740, 14], [2500, 0], [3300, 0]], y: [[0, 0], [950, 0], [1340, -12, "out"], [1740, -12], [2500, 0], [3300, 0]] },
+    marks: { x: [[0, 0], [560, 0], [1220, 36, "out"], [1740, 36], [2680, 0], [3300, 0]], y: [[0, 0], [560, 0], [1220, -30, "out"], [1740, -30], [2680, 0], [3300, 0]], rotate: [[0, 0], [560, 0], [1220, 11, "out"], [1740, 11], [2680, 0], [3300, 0]] },
   },
   meta: {
-    id: "A35", title: "Come on in", description: "A card with two eyes looks out of an open envelope.", references: ["add-note-micro", "first-project-micro", "notifications"],
-    means: "A card ducks into its envelope, rises above its place, waits for an answer and settles back.",
-    says: "The card ducks, looks out, waits a moment and settles.", rungWhy: "A dip, a rise and a pause are enough for a card that wants company.",
-    beats: [[0, "The card looks out of the envelope"], [150, "It ducks"], [560, "It rises above its place"], [1200, "It waits"], [1700, "It settles back"]],
-    guide: { intent: ["invite"], emotion: "warm", contexts: ["micro", "onboarding"], avoid: ["error", "loading"], keywords: ["invite", "invitation", "envelope", "card", "join", "guest", "micro"], alt: "A card with two eyes looks out of an open envelope" },
+    id: "A35", title: "Come on in", description: "A card with two eyes pops out of a wax-sealed invitation envelope.", references: ["add-note-micro", "first-project-micro", "notifications"],
+    means: "A friendly card dips into a wax-sealed invitation envelope, springs high with a welcoming glance as the envelope cushions it, pauses, and settles.",
+    says: "The invitation card dips, springs out cheerfully, waits a moment and settles.", rungWhy: "A wax-sealed envelope, a joyful peek, and welcoming ticks read clearly as an invitation.",
+    beats: [[0, "The eyed card looks out of the sealed envelope"], [150, "It dips down as the envelope cushions it"], [560, "It springs high out of the envelope with welcoming ticks"], [1200, "It pauses and glances warmly"], [1740, "It settles back to rest"]],
+    guide: { intent: ["invite"], emotion: "warm", contexts: ["micro", "onboarding"], avoid: ["error", "loading"], keywords: ["invite", "invitation", "envelope", "card", "seal", "join", "guest", "micro"], alt: "A card with two eyes peeking out of a wax-sealed invitation envelope" },
   },
 });

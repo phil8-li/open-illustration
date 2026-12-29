@@ -10,16 +10,16 @@ export const prose = ({ count = 2, w = 240, gap }, kit) => ({
 });
 
 const tickStroke = (kit, s) =>
-  kit.stroke("tick", kit.route([[-s * 0.5, -s * 0.02], [-s * 0.14, s * 0.42], [s * 0.62, -s * 0.58]], { radius: kit.weight.radius * 0.45, bow: [0.03, -0.05] }), "drag", "line", { noFlip: true, at: [0, 0], fray: true });
+  kit.stroke("tick", kit.route([[-s * 0.5, -s * 0.02], [-s * 0.14, s * 0.42], [s * 0.62, -s * 0.58]], { radius: kit.weight.radius * 0.45, bow: [0.03, -0.05] }), "drag", "load", { noFlip: true, at: [0, 0], fray: kit.family !== "micro-spot" });
 
 /** A tick on its own, so that it can be drawn on. `end` is where the pencil leaves it. */
 export const tick = ({ w: size = 90 }, kit) => ({ strokes: [tickStroke(kit, size)], silhouette: null, pivot: [0, 0], anchors: { start: [-size * 0.5, -size * 0.02], turn: [-size * 0.14, size * 0.42], end: [size * 0.62, -size * 0.58] } });
 
-/** A box to tick. */
+/** A box to tick. Hand-sketched slightly open calligraphic frame so rows never look stamped. */
 export function checkbox({ w: size = 84, ticked = true }, kit) {
   const s = size / 2;
-  const box = [[-s, -s * 0.94], [s * 0.96, -s], [s, s * 0.95], [-s * 0.95, s]];
-  const strokes = [kit.stroke("box", kit.route(box, { radius: kit.weight.radius * 0.6, close: true, bow: 0.02 }), "edge", "thin")];
+  const box = [[-s * 0.96, -s * 0.92], [s * 0.92, -s * 1.02], [s * 1.03, s * 0.94], [-s * 0.94, s * 1.01]];
+  const strokes = [kit.stroke("box", kit.route(box, { radius: kit.weight.radius * 0.7, close: true, bow: [0.03, -0.02, 0.03, 0.02] }), "sweep", "line")];
   if (ticked) strokes.push(tickStroke(kit, size * 0.95));
   return { strokes, silhouette: null, pivot: [0, 0], anchors: { center: [0, 0], end: [size * 0.6, -size * 0.55] } };
 }
@@ -31,7 +31,7 @@ export function tickCluster({ count = 3, reach = 74, w: size = 62, spread = 34 }
   const strokes = picks.map(([k, far, long], i) => {
     const a = ((-90 + k * spread) * Math.PI) / 180;
     const p = (d) => [Math.cos(a) * d, Math.sin(a) * d];
-    return kit.stroke(`mark-${i + 1}`, kit.route([p(reach * far + size * long), p(reach * far)], { bow: 0.02 * (i % 2 ? -1 : 1) }), "dab", "load");
+    return kit.stroke(`mark-${i + 1}`, kit.route([p(reach * far + size * long), p(reach * far)], { bow: 0.02 * (i % 2 ? -1 : 1) }), "dab", "load", { fray: kit.family !== "micro-spot" });
   });
   return { strokes, silhouette: null, accent: true, pivot: [0, 0], anchors: { event: [0, 0] } };
 }

@@ -219,7 +219,7 @@ export declare const illustrationCatalog: Scenes<{
     readonly "missing-page": {
         readonly id: "A32";
         readonly title: "This page is missing";
-        readonly description: "A torn sheet drifts away from a spiral notepad stub.";
+        readonly description: "A hand holds up a document page with a jigsaw piece missing from its corner.";
         readonly svg: 1;
     };
     readonly "all-done": {
@@ -237,7 +237,7 @@ export declare const illustrationCatalog: Scenes<{
     readonly "invite-micro": {
         readonly id: "A35";
         readonly title: "Come on in";
-        readonly description: "A card with two eyes looks out of an open envelope.";
+        readonly description: "A card with two eyes pops out of a wax-sealed invitation envelope.";
         readonly svg: 1;
     };
 }>;
@@ -510,7 +510,7 @@ export declare function illustrationAsset(name: IllustrationRef): {
 } | {
     readonly id: "A32";
     readonly title: "This page is missing";
-    readonly description: "A torn sheet drifts away from a spiral notepad stub.";
+    readonly description: "A hand holds up a document page with a jigsaw piece missing from its corner.";
     readonly src: "/illustrations/missing-page-v1.svg";
     readonly rasterSrc: "/illustrations/missing-page-v1.png";
     readonly width: 1448;
@@ -534,7 +534,7 @@ export declare function illustrationAsset(name: IllustrationRef): {
 } | {
     readonly id: "A35";
     readonly title: "Come on in";
-    readonly description: "A card with two eyes looks out of an open envelope.";
+    readonly description: "A card with two eyes pops out of a wax-sealed invitation envelope.";
     readonly src: "/illustrations/invite-micro-v1.svg";
     readonly rasterSrc: "/illustrations/invite-micro-v1.png";
     readonly width: 1448;
