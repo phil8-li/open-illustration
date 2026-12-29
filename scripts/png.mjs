@@ -1,6 +1,7 @@
 // Deterministic 4-bit monochrome indexed PNG encoder/decoder and PNG/WebP chunk parsers.
 // Uses pako 2.1.0 for PNG DEFLATE compression so output bytes do not depend on the host zlib build.
 
+import * as zlib from "node:zlib";
 import { inflateSync } from "node:zlib";
 import pako from "pako";
 
@@ -19,7 +20,10 @@ for (let n = 0; n < 256; n += 1) {
   CRC_TABLE[n] = c >>> 0;
 }
 
+const nativeCrc32 = typeof zlib.crc32 === "function" ? zlib.crc32 : null;
+
 export function crc32(buf) {
+  if (nativeCrc32) return nativeCrc32(buf) >>> 0;
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i += 1) {
     c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
@@ -175,8 +179,8 @@ function paethPredictor(a, b, c) {
   return c;
 }
 
-export function decodeIndexedPng4(bytes, { maxPixels = DEFAULT_MAX_PIXELS } = {}) {
-  const chunks = pngChunks(bytes);
+export function decodeIndexedPng4(bytes, { maxPixels = DEFAULT_MAX_PIXELS, chunks: preParsedChunks = null } = {}) {
+  const chunks = preParsedChunks ?? pngChunks(bytes);
   for (const chunk of chunks) {
     if (!chunk.crcOk) {
       throw new Error(`PNG CRC mismatch in ${chunk.type} chunk at offset ${chunk.offset}`);
@@ -242,51 +246,100 @@ export function decodeIndexedPng4(bytes, { maxPixels = DEFAULT_MAX_PIXELS } = {}
 
   const unpacked = Buffer.allocUnsafe(height * rowBytes);
   for (let y = 0; y < height; y += 1) {
-    const srcOff = y * (rowBytes + 1);
+    const srcOff = y * (rowBytes + 1) + 1;
     const dstOff = y * rowBytes;
     const prevOff = (y - 1) * rowBytes;
-    const filter = inflated[srcOff];
-    for (let i = 0; i < rowBytes; i += 1) {
-      const raw = inflated[srcOff + 1 + i];
-      const a = i > 0 ? unpacked[dstOff + i - 1] : 0;
-      const b = y > 0 ? unpacked[prevOff + i] : 0;
-      const c = y > 0 && i > 0 ? unpacked[prevOff + i - 1] : 0;
-      if (filter === 0) {
-        unpacked[dstOff + i] = raw;
-      } else if (filter === 1) {
-        unpacked[dstOff + i] = (raw + a) & 0xff;
-      } else if (filter === 2) {
-        unpacked[dstOff + i] = (raw + b) & 0xff;
-      } else if (filter === 3) {
-        unpacked[dstOff + i] = (raw + ((a + b) >> 1)) & 0xff;
-      } else if (filter === 4) {
-        unpacked[dstOff + i] = (raw + paethPredictor(a, b, c)) & 0xff;
+    const filter = inflated[srcOff - 1];
+    if (filter === 0) {
+      inflated.copy(unpacked, dstOff, srcOff, srcOff + rowBytes);
+    } else if (filter === 2) {
+      if (y === 0) {
+        inflated.copy(unpacked, dstOff, srcOff, srcOff + rowBytes);
       } else {
-        throw new Error(`Unsupported PNG scanline filter type: ${filter}`);
+        for (let i = 0; i < rowBytes; i += 1) {
+          unpacked[dstOff + i] = (inflated[srcOff + i] + unpacked[prevOff + i]) & 0xff;
+        }
       }
+    } else if (filter === 1) {
+      let a = 0;
+      for (let i = 0; i < rowBytes; i += 1) {
+        a = (inflated[srcOff + i] + a) & 0xff;
+        unpacked[dstOff + i] = a;
+      }
+    } else if (filter === 3) {
+      let a = 0;
+      for (let i = 0; i < rowBytes; i += 1) {
+        const b = y > 0 ? unpacked[prevOff + i] : 0;
+        a = (inflated[srcOff + i] + ((a + b) >> 1)) & 0xff;
+        unpacked[dstOff + i] = a;
+      }
+    } else if (filter === 4) {
+      let a = 0;
+      for (let i = 0; i < rowBytes; i += 1) {
+        const b = y > 0 ? unpacked[prevOff + i] : 0;
+        const c = y > 0 && i > 0 ? unpacked[prevOff + i - 1] : 0;
+        a = (inflated[srcOff + i] + paethPredictor(a, b, c)) & 0xff;
+        unpacked[dstOff + i] = a;
+      }
+    } else {
+      throw new Error(`Unsupported PNG scanline filter type: ${filter}`);
     }
   }
 
-  const rgba = Buffer.allocUnsafe(pixelCount * 4);
-  const alpha = Buffer.allocUnsafe(pixelCount);
+  const palAb = new ArrayBuffer(16 * 4);
+  const palBytes = new Uint8Array(palAb);
+  const palRgba32 = new Uint32Array(palAb);
+  const palAlpha = new Uint8Array(16);
+  for (let i = 0; i < paletteCount; i += 1) {
+    const aVal = i < trns.length ? trns[i] : 255;
+    palBytes[i * 4] = palette[i * 3];
+    palBytes[i * 4 + 1] = palette[i * 3 + 1];
+    palBytes[i * 4 + 2] = palette[i * 3 + 2];
+    palBytes[i * 4 + 3] = aVal;
+    palAlpha[i] = aVal;
+  }
 
-  for (let y = 0; y < height; y += 1) {
-    const rowOff = y * rowBytes;
-    const pxRowOff = y * width;
-    for (let x = 0; x < width; x += 1) {
-      const packed = unpacked[rowOff + (x >> 1)];
-      const idx = (x & 1) === 0 ? (packed >>> 4) & 0x0f : packed & 0x0f;
-      if (idx >= paletteCount) {
-        throw new Error(`PNG palette index ${idx} out of range (palette size ${paletteCount})`);
+  const rgbaAb = new ArrayBuffer(pixelCount * 4);
+  const rgba32 = new Uint32Array(rgbaAb);
+  const rgba = Buffer.from(rgbaAb);
+  const alpha = Buffer.allocUnsafe(pixelCount);
+  const evenPairs = width >> 1;
+  const hasOdd = (width & 1) !== 0;
+
+  if (paletteCount === 16) {
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * rowBytes;
+      let pIdx = y * width;
+      for (let b = 0; b < evenPairs; b += 1) {
+        const packed = unpacked[rowOff + b];
+        const hi = packed >>> 4;
+        const lo = packed & 0x0f;
+        rgba32[pIdx] = palRgba32[hi];
+        alpha[pIdx] = palAlpha[hi];
+        rgba32[pIdx + 1] = palRgba32[lo];
+        alpha[pIdx + 1] = palAlpha[lo];
+        pIdx += 2;
       }
-      const pIdx = pxRowOff + x;
-      const rgbaOff = pIdx * 4;
-      const aVal = idx < trns.length ? trns[idx] : 255;
-      rgba[rgbaOff] = palette[idx * 3];
-      rgba[rgbaOff + 1] = palette[idx * 3 + 1];
-      rgba[rgbaOff + 2] = palette[idx * 3 + 2];
-      rgba[rgbaOff + 3] = aVal;
-      alpha[pIdx] = aVal;
+      if (hasOdd) {
+        const hi = unpacked[rowOff + evenPairs] >>> 4;
+        rgba32[pIdx] = palRgba32[hi];
+        alpha[pIdx] = palAlpha[hi];
+      }
+    }
+  } else {
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * rowBytes;
+      const pxRowOff = y * width;
+      for (let x = 0; x < width; x += 1) {
+        const packed = unpacked[rowOff + (x >> 1)];
+        const idx = (x & 1) === 0 ? (packed >>> 4) & 0x0f : packed & 0x0f;
+        if (idx >= paletteCount) {
+          throw new Error(`PNG palette index ${idx} out of range (palette size ${paletteCount})`);
+        }
+        const pIdx = pxRowOff + x;
+        rgba32[pIdx] = palRgba32[idx];
+        alpha[pIdx] = palAlpha[idx];
+      }
     }
   }
 
