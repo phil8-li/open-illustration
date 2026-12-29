@@ -52,7 +52,7 @@ After each of these the picture is visible again, and the next hover tries again
 | The old scene plays over a new drawing | The page changed the scene and kept the old binding | Detach and attach with the new key. In React, put `name` in the list of the effect, see [Motion](MOTION.md#play-one-scene) |
 | `Failed to resolve module specifier "@phil8-li/…"` in the console | A page without a bundler cannot import a package name | Copy `animation/` and import `/open-illustration/animation/lazy.mjs`, see the [README](../README.md#play-a-scene-on-hover-and-click) |
 | Nothing plays, nothing is logged | `prefers-reduced-motion`, data saving, the pointer stayed less than 50 ms, a tap with `clickToReplay: false`, a click on a link or button inside the host, or the slot does not directly hold the picture | Check them in this order. `detach.player` is missing when the slot had no picture |
-| `Cannot find module` or a 404 with `styles/command-space-ink/` or `./react/filled` in it | The folder has a new name, and the filled scenes are gone | See [Migration](MIGRATION.md#upgrade-to-the-ink-only-package) |
+| `Cannot find module` or a 404 with an older `styles/…-ink/` path or `./react/filled` in it | The folder has a new name, and the filled scenes are gone | See [Migration](MIGRATION.md#upgrade-to-the-ink-only-package) |
 | A loop jumps each time it starts again | The last frame of the story is not its first one | Every track of a story with `loop: true` must end where it starts. See [the engine contract](../animation/engine/README.md#loops) |
 | TypeScript: `TS7016` for a story import | Story modules have no types | Add `declare module "@phil8-li/open-illustration/styles/*";` |
 

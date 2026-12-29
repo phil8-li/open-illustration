@@ -31,10 +31,10 @@ The package has one style now, **Ink Illustration**. The names of the scenes, th
 
 | Changed | What to do |
 | --- | --- |
-| `styles/command-space-ink/` is `styles/ink-illustration/` | Change the path in your copy commands and in each `storyLoader`. Files that are on your server already can stay where they are. If you serve `styles/` for the player, copy the whole folder again |
-| `./react/filled`, `styles/command-space-filled/` and `styles/interface-studies/` are gone | Keep your copy of these files, or stay on your installed commit. There is no replacement in colour |
+| The folder in `styles/` whose name ended in `-ink` is `styles/ink-illustration/` | Change the path in your copy commands and in each `storyLoader`. Files that are on your server already can stay where they are. If you serve `styles/` for the player, copy the whole folder again |
+| `./react/filled`, the folder in `styles/` whose name ended in `-filled`, and `styles/interface-studies/` are gone | Keep your copy of these files, or stay on your installed commit. There is no replacement in colour |
 | The keys `filled/…` and `study/…` throw `Invalid illustration story key` | Remove them |
-| `skills/command-space-illustrations` is `skills/ink-illustration`, and `skills/command-space-illustration-animation` is `skills/ink-illustration-animation` | Change the path in your agent instructions |
+| The skill whose name ended in `-illustrations` is `skills/ink-illustration`, and the one that ended in `-illustration-animation` is `skills/ink-illustration-animation` | Change the path in your agent instructions |
 | `attachIllustrationAnimation` and `bindHost` play the scene on a click too | Pass `clickToReplay: false` or `{ playOnClick: false }` for hover only. If your own click handler calls `playSlot`, remove it or use one of these |
 | A second click with `clickToReplay: true` stops the scene. Before, it started the scene again | Call `playSlot(slot, { restart: true })` from your own handler for the old behaviour |
 
