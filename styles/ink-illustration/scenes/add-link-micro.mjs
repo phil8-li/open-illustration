@@ -5,7 +5,7 @@ export default ({ seed = 1207, leftTilt = -8, rightTilt = 8, sheetH = 560, pull 
   version: 1, name: "add-link-micro", family: "micro-spot", seed, duration: 3300,
   parts: {
     left: { use: "sheet", at: [362, 600], size: [370, sheetH], tilt: leftTilt, depth: 1, heavy: "heavy" },
-    right: { use: "sheet", at: [1088, 500], size: [370, sheetH], tilt: rightTilt, depth: 2, fold: "tr", foldSize: 0.27, foldInk: true },
+    right: { use: "sheet", at: [1088, 500], size: [370, sheetH], tilt: rightTilt, depth: 2, fold: "tr", foldSize: 0.3 },
     ringA: { use: "chainLink", at: [595, 590], size: [400, 230], tilt: 10, depth: 4, parent: "left", pivot: "left", gauge: 56 },
     ringB: { use: "chainLink", at: [808, 542], size: [400, 230], tilt: -16, depth: 3, front: 5, parent: "right", pivot: "right", gauge: 56, weave: { with: "ringA", over: 0 } },
   },
