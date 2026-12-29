@@ -50,3 +50,10 @@ test('seeds separate names and unsupported inputs fail early', () => {
   assert.throws(()=>createBrush().stroke({...line,width:-1}),/width/i)
   assert.throws(()=>createBrush().stroke({...line,name:''}),/name/i)
 })
+
+test('subpixel vertices at a returning tangent do not reverse a rounded segment', () => {
+  const d='M200 275.3449976677075L766.7275053448975 275.3449976677075L210 275.60969159705564'
+  const {ink,d:path}=createBrush({engine:'harvested',seed:166}).stroke({name:'hairpin',d,width:[28,42,40]})
+  assert.deepEqual(crossings(ink),[])
+  assert.deepEqual(crossings(flatten(path,.05)),[])
+})
