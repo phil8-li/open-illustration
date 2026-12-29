@@ -55,9 +55,10 @@ const whyStill = () => (reduce.matches ? "Reduced motion is on, so the scene sta
 const FAILED = "The animation did not load. Press the button to try again";
 
 /* One turn, asked for by this file. Null: the story did not load, or something newer took the slot. */
-async function turnOf(slot, scene, host) {
+async function turnOf(slot, scene, host, speed) {
   try {
     const engine = await getPlayer();
+    if (speed !== undefined) engine.setPlaybackRate(speed);
     bind(engine, slot, scene, host);
     return await engine.playSlot(slot, { restart: false, releaseAfterHold: true });
   } catch (error) {
@@ -371,7 +372,7 @@ function follow(run) {
 async function playStage() {
   if (whyStill()) return say(status, whyStill(), true);
   const mine = ++turn;
-  const run = await turnOf(demoSlot, shown.dataset.value);
+  const run = await turnOf(demoSlot, shown.dataset.value, undefined, rate);
   if (mine !== turn) return;
   if (!run) return say(status, FAILED, true);
   if (seekTo !== null) { run.seek(seekTo); if (resume) run.resume(); }
@@ -551,7 +552,6 @@ async function choose(tile, way = 1) {
   else if (ghost && !reduce.matches) await travel(way, ghost);
   if (mine !== turn || !stage.open || closing || whyStill()) return;
   void playStage();
-  if (rate !== 1) (await getPlayer().catch(() => null))?.setPlaybackRate(rate);
 }
 index.addEventListener("click", (event) => {
   const tile = event.target.closest("button[data-value]");
