@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFile } from "node:fs/promises"
 import test from "node:test"
 
+import { total } from "./fixtures/scene-counts.mjs";
 import { markOf } from "../animation/engine/svg-rig.mjs"
 import { sampleKeyframes } from "../animation/engine/timeline.mjs"
 
@@ -10,9 +11,10 @@ const readUtf8 = (rel) => readFile(new URL(rel, root), "utf8")
 
 const manifest = JSON.parse(await readUtf8("animation/manifest.json"))
 const inkCatalog = JSON.parse(await readUtf8("styles/ink-illustration/catalog.json"))
-const EXPECTED_INK = 30
+const EXPECTED_INK = total
 
 test("animation manifest covers all illustrations with valid metadata", async () => {
+  assert.ok(EXPECTED_INK >= 30, "catalog must preserve at least the 30 baseline scenes")
   assert.equal(Object.keys(inkCatalog).length, EXPECTED_INK)
   assert.equal(manifest.count, EXPECTED_INK)
   assert.equal(manifest.stories.length, EXPECTED_INK)

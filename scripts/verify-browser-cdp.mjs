@@ -1848,6 +1848,11 @@ async function runReadmeSuite(cdp) {
       fs.mkdirSync(path.join(dir, "node_modules/@phil8-li"), { recursive: true });
       fs.symlinkSync(REAL_ROOT, path.join(dir, "node_modules/@phil8-li/open-illustration"), "dir");
       for (const command of commands) execFileSync("sh", ["-c", command], { cwd: dir });
+      if (name === "README.md") {
+        // Also execute the exact verbatim first quick-start example before the hover replacement.
+        fs.writeFileSync(path.join(dir, "welcome-verbatim.mjs"), quickStart);
+        fs.writeFileSync(path.join(site, "welcome-verbatim.html"), execFileSync(process.execPath, ["welcome-verbatim.mjs"], { cwd: dir }));
+      }
       fs.writeFileSync(path.join(dir, "welcome.mjs"), program);
       fs.writeFileSync(path.join(site, "hover.mjs"), hover);
       fs.writeFileSync(path.join(site, "welcome.html"), execFileSync(process.execPath, ["welcome.mjs"], { cwd: dir }));
@@ -1861,6 +1866,13 @@ async function runReadmeSuite(cdp) {
       await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
       const page = await openPage(cdp, { width: 800, height: 600 });
       try {
+        let verbatimOk = true;
+        if (name === "README.md") {
+          await page.goto(`http://127.0.0.1:${server.address().port}/welcome-verbatim.html`);
+          await sleep(150);
+          const box = await page.evaluate(`(() => { const el = document.querySelector('[role="img"]'); if (!el) return null; const r = el.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })()`);
+          verbatimOk = Boolean(box && box.w === 224 && box.h === 168 && !page.network.failed.length && !page.network.pageErrors.length);
+        }
         await page.goto(`http://127.0.0.1:${server.address().port}/welcome.html`);
         const move = (x, y) => cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, page.sessionId);
         const story = `document.querySelector("[data-fx-slot] > [data-fx-active]")?.dataset.rigStory ?? null`;
@@ -1874,7 +1886,7 @@ async function runReadmeSuite(cdp) {
         await move(700, 500);
         const atRest = await until(null);
         const errors = [...page.network.failed, ...page.network.consoleErrors, ...page.network.pageErrors];
-        result[name] = { pass: plays === "welcome" && atRest === null && !errors.length, commands: commands.length, plays, atRest, errors };
+        result[name] = { pass: verbatimOk && plays === "welcome" && atRest === null && !errors.length, verbatimOk, commands: commands.length, plays, atRest, errors };
       } finally {
         await page.close();
       }

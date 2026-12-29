@@ -5,6 +5,7 @@ import { basename, join, relative } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { total } from "./fixtures/scene-counts.mjs";
 
 import {
   CATALOG_VERSION,
@@ -50,9 +51,9 @@ function hexToRgb(hex) {
   ];
 }
 
-test("all 30 original artwork files match provenance.json SHA-256 untouched", async () => {
+test("all original artwork files match provenance.json SHA-256 untouched", async () => {
   const names = Object.keys(catalog).sort();
-  assert.equal(names.length, 30);
+  assert.equal(names.length, total);
   assert.deepEqual(Object.keys(provenance.assets).sort(), names);
 
   for (const name of names) {
@@ -70,7 +71,7 @@ test("all 30 original artwork files match provenance.json SHA-256 untouched", as
   }
 });
 
-test("variants/manifest.json covers all 30 scenes with exact dimensions, hashes, transparency, and fidelity", async () => {
+test("variants/manifest.json covers all scenes with exact dimensions, hashes, transparency, and fidelity", async () => {
   assert.equal(manifest.schemaVersion, SCHEMA_VERSION);
   assert.equal(manifest.catalogVersion, CATALOG_VERSION);
   assert.equal(manifest.license, LICENSE);

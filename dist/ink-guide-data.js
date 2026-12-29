@@ -1,15 +1,14 @@
-/** Every search reads this data, so no host may change it. */
 function frozen(value) {
     for (const item of Object.values(value))
         if (typeof item === "object")
             frozen(item);
     return Object.freeze(value);
 }
-export const illustrationContexts = /* @__PURE__ */ frozen(["micro", "inline", "empty", "onboarding", "full-page", "loading", "success", "error", "recovery"]);
-export const illustrationIntents = /* @__PURE__ */ frozen(["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate", "converse", "share", "notify", "schedule", "review", "sign-in", "wait", "retry", "reconnect"]);
-export const illustrationEmotions = /* @__PURE__ */ frozen(["calm", "warm", "focused", "proud", "curious"]);
+export const illustrationContexts = frozen(["micro", "inline", "empty", "onboarding", "full-page", "loading", "success", "error", "recovery"]);
+export const illustrationIntents = frozen(["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate", "converse", "share", "notify", "schedule", "review", "sign-in", "wait", "retry", "reconnect", "search", "recover", "finish", "connect"]);
+export const illustrationEmotions = frozen(["calm", "warm", "focused", "proud", "curious"]);
 const colors = { "vector": "currentColor", "ink": "#262c28", "light-ink": "#f4ecde" };
-export const illustrationGuide = /* @__PURE__ */ frozen({
+export const illustrationGuide = frozen({
     "add-note-micro": { "intent": ["create", "write"], "emotion": "calm", "contexts": ["micro", "empty"], "avoid": [], "keywords": ["note", "page", "paper", "pencil", "write", "draft", "new", "blank"], "alt": "A pencil draws a first line on a blank page", "density": "low", "recommendedSizes": ["micro-spot"], "motion": { "story": "ink/add-note-micro", "durationMs": 3900, "holds": false, "fallback": "static" }, "colors": colors },
     "first-project-micro": { "intent": ["create", "organize"], "emotion": "calm", "contexts": ["micro", "empty"], "avoid": [], "keywords": ["project", "folder", "file", "page", "new", "hand"], "alt": "A hand puts a page into a folder", "density": "medium", "recommendedSizes": ["micro-spot"], "motion": { "story": "ink/first-project-micro", "durationMs": 4200, "holds": false, "fallback": "static" }, "colors": colors },
     "artifacts": { "intent": ["create", "share"], "emotion": "proud", "contexts": ["inline", "empty", "onboarding"], "avoid": [], "keywords": ["artifact", "output", "result", "file", "sheet", "design", "paperclip"], "alt": "A paperclip character holds up a sheet with shapes and lines of text", "density": "low", "recommendedSizes": ["inline", "compact", "spot", "hero"], "motion": { "story": "ink/artifacts", "durationMs": 5000, "holds": false, "fallback": "static" }, "colors": colors },

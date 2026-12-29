@@ -17,11 +17,12 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 | Query field | Values | Effect |
 | --- | --- | --- |
 | `context` | `micro`, `inline`, `empty`, `onboarding`, `full-page`, `loading`, `success`, `error`, `recovery` | Keeps scenes that fit this place |
-| `intent` | One word or a list: `welcome`, `start`, `create`, `write`, `organize`, `remember`, `resume`, `invite`, `collaborate`, `converse`, `share`, `notify`, `schedule`, `review`, `sign-in`, `wait`, `retry`, `reconnect` | Keeps scenes with at least one of them. 4 points each |
+| `intent` | One word or a list: `welcome`, `start`, `create`, `write`, `organize`, `remember`, `resume`, `invite`, `collaborate`, `converse`, `share`, `notify`, `schedule`, `review`, `sign-in`, `wait`, `retry`, `reconnect`, `search`, `recover`, `finish`, `connect` | Keeps scenes with at least one of them. 4 points each |
 | `emotion` | `calm`, `warm`, `focused`, `proud`, `curious` | Keeps scenes with this emotion |
 | `maxDensity` | `low`, `medium`, `high` | Removes busier drawings |
 | `targetWidth` | CSS pixels | Keeps scenes that are legal at that width. 1 point when a recommended size is at least that wide |
 | `text` | Any words, cut to 200 characters | 2 points for each word in the keywords or the title |
+| `placement` | `page`, `empty-panel`, `card`, `onboarding`, `search-start`, `menu`, `table-row`, `dialog`, `settings`, `search-field`, `search-no-results` | UI surface; `menu`, `table-row`, `dialog`, `settings`, `search-field`, and `search-no-results` always return `[]` (see [Micro-spots](MICRO-SPOTS.md)) |
 
 - `limit` is 1 to 100. The default is 5. Equal scores keep the catalog order.
 - `text` ranks. It removes scenes only when the query has no `context`, `intent` or `emotion`: a search for a word that no scene knows then returns `[]`.
@@ -126,11 +127,11 @@ The other names of `./catalog`:
 | `illustrationWidths`, `illustrationSizeFor(ref, size?)` | Frame widths; the function gives the size or throws when the composition does not allow it |
 | `illustrationVariantWidths`, `illustrationFormatFor(ref)` | Raster widths for each composition; the composition of a scene |
 | `microSpotIllustrations`, `isMicroSpotIllustration(ref)` | The five micro-spot actions (`create-project`, `add-note`, `wait`, `retry`, `reconnect`) and their scenes |
-| `illustrationContexts`, `illustrationIntents`, `illustrationEmotions` | The allowed words, for menus and tools |
+| `illustrationContexts`, `illustrationIntents`, `illustrationEmotions`, `illustrationPlacements` | The allowed words, for menus and tools |
 | `getCatalogManifest()` | All of the above as one object that you can write as JSON |
 | `CATALOG_VERSION`, `CATALOG_SCHEMA_VERSION`, `CATALOG_LICENSE` | `"1.1.0"`, `1`, `"MIT"` |
 
-Types: `IllustrationName`, `IllustrationAlias`, `IllustrationRef`, `IllustrationSize`, `IllustrationFormat`, `IllustrationMediaFormat`, `IllustrationTone`, `IllustrationVariant`, `IllustrationVariantOptions`, `IllustrationManifestAsset`, `MicroSpotAction`, `IllustrationContext`, `IllustrationIntent`, `IllustrationEmotion`, `IllustrationDensity`, `IllustrationGuideEntry`, `IllustrationQuery`, `IllustrationMatch`, `IllustrationState`, `StateIllustrationOptions`, `StateIllustrationResolution`. A name that JavaScript exports without a type, such as `widthFits`, is internal.
+Types: `IllustrationName`, `IllustrationAlias`, `IllustrationRef`, `IllustrationSize`, `IllustrationFormat`, `IllustrationMediaFormat`, `IllustrationTone`, `IllustrationVariant`, `IllustrationVariantOptions`, `IllustrationManifestAsset`, `MicroSpotAction`, `IllustrationContext`, `IllustrationIntent`, `IllustrationEmotion`, `IllustrationDensity`, `IllustrationPlacement`, `IllustrationGuideEntry`, `IllustrationQuery`, `IllustrationMatch`, `IllustrationState`, `StateIllustrationOptions`, `StateIllustrationResolution`. A name that JavaScript exports without a type, such as `widthFits`, is internal.
 
 ## Show a scene in HTML
 

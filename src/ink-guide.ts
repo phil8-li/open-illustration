@@ -25,6 +25,11 @@ export interface IllustrationGuideEntry {
   motion: { story: string; durationMs: number; holds: boolean; fallback: "static" }
 }
 
+/** Small or busy surfaces, where a picture gets in the way. */
+const refused = ["menu", "table-row", "dialog", "settings", "search-field", "search-no-results"] as const
+export const illustrationPlacements = Object.freeze(["page", "empty-panel", "card", "onboarding", "search-start", ...refused] as const)
+export type IllustrationPlacement = typeof illustrationPlacements[number]
+
 export interface IllustrationQuery {
   context?: IllustrationContext
   /** One word or several. A scene needs at least one of them. */
@@ -33,6 +38,8 @@ export interface IllustrationQuery {
   maxDensity?: IllustrationDensity
   /** CSS pixels, with the rounding and the bounds of `selectIllustrationVariant`. */
   targetWidth?: number
+  /** The surface around the picture. A menu, table row, dialog, settings page, search field or search without a match gets []. */
+  placement?: IllustrationPlacement
   /** Words that raise the rank. They remove a scene only when the query has no context, intent or emotion. */
   text?: string
 }
@@ -45,7 +52,7 @@ export interface IllustrationMatch {
 }
 
 const densities = ["low", "medium", "high"] as const
-const queryFields = ["context", "intent", "emotion", "maxDensity", "targetWidth", "text"]
+const queryFields = ["context", "intent", "emotion", "maxDensity", "targetWidth", "text", "placement"]
 // Ignore common words in titles such as "the".
 const fillerWords = new Set("a an and are at for from has have i in is it my no not of off on or that the there this to up we what when where with you your".split(" "))
 
@@ -76,6 +83,8 @@ export function findIllustrations(query: IllustrationQuery = {}, options: { limi
   const text = (query.text ?? "").slice(0, 200)
   const words = [...wordsOf(text)]
   const onlyWords = text.trim() !== "" && !context && !emotion && !intents.length
+
+  if (query.placement !== undefined && (refused as readonly string[]).includes(oneOf(query.placement, "placement", illustrationPlacements))) return []
 
   const matches: IllustrationMatch[] = []
   for (const name of illustrationNames) {

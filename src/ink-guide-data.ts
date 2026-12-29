@@ -9,7 +9,7 @@ function frozen<T extends object>(value: T): T {
 }
 
 export const illustrationContexts = /* @__PURE__ */ frozen(["micro", "inline", "empty", "onboarding", "full-page", "loading", "success", "error", "recovery"] as const)
-export const illustrationIntents = /* @__PURE__ */ frozen(["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate", "converse", "share", "notify", "schedule", "review", "sign-in", "wait", "retry", "reconnect"] as const)
+export const illustrationIntents = /* @__PURE__ */ frozen(["welcome", "start", "create", "write", "organize", "remember", "resume", "invite", "collaborate", "converse", "share", "notify", "schedule", "review", "sign-in", "wait", "retry", "reconnect", "search", "recover", "finish", "connect"] as const)
 export const illustrationEmotions = /* @__PURE__ */ frozen(["calm", "warm", "focused", "proud", "curious"] as const)
 
 const colors = {"vector":"currentColor","ink":"#262c28","light-ink":"#f4ecde"} as const

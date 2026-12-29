@@ -8,6 +8,7 @@ import { bend, carried, flow, flowCubic, move } from "../animation/engine/cinema
 import * as fx from "../animation/engine/cinema-fx.mjs";
 import { IllustrationMotionPlayer, IllustrationRun } from "../animation/engine/player.mjs";
 import { buildStage, clearAssetCaches } from "../animation/engine/svg-rig.mjs";
+import { total } from "./fixtures/scene-counts.mjs";
 import { Node, ROOT, STORIES, clock, nodes, staged } from "./fixtures/cinema-fixture.mjs";
 
 const BEND_SCENES = ["artifacts", "collaboration", "context", "first-project", "memory", "share", "team", "welcome"];
@@ -115,9 +116,9 @@ for (const name of BEND_SCENES) {
   });
 }
 
-test("all 30 stories run on the zero-WAAPI cinema kernel (no ctx.track, ctx.waapi, or ctx.drawExtra)", async () => {
+test("all stories run on the zero-WAAPI cinema kernel (no ctx.track, ctx.waapi, or ctx.drawExtra)", async () => {
   const files = fs.readdirSync(path.join(ROOT, STORIES)).filter((f) => f.endsWith(".mjs")).sort();
-  assert.equal(files.length, 30);
+  assert.equal(files.length, total);
   for (const file of files) {
     const story = (await import(pathToFileURL(path.join(ROOT, STORIES, file)))).default;
     clearAssetCaches();
@@ -419,7 +420,7 @@ test("30 Hz display with light JS work never throttles bends", () => {
   }
 });
 
-test("no two bend() calls in any of the 30 stories overwrite the same path node", async () => {
+test("no two bend() calls in any story overwrite the same path node", async () => {
   const files = fs.readdirSync(path.join(ROOT, STORIES)).filter((f) => f.endsWith(".mjs")).sort();
   for (const file of files) {
     const st = (await import(pathToFileURL(path.join(ROOT, STORIES, file)))).default;

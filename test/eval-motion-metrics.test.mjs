@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { total } from "./fixtures/scene-counts.mjs";
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = path.join(REPO_ROOT, "scripts/eval-motion-metrics.mjs");
 
@@ -70,7 +71,8 @@ test("eval-motion-metrics evaluates recents-canvas with eye lead, blink, overlap
   assertFiniteTree(data);
 });
 
-test("eval-motion-metrics runs across all 30 stories cleanly with strict craft & rest checks", () => {
+test("eval-motion-metrics runs across all stories cleanly with strict craft & rest checks", () => {
+  const expectedCount = total;
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "oi-eval-metrics-"));
   const outPath = path.join(tmpDir, "metrics.json");
   try {
@@ -82,10 +84,10 @@ test("eval-motion-metrics runs across all 30 stories cleanly with strict craft &
     const summary = JSON.parse(stdout);
     const full = JSON.parse(fs.readFileSync(outPath, "utf8"));
 
-    assert.equal(summary.count, 30);
-    assert.equal(summary.restExactCount, 30);
-    assert.equal(summary.hardCraftPassCount, 30);
-    assert.equal(full.stories.length, 30);
+    assert.equal(summary.count, expectedCount);
+    assert.equal(summary.restExactCount, expectedCount);
+    assert.equal(summary.hardCraftPassCount, expectedCount);
+    assert.equal(full.stories.length, expectedCount);
 
     // Backwards-compatible keys + new rollups
     for (const key of [

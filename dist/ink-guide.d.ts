@@ -27,6 +27,8 @@ export interface IllustrationGuideEntry {
         fallback: "static";
     };
 }
+export declare const illustrationPlacements: readonly ["page", "empty-panel", "card", "onboarding", "search-start", "menu", "table-row", "dialog", "settings", "search-field", "search-no-results"];
+export type IllustrationPlacement = typeof illustrationPlacements[number];
 export interface IllustrationQuery {
     context?: IllustrationContext;
     /** One word or several. A scene needs at least one of them. */
@@ -35,6 +37,8 @@ export interface IllustrationQuery {
     maxDensity?: IllustrationDensity;
     /** CSS pixels, with the rounding and the bounds of `selectIllustrationVariant`. */
     targetWidth?: number;
+    /** The surface around the picture. A menu, table row, dialog, settings page, search field or search without a match gets []. */
+    placement?: IllustrationPlacement;
     /** Words that raise the rank. They remove a scene only when the query has no context, intent or emotion. */
     text?: string;
 }
