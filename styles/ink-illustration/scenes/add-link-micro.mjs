@@ -1,7 +1,7 @@
 /** Two sheets are joined by two links that go over and under each other. */
-export const ranges = { leftTilt: [-11, -5], rightTilt: [5, 11], sheetH: [530, 585], pull: [20, 32] };
+export const ranges = { leftTilt: [-11, -5], rightTilt: [5, 11], sheetH: [530, 585], pull: [26, 36] };
 
-export default ({ seed = 1207, leftTilt = -8, rightTilt = 8, sheetH = 560, pull = 26 } = {}) => ({
+export default ({ seed = 1207, leftTilt = -8, rightTilt = 8, sheetH = 560, pull = 32 } = {}) => ({
   version: 1, name: "add-link-micro", family: "micro-spot", seed, duration: 3300,
   parts: {
     left: { use: "sheet", at: [362, 600], size: [370, sheetH], tilt: leftTilt, depth: 1, heavy: "heavy" },
@@ -12,11 +12,11 @@ export default ({ seed = 1207, leftTilt = -8, rightTilt = 8, sheetH = 560, pull 
   overlaps: [["left", "ringA"], ["right", "ringB"], ["ringA", "ringB"]],
   motion: {
     left: {
-      x: [[0, 0], [150, 0], [650, -pull], [950, -pull], [1550, 12], [1900, 12], [2850, 0], [3300, 0]],
+      x: [[0, 0], [150, 0], [650, -pull], [950, -pull], [1550, 18], [1900, 18], [2850, 0], [3300, 0]],
       rotate: [[0, 0], [650, -1.5], [950, -1.5], [1600, 3.4], [1900, 3.4], [2850, 0], [3300, 0]],
     },
     right: {
-      x: [[0, 0], [150, 0], [650, pull - 2], [950, pull - 2], [1500, -16], [1900, -16], [2850, 0], [3300, 0]],
+      x: [[0, 0], [150, 0], [650, pull - 2], [950, pull - 2], [1500, -22], [1900, -22], [2850, 0], [3300, 0]],
       rotate: [[0, 0], [650, 1.5], [950, 1.5], [1550, -4], [1900, -4], [2850, 0], [3300, 0]],
     },
   },
