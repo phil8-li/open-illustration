@@ -45,6 +45,11 @@ export const illustrationCatalog = /* @__PURE__ */ drawn({
   "loading-micro": { "id": "A28", "title": "A moment to wait", "description": "A simple sand timer with a falling sand drop above a small mound.", "svg": 3 },
   "load-error-micro": { "id": "A29", "title": "One wheel off", "description": "A small tilted cart rests on one wheel beside an exposed axle and a loose wheel.", "svg": 3 },
   "offline-micro": { "id": "A30", "title": "A loose line", "description": "Two small tin cans face across a snapped line with open space in the middle.", "svg": 2 },
+  "search": { "id": "A31", "title": "Shine a light on it", "description": "A flashlight finds a page in a small pile of notes.", "svg": 1 },
+  "missing-page": { "id": "A32", "title": "This page is missing", "description": "A torn sheet drifts away from a spiral notepad stub.", "svg": 1 },
+  "all-done": { "id": "A33", "title": "Every box is ticked", "description": "A clipboard has all boxes ticked, and the pencil rests.", "svg": 1 },
+  "add-link-micro": { "id": "A34", "title": "Two pages, one link", "description": "Two sheets are joined by two links of a chain.", "svg": 1 },
+  "invite-micro": { "id": "A35", "title": "Come on in", "description": "A card with two eyes looks out of an open envelope.", "svg": 1 },
 })
 
 export type IllustrationName = keyof typeof illustrationCatalog
@@ -58,6 +63,8 @@ export const microSpotIllustrations = {
   wait: "loading-micro",
   retry: "load-error-micro",
   reconnect: "offline-micro",
+  "add-link": "add-link-micro",
+  invite: "invite-micro",
 } as const satisfies Record<string, IllustrationName>
 /** A card action selects its own dedicated micro composition. */
 export type MicroSpotAction = keyof typeof microSpotIllustrations

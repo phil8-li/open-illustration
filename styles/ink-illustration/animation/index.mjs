@@ -29,6 +29,11 @@ import story_empty from "./stories/empty.mjs";
 import story_loading_micro from "./stories/loading-micro.mjs";
 import story_load_error_micro from "./stories/load-error-micro.mjs";
 import story_offline_micro from "./stories/offline-micro.mjs";
+import story_search from "./stories/search.mjs";
+import story_missing_page from "./stories/missing-page.mjs";
+import story_all_done from "./stories/all-done.mjs";
+import story_add_link_micro from "./stories/add-link-micro.mjs";
+import story_invite_micro from "./stories/invite-micro.mjs";
 
 export const storiesByName = {
   "add-note-micro": story_add_note_micro,
@@ -61,7 +66,12 @@ export const storiesByName = {
   "loading-micro": story_loading_micro,
   "load-error-micro": story_load_error_micro,
   "offline-micro": story_offline_micro,
+  "search": story_search,
+  "missing-page": story_missing_page,
+  "all-done": story_all_done,
+  "add-link-micro": story_add_link_micro,
+  "invite-micro": story_invite_micro,
 };
 
-export const storyList = [story_add_note_micro, story_first_project_micro, story_artifacts, story_memory, story_team, story_welcome, story_context, story_first_project, story_share, story_collaboration, story_sign_in, story_notifications, story_chats, story_recents, story_automations, story_note_taking, story_document_writing, story_legal_work, story_welcome_canvas, story_chats_canvas, story_notifications_canvas, story_recents_canvas, story_automations_canvas, story_loading, story_load_error, story_offline, story_empty, story_loading_micro, story_load_error_micro, story_offline_micro];
+export const storyList = [story_add_note_micro, story_first_project_micro, story_artifacts, story_memory, story_team, story_welcome, story_context, story_first_project, story_share, story_collaboration, story_sign_in, story_notifications, story_chats, story_recents, story_automations, story_note_taking, story_document_writing, story_legal_work, story_welcome_canvas, story_chats_canvas, story_notifications_canvas, story_recents_canvas, story_automations_canvas, story_loading, story_load_error, story_offline, story_empty, story_loading_micro, story_load_error_micro, story_offline_micro, story_search, story_missing_page, story_all_done, story_add_link_micro, story_invite_micro];
 export default storiesByName;

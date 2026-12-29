@@ -210,6 +210,36 @@ export declare const illustrationCatalog: Scenes<{
         readonly description: "Two small tin cans face across a snapped line with open space in the middle.";
         readonly svg: 2;
     };
+    readonly search: {
+        readonly id: "A31";
+        readonly title: "Shine a light on it";
+        readonly description: "A flashlight finds a page in a small pile of notes.";
+        readonly svg: 1;
+    };
+    readonly "missing-page": {
+        readonly id: "A32";
+        readonly title: "This page is missing";
+        readonly description: "A torn sheet drifts away from a spiral notepad stub.";
+        readonly svg: 1;
+    };
+    readonly "all-done": {
+        readonly id: "A33";
+        readonly title: "Every box is ticked";
+        readonly description: "A clipboard has all boxes ticked, and the pencil rests.";
+        readonly svg: 1;
+    };
+    readonly "add-link-micro": {
+        readonly id: "A34";
+        readonly title: "Two pages, one link";
+        readonly description: "Two sheets are joined by two links of a chain.";
+        readonly svg: 1;
+    };
+    readonly "invite-micro": {
+        readonly id: "A35";
+        readonly title: "Come on in";
+        readonly description: "A card with two eyes looks out of an open envelope.";
+        readonly svg: 1;
+    };
 }>;
 export type IllustrationName = keyof typeof illustrationCatalog;
 export declare const illustrationNames: IllustrationName[];
@@ -221,6 +251,8 @@ export declare const microSpotIllustrations: {
     readonly wait: "loading-micro";
     readonly retry: "load-error-micro";
     readonly reconnect: "offline-micro";
+    readonly "add-link": "add-link-micro";
+    readonly invite: "invite-micro";
 };
 /** A card action selects its own dedicated micro composition. */
 export type MicroSpotAction = keyof typeof microSpotIllustrations;
@@ -228,6 +260,14 @@ export declare function isMicroSpotIllustration(name: IllustrationRef): boolean;
 /** Micro and full sizes cannot mix. */
 export declare function illustrationSizeFor(name: IllustrationRef, requested?: IllustrationSize): IllustrationSize;
 export declare function illustrationAsset(name: IllustrationRef): {
+    readonly id: "A31";
+    readonly title: "Shine a light on it";
+    readonly description: "A flashlight finds a page in a small pile of notes.";
+    readonly src: "/illustrations/search-v1.svg";
+    readonly rasterSrc: "/illustrations/search-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
     readonly id: "A20";
     readonly title: "Make the first mark";
     readonly description: "A short pencil makes the first stroke on a note page.";
@@ -467,6 +507,38 @@ export declare function illustrationAsset(name: IllustrationRef): {
     readonly rasterSrc: "/illustrations/offline-micro-v2.png";
     readonly width: 1448;
     readonly height: 1086;
+} | {
+    readonly id: "A32";
+    readonly title: "This page is missing";
+    readonly description: "A torn sheet drifts away from a spiral notepad stub.";
+    readonly src: "/illustrations/missing-page-v1.svg";
+    readonly rasterSrc: "/illustrations/missing-page-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A33";
+    readonly title: "Every box is ticked";
+    readonly description: "A clipboard has all boxes ticked, and the pencil rests.";
+    readonly src: "/illustrations/all-done-v1.svg";
+    readonly rasterSrc: "/illustrations/all-done-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A34";
+    readonly title: "Two pages, one link";
+    readonly description: "Two sheets are joined by two links of a chain.";
+    readonly src: "/illustrations/add-link-micro-v1.svg";
+    readonly rasterSrc: "/illustrations/add-link-micro-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
+} | {
+    readonly id: "A35";
+    readonly title: "Come on in";
+    readonly description: "A card with two eyes looks out of an open envelope.";
+    readonly src: "/illustrations/invite-micro-v1.svg";
+    readonly rasterSrc: "/illustrations/invite-micro-v1.png";
+    readonly width: 1448;
+    readonly height: 1086;
 };
 export declare const CATALOG_SCHEMA_VERSION = 1;
 export declare const CATALOG_VERSION = "1.1.0";
@@ -486,6 +558,8 @@ export declare const illustrationAliases: {
     readonly wait: "loading-micro";
     readonly retry: "load-error-micro";
     readonly reconnect: "offline-micro";
+    readonly "add-link": "add-link-micro";
+    readonly invite: "invite-micro";
 };
 export type IllustrationAlias = keyof typeof illustrationAliases;
 export type IllustrationRef = IllustrationName | IllustrationAlias;

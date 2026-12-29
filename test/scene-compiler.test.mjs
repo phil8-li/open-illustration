@@ -108,6 +108,7 @@ test("CLI build --out is byte-for-byte deterministic and CLI pack builds blind c
       "styles/ink-illustration/artwork/invite-micro-v1.svg",
       "styles/ink-illustration/artwork/invite-micro-v1.png",
       "styles/ink-illustration/motion/invite-micro.json",
+      "styles/ink-illustration/lottie/invite-micro.json",
       "styles/ink-illustration/animation/stories/invite-micro.mjs",
       "styles/ink-illustration/offline/invite-micro.mjs",
       "styles/ink-illustration/offline/invite-micro.d.mts",

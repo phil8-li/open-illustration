@@ -412,6 +412,76 @@
       "rasterSha256": "e6b4de1ea4b12100e31bffb757a332c4b0d39cf68bd7f748d9369c6174bb8734",
       "review": "2026-12-26: Dedicated 64x48 micro-spot redrawn to match first-project-micro brush weight: staggered tilted rigid tin cans, sweeping cut cords with wide central air gap, and two disconnect marks. Replaces uniform cylinder icon geometry; verified at actual 64x48 px in light and dark polarity.",
       "svg": "artwork/offline-micro-v2.svg"
+    },
+    "search": {
+      "version": 1,
+      "sha256": "a1f2e83c7bf378d830132f8c2d0b74e009ac8ce230e6d3050c176491e6a2836b",
+      "source": "Compiled from scenes/search.mjs, format 1, seed 1207",
+      "referenceNames": [
+        "sign-in",
+        "notifications",
+        "chats"
+      ],
+      "rasterSource": "artwork/search-v1.png",
+      "rasterSha256": "2fc070164eadac08418717c4e775704b49f2b357010beca8c9de51bbd7f817c8",
+      "review": "Pending review",
+      "svg": "artwork/search-v1.svg"
+    },
+    "missing-page": {
+      "version": 1,
+      "sha256": "ccc0524a27984288d3e25298dfca94645c8bd986f8ebffb16857f226e1c5bf47",
+      "source": "Compiled from scenes/missing-page.mjs, format 1, seed 1207",
+      "referenceNames": [
+        "artifacts",
+        "notifications",
+        "sign-in"
+      ],
+      "rasterSource": "artwork/missing-page-v1.png",
+      "rasterSha256": "90bab2c1cf927127367b7ed7e51e14bb5c15533c16019b6484348cc5c1bf825a",
+      "review": "Pending review",
+      "svg": "artwork/missing-page-v1.svg"
+    },
+    "all-done": {
+      "version": 1,
+      "sha256": "3de49d30d6fcb012616cf550e76abdebf4185ac6ccd6ed5c0965371215accd27",
+      "source": "Compiled from scenes/all-done.mjs, format 1, seed 1207",
+      "referenceNames": [
+        "notifications",
+        "sign-in",
+        "artifacts"
+      ],
+      "rasterSource": "artwork/all-done-v1.png",
+      "rasterSha256": "9802f68822980abcd1e293f7f7b7103e172defe4855f6ee1d04efaa5f0e522b7",
+      "review": "Pending review",
+      "svg": "artwork/all-done-v1.svg"
+    },
+    "add-link-micro": {
+      "version": 1,
+      "sha256": "d7bc445d8c6c73a2e0004e296ed62e4f3175ecec68c7480ed3075859f47a7e5c",
+      "source": "Compiled from scenes/add-link-micro.mjs, format 1, seed 1207",
+      "referenceNames": [
+        "add-note-micro",
+        "first-project-micro",
+        "chats"
+      ],
+      "rasterSource": "artwork/add-link-micro-v1.png",
+      "rasterSha256": "56de757bf7cbd2c5b74a82a9200232dae355384eec5c487512476277ea8d5eb4",
+      "review": "Pending review",
+      "svg": "artwork/add-link-micro-v1.svg"
+    },
+    "invite-micro": {
+      "version": 1,
+      "sha256": "4abd70c16791aec30eadf510b3a7e1f7f7f80a97308067678fe80536576f43d8",
+      "source": "Compiled from scenes/invite-micro.mjs, format 1, seed 1207",
+      "referenceNames": [
+        "add-note-micro",
+        "first-project-micro",
+        "notifications"
+      ],
+      "rasterSource": "artwork/invite-micro-v1.png",
+      "rasterSha256": "a7a6363f38153a90c05023aa0ea30e188640faa7c52405785097fcd53bebffcd",
+      "review": "Pending review",
+      "svg": "artwork/invite-micro-v1.svg"
     }
   }
 }

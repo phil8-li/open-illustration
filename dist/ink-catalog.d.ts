@@ -22,6 +22,8 @@ export declare function getCatalogManifest(): {
         readonly wait: "loading-micro";
         readonly retry: "load-error-micro";
         readonly reconnect: "offline-micro";
+        readonly "add-link": "add-link-micro";
+        readonly invite: "invite-micro";
     };
     readonly widths: Record<IllustrationSize, number>;
     readonly variantWidths: {

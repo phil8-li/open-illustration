@@ -1,5 +1,5 @@
 {
-  "count": 30,
+  "count": 35,
   "stories": [
     {
       "key": "ink/add-note-micro",
@@ -1410,6 +1410,206 @@
         {
           "at": 2440,
           "label": "Both cans and limp cords ease monotonically home"
+        }
+      ]
+    },
+    {
+      "key": "ink/search",
+      "style": "ink",
+      "name": "search",
+      "id": "A31",
+      "title": "Shine a light on it",
+      "src": "artwork/search-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "Turning the light and lifting one page is enough to say that something was found.",
+      "means": "A hand turns a flashlight away, sweeps the light back over a pile of notes, and the page that it finds rises into the light.",
+      "says": "The light looks elsewhere first, comes back to the pile, and one page answers it.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 5200,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The light rests on the pile"
+        },
+        {
+          "at": 300,
+          "label": "The hand turns the light up and away"
+        },
+        {
+          "at": 1500,
+          "label": "The light comes back down"
+        },
+        {
+          "at": 2350,
+          "label": "It finds the pile and one page rises"
+        },
+        {
+          "at": 3500,
+          "label": "The page settles in the light"
+        }
+      ]
+    },
+    {
+      "key": "ink/missing-page",
+      "style": "ink",
+      "name": "missing-page",
+      "id": "A32",
+      "title": "This page is missing",
+      "src": "artwork/missing-page-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "One beat pulling away from the jagged tear tells the whole story of a missing page.",
+      "means": "A torn page pulls away from the jagged stub of a spiral notepad to show the break, pauses, and settles back.",
+      "says": "The torn sheet drifts clear of the notepad stub, then settles.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 4600,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The torn page hovers beside the notepad stub"
+        },
+        {
+          "at": 200,
+          "label": "The page dips slightly toward the stub"
+        },
+        {
+          "at": 750,
+          "label": "It drifts up and away across the tear"
+        },
+        {
+          "at": 1950,
+          "label": "It pauses to show the break"
+        },
+        {
+          "at": 2550,
+          "label": "It settles quietly back to rest"
+        }
+      ]
+    },
+    {
+      "key": "ink/all-done",
+      "style": "ink",
+      "name": "all-done",
+      "id": "A33",
+      "title": "Every box is ticked",
+      "src": "artwork/all-done-v1.svg",
+      "format": "compact",
+      "rung": 1,
+      "rungWhy": "Erasing and redrawing the final tick shows a real cause while starting and ending all-done.",
+      "means": "The pencil turns to wipe out the last tick with its eraser, turns back to draw the tick again cleanly, and comes to rest.",
+      "says": "The pencil erases the last tick, draws it back cleanly, and rests.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 5200,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "All boxes are ticked and the pencil rests"
+        },
+        {
+          "at": 180,
+          "label": "The pencil turns its eraser toward the last tick"
+        },
+        {
+          "at": 1100,
+          "label": "The eraser wipes the last tick away"
+        },
+        {
+          "at": 1650,
+          "label": "The pencil flips back to its tip"
+        },
+        {
+          "at": 2450,
+          "label": "It redraws the last tick"
+        },
+        {
+          "at": 3150,
+          "label": "It settles quietly back to rest"
+        }
+      ]
+    },
+    {
+      "key": "ink/add-link-micro",
+      "style": "ink",
+      "name": "add-link-micro",
+      "id": "A34",
+      "title": "Two pages, one link",
+      "src": "artwork/add-link-micro-v1.svg",
+      "format": "micro-spot",
+      "rung": 1,
+      "rungWhy": "Links that go over and under each other already say that the sheets belong together.",
+      "means": "Two linked sheets pull their links tight, and the tight links swing the sheets closer together.",
+      "says": "The links take the pull, and the two sheets come closer.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 3300,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "Two sheets hang on two links"
+        },
+        {
+          "at": 150,
+          "label": "The sheets pull the links tight"
+        },
+        {
+          "at": 950,
+          "label": "The links draw the sheets together"
+        },
+        {
+          "at": 1900,
+          "label": "The sheets swing back"
+        }
+      ]
+    },
+    {
+      "key": "ink/invite-micro",
+      "style": "ink",
+      "name": "invite-micro",
+      "id": "A35",
+      "title": "Come on in",
+      "src": "artwork/invite-micro-v1.svg",
+      "format": "micro-spot",
+      "rung": 1,
+      "rungWhy": "A dip, a rise and a pause are enough for a card that wants company.",
+      "means": "A card ducks into its envelope, rises above its place, waits for an answer and settles back.",
+      "says": "The card ducks, looks out, waits a moment and settles.",
+      "trigger": "hover+click",
+      "holds": false,
+      "loop": true,
+      "duration": 3300,
+      "reducedMotion": "The drawing stays still and tells the story alone.",
+      "beats": [
+        {
+          "at": 0,
+          "label": "The card looks out of the envelope"
+        },
+        {
+          "at": 150,
+          "label": "It ducks"
+        },
+        {
+          "at": 560,
+          "label": "It rises above its place"
+        },
+        {
+          "at": 1200,
+          "label": "It waits"
+        },
+        {
+          "at": 1700,
+          "label": "It settles back"
         }
       ]
     }

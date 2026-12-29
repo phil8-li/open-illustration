@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { makePngChunk, PNG_SIGNATURE } from "../png.mjs";
 import { HEIGHT, WIDTH, toSvg } from "./compiler.mjs";
 import { SceneError } from "./errors.mjs";
+import { compileLottie } from "./exporters/lottie.mjs";
 import { assertValidMotion } from "./exporters/motion-schema.mjs";
 import { offlineModule } from "./exporters/offline-svg.mjs";
 
@@ -64,10 +65,18 @@ export async function exportScene(scene, meta) {
     if (/exceeds|limit|gzip/i.test(error.message)) throw new SceneError("OVER_BUDGET", "offline", error.message, { scene: name });
     throw error;
   }
+  let lottie;
+  try {
+    lottie = compileLottie(scene.motion, { checkBudget: true });
+  } catch (error) {
+    if (/exceeds|limit|gzip/i.test(error.message)) throw new SceneError("OVER_BUDGET", "lottie", error.message, { scene: name });
+    throw error;
+  }
   return new Map([
     [`artwork/${name}-v1.svg`, svg],
     [`artwork/${name}-v1.png`, await renderMaster(svg)],
     [`motion/${name}.json`, `${JSON.stringify(scene.motion)}\n`],
+    [`lottie/${name}.json`, `${JSON.stringify(lottie)}\n`],
     [`animation/stories/${name}.mjs`, writeStory(scene, meta)],
     [`offline/${name}.mjs`, mjs],
     [`offline/${name}.d.mts`, dts],
