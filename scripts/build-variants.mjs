@@ -320,31 +320,36 @@ export function optimizeSvg(svgText) {
 
 // --- Rasterization & visual diff helpers ---
 
+const QUANT_INDEX_LUT = new Uint8Array(256);
+const QUANT_ALPHA_LUT = new Uint8Array(256);
+for (let a = 0; a < 256; a += 1) {
+  const idx = Math.round(a / ALPHA_STEP);
+  QUANT_INDEX_LUT[a] = idx;
+  QUANT_ALPHA_LUT[a] = idx * ALPHA_STEP;
+}
+
 export async function rasterizeSvgAlpha(svgText, width, height) {
   const sized = svgText
     .replace(/width="\d+" height="\d+"/, `width="${width}" height="${height}"`)
     .replace('fill="currentColor"', 'fill="#000000"');
   const { data, info } = await sharp(Buffer.from(sized))
     .ensureAlpha()
+    .extractChannel(3)
     .raw()
     .toBuffer({ resolveWithObject: true });
-  if (info.width !== width || info.height !== height) {
+  if (info.width !== width || info.height !== height || data.length !== width * height) {
     throw new Error(`Expected ${width}x${height} raster, got ${info.width}x${info.height}`);
   }
-  const alpha = Buffer.allocUnsafe(width * height);
-  for (let i = 0, j = 3; i < alpha.length; i += 1, j += 4) {
-    alpha[i] = data[j];
-  }
-  return alpha;
+  return data;
 }
 
 export function quantizeAlpha16(alphaBuf) {
   const indices = Buffer.allocUnsafe(alphaBuf.length);
   const quantized = Buffer.allocUnsafe(alphaBuf.length);
   for (let i = 0; i < alphaBuf.length; i += 1) {
-    const idx = Math.round(alphaBuf[i] / ALPHA_STEP);
-    indices[i] = idx;
-    quantized[i] = idx * ALPHA_STEP;
+    const a = alphaBuf[i];
+    indices[i] = QUANT_INDEX_LUT[a];
+    quantized[i] = QUANT_ALPHA_LUT[a];
   }
   return { indices, quantized };
 }
@@ -369,6 +374,25 @@ export function computeCompositedRmsePct(alphaRef, testBuf, isRgba, toneRgb, bgR
   const total = alphaRef.length;
   let sumSq = 0;
   let transparentPixels = 0;
+
+  if (!isRgba) {
+    const dr = tr - br;
+    const dg = tg - bg;
+    const db = tb - bb;
+    const scale = (dr * dr + dg * dg + db * db) / (3 * 255 * 255);
+    let diffSq = 0;
+    for (let i = 0; i < total; i += 1) {
+      const a = testBuf[i];
+      if (a === 0) transparentPixels += 1;
+      const da = a - alphaRef[i];
+      if (da !== 0) diffSq += da * da;
+    }
+    sumSq = diffSq * scale;
+    return {
+      transparentPct: roundPct((transparentPixels / total) * 100, 2),
+      visualDiffPct: roundPct((Math.sqrt(sumSq / total) / 255) * 100, 4),
+    };
+  }
 
   for (let i = 0; i < total; i += 1) {
     const ar = alphaRef[i] / 255;

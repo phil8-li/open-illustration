@@ -78,27 +78,47 @@ export function computePixelSha256(rgba, width, height) {
   return createHash("sha256").update(header).update(normalized).digest("hex");
 }
 
-function computePixelSha256FromAlpha(alpha, width, height, rgb) {
+const _packAb = new ArrayBuffer(4);
+const _packU8 = new Uint8Array(_packAb);
+const _packU32 = new Uint32Array(_packAb);
+function packRgba32(r, g, b, a) {
+  _packU8[0] = r;
+  _packU8[1] = g;
+  _packU8[2] = b;
+  _packU8[3] = a;
+  return _packU32[0];
+}
+const ALPHA_MASK_32 = packRgba32(0, 0, 0, 255);
+const TONE_LUT_CACHE = new Map();
+function toneRgbaLut(rgb) {
+  const key = (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
+  let lut = TONE_LUT_CACHE.get(key);
+  if (!lut) {
+    lut = new Uint32Array(256);
+    lut[0] = 0;
+    for (let a = 1; a < 256; a += 1) lut[a] = packRgba32(rgb[0], rgb[1], rgb[2], a);
+    TONE_LUT_CACHE.set(key, lut);
+  }
+  return lut;
+}
+
+function buildNormalizedRgbaFromAlpha(alpha, rgb) {
+  const lut = toneRgbaLut(rgb);
+  const ab = new ArrayBuffer(alpha.length * 4);
+  const out32 = new Uint32Array(ab);
+  for (let i = 0; i < alpha.length; i += 1) out32[i] = lut[alpha[i]];
+  return { buf: Buffer.from(ab), u32: out32 };
+}
+
+function computePixelSha256FromNormalized(normalized, width, height) {
   const header = Buffer.alloc(8);
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
-  const normalized = Buffer.allocUnsafe(alpha.length * 4);
-  const [r, g, b] = rgb;
-  for (let i = 0, j = 0; i < alpha.length; i += 1, j += 4) {
-    const a = alpha[i];
-    if (a === 0) {
-      normalized[j] = 0;
-      normalized[j + 1] = 0;
-      normalized[j + 2] = 0;
-      normalized[j + 3] = 0;
-    } else {
-      normalized[j] = r;
-      normalized[j + 1] = g;
-      normalized[j + 2] = b;
-      normalized[j + 3] = a;
-    }
-  }
   return createHash("sha256").update(header).update(normalized).digest("hex");
+}
+
+function computePixelSha256FromAlpha(alpha, width, height, rgb) {
+  return computePixelSha256FromNormalized(buildNormalizedRgbaFromAlpha(alpha, rgb).buf, width, height);
 }
 
 function makeFinding(code, severity, path, detail, fix, measured = null) {
@@ -152,8 +172,32 @@ function formatNumber(n) {
   return n.toLocaleString("en-US");
 }
 
-function compareRasterPixels(rgba, expectedAlpha, toneSpec, width, height, { path, sourcePath, record, builderDiffers }) {
+function compareRasterPixels(
+  rgba,
+  expectedAlpha,
+  toneSpec,
+  width,
+  height,
+  { path, sourcePath, record, builderDiffers, expectedRgba = null }
+) {
   const totalPixels = width * height;
+  if (expectedRgba && rgba.length === expectedRgba.buf.length) {
+    if (rgba.equals(expectedRgba.buf)) return null;
+    if ((rgba.byteOffset & 3) === 0) {
+      const actual32 = new Uint32Array(rgba.buffer, rgba.byteOffset, totalPixels);
+      const exp32 = expectedRgba.u32;
+      let match = true;
+      for (let i = 0; i < totalPixels; i += 1) {
+        const av = actual32[i];
+        const ev = exp32[i];
+        if (av !== ev && !((av & ALPHA_MASK_32) === 0 && ev === 0)) {
+          match = false;
+          break;
+        }
+      }
+      if (match) return null;
+    }
+  }
   const [tr, tg, tb] = toneSpec.rgb;
   let changedPixels = 0;
   let maxAlphaDelta = 0;
@@ -214,6 +258,7 @@ export async function checkRaster({
   width,
   height,
   alpha,
+  expectedRgba = null,
   path = "",
   sourcePath = "",
   record = null,
@@ -338,7 +383,7 @@ export async function checkRaster({
 
     let decoded;
     try {
-      decoded = decodeIndexedPng4(buf, { maxPixels: Math.max(1, width * height) });
+      decoded = decodeIndexedPng4(buf, { maxPixels: Math.max(1, width * height), chunks });
     } catch (err) {
       return makeFinding(
         "PIXELS_CHANGED",
@@ -354,6 +399,7 @@ export async function checkRaster({
       sourcePath,
       record,
       builderDiffers,
+      expectedRgba,
     });
   }
 
@@ -457,6 +503,7 @@ export async function checkRaster({
       sourcePath,
       record,
       builderDiffers,
+      expectedRgba,
     });
   }
 
@@ -548,6 +595,8 @@ export async function checkRaster({
         if (d > maxAlphaDelta) maxAlphaDelta = d;
       }
     }
+
+    if (changedPixels === 0) return null;
 
     const { visualDiffPct: rmsePct } = computeCompositedRmsePct(
       alpha,
@@ -1515,6 +1564,16 @@ export async function verifyAssets({
       const rawAlpha = await render(masterSvgText, width, height);
       masterRawAlphaByWidth.set(width, rawAlpha);
       const { quantized } = quantizeAlpha16(rawAlpha);
+      const expectedByTone = new Map();
+      const getExpectedTone = (toneSpec) => {
+        let entry = expectedByTone.get(toneSpec.key);
+        if (!entry) {
+          const expectedRgba = buildNormalizedRgbaFromAlpha(quantized, toneSpec.rgb);
+          entry = { expectedRgba, pixelSha: null };
+          expectedByTone.set(toneSpec.key, entry);
+        }
+        return entry;
+      };
 
       for (const ext of ["png", "webp"]) {
         const mime = ext === "png" ? "image/png" : "image/webp";
@@ -1547,6 +1606,7 @@ export async function verifyAssets({
 
           const ledgerRow = ledgerFiles[styleRel];
           const manRow = manEntry?.raster?.[ext]?.find((r) => r.path === relInStyle);
+          const toneCache = getExpectedTone(toneSpec);
 
           const rasterFinding = await checkRaster({
             bytes: buf,
@@ -1555,6 +1615,7 @@ export async function verifyAssets({
             width,
             height,
             alpha: quantized,
+            expectedRgba: toneCache.expectedRgba,
             path: styleRel,
             sourcePath: catEntry.src,
             record: ledgerRow,
@@ -1580,7 +1641,10 @@ export async function verifyAssets({
                 )
               );
             }
-            const expectedPixelSha = computePixelSha256FromAlpha(quantized, width, height, toneSpec.rgb);
+            if (!toneCache.pixelSha) {
+              toneCache.pixelSha = computePixelSha256FromNormalized(toneCache.expectedRgba.buf, width, height);
+            }
+            const expectedPixelSha = toneCache.pixelSha;
             const expectedRow = buildExpectedLedgerRow(styleRel, buf, {
               sha256: actualSha,
               variantMetaByPath: new Map([
