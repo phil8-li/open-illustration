@@ -1,4 +1,5 @@
 /** Tracks: from the keys of a program to `motion.json`, and the pose of every layer at a moment. */
+import { bendPath } from "./exporters/reference.mjs";
 import { EASES } from "./format.mjs";
 import { flatten, intersection, repair, toPath, area } from "./geometry.mjs";
 import { IDENTITY, multiply, place } from "./transform.mjs";
@@ -115,12 +116,13 @@ function reveal(ink, { d, width }, share) {
 export function writeMotion({ name, family, width, height, duration, layers }) {
   return {
     version: 1, name, format: family, width, height, durationMs: duration, loop: true,
-    parts: layers.map(({ id, parent, pivot, ink, silhouette, draw, tracks }) => ({
+    parts: layers.map(({ id, parent, pivot, ink, silhouette, draw, bend, tracks }) => ({
       id,
       ...(parent ? { parent } : {}),
       pivot,
       ink,
       ...(silhouette ? { hide: silhouette } : {}),
+      ...(bend ? { bend } : {}),
       ...(draw ? { draw } : {}),
       tracks: tracks ?? {},
     })),
@@ -134,7 +136,12 @@ export function poser(layers) {
     const { opacity, drawOn } = layer.tracks ?? {};
     const share = drawOn ? valueAt(drawOn, ms) : 1;
     const pose = { matrix: worldOf(byId, layer.id, ms), opacity: opacity ? valueAt(opacity, ms) : 1, draw: share };
-    if (share > 0 && share < 1) pose.d = reveal(layer.ink, layer.draw, share);
+    if (layer.tracks?.bend && layer.bend) {
+      const value = valueAt(layer.tracks.bend, ms);
+      pose.d = bendPath(layer.ink, layer.bend.map(b => b.ink), value);
+      pose.silhouette = bendPath(layer.silhouette, layer.bend.map(b => b.hide ?? layer.silhouette), value);
+    }
+    if (share > 0 && share < 1) pose.d = reveal(pose.d ?? layer.ink, layer.draw, share);
     return [layer.id, pose];
   }));
 }

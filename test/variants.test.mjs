@@ -71,6 +71,16 @@ test("all original artwork files match provenance.json SHA-256 untouched", async
   }
 });
 
+// Compiled masters already round coordinates. Measured savings 33.56–38.86%,
+// SVGs 6,615–13,691 B, added variants 334,068 B (4,387,078 B overall).
+const DETAILED_LIMIT = { minSavingPct: 33, svgBytes: 16_000, variantBytes: 340_000 };
+const detailedSvgFits = svg => svg.bytes <= DETAILED_LIMIT.svgBytes && svg.savingPct > DETAILED_LIMIT.minSavingPct;
+
+test("detailed SVG savings must exceed 33 percent", () => {
+  assert.equal(detailedSvgFits({ bytes: 9609, savingPct: 33 }), false);
+  assert.equal(detailedSvgFits({ bytes: 9609, savingPct: 33.56 }), true);
+});
+
 test("variants/manifest.json covers all scenes with exact dimensions, hashes, transparency, and fidelity", async () => {
   assert.equal(manifest.schemaVersion, SCHEMA_VERSION);
   assert.equal(manifest.catalogVersion, CATALOG_VERSION);
@@ -115,11 +125,9 @@ test("variants/manifest.json covers all scenes with exact dimensions, hashes, tr
     if (releasedSet.has(name)) {
       assert.ok(entry.svg.savingPct > 40, `expected >40% SVG savings for ${name}, got ${entry.svg.savingPct}%`);
     } else {
-      // Pending owner approval: compiled masters emit 0.1-rounded geometry (smaller than Potrace masters),
-      // so relative shrinkage is 34.0–38.1% while delivery SVGs stay compact (5.5–12.2 KB).
       assert.ok(
-        entry.svg.bytes <= 16_000 && entry.svg.savingPct > 30,
-        `expected compiled SVG <= 16,000 B and >30% savings for ${name}, got ${entry.svg.bytes} B (${entry.svg.savingPct}%)`
+        detailedSvgFits(entry.svg),
+        `expected compiled SVG <= 16,000 B and >${DETAILED_LIMIT.minSavingPct}% savings for ${name}, got ${entry.svg.bytes} B (${entry.svg.savingPct}%)`
       );
     }
     assert.ok(entry.svg.visualDiffPct < 0.5, `SVG visualDiffPct >= 0.5 for ${name}: ${entry.svg.visualDiffPct}`);
@@ -183,8 +191,8 @@ test("variants/manifest.json covers all scenes with exact dimensions, hashes, tr
     fileURLToPath(styleUrl)
   );
   assert.deepEqual(diskFiles, [...referenced].sort());
-  // Pending owner approval: keep <= 4.1 MiB strictly over the 30 released scenes + manifest,
-  // enforce per-scene caps above for added scenes, and cap total unpacked variants at <= 4.6 MiB.
+  assert.ok(totalBytes - releasedBytes <= DETAILED_LIMIT.variantBytes,
+    `detailed variants exceeded ${DETAILED_LIMIT.variantBytes} B: ${totalBytes - releasedBytes}`);
   assert.ok(
     releasedBytes <= 4.1 * 1024 * 1024,
     `released variants/ + manifest exceeded 4.1 MiB: ${releasedBytes} bytes`

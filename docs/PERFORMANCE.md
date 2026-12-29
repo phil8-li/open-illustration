@@ -51,7 +51,7 @@ Loops and the click made `./animation/lazy` 998 bytes larger: 12,949. The first 
 | `./html` | 5,664 | 6,480 | 5,929 | 6,675 |
 | `./email` | 7,021 | 7,803 | 7,205 | 7,855 |
 | `./react`, without React | 7,568 | 8,843 | 7,713 | 9,108 |
-| `./catalog` | 4,171 | 9,649 | 9,876 | 9,940 |
+| `./catalog` | 4,171 | 9,649 | 9,858 | 9,940 |
 | `./animation/lazy` | 27,257 | 12,949 | 12,995 | 13,100 |
 | `animation/engine/motion-player.mjs` (on-demand) | — | — | 3,862 | 4,000 |
 
@@ -114,3 +114,9 @@ node scripts/verify-browser-cdp.mjs --only stateTransitions              # reque
 ```
 
 The first hover, the frame and script times and the website's first screen come from a separate benchmark program that is not in this repository, so you cannot repeat those three rows with one command here.
+
+## Scene compiler
+
+Run `node scripts/scene-compiler/benchmark.mjs` for one total per drawing. The 2 s goal includes compilation, geometry, style and motion checks, and all exports with their budget checks. Registration, topology, manifests, guide generation and publication are separate build steps. The unit test allows 20 s per drawing.
+
+One run on an Apple M5 Max (macOS arm64, Node 26.8.2) measured 603 ms for `search`, 1,021 ms for `missing-page`, 1,788 ms for `all-done`, 524 ms for `add-link-micro` and 407 ms for `invite-micro`.

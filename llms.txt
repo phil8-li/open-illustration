@@ -23,7 +23,7 @@ Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`).
 - **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 14.1 MB packed (18.9 MB unpacked, 652 files).
 - **Exports:** `./catalog`, `./html`, `./email`, `./react`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json` (no root `"."` export).
 - **Agent skills:** 3 MIT Markdown skills (10 files): `open-illustration` (v2.1.0), `ink-illustration`, `ink-illustration-animation`.
-- **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, Lottie, or Rive source files; no hosted CDN or API.
+- **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, or Rive source files; no hosted CDN or API. Compiled scenes include Lottie JSON.
 
 ## Machine-readable site files
 

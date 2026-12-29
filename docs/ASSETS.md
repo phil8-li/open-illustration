@@ -4,8 +4,8 @@ This page is for maintainers: how the pictures are made, and how the proof works
 
 ## Layout
 
-- **Masters**: `styles/ink-illustration/artwork/` holds the 30 reviewed PNG drawings and 30 traced master SVGs. Masters never change during a variant build.
-- **Variants**: `styles/ink-illustration/variants/` holds 30 optimized delivery SVGs, 170 transparent PNGs, 170 lossless transparent WebPs, and `variants/manifest.json`.
+- **Masters**: `styles/ink-illustration/artwork/` holds 35 PNG and 35 SVG masters (30 reviewed drawings and 5 compiled scenes pending review). Masters never change during a variant build.
+- **Variants**: `styles/ink-illustration/variants/` holds 35 optimized delivery SVGs, 196 transparent PNGs, 196 lossless transparent WebPs, and `variants/manifest.json`.
 - **Ledger**: `styles/integrity.json` records every file under `styles/` except itself, sorted in canonical key order with LF line endings.
 
 ## Verification

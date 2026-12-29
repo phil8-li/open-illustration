@@ -12,7 +12,7 @@ const [best] = findIllustrations({ context: "empty", targetWidth: 320, text: "no
 illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a short list on it"
 ```
 
-`findIllustrations(query, { limit })` reads nothing from the network or the disk. The same query always gives the same list, best first.
+`findIllustrations(query, { limit })` reads nothing from the network or the disk. The same query always gives the same list, best first. Suggestions are hints, not guarantees. Pending scenes stay in the catalog and never appear in suggestions.
 
 | Query field | Values | Effect |
 | --- | --- | --- |
@@ -22,10 +22,10 @@ illustrationGuide[best.name].alt // "A pen writes on a spiral notepad with a sho
 | `maxDensity` | `low`, `medium`, `high` | Removes busier drawings |
 | `targetWidth` | CSS pixels | Keeps scenes that are legal at that width. 1 point when a recommended size is at least that wide |
 | `text` | Any words, cut to 200 characters | 2 points for each word in the keywords or the title |
-| `placement` | `page`, `empty-panel`, `card`, `onboarding`, `search-start`, `menu`, `table-row`, `dialog`, `settings`, `search-field`, `search-no-results` | UI surface; `menu`, `table-row`, `dialog`, `settings`, `search-field`, and `search-no-results` always return `[]` (see [Micro-spots](MICRO-SPOTS.md)) |
+| `placement` | `page`, `empty-panel`, `card`, `onboarding`, `search-start`, `menu`, `table-row`, `dialog`, `settings`, `search-field`, `search-no-results` | `menu`, `table-row`, `dialog`, `settings`, `search-field`, and `search-no-results` always return `[]` (see [Micro-spots](MICRO-SPOTS.md)) |
 
 - `limit` is 1 to 100. The default is 5. Equal scores keep the catalog order.
-- `text` ranks. It removes scenes only when the query has no `context`, `intent` or `emotion`: a search for a word that no scene knows then returns `[]`.
+- Queries of up to five whole words return `[]` when they contain only words from both groups in any order, with at least one from each group (`no`, `none`, `nothing`, `zero`, `0`) and (`results`, `matches`, `found`, `items`). Use `placement: "search-no-results"` for longer messages. Otherwise `text` removes scenes only when the query has no `context`, `intent` or `emotion`: a search for a word that no scene knows then returns `[]`.
 - `reasons` also names the words that did not match. Read it before you trust a result: `{ context: "empty", text: "inbox" }` returns empty-state scenes, and each one says `does not match the word "inbox"`.
 - Matching is by whole word. Case, common words such as "the" and one final "s" do not count. There are no synonyms and no other languages.
 - A wrong word, type, field name, option or `limit` throws an error that says what is allowed.

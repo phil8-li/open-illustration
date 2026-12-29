@@ -1,5 +1,5 @@
 // Offline preview only. The compiler never reads rendered pixels back as art.
-import { createHash } from 'node:crypto'
+import { createHash, randomInt } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import pako from 'pako'
@@ -87,13 +87,27 @@ function validate({name, source, family, svg, frames}) {
 }
 
 /** Input SVGs are trusted, local, transparent compiler previews or reviewed masters. */
-export async function reviewPack({items, out, seed=1}) {
+export async function reviewPack({items, out, seed=randomInt(2 ** 47, 2 ** 48)}) {
   if (!Array.isArray(items) || !items.length) throw new Error('Expected review items')
   items.forEach(validate)
+  const used = new Set()
+  for (const [family, group] of Map.groupBy(items, item => item.family)) {
+    const anchors = group.filter(item => item.source === 'reviewed')
+    const candidates = group.length - anchors.length
+    const names = new Set(anchors.map(item => item.name).filter(name => !used.has(name)))
+    const missing = candidates - names.size
+    if (missing > 0) throw new Error(`Missing ${missing} ${family} anchor${missing === 1 ? '' : 's'} for ${candidates} candidates. Use a smaller batch.`)
+    if (names.size !== anchors.length) throw new Error(`Duplicate reviewed anchor in ${family}`)
+    for (const name of names) used.add(name)
+    // A reviewed-only manifest is the documented presentation smoke test.
+    if (candidates && anchors.length > candidates) throw new Error(`Too many ${family} anchors for ${candidates} candidates`)
+  }
   await mkdir(out, {recursive:true})
   if ((await readdir(out)).length) throw new Error('Use an empty directory; stale images would invalidate the key')
   const blind = join(out, 'blind')
-  for (const dir of ['real','large','sheets','motion']) await mkdir(join(blind,dir), {recursive:true})
+  for (const dir of ['real','large','sheets']) await mkdir(join(blind,dir), {recursive:true})
+
+  if (items.some(item => item.frames)) await mkdir(join(out,'motion'))
 
   // Rank input positions, never source names. A new seed reshuffles the same
   // batch; changing the ink does not move a subject to a different position.
@@ -102,7 +116,7 @@ export async function reviewPack({items, out, seed=1}) {
   const key = [], sheets = new Map()
   for (const {item:{name,source,family,svg,frames}} of order) {
     const id = String(key.length+1).padStart(3,'0')
-    key.push({id,name,source,family})
+    key.push({id,name,source,family,seed})
     const widths = sizes.get(family)
     for (const width of [...widths,672]) {
       const image = await render(svg,width)
@@ -116,7 +130,7 @@ export async function reviewPack({items, out, seed=1}) {
     if (frames) {
       const width = widths.at(-1)
       const images = await Promise.all(frames.map(frame => render(frame,width)))
-      await savePair(join(blind,'motion',`${id}-${width}`), grid(images,3))
+      await savePair(join(out,'motion',`${id}-${width}`), grid(images,3))
     }
   }
   for (const [slug,cells] of sheets) {

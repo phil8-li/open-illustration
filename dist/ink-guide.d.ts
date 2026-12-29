@@ -39,7 +39,7 @@ export interface IllustrationQuery {
     targetWidth?: number;
     /** The surface around the picture. A menu, table row, dialog, settings page, search field or search without a match gets []. */
     placement?: IllustrationPlacement;
-    /** Words that raise the rank. They remove a scene only when the query has no context, intent or emotion. */
+    /** Words rank scenes. Short no-result queries suppress suggestions. */
     text?: string;
 }
 export interface IllustrationMatch {

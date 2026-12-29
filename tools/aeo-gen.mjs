@@ -684,7 +684,7 @@ function buildLlmsTxt(entity) {
     `- **Dependencies and footprint:** ${c.runtimeDependencies} runtime dependencies; optional \`react >= 18\`; \`node >= 24\` for build/test; ${c.packedSizeMb} packed (${c.unpackedSizeMb} unpacked, ${c.packedFiles} files).`,
     `- **Exports:** ${entity.exports.map((ex) => `\`${ex.subpath}\``).join(", ")} (no root \`"."\` export).`,
     `- **Agent skills:** ${c.agentSkills} MIT Markdown skills (${c.skillFiles} files): \`open-illustration\` (v${entity.skillVersion}), \`ink-illustration\`, \`ink-illustration-animation\`.`,
-    `- **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, Lottie, or Rive source files; no hosted CDN or API.`,
+    `- **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, or Rive source files; no hosted CDN or API. Compiled scenes include Lottie JSON.`,
     "",
     "## Machine-readable site files",
     "",

@@ -23,24 +23,18 @@ Look at every scene that you changed, at its real size, on a light and on a dark
 
 ## Add an ink scene
 
-New scenes are written as short declarative programs in `styles/ink-illustration/scenes/<name>.mjs` (aim for 40 lines or fewer, **no imports**, because the file ships in the package while `scripts/` does not). The scene compiler renders the master SVG directly from geometry (never rasterized and traced) using the winning per-family brush engine (`harvested` for `micro-spot`, `synthetic` for `compact` and `canvas`), then runs `checkGeometry`, `styleMeter`, and `checkMotion`, writes every export deterministically, and registers the scene automatically.
+New scenes are written as short declarative programs in `styles/ink-illustration/scenes/<name>.mjs` (aim for 40 lines or fewer, **no imports**, because the file ships in the package while `scripts/` does not). The scene compiler renders the master SVG directly from geometry (never rasterized and traced) using provisional brush defaults awaiting blind review (`harvested` for `micro-spot`, `synthetic` for `compact` and `canvas`), then runs `checkGeometry`, `styleMeter`, and `checkMotion`, writes every export deterministically, and registers the scene automatically.
 
 > **Released scenes are immutable.** `scenes:build` refuses to modify any of the 30 original released scenes (A01–A30). Name a new scene in kebab-case ending in `-micro` for `micro-spot` (`64 × 48` — check allowed surfaces in [docs/MICRO-SPOTS.md](docs/MICRO-SPOTS.md)) or `-canvas` for `canvas` (`520 × 390`); all other names are `compact` (`224 × 168`).
 
 ### 1. Write `styles/ink-illustration/scenes/<name>.mjs`
 
-Export an optional `ranges` object (numeric `[min, max]` bounds used for randomized variant checks) and a default function returning the version-1 scene object. Browse the existing five programs in `styles/ink-illustration/scenes/` (`search.mjs`, `missing-page.mjs`, `all-done.mjs`, `add-link-micro.mjs`, `invite-micro.mjs`) as complete references.
+Export a `ranges` object with at least four entries (numeric `[min, max]` bounds used for randomized variant checks) and a default function returning the version-1 scene object. Replace the example ID with the next unused ID in `catalog.json`. Browse the existing five programs in `styles/ink-illustration/scenes/` (`search.mjs`, `missing-page.mjs`, `all-done.mjs`, `add-link-micro.mjs`, `invite-micro.mjs`) as complete references.
 
 ```js
-/** A friendly eyed card pops cheerfully out of a wax-sealed invitation envelope. */
 export const ranges = { tilt: [-12, -7], cardTilt: [5, 10], envW: [790, 856], rise: [-88, -72] };
-
 export default ({ seed = 1207, tilt = -10, cardTilt = 8, envW = 824, rise = -80 } = {}) => ({
-  version: 1,
-  name: "invite-micro",   // must match the filename without .mjs
-  family: "micro-spot",   // "micro-spot" | "compact" | "canvas"
-  seed,                   // integer seed for deterministic brush variation
-  duration: 3300,         // ms: micro-spot 3000–3500, compact 4000–5600, canvas 4800–5800
+  version: 1, name: "guest-card-micro", family: "micro-spot", seed, duration: 3300,
   parts: {
     pocket: { use: "envelope", at: [706, 712], size: [envW, 430], tilt, depth: 1, front: 3, flap: 0.62, dip: 0.36, lining: true, seal: true },
     card: { use: "card", at: [736, 548], size: [436, 634], tilt: cardTilt, depth: 2 },
@@ -59,27 +53,21 @@ export default ({ seed = 1207, tilt = -10, cardTilt = 8, envW = 824, rise = -80 
     marks: { x: [[0, 0], [560, 0], [1220, 34, "out"], [1740, 34], [2680, 0], [3300, 0]], y: [[0, 0], [560, 0], [1220, -28, "out"], [1740, -28], [2680, 0], [3300, 0]], rotate: [[0, 0], [560, 0], [1220, 10, "out"], [1740, 10], [2680, 0], [3300, 0]] },
   },
   meta: {
-    id: "A36", // next unused id
-    title: "Come on in", // keep under 55 chars
+    id: "A36", title: "Come on in",
     description: "A card with two eyes pops out of a wax-sealed invitation envelope.",
     references: ["add-note-micro", "first-project-micro", "notifications"], // reviewed catalog names
     means: "A friendly card dips into a wax-sealed invitation envelope, springs high with a welcoming glance as the envelope cushions it, pauses, and settles.",
     says: "The invitation card dips, springs out cheerfully, waits a moment and settles.",
     rungWhy: "A wax-sealed envelope, a joyful peek, and welcoming ticks read clearly as an invitation.",
-    beats: [
-      [0, "The eyed card looks out of the sealed envelope"],
+    beats: [[0, "The eyed card looks out of the sealed envelope"],
       [150, "It dips down as the envelope cushions it"],
       [560, "It springs high out of the envelope with welcoming ticks"],
       [1200, "It pauses and glances warmly"],
-      [1740, "It settles back to rest"],
-    ],
+      [1740, "It settles back to rest"]],
     guide: {
-      intent: ["invite"],
-      emotion: "warm",
-      contexts: ["micro", "onboarding"],
-      avoid: ["error", "loading"],
+      intent: ["invite"], emotion: "warm", contexts: ["micro", "onboarding"], avoid: ["error", "loading"],
       keywords: ["invite", "invitation", "envelope", "card", "seal", "join", "guest", "micro"], // cover every word of `name` here or in `title`
-      alt: "A card with two eyes peeking out of a wax-sealed invitation envelope", // <= 90 chars, unique across catalog
+      alt: "A guest card peeks out of a sealed envelope", // <= 90 chars, unique across catalog
     },
   },
 });
@@ -98,6 +86,7 @@ export default ({ seed = 1207, tilt = -10, cardTilt = 8, envW = 824, rise = -80 
 | `anchors` | Extra `{ name: [x, y] }` points merged with the part's built-in anchors |
 | `silhouette` | Set `false` to disable transparent hiding beneath this part (for example a beam), or pass a closed SVG path on `"custom"` parts |
 | `accent` | `true` for accent ticks (no moving part may touch them) |
+| `bend` | Array of `{ ink, hide? }` targets in master coordinates matching the rest path commands. Motion keys index these from 1, with 0 for rest. |
 | `rest` | `"hidden"` for ink visible only during motion |
 
 #### Part library (`scripts/scene-compiler/parts/`)
@@ -167,7 +156,7 @@ Useful flags:
 
 - `npm run scenes:build -- --check` — rebuilds in a temp copy and exits `1` if any committed byte differs.
 - `npm run scenes:build -- --out <empty-dir>` — writes all outputs to an empty folder without touching the working tree.
-- `npm run scenes:pack -- --out .local/pack --seed 1 <name>` — generates an anonymized review pack with real frames alongside reviewed family anchors.
+- `npm run scenes:pack -- --out .local/pack <name>` — generates an anonymized review pack with real frames alongside reviewed family anchors. Each candidate needs a distinct reviewed anchor in its family. Split larger batches if the command reports a shortage. Keep the random seed in `answer-key.json` private. Pass `--seed <n>` to reproduce the order.
 
 Check cross-target pixel parity (`<= 1.5%` ink error on every sampled frame, exact rest frame, exact reduced-motion still):
 

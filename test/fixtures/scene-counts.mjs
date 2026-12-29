@@ -26,3 +26,12 @@ export const pictures = rasters + total;
 export const releasedScenes = released;
 export const releasedNames = Object.freeze(released.scenes.map((s) => s.name));
 export const releasedSet = new Set(releasedNames);
+
+export function nextSceneId(entries = catalog) {
+  return "A" + (Math.max(...Object.values(entries).map(row => Number(row.id.slice(1)))) + 1);
+}
+
+export function contributorExample(entries = catalog) {
+  return fs.readFileSync(path.join(ROOT, "CONTRIBUTING.md"), "utf8").split("```js\n")[1].split("```")[0]
+    .replace(/id: "A\d+"/, `id: "${nextSceneId(entries)}"`);
+}

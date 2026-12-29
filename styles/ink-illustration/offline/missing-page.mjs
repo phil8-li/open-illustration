@@ -45,6 +45,6 @@ export function renderOfflineHtml(options = {}) {
     }
     if (idPrefix !== BASE) svg = svg.replaceAll(BASE, idPrefix);
   }
-  const html = svg.replace(/^<svg\b[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${w}" height="${h}" style="${frame}" focusable="false" ${aria}${extra}>`);
+  const html = svg.replace(/^<svg\b[^>]*>/, () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${w}" height="${h}" style="${frame}" focusable="false" ${aria}${extra}>`);
   return { html, width: w, height: h, decorative, alt };
 }

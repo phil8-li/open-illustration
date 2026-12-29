@@ -1288,9 +1288,9 @@
       "type": "application/octet-stream"
     },
     "ink-illustration/offline/add-link-micro.mjs": {
-      "bytes": 66582,
+      "bytes": 66588,
       "role": "source",
-      "sha256": "7b5d90351246dfdedd3f2af8a3a39e950ab88e426a39389ce7c048072de9af88",
+      "sha256": "4cbf1582ae18490075272539d5e096191d7a0596edb20eee990a325b7d772c12",
       "type": "text/javascript"
     },
     "ink-illustration/offline/all-done.d.mts": {
@@ -1300,9 +1300,9 @@
       "type": "application/octet-stream"
     },
     "ink-illustration/offline/all-done.mjs": {
-      "bytes": 78329,
+      "bytes": 78335,
       "role": "source",
-      "sha256": "9a7d056ba59610079b838833762d16200c27075c60316f9eed44ff3c172de0d0",
+      "sha256": "081410ce5a650fd9458bc3766bc2a32e774f86a8e9e8b2e441a7d995e7ebbe8c",
       "type": "text/javascript"
     },
     "ink-illustration/offline/invite-micro.d.mts": {
@@ -1312,9 +1312,9 @@
       "type": "application/octet-stream"
     },
     "ink-illustration/offline/invite-micro.mjs": {
-      "bytes": 46135,
+      "bytes": 46141,
       "role": "source",
-      "sha256": "ed40e78a252f9a4f0594ba8b9ebb69db7fe42615c8d74f8c743afb6b916c4fb8",
+      "sha256": "7c715b7617fa04ea6eb2d902f7ee1eb659d92f6fa3d46687afefa2966498e596",
       "type": "text/javascript"
     },
     "ink-illustration/offline/missing-page.d.mts": {
@@ -1324,9 +1324,9 @@
       "type": "application/octet-stream"
     },
     "ink-illustration/offline/missing-page.mjs": {
-      "bytes": 63395,
+      "bytes": 63401,
       "role": "source",
-      "sha256": "c85bab8293e9fbcf761641a1f277ef0f07bc90dbf2af6cc49f61a6451818931c",
+      "sha256": "d795e8e541a76884de36137985f2dc0f9416feb1e8588ce68b92f71c447e6ead",
       "type": "text/javascript"
     },
     "ink-illustration/offline/search.d.mts": {
@@ -1336,9 +1336,9 @@
       "type": "application/octet-stream"
     },
     "ink-illustration/offline/search.mjs": {
-      "bytes": 78273,
+      "bytes": 78279,
       "role": "source",
-      "sha256": "8d6fad823757089cbbe0adb74f3f37e0d47fddf68256672214b6f102e22480fb",
+      "sha256": "992c5b35790f4b413c73a3a7a3e8ada0ef231165345989a6667178e9f7782d15",
       "type": "text/javascript"
     },
     "ink-illustration/provenance.json": {

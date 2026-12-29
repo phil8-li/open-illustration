@@ -2,7 +2,7 @@ import {
   illustrationCatalog, illustrationFormatFor, illustrationNames, illustrationWidths, oneOf, roundTargetWidth, widthFits,
   type IllustrationName, type IllustrationSize,
 } from "./ink-core.js"
-import { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents } from "./ink-guide-data.js"
+import { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents, pendingScenes } from "./ink-guide-data.js"
 
 export { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents }
 
@@ -40,7 +40,7 @@ export interface IllustrationQuery {
   targetWidth?: number
   /** The surface around the picture. A menu, table row, dialog, settings page, search field or search without a match gets []. */
   placement?: IllustrationPlacement
-  /** Words that raise the rank. They remove a scene only when the query has no context, intent or emotion. */
+  /** Words rank scenes. Short no-result queries suppress suggestions. */
   text?: string
 }
 
@@ -86,10 +86,15 @@ export function findIllustrations(query: IllustrationQuery = {}, options: { limi
 
   if (query.placement !== undefined && (refused as readonly string[]).includes(oneOf(query.placement, "placement", illustrationPlacements))) return []
 
+  const parts = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
+  const negative = (word: string) => /^(no|none|nothing|zero|0)$/.test(word)
+  const result = (word: string) => /^(results|matches|found|items)$/.test(word)
+  if (parts.length <= 5 && parts.some(negative) && parts.some(result) && parts.every(word => negative(word) || result(word))) return []
+
   const matches: IllustrationMatch[] = []
   for (const name of illustrationNames) {
     // Hosts can add names such as "constructor".
-    if (!Object.hasOwn(illustrationGuide, name)) continue
+    if (!Object.hasOwn(illustrationGuide, name) || (pendingScenes as readonly string[]).includes(name)) continue
     const guide = illustrationGuide[name]
     if (context && !guide.contexts.includes(context)) continue
     if (emotion && guide.emotion !== emotion) continue
