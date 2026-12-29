@@ -27,6 +27,10 @@
     "skills",
     "dist"
   ],
+  "sideEffects": [
+    "./animation/**",
+    "./styles/**"
+  ],
   "exports": {
     "./animation": "./animation/index.mjs",
     "./animation/*": "./animation/*",
@@ -73,7 +77,7 @@
     "guide": "node scripts/build-guide.mjs",
     "guide:check": "node scripts/build-guide.mjs --check",
     "check:static": "node check.mjs --only static",
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc"
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc --removeComments --declaration false && tsc --emitDeclarationOnly"
   },
   "devDependencies": {
     "pako": "2.1.0",

@@ -29,7 +29,7 @@ Start with the product surface and the person's situation. Name the verb, the ne
 
 - **One unmistakable action** that reads without its caption.
 - **No branding:** no Command symbol (`⌘`), wordmarks, badges, letters or readable text. Uneven strokes may stand for lines of prose if they stay subordinate.
-- **Reuse first.** Commission a new scene only when the story differs. Routine status, inline errors, search and verification codes need text or glyphs, not illustration.
+- **Reuse first.** Commission a new scene only when the story differs. Routine status, inline errors, search fields, zero-match search results, menus, table rows, dialogs, settings, and verification codes need text or glyphs, not illustration (an unused, empty search *page* before any query is entered is allowed). See [MICRO-SPOTS.md](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md).
 
 All 30 masters are `1448 × 1086` (4:3). They belong to three composition families with six app size tokens (`src/ink-core.ts`):
 

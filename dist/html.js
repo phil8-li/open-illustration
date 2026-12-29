@@ -1,23 +1,19 @@
 import { buildIllustrationSrcSet, illustrationAsset, oneOf, selectIllustrationVariant, } from "./ink-core.js";
-/** @internal Shared by the two markup serializers. */
 export function escapeHtml(text) {
     return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;")
         .replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
-/** @internal The host, not the asset filename or catalog, supplies alternative text. */
 export function imageAlternative(options) {
     const alt = options.decorative ? "" : options.alt?.trim() ?? "";
     const decorative = !alt;
     const attributes = decorative ? 'alt="" role="presentation" aria-hidden="true"' : `alt="${escapeHtml(alt)}"`;
     return { alt, decorative, attributes };
 }
-/** @internal The file format of a delivery. */
 export function formatOf({ delivery = "svg", darkTone }) {
     oneOf(delivery, "delivery", ["svg", "svg-optimized", "picture", "img", "mask"]);
     oneOf(darkTone ?? "none", "darkTone", ["light-ink", "none"]);
     return delivery === "picture" || delivery === "img" ? "png" : delivery === "mask" ? "webp" : delivery;
 }
-/** @internal The first matching type and media query wins in both HTML and React. */
 export function pictureSources({ name, darkTone = "light-ink", ...options }) {
     const sources = (dark) => ["webp", "png"].map(format => ({
         type: `image/${format}`,
@@ -26,13 +22,10 @@ export function pictureSources({ name, darkTone = "light-ink", ...options }) {
     }));
     return darkTone === "none" || options.tone === "light-ink" ? sources(false) : [...sources(true), ...sources(false)];
 }
-/** @internal An HTML attribute still needs `escapeHtml` around it. */
 export function cssUrl(url) {
     return `url("${url.replace(/["\\\n\r\f]/g, encodeURIComponent)}")`;
 }
-/** @internal The 1x mask, and an image-set() for denser screens. */
 export function maskImages({ name, ...options }) {
-    // A file that serves several densities keeps the highest, so no screen skips it for a larger file.
     const files = new Map([1, 2, 3].map(dpr => [cssUrl(selectIllustrationVariant(name, { ...options, dpr, format: "webp" }).src), dpr]));
     const [first] = files.keys();
     return {
@@ -40,7 +33,6 @@ export function maskImages({ name, ...options }) {
         imageSet: files.size > 1 && `image-set(${[...files].map(([url, dpr]) => `${url} ${dpr}x`)})`,
     };
 }
-/** Static markup with a reserved 4:3 frame. SVG use references must be same-origin. */
 export function renderIllustrationHtml(options) {
     const { name, delivery = "svg", caption, className, id, fallbackText, loading = "lazy", decoding = "async" } = options;
     const variant = selectIllustrationVariant(name, { ...options, format: formatOf(options) });
@@ -55,7 +47,6 @@ export function renderIllustrationHtml(options) {
     if (delivery === "svg" || delivery === "svg-optimized") {
         const asset = illustrationAsset(variant.name);
         const color = variant.tone === "light-ink" ? ";color:#f4ecde" : "";
-        // Browsers keep a colour that is set on the <svg> itself, also from the host's class, when they force all others.
         const forced = color || extra ? ";forced-color-adjust:auto" : "";
         html = `<svg viewBox="0 0 ${asset.width} ${asset.height}" ${dimensions} style="${frame}${color}${forced}" focusable="false" ${aria}${extra}${fallback}>`
             + `<use href="${escapeHtml(src)}#ink"/></svg>`;
@@ -65,7 +56,6 @@ export function renderIllustrationHtml(options) {
         const paint = `background-color:currentColor;forced-color-adjust:preserve-parent-color;-webkit-print-color-adjust:exact;print-color-adjust:exact`
             + escapeHtml(`;-webkit-mask:${mask};mask:${mask}${imageSet ? `;mask-image:${imageSet}` : ""}`);
         const color = variant.tone === "light-ink" ? ";color:#f4ecde" : "";
-        // Forced colours reach a mask only from a parent, so the frame holds any colour, also one from the host's class.
         html = `<span style="${frame}${color}" ${aria}${extra}${fallback}><span style="display:block;aspect-ratio:4/3;${paint}"></span></span>`;
     }
     else {

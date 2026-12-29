@@ -15,7 +15,7 @@ These are mistakes in the call, so a retry does not help. Correct the value. Whe
 | `targetWidth` or `dpr must be finite and positive` (`RangeError`) | The same | Measure the element after it has a width |
 | `Use an HTTP(S) URL or a relative path …` | The same | Remove `data:`, `file:` or `javascript:` from `assetBase` and `variantBase` |
 | `A srcset requires webp or png` | `buildIllustrationSrcSet` | Use one of the two |
-| `Unknown context`, `intent`, `emotion`, `maxDensity`, `query field` or `option` | `findIllustrations` | The message lists the allowed words |
+| `Unknown context`, `intent`, `emotion`, `maxDensity`, `placement`, `query field` or `option` | `findIllustrations` | The message lists the allowed words |
 | `intent is empty`, `text must be …`, `A query must be …`, `options must be …`, `limit must be …` | `findIllustrations` | Correct the type. `limit` is a whole number from 1 to 100 |
 | `assetBase` or `variantBase must be an absolute …` | `renderEmailIllustrationHtml` | Mail needs a full URL. `allowRelativeUrl: true` is for a local preview only |
 | `Unknown email illustration alignment` or `surface`, `backgroundColor must be …`, `padding and borderRadius must be …` | `renderEmailIllustrationHtml` | Use the values in the API table |

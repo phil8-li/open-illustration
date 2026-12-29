@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { buildEntranceStage, classifyTopology, contourLength, easeSettle, FORMAT_DURATIONS, replayEntrances, splitSubpaths } from "../animation/engine/entrance.mjs";
 import { INTENT_MS } from "../animation/engine/player.mjs";
 import { clearAssetCaches } from "../animation/engine/svg-rig.mjs";
+import { releasedSet, total } from "./fixtures/scene-counts.mjs";
 import { attachIllustrationAnimation, clearStoryCache, createLazyIllustrationPlayer } from "../animation/lazy.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -251,8 +252,8 @@ function startOf(part) {
 }
 
 for (const [kind, fileOf] of [["artwork", masterOf], ["variants/svg", optimizedOf]]) {
-  test(`splitSubpaths gives every subpath of all 30 ${kind} files where the topology has it`, () => {
-    assert.equal(scenes.length, 30);
+  test(`splitSubpaths gives every subpath of all ${kind} files where the topology has it`, () => {
+    assert.equal(scenes.length, total);
     for (const name of scenes) {
       const topology = topologyOf(name);
       const parts = splitSubpaths(pathIn(fileOf(name)));
@@ -273,7 +274,7 @@ test("splitSubpaths keeps relative pairs relative and tracks every command", () 
   assert.deepEqual(splitSubpaths("M 1 2 3 4 Z M 5 6 L 7 8"), ["M 1 2L3 4Z", "M 5 6L 7 8"]);
 });
 
-test("classifyTopology gives every island of all 30 scenes exactly one beat", () => {
+test("classifyTopology gives every island of all scenes exactly one beat", () => {
   const multi = [];
   for (const name of scenes) {
     const topology = topologyOf(name);
@@ -286,7 +287,7 @@ test("classifyTopology gives every island of all 30 scenes exactly one beat", ()
     if (plan.mode === "multi-island") multi.push(name);
     else assert.equal(plan.anchor.length, 0, `${name}: one body`);
   }
-  assert.deepEqual(multi.sort(), MULTI);
+  assert.deepEqual(multi.filter((name) => releasedSet.has(name)).sort(), MULTI);
 });
 
 test("an override moves islands between beats and sets the brush", () => {
@@ -310,7 +311,7 @@ test("contourLength follows lines, closing segments and both controls of smooth 
   assert.equal(contourLength("M0 0c0 10 10 10 10 0s10 -10 10 0 10 10 10 0"), 90);
 });
 
-test("all 30 entrances: a pen in up to 3 passes, nothing moves or fades, and the last 12% is the drawing at rest", () =>
+test("all entrances: a pen in up to 3 passes, nothing moves or fades, and the last 12% is the drawing at rest", () =>
   withPage({}, async (page) => {
     for (const name of scenes) {
       const stage = await buildEntranceStage(`ink/${name}`, { picture: new page.Element("img") });

@@ -9,7 +9,6 @@ function validateBase(key, value, preview) {
     }
     throw new Error(`${key} must be an absolute https:// or http:// URL for email. Use allowRelativeUrl: true only for local previews.`);
 }
-/** Render one transparent PNG. The host must retain published image URLs for old mail. */
 export function renderEmailIllustrationHtml(options) {
     const { name, size, width: targetWidth, dpr = 2, tone = "ink", assetBase, variantBase, allowRelativeUrl = false, align = "center", surface = "paper-card", backgroundColor = "#fdfbf6", borderRadius = 0, padding = 0, caption, } = options;
     validateBase("assetBase", assetBase, allowRelativeUrl === true);
