@@ -5,41 +5,41 @@
 
 /** Middle of the ranges in `gold-ink-grammar.md` §3. */
 const WEIGHT = {
-  "micro-spot": { thin: 13, line: 16, load: 20, heavy: 24, radius: 34 },
-  compact: { thin: 8, line: 13, load: 20, heavy: 29, radius: 16 },
+  "micro-spot": { thin: 13, line: 16, load: 19, heavy: 23, radius: 34 },
+  compact: { thin: 9, line: 14, load: 20, heavy: 27, radius: 16 },
   canvas: { thin: 5, line: 8, load: 12, heavy: 20, radius: 9 },
 };
 
-/** How the pressure runs through a gesture, as a share of its weight. No two neighbours are equal. */
+/** Calibrated editorial brush ratios for compact/canvas (bracketed to GOLD notifications/artifacts/search). */
 const GESTURE_EDITORIAL = {
-  /** Lands lightly, swells late, lifts. */
-  sweep: [0.52, 0.86, 1.02, 0.9, 1.32, 1.18, 0.94, 0.54],
+  /** Lands lightly, swells smoothly, lifts. */
+  sweep: [0.64, 0.92, 1.04, 0.92, 1.22, 1.12, 0.96, 0.66],
   /** Comes in light, leans on the turn and lifts. */
-  swell: [0.46, 0.74, 1.04, 1.44, 1.12, 0.82, 0.48],
+  swell: [0.58, 0.82, 1.04, 1.3, 1.1, 0.88, 0.6],
   /** Joined at both ends. */
-  edge: [0.76, 1.04, 0.86, 1.02, 1.24, 1.08, 0.78],
+  edge: [0.86, 1.04, 0.9, 1.02, 1.16, 1.06, 0.88],
   /** Loaded from the start, dry at the end. */
-  drag: [1.06, 1.28, 1.12, 1.34, 1.02, 0.82, 0.44],
+  drag: [1.04, 1.2, 1.1, 1.24, 1.02, 0.88, 0.56],
   /** Once around a closed form from its top left corner, heaviest at the lower right. */
-  loop: [0.74, 0.96, 0.82, 1.04, 1.26, 1.48, 1.32, 1.08, 0.84, 0.78],
+  loop: [0.84, 1.0, 0.88, 1.04, 1.18, 1.32, 1.2, 1.06, 0.88, 0.9],
   /** The dark inside of something, seen past a lip. */
-  lining: [0.65, 1.65, 1.95, 1.95, 1.95, 1.65, 0.65],
-  /** A short mark: a bold landing and a feathered lift. */
-  dab: [1.12, 0.94, 0.62, 0.3],
+  lining: [0.7, 1.6, 1.9, 1.9, 1.9, 1.6, 0.7],
+  /** A short mark: a confident landing and a clean tapered lift. */
+  dab: [1.06, 0.94, 0.68, 0.4],
   /** A line of writing. */
-  prose: [0.64, 1.08, 1.14, 1.02, 0.9, 0.7, 0.42],
+  prose: [0.74, 1.06, 1.12, 1.02, 0.92, 0.76, 0.52],
 };
 
-/** Chunky steady fude-marker gestures for 64 px micro-spots (blunt caps, gentle swell). */
+/** Chunky steady fude-marker gestures for 64 px micro-spots (bracketed to GOLD A19/A20). */
 const GESTURE_MICRO = {
-  sweep: [0.88, 0.96, 1.04, 0.98, 1.14, 1.1, 1.02, 0.88],
-  swell: [0.86, 0.94, 1.06, 1.18, 1.08, 0.96, 0.86],
-  edge: [0.95, 1.03, 0.96, 1.04, 1.09, 1.01, 0.95],
-  drag: [0.98, 1.08, 1.04, 1.15, 1.06, 0.96, 0.88],
-  loop: [0.94, 1.0, 0.95, 1.04, 1.12, 1.18, 1.12, 1.04, 0.96, 0.98],
-  lining: [0.85, 1.45, 1.7, 1.7, 1.7, 1.45, 0.85],
-  dab: [1.04, 0.94, 0.78, 0.54],
-  prose: [0.88, 1.02, 1.08, 1.02, 0.96, 0.88],
+  sweep: [0.92, 0.98, 1.04, 0.99, 1.1, 1.07, 1.01, 0.92],
+  swell: [0.9, 0.96, 1.04, 1.12, 1.06, 0.98, 0.9],
+  edge: [0.96, 1.02, 0.97, 1.03, 1.06, 1.01, 0.96],
+  drag: [0.98, 1.06, 1.03, 1.1, 1.04, 0.97, 0.91],
+  loop: [0.95, 1.0, 0.96, 1.03, 1.08, 1.12, 1.08, 1.03, 0.97, 0.98],
+  lining: [0.88, 1.4, 1.65, 1.65, 1.65, 1.4, 0.88],
+  dab: [1.02, 0.94, 0.8, 0.6],
+  prose: [0.92, 1.01, 1.06, 1.01, 0.97, 0.91],
 };
 
 const fixed = (n) => String(Math.round(n * 100) / 100);
