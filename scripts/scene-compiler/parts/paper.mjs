@@ -54,17 +54,13 @@ export function card({ w = 420, h = 280, mark, radius, eyeGap = 0.2, eyeY = 0 },
   const q = quad(w, h, -0.6);
   const r = radius ?? kit.weight.radius * 1.5;
   const strokes = [
-    kit.stroke("top", kit.route([kit.mix(q[3], q[0], 0.25), q[0], q[1], kit.mix(q[1], q[2], 0.72)], { radius: r, bow: 0.012 }), "sweep", "load", { tooth: [0.42] }),
-    kit.stroke("foot", kit.route([kit.mix(q[1], q[2], 0.68), q[2], q[3], kit.mix(q[3], q[0], 0.28)], { radius: r, bow: 0.012 }), "drag", "load", { tooth: [0.36] }),
+    kit.stroke("rim", kit.route(q, { radius: r, bow: 0.012, close: true }), "loop", "load", { tooth: [0.1, 0.6] }),
   ];
   const fills = [];
   if (mark === "lines") strokes.push(...lines(kit, { count: 2, w: w * 0.56, gap: h * 0.26 }));
   if (mark === "eyes") {
-    const e = kit.weight.heavy * 0.52;
-    for (const [side, k] of [[-1, 1], [1, 0.93]]) {
-      const [x, y] = [side * w * eyeGap * 0.5, h * eyeY + side * e * 0.12];
-      fills.push(kit.curve([[x, y - e * 1.22 * k], [x + e * 0.86 * k, y + e * 0.06], [x - e * 0.06, y + e * 1.18 * k], [x - e * 0.9 * k, y - e * 0.04]], { close: true }));
-    }
+    const e = kit.weight.heavy * 0.62;
+    for (const [side, k] of [[-1, 0.9], [1, 0.87]]) fills.push(kit.blob([side * w * eyeGap * 0.5, h * eyeY + side * e * 0.12], e, k));
   }
   return { strokes, fills, silhouette: kit.route(q, { radius: r, bow: 0.012, close: true }), pivot: kit.mix(q[2], q[3], 0.5), anchors: corners(q, kit) };
 }
@@ -90,8 +86,7 @@ export function envelope({ w = 620, h = 380, flap = 0.62, dip = 0.4, lining = tr
       kit.stroke("fold", kit.route([tl, heart, tr], { radius: r * 1.2, bow: [-0.02, -0.02] }), "edge", "load", { tooth: [0.72] }),
       kit.stroke("left-seam", kit.route([bl, kit.mix(bl, heart, 0.74)], { bow: 0.03 }), "dab", "load"),
       kit.stroke("right-seam", kit.route([br, kit.mix(br, heart, 0.7)], { bow: -0.03 }), "dab", "load"),
-      kit.stroke("side", kit.route([tl, bl, kit.mix(bl, br, 0.62)], { radius: r, bow: 0.014 }), "sweep", "load"),
-      kit.stroke("foot", kit.route([kit.mix(bl, br, 0.55), br, tr], { radius: r, bow: 0.014 }), "drag", "load", { tooth: [0.24] }),
+      kit.stroke("body", kit.route([tl, bl, br, tr], { radius: r, bow: 0.014 }), "sweep", "heavy", { tooth: [0.45, 0.62] }),
     ],
     silhouette: kit.route([tl, heart, tr, br, bl], { radius: [2, r * 1.2, 2, r, r], bow: [-0.02, -0.02, 0.014, 0.014, 0.014], close: true }),
     pivot: kit.mix(bl, br, 0.5),
@@ -162,10 +157,8 @@ export function clipboard({ w = 460, h = 600, clip = 0.42, margin = 0.1 }, kit) 
   const bail = [[cx - cw * 0.2, cy - h * 0.045], [cx - cw * 0.17, cy - h * 0.1], [cx + cw * 0.19, cy - h * 0.104], [cx + cw * 0.21, cy - h * 0.045]];
   return {
     strokes: [
-      kit.stroke("rise", kit.route([board[3], board[0], board[1]], { radius: r * 1.7, bow: 0.008 }), "sweep", "load", { tooth: [0.3] }),
-      kit.stroke("fall", kit.route([board[1], board[2], board[3]], { radius: r * 1.7, bow: 0.008 }), "drag", "heavy", { tooth: [0.3, 0.72] }),
-      kit.stroke("paper-left", kit.route([[paper[0][0] + cw * 0.3, paper[0][1]], paper[0], paper[3], kit.mix(paper[3], paper[2], 0.6)], { radius: r * 0.5 }), "sweep", "line"),
-      kit.stroke("paper-right", kit.route([kit.mix(paper[3], paper[2], 0.55), paper[2], paper[1], [paper[1][0] - cw * 0.3, paper[1][1]]], { radius: r * 0.5 }), "edge", "line"),
+      kit.stroke("board", kit.route(board, { radius: r * 1.7, bow: 0.008, close: true }), "loop", "load", { tooth: [0.42, 0.63, 0.86] }),
+      kit.stroke("paper", kit.route([[paper[0][0] + cw * 0.3, paper[0][1]], paper[0], paper[3], paper[2], paper[1], [paper[1][0] - cw * 0.3, paper[1][1]]], { radius: r * 0.5 }), "sweep", "line", { tooth: [0.7] }),
       kit.stroke("bail", kit.route(bail, { radius: r * 1.6 }), "edge", "load"),
     ],
     fills: [kit.route(jaw, { radius: r * 0.8, bow: 0.02, close: true })],
@@ -184,8 +177,7 @@ export function calendar({ w = 460, h = 440, cols = 3, rows = 2, marked }, kit) 
   const fills = [kit.route([[tl[0], tl[1]], [tr[0], tr[1]], kit.mix(tr, br, head), kit.mix(tl, bl, head * 1.04)], { radius: [r, r * 1.2, 3, 3], bow: 0.01, close: true })];
   const s = Math.min(w / cols, (h * (1 - head)) / rows) * 0.3;
   const strokes = [
-    kit.stroke("side", kit.route([tl, bl, kit.mix(bl, br, 0.6)], { radius: r, bow: 0.01 }), "sweep", "load"),
-    kit.stroke("foot", kit.route([kit.mix(bl, br, 0.5), br, tr], { radius: r, bow: 0.01 }), "drag", "heavy", { tooth: [0.3] }),
+    kit.stroke("page", kit.route([tl, bl, br, tr], { radius: r, bow: 0.01 }), "sweep", "heavy", { tooth: [0.5] }),
   ];
   const cell = (i) => {
     const x = -w * 0.5 + (w * ((i % cols) + 0.5)) / cols;
@@ -194,7 +186,7 @@ export function calendar({ w = 460, h = 440, cols = 3, rows = 2, marked }, kit) 
   };
   for (let i = 0; i < cols * rows; i++) {
     const [x, y] = cell(i);
-    if (i === marked) fills.push(kit.curve([[x - s * 0.72, y], [x, y - s * 0.8], [x + s * 0.78, y + 2], [x - 2, y + s * 0.74]], { close: true }));
+    if (i === marked) fills.push(kit.blob([x, y], s * 0.74));
     else strokes.push(kit.stroke(`day-${i + 1}`, kit.route([[x - s * 0.55, y], [x + s * 0.5, y + s * 0.05]], { bow: 0.02 }), "prose", "load"));
   }
   for (const [name, k] of [["ring-left", 0.26], ["ring-right", 0.75]]) {

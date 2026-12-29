@@ -133,7 +133,7 @@ export function padlock({ w = 300, h = 260, open = false, front }, kit) {
   const g = w * 0.13;
   const [sx, sy, rise] = [w * 0.31, -h * 0.4, h * 0.78];
   const lift = open ? h * 0.2 : 0;
-  const arch = (inset, foot) => [[-sx + inset, sy + foot - lift], [-sx + inset, sy - rise * 0.52 - lift], [-inset * 0.2, sy - rise + inset - lift], [sx - inset, sy - rise * 0.5 - lift], [sx - inset, sy + 24]];
+  const arch = (inset, foot) => [[-sx + inset, sy + foot - lift], [-sx + inset, sy - rise * 0.42 - lift], [(-sx + inset) * 0.72, sy - rise * 0.84 + inset * 0.8 - lift], [-inset * 0.1, sy - rise + inset - lift], [(sx - inset) * 0.74, sy - rise * 0.82 + inset * 0.8 - lift], [sx - inset, sy - rise * 0.38 - lift], [sx - inset, sy + 24]];
   const left = open ? -h * 0.18 : 24;
   const shackle = {
     strokes: [kit.stroke("bow", kit.curve(arch(0, left)), "sweep", "load", { tooth: [0.55] }), kit.stroke("inner", kit.curve(arch(g, left)), "edge", "line"), ...(open ? [kit.stroke("end", kit.route([arch(0, left)[0], arch(g, left)[0]]), "edge", "line")] : [])],
@@ -146,8 +146,7 @@ export function padlock({ w = 300, h = 260, open = false, front }, kit) {
     suffix: "body",
     depth: front,
     strokes: [
-      kit.stroke("rise", kit.route([kit.mix(body[3], body[2], 0.2), body[3], body[0], body[1]], { radius: r * 1.6 }), "sweep", "load"),
-      kit.stroke("fall", kit.route([body[1], body[2], kit.mix(body[3], body[2], 0.12)], { radius: r * 1.6 }), "drag", "heavy", { tooth: [0.6] }),
+      kit.stroke("case", kit.route(body, { radius: r * 1.6, close: true }), "loop", "load", { tooth: [0.4, 0.62] }),
     ],
     fills: [kit.curve([[kx - 25, ky - 12], [kx + 2, ky - 40], [kx + 27, ky - 10], [kx + 11, ky + 16], [kx + 20, ky + 62], [kx - 20, ky + 60], [kx - 10, ky + 15]], { close: true, tension: 0.42 })],
     silhouette: kit.route(body, { radius: r * 1.6, close: true }),
@@ -162,9 +161,9 @@ export function cord({ points, weight = "load", frayed = false }, kit) {
   if (frayed) {
     const [p, q] = [points.at(-2), points.at(-1)];
     const a = Math.atan2(q[1] - p[1], q[0] - p[0]);
-    const s = kit.weight.heavy * 1.7;
-    for (const [i, [turn, k]] of [[-0.62, 1], [0.08, 1.35], [0.66, 0.9]].entries()) {
-      strokes.push(kit.stroke(`thread-${i + 1}`, kit.route([q, [q[0] + Math.cos(a + turn) * s * k, q[1] + Math.sin(a + turn) * s * k]], { bow: 0.06 * (i - 1) }), "dab", "line"));
+    const s = kit.weight.heavy * 1.3;
+    for (const [i, [turn, k]] of [[-0.5, 1], [0.06, 1.5], [0.42, 1.1]].entries()) {
+      strokes.push(kit.stroke(`thread-${i + 1}`, kit.route([kit.mix(p, q, 0.96), [q[0] + Math.cos(a + turn) * s * k, q[1] + Math.sin(a + turn) * s * k]], { bow: 0.06 * (i - 1) }), "dab", "line"));
     }
   }
   return { strokes, silhouette: null, pivot: points[0], anchors: { start: points[0], end: points.at(-1), middle: points[Math.floor(points.length / 2)] } };

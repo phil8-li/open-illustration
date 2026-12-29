@@ -52,7 +52,7 @@ export function speechBubble({ w = 480, h = 360, tail = "left", mark = "dots" },
     const e = kit.weight.heavy * 0.9;
     for (const [i, k] of [1, 0.94, 1.05].entries()) {
       const x = (i - 1) * w * 0.19;
-      fills.push(kit.curve([[x - e * k, 2], [x + 1, -e * 1.05 * k], [x + e * 0.95 * k, -3], [x - 2, e * k]], { close: true }));
+      fills.push(kit.blob([x, i * 2 - 2], e, k));
     }
   }
   return { strokes, fills, silhouette: `${outline}${back.replace(/^M/, "L").replace(/^L[^C]*C/, `C${kit.pair([s * a * 0.8, b * 0.94])} ${kit.pair([s * a, b * 0.9])} ${kit.pair(tip)}C`).replace(/C[^C]*$/, "")}C${kit.pair([s * a * 1.08, b * 0.76])} ${kit.pair([s * a * 0.98, b * 0.5])} ${kit.pair(body[0])}Z`, pivot: tip, anchors: { tip, rim: body[7], center: [0, 0] } };

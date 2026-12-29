@@ -18,6 +18,8 @@ const GESTURE = {
   edge: [0.98, 1.08, 0.9, 1.02, 1.2, 1.06, 0.94],
   /** Loaded from the start, dry at the end. */
   drag: [1.05, 1.24, 1.12, 1.3, 1.04, 0.9, 0.6],
+  /** Once around a closed form from its top left corner, heaviest at the lower right. */
+  loop: [0.94, 1.04, 0.9, 1.08, 1.22, 1.46, 1.3, 1.12, 0.92, 1.02],
   /** A short mark: a fat landing and a pointed lift. */
   dab: [0.92, 1.16, 1, 0.74, 0.42],
   /** A line of writing. */
@@ -79,6 +81,12 @@ export function pen(family) {
     return close ? `${d}Z` : d;
   }
 
+  /** A round deposit that is not a circle. */
+  function blob([x, y], r, k = 1) {
+    const reach = [1, 1.05, 0.97, 1.06, 0.99, 1.04, 0.95, 1.02];
+    return curve(reach.map((n, i) => [x + Math.cos((i * Math.PI) / 4) * r * n * k, y + (Math.sin((i * Math.PI) / 4) * r * n) / k]), { close: true });
+  }
+
   const stroke = (name, d, gesture = "edge", base = "line", extra = {}) => ({ name, d, width: press(gesture, base), ...extra });
-  return { weight, press, route, curve, side, stroke, mix, pair };
+  return { weight, press, route, curve, blob, side, stroke, mix, pair };
 }

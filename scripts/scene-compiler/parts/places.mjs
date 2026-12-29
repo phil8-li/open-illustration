@@ -15,7 +15,7 @@ export function frame({ w = 520, h = 400, border = 46, hang = 130, nail = true }
     ...outer.map((p, i) => kit.stroke(`mitre-${i + 1}`, kit.route([p, inner[i]]), "edge", "thin")),
   ];
   if (hang) strokes.push(kit.stroke("wire", kit.route([kit.mix(tl, tr, 0.16), peak, kit.mix(tl, tr, 0.86)], { radius: 6, bow: 0.012 }), "edge", "thin"));
-  const fills = nail && hang ? [kit.curve([[peak[0] - 15, peak[1] - 6], [peak[0] + 1, peak[1] - 22], [peak[0] + 17, peak[1] - 5], [peak[0], peak[1] + 10]], { close: true })] : [];
+  const fills = nail && hang ? [kit.blob([peak[0], peak[1] - 4], 17)] : [];
   return { strokes, fills, silhouette: kit.route(outer, { radius: r, bow: 0.006, close: true }), pivot: hang ? peak : [0, 0], anchors: { nail: peak, tl, tr, br, bl, center: [0, 0], sill: kit.mix(inner[2], inner[3], 0.5) } };
 }
 
