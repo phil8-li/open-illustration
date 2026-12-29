@@ -80,11 +80,8 @@ test("hold checks both world transforms only in its contact window", () => {
   })
   assert.equal(hold(20).ok, true)
   assert.equal(hold(27).maxSlip, 7)
-  const behind = a => audit(stillPose, {
-    layers, still: square + tick.ink, contacts: [{ kind: "behind", a: anchor(a), b: anchor(a === "tick" ? "block" : "tick") }],
-  })
-  assert.equal(behind("block").ok, true)
-  assert.equal(behind("tick").ok, false)
+  assert.equal(behind().ok, true)
+  assert.ok(behind({ reversed:true }).issues.some(i=>i.code==='depth'))
 })
 
 test("missing and non-finite poses are never treated as rest", () => {
@@ -110,9 +107,38 @@ test('a moving local anchor and an initially hidden accent participate in the sa
   assert.ok(audit(stillPose,{...options,poseAt:()=>new Map([['block',pose()],['tick',pose()]])}).issues.some(i=>i.code==='open-loop'))
 })
 
+function behind({ cardPose=pose(), lipPose=pose(), reversed=false, points=false }={}) {
+  const card={id:'card',ink:'M450 280L550 280L550 480L450 480Z'}
+  const lip={id:'lip',ink:'M350 400L650 400L650 540L350 540Z'}
+  const layers=reversed ? [lip,card] : [card,lip]
+  const a={part:'card',at:points?[500,480]:[[450,480],[550,480]]}
+  const b={part:'lip',at:points?[500,400]:[[350,400],[650,400]]}
+  return checkMotion({duration:1000, layers, still:'M350 400L450 400L450 280L550 280L550 400L650 400L650 540L350 540Z',
+    contacts:[{kind:'behind',a,b}],
+    poseAt:ms=>new Map([['card',ms===500?cardPose:pose()], ['lip',ms===500?lipPose:pose()]]),
+  })
+}
+
 test('the lower edge cannot lift out of a stationary lip during a behind contact', () => {
-  const layers = [block,{...tick,accent:false}]
-  const contacts = [{kind:'behind',a:anchor('block'),b:anchor('tick')}]
-  const result=audit(ms=>ms===50 ? pose(0,-7) : pose(),{layers,contacts,still:square+tick.ink})
-  assert.ok(result.issues.some(i=>i.ms===50 && i.code==='lip-slip'))
+  assert.ok(behind({cardPose:pose(0,-86)}).ok)
+  const result=behind({cardPose:pose(0,-87)})
+  assert.ok(result.issues.some(i=>i.ms===500 && i.code==='lip-slip'))
+})
+
+test('both ends of the concealed edge must remain between the ends of a finite lip', () => {
+  for (const direction of [-1,1]) {
+    assert.ok(behind({cardPose:pose(106*direction)}).ok)
+    const result=behind({cardPose:pose(107*direction)})
+    assert.equal(result.maxSlip,7)
+    assert.ok(result.issues.some(i=>i.ms===500 && i.code==='lip-slip'))
+  }
+  const escaped=behind({cardPose:pose(700),points:true})
+  assert.ok(escaped.issues.some(i=>i.ms===500 && i.code==='lip-slip'))
+})
+
+test('a turned lip carries its inward direction and lateral limits', () => {
+  const rotated={...pose(),matrix:[0,1,-1,0,900,-100]}
+  assert.ok(behind({cardPose:rotated,lipPose:rotated}).ok)
+  const slide={...pose(),matrix:[0,1,-1,0,900,7]}
+  assert.ok(behind({cardPose:slide,lipPose:rotated}).issues.some(i=>i.code==='lip-slip'))
 })
