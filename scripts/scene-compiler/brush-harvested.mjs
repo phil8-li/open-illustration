@@ -9,7 +9,7 @@ const profiles = Object.entries(library).flatMap(([source,{strokes}]) => strokes
 })))
 
 const clamps = {
-  'micro-spot': [0.80, 1.20],
+  'micro-spot': [0.72, 1.28],
   compact: [0.72, 1.28],
   canvas: [0.68, 1.32],
 }

@@ -5,7 +5,7 @@ export function interpolate(values,t) {
   return values[i] + ((values[i+1] ?? values[i])-values[i])*u*u*(3-2*u)
 }
 
-const gain = { 'micro-spot': 0.56, compact: 0.78, canvas: 0.88 }
+const gain = { 'micro-spot': 0.80, compact: 0.78, canvas: 0.88 }
 
 export function synthetic(random, { family = 'compact' } = {}) {
   const scale = gain[family] ?? gain.compact
