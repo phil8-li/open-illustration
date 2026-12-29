@@ -1422,9 +1422,9 @@
       "src": "artwork/search-v1.svg",
       "format": "compact",
       "rung": 1,
-      "rungWhy": "Sweeping the light and lifting one page clear of the pile tells discovery in one beat.",
-      "means": "A hand pivots a flashlight away, sweeps the light briskly back onto a pile of notes, and the found page lifts clear into the light as the pile shifts beneath it.",
-      "says": "The light scans away, snaps back onto the pile, and one page rises into the spotlight.",
+      "rungWhy": "Sweeping the light and tracking one rising page tells discovery in one linked beat.",
+      "means": "A hand sweeps a flashlight away, snaps the light back onto a pile of notes, and tracks the found page as it rises out of the pile into the light.",
+      "says": "The light scans away, finds the pile, and follows one page as it rises.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1440,16 +1440,16 @@
           "label": "The wrist pivots the flashlight up and away"
         },
         {
-          "at": 1480,
-          "label": "The beam snaps back onto the pile"
+          "at": 1420,
+          "label": "The beam sweeps back onto the pile"
         },
         {
-          "at": 2280,
-          "label": "The found page lifts clear into the light as the lower sheet shifts"
+          "at": 2140,
+          "label": "The found page rises from the pile as the beam tracks it"
         },
         {
-          "at": 3560,
-          "label": "The page settles back onto the pile"
+          "at": 3620,
+          "label": "Both settle quietly back to rest"
         }
       ]
     },
@@ -1463,7 +1463,7 @@
       "format": "compact",
       "rung": 1,
       "rungWhy": "A document page with a jigsaw cutout missing tells 404 without a signpost or caption.",
-      "means": "A hand lifts and tilts a bowed document page to reveal an empty jigsaw-puzzle cutout in its corner as three accent marks pop in the gap, pauses, and settles.",
+      "means": "A hand dips slightly, then lifts and tilts a bowed document page decisively to show an empty jigsaw cutout as three accent marks flare in the gap, pauses, and settles.",
       "says": "The hand tilts the broken page up to show the missing corner piece, pauses, and settles.",
       "trigger": "hover+click",
       "holds": false,
@@ -1476,20 +1476,20 @@
           "label": "The hand holds a document page missing a puzzle piece"
         },
         {
-          "at": 200,
-          "label": "The hand dips slightly before lifting"
+          "at": 180,
+          "label": "The hand dips cleanly before lifting"
         },
         {
-          "at": 660,
-          "label": "It lifts and tilts the page to reveal the empty cutout as ticks pop"
+          "at": 600,
+          "label": "It lifts and tilts the page to inspect the empty cutout as ticks flare"
         },
         {
-          "at": 1620,
+          "at": 1500,
           "label": "It pauses to show the missing piece"
         },
         {
-          "at": 2380,
-          "label": "It settles quietly back to rest"
+          "at": 2420,
+          "label": "It lowers smoothly and rests"
         }
       ]
     },
@@ -1546,9 +1546,9 @@
       "src": "artwork/add-link-micro-v1.svg",
       "format": "micro-spot",
       "rung": 1,
-      "rungWhy": "Chunky links weaving over and under each other carry the tug and snap cleanly.",
-      "means": "Two linked sheets tug their chain links briskly taut, snap snugly closer together as accent ticks pop above the link, and settle back.",
-      "says": "The sheets pull the links taut, snap closer, and settle.",
+      "rungWhy": "Links that stay interlocked through a single clean cinch tell connection unmistakably.",
+      "means": "Two linked sheets gather slightly against their interlocked chain, swing snugly closer together as accent ticks pop above the link, pause, and settle calmly.",
+      "says": "The interlocked links pull tight, swing both sheets closer, and settle.",
       "trigger": "hover+click",
       "holds": false,
       "loop": true,
@@ -1560,16 +1560,16 @@
           "label": "Two sheets hang on two weaving links"
         },
         {
-          "at": 150,
-          "label": "The sheets tug outward until the links pull taut"
+          "at": 160,
+          "label": "The sheets gather slightly against the links"
         },
         {
-          "at": 960,
-          "label": "The tight links draw the sheets snugly together"
+          "at": 540,
+          "label": "The tight links swing both sheets snugly closer as ticks pop"
         },
         {
-          "at": 1920,
-          "label": "The sheets relax back to rest"
+          "at": 1780,
+          "label": "The sheets settle calmly back to rest"
         }
       ]
     },

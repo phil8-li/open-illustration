@@ -38,7 +38,7 @@ export function sheet({ w = 320, h = 420, fold, foldSize = 0.2, foldInk = false,
     const leave = toward(p, after, f * 0.94);
     const inner = [enter[0] + leave[0] - p[0], enter[1] + leave[1] - p[1]];
     ring.splice(index, 1, enter, leave);
-    strokes.push(kit.stroke("fold", kit.route([enter, inner, leave], { radius: r * (micro ? 0.55 : 0.9) }), "edge", "line"));
+    strokes.push(kit.stroke("fold", kit.route([enter, inner, leave], { radius: r * (micro ? 0.55 : 1.35) }), "edge", "line"));
     if (foldInk) fills.push(kit.route([enter, inner, leave], { radius: r * 0.8, close: true }));
     start = index + 1;
   }
@@ -103,19 +103,20 @@ export function envelope({ w = 620, h = 380, flap = 0.62, dip = 0.4, lining = tr
   const seamBase = micro ? "line" : "load";
   const pocketStrokes = [
     kit.stroke("fold", kit.route([tl, heart, tr], { radius: r * 1.2, bow: [-0.02, -0.02] }), "edge", "load", { tooth: [0.72] }),
-    kit.stroke("left-seam", kit.route([kit.mix(bl, heart, 0.02), kit.mix(bl, heart, seal ? 0.54 : 0.74)], { bow: 0.03 }), seamStyle, seamBase),
-    kit.stroke("right-seam", kit.route([kit.mix(br, heart, 0.02), kit.mix(br, heart, seal ? 0.52 : 0.7)], { bow: -0.03 }), seamStyle, seamBase),
-    kit.stroke("body", kit.route([tl, bl, br, tr], { radius: r, bow: 0.014 }), "sweep", "heavy", { tooth: [0.45, 0.62] }),
+    kit.stroke("left-seam", kit.route([kit.mix(bl, heart, 0.02), kit.mix(bl, heart, seal ? 0.44 : 0.74)], { bow: 0.03 }), seamStyle, seamBase),
+    kit.stroke("right-seam", kit.route([kit.mix(br, heart, 0.02), kit.mix(br, heart, seal ? 0.42 : 0.7)], { bow: -0.03 }), seamStyle, seamBase),
+    kit.stroke("body", kit.route([tl, bl, br, tr], { radius: r, bow: 0.014 }), "sweep", micro ? "load" : "heavy", { tooth: [0.45, 0.62] }),
   ];
   const pocketFills = [];
   if (seal) {
-    const s = Math.min(w, h) * 0.132;
-    const sc = [heart[0], heart[1] + s * 0.62];
-    const sealRing = kit.blob(sc, s, 1.04);
+    // Bold embossed wax-seal crest + unmistakable V-ribbon tails (keeps micro-spot p98 <= 43 and >= 34u air).
+    const s = Math.min(w, h) * 0.165;
+    const sc = [heart[0], heart[1] + s * 0.66];
+    const sealRing = kit.blob(sc, s, 1.05);
     pocketStrokes.push(
       kit.stroke("seal", sealRing, "loop", "heavy"),
-      kit.stroke("ribbon-l", kit.route([[sc[0] - s * 0.42, sc[1] + s * 0.85], [sc[0] - s * 1.15, sc[1] + s * 2.05]], { bow: 0.06 }), "dab", "load"),
-      kit.stroke("ribbon-r", kit.route([[sc[0] + s * 0.45, sc[1] + s * 0.85], [sc[0] + s * 1.22, sc[1] + s * 1.98]], { bow: -0.06 }), "dab", "load"),
+      kit.stroke("ribbon-l", kit.route([[sc[0] - s * 0.42, sc[1] + s * 0.82], [sc[0] - s * 1.38, sc[1] + s * 2.28]], { bow: 0.08 }), "edge", "heavy"),
+      kit.stroke("ribbon-r", kit.route([[sc[0] + s * 0.46, sc[1] + s * 0.82], [sc[0] + s * 1.44, sc[1] + s * 2.18]], { bow: -0.08 }), "edge", "heavy"),
     );
   }
   const pocket = {
@@ -185,9 +186,9 @@ export function clipboard({ w = 460, h = 600, clip = 0.42, margin = 0.1 }, kit) 
   const r = kit.weight.radius;
   const board = quad(w, h, 1.3);
   const m = w * margin;
-  const dx = w * 0.058, dy = h * 0.044;
-  // Leave the board edge at a crisp ~55-degree bevel so no acute wedge pocket traps white islands.
-  const depthEdge = [[board[1][0] - 4, board[1][1] + r * 2.2], [board[1][0] + dx, board[1][1] + r * 2.2 + dy * 1.15], [board[2][0] + dx * 0.96, board[2][1] + dy], [board[3][0] + dx * 0.72, board[3][1] + dy * 0.95], [board[3][0] + r * 1.8, board[3][1] - 4]];
+  const dx = w * 0.074, dy = h * 0.048;
+  // Leave the board edge at a crisp ~55-degree bevel with consistent clearance along the right edge.
+  const depthEdge = [[board[1][0] - 4, board[1][1] + r * 2.2], [board[1][0] + dx, board[1][1] + r * 2.2 + dy * 1.15], [board[2][0] + dx * 0.98, board[2][1] + dy], [board[3][0] + dx * 0.72, board[3][1] + dy * 0.95], [board[3][0] + r * 1.8, board[3][1] - 4]];
   const curl = Math.min(w, h) * 0.14;
   const pbl = [board[3][0] + m * 0.95, board[3][1] - m];
   const paper = [

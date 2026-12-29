@@ -1,7 +1,7 @@
 /** Every box on the clipboard is ticked, and the pencil rests. */
-export const ranges = { tilt: [-11, -5], boardW: [550, 610], pencilTilt: [-48, -38], pencilDx: [-18, 18] };
+export const ranges = { tilt: [-11, -5], boardW: [550, 610], pencilTilt: [-35, -26], pencilDx: [-12, 12] };
 
-export default ({ seed = 1207, tilt = -8, boardW = 580, pencilTilt = -44, pencilDx = 0 } = {}) => {
+export default ({ seed = 1207, tilt = -8, boardW = 580, pencilTilt = -31, pencilDx = 0 } = {}) => {
   const rows = [0, 1, 2].flatMap((i) => {
     const [x, y] = [500 + i * 21, 415 + i * 148];
     return [
@@ -15,7 +15,7 @@ export default ({ seed = 1207, tilt = -8, boardW = 580, pencilTilt = -44, pencil
     parts: {
       board: { use: "clipboard", at: [620, 560], size: [boardW, 710], tilt, depth: 1, clip: 0.36 },
       ...Object.fromEntries(rows),
-      pencil: { use: "pencil", at: [834 + pencilDx, 800], size: [470, 92], tilt: pencilTilt, pivot: "middle", depth: 40 },
+      pencil: { use: "pencil", at: [824 + pencilDx, 782], size: [470, 92], tilt: pencilTilt, pivot: "middle", depth: 40 },
       marks: { use: "tickCluster", at: [930, 260], size: [74, 0], tilt: 42, depth: 45, count: 3, reach: 66, spread: 34 },
     },
     contacts: [{ follow: "pencil.end", path: "tick3.end", from: 1100, to: 1650 }, { follow: "pencil.tip", path: "tick3.end", from: 2450, to: 3150 }],
@@ -25,7 +25,7 @@ export default ({ seed = 1207, tilt = -8, boardW = 580, pencilTilt = -44, pencil
       pencil: {
         x: [[0, 0], [180, 0], [2050, -70], [3540, -140, "inOut"], [4550, 0, "out"], [5200, 0]],
         y: [[0, 0], [180, 0], [2050, -120], [3540, -70, "inOut"], [4550, 0, "out"], [5200, 0]],
-        rotate: [[0, 0], [180, 0], [950, -155, "inOut"], [1650, -162, "soft"], [2350, -10, "inOut"], [3150, -5, "soft"], [3540, -4], [4550, 0, "out"], [5200, 0]],
+        rotate: [[0, 0], [180, 0], [950, -168, "inOut"], [1650, -175, "soft"], [2350, -18, "inOut"], [3150, -14, "soft"], [3540, -10], [4550, 0, "out"], [5200, 0]],
       },
       marks: { x: [[0, 0], [3050, 0], [3420, 24, "out"], [3860, 24], [4550, 0], [5200, 0]], y: [[0, 0], [3050, 0], [3420, -22, "out"], [3860, -22], [4550, 0], [5200, 0]], rotate: [[0, 0], [3050, 0], [3420, 10, "out"], [3860, 10], [4550, 0], [5200, 0]] },
     },

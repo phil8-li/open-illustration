@@ -415,7 +415,7 @@
     },
     "search": {
       "version": 1,
-      "sha256": "a2daed72f27cd407792fce9f4adc9c756839d396ef5fe384ed1ebe44873404e4",
+      "sha256": "52186a0bb7aa158672aeb4f3395826aeaf7a06eb10436d9de22c57468d33a439",
       "source": "Compiled from scenes/search.mjs, format 1, seed 1207",
       "referenceNames": [
         "sign-in",
@@ -423,13 +423,13 @@
         "chats"
       ],
       "rasterSource": "artwork/search-v1.png",
-      "rasterSha256": "8b46a05f3450b6ce3e2b36f90a29d537abbfbf65a0057aac44c79605d46b333d",
+      "rasterSha256": "62aae2b99077e240f7a6487288a9058c235d0b778982b3fcb2d1e94b155d932c",
       "review": "Pending review",
       "svg": "artwork/search-v1.svg"
     },
     "missing-page": {
       "version": 1,
-      "sha256": "49aaf9464dd18e9132e123cf272d641dee4e2a4ec97f9ddc8ca18b83d4961071",
+      "sha256": "9d2ae6b44cd940954e8e10aeedd5164131775657da6ce99656ae8dc354621765",
       "source": "Compiled from scenes/missing-page.mjs, format 1, seed 1207",
       "referenceNames": [
         "artifacts",
@@ -437,13 +437,13 @@
         "share"
       ],
       "rasterSource": "artwork/missing-page-v1.png",
-      "rasterSha256": "3f78315066dbe8764f41414b1f4f5618126c34cd48ae86a5f0a0a11f14714025",
+      "rasterSha256": "948e82adfed9f0d101902bdcf07b6bb43d509d44d1257e02bf99bf0ea3b0ed96",
       "review": "Pending review",
       "svg": "artwork/missing-page-v1.svg"
     },
     "all-done": {
       "version": 1,
-      "sha256": "ccba4f0c6f4f304bb615b3517f67ca82577067c2f8961457564c3f3a3e2941cd",
+      "sha256": "3ce4fc808753de7f3f1ebc5b0825f441f31124abf8ff3819c111f8a66ba5d575",
       "source": "Compiled from scenes/all-done.mjs, format 1, seed 1207",
       "referenceNames": [
         "notifications",
@@ -451,13 +451,13 @@
         "artifacts"
       ],
       "rasterSource": "artwork/all-done-v1.png",
-      "rasterSha256": "274e34df15a46616ab4aa9f4e160f404af6a9d6e5441e759c4dc9f8f387a7027",
+      "rasterSha256": "c41b9e94d36fa2816816c58a3af12d0e36e24003f87526602916ce6b9fdc416e",
       "review": "Pending review",
       "svg": "artwork/all-done-v1.svg"
     },
     "add-link-micro": {
       "version": 1,
-      "sha256": "3042d5be5d470e85d1f70d53f8e68068bc4bf273cfc68098c98104e29a4a8c85",
+      "sha256": "de04f6e115a21e1f99171ec0ef332eed70b384f2dc982eba874a955049defdd2",
       "source": "Compiled from scenes/add-link-micro.mjs, format 1, seed 1207",
       "referenceNames": [
         "add-note-micro",
@@ -465,13 +465,13 @@
         "chats"
       ],
       "rasterSource": "artwork/add-link-micro-v1.png",
-      "rasterSha256": "1c8ec1cd5aef48cae0ef0cc172edf42352431f2443d40e9c59878f1d1d3dee04",
+      "rasterSha256": "98c8ebcb49aa4f9a7561f16fdd8b0840dd4ebb195f6f1b2ded27e82053031363",
       "review": "Pending review",
       "svg": "artwork/add-link-micro-v1.svg"
     },
     "invite-micro": {
       "version": 1,
-      "sha256": "7f498cf246ffd167cb2de12413ed8b12878c6ca413306288a301f251d59ab4fe",
+      "sha256": "6225ce5ccbbfdba8e043734702bd545876183e37dae8c423e483cd4fc0daf641",
       "source": "Compiled from scenes/invite-micro.mjs, format 1, seed 1207",
       "referenceNames": [
         "add-note-micro",
@@ -479,7 +479,7 @@
         "notifications"
       ],
       "rasterSource": "artwork/invite-micro-v1.png",
-      "rasterSha256": "d14f61e21012bee62d922ffd87dd9ff0beac41358c38a65c00a96c22c9ec6fcc",
+      "rasterSha256": "32f9b6dab764952551e84335cb4fadac572fdd8c7b3fb93042729e2054d24b05",
       "review": "Pending review",
       "svg": "artwork/invite-micro-v1.svg"
     }

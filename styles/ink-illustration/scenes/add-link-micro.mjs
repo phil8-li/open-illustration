@@ -1,7 +1,7 @@
 /** Two sheets are joined by two links that go over and under each other. */
-export const ranges = { leftTilt: [-11, -5], rightTilt: [5, 11], sheetH: [530, 585], pull: [40, 50] };
+export const ranges = { leftTilt: [-11, -5], rightTilt: [5, 11], sheetH: [530, 585], cinch: [18, 28] };
 
-export default ({ seed = 1207, leftTilt = -8, rightTilt = 8, sheetH = 556, pull = 46 } = {}) => ({
+export default ({ seed = 1207, leftTilt = -8, rightTilt = 8, sheetH = 556, cinch = 22 } = {}) => ({
   version: 1, name: "add-link-micro", family: "micro-spot", seed, duration: 3300,
   parts: {
     left: { use: "sheet", at: [370, 608], size: [364, sheetH], tilt: leftTilt, depth: 1, heavy: "heavy", lines: 2 },
@@ -13,23 +13,25 @@ export default ({ seed = 1207, leftTilt = -8, rightTilt = 8, sheetH = 556, pull 
   overlaps: [["left", "ringA"], ["right", "ringB"], ["ringA", "ringB"]],
   motion: {
     left: {
-      x: [[0, 0], [150, 0], [660, -pull, "inOut"], [960, -pull], [1560, 14, "out"], [1920, 14], [2850, 0, "inOut"], [3300, 0]],
-      rotate: [[0, 0], [150, 0], [660, -5.2, "inOut"], [960, -5.2], [1600, 3.8, "out"], [1920, 3.8], [2850, 0, "inOut"], [3300, 0]],
+      x: [[0, 0], [160, 0], [540, -12], [1180, cinch, "out"], [1780, cinch], [2580, 0], [3300, 0]],
+      y: [[0, 0], [540, 0], [1180, -8, "out"], [1780, -8], [2580, 0], [3300, 0]],
+      rotate: [[0, 0], [160, 0], [540, -2.2], [1220, 5.8, "out"], [1780, 5.8], [2580, 0], [3300, 0]],
     },
     right: {
-      x: [[0, 0], [150, 0], [660, pull - 2, "inOut"], [960, pull - 2], [1520, -16, "out"], [1920, -16], [2850, 0, "inOut"], [3300, 0]],
-      rotate: [[0, 0], [150, 0], [660, 5.2, "inOut"], [960, 5.2], [1560, -4.2, "out"], [1920, -4.2], [2850, 0, "inOut"], [3300, 0]],
+      x: [[0, 0], [160, 0], [540, 12], [1160, -(cinch + 2), "out"], [1780, -(cinch + 2)], [2580, 0], [3300, 0]],
+      y: [[0, 0], [540, 0], [1160, -8, "out"], [1780, -8], [2580, 0], [3300, 0]],
+      rotate: [[0, 0], [160, 0], [540, 2.2], [1200, -6.2, "out"], [1780, -6.2], [2580, 0], [3300, 0]],
     },
     marks: {
-      y: [[0, 0], [960, 0], [1540, -32, "out"], [1920, -32], [2780, 0, "inOut"], [3300, 0]],
-      rotate: [[0, 0], [960, 0], [1540, 10, "out"], [1920, 10], [2780, 0, "inOut"], [3300, 0]],
+      y: [[0, 0], [580, 0], [1200, -28, "out"], [1780, -28], [2560, 0], [3300, 0]],
+      rotate: [[0, 0], [580, 0], [1200, 8, "out"], [1780, 8], [2560, 0], [3300, 0]],
     },
   },
   meta: {
     id: "A34", title: "Two pages, one link", description: "Two sheets are joined by two links of a chain.", references: ["add-note-micro", "first-project-micro", "chats"],
-    means: "Two linked sheets tug their chain links briskly taut, snap snugly closer together as accent ticks pop above the link, and settle back.",
-    says: "The sheets pull the links taut, snap closer, and settle.", rungWhy: "Chunky links weaving over and under each other carry the tug and snap cleanly.",
-    beats: [[0, "Two sheets hang on two weaving links"], [150, "The sheets tug outward until the links pull taut"], [960, "The tight links draw the sheets snugly together"], [1920, "The sheets relax back to rest"]],
+    means: "Two linked sheets gather slightly against their interlocked chain, swing snugly closer together as accent ticks pop above the link, pause, and settle calmly.",
+    says: "The interlocked links pull tight, swing both sheets closer, and settle.", rungWhy: "Links that stay interlocked through a single clean cinch tell connection unmistakably.",
+    beats: [[0, "Two sheets hang on two weaving links"], [160, "The sheets gather slightly against the links"], [540, "The tight links swing both sheets snugly closer as ticks pop"], [1780, "The sheets settle calmly back to rest"]],
     guide: { intent: ["connect"], emotion: "focused", contexts: ["micro", "empty"], avoid: ["error", "loading"], keywords: ["add", "link", "connect", "attach", "chain", "url", "micro"], alt: "Two sheets of paper joined by two weaving links" },
   },
 });
