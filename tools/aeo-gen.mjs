@@ -290,7 +290,10 @@ function buildNoscriptCatalog(scenes, c) {
   ].join("\n");
 }
 
-/** The picture index of the demo. The thumbnails are the smallest published variants. */
+/** Two published widths for each drawing size, for screens with one and two pixels per point. */
+const TILE_WIDTHS = { compact: [320, 448], canvas: [320, 640], "micro-spot": [128, 192] };
+
+/** The gallery. The script puts the animation over `.tile-art`, so the title is outside it. */
 function buildSceneIndex(scenes) {
   const sizes = { compact: "Compact", canvas: "Canvas", "micro-spot": "Micro-spot" };
   const buttons = Object.keys(sizes).flatMap((format) =>
@@ -298,16 +301,17 @@ function buildSceneIndex(scenes) {
       .filter((x) => x.format === format)
       .map((x) => {
         const title = escapeHtml(x.title);
-        const thumb = `./styles/ink-illustration/variants/webp/${x.name}-${format === "micro-spot" ? 128 : 320}w.webp`;
+        const files = TILE_WIDTHS[format].map((w) => [`./styles/ink-illustration/variants/webp/${x.name}-${w}w.webp`, `${w}w`]);
         return [
-          `          <button type="button" disabled aria-pressed="${x.name === "loading"}" aria-label="${title}" title="${title}" data-value="${x.name}" data-title="${title}" data-about="${escapeHtml(x.description)}" data-size="${sizes[format]}, ${(x.duration / 1000).toFixed(1)} s" data-file="${escapeHtml(path.basename(x.svgRel))}">`,
-          `<img src="${thumb}" width="320" height="240" alt="" loading="lazy" decoding="async"></button>`,
+          `          <button type="button" disabled aria-pressed="${x.name === "welcome"}" data-value="${x.name}" data-title="${title}" data-about="${escapeHtml(x.description)}" data-size="${sizes[format]}, ${(x.duration / 1000).toFixed(1)} s" data-file="${escapeHtml(path.basename(x.svgRel))}">`,
+          `<span class="tile-art"><img src="${files[0][0]}" srcset="${files.map((f) => f.join(" ")).join(", ")}" sizes="(max-width: 719px) 45vw, (max-width: 1199px) 31vw, 18vw" width="320" height="240" alt="" loading="lazy" decoding="async"></span>`,
+          `<span class="tile-title">${title}</span></button>`,
         ].join("");
       })
   );
   return [
     SCENES_START,
-    `        <div class="demo-thumbs" id="demo-index" role="group" aria-label="All scenes" data-tabs>`,
+    `        <div class="demo-thumbs" id="demo-index" role="group" aria-label="Drawings">`,
     ...buttons,
     `        </div>`,
     `        ${SCENES_END}`,

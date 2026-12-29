@@ -12,9 +12,9 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 
 ### Website
 
-- **New landing page (`index.html`, `site/`, `compare/`).** It opens with three standing prints on black, explains the library on white paper in four sections, and ends with the chosen scene in white ink on black. **Open the door** plays one turn of the `welcome` story. The demo shows all 30 scenes with Play, a black and paper switch, and Copy SVG.
-- **The page plays scenes with `animation/lazy.mjs`,** the same entry that the package exports, and loads it on the first press. The player that only the website had is gone.
-- **Removed from the page:** the theme switch, filters, story inspector, showcase loop, three-size section and skill cards. The sizes, exports and skills stay in `compare/` and `setup.md`, and `animation/lab.html` has the frame-by-frame view.
+- **New landing page (`index.html`, `site/`, `compare/`).** It opens on lamp yellow with one large drawing that moves on the first touch. All 30 scenes come directly after it, five in a row. A hover plays a scene, **Play all** plays the ones on the screen, and three swatches color the whole sheet. A click opens a scene on the full screen with time, speed, Copy SVG and Copy React. The footer shows the last chosen scene in a row of five.
+- **The page plays scenes with `animation/lazy.mjs`,** the same entry that the package exports, and loads it on the first contact with a drawing. The player that only the website had is gone.
+- **Removed from the page:** the theme switch, scroll story, story inspector, showcase loop, three-size section and skill cards. The sizes, exports and skills stay in `compare/` and `setup.md`, and `animation/lab.html` has the frame-by-frame view.
 - **Fonts:** Instrument Sans with its width axis, and Fragment Mono. `tools/subset-fonts.py` is gone with the old subsets.
 
 ### Added
