@@ -16,7 +16,7 @@ const REBUILDS_DIR = path.join(SCENES_DIR, "rebuilds");
 
 test("every scene program has no imports, <=40 lines, >=4 ranges, and passes all checks in <=2s", async () => {
   const files = (await readdir(SCENES_DIR)).filter((f) => f.endsWith(".mjs")).sort();
-  assert.ok(files.length >= 4, "expected scene programs in styles/ink-illustration/scenes/");
+  assert.deepEqual(files, ["add-link-micro.mjs", "all-done.mjs", "invite-micro.mjs", "missing-page.mjs", "search.mjs"]);
   for (const file of files) {
     const full = path.join(SCENES_DIR, file);
     const source = await readFile(full, "utf8");

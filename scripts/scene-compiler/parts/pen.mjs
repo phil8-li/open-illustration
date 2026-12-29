@@ -25,9 +25,9 @@ const GESTURE = {
   /** The dark inside of something, seen past a lip. */
   lining: [0.7, 1.7, 2, 2, 2, 1.7, 0.7],
   /** A short mark: a fat landing and a pointed lift. */
-  dab: [0.92, 1.16, 1, 0.74, 0.42],
+  dab: [0.94, 1.0, 0.92, 0.8, 0.66],
   /** A line of writing. */
-  prose: [0.78, 1.12, 1.2, 1.14, 1, 0.78, 0.5],
+  prose: [0.84, 1.1, 1.16, 1.08, 0.98, 0.86, 0.72],
 };
 
 const fixed = (n) => String(Math.round(n * 100) / 100);
