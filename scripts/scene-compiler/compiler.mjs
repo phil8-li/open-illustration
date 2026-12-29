@@ -1,6 +1,7 @@
 /** Scene program → layers in master coordinates. The program is data; every gesture is in `parts/`, the ink is the brush's. */
 import { createBrush, hashSeed } from "./brush.mjs";
 import { SceneError, choose } from "./errors.mjs";
+import { assertValidMotion } from "./exporters/motion-schema.mjs";
 import { checkFormat, contactOf, reference } from "./format.mjs";
 import { area, bounds, flatten, intersection, toPath, union, crossings, composeStill } from "./geometry.mjs";
 import { solveContacts } from "./contact-solver.mjs";
@@ -10,10 +11,10 @@ import { apply, place, transformPath } from "./transform.mjs";
 
 export const WIDTH = 1448;
 export const HEIGHT = 1086;
-/** Winning brush engine per optical family (chosen by blind brush gate). */
+/** Provisional brush defaults. Blind reviews have not yet judged either family. */
 export const DEFAULT_ENGINE = { compact: "synthetic", "micro-spot": "harvested", canvas: "synthetic" };
 const MOST_LAYERS = 14;
-const COMMON = new Set(["use", "at", "size", "tilt", "mirror", "depth", "parent", "pivot", "anchors", "silhouette", "accent", "rest"]);
+const COMMON = new Set(["use", "at", "size", "tilt", "mirror", "depth", "parent", "pivot", "anchors", "silhouette", "accent", "rest", "bend"]);
 
 const anchorOf = (scene, anchors, { part, anchor }, path) => {
   const found = anchors.get(part)[anchor];
@@ -190,7 +191,7 @@ export function compile(program, { engine, excludeScene } = {}) {
     const draw = strokes.length === 1 && (tracks.drawOn || contacts.some(({ kind, b }) => kind === "follow" && b.part === id))
       ? { d: strokes[0].d, width: Math.ceil(Math.max(...[strokes[0].width].flat()) * 1.7) } : undefined;
     if (tracks.drawOn && !draw) throw new SceneError("CONTACT_CONFLICT", `motion.${id}.drawOn`, `needs a part with one stroke, and "${id}" has ${strokes.length}`, { scene });
-    return { id, parent, pivot: pivot.map(tenth), depth, ink, silhouette, accent, rest, draw, tracks };
+    return { id, parent, pivot: pivot.map(tenth), depth, ink, silhouette, accent, rest, draw, bend: program.parts[id]?.bend, tracks };
   });
   const still = composeStill(clean);
   const [left, top, right, bottom] = bounds(flatten(still, 0.2));
@@ -201,6 +202,7 @@ export function compile(program, { engine, excludeScene } = {}) {
   if (program.duration) {
     solveContacts({ scene, layers: clean, contacts, duration: program.duration });
     result.motion = writeMotion(result);
+    if (clean.some(layer => layer.bend)) assertValidMotion(result.motion);
     result.poseAt = poser(clean);
   }
   return result;

@@ -1,5 +1,5 @@
 import { illustrationCatalog, illustrationFormatFor, illustrationNames, illustrationWidths, oneOf, roundTargetWidth, widthFits, } from "./ink-core.js";
-import { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents } from "./ink-guide-data.js";
+import { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents, pendingScenes } from "./ink-guide-data.js";
 export { illustrationContexts, illustrationEmotions, illustrationGuide, illustrationIntents };
 const refused = ["menu", "table-row", "dialog", "settings", "search-field", "search-no-results"];
 export const illustrationPlacements = Object.freeze(["page", "empty-panel", "card", "onboarding", "search-start", ...refused]);
@@ -38,9 +38,14 @@ export function findIllustrations(query = {}, options = {}) {
     const onlyWords = text.trim() !== "" && !context && !emotion && !intents.length;
     if (query.placement !== undefined && refused.includes(oneOf(query.placement, "placement", illustrationPlacements)))
         return [];
+    const parts = text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    const negative = (word) => /^(no|none|nothing|zero|0)$/.test(word);
+    const result = (word) => /^(results|matches|found|items)$/.test(word);
+    if (parts.length <= 5 && parts.some(negative) && parts.some(result) && parts.every(word => negative(word) || result(word)))
+        return [];
     const matches = [];
     for (const name of illustrationNames) {
-        if (!Object.hasOwn(illustrationGuide, name))
+        if (!Object.hasOwn(illustrationGuide, name) || pendingScenes.includes(name))
             continue;
         const guide = illustrationGuide[name];
         if (context && !guide.contexts.includes(context))

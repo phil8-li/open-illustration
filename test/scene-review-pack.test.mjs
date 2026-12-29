@@ -50,7 +50,7 @@ test('the blind folder reveals no names; every ID maps to the same image at true
   }
   assert.deepEqual(reviewTimes, [0,.12,.24,.36,.48,.60,.72,.86,.96])
   const id = key.find(x => x.name === 'new-art').id
-  const strip = join(dir,'motion',`${id}-224-light.png`)
+  const strip = join(out,'motion',`${id}-224-light.png`)
   const {data,info} = await sharp(strip).removeAlpha().raw().toBuffer({resolveWithObject:true})
   assert.deepEqual([info.width,info.height], [672,504])
   for (let i=0; i<9; i++) {
@@ -79,4 +79,42 @@ test('invalid strips and scene identifiers embedded in the art are refused befor
     await assert.rejects(reviewPack({items:[{...items[0],...extra}], out, seed:9}), re)
     assert.deepEqual(await readdir(out), [])
   }
+})
+
+test('private random seeds reproduce the order within pairs', async t => {
+  const seeds = new Set(), first = new Set()
+  for (let i=0; i<10; i++) {
+    const out = await temporary(t)
+    const pair = [items[0], {...items[2], name:'drawing-'+i}]
+    const key = await reviewPack({items:pair,out})
+    const [{seed}] = JSON.parse(await readFile(join(out,'answer-key.json')))
+    assert.ok(seed && seed !== 1)
+    seeds.add(seed)
+    assert.deepEqual(await reviewPack({items:pair, out:await temporary(t), seed}), key)
+    for (const file of await readdir(out,{recursive:true})) {
+      if (file.endsWith('.png')) assert.ok(!(await readFile(join(out,file))).includes(String(seed)))
+    }
+    first.add((await reviewPack({items:pair, out:await temporary(t), seed:i}))[0].source)
+  }
+  assert.equal(seeds.size,10)
+  assert.equal(first.size,2)
+})
+
+test('manifest packs require distinct anchors per family and report the deficit', async t => {
+  const base = await temporary(t)
+  const manifest = join(base,'input.json')
+  const out = join(base,'out')
+  for (const family of ['compact','micro-spot','canvas']) {
+    for (const [count, anchors] of [[4,['a','b']], [2,['a','a']], [3,[]], [5,['a','b','a','c','c']]]) {
+      const batch = Array.from({length:count}, (_,i) => ({name:'drawing-'+i, family, source:i%2?'new':'candidate', svg:picture(i+6)}))
+      for (const name of anchors) batch.push({name, family, source:'reviewed', svg:picture()})
+      batch.push({...items[0], family:family==='compact'?'canvas':'compact'})
+      await writeFile(manifest, JSON.stringify({items:batch}))
+      const missing = count - new Set(anchors).size
+      assert.throws(() => execFileSync(process.execPath,['scripts/scene-compiler/quality/review-pack.mjs',manifest,out], {stdio:'pipe'}), new RegExp('missing '+missing+' '+family+' anchor','i'))
+      assert.deepEqual(await readdir(base), ['input.json'])
+    }
+  }
+  await assert.rejects(reviewPack({items:[items[0],items[0],items[2]], out}), /duplicate|repeated/i)
+  assert.equal((await reviewPack({items:[items[0], {...items[0], name:'other'}], out})).length, 2)
 })

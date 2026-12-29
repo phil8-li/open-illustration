@@ -54,7 +54,7 @@ test("the guide build names every contradiction and refuses to write", async () 
   try {
     const ink = path.join(copy, "styles/ink-illustration")
     await mkdir(path.join(copy, "src"))
-    for (const part of ["scripts/build-guide.mjs", "package.json", "animation", ...["catalog.json", "variants/manifest.json", "animation"].map(p => `styles/ink-illustration/${p}`)]) {
+    for (const part of ["scripts/build-guide.mjs", "package.json", "animation", ...["catalog.json", "provenance.json", "variants/manifest.json", "animation"].map(p => `styles/ink-illustration/${p}`)]) {
       await cp(path.join(root, part), path.join(copy, part), { recursive: true })
     }
     const run = async (scene, change, ...args) => {
@@ -119,15 +119,15 @@ test("a question about meaning gets a fitting scene, or none", () => {
   assert.deepEqual(releasedOnly(findIllustrations({ context: "error", intent: "reconnect" }, { limit: 100 })), ["offline", "offline-micro"])
 })
 
-test("every scene answers to its own name and to its aliases", () => {
+test("only reviewed scenes answer to their own names and aliases", () => {
   for (const [text, name] of [...illustrationNames.map(name => [name, name]), ...Object.entries(illustrationAliases)]) {
-    assert.ok(names(findIllustrations({ text }, { limit: 100 })).includes(name), text)
+    assert.equal(names(findIllustrations({ text }, { limit: 100 })).includes(name), releasedSet.has(name), text)
   }
   assert.deepEqual(names(findIllustrations({ text: "sign in" })), ["sign-in"])
 })
 
 test("filters remove scenes, words only rank them, and equal scores keep the catalog order", () => {
-  assert.deepEqual(names(findIllustrations({}, { limit: 100 })), illustrationNames)
+  assert.deepEqual(names(findIllustrations({}, { limit: 100 })), illustrationNames.filter(name => releasedSet.has(name)))
   assert.equal(findIllustrations().length, 5)
   assert.deepEqual(releasedOnly(findIllustrations({ intent: "resume" }, { limit: 100 })), ["recents", "recents-canvas"])
   assert.deepEqual(releasedOnly(findIllustrations({ intent: ["review", "notify"] }, { limit: 100 })), ["notifications-canvas", "notifications", "legal-work"])
@@ -241,5 +241,11 @@ test("the skills and the FAQ send a contributor to the file that holds the scene
     const [named] = step.match(/src\/[\w-]+\.ts/)
     assert.ok(await holds(named), `${file} names ${named}, which holds no scene`)
     assert.match(text, /guide\.json/, `${file} does not name the guide, so the build stops for a new scene`)
+  }
+})
+
+test("includePending is an unknown query field for every value", () => {
+  for (const includePending of [true, false, undefined, null, 0, 1, "", "yes", "false", [], {}]) {
+    assert.throws(() => findIllustrations({ includePending }), /query field.*includePending/)
   }
 })

@@ -46,10 +46,10 @@ jobs:
           OUT_A="$(mktemp -d)"
           OUT_B="$(mktemp -d)"
           trap 'rm -rf "$OUT_A" "$OUT_B"' EXIT
-          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n npm run scenes:build -- --out "$OUT_A"
-          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n npm run scenes:build -- --out "$OUT_B"
+          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n --setgid "$(id -g)" --setuid "$(id -u)" npm run scenes:build -- --out "$OUT_A"
+          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n --setgid "$(id -g)" --setuid "$(id -u)" npm run scenes:build -- --out "$OUT_B"
           diff -r "$OUT_A" "$OUT_B"
-          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n npm run scenes:build -- --check
+          sudo -E env "PATH=$NODE_BIN:$PATH" unshare -n --setgid "$(id -g)" --setuid "$(id -u)" npm run scenes:build -- --check
 
   assets:
     strategy:

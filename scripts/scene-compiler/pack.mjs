@@ -8,6 +8,7 @@ import { reviewPack } from "./quality/review-pack.mjs";
 
 const GOLD = {
   "micro-spot": ["add-note-micro", "first-project-micro"],
+  canvas: ["welcome-canvas", "chats-canvas", "notifications-canvas", "recents-canvas", "automations-canvas"],
   compact: ["artifacts", "welcome", "sign-in", "notifications", "chats"],
 };
 
@@ -16,13 +17,16 @@ export async function packScenes({ root, names, out, seed }) {
   const catalog = JSON.parse(await readFile(path.join(style, "catalog.json"), "utf8"));
   const items = [];
   for (const name of names) {
-    const scene = compile((await import(pathToFileURL(path.join(style, "scenes", `${name}.mjs`)).href)).default());
+    const program = (await import(pathToFileURL(path.join(style, "scenes", `${name}.mjs`)).href)).default();
+    const scene = compile(program);
     const frames = strip(scene);
     items.push({ name, source: "new", family: scene.family, svg: frames[0], frames });
   }
-  for (const family of new Set(items.map((item) => item.family))) {
-    for (const name of GOLD[family] ?? []) items.push({ name, source: "reviewed", family, svg: await readFile(path.join(style, catalog[name].src), "utf8") });
+  for (const [family, group] of Map.groupBy(items, item => item.family)) {
+    for (const name of GOLD[family].slice(0, group.length)) {
+      items.push({ name, source: "reviewed", family, svg: await readFile(path.join(style, catalog[name].src), "utf8") });
+    }
   }
   await reviewPack({ items, out, seed });
-  console.log(`Wrote ${items.length} drawings to ${out}. Give reviewers the folder blind/ and keep answer-key.json`);
+  console.log(`Wrote ${items.length} drawings to ${out}. Send blind/ only to still reviewers and motion/ separately to motion reviewers. Keep answer-key.json private.`);
 }

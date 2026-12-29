@@ -7,10 +7,10 @@ export function frameSvg(scene, ms) {
   const poses = scene.poseAt(ms);
   let [body, masks] = ["", ""];
   for (const [i, layer] of scene.layers.entries()) {
-    const { matrix, opacity, draw, d = layer.ink } = poses.get(layer.id);
+    const { matrix, opacity, draw, d = layer.ink, silhouette = layer.silhouette } = poses.get(layer.id);
     const move = `transform="matrix(${matrix.join(" ")})"`;
-    if (layer.silhouette && body) {
-      masks += `<mask id="m${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${HEIGHT}"><rect width="${WIDTH}" height="${HEIGHT}" fill="#fff"/><path fill-rule="evenodd" d="${layer.silhouette}" ${move} opacity="${opacity}"/></mask>`;
+    if (silhouette && body) {
+      masks += `<mask id="m${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${WIDTH}" height="${HEIGHT}"><rect width="${WIDTH}" height="${HEIGHT}" fill="#fff"/><path fill-rule="evenodd" d="${silhouette}" ${move} opacity="${opacity}"/></mask>`;
       body = `<g mask="url(#m${i})">${body}</g>`;
     }
     if (draw && opacity) body += `<path fill-rule="evenodd" d="${d}" ${move} opacity="${opacity}"/>`;

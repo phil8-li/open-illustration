@@ -102,7 +102,7 @@ function interpolateD(dA, dB, alpha) {
   });
 }
 
-function bendPath(rest, targets, value) {
+export function bendPath(rest, targets, value) {
   if (!rest || !targets?.length || value <= 0) return rest;
   const shapes = [rest, ...targets];
   const idx = Math.min(shapes.length - 1, Math.floor(value));

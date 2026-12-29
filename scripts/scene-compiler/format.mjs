@@ -16,7 +16,7 @@ export const EASES = {
 };
 
 const SCENE = ["version", "name", "family", "seed", "duration", "parts", "contacts", "overlaps", "motion", "meta"];
-const PLACE = ["use", "at", "size", "tilt", "mirror", "depth", "parent", "pivot", "anchors", "silhouette", "accent", "rest"];
+const PLACE = ["use", "at", "size", "tilt", "mirror", "depth", "parent", "pivot", "anchors", "silhouette", "accent", "rest", "bend"];
 const CUSTOM = ["strokes", "fills"];
 /** Contact → the field with the moving part, the field with what it meets, and the other fields. */
 export const CONTACTS = { hold: ["on", "turn"], follow: ["path"], hinge: ["on"], plant: [], behind: ["lip"] };
@@ -36,7 +36,7 @@ export function contactOf(line) {
   return kind ? { kind, a: line[kind], b: line[CONTACTS[kind][0]] } : null;
 }
 
-function checkKeys(add, path, keys, track, duration) {
+function checkKeys(add, path, keys, track, duration, bends) {
   if (!Array.isArray(keys) || keys.length < 2) return add("BAD_KEYFRAMES", path, "needs at least two keys");
   for (const [i, [ms, value, ease]] of keys.entries()) {
     if (!Number.isFinite(ms) || !Number.isFinite(value)) return add("NOT_FINITE", `${path}[${i}]`, `is ${JSON.stringify(keys[i])}`);
@@ -47,7 +47,7 @@ function checkKeys(add, path, keys, track, duration) {
   if (keys[0][1] !== keys.at(-1)[1]) return add("BAD_KEYFRAMES", path, `starts at ${keys[0][1]} and ends at ${keys.at(-1)[1]}, so the loop has a jump`);
   for (const [i, [, value]] of keys.entries()) {
     if ((track === "opacity" || track === "drawOn") && (value < 0 || value > 1)) add("BAD_KEYFRAMES", `${path}[${i}]`, `is ${value}, outside 0 to 1`);
-    if (track === "bend" && (!Number.isInteger(value) || value < 0 || (i && Math.abs(value - keys[i - 1][1]) > 1))) add("BAD_KEYFRAMES", `${path}[${i}]`, `must be a whole step in 0..N, got ${value}`);
+    if (track === "bend" && (!Number.isInteger(value) || value < 0 || value > bends || (i && Math.abs(value - keys[i - 1][1]) > 1))) add("BAD_KEYFRAMES", `${path}[${i}]`, `must be a whole step in 0..${bends}, got ${value}`);
   }
   const rest = track === "drawOn" ? 1 : 0;
   if (track !== "opacity" && keys[0][1] !== rest) add("BAD_KEYFRAMES", path, `is ${keys[0][1]} at rest and must be ${rest}`);
@@ -69,7 +69,7 @@ export function checkFormat(program) {
   if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(program.name ?? "")) add("UNKNOWN_FIELD", "name", `is ${JSON.stringify(program.name)}`, "Use lowercase words with dashes");
   if (!FAMILIES.includes(program.family)) add("UNKNOWN_FAMILY", "family", `is ${JSON.stringify(program.family)}`, choose(FAMILIES));
   if (!Number.isInteger(program.seed)) add("NOT_FINITE", "seed", `is ${JSON.stringify(program.seed)} and not a whole number`);
-  const [shortest, longest] = DURATION[program.family] ?? [1, Infinity];
+  const [shortest, longest] = FAMILIES.includes(program.family) ? DURATION[program.family] : [1, Infinity];
   if (program.duration !== undefined && !(program.duration >= shortest && program.duration <= longest)) add("DURATION_OUT_OF_RANGE", "duration", `is ${program.duration} ms`, `Use ${shortest} to ${longest} for ${program.family}`);
 
   const parts = program.parts ?? {};
@@ -80,6 +80,10 @@ export function checkFormat(program) {
     if (p.use !== "custom" && !has(PARTS, p.use)) { add("UNKNOWN_PART", `${path}.use`, `is ${JSON.stringify(p.use)}`, choose([...Object.keys(PARTS), "custom"])); continue; }
     unknown(p, [...PLACE, ...(p.use === "custom" ? CUSTOM : PARTS[p.use].options)], path);
     for (const key of ["at", "size"]) if (p[key] !== undefined && !point(p[key])) add("NOT_FINITE", `${path}.${key}`, `is ${JSON.stringify(p[key])} and not two numbers`);
+    if (p.bend !== undefined && (!Array.isArray(p.bend) || !p.bend.length ||
+        p.bend.some(shape => typeof shape?.ink !== "string" || (shape.hide != null && typeof shape.hide !== "string")))) {
+      add("BAD_KEYFRAMES", `${path}.bend`, "needs an array of ink paths with optional hide paths");
+    }
     if (p.tilt !== undefined && !Number.isFinite(p.tilt)) add("NOT_FINITE", `${path}.tilt`, `is ${JSON.stringify(p.tilt)}`);
     for (const key of ["depth", "front"]) {
       if (key === "front" && p.front === undefined) continue;
@@ -127,7 +131,7 @@ export function checkFormat(program) {
   for (const [id, tracks] of Object.entries(program.motion ?? {})) {
     if (!has(parts, id)) { add("UNKNOWN_PART", `motion.${id}`, "moves a part that does not exist", choose(Object.keys(parts))); continue; }
     unknown(tracks, TRACKS, `motion.${id}`);
-    for (const [track, keys] of Object.entries(tracks)) if (TRACKS.includes(track)) checkKeys(add, `motion.${id}.${track}`, keys, track, program.duration);
+    for (const [track, keys] of Object.entries(tracks)) if (TRACKS.includes(track)) checkKeys(add, `motion.${id}.${track}`, keys, track, program.duration, parts[id].bend?.length ?? 0);
   }
   throwAll(errors, program.name);
   return program;

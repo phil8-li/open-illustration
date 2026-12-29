@@ -221,9 +221,9 @@ Compiled scenes share one layered format, validated against `animation/motion.sc
 
 | Target | Producer / entry | Budget (gzipped) | Notes |
 | --- | --- | --- | --- |
-| Browser (`motion.json` v1) | `animation/engine/motion-player.mjs` (`playMotion`, `poseAt`) | `<= 4,000 B` player + story | Imported only by compiled story modules (`rig: {}`); adds 0 bytes to `./animation/lazy` and existing scenes. Uses nested `userSpaceOnUse` luminance `<mask>` elements prefixed with `stage.uid` and zero WAAPI |
-| Offline / zero-network SVG | `scripts/scene-compiler/exporters/offline-svg.mjs` (`offlineSvg`, `offlineModule`) | `<= 35,000 B` animated SVG | Single self-contained SVG with synchronized SMIL animation and `@media (prefers-reduced-motion: reduce)` showing the exact still. `offlineModule` emits a zero-import ES module (`.mjs` + `.d.mts`) exporting `name`, `width`, `height`, `stillSvg`, `animatedSvg`, and `renderOfflineHtml({ idPrefix, ... })` with the same family and `targetWidth` bounds as `./html` |
-| Lottie JSON | `scripts/scene-compiler/exporters/lottie.mjs` (`compileLottie`, `recolorLottie`) | `<= 20,000 B` JSON | Fixed ink fill (`tone: "ink"` `#262c28` or `"light-ink"` `#f4ecde`, or custom `color`). Call `recolorLottie(lottie, hex)` to produce a deep copy with every `ink` fill recolored without altering matte layers |
+| Browser (`motion.json` v1) | `animation/engine/motion-player.mjs` (`playMotion`, `poseAt`) | `<= 4,000 B` player only, plus the separate story payload | Imported only by compiled story modules (`rig: {}`); adds 0 bytes to `./animation/lazy` and existing scenes. Uses nested `userSpaceOnUse` luminance `<mask>` elements prefixed with `stage.uid` and zero WAAPI |
+| Offline / zero-network SVG | `styles/ink-illustration/offline/search.mjs` (one module per compiled scene) | `<= 35,000 B` animated SVG | Synchronized SMIL animation with a reduced-motion still. Each module exports `name`, `width`, `height`, `stillSvg`, `animatedSvg`, and `renderOfflineHtml({ idPrefix, ... })` with the same family and `targetWidth` bounds as `./html` |
+| Lottie JSON | `styles/ink-illustration/lottie/search.json` (one file per compiled scene) | `<= 20,000 B` JSON | Fixed ink fill. The exporter and recoloring helper are repository tools only. |
 | Swift (iOS / macOS) | [SWIFT.md](SWIFT.md) | — | Written specification only; the package is not built and nobody has run Swift code yet |
 
 ### Lottie required features and tested renderers

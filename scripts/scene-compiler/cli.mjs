@@ -5,7 +5,7 @@
  *   cli.mjs dev <name>                              live preview
  */
 import { execFile } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, promisify } from "node:util";
@@ -56,19 +56,25 @@ async function write(file, bytes) {
   await writeFile(file, bytes);
 }
 
+/** One drawing, including geometry, style, motion and export budget checks. */
+export async function measureScene(program) {
+  const started = performance.now();
+  const scene = compile(program);
+  const issues = inspect(scene);
+  if (issues.length) throw new Error(`${program.name} does not pass:\n${issues.map(({ code, text }) => `  ${code}: ${text}`).join("\n")}`);
+  const files = await exportScene(scene, program.meta);
+  return { scene, files, elapsed: performance.now() - started };
+}
+
 /** Build into `root`. The path of everything that a build writes comes back. */
 async function build(root, names) {
   const scenes = [];
   for (const name of names) {
-    const started = performance.now();
     const program = (await loadProgram(path.join(root, STYLE, "scenes", `${name}.mjs`))).default();
     if (program.name !== name) throw new SceneError("UNKNOWN_FIELD", "name", `is "${program.name}" in the file ${name}.mjs`, { scene: name });
-    const scene = compile(program);
-    const issues = inspect(scene);
-    if (issues.length) throw new Error(`${name} does not pass:\n${issues.map(({ code, text }) => `  ${code}: ${text}`).join("\n")}`);
-    const files = await exportScene(scene, program.meta);
+    const { scene, files, elapsed } = await measureScene(program);
     scenes.push({ scene, program, files });
-    console.log(`${name}: ${Math.round(performance.now() - started)} ms`);
+    console.log(`${name}: ${Math.round(elapsed)} ms`);
   }
   const written = [];
   for (const [file, bytes] of await registerScenes(root, scenes)) { await write(path.join(root, file), bytes); written.push(file); }
@@ -80,19 +86,84 @@ async function build(root, names) {
   return [...written, ...names.map((name) => `${STYLE}/animation/topology/${name}.json`), `${STYLE}/animation/index.mjs`, "animation/index.mjs", "animation/manifest.json", "src/ink-guide-data.ts"];
 }
 
-/** The same build in a copy, so that the working tree stays as it is. */
-async function buildApart(names) {
+/** Keep originals on the same volume until every replacement succeeds. */
+export async function publishFiles(root, copy, files, originals) {
+  async function readTarget(file) {
+    return readFile(path.join(root, file)).catch(error => {
+      if (error.code !== "ENOENT") throw error;
+      return null;
+    });
+  }
+  async function check(file) {
+    const current = await readTarget(file);
+    const expected = originals.get(file) ?? null;
+    if (current ? !expected?.equals(current) : expected !== null) {
+      throw new Error(`${file} changed during the build. Stopping publication.`);
+    }
+  }
+  // Detect conflicts across the entire batch before touching any destination.
+  if (originals) {
+    for (const file of files.keys()) await check(file);
+  } else {
+    originals = new Map();
+    for (const file of files.keys()) originals.set(file, await readTarget(file));
+  }
+  const backups = await mkdtemp(path.join(copy, "originals-"));
+  const replaced = [];
+  try {
+    for (const [file, bytes] of files) {
+      const target = path.join(root, file);
+      const current = originals.get(file);
+      if (current?.equals(bytes)) continue;
+      const backup = current && path.join(backups, String(replaced.length));
+      if (backup) await copyFile(target, backup);
+      else await mkdir(path.dirname(target), { recursive: true });
+      await check(file);
+      await rename(path.join(copy, file), target);
+      replaced.push({ target, backup });
+    }
+  } catch (error) {
+    const failures = [];
+    for (const { target, backup } of replaced.reverse()) {
+      try {
+        if (backup) await rename(backup, target);
+        else await rm(target);
+      } catch (failure) { failures.push(failure); }
+    }
+    if (failures.length) throw new AggregateError([error, ...failures], `Rollback incomplete. Originals retained in ${backups}`);
+    throw error;
+  }
+}
+
+/** Validate in a private copy on the same filesystem before replacing any output. */
+async function buildApart(names, publish = false) {
   await mkdir(path.join(ROOT, ".local"), { recursive: true });
   const copy = await mkdtemp(path.join(ROOT, ".local", "scenes-"));
+  let cleanup = true;
   try {
     for (const folder of ["scripts", "animation", "src"]) await cp(path.join(ROOT, folder), path.join(copy, folder), { recursive: true });
     await cp(path.join(ROOT, STYLE), path.join(copy, STYLE), { recursive: true, filter: (file) => !/variants\/(svg|png|webp)$/.test(file) });
     await cp(path.join(ROOT, "package.json"), path.join(copy, "package.json"));
+    const originals = new Map();
+    if (publish) {
+      for (const entry of await readdir(copy, { recursive: true, withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const file = path.join(entry.parentPath, entry.name);
+        originals.set(path.relative(copy, file), await readFile(file));
+      }
+    }
     const files = new Map();
     for (const file of await build(copy, names)) files.set(file, await readFile(path.join(copy, file)));
+    if (publish) {
+      try { await publishFiles(ROOT, copy, files, originals); }
+      catch (error) {
+        if (error instanceof AggregateError) cleanup = false;
+        throw error;
+      }
+    }
     return files;
   } finally {
-    await rm(copy, { recursive: true, force: true });
+    if (cleanup) await rm(copy, { recursive: true, force: true });
   }
 }
 
@@ -114,11 +185,11 @@ async function main() {
     if (stale.length) throw new Error(`Out of date. Run npm run scenes:build\n${stale.map((file) => `  ${file}`).join("\n")}`);
     console.log(`${files.size} files are up to date`);
   } else if (command === "build") {
-    console.log(`Wrote ${(await build(ROOT, names)).length} files. Next: npm run build && npm run variants && npm run assets:record`);
+    console.log(`Wrote ${(await buildApart(names, true)).size} files. Next: npm run build && npm run variants && npm run assets:record`);
   } else if (command === "pack") {
     if (!values.out) throw new Error("Name an empty folder with --out");
     const { packScenes } = await import("./pack.mjs");
-    await packScenes({ root: ROOT, names, out: values.out, seed: Number(values.seed ?? 1) });
+    await packScenes({ root: ROOT, names, out: values.out, seed: values.seed === undefined ? undefined : Number(values.seed) });
   } else if (command === "dev") {
     const { preview } = await import("./dev-preview.mjs");
     await preview({ root: ROOT, name: chosen[0], port: Number(values.port ?? 4173) });
