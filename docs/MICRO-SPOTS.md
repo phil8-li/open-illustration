@@ -32,7 +32,7 @@ findIllustrations({ context: "micro", targetWidth: 64, placement: "menu" });
 // []
 ```
 
-`placement` filters only by surface, not by tonal register. Do not place playful micro-spots in formal mail — the API does not enforce tonal register.
+`placement` filters only by surface, not by tonal register. Do not place playful micro-spots such as `invite-micro` (a card with dot eyes) in formal mail or solemn workflows — the API does not enforce tonal register.
 
 ## Size and scaling limits
 

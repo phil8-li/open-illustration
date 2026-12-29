@@ -186,7 +186,7 @@ Everything else loads the master once, as before: another scene, another version
 | `./animation/engine/motion-player.mjs` | `playMotion`, `poseAt` (zero-import on-demand player for `motion.json` v1 stories; `<= 4,000 B` gzipped, loaded only when a compiled story runs) |
 | `./animation/engine/cinema.mjs` | `move`, `drive`, `bend`, `carried`, `restUncut`, `flow`, `flowCubic` (zero-WAAPI direct SVG transform & adaptive bend kernel) |
 | `./animation/engine/cinema-fx.mjs` | `blink`, `eyeDart`, `followChain`, `particles`, `smear`, `inkStroke`, `mountContactShadow`, `breath`, `cameraBreath` |
-| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all 30 stories, so use it for tools and not on a page |
+| `./animation` | `storyList`, `storiesByKey` (also the default export). It loads all stories (currently 35), so use it for tools and not on a page |
 
 | Method of a player | What it does |
 | --- | --- |
@@ -237,4 +237,6 @@ Compiled Lottie files (`v: "5.7.4"`) require these player features (`LOTTIE_REQU
 - `alpha-matte` (`tt: 1`, `tp` + `ind - 1`) with stroked `trim-paths` (`tm`, round caps/joins) for `drawOn`
 - `animated-path-morph` (`ks.a: 1`) for `bend`
 
-Layer `op` is set to `comp.op + 1` because Lottie layer out-points are exclusive, so seeking directly to `comp.op` renders the end frame. Verified so far only in `lottie-web@5.13.0` (MIT, dev-only) using both its `svg` and `canvas` renderers in sandboxed headless Chrome against `scripts/scene-compiler/exporters/reference.mjs` (`672 × 504`, transparent alpha, `<= 1.5%` ink error on every sampled frame). Other Lottie runtimes (`dotlottie-web`, `lottie-ios`, `lottie-android`, ThorVG) have not been tested.
+Layer `op` is set to `comp.op + 1` because Lottie layer out-points are exclusive, so seeking directly to `comp.op` renders the end frame. Each `hide` precomposition also includes a transparent (`o: 0`, `nm: "b"`) full-canvas `bounds` rectangle (`[0, 0, W, H]`, placed above Null parent layers) so SVG renderers that emit `<mask>` with default `maskUnits="objectBoundingBox"` do not subpixel-blur non-integer bounding boxes.
+
+Verified in `lottie-web@5.13.0` (MIT, dev-only) using both its `svg` and `canvas` renderers in sandboxed headless Chrome against `scripts/scene-compiler/exporters/reference.mjs` (`672 × 504`, transparent alpha, `<= 1.5%` ink error on every sampled frame) across all 5 compiled scenes (`search` `1.42%`/`1.46%`, `missing-page` `1.27%`/`1.32%`, `all-done` `1.21%`/`1.25%`, `add-link-micro` `1.39%`/`1.39%`, `invite-micro` `1.23%`/`1.26%`). Other Lottie runtimes (`dotlottie-web`, `lottie-ios`, `lottie-android`, ThorVG) have not been tested.

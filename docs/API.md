@@ -126,7 +126,7 @@ The other names of `./catalog`:
 | `illustrationAliases`, `resolveIllustrationName(text)` | Other names for a scene; the function checks untyped input and throws for an unknown name |
 | `illustrationWidths`, `illustrationSizeFor(ref, size?)` | Frame widths; the function gives the size or throws when the composition does not allow it |
 | `illustrationVariantWidths`, `illustrationFormatFor(ref)` | Raster widths for each composition; the composition of a scene |
-| `microSpotIllustrations`, `isMicroSpotIllustration(ref)` | The five micro-spot actions (`create-project`, `add-note`, `wait`, `retry`, `reconnect`) and their scenes |
+| `microSpotIllustrations`, `isMicroSpotIllustration(ref)` | The seven micro-spot actions (`create-project`, `add-note`, `wait`, `retry`, `reconnect`, `add-link`, `invite`) and their scenes |
 | `illustrationContexts`, `illustrationIntents`, `illustrationEmotions`, `illustrationPlacements` | The allowed words, for menus and tools |
 | `getCatalogManifest()` | All of the above as one object that you can write as JSON |
 | `CATALOG_VERSION`, `CATALOG_SCHEMA_VERSION`, `CATALOG_LICENSE` | `"1.1.0"`, `1`, `"MIT"` |
@@ -192,7 +192,7 @@ export const AddNote = () => <button><MicroSpotIllustration action="add-note" />
 | Name | What it does |
 | --- | --- |
 | `Illustration` | One scene. Takes `name`, `size`, `targetWidth`, `assetBase`, `variantBase`, `delivery`, `tone`, `darkTone`, `dpr`, `saveData`, `loading`, `decoding` as above, plus optional `label`, `fallback`, `onError` and `retryKey` |
-| `MicroSpotIllustration` | The same, with `action` (`create-project`, `add-note`, `wait`, `retry` or `reconnect`) in place of `name` and `size` |
+| `MicroSpotIllustration` | The same, with `action` (`create-project`, `add-note`, `wait`, `retry`, `reconnect`, `add-link` or `invite`) in place of `name` and `size` |
 | `IllustrationFrame` | An empty 4:3 frame with the same size, for a loading state. Props `size`, `children` |
 
 The entry also exports `illustrationNames`, `illustrationCatalog`, `illustrationAsset`, `illustrationSizeFor`, `microSpotIllustrations`, and the types `IllustrationProps`, `MicroSpotIllustrationProps`, `MicroSpotAction`, `IllustrationName`, `IllustrationRef` and `IllustrationSize`.

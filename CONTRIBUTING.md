@@ -8,6 +8,7 @@ You need Node.js 24 or later and Git. The browser checks also need Chrome or Chr
 npm ci
 npm run build
 git diff --exit-code -- dist && test -z "$(git status --porcelain -- dist)"
+npm run scenes:build -- --check
 npm test
 npm run assets:verify
 npm run guide:check
@@ -16,44 +17,180 @@ node tools/aeo-gen.mjs --check
 node tools/aeo-audit.mjs
 ```
 
-`npm test` also contains a check of the packed archive and of the install commit, so it needs the full Git history. If you changed a picture or a script in `scripts/`, run `npm run variants:check` too; it needs 200 to 250 CPU seconds. If you changed the player, run `npm run test:performance` and `npm run test:soak`. [Testing](docs/TESTING.md) says what each command proves.
+`npm test` also contains a check of the packed archive and of the install commit, so it needs the full Git history. If you changed a picture or a script in `scripts/`, run `npm run variants:check` too; it needs roughly 200 to 250 CPU seconds. If you changed the player, run `npm run test:performance` and `npm run test:soak`. [Testing](docs/TESTING.md) says what each command proves.
 
 Look at every scene that you changed, at its real size, on a light and on a dark page.
 
 ## Add an ink scene
 
-Do the steps in this order. Each one reads what the step before it wrote. The example name is `weigh-options`.
+New scenes are written as short declarative programs in `styles/ink-illustration/scenes/<name>.mjs` (aim for 40 lines or fewer, **no imports**, because the file ships in the package while `scripts/` does not). The scene compiler renders the master SVG directly from geometry (never rasterized and traced) using the winning per-family brush engine (`harvested` for `micro-spot`, `synthetic` for `compact` and `canvas`), then runs `checkGeometry`, `styleMeter`, and `checkMotion`, writes every export deterministically, and registers the scene automatically.
 
-1. Draw the picture with [the drawing skill](skills/ink-illustration/SKILL.md): 1448 × 1086 px, dark ink on paper. Save it as `styles/ink-illustration/artwork/weigh-options-v1.png` and trace it:
+> **Released scenes are immutable.** `scenes:build` refuses to modify any of the 30 original released scenes (A01–A30). Name a new scene in kebab-case ending in `-micro` for `micro-spot` (`64 × 48` — check allowed surfaces in [docs/MICRO-SPOTS.md](docs/MICRO-SPOTS.md)) or `-canvas` for `canvas` (`520 × 390`); all other names are `compact` (`224 × 168`).
 
-   ```sh
-   npm run trace -- styles/ink-illustration/artwork/weigh-options-v1.png styles/ink-illustration/artwork/weigh-options-v1.svg
-   ```
+### 1. Write `styles/ink-illustration/scenes/<name>.mjs`
 
-2. Add the scene to `styles/ink-illustration/catalog.json` with a new `id`, to `provenance.json` with the SHA-256 of both files, and to `illustrationCatalog` in `src/ink-core.ts` with the paths `/illustrations/weigh-options-v1.svg` and `.png`.
-3. Run `node scripts/analyze-ink-topology.mjs weigh-options`. It numbers the shapes and draws a map in `.local/rig-maps/`.
-4. Write the story in `styles/ink-illustration/animation/stories/weigh-options.mjs` with [the animation skill](skills/ink-illustration-animation/SKILL.md) and [the engine contract](animation/engine/README.md). Then run `node scripts/build-animation-manifests.mjs`.
-5. Add the meaning to `styles/ink-illustration/guide.json`: `intent`, `emotion`, `contexts`, `avoid`, `keywords` and `alt`. Every word of the name must be in the keywords or the title. Then:
+Export an optional `ranges` object (numeric `[min, max]` bounds used for randomized variant checks) and a default function returning the version-1 scene object. Browse the existing five programs in `styles/ink-illustration/scenes/` (`search.mjs`, `missing-page.mjs`, `all-done.mjs`, `add-link-micro.mjs`, `invite-micro.mjs`) as complete references.
 
-   ```sh
-   npm run guide
-   npm run build
-   npm run variants
-   npm run assets:verify
-   ```
+```js
+/** A card with two dot eyes looks out of an open envelope. */
+export const ranges = { tilt: [-8, -2], cardTilt: [2, 8], envW: [790, 860], rise: [-84, -64] };
 
-6. The tests and the website name the number of scenes on purpose, so they fail now. Update `counts` in `tools/entity.json` and the numbers in the failed tests, and run `node tools/aeo-gen.mjs`. If it stops with a mismatch, its message has the right number.
+export default ({ seed = 1207, tilt = -5, cardTilt = 5, envW = 820, rise = -74 } = {}) => ({
+  version: 1,
+  name: "invite-micro",   // must match the filename without .mjs
+  family: "micro-spot",   // "micro-spot" | "compact" | "canvas"
+  seed,                   // integer seed for deterministic brush variation
+  duration: 3300,         // ms: micro-spot 3000–3500, compact 4000–5600, canvas 4800–5800
+  parts: {
+    pocket: { use: "envelope", at: [724, 700], size: [envW, 440], tilt, depth: 1, front: 3, flap: 0.56, dip: 0.46, lining: true },
+    card: { use: "card", at: [732, 526], size: [470, 642], tilt: cardTilt, depth: 2, mark: "eyes", eyeGap: 0.27, eyeY: -0.22, eyeSize: 1.08 },
+    marks: { use: "tickCluster", at: [1066, 306], size: [100, 0], tilt: 52, depth: 4, count: 2, reach: 62, spread: 24 },
+  },
+  contacts: [{ behind: "card", lip: "pocket.lip" }],
+  overlaps: [["card", "pocket"]],
+  motion: {
+    card: {
+      y: [[0, 0], [150, 0], [560, 34], [1200, rise], [1700, rise], [2750, 0], [3300, 0]],
+      rotate: [[0, 0], [150, 0], [560, -1.5], [1250, 3.5], [1700, 3.5], [2750, 0], [3300, 0]],
+    },
+  },
+  meta: {
+    id: "A36", // next unused id
+    title: "Come on in", // keep under 55 chars
+    description: "A card with two eyes looks out of an open envelope.", // keep under 55 chars
+    references: ["add-note-micro", "first-project-micro", "notifications"], // reviewed catalog names
+    means: "A card ducks into its envelope, rises above its place, waits for an answer and settles back.",
+    says: "The card ducks, looks out, waits a moment and settles.",
+    rungWhy: "A dip, a rise and a pause are enough for a card that wants company.",
+    beats: [
+      [0, "The card looks out of the envelope"],
+      [150, "It ducks"],
+      [560, "It rises above its place"],
+      [1200, "It waits"],
+      [1700, "It settles back"],
+    ],
+    guide: {
+      intent: ["invite"],
+      emotion: "warm",
+      contexts: ["micro", "onboarding"],
+      avoid: ["error", "loading"],
+      keywords: ["invite", "invitation", "envelope", "card", "join", "guest", "micro"], // <= 7 keywords; cover every word of `name` here or in `title`
+      alt: "A card with two eyes looks out of an open envelope", // <= 90 chars, unique across catalog
+    },
+  },
+});
+```
 
-To change only the meaning of a scene, do step 5 without `npm run variants`, and run `npm run assets:record`.
+#### Common part fields
+
+| Field | Meaning |
+| --- | --- |
+| `use` | Name from the part library below (use `"hand"` with `grip` for harvested hands), or `"custom"` with `strokes` (`[{ name, d, width, tooth? }]`), closed `fills` (`["M...Z"]`), and optional closed `silhouette` (`"M...Z"`) — see `styles/ink-illustration/scenes/missing-page.mjs` |
+| `at`, `size`, `tilt`, `mirror` | Rest pose in `1448 × 1086` master coordinates (`at: [x, y]`, `size: [w, h]`, `tilt` in degrees). `mirror: true` flips horizontally while keeping `tick`, `checkbox` tick, and lines readable |
+| `depth` | Required unique global number; larger is nearer (at most **14 layers** total per scene) |
+| `front` | Optional unique numeric depth on two-layer parts (`envelope`, `folder`, `tray`, `flashlight`, `chainLink`, `padlock`) so another part can sit between back and front (for example `depth: 1, front: 3` with a card at `depth: 2`) |
+| `parent` | Id of another part; carries position and rotation (never opacity) and does not change `depth` |
+| `pivot` | `[x, y]` in master coordinates or an anchor name on this part (defaults to the part's own pivot) |
+| `anchors` | Extra `{ name: [x, y] }` points merged with the part's built-in anchors |
+| `silhouette` | Set `false` to disable transparent hiding beneath this part (for example a beam), or pass a closed SVG path on `"custom"` parts |
+| `accent` | `true` for accent ticks (no moving part may touch them) |
+| `rest` | `"hidden"` for ink visible only during motion |
+
+#### Part library (`scripts/scene-compiler/parts/`)
+
+20 built-in parts (including `hand` with 6 harvested grips from reviewed masters). Unknown options throw `UNKNOWN_FIELD` listing valid names.
+
+| `use` | Options | Anchors |
+| --- | --- | --- |
+| `sheet` | `fold` (`"tl" \| "tr" \| "br" \| "bl"`), `foldSize` (`0.2`), `foldInk` (`false`), `bow` (`0.014`), `lines` (`0`), `radius`, `heavy` (`"load" \| "heavy" \| "line"`) | `tl`, `tr`, `br`, `bl`, `top`, `foot`, `right`, `bottom`, `left`, `center` |
+| `card` | `mark` (`"lines" \| "eyes"`), `radius`, `eyeGap` (`0.2`), `eyeY` (`0`), `eyeSize` (`1`) | `tl`, `tr`, `br`, `bl`, `top`, `foot`, `right`, `bottom`, `left`, `center` |
+| `envelope` | `flap` (`0.62`), `dip` (`0.4`), `lining` (`true`), `front` (depth) | `peak`, `mouth`, `tl`, `tr`, `br`, `bl`, `top`, `foot`, `right`, `bottom`, `left`, `center`, `heart`, `lip` |
+| `folder` | `open` (`0.12`), `label` (`true`), `front` (depth) | `mouth`, `tl`, `tr`, `br`, `bl`, `top`, `foot`, `right`, `bottom`, `left`, `center`, `lip` |
+| `tray` | `reach` (`120`), `notch` (`true`), `front` (depth) | `mouth`, `lip`, `left`, `right`, `foot` |
+| `clipboard` | `clip` (`0.42`), `margin` (`0.1`) | `tl`, `tr`, `br`, `bl`, `top`, `foot`, `right`, `bottom`, `left`, `center`, `clip` |
+| `calendar` | `cols` (`3`), `rows` (`2`), `marked` (0-based index) | `tl`, `tr`, `br`, `bl`, `top`, `foot`, `right`, `bottom`, `left`, `center`, `day` |
+| `checkbox` | `ticked` (`true`) | `center`, `end` |
+| `tick` | *(none)* | `start`, `turn`, `end` |
+| `prose` | `count` (`2`), `gap` | `start`, `end` |
+| `speechBubble` | `tail` (`"left" \| "right"`), `mark` (`"dots" \| "lines"`) | `tip`, `rim`, `center` |
+| `tickCluster` | `count` (`3`), `reach` (`74`), `spread` (`34`) | `event` |
+| `pencil` | *(none)* | `tip`, `end`, `middle` |
+| `flashlight` | `lens` (`176`), `beam` (`{ reach, high, low, spread }`), `front` (depth of beam layer) | `lens`, `grip`, `tail` |
+| `signpost` | `arms` (`[{ y, w, turn, side }, ...]`) | `foot`, `top`, `tip` |
+| `chainLink` | `gauge` (`44`), `weave` (`{ with, over: 0 \| 1 }`), `front` (depth) | `left`, `right`, `center` |
+| `padlock` | `open` (`false`), `front` (depth of body layer) | `end`, `hole`, `left`, `right`, `foot` |
+| `cord` | `points` (`[[x, y], ...]`, required), `weight` (`"load"`), `frayed` (`false`) | `start`, `end`, `middle` |
+| `frame` | `border` (`46`), `hang` (`130`), `nail` (`true`) | `nail`, `tl`, `tr`, `br`, `bl`, `center`, `sill` |
+| `hand` | `grip` (`"pinch-above" \| "pinch-above-micro" \| "wrap-edge" \| "pinch-side" \| "thumb-over" \| "hold-edge"`), `scale` (`0.8–1.25`) | `grip`, `wrist` |
+
+Run `node scripts/scene-compiler/build-specimens.mjs --out .local/specimens` to render light and dark specimen sheets of every part across optical sizes.
+
+#### Contacts, overlaps, and motion
+
+- **Contacts** (solved at compile time to within `6` source units at 60 fps; optional `from` and `to` in ms):
+  - `{ hold: "hand.grip", on: "torch.grip", turn?: true }` — keeps `a` on `b` (and matches angle when `turn: true`).
+  - `{ follow: "pencil.tip", path: "tick.end", from, to }` — follows the moving tip while `drawOn` changes.
+  - `{ hinge: "lid.pin", on: "box.pin" }` — locks position while your program drives `rotate`.
+  - `{ behind: "card", lip: "pocket.lip" }` — checks that `card`'s hidden edge stays behind the nearer lip line.
+  - `{ plant: "board.foot" }` — checks that the anchor stays fixed in the world.
+  One part may have only one position contact at a time, and its own `x`/`y` offset must be `0` while the contact holds.
+- **`overlaps`**: list `[["partA", "partB"], ...]` for any pair that intentionally touches or overlaps (parent/child pairs are not added automatically; contact pairs are allowed only near the contact point).
+- **Motion tracks**: `x`, `y`, `rotate`, `opacity`, `drawOn`, `bend`.
+  - Each track must have at least two keyframes, start at `0`, end at `duration`, use strictly increasing whole-millisecond times, and return to its exact start value. At rest: `x = 0`, `y = 0`, `rotate = 0`, `bend = 0`, `drawOn = 1` (`opacity` may be `0`).
+  - Each keyframe is `[ms, value]` or `[ms, value, ease]` where `ease` applies to the segment **arriving** at that keyframe. Named eases: `"linear"`, `"in"`, `"out"`, `"inOut"` (default), `"soft"`, or a 4-number cubic Bézier `[x1, y1, x2, y2]` with every value in `0..1` (use an extra keyframe instead of handles outside `0..1`).
+  - Finish the main action by ~65%, return calmly from 65–88% without crossing rest by more than `2` units / `0.4°`, and settle within `5` units / `0.8°` from 88–100% (including solved contact tracks).
+
+### 2. Preview live while authoring
+
+```sh
+npm run scenes:dev <name>
+```
+
+Starts a single local preview server (default port `4173`, pass `-- --port <n>` to change it) showing the scene on light and dark surfaces, at actual display size, at `672 × 504`, and as a 9-frame strip, rebuilding automatically on save.
+
+### 3. Build, check, and register
+
+```sh
+npm run scenes:build <name>
+npm run build
+npm run variants
+npm run assets:record && npm run assets:verify
+```
+
+`scenes:build` writes `artwork/<name>-v1.{svg,png}`, `motion/<name>.json`, `lottie/<name>.json`, `offline/<name>.{mjs,d.mts}`, `animation/stories/<name>.mjs`, and `animation/topology/<name>.json`, appends the entry to `catalog.json`, `guide.json`, `provenance.json` (with `review: "Pending review"` until maintainer sign-off), and `src/ink-core.ts` (including `microSpotIllustrations` for `-micro` scenes), and refreshes manifests and `src/ink-guide-data.ts`. Running it a second time changes nothing.
+
+Useful flags:
+
+- `npm run scenes:build -- --check` — rebuilds in a temp copy and exits `1` if any committed byte differs.
+- `npm run scenes:build -- --out <empty-dir>` — writes all outputs to an empty folder without touching the working tree.
+- `npm run scenes:pack -- --out .local/pack --seed 1 <name>` — generates an anonymized review pack with real frames alongside reviewed family anchors.
+
+Check cross-target pixel parity (`<= 1.5%` ink error on every sampled frame, exact rest frame, exact reduced-motion still):
+
+```sh
+node scripts/scene-compiler/exporters/verify-exports.mjs --scene <name> --targets browser,offline,lottie-svg,lottie-canvas
+```
+
+### 4. Update counts and verify
+
+1. Update `counts` in `tools/entity.json` (including `packedFiles`, `packedSizeMb`, and `unpackedSizeMb` from `npm pack --dry-run --json`), update the scene count in `package.json`, `index.html`, `README.md`, and docs, and run `node tools/aeo-gen.mjs`. `aeo-gen.mjs` checks every derived count against `catalog.json`, `animation/manifest.json`, and `animation/topology/*.json` and fails on drift.
+2. Keep `title` and `description` under 55 characters and use at most 7 `keywords` so `./catalog` and `./email` stay within `test/size.test.mjs` budgets.
+3. Run the verification commands at the top of this page plus `node scripts/eval-motion-metrics.mjs --strict`.
+
+To inspect compiler errors (`SceneError`), read the printed scene name, field path, optional coordinates, and bracketed code: `BAD_VERSION`, `UNKNOWN_FIELD`, `UNKNOWN_FAMILY`, `UNKNOWN_PART`, `UNKNOWN_PARENT`, `CYCLIC_PARENT`, `DUPLICATE_DEPTH`, `OPEN_LOOP`, `MISSING_ANCHOR`, `CYCLIC_CONTACT`, `CONTACT_CONFLICT`, `SCALE_OUT_OF_RANGE`, `BAD_KEYFRAMES`, `NOT_FINITE`, `OUT_OF_FRAME`, `DURATION_OUT_OF_RANGE`, `TOO_MANY_LAYERS`, `OVER_BUDGET`.
+
+To change only the guide meaning of a scene, update `meta.guide` in `scenes/<name>.mjs` and run `npm run scenes:build <name> && npm run build && npm run assets:record` (or for one of the 30 traced scenes, edit `styles/ink-illustration/guide.json` and run `npm run guide && npm run build && npm run assets:record`).
 
 ## Change a drawing that is already published
 
-Do not edit the master. Two things happen to hosts, so decide first if a new scene name is better:
+Do not edit an existing master in place. Two things happen to hosts, so decide first if a new scene name is better:
 
 - The PNG and WebP names have no version, so old pages and old mail show the new drawing when you publish it.
 - The optimized SVG has a version in its name. The build removes the old one, for example `variants/svg/legal-work-v1.svg`. A host that replaces its folder then breaks old pages that link to it.
 
-1. Save the new drawing as the next version, for example `legal-work-v2.png`, and trace it. Keep the old files.
+For a legacy traced scene (A01–A30):
+
+1. Save the new drawing as the next version, for example `legal-work-v2.png`, and trace it with `npm run trace -- <in.png> <out.svg>`. Keep the old files.
 2. Change the paths in `catalog.json`, `provenance.json` (with both SHA-256 values), `src/ink-core.ts` and the `src` of the story.
 3. Run `node scripts/analyze-ink-topology.mjs legal-work`. The numbers of the shapes can change, so correct the `rig` of the story.
 4. Run `node scripts/build-animation-manifests.mjs`, `npm run guide` and `npm run build`.

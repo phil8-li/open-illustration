@@ -7,7 +7,8 @@ Drawings are data. Small functions turn a scene name into a URL and markup. A pl
 ```text
 PNG drawing ─ trace ─► master SVG ─ build-variants ─► SVG, WebP, PNG variants ─┐
                           │                                                    ├─► styles/integrity.json (proof)
-                          └─ analyze-ink-topology ─► shapes ─► story ──────────┘
+                          └─ analyze-ink-topology ─► shapes ─► story ──────────┤
+scene .mjs ─ scene-compiler ─► master SVG/PNG, motion.json, offline, lottie ───┘
 guide.json + master + story ─ build-guide ─► src/ink-guide-data.ts
 
 At rest:   name ─► selectIllustrationVariant ─► URL + 4:3 box ─► HTML, mail or React ─► the browser loads one file
@@ -28,7 +29,7 @@ In motion: pointer ─► player checks reduced motion, data saving and visibili
 | `animation/lazy.mjs`, `engine/player.mjs`, `engine/timeline.mjs`, `engine/cache.mjs` | Life cycle: start, stop, clock, bounded caches. Loads with the page | The rig and the motion maths, statically |
 | `animation/engine/svg-rig.mjs`, `physics.mjs` | Builds the stage and moves it. Loads when a pointer enters | |
 | `animation/engine/motion-player.mjs`, `animation/motion.schema.json` | Zero-import player for `motion.json` v1 stories (`<= 4,000 B` gzipped) and its Draft 2020-12 schema. Loads only when a compiled story runs | Anything |
-| `scripts/` | Trace, build, proof and browser checks. Not in the package | |
+| `scripts/` | Trace, scene compiler (`scripts/scene-compiler/`, with default per-family brush engines `harvested` for `micro-spot` and `synthetic` for `compact`/`canvas`), build, proof and browser checks. Not in the package | |
 | `index.html`, `compare/`, `site/`, `tools/` | The website and its generator. Not in the package | |
 
 ## Who owns what

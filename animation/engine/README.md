@@ -1,6 +1,6 @@
 # Open Illustration Animation Engine Contract
 
-Every animated illustration is one self-contained ES module (`export default { ... }`) in `styles/ink-illustration/animation/stories/<name>.mjs`. There are 30, one for each scene.
+Every animated illustration is one self-contained ES module (`export default { ... }`) in `styles/ink-illustration/animation/stories/<name>.mjs`. There are 35, one for each scene.
 
 For the full Disney 12-principles choreography guide, rigging patterns, and filmstrip review rubric, read [`skills/ink-illustration-animation/SKILL.md`](../../skills/ink-illustration-animation/SKILL.md).
 

@@ -69,26 +69,26 @@
     }
   ],
   "counts": {
-    "totalScenes": 30,
-    "inkScenes": 30,
-    "inkMicroSpot": 5,
-    "inkCompact": 20,
+    "totalScenes": 35,
+    "inkScenes": 35,
+    "inkMicroSpot": 7,
+    "inkCompact": 23,
     "inkCanvas": 5,
-    "inkPngMasters": 30,
-    "animatedStories": 30,
-    "rung1Stories": 3,
+    "inkPngMasters": 35,
+    "animatedStories": 35,
+    "rung1Stories": 8,
     "rung2Stories": 27,
     "rung3Stories": 0,
     "heldStories": 0,
     "oneShotStories": 0,
-    "loopingStories": 30,
-    "timelineBeats": 203,
-    "minDurationMs": 3400,
+    "loopingStories": 35,
+    "timelineBeats": 228,
+    "minDurationMs": 3300,
     "medianDurationMs": 5000,
     "maxDurationMs": 5600,
-    "topologyMaps": 30,
-    "totalSubpaths": 4013,
-    "totalIslands": 1195,
+    "topologyMaps": 35,
+    "totalSubpaths": 4172,
+    "totalIslands": 1225,
     "physicsExports": 56,
     "springPresets": 11,
     "easingCurves": 7,
@@ -99,9 +99,9 @@
     "packageExports": 9,
     "inkSizeTokens": 6,
     "runtimeDependencies": 0,
-    "packedFiles": 547,
-    "packedSizeMb": "13.2 MB",
-    "unpackedSizeMb": "17.1 MB"
+    "packedFiles": 652,
+    "packedSizeMb": "14.1 MB",
+    "unpackedSizeMb": "18.7 MB"
   },
   "featureList": [
     "{{totalScenes}} editable Ink Illustration scenes in three optical sizes: {{inkMicroSpot}} micro-spot, {{inkCompact}} compact, and {{inkCanvas}} canvas",
@@ -185,7 +185,7 @@
       "subpath": "./styles/*",
       "target": "./styles/*",
       "runtime": "Any static HTTP host or bundler",
-      "contents": "Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules"
+      "contents": "Original SVGs, PNG masters, prebuilt SVG/PNG/WebP variants, styles/integrity.json, catalog.json, guide.json, provenance.json, topology JSON, story modules, plus compiled scene programs (scenes/), motion.json (motion/), zero-import offline SVG modules (offline/), and Lottie JSON (lottie/)"
     },
     {
       "subpath": "./package.json",
@@ -288,7 +288,7 @@
       },
       {
         "label": "Catalog vs format",
-        "oi": "{{totalScenes}} fixed scenes + skills to author more",
+        "oi": "{{totalScenes}} scenes (30 traced, 5 compiled) + compiler & skills",
         "undraw": "Large hosted gallery of standalone scenes",
         "openpeeps": "Modular body, pose, and expression parts",
         "opendoodles": "Static scene gallery and Blush integration",
@@ -308,7 +308,7 @@
       },
       {
         "label": "Asset formats",
-        "oi": "SVG, PNG masters, React TSX, ESM stories",
+        "oi": "SVG, PNG masters, React TSX, ESM stories, motion.json, offline SVG ESM, Lottie JSON (compiled)",
         "undraw": "SVG, PNG",
         "openpeeps": "Figma, Sketch, XD, Studio, SVG, PNG",
         "opendoodles": "SVG, PNG, animated GIF",
@@ -408,7 +408,7 @@
     },
     {
       "name": "Figma-native kits or hosted CDNs",
-      "body": "Open Illustration ships no Figma, Sketch, Illustrator, Lottie, or Rive source files, and no hosted CDN or public API. Assets live in Git and are served from your own origin."
+      "body": "Open Illustration ships no Figma, Sketch, Illustrator, or Rive source files, and no hosted CDN or public API. Compiled scenes include motion.json, zero-import offline SVG modules, and Lottie JSON exports; all assets live in Git and are served from your own origin."
     }
   ],
   "faq": [
@@ -458,7 +458,7 @@
     },
     {
       "q": "How can I contribute a fix, scene, or animation story?",
-      "a": "Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New scenes follow skills/open-illustration/SKILL.md, are traced from 1448 x 1086 PNG masters with npm run trace, registered in catalog.json, provenance.json (with SHA-256 checksums), src/ink-core.ts and guide.json (what the scene means), analyzed for topology, and checked with npm test. The section Add an ink scene in CONTRIBUTING.md has the order of the steps."
+      "a": "Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New scenes are written as short declarative programs in styles/ink-illustration/scenes/<name>.mjs and compiled with npm run scenes:build (which checks geometry, motion, and style, writes 1448 x 1086 SVG/PNG masters, motion.json, offline SVG modules, Lottie JSON, stories, and topology, and updates catalog.json, provenance.json, src/ink-core.ts, and guide.json). Legacy hand-drawn scenes can still be traced with npm run trace. The section Add an ink scene in CONTRIBUTING.md has the full steps."
     }
   ]
 }

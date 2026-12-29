@@ -58,7 +58,7 @@ Use pairwise A/B whenever validating a revision or catalog hill-climb against a 
 
 ## 3. Pillar 1: Objective Kinematic Telemetry Specification
 
-Run the deterministic Node evaluator on all 30 scenes (or a single scene during iteration):
+Run the deterministic Node evaluator on all 35 scenes (or a single scene during iteration):
 
 ```sh
 node scripts/eval-motion-metrics.mjs --strict

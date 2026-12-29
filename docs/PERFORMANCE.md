@@ -46,13 +46,14 @@ Loops and the click made `./animation/lazy` 998 bytes larger: 12,949. The first 
 
 ## What an import costs
 
-| Entry | 0.1 | Current (30 ink scenes) | Budget (`test/size.test.mjs`) |
-| --- | --- | --- | --- |
-| `./html` | 5,664 | 6,480 | 6,675 |
-| `./email` | 7,021 | 7,803 | 7,855 |
-| `./react`, without React | 7,568 | 8,843 | 9,108 |
-| `./catalog` | 4,171 | 9,649 | 9,940 |
-| `./animation/lazy` | 27,257 | 12,949 | 13,100 |
+| Entry | 0.1 | 30 scenes | 35 scenes (current) | Budget (`test/size.test.mjs`) |
+| --- | --- | --- | --- | --- |
+| `./html` | 5,664 | 6,480 | 5,913 | 6,675 |
+| `./email` | 7,021 | 7,803 | 7,189 | 7,855 |
+| `./react`, without React | 7,568 | 8,843 | 7,697 | 9,108 |
+| `./catalog` | 4,171 | 9,649 | 9,811 | 9,940 |
+| `./animation/lazy` | 27,257 | 12,949 | 12,995 | 13,100 |
+| `animation/engine/motion-player.mjs` (on-demand) | — | — | 3,862 | 4,000 |
 
 `test/size.test.mjs` fails when an entry is more than 3% larger, and most limits are lower. Run it with `node --test test/size.test.mjs`. The last column is esbuild with one import and code splitting.
 
@@ -97,6 +98,8 @@ Longer and shorter text moves the cards below it, and the suite counts those shi
 | Files that differ on Homebrew Node 26 | 292 files | 135 | 0 | 0 |
 
 Before, a full build was the only proof. With fewer than 20 runs there is no p95, so the largest value stands beside the median. Five more runs of the proof on the same machine, under a higher load, gave 5.39 s (5.66).
+
+At 35 scenes (427 pictures, 602 files, `110,654,400` pixels), after zero-compromise hot-path optimizations in `scripts/{png,build-variants,assets}.mjs` (Node.js 24.23.0, Linux), five consecutive runs of `npm run assets:verify` measured **`4.86` CPU s median** (`4.75–5.05` CPU s, wall `1.64–1.74` s; under heavy concurrent load a separate run measured `6.51` CPU s, wall `2.50` s).
 
 ## Measure again
 

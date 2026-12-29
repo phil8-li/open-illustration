@@ -8,9 +8,9 @@
   },
   "files": {
     "ink-illustration/README.md": {
-      "bytes": 2596,
+      "bytes": 2812,
       "role": "doc",
-      "sha256": "61a27c7804484891bd6ac2de9574a16e406fc57b05e74d71636a5444108cf483",
+      "sha256": "ce49f6666ba1c85d0be6398c373110bef5aa3f1673f3e7d0094c4413bf4a39bb",
       "type": "text/markdown"
     },
     "ink-illustration/animation/index.mjs": {

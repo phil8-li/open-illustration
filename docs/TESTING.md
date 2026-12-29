@@ -14,14 +14,15 @@
 | `npm run test:performance` | Size limits of each entry (at most 3% above the released size), then Chromium: first paint bytes, the landing page (layout shift, hover, reduced motion) and the playback stage | Chrome or Chromium |
 | `npm run test:stress` | Chromium: 200 pictures on one page with fast scrolling, rotation and theme changes; missing files; email without JavaScript; the quick start and the hover example of the README and the setup page, with their own copy commands | Chrome or Chromium |
 | `npm run test:soak` | Chromium: 2,000 times attach, play and detach. No node or listener stays and the heap grows by less than 1 MB. `node scripts/verify-browser-cdp.mjs --only soak --cycles 10000` runs longer | Chrome or Chromium |
-| `npm run assets:verify` | Read-only pixel-for-pixel proof of all 370 published variants against master SVGs, plus `styles/integrity.json` ledger completeness | Node 22, 24, 26 |
+| `npm run scenes:build -- --check` | Rebuilds all compiled scenes in a temp copy and verifies every emitted master, `motion.json`, offline SVG module, Lottie JSON, story, topology, and registration file matches committed bytes | Node 24+ |
+| `npm run assets:verify` | Read-only pixel-for-pixel proof of all 427 published variants against master SVGs, plus `styles/integrity.json` ledger completeness | Node 22, 24, 26 |
 | `npm run assets:record` | Regenerates `styles/integrity.json` after verifying pixels and provenance | Node 24+ |
-| `npm run variants:check` | Full re-encode byte-for-byte check of all 370 variants (uses `pako` 2.1.0 for cross-Node PNG bytes) | Node 22, 24, 26 |
+| `npm run variants:check` | Full re-encode byte-for-byte check of all 427 variants (uses `pako` 2.1.0 for cross-Node PNG bytes) | Node 22, 24, 26 |
 | `npm run guide:check` | Checks `styles/ink-illustration/guide.json` and `src/ink-guide-data.ts` are canonical and up to date | Node 24+ |
 | `npm run check:static` | Landing page metadata, heading order, `DESIGN.md` token parity, and local refs | Node 24+ |
 | `node tools/aeo-gen.mjs --check` | Generated pages (`index.html` blocks, `index.md`, `setup.md`, `llms.txt`, `compare/*`, `robots.txt`, `sitemap.xml`) match `tools/entity.json` | Node 24+ |
 | `node tools/aeo-audit.mjs` | SEO/AEO metadata, JSON-LD, FAQ parity, install command sync, and public hygiene audit | Node 24+ |
-| `node scripts/eval-motion-metrics.mjs --strict` | Objective kinematic telemetry across all 30 stories (both `move` and `bend()` vertices): delivery readability (`>= 2 CSS px`), living *ma*, overlap, single-arc focus, quiet tail, shadow decay, rest identity, and hard craft invariants | Node 24+ |
+| `node scripts/eval-motion-metrics.mjs --strict` | Objective kinematic telemetry across all 35 stories (both `move` and `bend()` vertices): delivery readability (`>= 2 CSS px`), living *ma*, overlap, single-arc focus, quiet tail, shadow decay, rest identity, and hard craft invariants | Node 24+ |
 | `node scripts/scene-compiler/exporters/verify-exports.mjs --scene <name> --targets browser,offline,lottie-svg,lottie-canvas` | Sandboxed headless Chrome 672 × 504 transparent alpha parity against independent `reference.mjs` (`<= 1.5%` ink error on every sampled frame, exact rest frame, reduced-motion still) | Node 24+, Chrome or Chromium |
 
 The browser commands find Chrome in the usual places. Set `CHROME_PATH` for another one. You can run one part with `node scripts/verify-browser-cdp.mjs --only <name>`; the names are `stress200`, `firstPaintBytes`, `fallback`, `email`, `liveSite`, `stage`, `stateTransitions`, `readme` and `soak`.

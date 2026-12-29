@@ -66,7 +66,7 @@ Every chapter is one centered thought with one wider proof under it.
 | Hero (`door-ajar`) | Black | The `welcome` scene in white ink with no sheet behind it. Warm light comes through the door, touches the pencil and leaves the frame along the floor | The promise is a place to begin, and the drawing shows one |
 | Main action | Black | **Play the scene** plays one turn of the `welcome` story and stops | The visitor sees the engine, not a video |
 | Story | White | One drawing in one place: on paper, on charcoal, in an empty page | Only the ground changes, so the visitor sees that the ink follows the text color |
-| Demo | Soft | Four page states, one large scene, Play, Copy SVG, then all 30 scenes | A person with an error page finds the drawing for it first |
+| Demo | Soft | Four page states, one large scene, Play, Copy SVG, then all 35 scenes | A person with an error page finds the drawing for it first |
 | Start | White | The pinned install, `welcome.mjs`, and the command that makes the page | The blocks run as printed, in this order |
 | Facts | Soft | Four numbers, one limit, links to the full list | The limit is as easy to find as the numbers |
 | Last frame (`far-side-of-the-door`) | Black | The door frame of `welcome`, mirrored and about 13 times larger than in the hero. The chosen scene stands whole beside **Copy** | The hero shows the way in. The last frame is the view after you walked through |
