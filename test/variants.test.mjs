@@ -5,7 +5,7 @@ import { basename, join, relative } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { total } from "./fixtures/scene-counts.mjs";
+import { releasedSet, total } from "./fixtures/scene-counts.mjs";
 
 import {
   CATALOG_VERSION,
@@ -84,8 +84,10 @@ test("variants/manifest.json covers all scenes with exact dimensions, hashes, tr
 
   const referenced = new Set(["variants/manifest.json"]);
   let totalBytes = Buffer.byteLength(manifestRaw, "utf8");
+  const NEW_SCENE_LIMIT = { "micro-spot": 30_000, compact: 140_000, canvas: 200_000 };
 
   for (const name of sceneNames) {
+    let sceneBytes = 0;
     const catEntry = catalog[name];
     const provEntry = provenance.assets[name];
     const entry = manifest.assets[name];
@@ -116,7 +118,7 @@ test("variants/manifest.json covers all scenes with exact dimensions, hashes, tr
       /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="1448" height="1086" viewBox="0 0 1448 1086"><g id="ink" fill="currentColor"><path fill-rule="evenodd" d="[^"]+"\/><\/g><\/svg>\n$/
     );
     assert.doesNotMatch(optSvgStr, /<(?:image|script|foreignObject)\b/);
-    totalBytes += optSvgBuf.length;
+    sceneBytes += optSvgBuf.length;
 
     // Raster PNG and WebP contract
     for (const [ext, list] of [
@@ -143,7 +145,7 @@ test("variants/manifest.json covers all scenes with exact dimensions, hashes, tr
         assert.ok(item.transparentPct >= 65, `transparentPct < 65 for ${item.path}: ${item.transparentPct}`);
         assert.ok(item.visualDiffPct <= 1.5, `visualDiffPct > 1.5 for ${item.path}: ${item.visualDiffPct}`);
         assert.ok(item.savingVsMasterPngPct > 40, `expected strong raster savings for ${item.path}`);
-        totalBytes += buf.length;
+        sceneBytes += buf.length;
 
         // Decode header dimensions & alpha presence directly from image bytes
         const meta = await sharp(buf).metadata();
@@ -151,6 +153,15 @@ test("variants/manifest.json covers all scenes with exact dimensions, hashes, tr
         assert.equal(meta.height, item.height, `decoded height mismatch for ${item.path}`);
         assert.equal(meta.hasAlpha, true, `missing alpha channel in ${item.path}`);
       }
+    }
+
+    totalBytes += sceneBytes;
+    if (!releasedSet.has(name)) {
+      const limit = NEW_SCENE_LIMIT[expectedFormat];
+      assert.ok(
+        sceneBytes <= limit,
+        `added ${expectedFormat} scene "${name}" variants (${sceneBytes} B) exceeded per-scene limit (${limit} B)`
+      );
     }
   }
 
