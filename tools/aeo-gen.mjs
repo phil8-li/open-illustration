@@ -281,7 +281,7 @@ function buildNoscriptCatalog(scenes, c) {
   return [
     NOSCRIPT_START,
     `      <noscript>`,
-    `        <p class="section-lead">JavaScript is off, so here are all ${c.totalScenes} drawings as plain files. You can also read the <a href="./index.md">Markdown page</a>, the <a href="./styles/ink-illustration/catalog.json">catalog JSON</a> or the <a href="./animation/manifest.json">animation manifest</a>.</p>`,
+    `        <p class="after">JavaScript is off, so here are all ${c.totalScenes} drawings as plain files. You can also read the <a href="./index.md">Markdown page</a>, the <a href="./styles/ink-illustration/catalog.json">catalog JSON</a> or the <a href="./animation/manifest.json">animation manifest</a>.</p>`,
     `        <div class="table scene-list">`,
     ...tables,
     `        </div>`,
@@ -300,14 +300,14 @@ function buildSceneIndex(scenes) {
         const title = escapeHtml(x.title);
         const thumb = `./styles/ink-illustration/variants/webp/${x.name}-${format === "micro-spot" ? 128 : 320}w.webp`;
         return [
-          `          <button type="button" aria-pressed="${x.name === "welcome"}" aria-label="${title}" title="${title}" data-value="${x.name}" data-title="${title}" data-about="${escapeHtml(x.description)}" data-size="${sizes[format]}, ${(x.duration / 1000).toFixed(1)} s" data-file="${escapeHtml(path.basename(x.svgRel))}">`,
+          `          <button type="button" disabled aria-pressed="${x.name === "loading"}" aria-label="${title}" title="${title}" data-value="${x.name}" data-title="${title}" data-about="${escapeHtml(x.description)}" data-size="${sizes[format]}, ${(x.duration / 1000).toFixed(1)} s" data-file="${escapeHtml(path.basename(x.svgRel))}">`,
           `<img src="${thumb}" width="320" height="240" alt="" loading="lazy" decoding="async"></button>`,
         ].join("");
       })
   );
   return [
     SCENES_START,
-    `        <div class="demo-thumbs" id="demo-index" role="group" aria-label="Scenes" data-index>`,
+    `        <div class="demo-thumbs" id="demo-index" role="group" aria-label="All scenes" data-tabs>`,
     ...buttons,
     `        </div>`,
     `        ${SCENES_END}`,
@@ -325,7 +325,7 @@ function buildInstallBlock(entity) {
   return [
     INSTALL_START,
     `          <figure class="code">`,
-    `            <figcaption class="code-bar"><span>Terminal</span><button class="copy" type="button" data-copy="${command.replaceAll("\n", "&#10;")}" data-copy-install aria-label="Copy install command">Copy</button></figcaption>`,
+    `            <figcaption class="code-bar"><span>Terminal</span><button class="copy" type="button" data-copy="${command.replaceAll("\n", "&#10;")}" data-copy-install aria-label="Copy install command" disabled>Copy</button></figcaption>`,
     `            <pre data-wrap><code id="install-cmd">${command}</code></pre>`,
     `          </figure>`,
     `          ${INSTALL_END}`,
@@ -334,12 +334,16 @@ function buildInstallBlock(entity) {
 
 function buildFacts(entity) {
   const c = entity.counts;
+  // The file that the default size loads on a screen with one pixel per point. A new export must change the entity too.
+  const mask = entity.welcomeMask;
+  const maskFile = path.join(ROOT, mask.file);
+  if (fs.existsSync(maskFile) && fs.statSync(maskFile).size !== mask.bytes) throw new Error(`${mask.file} is not ${mask.bytes} bytes any more`);
   return [
     FACTS_START,
     `        <ul class="facts" id="facts">`,
-    `          <li>v${escapeHtml(entity.softwareVersion)}</li>`,
-    `          <li><b>${c.totalScenes}</b> scenes</li>`,
-    `          <li><b>${c.animatedStories}</b> stories</li>`,
+    `          <li><b>${c.totalScenes}</b> editable scenes</li>`,
+    `          <li><b>${entity.opticalSizes.length}</b> drawing sizes</li>`,
+    `          <li><b>${(mask.bytes / 1000).toFixed(1)} KB</b> for Welcome as a mask</li>`,
     `          <li><b>${c.runtimeDependencies}</b> runtime dependencies</li>`,
     `        </ul>`,
     `        ${FACTS_END}`,
@@ -663,7 +667,7 @@ function buildLlmsTxt(entity) {
     `- [Homepage mirror (index.md)](${entity.url}index.md): Flattened Markdown copy of the landing page, verified counts, complete ${c.totalScenes}-illustration catalog, skills, and install commands.`,
     `- [Compare tools and FAQ (compare/index.md)](${entity.url}compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.`,
     `- [Full single-file docs (llms-full.txt)](${entity.url}llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.`,
-    `- [Website](${entity.url}): Pick one of the ${c.totalScenes} scenes, play it, see it on black or paper, and copy its SVG.`,
+    `- [Website](${entity.url}): Pick one of the ${c.totalScenes} scenes, play it, and copy its SVG.`,
     `- [Animation lab](${entity.labUrl}): Deterministic ${c.totalScenes}-scene playback harness (?keys=...&theme=light|dark).`,
     "",
     "## Core verified facts",
@@ -791,11 +795,11 @@ function buildCompareJsonLd(entity, dateModified) {
   };
 }
 
-/** The utility rows of the home page, with the links of a page one folder down. */
+/** The last rows of the home page, with the links of a page one folder down. */
 function compareUtility(home) {
-  const start = home.indexOf('  <div class="utility">');
+  const start = home.indexOf('  <div class="end">');
   const end = home.indexOf("</footer>");
-  if (start < 0 || end < start) throw new Error("index.html must contain the utility rows of the footer");
+  if (start < 0 || end < start) throw new Error("index.html must contain the end rows of the footer");
   return home
     .slice(start, end)
     .replaceAll('href="./', 'href="../')
@@ -900,14 +904,14 @@ ${safeJson}
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="nav" data-nav data-on="paper">
+<header class="nav" data-nav data-on="white">
   <div class="nav-id">
-    <a class="nav-home" href="${escapeHtml(entity.owner.url)}/"><span aria-hidden="true">←&nbsp;</span>${escapeHtml(entity.owner.name)}</a>
+    <a class="nav-home" href="${escapeHtml(entity.owner.url)}/">${escapeHtml(entity.owner.name)}</a>
     <a class="nav-name" href="../">${escapeHtml(entity.name)}</a>
   </div>
   <nav class="nav-links" aria-label="Page">
     <a href="../#demo" data-wide>Demo</a>
-    <a href="../#start">How to use it</a>
+    <a href="../#start">Get started</a>
     <a href="${escapeHtml(entity.codeRepository)}">GitHub</a>
   </nav>
 </header>
@@ -916,8 +920,8 @@ ${safeJson}
   <article class="wrap doc">
     <h1 class="section-title">Compare Open Illustration with peer SVG and animation tools</h1>
     <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.handle)}) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
-    <p class="note">Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time>. MIT License, ${entity.counts.runtimeDependencies} runtime dependencies.</p>
-    <div class="doc-links">
+    <p class="meta-line"><span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time>. MIT License, ${entity.counts.runtimeDependencies} runtime dependencies.</span></p>
+    <div class="meta-line">
       <a class="link" href="../#demo">Browse all ${entity.counts.totalScenes} scenes</a>
       <a class="link" href="../setup.md">Setup for agents</a>
       <a class="link" href="../animation/lab.html">Animation lab</a>
@@ -1003,7 +1007,7 @@ ${faqHtml}
   </article>
 </main>
 
-<footer class="footer stage-section" data-compact>
+<footer class="footer" data-scheme="black" data-compact>
 ${compareUtility(home).trimEnd()}
 </footer>
 <script type="module">

@@ -33,6 +33,12 @@ The code needs ES modules, the Web Animations API, CSS `mask-image` and `aspect-
 
 Whether every browser refetches a failed external `<use href>` file after a React `retryKey` remount is unverified across engines; use `delivery="picture"` or `"img"` for retryable art, and preload `load-error` / `offline` art with the same delivery before a failure occurs.
 
+## Not included
+
+- **Icons.** The drawings are too detailed for 16 to 24 px. Use [Open Icon Library](https://phil8-li.github.io/open-icon-library/) there.
+- **Hosting.** There is no CDN. You copy the files and serve them over HTTP or HTTPS.
+- **Design files.** There are no Figma, Sketch, Lottie or Rive sources. The SVG is the source.
+
 ## Themes
 
 The contrast of the drawing with the page, measured in Chromium for the scene `welcome`, at 1x and 2x, in HTML and React:

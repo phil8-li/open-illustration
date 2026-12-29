@@ -202,10 +202,10 @@ async function run() {
 
       // Passive clicks (hero whitespace, demo section, preview, quickstart copy, Tab/Escape) must NOT fire demo:interaction
       await page.evaluate(() => {
-        document.querySelector(".hero-stage").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
+        document.querySelector("#hero-stage").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
         document.getElementById("demo").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
         document.getElementById("demo-preview").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-        document.querySelector(".steps .copy").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
+        document.querySelector(".steps-centered .copy").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
         const btn = document.getElementById("hero-run")
         btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }))
         btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
@@ -227,7 +227,7 @@ async function run() {
       await page.evaluate(() => {
         const box = document.createElement("div")
         box.innerHTML = '<code>git clone</code><button type="button" id="smoke-clone" data-copy-cmd>Copy</button>'
-        document.querySelector(".steps").after(box)
+        document.querySelector(".steps-centered").after(box)
       })
       const cloneBtn = await page.locator("#smoke-clone").elementHandle()
       await cloneBtn.click()

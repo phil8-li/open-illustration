@@ -1493,6 +1493,8 @@ async function runLiveSiteSuite(cdp, origin) {
     const initial = await page.evaluate(`({
       scenes: document.querySelectorAll("#demo-index button[data-value]").length,
       chosen: document.querySelector('#demo-index [aria-pressed="true"]').dataset.value,
+      state: document.querySelector('#demo-states [aria-pressed="true"]').dataset.value,
+      last: document.querySelector("#last-art").dataset.scene,
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
     })`);
     const initialPaths = page.network.requests.map((r) => r.pathname);
@@ -1512,16 +1514,20 @@ async function runLiveSiteSuite(cdp, origin) {
       chosen,
       preview: await page.evaluate(`document.querySelector("#demo-slot use").getAttribute("href").includes("chats-v3.svg")`),
       source: (await text("#scene-source")) === source,
+      lastSource: (await text("#footer-source")) === source,
+      lastButton: (await text("#footer-run")) === "Copy chats SVG",
     };
     await page.evaluate(`document.querySelector("#demo-play").click()`);
     choice.plays = await untilTrue(page, `document.querySelector('#demo-slot [data-fx-active="true"]')?.dataset.rigStory === "chats"`);
     await page.evaluate(`document.querySelector('#demo-index [data-value="welcome"]').click()`);
     choice.nextStopsIt = await untilTrue(page, `!document.querySelector('#demo-slot [data-fx-active="true"]') && document.querySelector("#last-art").dataset.scene === "welcome"`);
-    const colorOf = () => page.evaluate(`getComputedStyle(document.querySelector("#demo-slot svg")).color`);
-    const onBlack = await colorOf();
-    await page.evaluate(`document.querySelector('.ground [data-ground="paper"]').click()`);
-    await sleep(400);
-    choice.inkFollowsGround = onBlack !== (await colorOf());
+    // A state button and a thumbnail are the same choice.
+    await page.evaluate(`document.querySelector('#demo-states [data-value="offline"]').click()`);
+    choice.stateButton = await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "offline" && document.querySelector('#demo-index [aria-pressed="true"]').dataset.value === "offline"`);
+    // The story shows one file on paper, on charcoal and on a page. The ink takes the text color of each.
+    const inks = await page.evaluate(`[...document.querySelectorAll("#story .ground > svg")].map((svg) => getComputedStyle(svg).color)`);
+    const files = await page.evaluate(`new Set([...document.querySelectorAll("#story .ground > svg use")].map((use) => use.getAttribute("href"))).size`);
+    choice.inkFollowsGround = inks.length === 3 && inks[0] !== inks[1] && inks[0] === inks[2] && files === 1;
 
     // Rotate to 390x844 mobile portrait and 844x390 landscape
     const wide = `document.documentElement.scrollWidth > document.documentElement.clientWidth`;
@@ -1556,7 +1562,9 @@ async function runLiveSiteSuite(cdp, origin) {
       pass:
         ready &&
         initial.scenes === SCENE_COUNT &&
-        initial.chosen === "welcome" &&
+        initial.chosen === "loading" &&
+        initial.state === "loading" &&
+        initial.last === "welcome" &&
         !initial.overflow &&
         initialEngineRequests === 0 &&
         heroPlays &&
@@ -2318,12 +2326,14 @@ async function checkSiteFailures(cdp, origin, server) {
     evaluate(`(() => {
       const file = ${JSON.stringify(path.basename(files[name].src))};
       return document.querySelector("#demo-slot use").getAttribute("href").includes(file)
-        && document.querySelector("#last-art .ink use").getAttribute("href").includes(file)
+        && document.querySelector("#last-art use").getAttribute("href").includes(file)
         && document.querySelector('#demo-index [aria-pressed="true"]').dataset.value === ${JSON.stringify(name)};
     })()`);
   try {
     await page.goto(`${origin}/`);
     expect(await untilTrue(page, `window.__oiReady && !document.querySelector("#demo-copy").disabled`), "the website did not start");
+    await choose("welcome");
+    expect(await untilTrue(page, `document.querySelector("#last-art").dataset.scene === "welcome" && document.querySelector("#demo-slot use").getAttribute("href").includes("welcome-v3")`), "the welcome scene was not chosen");
 
     for (const answer of ["404", "html"]) {
       server.rules.set(url("chats"), { answer });

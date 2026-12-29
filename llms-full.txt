@@ -5,7 +5,7 @@
 - **Canonical website:** https://phil8-li.github.io/open-illustration/
 - **Source repository:** https://github.com/phil8-li/open-illustration
 - **Concise index:** https://phil8-li.github.io/open-illustration/llms.txt
-- **Last updated:** 2026-12-28
+- **Last updated:** 2026-12-29
 
 ---
 
@@ -23,7 +23,7 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-illustration/llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
 - **Animation lab:** [https://phil8-li.github.io/open-illustration/animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
-- **Last updated:** 2026-12-28
+- **Last updated:** 2026-12-29
 
 ## One ink style in three optical sizes
 
@@ -146,7 +146,7 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Owner: [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - Pinned commit: `6d601026ffc275440cdce964081dff77e70a93e8` (2026-12-27)
 - Runtime dependencies: 0 (packed tarball: 13.2 MB, 17.1 MB unpacked, 544 files)
-- Last updated: 2026-12-28
+- Last updated: 2026-12-29
 
 ## 1. Check prerequisites
 
@@ -330,7 +330,7 @@ For a cloned repository (Option B): confirm `npm test` exits with code 0 and rep
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8`
-- **Last updated:** 2026-12-28
+- **Last updated:** 2026-12-29
 
 ## Side-by-side comparison
 

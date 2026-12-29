@@ -47,14 +47,15 @@ async function play(slot, scene, status, playing) {
 }
 
 /* ---------- Hero ---------- */
-$("#hero-run").addEventListener("click", () => play($("#hero-slot"), "welcome", $("#hero-status"), "Playing the welcome scene"));
+const heroRun = $("#hero-run");
+heroRun.addEventListener("click", () => play($("#hero-slot"), "welcome", $("#hero-status"), "Playing the welcome scene"));
 
-/* ---------- Demo: one choice sets the preview, the copied SVG and the last frame ---------- */
+/* ---------- Demo: one choice sets the large scene, the copied SVG and the last frame ---------- */
 const slot = $("#demo-slot");
 const status = $("#demo-status");
-const source = $("#scene-source");
-const copyButtons = [$("#demo-copy"), $("#footer-run")];
+const states = [...document.querySelectorAll("#demo-states button")];
 const thumbs = [...document.querySelectorAll("#demo-index button[data-value]")];
+const find = (value) => thumbs.find((button) => button.dataset.value === value);
 let shown = thumbs.find((button) => button.getAttribute("aria-pressed") === "true");
 let asked = 0;
 
@@ -66,51 +67,66 @@ async function readSvg(file) {
   return text;
 }
 
+/* The four states and the 30 scenes are two ways to make the same choice. */
+function press(button) {
+  for (const item of [...states, ...thumbs]) item.setAttribute("aria-pressed", String(item.dataset.value === button.dataset.value));
+}
+
+/* The last frame keeps the welcome scene until the visitor chooses another one. */
+function takeAlong(button, text) {
+  const { value, file, about } = button.dataset;
+  const last = $("#last-art");
+  last.dataset.scene = value;
+  last.setAttribute("aria-label", `${about.replace(/\.$/, "")}, in white ink on black.`);
+  last.querySelector("use").setAttribute("href", `${FILES}${file}#ink`);
+  $("#footer-source").textContent = text;
+  const copy = $("#footer-run");
+  copy.textContent = `Copy ${value.replaceAll("-", " ")} SVG`;
+  copy.disabled = false;
+}
+
 async function choose(button) {
   const ask = ++asked;
-  const { value, file, title, about, size } = button.dataset;
+  const { file, title, about, size } = button.dataset;
   turns.delete(status);
   let text;
   try {
     text = await readSvg(file);
   } catch {
     if (ask !== asked) return;
-    for (const item of thumbs) item.setAttribute("aria-pressed", String(item === shown));
+    press(shown);
     status.textContent = `${title} did not load. Choose it again to retry`;
     return;
   }
   if (ask !== asked) return;
   if (button !== shown) {
     release(slot);
-    for (const use of [slot.querySelector("use"), $("#last-art .ink use")]) use.setAttribute("href", `${FILES}${file}#ink`);
-    const last = $("#last-art");
-    last.dataset.scene = value;
-    last.setAttribute("aria-label", `${about.replace(/\.$/, "")}, in white ink on black.`);
-    const disc = last.querySelector(".disc");
-    const [cx, cy, r] = value === "welcome" ? [659, 494, 268] : [724, 520, 268];
-    for (const [name, n] of Object.entries({ cx, cy, r })) disc.setAttribute(name, n);
+    slot.querySelector("use").setAttribute("href", `${FILES}${file}#ink`);
+    slot.setAttribute("aria-label", about);
     shown = button;
   }
-  source.textContent = text;
-  for (const copy of copyButtons) copy.disabled = false;
+  press(button);
+  $("#scene-source").textContent = text;
+  $("#demo-copy").disabled = false;
   status.textContent = `${title}. ${size}`;
+  return text;
 }
 
-for (const copy of copyButtons) copy.disabled = true;
-$("#demo-index").addEventListener("index:change", (event) => choose(thumbs.find((button) => button.dataset.value === event.detail.value)));
+$("#demo").addEventListener("tabs:change", async ({ detail }) => {
+  const button = find(detail.value);
+  press(button);
+  const text = await choose(button);
+  if (text) takeAlong(button, text);
+});
 $("#demo-play").addEventListener("click", () => play(slot, shown.dataset.value, status, `Playing: ${shown.dataset.title}`));
 
-const preview = $("#demo-preview");
-const grounds = [...preview.querySelectorAll("button[data-ground]")];
-for (const button of grounds) {
-  button.addEventListener("click", () => {
-    preview.dataset.ground = button.dataset.ground;
-    for (const item of grounds) item.setAttribute("aria-pressed", String(item === button));
-  });
-}
-
 initFamily();
+for (const button of [heroRun, $("#demo-play"), ...states, ...thumbs]) button.disabled = false;
 choose(shown);
+const welcome = find("welcome");
+readSvg(welcome.dataset.file)
+  .then((text) => { if ($("#last-art").dataset.scene === "welcome") takeAlong(welcome, text); })
+  .catch((error) => console.warn("[open-illustration] The welcome drawing did not load:", error));
 window.__oiReady = true;
 
 /* ---------- Counting, after the page is ready. It does nothing without a site code. ---------- */
