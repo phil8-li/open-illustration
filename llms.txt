@@ -17,10 +17,10 @@ Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`).
 
 - **Package:** `@phil8-li/open-illustration` v0.2.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8`).
 - **Catalog:** 35 editable SVG scenes — 35 Ink Illustration (7 micro-spot, 23 compact, 5 canvas).
-- **Masters and topology:** 35 PNG masters (1448 x 1086, SHA-256 verified) and 35 lossless topology JSON maps (4,172 subpaths, 1,225 islands).
+- **Masters and topology:** 35 PNG masters (1448 x 1086, SHA-256 verified) and 35 lossless topology JSON maps (4,224 subpaths, 1,233 islands).
 - **Animation engine:** 35 interactive looping stories (228 beats, 3300 to 5600 ms, 35 seamless loops); shared-clock rAF + direct SVG transforms; plays on hover (50 ms intent) or click; returns smoothly to unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
 - **Theming:** Transparent `currentColor` paths follow the text color of the page in light and dark themes.
-- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 14.1 MB packed (18.7 MB unpacked, 652 files).
+- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 14.2 MB packed (19.0 MB unpacked, 652 files).
 - **Exports:** `./catalog`, `./html`, `./email`, `./react`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json` (no root `"."` export).
 - **Agent skills:** 3 MIT Markdown skills (10 files): `open-illustration` (v2.1.0), `ink-illustration`, `ink-illustration-animation`.
 - **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, Lottie, or Rive source files; no hosted CDN or API.

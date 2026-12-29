@@ -87,8 +87,8 @@
     "medianDurationMs": 5000,
     "maxDurationMs": 5600,
     "topologyMaps": 35,
-    "totalSubpaths": 4172,
-    "totalIslands": 1225,
+    "totalSubpaths": 4224,
+    "totalIslands": 1233,
     "physicsExports": 56,
     "springPresets": 11,
     "easingCurves": 7,
@@ -100,8 +100,8 @@
     "inkSizeTokens": 6,
     "runtimeDependencies": 0,
     "packedFiles": 652,
-    "packedSizeMb": "14.1 MB",
-    "unpackedSizeMb": "18.7 MB"
+    "packedSizeMb": "14.2 MB",
+    "unpackedSizeMb": "19.0 MB"
   },
   "featureList": [
     "{{totalScenes}} editable Ink Illustration scenes in three optical sizes: {{inkMicroSpot}} micro-spot, {{inkCompact}} compact, and {{inkCanvas}} canvas",
