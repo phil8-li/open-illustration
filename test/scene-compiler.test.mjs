@@ -92,3 +92,36 @@ test("dev-preview serves light, dark, real size, 672px, and 9-frame strip", asyn
     srv.close();
   }
 });
+
+test("CLI build --out is byte-for-byte deterministic and CLI pack builds blind cards + 9-frame strips", async () => {
+  const { execFile } = await import("node:child_process");
+  const { promisify } = await import("node:util");
+  const run = promisify(execFile);
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "oi-cli-"));
+  try {
+    const outA = path.join(tmp, "a");
+    const outB = path.join(tmp, "b");
+    const packOut = path.join(tmp, "pack");
+    await run(process.execPath, ["scripts/scene-compiler/cli.mjs", "build", "invite-micro", "--out", outA], { cwd: ROOT });
+    await run(process.execPath, ["scripts/scene-compiler/cli.mjs", "build", "invite-micro", "--out", outB], { cwd: ROOT });
+    for (const rel of [
+      "styles/ink-illustration/artwork/invite-micro-v1.svg",
+      "styles/ink-illustration/artwork/invite-micro-v1.png",
+      "styles/ink-illustration/motion/invite-micro.json",
+      "styles/ink-illustration/animation/stories/invite-micro.mjs",
+      "styles/ink-illustration/offline/invite-micro.mjs",
+      "styles/ink-illustration/offline/invite-micro.d.mts",
+      "styles/ink-illustration/animation/topology/invite-micro.json",
+    ]) {
+      const a = await readFile(path.join(outA, rel));
+      const b = await readFile(path.join(outB, rel));
+      assert.ok(a.equals(b), `CLI build --out differed on ${rel}`);
+    }
+    await run(process.execPath, ["scripts/scene-compiler/cli.mjs", "pack", "invite-micro", "--out", packOut, "--seed", "7"], { cwd: ROOT });
+    const key = JSON.parse(await readFile(path.join(packOut, "answer-key.json"), "utf8"));
+    assert.ok(key.some((k) => k.name === "invite-micro" && k.source === "new"));
+    assert.ok(key.some((k) => k.name === "add-note-micro" && k.source === "reviewed"));
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});

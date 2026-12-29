@@ -1,7 +1,7 @@
 /** Blind review pack: the chosen scenes with their real frames, mixed with the GOLD drawings of the same family. */
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { loadProgram } from "./cli.mjs";
+import { pathToFileURL } from "node:url";
 import { compile } from "./compiler.mjs";
 import { strip } from "./frames.mjs";
 import { reviewPack } from "./quality/review-pack.mjs";
@@ -16,7 +16,7 @@ export async function packScenes({ root, names, out, seed }) {
   const catalog = JSON.parse(await readFile(path.join(style, "catalog.json"), "utf8"));
   const items = [];
   for (const name of names) {
-    const scene = compile((await loadProgram(path.join(style, "scenes", `${name}.mjs`))).default());
+    const scene = compile((await import(pathToFileURL(path.join(style, "scenes", `${name}.mjs`)).href)).default());
     const frames = strip(scene);
     items.push({ name, source: "new", family: scene.family, svg: frames[0], frames });
   }
