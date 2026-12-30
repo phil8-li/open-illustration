@@ -110,7 +110,10 @@ function hydratePiece(slot) {
   if (slot.dataset.srcset) img.srcset = slot.dataset.srcset;
   img.src = slot.dataset.src;
   slot.append(img);
-  const reveal = () => slot.classList.add("is-ready");
+  const reveal = () => {
+    slot.classList.add("is-ready");
+    if (slot.tagName === "BUTTON") slot.disabled = false;
+  };
   if (isOgCapture()) reveal();
   else img.decode().then(reveal, reveal);
 }
@@ -178,17 +181,18 @@ function hoverPlays(root, selector, slotOf, onIntent) {
     if (!host || event.pointerType === "touch" || whyStill() || host.contains(event.relatedTarget)) return;
     clearTimeout(timer);
     timer = setTimeout(async () => {
-      if (!host.matches(":hover")) return;
+      if (stage.open || closing || !host.matches(":hover")) return;
       onIntent?.(host);
       const slot = slotOf(host), scene = host.dataset.value;
       if (!slot.firstElementChild || bindings.get(slot)?.scene === scene) return;
       const engine = await getPlayer().catch(() => null);
-      if (!engine || !host.matches(":hover")) return;
+      if (!engine || stage.open || closing || !host.matches(":hover")) return;
       bind(engine, slot, scene, host);
       host.dispatchEvent(new PointerEvent("pointerenter")); // the engine missed this one
       void engine.playSlot(slot, { restart: false, intent: "hover" });
     }, 50);
   });
+  root.addEventListener("pointerdown", () => clearTimeout(timer), { passive: true });
   root.addEventListener("pointerleave", () => clearTimeout(timer));
 }
 hoverPlays(index, "button[data-value]", artOf, (tile) => readSvg(tile.dataset.file).catch(() => {}));
@@ -492,7 +496,7 @@ async function flood(tile, originEl = null) {
   const artEl = originEl ?? artOf(tile);
   stage.showModal();
   playButton.focus({ preventScroll: true });
-  for (const el of furniture()) void move(el, { opacity: [0, 1] }, { duration: 200, delay: 260, fill: "backwards" });
+  for (const el of furniture()) void move(el, { opacity: [0, 1] }, { duration: 200, delay: originEl ? 310 : 260, fill: "backwards" });
   void move(stage, { clipPath: [insetOf(boxEl.getBoundingClientRect()), "inset(0)"] }, { duration: 420, easing: THROUGH });
   await move(demoSlot, { transform: [fromEl(artEl), "none"] }, { duration: 480, easing: OUT });
 }
@@ -504,17 +508,22 @@ async function closeStage() {
   wanted = shown;
   release(demoSlot);
   const back = returnEl && onScreen(returnEl) ? returnEl : null;
+  const tileVisible = Boolean(shown && !shown.hidden);
   if (!back) {
     returnEl = null;
-    shown.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (tileVisible) shown.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
-  const boxEl = back ?? shown;
-  const artEl = back ?? artOf(shown);
+  const boxEl = back ?? (tileVisible ? shown : null);
+  const artEl = back ?? (tileVisible ? artOf(shown) : null);
   for (const el of furniture()) void move(el, { opacity: [1, 0] }, { duration: 90, fill: "forwards" });
-  await Promise.all([
-    move(stage, { clipPath: ["inset(0)", insetOf(boxEl.getBoundingClientRect())] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
-    move(demoSlot, { transform: ["none", fromEl(artEl)] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
-  ]);
+  if (boxEl && artEl && boxEl.getBoundingClientRect().width > 0) {
+    await Promise.all([
+      move(stage, { clipPath: ["inset(0)", insetOf(boxEl.getBoundingClientRect())] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
+      move(demoSlot, { transform: ["none", fromEl(artEl)] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
+    ]);
+  } else {
+    await move(stage, { opacity: [1, 0] }, { duration: 200, easing: THROUGH, fill: "forwards" });
+  }
   stage.close();
   closing = false;
 }
@@ -522,7 +531,12 @@ stage.addEventListener("close", () => {
   release(demoSlot);
   for (const el of [stage, demoSlot, ...furniture()]) for (const old of el.getAnimations()) old.cancel();
   player?.then((engine) => engine.setPlaybackRate(1)).catch(() => {});
-  const target = returnEl ? heroRun : shown;
+  const target =
+    returnEl && onScreen(returnEl) && !returnEl.disabled
+      ? returnEl
+      : shown && !shown.hidden
+        ? shown
+        : heroRun;
   returnEl = null;
   target.focus({ preventScroll: true });
 });
@@ -597,8 +611,10 @@ hero.addEventListener("click", (event) => {
 });
 function step(way) {
   const row = tiles.filter((tile) => !tile.hidden);
+  if (!row.length) return;
   const at = row.indexOf(wanted);
-  void choose(row[(at + way + row.length) % row.length], way);
+  const next = at < 0 ? (way > 0 ? 0 : row.length - 1) : (at + way + row.length) % row.length;
+  void choose(row[next], way);
 }
 $("#stage-prev").addEventListener("click", () => step(-1));
 $("#stage-next").addEventListener("click", () => step(1));
@@ -636,8 +652,13 @@ function initFooterHydration() {
         if (entries.some((e) => e.isIntersecting)) loadAll();
       }, { rootMargin: "800px 0px" })
     : null;
-  if (io) io.observe(footer);
-  else loadAll();
+  if (footer.getBoundingClientRect().top < innerHeight + 800 || footer.classList.contains("is-under")) {
+    loadAll();
+  } else if (io) {
+    io.observe(footer);
+  } else {
+    loadAll();
+  }
   addEventListener("resize", () => {
     if (done) for (const piece of pieces) hydratePiece(piece);
     else if (footer.classList.contains("is-under")) loadAll();

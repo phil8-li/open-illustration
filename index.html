@@ -57,13 +57,21 @@
 
 <main id="main" tabindex="-1">
   <section class="hero" id="hero-stage" data-hero data-scheme="black">
+    <div class="hero-copy">
+      <h1><span>Ink</span> <span>that</span> <span>moves.</span></h1>
+      <div class="hero-say">
+        <p class="hero-lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li. 35 scenes, each with its own animation.</p>
+        <p class="say" id="hero-status" role="status"></p>
+        <button class="btn" type="button" id="hero-run" disabled><span data-label>Play the scene</span></button>
+      </div>
+    </div>
     <div class="hero-art">
-      <div class="hero-cosmos" aria-hidden="true">
-        <span class="u-piece u-o-collab" data-value="collaboration" data-file="collaboration-v3.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/collaboration-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/collaboration-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/collaboration-448w-dark.webp 448w" data-sizes="(max-width: 719px) 34vw, 15vw" aria-hidden="true"></span>
-        <span class="u-piece u-o-memory" data-value="memory" data-file="memory-v3.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/memory-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/memory-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/memory-448w-dark.webp 448w" data-sizes="(max-width: 719px) 28vw, 15vw" aria-hidden="true"></span>
-        <span class="u-piece u-o-note" data-value="note-taking" data-file="note-taking-v1.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/note-taking-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/note-taking-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/note-taking-448w-dark.webp 448w" data-sizes="11vw" aria-hidden="true"></span>
-        <span class="u-piece u-o-notif" data-value="notifications" data-file="notifications-v3.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/notifications-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/notifications-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/notifications-448w-dark.webp 448w" data-sizes="(max-width: 719px) 28vw, 13vw" aria-hidden="true"></span>
-        <span class="u-piece u-o-done" data-value="all-done" data-file="all-done-v1.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/all-done-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/all-done-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/all-done-448w-dark.webp 448w" data-sizes="11vw" aria-hidden="true"></span>
+      <div class="hero-cosmos">
+        <button type="button" class="u-piece u-o-collab" data-value="collaboration" data-file="collaboration-v3.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/collaboration-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/collaboration-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/collaboration-448w-dark.webp 448w" data-sizes="(max-width: 719px) 34vw, 15vw" aria-label="Inspect Different things, useful together illustration" disabled></button>
+        <button type="button" class="u-piece u-o-memory" data-value="memory" data-file="memory-v3.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/memory-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/memory-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/memory-448w-dark.webp 448w" data-sizes="(max-width: 719px) 28vw, 15vw" aria-label="Inspect Keep what matters illustration" disabled></button>
+        <button type="button" class="u-piece u-o-note" data-value="note-taking" data-file="note-taking-v1.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/note-taking-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/note-taking-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/note-taking-448w-dark.webp 448w" data-sizes="11vw" aria-label="Inspect Catch the thought illustration" disabled></button>
+        <button type="button" class="u-piece u-o-notif" data-value="notifications" data-file="notifications-v3.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/notifications-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/notifications-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/notifications-448w-dark.webp 448w" data-sizes="(max-width: 719px) 28vw, 13vw" aria-label="Inspect Pick up an update illustration" disabled></button>
+        <button type="button" class="u-piece u-o-done" data-value="all-done" data-file="all-done-v1.svg" data-interactive data-src="./styles/ink-illustration/variants/webp/all-done-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/all-done-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/all-done-448w-dark.webp 448w" data-sizes="11vw" aria-label="Inspect Every box is ticked illustration" disabled></button>
         <span class="u-piece u-o-legal" data-value="legal-work" data-file="legal-work-v1.svg" data-src="./styles/ink-illustration/variants/webp/legal-work-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/legal-work-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/legal-work-448w-dark.webp 448w" data-sizes="12vw" aria-hidden="true"></span>
         <span class="u-piece u-o-auto" data-value="automations" data-file="automations-v3.svg" data-src="./styles/ink-illustration/variants/webp/automations-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/automations-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/automations-448w-dark.webp 448w" data-sizes="13vw" aria-hidden="true"></span>
         <span class="u-piece u-o-offline" data-value="offline" data-file="offline-v2.svg" data-src="./styles/ink-illustration/variants/webp/offline-320w-dark.webp" data-srcset="./styles/ink-illustration/variants/webp/offline-320w-dark.webp 320w, ./styles/ink-illustration/variants/webp/offline-448w-dark.webp 448w" data-sizes="12vw" aria-hidden="true"></span>
@@ -74,14 +82,6 @@
         <span class="u-piece u-s-load" data-value="loading-micro" data-file="loading-micro-v3.svg" aria-hidden="true"><img src="./styles/ink-illustration/variants/webp/loading-micro-128w-dark.webp" width="128" height="96" alt="" decoding="async"></span>
       </div>
       <div class="hero-focal"><div class="ink" id="hero-slot" data-scene="chats-canvas" role="img" aria-label="People discuss a project with references and shared conversation in view."><svg viewBox="0 0 1448 1086" aria-hidden="true"><use href="./styles/ink-illustration/variants/svg/chats-canvas-v2.svg#ink"/></svg></div></div>
-    </div>
-    <div class="hero-copy">
-      <h1><span>Ink</span> <span>that</span> <span>moves.</span></h1>
-      <div class="hero-say">
-        <p class="hero-lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li. 35 scenes, each with its own animation.</p>
-        <p class="say" id="hero-status" role="status"></p>
-        <button class="btn" type="button" id="hero-run" disabled><span data-label>Play the scene</span></button>
-      </div>
     </div>
   </section>
 
