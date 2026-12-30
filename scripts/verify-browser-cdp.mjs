@@ -1542,8 +1542,8 @@ async function runLiveSiteSuite(cdp, origin) {
     await untilTrue(page, `!document.querySelector("#stage").open`);
     await press('#demo-filter [data-value="all"]');
     choice.allAgain = await untilTrue(page, `document.querySelectorAll("#demo-index button:not([hidden])").length === ${SCENE_COUNT}`);
-    // One press gives all drawings another ground and its ink. Both src and srcset must change, or dense screens keep the old ink.
-    const surfaces = { night: ["rgb(27, 32, 29)", "rgb(244, 236, 222)", true], stage: ["rgb(255, 198, 26)", "rgb(38, 44, 40)", false], paper: ["rgb(255, 255, 255)", "rgb(38, 44, 40)", false] };
+    // One press switches all drawings between black and white surfaces. Both src and srcset must change, or dense screens keep the old ink.
+    const surfaces = { night: ["rgb(10, 10, 10)", "rgb(255, 255, 255)", true], paper: ["rgb(255, 255, 255)", "rgb(17, 17, 17)", false] };
     for (const [name, [ground, ink, dark]] of Object.entries(surfaces)) {
       await page.evaluate(`document.querySelector('#demo-surface [data-value="${name}"]').click()`);
       choice[`surface-${name}`] = await untilTrue(page, `(() => {
@@ -1593,10 +1593,10 @@ async function runLiveSiteSuite(cdp, origin) {
       pass:
         ready &&
         initial.scenes === SCENE_COUNT &&
-        initial.chosen === "welcome" &&
+        initial.chosen === "chats-canvas" &&
         initial.galleryTop <= 900 &&
         initial.stageEmpty &&
-        initial.last === "welcome" &&
+        initial.last === "chats-canvas" &&
         !initial.overflow &&
         initialEngineRequests === 0 &&
         heroPlays &&
@@ -2404,7 +2404,7 @@ async function checkSiteFailures(cdp, origin, server) {
     server.rules.clear();
 
     // The story is missing: the still drawing stays and the page says so.
-    server.rules.set("/styles/ink-illustration/animation/stories/welcome.mjs", { answer: "404" });
+    server.rules.set("/styles/ink-illustration/animation/stories/chats-canvas.mjs", { answer: "404" });
     await evaluate(`document.querySelector("#hero-run").click()`);
     expect(await untilTrue(page, `/did not load/.test(document.querySelector("#hero-status").textContent)`), "no message for a missing story");
     expect(await evaluate(`Boolean(document.querySelector("#hero-slot svg use")) && !document.querySelector("#hero-slot [data-fx-active]")`), "the still drawing went away");

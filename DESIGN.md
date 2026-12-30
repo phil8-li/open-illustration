@@ -1,31 +1,31 @@
 ---
 version: alpha
 name: Open Illustration
-hero_archetype: sunlit-print-room
+hero_archetype: monochrome-print-room
 footer_archetype: standing-line
 closing_device: "Five scenes stand on one ink line that runs from edge to edge. The one in the middle is the last scene that the visitor opened, and the row walks into place as the page lifts off"
-ground_temp: warm
-description: "A sunlit print room. One huge drawing on flat lamp yellow, then all 35 drawings on one sheet, then five of them on a line. The drawings move wherever a pointer touches them. Tokens below mirror the :root block of site/styles.css."
+ground_temp: neutral
+description: "A monochrome print room. One huge white-ink drawing on pure architectural black, then all 35 drawings on white paper, then five of them on a line over black. The drawings move wherever a pointer touches them. Tokens below mirror the :root block of site/styles.css."
 colors:
-  stage: "#ffc61a"
-  stage-raised: "#f0b70d"
-  on-stage: "#262c28"
-  on-stage-2: "rgba(38, 44, 40, 0.82)"
-  on-stage-3: "rgba(38, 44, 40, 0.74)"
-  stage-rule: "rgba(38, 44, 40, 0.28)"
-  stage-rule-strong: "rgba(38, 44, 40, 0.42)"
+  stage: "#0a0a0a"
+  stage-raised: "#171717"
+  on-stage: "#ffffff"
+  on-stage-2: "rgba(255, 255, 255, 0.78)"
+  on-stage-3: "rgba(255, 255, 255, 0.64)"
+  stage-rule: "rgba(255, 255, 255, 0.16)"
+  stage-rule-strong: "rgba(255, 255, 255, 0.30)"
   paper: "#ffffff"
-  paper-soft: "#f4f5f4"
-  ink: "#262c28"
-  ink-2: "rgba(38, 44, 40, 0.74)"
-  ink-3: "rgba(38, 44, 40, 0.68)"
-  rule: "rgba(38, 44, 40, 0.14)"
-  rule-strong: "rgba(38, 44, 40, 0.24)"
-  night: "#1b201d"
-  on-night: "#f4ecde"
-  night-rule: "rgba(244, 236, 222, 0.18)"
-  focus: "#262c28"
-  focus-on-stage: "#262c28"
+  paper-soft: "#f5f5f5"
+  ink: "#111111"
+  ink-2: "rgba(17, 17, 17, 0.72)"
+  ink-3: "rgba(17, 17, 17, 0.62)"
+  rule: "rgba(17, 17, 17, 0.12)"
+  rule-strong: "rgba(17, 17, 17, 0.24)"
+  night: "#0a0a0a"
+  on-night: "#ffffff"
+  night-rule: "rgba(255, 255, 255, 0.16)"
+  focus: "#0a0a0a"
+  focus-on-stage: "#ffffff"
 typography:
   font-sans: '"Instrument Sans", ui-sans-serif, system-ui, sans-serif'
   font-mono: '"Fragment Mono", ui-monospace, monospace'
@@ -54,28 +54,28 @@ motion:
 
 # Open Illustration design system
 
-The page is a print room with the sun in it: black ink, white paper, one yellow wall. The drawings are the product, so the page shows them first, large, and moving. Every picture on the page is a file of the package, and every movement of the ink comes from the engine that the package ships.
+The page is a monochrome print room: pure architectural black (`#0a0a0a`) and crisp white paper (`#ffffff`), with zero accent colors. The drawings are the product, so the page shows them first, large, and moving. Every picture on the page is a file of the package, and every movement of the ink comes from the engine that the package ships.
 
 ## The page
 
 | Part | Ground | What it shows | Why |
 | --- | --- | --- | --- |
-| Hero (`sunlit-print-room`) | Yellow | **Ink that moves.** in three tall lines beside the whole `welcome` scene, one sentence, one button | The title makes a promise, and the drawing keeps it on the first touch |
-| Gallery | White, yellow or night | All 35 scenes, five in a row, with a filter, a surface switch and **Play all** | A visitor came to see the drawings. Nothing stands before them |
-| Stage | Yellow or night | One scene on the whole screen, with time, speed, Copy React and Copy SVG | A drawing needs room, and the person who opened it wants to take it |
+| Hero (`monochrome-print-room`) | Black | **Ink that moves.** in three tall white lines beside the whole `chats-canvas` scene, one sentence, one white pill button | The title makes a promise, and the drawing keeps it on the first touch |
+| Gallery | White or black | All 35 scenes, five in a row, with a filter, a white/black surface switch and **Play all** | A visitor came to see the drawings. Nothing stands before them |
+| Stage | Black | One scene in white ink on the whole black screen, with time, speed, Copy React and Copy SVG | A drawing needs room, and the person who opened it wants to take it |
 | Install | White | The pinned install and `welcome.mjs` | The blocks run as printed, in this order |
 | Facts | White | Four numbers, one limit, links to the full list | The limit is as easy to find as the numbers |
-| Footer (`standing-line`) | Yellow | **Take one with you.** above five scenes on one line. The middle one is the last scene that the visitor opened | The hero shows one drawing. The footer shows that there are more, and hands over the chosen one |
+| Footer (`standing-line`) | Black | **Take one with you.** above five white-ink scenes on one line. The middle one is `chats-canvas` by default, or the last scene that the visitor opened | The hero shows one drawing. The footer shows that there are more, and hands over the chosen one |
 
 ## Rules
 
 ### Color
 
 - **Rule:** Keep raw color values in the `:root` block of `site/styles.css`. **Why:** This file copies that block, and `check.mjs` compares the two. **Scope:** `site/styles.css`. **Escape:** None.
-- **Rule:** Flat color only. No gradients, glows, grain, drop shadows or glass. **Why:** A print has one ink and one paper. **Scope:** All pages. **Escape:** None.
-- **Rule:** Yellow marks the start, the end and the drawing that you opened. Everything between is white. **Why:** The color then says where you are. **Scope:** `index.html`, `compare/`. **Escape:** The surface switch of the gallery.
-- **Rule:** `--ink` and `--on-night` are the two inks of the raster files. Do not change one without the other. **Why:** A tile starts as a WebP, plays as a vector and rests as an SVG. With another ink it would flash. **Scope:** `site/styles.css`. **Escape:** None.
-- **Rule:** On night, change `src` and `srcset` of every tile to the `-dark` files. **Why:** A screen with two pixels per point reads only `srcset`, and dark ink on night is invisible. **Scope:** `setSurface()` in `site/app.js`. **Escape:** A tile that is an SVG already follows the text color.
+- **Rule:** Pure black and white only. No gradients, glows, grain, drop shadows, glass or accent hues. **Why:** A monochrome print has one ink and one paper. **Scope:** All pages. **Escape:** None.
+- **Rule:** Pure black (`#0a0a0a`) marks the hero, the footer and the drawing that you opened. Everything between is white paper (`#ffffff`). **Why:** Polarity reversal says where you are without adding decorative color. **Scope:** `index.html`, `compare/`. **Escape:** The white/black surface switch of the gallery.
+- **Rule:** Neutralize baked raster WebP ink (`#262c28` on white, `#f4ecde` on black) via CSS `filter` on `img` and active hover overlays over `img` so rasters, motion overlays and `<svg><use>` elements render identically as neutral `#111111` or `#ffffff`. **Why:** A tile starts as a WebP, plays as a vector and rests as an SVG without color tint or flash. **Scope:** `site/styles.css`. **Escape:** None.
+- **Rule:** On black surfaces (the footer flanking scenes and the black gallery surface), use the `-dark.webp` files for both `src` and `srcset`. **Why:** A screen with two pixels per point reads only `srcset`, and dark ink on black is invisible. **Scope:** `index.html`, `setSurface()` and `takeAlong()` in `site/app.js`. **Escape:** A tile or center footer scene that is an SVG already follows `currentColor`.
 - **Rule:** Do not use `#D97757`, `#FAF9F5`, starburst marks or script lettering. **Why:** They belong to other brands that the lineage notes discuss. **Scope:** Website, favicon and docs. **Escape:** None.
 
 ### Drawings
@@ -111,7 +111,7 @@ The page is a print room with the sun in it: black ink, white paper, one yellow 
 
 ## Scroll
 
-`site/family-motion.js` moves the page in three layers. The hero is pinned: its drawing goes back to 80% (`--hero-scale`), the title goes half as far, and the yellow stays still. The paper rises over it, and its first edge is the filter bar, a control that already works. Near the end the footer goes under the page (`.is-under`), and the page lifts off it (`--foot`). With reduced motion, or when a part is taller than the screen, everything scrolls normally.
+`site/family-motion.js` moves the page in three layers. The hero is pinned: its drawing goes back to 80% (`--hero-scale`), the title goes half as far, and the black wall stays still. The paper rises over it, and its first edge is the filter bar, a control that already works. Near the end the footer goes under the page (`.is-under`), and the page lifts off it (`--foot`). With reduced motion, or when a part is taller than the screen, everything scrolls normally.
 
 ## Decisions
 
