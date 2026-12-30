@@ -7,7 +7,6 @@ const phone = matchMedia("(max-width: 719px)");
 const saves = () => navigator.connection?.saveData === true;
 const FILES = "./styles/ink-illustration/variants/svg/";
 const OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
-const THROUGH = "cubic-bezier(0.65, 0, 0.35, 1)";
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
 /* An animation with a promise. With reduced motion the change is there at once. */
@@ -95,7 +94,7 @@ heroSlot.addEventListener("pointerenter", ({ pointerType }) => {
 });
 heroSlot.addEventListener("pointerleave", () => clearTimeout(heroIntent));
 
-/* ---------- Zero-CLS two-tier hydration for the outer Hero constellation & Footer universe ---------- */
+/* ---------- Zero-CLS hydration after load for the four Hero companions and the two Footer edge hands ---------- */
 const isOgCapture = () => document.documentElement.dataset.capture === "og";
 function hydratePiece(slot) {
   if (!slot.dataset.src || slot.firstElementChild) return;
@@ -103,9 +102,8 @@ function hydratePiece(slot) {
   const img = document.createElement("img");
   img.alt = "";
   img.decoding = "async";
-  const micro = slot.dataset.value.endsWith("-micro");
-  img.width = micro ? 128 : 320;
-  img.height = micro ? 96 : 240;
+  img.width = 320;
+  img.height = 240;
   if (slot.dataset.sizes) img.sizes = slot.dataset.sizes;
   if (slot.dataset.srcset) img.srcset = slot.dataset.srcset;
   img.src = slot.dataset.src;
@@ -143,8 +141,8 @@ function drawing(file) {
   return svg;
 }
 /* <use> has no reliable load event, but its box is empty until the file is there. */
-async function drawn(svg, ms) {
-  for (const end = performance.now() + ms; performance.now() < end; await nextFrame()) {
+async function drawn(svg, ms, current = () => true) {
+  for (const end = performance.now() + ms; current() && performance.now() < end; await nextFrame()) {
     try { if (svg.getBBox().width > 0) return true; } catch { return false; }
   }
   return false;
@@ -417,7 +415,7 @@ const footerCast = [...document.querySelectorAll("#footer-stage :is(.figure, .u-
   hasFloor: el.style.getPropertyValue("--floor") !== "",
 }));
 
-/* The footer ensemble keeps the last scene in the middle, and never shows it twice across all 17 slots. */
+/* The footer ensemble keeps the last scene in the middle, and never shows it twice across all 7 slots. */
 function takeAlong(tile, text) {
   const { value, file, about } = tile.dataset;
   release(last);
@@ -483,53 +481,178 @@ function commit(tile, text) {
 
 let returnEl = null; // non-null only when opened from a Hero companion and not stepped away
 
-const insetOf = (r) => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
-const fromEl = (el) => {
-  const a = el.getBoundingClientRect(), b = demoSlot.getBoundingClientRect();
-  return `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})`;
-};
-const furniture = () => [...stage.children].filter((el) => el !== preview);
+/* ---------- Zoom: the drawing in the page is the drawing on the stage. One spring moves the card, the ink, the scrim and the sheet behind ---------- */
+const OPEN = { response: 0.5, damping: 0.9 }, CLOSE = { response: 0.36, damping: 0.9 };
+const FULL = { l: 0, t: 0, r: 0, b: 0, x: 0, y: 0, k: 1, turn: 0, lift: 1 };
+const stageTop = stage.querySelector(".stage-top"), stageBar = stage.querySelector(".stage-bar");
+const furniture = [...stage.children, $("#stage-note")].filter((el) => el !== preview);
+const clamp01 = (n) => Math.min(1, Math.max(0, n));
+const ramp = (a, b, n) => { const t = clamp01((n - a) / (b - a)); return t * t * (3 - 2 * t); };
+let pose = null; // where the card is now; null while the stage is closed, or open and at rest
+let chrome = 1, leg = null, origin = null, sheet = [];
+let arrival = null; // A step must not animate the picture sideways while it is still zooming.
 
-/* Flood: the ground grows from the edges of the origin (gallery tile or Hero companion), and the drawing travels with it. */
-async function flood(tile, originEl = null) {
-  const boxEl = originEl ?? tile;
-  const artEl = originEl ?? artOf(tile);
+/* A damped spring, t seconds in. Carry each axis's speed separately so even a flick
+   away from the tile continues in that direction for a moment before coming home. */
+function springAt(t, { response, damping }) {
+  const w = (2 * Math.PI) / response, a = damping * w, d = w * Math.sqrt(1 - damping ** 2);
+  const e = Math.exp(-a * t), cos = e * Math.cos(d * t), carry = e * Math.sin(d * t) / d;
+  return { at: 1 - cos - a * carry, v: w * w * carry, carry, carryRate: cos - a * carry };
+}
+
+/* A picture in the page, as a place of the card. Everything is read at rest, so call it with the sheet at full size. */
+function placeOf(el) {
+  const held = demoSlot.style.transform;
+  demoSlot.style.transform = "";
+  const a = el.getBoundingClientRect(), b = demoSlot.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(el).transform);
+  demoSlot.style.transform = held;
+  return {
+    l: a.left, t: a.top, r: innerWidth - a.right, b: innerHeight - a.bottom,
+    x: a.left + a.width / 2 - b.left - b.width / 2, y: a.top + a.height / 2 - b.top - b.height / 2,
+    // Undo the extra width of the rotated 4:3 bounding box, keeping the press scale.
+    k: (a.width * Math.hypot(m.a, m.b)) / ((Math.abs(m.a) + 0.75 * Math.abs(m.b)) * b.width),
+    turn: (Math.atan2(m.b, m.a) * 180) / Math.PI, lift: 0,
+  };
+}
+/* Choose the picture that the card leaves from or goes home to. The sheet is the part of the page that steps back. */
+function aim(el) {
+  origin?.classList.remove("is-lifted");
+  for (const part of sheet) { part.style.scale = part.style.transformOrigin = ""; part.classList.remove("is-behind"); }
+  origin = el;
+  sheet = !el ? [] : hero.contains(el) ? [...hero.querySelectorAll(".hero-art, .hero-copy")] : [index];
+  if (sheet[0] === index) index.style.transformOrigin = `50% ${innerHeight / 2 - index.getBoundingClientRect().top}px`;
+  for (const part of sheet) part.classList.add("is-behind");
+}
+function show(next) {
+  pose = next;
+  if (!stage.classList.contains("is-flying")) stage.classList.add("is-flying");
+  const { l, t, r, b, x, y, k, turn: angle, lift } = pose;
+  const dark = origin && hero.contains(origin); // a white card on the black hero fades in under its own ink
+  const round = 28 * ramp(0, 0.12, lift) * (1 - ramp(0.8, 1, lift)); // square in the grid, round in the air, square on the screen
+  stage.style.clipPath = `inset(${t.toFixed(2)}px ${r.toFixed(2)}px ${b.toFixed(2)}px ${l.toFixed(2)}px round ${round.toFixed(2)}px)`;
+  stage.style.opacity = dark ? ramp(0, 0.1, lift) : "";
+  stage.style.setProperty("--lift", clamp01(lift).toFixed(4));
+  demoSlot.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${angle.toFixed(3)}deg) scale(${k.toFixed(5)})`;
+  for (const part of sheet) part.style.scale = (1 - 0.035 * clamp01(lift)).toFixed(5);
+  origin?.classList.toggle("is-lifted", !dark || lift > 0.1);
+  for (const el of furniture) el.style.opacity = chrome.toFixed(3);
+  stageTop.style.transform = `translateY(${(-10 * (1 - chrome)).toFixed(2)}px)`;
+  stageBar.style.transform = `translateY(${(14 * (1 - chrome)).toFixed(2)}px)`;
+}
+/* The stage at rest carries no inline style, so nothing of the flight can break a layout later. */
+function settle() {
+  leg?.end(false);
+  leg = pose = null;
+  chrome = 1;
+  aim(null);
+  for (const el of [stage, demoSlot, ...furniture]) el.style.clipPath = el.style.opacity = el.style.transform = "";
+  stage.style.removeProperty("--lift");
+  stage.classList.remove("is-flying");
+}
+/* True: it has landed. False: something newer took the card, from exactly where it was. */
+function fly(to, spring, speed = {}) {
+  const from = pose, opening = to === FULL;
+  leg?.end(false);
+  return new Promise((done) => {
+    const mine = (leg = { end: done, speed: {} });
+    let last, clock = 0;
+    const frame = (now) => {
+      if (leg !== mine) return;
+      const step = Math.min(40, now - (last ?? now - 1000 / 60)); // a long frame must not turn into a jump
+      last = now;
+      clock += step;
+      const { at, v, carry, carryRate } = springAt(clock / 1000, spring);
+      const next = {};
+      for (const key in FULL) {
+        const distance = to[key] - from[key], initial = speed[key] ?? 0;
+        next[key] = from[key] + distance * at + initial * carry;
+        mine.speed[key] = distance * v + initial * carryRate;
+      }
+      // A cancelled pull restores the controls immediately, without first fading them out.
+      if (!opening || from.lift > 0 || at > 0.55) {
+        chrome += ((opening ? 1 : 0) - chrome) * (1 - Math.exp(-step / (opening ? 70 : 28)));
+      }
+      if (reduce.matches || (Math.abs(1 - at) < 0.002 && Math.abs(v) < 0.6)) {
+        leg = null;
+        show(to);
+        done(true);
+      } else {
+        show(next);
+        requestAnimationFrame(frame);
+      }
+    };
+    requestAnimationFrame(frame);
+  });
+}
+
+async function zoomOpen(tile, originEl) {
+  const el = originEl ?? artOf(tile);
   stage.showModal();
   playButton.focus({ preventScroll: true });
-  for (const el of furniture()) void move(el, { opacity: [0, 1] }, { duration: 200, delay: originEl ? 310 : 260, fill: "backwards" });
-  void move(stage, { clipPath: [insetOf(boxEl.getBoundingClientRect()), "inset(0)"] }, { duration: 420, easing: THROUGH });
-  await move(demoSlot, { transform: [fromEl(artEl), "none"] }, { duration: 480, easing: OUT });
+  // Leave the source visible until the actual stage <use> has ink, even with a cold SVG cache.
+  stage.classList.add("is-flying");
+  stage.style.opacity = "0";
+  const current = () => stage.open && !closing && shown === tile;
+  const ready = await drawn(demoSlot.firstChild, 4000, current);
+  if (!current()) return;
+  stage.style.opacity = "";
+  if (!ready) {
+    stage.close();
+    announce("The drawing did not load. Choose it again to retry");
+    return;
+  }
+  if (reduce.matches) {
+    stage.classList.remove("is-flying");
+    stage.animate({ opacity: [0, 1] }, 120);
+    return;
+  }
+  const start = placeOf(el);
+  aim(el);
+  chrome = 0;
+  show(start);
+  if (await fly(FULL, OPEN)) settle();
 }
-async function closeStage() {
+async function closeStage(speed = leg?.speed ?? {}) {
   if (!stage.open || closing) return;
   closing = true;
   asked += 1;
   turn += 1;
   wanted = shown;
+  pull = null;
   release(demoSlot);
+  for (const old of demoSlot.getAnimations()) old.cancel();
+  preview.querySelector(".ghost")?.remove();
   const back = returnEl && onScreen(returnEl) ? returnEl : null;
-  const tileVisible = Boolean(shown && !shown.hidden);
-  if (!back) {
-    returnEl = null;
-    if (tileVisible) shown.scrollIntoView({ block: "nearest", behavior: "instant" });
+  if (!back) returnEl = null;
+  const tile = !back && shown && !shown.hidden ? shown : null;
+  if (!pose && stage.style.opacity === "0") {
+    settle();
+    stage.close();
+    closing = false;
+    return;
   }
-  const boxEl = back ?? (tileVisible ? shown : null);
-  const artEl = back ?? (tileVisible ? artOf(shown) : null);
-  for (const el of furniture()) void move(el, { opacity: [1, 0] }, { duration: 90, fill: "forwards" });
-  if (boxEl && artEl && boxEl.getBoundingClientRect().width > 0) {
-    await Promise.all([
-      move(stage, { clipPath: ["inset(0)", insetOf(boxEl.getBoundingClientRect())] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
-      move(demoSlot, { transform: ["none", fromEl(artEl)] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
-    ]);
+  const now = pose ?? FULL;
+  aim(null); // the sheet is back at full size for the measure, and this task paints nothing before show()
+  const el = back ?? (tile && artOf(tile));
+  // A partial tile is still its own destination. Never jump the sheet on a reversal.
+  if (tile && !onScreen(el)) tile.scrollIntoView({ block: "nearest", behavior: "instant" });
+  if (reduce.matches || !el || el.getBoundingClientRect().width === 0) {
+    await stage.animate({ opacity: [getComputedStyle(stage).opacity, 0] }, { duration: 120, fill: "forwards" }).finished.catch(() => {});
   } else {
-    await move(stage, { opacity: [1, 0] }, { duration: 200, easing: THROUGH, fill: "forwards" });
+    const home = placeOf(el);
+    aim(el);
+    show(now);
+    await fly(home, CLOSE, speed);
   }
+  settle();
   stage.close();
   closing = false;
 }
 stage.addEventListener("close", () => {
+  if (stage.open) return; // A new choice arrived before the queued close event.
   release(demoSlot);
-  for (const el of [stage, demoSlot, ...furniture()]) for (const old of el.getAnimations()) old.cancel();
+  settle();
+  for (const el of [stage, demoSlot]) for (const old of el.getAnimations()) old.cancel();
   player?.then((engine) => engine.setPlaybackRate(1)).catch(() => {});
   const target =
     returnEl && onScreen(returnEl) && !returnEl.disabled
@@ -591,8 +714,11 @@ async function choose(tile, way = 1, originEl = null) {
   else if (changed) returnEl = null;
   commit(tile, text);
   const mine = turn;
-  if (!opened) await flood(tile, originEl);
-  else if (ghost && !reduce.matches) await travel(way, ghost);
+  if (!opened) {
+    const flight = (arrival = zoomOpen(tile, originEl));
+    await flight;
+    if (arrival === flight) arrival = null;
+  } else if (ghost && !reduce.matches) await travel(way, ghost);
   if (mine !== turn || !stage.open || closing || whyStill()) return;
   void playStage();
 }
@@ -609,7 +735,9 @@ hero.addEventListener("click", (event) => {
     void choose(tile, 1, piece);
   }
 });
-function step(way) {
+async function step(way) {
+  if (arrival) await arrival;
+  if (closing || !stage.open || pose) return;
   const row = tiles.filter((tile) => !tile.hidden);
   if (!row.length) return;
   const at = row.indexOf(wanted);
@@ -618,20 +746,71 @@ function step(way) {
 }
 $("#stage-prev").addEventListener("click", () => step(-1));
 $("#stage-next").addEventListener("click", () => step(1));
-$("#stage-close").addEventListener("click", closeStage);
+$("#stage-close").addEventListener("click", () => void closeStage());
 stage.addEventListener("keydown", (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const way = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (way && event.target !== scrub) { event.preventDefault(); step(way); }
   if (event.key === " " && !event.target.closest("button, input")) { event.preventDefault(); playButton.click(); }
 });
-let swipe = null;
-preview.addEventListener("pointerdown", (event) => { swipe = event.pointerType === "mouse" ? null : event; });
-preview.addEventListener("pointerup", (event) => {
-  const dx = swipe ? event.clientX - swipe.clientX : 0, dy = swipe ? event.clientY - swipe.clientY : 0;
-  swipe = null;
-  if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+/* A finger that goes sideways steps. A finger that goes down takes the card along, and lets it fly home or spring back. */
+let pull = null;
+preview.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary || event.button !== 0 || closing || stage.classList.contains("is-flying") || stage.scrollTop || pull) return;
+  preview.setPointerCapture(event.pointerId);
+  pull = {
+    id: event.pointerId, touch: event.pointerType !== "mouse", x: event.clientX, y: event.clientY,
+    way: "", trail: [[event.timeStamp, 0, 0]],
+  };
 });
+preview.addEventListener("pointermove", (event) => {
+  if (!pull || event.pointerId !== pull.id) return;
+  const dx = event.clientX - pull.x, dy = event.clientY - pull.y;
+  if (!pull.way) {
+    if (Math.hypot(dx, dy) < 8) return;
+    pull.way = dy > Math.abs(dx) ? "down" : "side";
+    if (pull.way === "down" && !reduce.matches) {
+      for (const old of demoSlot.getAnimations()) old.cancel();
+      preview.querySelector(".ghost")?.remove();
+      const b = demoSlot.getBoundingClientRect();
+      pull.cx = b.left + b.width / 2;
+      pull.cy = b.top + b.height / 2;
+      const back = returnEl && onScreen(returnEl) ? returnEl : shown && !shown.hidden ? artOf(shown) : null;
+      aim(back);
+    }
+  }
+  if (pull.way !== "down") return;
+  // Keep only the recent samples, including one just outside the velocity window.
+  while (pull.trail.length > 1 && event.timeStamp - pull.trail[1][0] >= 80) pull.trail.shift();
+  pull.trail.push([event.timeStamp, dx, dy]);
+  if (reduce.matches || pull.cx === undefined) return;
+  const far = dy > 0 ? dy : dy / (1 - dy / 90); // up is a rubber band
+  const part = clamp01(far / (innerHeight * 0.6)), k = 1 - 0.18 * part, gx = pull.x, gy = pull.y;
+  chrome = 1 - ramp(0, 0.3, part);
+  show({
+    l: gx * (1 - k) + dx, r: (innerWidth - gx) * (1 - k) - dx, t: gy * (1 - k) + far, b: (innerHeight - gy) * (1 - k) - far,
+    x: (gx - pull.cx) * (1 - k) + dx, y: (gy - pull.cy) * (1 - k) + far, k, turn: 0, lift: 1 - 0.4 * ramp(0, 0.7, part),
+  });
+});
+async function drop(event) {
+  if (!pull || event.pointerId !== pull.id) return;
+  const { way, trail, touch, x, y } = pull, dx = event.clientX - x, dy = event.clientY - y;
+  pull = null;
+  const released = event.type === "pointerup";
+  if (way === "side" && released && touch && Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  if (way !== "down") return;
+  // A finger that rests before it lets go has no speed. Cancellation always returns the card.
+  const [t0, x0, y0] = trail.findLast(([at]) => event.timeStamp - at >= 80) ?? trail[0];
+  const ms = Math.max(8, event.timeStamp - t0);
+  const velocity = (distance) => released ? Math.max(-3000, Math.min(3000, 1000 * distance / ms)) : 0;
+  const vx = velocity(dx - x0), vy = velocity(dy - y0);
+  const speed = { l: vx, r: -vx, t: vy, b: -vy, x: vx, y: vy };
+  if (released && (dy > 96 || vy > 450)) return void closeStage(speed);
+  if (pose && (reduce.matches || await fly(FULL, OPEN, speed))) settle();
+}
+preview.addEventListener("pointerup", drop);
+preview.addEventListener("pointercancel", drop);
+preview.addEventListener("lostpointercapture", (event) => { if (event.target === preview) void drop(event); });
 
 /* ---------- Footer: when the page has lifted off, the scene in the middle plays one turn ---------- */
 const footer = $("#footer");
