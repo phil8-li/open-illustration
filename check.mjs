@@ -194,7 +194,7 @@ check("css-banned-patterns", () => {
 
 check("design-token-parity", () => {
   const { sections: fm, scalars } = parseDesignFrontmatter(designMd);
-  assert(scalars.hero_archetype === "sunlit-print-room", `Expected hero_archetype=sunlit-print-room, got "${scalars.hero_archetype || ""}"`);
+  assert(scalars.hero_archetype === "monochrome-print-room", `Expected hero_archetype=monochrome-print-room, got "${scalars.hero_archetype || ""}"`);
   assert(scalars.footer_archetype === "standing-line", `Expected footer_archetype=standing-line, got "${scalars.footer_archetype || ""}"`);
   assert(Boolean(scalars.closing_device), "DESIGN.md missing closing_device");
   const rootVars = extractCssBlockVars(css, /(?:^|\n):root\s*\{([^}]*)\}/g);

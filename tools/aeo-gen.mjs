@@ -303,7 +303,7 @@ function buildSceneIndex(scenes) {
         const title = escapeHtml(x.title);
         const files = TILE_WIDTHS[format].map((w) => [`./styles/ink-illustration/variants/webp/${x.name}-${w}w.webp`, `${w}w`]);
         return [
-          `          <button type="button" disabled aria-pressed="${x.name === "welcome"}" data-value="${x.name}" data-title="${title}" data-about="${escapeHtml(x.description)}" data-size="${sizes[format]}, ${(x.duration / 1000).toFixed(1)} s" data-file="${escapeHtml(path.basename(x.svgRel))}">`,
+          `          <button type="button" disabled aria-pressed="${x.name === "chats-canvas"}" data-value="${x.name}" data-title="${title}" data-about="${escapeHtml(x.description)}" data-size="${sizes[format]}, ${(x.duration / 1000).toFixed(1)} s" data-file="${escapeHtml(path.basename(x.svgRel))}">`,
           `<span class="tile-art"><img src="${files[0][0]}" srcset="${files.map((f) => f.join(" ")).join(", ")}" sizes="(max-width: 719px) 45vw, (max-width: 1199px) 31vw, 18vw" width="320" height="240" alt="" loading="lazy" decoding="async"></span>`,
           `<span class="tile-title">${title}</span></button>`,
         ].join("");
@@ -878,7 +878,7 @@ function buildCompareHtml(entity, dateModified, home) {
   <meta name="description" content="${escapeHtml(desc)}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="canonical" href="${escapeHtml(entity.compareUrl)}">
   <link rel="alternate" type="text/markdown" href="index.md" title="Compare Open Illustration (Markdown)">
   <link rel="alternate" type="text/plain" href="../llms.txt" title="Open Illustration for AI agents (llms.txt)">
@@ -908,7 +908,7 @@ ${safeJson}
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="nav" data-nav data-on="white">
+<header class="nav" data-nav data-on="black">
   <div class="nav-id">
     <a class="nav-home" href="${escapeHtml(entity.owner.url)}/">${escapeHtml(entity.owner.name)}</a>
     <a class="nav-name" href="../">${escapeHtml(entity.name)}</a>

@@ -75,10 +75,10 @@ async function playHero() {
   if (whyStill()) return say(heroStatus, whyStill(), true);
   heroBusy = true;
   say(heroStatus, "Loading the animation");
-  const run = await turnOf(heroSlot, "welcome");
+  const run = await turnOf(heroSlot, "chats-canvas");
   heroBusy = false;
   if (!run) return say(heroStatus, FAILED, true);
-  say(heroStatus, "Playing the welcome scene");
+  say(heroStatus, "Playing the talk through the work scene");
   run.onDone(() => { say(heroStatus, "Scene finished"); label(heroRun, "Play the scene"); });
 }
 heroRun.addEventListener("click", () => (live.has(heroSlot) ? live.get(heroSlot).release({ force: true }) : playHero()));
@@ -254,15 +254,15 @@ addEventListener("scroll", () => {
   }, 400);
 }, { passive: true });
 
-/* Surface: one press colors all drawings. */
-const GROUNDS = { paper: "white", stage: "yellow", night: "night" };
+/* Surface: one press switches all drawings between white and black. */
+const GROUNDS = { paper: "white", night: "night" };
 const stage = $("#stage");
 function setSurface(value) {
   const night = value === "night";
   const swap = (text) => text.replace(/(\d+w)(?:-dark)?\.webp/g, `$1${night ? "-dark" : ""}.webp`);
   demo.dataset.surface = stage.dataset.surface = value;
   demo.dataset.scheme = GROUNDS[value];
-  stage.dataset.scheme = night ? "night" : "yellow"; // Paper opens on yellow too.
+  stage.dataset.scheme = night ? "night" : "black"; // White gallery opens on the black stage too.
   for (const image of index.querySelectorAll(".tile-art img")) {
     // Both, or a screen with two pixels per point keeps the dark ink.
     image.srcset = swap(image.getAttribute("srcset"));
@@ -599,7 +599,7 @@ readMotion();
 reduce.addEventListener("change", readMotion);
 // The copy button of the footer works before the visitor opens a scene.
 const ready = () =>
-  readSvg("welcome-v3.svg")
+  readSvg("chats-canvas-v2.svg")
     .then((text) => {
       if ($("#footer-source").textContent) return; // a scene was faster
       $("#footer-source").textContent = text;

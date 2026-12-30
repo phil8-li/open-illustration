@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <style>
-    .bg { fill: #fbf9f5; }
-    .ink { stroke: #191816; }
-    .seal { fill: #e65c00; }
+    .bg { fill: #ffffff; }
+    .ink { stroke: #0a0a0a; }
+    .seal { fill: #0a0a0a; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #191816; }
-      .ink { stroke: #f5f1e8; }
-      .seal { fill: #f27a2e; }
+      .bg { fill: #0a0a0a; }
+      .ink { stroke: #ffffff; }
+      .seal { fill: #ffffff; }
     }
   </style>
   <rect class="bg" width="24" height="24" rx="5"/>

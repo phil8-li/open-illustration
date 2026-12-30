@@ -8,7 +8,7 @@
   "compareUrl": "https://phil8-li.github.io/open-illustration/compare/",
   "labUrl": "https://phil8-li.github.io/open-illustration/animation/lab.html",
   "ogImage": "https://phil8-li.github.io/open-illustration/site/assets/og.jpg",
-  "ogImageAlt": "Ink that moves, in tall black type on lamp yellow. Beside it, a person in brush ink steps through a door that a large pencil holds open.",
+  "ogImageAlt": "Ink that moves, in tall white type on black. Beside it, two people in white brush ink talk across a worktable with speech bubbles, notes, and a shared folder.",
   "title": "Open Illustration: {{totalScenes}} open-source editable, animated SVG scenes",
   "description": "Open Illustration by Haoyang (Phil) Li: {{totalScenes}} MIT-licensed editable SVG scenes, {{inkPngMasters}} PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
   "githubDescription": "Open-source library of {{totalScenes}} editable, animated SVG illustrations: transparent fude-ink scenes in three optical sizes, a zero-dependency motion engine, React renderers, and 3 MIT agent skills.",
