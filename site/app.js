@@ -95,28 +95,29 @@ heroSlot.addEventListener("pointerenter", ({ pointerType }) => {
 });
 heroSlot.addEventListener("pointerleave", () => clearTimeout(heroIntent));
 
-/* Depth: the drawing leans to the pointer, the title a little away from it. */
-const lean = { x: 0, y: 0, toX: 0, toY: 0, last: 0, frame: 0 };
-function settle(now) {
-  const k = 1 - Math.exp(-Math.min(64, now - lean.last) / 120);
-  lean.last = now;
-  lean.x += (lean.toX - lean.x) * k;
-  lean.y += (lean.toY - lean.y) * k;
-  const done = Math.abs(lean.toX - lean.x) + Math.abs(lean.toY - lean.y) < 0.004;
-  if (done) { lean.x = lean.toX; lean.y = lean.toY; }
-  hero.style.setProperty("--px", lean.x.toFixed(3));
-  hero.style.setProperty("--py", lean.y.toFixed(3));
-  lean.frame = done ? 0 : requestAnimationFrame(settle);
+/* ---------- Zero-CLS two-tier hydration for the outer Hero constellation & Footer universe ---------- */
+const isOgCapture = () => document.documentElement.dataset.capture === "og";
+function hydratePiece(slot) {
+  if (!slot.dataset.src || slot.firstElementChild) return;
+  if (getComputedStyle(slot).display === "none") return;
+  const img = document.createElement("img");
+  img.alt = "";
+  img.decoding = "async";
+  const micro = slot.dataset.value.endsWith("-micro");
+  img.width = micro ? 128 : 320;
+  img.height = micro ? 96 : 240;
+  if (slot.dataset.sizes) img.sizes = slot.dataset.sizes;
+  if (slot.dataset.srcset) img.srcset = slot.dataset.srcset;
+  img.src = slot.dataset.src;
+  slot.append(img);
+  const reveal = () => slot.classList.add("is-ready");
+  if (isOgCapture()) reveal();
+  else img.decode().then(reveal, reveal);
 }
-function leanTo(x, y) {
-  lean.toX = x;
-  lean.toY = y;
-  if (!lean.frame) { lean.last = performance.now(); lean.frame = requestAnimationFrame(settle); }
+function hydrateHeroUniverse() {
+  if (saves() && !isOgCapture()) return;
+  for (const piece of hero.querySelectorAll(".u-piece[data-src]")) hydratePiece(piece);
 }
-hero.addEventListener("pointermove", ({ pointerType, clientX, clientY }) => {
-  if (pointerType === "mouse" && !reduce.matches) leanTo((clientX / innerWidth) * 2 - 1, (clientY / innerHeight) * 2 - 1);
-}, { passive: true });
-hero.addEventListener("pointerleave", () => leanTo(0, 0));
 
 /* ---------- Drawings: files, and the moment they are visible ---------- */
 const sources = new Map();
@@ -180,7 +181,7 @@ function hoverPlays(root, selector, slotOf, onIntent) {
       if (!host.matches(":hover")) return;
       onIntent?.(host);
       const slot = slotOf(host), scene = host.dataset.value;
-      if (bindings.get(slot)?.scene === scene) return;
+      if (!slot.firstElementChild || bindings.get(slot)?.scene === scene) return;
       const engine = await getPlayer().catch(() => null);
       if (!engine || !host.matches(":hover")) return;
       bind(engine, slot, scene, host);
@@ -191,6 +192,7 @@ function hoverPlays(root, selector, slotOf, onIntent) {
   root.addEventListener("pointerleave", () => clearTimeout(timer));
 }
 hoverPlays(index, "button[data-value]", artOf, (tile) => readSvg(tile.dataset.file).catch(() => {}));
+hoverPlays(hero, ".u-piece[data-interactive]", (el) => el, (el) => el.dataset.file && readSvg(el.dataset.file).catch(() => {}));
 
 /* Play all: the drawings on the screen, in reading order, 110 ms apart. */
 let wave = null;
@@ -261,8 +263,7 @@ function setSurface(value) {
   const night = value === "night";
   const swap = (text) => text.replace(/(\d+w)(?:-dark)?\.webp/g, `$1${night ? "-dark" : ""}.webp`);
   demo.dataset.surface = stage.dataset.surface = value;
-  demo.dataset.scheme = GROUNDS[value];
-  stage.dataset.scheme = night ? "night" : "black"; // White gallery opens on the black stage too.
+  demo.dataset.scheme = stage.dataset.scheme = GROUNDS[value];
   for (const image of index.querySelectorAll(".tile-art img")) {
     // Both, or a screen with two pixels per point keeps the dark ink.
     image.srcset = swap(image.getAttribute("srcset"));
@@ -404,9 +405,15 @@ $("#demo-rate").addEventListener("tabs:change", async ({ detail }) => {
 /* Lowest ink of each scene in its box of 1086 units, measured in Chrome. It puts every scene on the line in the footer. */
 const FLOOR = { "add-link-micro": 923, "add-note-micro": 930, "all-done": 992, artifacts: 963, automations: 943, "automations-canvas": 985, chats: 907, "chats-canvas": 978, collaboration: 903, context: 905, "document-writing": 1009, empty: 914, "first-project": 942, "first-project-micro": 922, "invite-micro": 1004, "legal-work": 1010, "load-error": 911, "load-error-micro": 805, loading: 969, "loading-micro": 945, memory: 970, "missing-page": 976, "note-taking": 1010, notifications: 942, "notifications-canvas": 967, offline: 826, "offline-micro": 888, recents: 970, "recents-canvas": 929, search: 1051, share: 949, "sign-in": 970, team: 961, welcome: 970, "welcome-canvas": 952 };
 const last = $("#last-art");
-const beside = [...document.querySelectorAll(".figure img")].map((image) => ({ figure: image.parentElement, image, scene: image.parentElement.dataset.value }));
+const fileOf = new Map(tiles.map((t) => [t.dataset.value, t.dataset.file]));
+const footerCast = [...document.querySelectorAll("#footer-stage :is(.figure, .u-piece)[data-value]:not(#last-art)")].map((el) => ({
+  el,
+  base: el.dataset.value,
+  fallback: el.dataset.fallback || "sign-in",
+  hasFloor: el.style.getPropertyValue("--floor") !== "",
+}));
 
-/* The row in the footer keeps the last scene in the middle, and never shows it twice. */
+/* The footer ensemble keeps the last scene in the middle, and never shows it twice across all 17 slots. */
 function takeAlong(tile, text) {
   const { value, file, about } = tile.dataset;
   release(last);
@@ -414,15 +421,23 @@ function takeAlong(tile, text) {
   last.style.setProperty("--floor", FLOOR[value]);
   last.setAttribute("aria-label", about);
   last.querySelector("use").setAttribute("href", `${FILES}${file}#ink`);
-  for (const { figure, image, scene } of beside) {
-    const name = scene === value ? "sign-in" : scene;
-    if (figure.dataset.value === name) continue;
-    release(figure);
-    const swap = (from) => from.replaceAll(`/${figure.dataset.value}-`, `/${name}-`);
-    image.srcset = swap(image.getAttribute("srcset"));
-    image.setAttribute("src", swap(image.getAttribute("src")));
-    figure.dataset.value = name;
-    figure.style.setProperty("--floor", FLOOR[name]);
+  for (const item of footerCast) {
+    const { el, base, fallback, hasFloor } = item;
+    const name = base === value ? fallback : base;
+    if (el.dataset.value === name) continue;
+    release(el);
+    const old = el.dataset.value;
+    const swap = (s) => (s ? s.replaceAll(`/${old}-`, `/${name}-`) : s);
+    if (el.dataset.src) el.dataset.src = swap(el.dataset.src);
+    if (el.dataset.srcset) el.dataset.srcset = swap(el.dataset.srcset);
+    const img = el.querySelector("img");
+    if (img) {
+      if (img.hasAttribute("srcset")) img.srcset = swap(img.getAttribute("srcset"));
+      if (img.hasAttribute("src")) img.setAttribute("src", swap(img.getAttribute("src")));
+    }
+    el.dataset.value = name;
+    if (fileOf.has(name)) el.dataset.file = fileOf.get(name);
+    if (hasFloor) el.style.setProperty("--floor", FLOOR[name]);
   }
   $("#footer-source").textContent = text;
   const copy = $("#footer-run");
@@ -462,20 +477,24 @@ function commit(tile, text) {
   takeAlong(tile, text);
 }
 
+let returnEl = null; // non-null only when opened from a Hero companion and not stepped away
+
 const insetOf = (r) => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px)`;
-const fromTile = (tile) => {
-  const a = artOf(tile).getBoundingClientRect(), b = demoSlot.getBoundingClientRect();
+const fromEl = (el) => {
+  const a = el.getBoundingClientRect(), b = demoSlot.getBoundingClientRect();
   return `translate(${a.left + a.width / 2 - b.left - b.width / 2}px, ${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})`;
 };
 const furniture = () => [...stage.children].filter((el) => el !== preview);
 
-/* Flood: the ground grows from the edges of the tile, and the drawing travels with it. */
-async function flood(tile) {
+/* Flood: the ground grows from the edges of the origin (gallery tile or Hero companion), and the drawing travels with it. */
+async function flood(tile, originEl = null) {
+  const boxEl = originEl ?? tile;
+  const artEl = originEl ?? artOf(tile);
   stage.showModal();
   playButton.focus({ preventScroll: true });
   for (const el of furniture()) void move(el, { opacity: [0, 1] }, { duration: 200, delay: 260, fill: "backwards" });
-  void move(stage, { clipPath: [insetOf(tile.getBoundingClientRect()), "inset(0)"] }, { duration: 420, easing: THROUGH });
-  await move(demoSlot, { transform: [fromTile(tile), "none"] }, { duration: 480, easing: OUT });
+  void move(stage, { clipPath: [insetOf(boxEl.getBoundingClientRect()), "inset(0)"] }, { duration: 420, easing: THROUGH });
+  await move(demoSlot, { transform: [fromEl(artEl), "none"] }, { duration: 480, easing: OUT });
 }
 async function closeStage() {
   if (!stage.open || closing) return;
@@ -484,11 +503,17 @@ async function closeStage() {
   turn += 1;
   wanted = shown;
   release(demoSlot);
-  shown.scrollIntoView({ block: "nearest", behavior: "instant" });
+  const back = returnEl && onScreen(returnEl) ? returnEl : null;
+  if (!back) {
+    returnEl = null;
+    shown.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }
+  const boxEl = back ?? shown;
+  const artEl = back ?? artOf(shown);
   for (const el of furniture()) void move(el, { opacity: [1, 0] }, { duration: 90, fill: "forwards" });
   await Promise.all([
-    move(stage, { clipPath: ["inset(0)", insetOf(shown.getBoundingClientRect())] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
-    move(demoSlot, { transform: ["none", fromTile(shown)] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
+    move(stage, { clipPath: ["inset(0)", insetOf(boxEl.getBoundingClientRect())] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
+    move(demoSlot, { transform: ["none", fromEl(artEl)] }, { duration: 260, easing: THROUGH, fill: "forwards" }),
   ]);
   stage.close();
   closing = false;
@@ -497,7 +522,9 @@ stage.addEventListener("close", () => {
   release(demoSlot);
   for (const el of [stage, demoSlot, ...furniture()]) for (const old of el.getAnimations()) old.cancel();
   player?.then((engine) => engine.setPlaybackRate(1)).catch(() => {});
-  shown.focus({ preventScroll: true });
+  const target = returnEl ? heroRun : shown;
+  returnEl = null;
+  target.focus({ preventScroll: true });
 });
 stage.addEventListener("cancel", (event) => { event.preventDefault(); void closeStage(); });
 
@@ -513,7 +540,7 @@ async function travel(way, ghost) {
 }
 
 /* A choice opens the stage, or changes the drawing on it. An old answer never replaces a newer choice. */
-async function choose(tile, way = 1) {
+async function choose(tile, way = 1, originEl = null) {
   const ask = ++asked;
   wanted = tile;
   const { file, title } = tile.dataset;
@@ -546,9 +573,11 @@ async function choose(tile, way = 1) {
   const ghost = opened && changed && demoSlot.cloneNode(true);
   ghost && ghost.querySelector("[data-fx-active]")?.remove();
   ghost && ghost.firstChild?.removeAttribute("style");
+  if (!opened) returnEl = originEl;
+  else if (changed) returnEl = null;
   commit(tile, text);
   const mine = turn;
-  if (!opened) await flood(tile);
+  if (!opened) await flood(tile, originEl);
   else if (ghost && !reduce.matches) await travel(way, ghost);
   if (mine !== turn || !stage.open || closing || whyStill()) return;
   void playStage();
@@ -556,6 +585,15 @@ async function choose(tile, way = 1) {
 index.addEventListener("click", (event) => {
   const tile = event.target.closest("button[data-value]");
   if (tile) void choose(tile);
+});
+hero.addEventListener("click", (event) => {
+  const piece = event.target.closest(".u-piece[data-interactive]");
+  if (!piece || !piece.firstElementChild) return;
+  const tile = tiles.find((t) => t.dataset.value === piece.dataset.value);
+  if (tile) {
+    release(piece);
+    void choose(tile, 1, piece);
+  }
 });
 function step(way) {
   const row = tiles.filter((tile) => !tile.hidden);
@@ -581,7 +619,30 @@ preview.addEventListener("pointerup", (event) => {
 
 /* ---------- Footer: when the page has lifted off, the scene in the middle plays one turn ---------- */
 const footer = $("#footer");
-hoverPlays($("#footer-stage"), ".figure", (figure) => figure);
+hoverPlays($("#footer-stage"), ".figure, .u-piece[data-interactive]", (el) => el);
+
+function initFooterHydration() {
+  const pieces = [...footer.querySelectorAll(".u-piece[data-src]")];
+  if (!pieces.length) return;
+  let done = false;
+  const loadAll = () => {
+    if (done || saves()) return;
+    done = true;
+    io?.disconnect();
+    for (const piece of pieces) hydratePiece(piece);
+  };
+  const io = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadAll();
+      }, { rootMargin: "800px 0px" })
+    : null;
+  if (io) io.observe(footer);
+  else loadAll();
+  addEventListener("resize", () => {
+    if (done) for (const piece of pieces) hydratePiece(piece);
+    else if (footer.classList.contains("is-under")) loadAll();
+  }, { passive: true });
+}
 
 /* ---------- Start ---------- */
 initFamily();
@@ -608,11 +669,19 @@ const ready = () =>
     .catch(() => {});
 window.__oiReady = true;
 
-/* ---------- Counting, after the page is ready. It does nothing without a site code. ---------- */
+/* ---------- Counting & post-load universe hydration. It does nothing without a site code. ---------- */
 const track = () => {
+  setTimeout(() => {
+    hydrateHeroUniverse();
+    initFooterHydration();
+  }, 0);
   void ready();
   void getGuide().catch(() => {}); // so the first filter answers at once
   return import("./track.js").then((module) => module.initTracking?.()).catch(() => {});
 };
+if (isOgCapture()) hydrateHeroUniverse();
 if (document.readyState === "complete") track();
 else addEventListener("load", track, { once: true });
+addEventListener("resize", () => {
+  if (document.readyState === "complete") hydrateHeroUniverse();
+}, { passive: true });
