@@ -25,6 +25,39 @@ export function initScroll() {
   probe.style.cssText = "position:absolute;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
   document.body.append(probe);
 
+  const canHover = matchMedia("(hover: hover)");
+  const lean = { x: 0, y: 0, toX: 0, toY: 0, last: 0, frame: 0 };
+  const settleLean = (now) => {
+    const k = 1 - Math.exp(-Math.min(64, now - lean.last) / 120);
+    lean.last = now;
+    lean.x += (lean.toX - lean.x) * k;
+    lean.y += (lean.toY - lean.y) * k;
+    const done = Math.abs(lean.toX - lean.x) + Math.abs(lean.toY - lean.y) < 0.004;
+    if (done) { lean.x = lean.toX; lean.y = lean.toY; }
+    hero.style.setProperty("--px", lean.x.toFixed(3));
+    hero.style.setProperty("--py", lean.y.toFixed(3));
+    lean.frame = done ? 0 : requestAnimationFrame(settleLean);
+  };
+  const resetLean = () => {
+    if (lean.frame) { cancelAnimationFrame(lean.frame); lean.frame = 0; }
+    lean.x = lean.y = lean.toX = lean.toY = 0;
+    hero?.style.setProperty("--px", "0");
+    hero?.style.setProperty("--py", "0");
+  };
+  const leanTo = (x, y) => {
+    lean.toX = clamp(x, -1, 1);
+    lean.toY = clamp(y, -1, 1);
+    if (!lean.frame) { lean.last = performance.now(); lean.frame = requestAnimationFrame(settleLean); }
+  };
+  if (hero) {
+    hero.addEventListener("pointermove", ({ pointerType, clientX, clientY }) => {
+      if (pointerType === "mouse" && canHover.matches && !reduce.matches) {
+        leanTo((clientX / innerWidth) * 2 - 1, (clientY / innerHeight) * 2 - 1);
+      }
+    }, quiet);
+    hero.addEventListener("pointerleave", () => { if (!reduce.matches) leanTo(0, 0); }, quiet);
+  }
+
   let target = 0, x = 0, last = 0, frame = 0, queued = false, canUnder = false;
   const settle = (now) => {
     const k = 1 - Math.exp(-Math.min(64, now - last) / 40); // about 40 ms: follows the wheel, hides its steps
@@ -97,6 +130,7 @@ export function initScroll() {
       // A hero taller than the screen pins at its own bottom edge, so nothing in it is skipped.
       hero.style.setProperty("--hero-top", `${Math.min(0, vh - hero.offsetHeight)}px`);
       html.classList.toggle("hero-flows", still || hero.offsetHeight > vh + 1);
+      if (still) resetLean();
     }
     // A pinned footer taller than the screen would hide its own top for good. That one scrolls normally.
     canUnder = Boolean(footer) && !still && footer.offsetHeight <= small;

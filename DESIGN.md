@@ -3,9 +3,9 @@ version: alpha
 name: Open Illustration
 hero_archetype: monochrome-print-room
 footer_archetype: standing-line
-closing_device: "Five scenes stand on one ink line that runs from edge to edge. The one in the middle is the last scene that the visitor opened, and the row walks into place as the page lifts off"
+closing_device: "Five standing scenes walk into place on one ink line as the page lifts off, enveloped by a twelve-piece monochrome constellation of edge-reaching wings and an amphitheater V-arch; the center scene is the last drawing the visitor opened"
 ground_temp: neutral
-description: "A monochrome print room. One huge white-ink drawing on pure architectural black, then all 35 drawings on white paper, then five of them on a line over black. The drawings move wherever a pointer touches them. Tokens below mirror the :root block of site/styles.css."
+description: "A monochrome print room and living constellation. Tall white type and the chats-canvas centerpiece orbit inside a 14-scene kinetic cosmos on pure architectural black, followed by all 35 drawings on white paper with a matching white zoom detail stage, and a 17-scene finale ensemble over black. Tokens below mirror the :root block of site/styles.css."
 colors:
   stage: "#0a0a0a"
   stage-raised: "#171717"
@@ -60,12 +60,12 @@ The page is a monochrome print room: pure architectural black (`#0a0a0a`) and cr
 
 | Part | Ground | What it shows | Why |
 | --- | --- | --- | --- |
-| Hero (`monochrome-print-room`) | Black | **Ink that moves.** in three tall white lines beside the whole `chats-canvas` scene, one sentence, one white pill button | The title makes a promise, and the drawing keeps it on the first touch |
+| Hero (`monochrome-print-room`) | Black | **Ink that moves.** in three tall white lines beside `chats-canvas` and 13 orbiting monochrome scenes (5 interactive hover-to-play / click-to-stage companions, 3 deep satellites, 5 eager micro-sparks), one sentence, one white pill button | The title makes a promise, and the living constellation invites touch across the whole dark field |
 | Gallery | White or black | All 35 scenes, five in a row, with a filter, a white/black surface switch and **Play all** | A visitor came to see the drawings. Nothing stands before them |
-| Stage | Black | One scene in white ink on the whole black screen, with time, speed, Copy React and Copy SVG | A drawing needs room, and the person who opened it wants to take it |
+| Stage | Matches gallery (white by default, black on night surface) | One scene in matching ink on pure white (or pure black on night surface), with time, speed, Copy React and Copy SVG | Expanding a tile keeps surface continuity with zero black flash, giving the drawing full room to play |
 | Install | White | The pinned install and `welcome.mjs` | The blocks run as printed, in this order |
 | Facts | White | Four numbers, one limit, links to the full list | The limit is as easy to find as the numbers |
-| Footer (`standing-line`) | Black | **Take one with you.** above five white-ink scenes on one line. The middle one is `chats-canvas` by default, or the last scene that the visitor opened | The hero shows one drawing. The footer shows that there are more, and hands over the chosen one |
+| Footer (`standing-line`) | Black | **Take one with you.** above 17 unique white-ink scenes: five standing foreground scenes on one ink line (`chats-canvas` or the last opened scene in the center) framed by symmetric edge-reaching wings and an amphitheater V-arch | The closing ensemble shows the catalog's breadth while spotlighting and handing over the chosen scene |
 
 ## Rules
 
@@ -73,9 +73,9 @@ The page is a monochrome print room: pure architectural black (`#0a0a0a`) and cr
 
 - **Rule:** Keep raw color values in the `:root` block of `site/styles.css`. **Why:** This file copies that block, and `check.mjs` compares the two. **Scope:** `site/styles.css`. **Escape:** None.
 - **Rule:** Pure black and white only. No gradients, glows, grain, drop shadows, glass or accent hues. **Why:** A monochrome print has one ink and one paper. **Scope:** All pages. **Escape:** None.
-- **Rule:** Pure black (`#0a0a0a`) marks the hero, the footer and the drawing that you opened. Everything between is white paper (`#ffffff`). **Why:** Polarity reversal says where you are without adding decorative color. **Scope:** `index.html`, `compare/`. **Escape:** The white/black surface switch of the gallery.
-- **Rule:** Neutralize baked raster WebP ink (`#262c28` on white, `#f4ecde` on black) via CSS `filter` on `img` and active hover overlays over `img` so rasters, motion overlays and `<svg><use>` elements render identically as neutral `#111111` or `#ffffff`. **Why:** A tile starts as a WebP, plays as a vector and rests as an SVG without color tint or flash. **Scope:** `site/styles.css`. **Escape:** None.
-- **Rule:** On black surfaces (the footer flanking scenes and the black gallery surface), use the `-dark.webp` files for both `src` and `srcset`. **Why:** A screen with two pixels per point reads only `srcset`, and dark ink on black is invisible. **Scope:** `index.html`, `setSurface()` and `takeAlong()` in `site/app.js`. **Escape:** A tile or center footer scene that is an SVG already follows `currentColor`.
+- **Rule:** Pure black (`#0a0a0a`) marks the hero and footer. Everything between is white paper (`#ffffff`), and the opened detail stage mirrors the active gallery surface (white by default, pure black when the gallery is switched to night). **Why:** Polarity reversal marks the editorial chapters while tile-to-stage transitions preserve surface continuity with zero dark flash. **Scope:** `index.html`, `site/app.js`, `compare/`. **Escape:** The white/black surface switch of the gallery.
+- **Rule:** Neutralize baked raster WebP ink (`#262c28` on white, `#f4ecde` on black) via CSS `filter` on `img` and active hover overlays over `img` (including `.u-piece` constellation slots) so rasters, motion overlays and `<svg><use>` elements render identically as neutral `#111111` or `#ffffff`. **Why:** A tile or constellation companion starts as a WebP, plays as a vector and rests without color tint or flash. **Scope:** `site/styles.css`. **Escape:** None.
+- **Rule:** On black surfaces (the hero constellation, footer ensemble, and black gallery surface), use the `-dark.webp` files for both `src` and `srcset` (and single-`src` `-128w-dark.webp` for Tier 1 eager micro-sparks). **Why:** A screen with two pixels per point reads only `srcset`, dark ink on black is invisible, and single-`src` micro-sparks preserve the first-screen byte budget. **Scope:** `index.html`, `setSurface()` and `takeAlong()` in `site/app.js`. **Escape:** A tile, hero centerpiece or center footer scene that is an SVG already follows `currentColor`.
 - **Rule:** Do not use `#D97757`, `#FAF9F5`, starburst marks or script lettering. **Why:** They belong to other brands that the lineage notes discuss. **Scope:** Website, favicon and docs. **Escape:** None.
 
 ### Drawings
@@ -85,12 +85,13 @@ The page is a monochrome print room: pure architectural black (`#0a0a0a`) and cr
 - **Rule:** The hero shows the whole drawing and never cuts it. **Why:** It is the first proof of the quality. **Scope:** `#hero-slot`. **Escape:** None.
 - **Rule:** In the footer, move each scene down by the empty space under its lowest ink (`--floor`). **Why:** The scenes have different margins, and the feet must be on the line. **Scope:** `.figure`, `FLOOR` in `site/app.js`. **Escape:** None.
 - **Rule:** Open micro scenes at 192 pixels, with a note. **Why:** They are drawn for up to 96 pixels and look coarse on a full screen. **Scope:** `#demo-slot[data-micro]`. **Escape:** None.
-- **Rule:** The first frame is a finished picture, without JavaScript and with reduced motion. **Why:** Motion explains the drawing, but the drawing does not need it. **Scope:** All drawings. **Escape:** None.
+- **Rule:** Keep Tier 2 outer Hero constellation scenes and extra Footer ensemble scenes in fixed `aspect-ratio: 4 / 3` `.u-piece` slots hydrated after `window.load` (or near the footer via `IntersectionObserver`), and keep silhouette-matched `data-fallback` swaps in `takeAlong()` so `#last-art` never duplicates any surrounding footer scene. **Why:** Zero layout shift (`0.000` CLS), first-screen budget compliance (`<= 147,721 B`), and zero repeated drawings. **Scope:** `index.html`, `site/styles.css`, `site/app.js`. **Escape:** None.
 
 ### Motion
 
 - **Rule:** A drawing moves when a person touches it: with a pointer, with a finger that scrolls, or with a press. Nothing moves before the first contact. **Why:** Motion must be easy to find, and a page that only loads must cost nothing. **Scope:** `site/app.js`. **Escape:** The chosen scene in the footer plays once when the page has lifted off.
-- **Rule:** Wait 50 ms before a hover plays, and let the engine bring the scene to rest when the pointer leaves. **Why:** A pointer that only passes must not start a row of drawings, and a cut looks like an error. **Scope:** Gallery, footer. **Escape:** None.
+- **Rule:** The first frame is a finished picture, without JavaScript and with reduced motion. **Why:** Motion explains the drawing, but the drawing does not need it. **Scope:** All drawings. **Escape:** None.
+- **Rule:** Wait 50 ms before a hover plays, and let the engine bring the scene to rest when the pointer leaves. **Why:** A pointer that only passes must not start a row of drawings, and a cut looks like an error. **Scope:** Hero interactive companions, gallery, footer. **Escape:** None.
 - **Rule:** **Play all** plays only the drawings on the screen, in reading order, at most 8 together and 4 on a phone. **Why:** Nobody sees the others, and the frame rate must hold. **Scope:** `playAll()`. **Escape:** None.
 - **Rule:** Load the engine on the first contact, from `animation/lazy.mjs`. **Why:** A visitor who only reads does not pay for it, and the page tests the entry that the package exports. **Scope:** `site/app.js`. **Escape:** None.
 - **Rule:** Never change the node of a drawing while its scene plays. **Why:** The engine then ends the run in the same task. **Scope:** `sharpen()`, `commit()`. **Escape:** None.
@@ -111,7 +112,7 @@ The page is a monochrome print room: pure architectural black (`#0a0a0a`) and cr
 
 ## Scroll
 
-`site/family-motion.js` moves the page in three layers. The hero is pinned: its drawing goes back to 80% (`--hero-scale`), the title goes half as far, and the black wall stays still. The paper rises over it, and its first edge is the filter bar, a control that already works. Near the end the footer goes under the page (`.is-under`), and the page lifts off it (`--foot`). With reduced motion, or when a part is taller than the screen, everything scrolls normally.
+`site/family-motion.js` moves the page in multi-depth layers from a single scroll and pointer source (`--hero-scale`, `--hero-p`, `--foot`, `--px`, `--py`). The hero is pinned: `chats-canvas` recedes to 80% (`--hero-scale`), the title follows half as far, and the orbiting constellation disperses radially in 3D depth while responding to pointer tilt. The paper rises over it, and its first edge is the filter bar, a control that already works. Near the end the footer goes under the page (`.is-under`), and as the page lifts off (`--foot`), the foreground standing cast walks right while the edge-reaching wings converge inward and the amphitheater rises into place. With reduced motion, or when a part is taller than the screen, everything stays calm and scrolls normally.
 
 ## Decisions
 

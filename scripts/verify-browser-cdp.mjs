@@ -1514,6 +1514,10 @@ async function runLiveSiteSuite(cdp, origin) {
     const choice = {
       chosen,
       opens: await page.evaluate(`document.querySelector("#stage").open`),
+      stageWhite: await page.evaluate(`(() => {
+        const st = document.querySelector("#stage"), slot = document.querySelector("#demo-slot");
+        return st.dataset.scheme === "white" && getComputedStyle(st).backgroundColor === "rgb(255, 255, 255)" && getComputedStyle(slot).color === "rgb(17, 17, 17)";
+      })()`),
       preview: await page.evaluate(`document.querySelector("#demo-slot use").getAttribute("href").includes("chats-v3.svg")`),
       source: (await text("#scene-source")) === source,
       lastSource: (await text("#footer-source")) === source,
@@ -1547,9 +1551,10 @@ async function runLiveSiteSuite(cdp, origin) {
     for (const [name, [ground, ink, dark]] of Object.entries(surfaces)) {
       await page.evaluate(`document.querySelector('#demo-surface [data-value="${name}"]').click()`);
       choice[`surface-${name}`] = await untilTrue(page, `(() => {
-        const demo = document.querySelector("#demo"), images = [...demo.querySelectorAll(".tile-art img")];
+        const demo = document.querySelector("#demo"), stage = document.querySelector("#stage"), images = [...demo.querySelectorAll(".tile-art img")];
         const files = images.flatMap((img) => [img.getAttribute("src"), ...img.getAttribute("srcset").split(", ")]);
         return demo.dataset.surface === ${JSON.stringify(name)} && getComputedStyle(demo).backgroundColor === ${JSON.stringify(ground)}
+          && stage.dataset.scheme === ${JSON.stringify(dark ? "night" : "white")} && getComputedStyle(stage).backgroundColor === ${JSON.stringify(ground)}
           && [...demo.querySelectorAll(".tile-art")].every((tile) => getComputedStyle(tile).color === ${JSON.stringify(ink)})
           && images.length > 20 && files.every((file) => file.includes("-dark.webp") === ${dark});
       })()`);
