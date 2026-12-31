@@ -51,6 +51,11 @@ test("brief builder reads recipe numbers, attaches 2 reviewed refs, supports --p
   assert.match(page.prompt, /10–28%/);
   assert.match(page.prompt, /2\.2–8 pt/);
   assert.match(page.markdown, /https:\/\/github\.com\/phil8-li\/open-illustration\/blob\/main\//);
+  assert.match(page.prompt, /who or what/i);
+  assert.match(page.prompt, /arrows, plus signs/i);
+  assert.match(page.prompt, /same object in the same pose is a copy/i);
+  assert.match(page.prompt, /cover the icon beside it/i);
+  assert.match(page.markdown, /Cover the icon beside it/);
   assert.doesNotMatch(page.markdown, /(?:Users|home)\/[A-Za-z0-9_.-]+/);
 
   const part = buildBrief({ sentence: "an empty bell", kind: "page", part: "clapper", joint: "top" });
@@ -250,6 +255,50 @@ test("C1-C3 guards: requires --choose on multiple candidates, explicit --tool-ki
     });
     assert.equal(cliForce.status, 2);
     assert.match(cliForce.stderr, /Unknown option: --force/);
+
+    // --help documents --work <dir>.
+    const cliHelp = spawnSync(process.execPath, [PIPELINE_CLI, "--help"], {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+    });
+    assert.equal(cliHelp.status, 0);
+    assert.match(cliHelp.stdout, /--work <dir>/);
+
+    // Single candidate PNG is auto-selected without --choose (both review and --approve), and its hash matches preview.svg.
+    const soloRaw = path.join(tmp, "solo-raw");
+    const soloWork = path.join(tmp, "solo-work");
+    fs.mkdirSync(path.join(soloRaw, "candidates"), { recursive: true }); // empty candidates/ subdir must not shadow root PNG
+    await svgToPng(validSvg, path.join(soloRaw, "only-one.png"));
+    const soloReview = await runImagePipeline({
+      sentence: "calm solo card",
+      kind: "page",
+      name: "solo-card",
+      setInput: setDir,
+      from: soloRaw,
+      workDir: soloWork,
+      approve: false,
+    });
+    assert.equal(soloReview.status, "awaiting-review");
+    assert.equal(soloReview.autoSelectedCandidate, true);
+    assert.equal(soloReview.selectedCandidate, "only-one.png");
+    assert.equal(soloReview.previewSvg, path.join(soloWork, "preview.svg"));
+    assert.ok(fs.existsSync(soloReview.previewSvg));
+    assert.equal(soloReview.candidates.length, 1);
+    assert.equal(soloReview.candidates[0].previewHash, soloReview.previewHash);
+    assert.ok(soloReview.motionTemplate && fs.existsSync(soloReview.motionTemplate));
+    const soloApprove = await runImagePipeline({
+      sentence: "calm solo card",
+      kind: "page",
+      name: "solo-card",
+      setInput: setDir,
+      from: soloRaw,
+      workDir: soloWork,
+      approve: true,
+      reviewer: "rev",
+      toolKind: "image-model",
+      previewHash: soloReview.previewHash.slice(0, 12),
+    });
+    assert.equal(soloApprove.status, "registered");
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

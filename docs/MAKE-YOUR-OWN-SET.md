@@ -45,10 +45,17 @@ Before drawing or generating anything, open the full-size PNGs of **two reviewed
 
 1. **Message** (one idea — if it needs `"and"`, make two pictures)
 2. **Next step** (button label or `"none"`)
-3. **Physical action** (one telling moment; do not repeat a released scene)
+3. **Physical action** (one telling moment; write *who or what* does *what* to *what* — **if there is no verb, stop**)
 4. **Weight** (what presses, bends, hangs, or carries the load)
 5. **Solid shape** (one solid black shape anchors pages/sheets; none in 40×40 spots)
-6. **What is left out** (no smiles, sparkles, motion ticks, light bulbs, rockets, thumbs up, or sign inside its own shape)
+6. **What is left out** (no arrows, plus signs, bare icon shapes as the main subject, smiles, sparkles, motion ticks, light bulbs, rockets, thumbs up, or sign inside its own shape)
+
+Before drawing anything, pass all four subject checks:
+
+- **One sentence with a verb:** *who or what* does *what* to *what*. If there is no verb, stop and rethink.
+- **No bare icon clichés:** arrows, plus signs, and a bare icon shape are banned as the main subject.
+- **No copied subjects:** compare the idea with the released scenes and with both reference pictures. The same object in the same pose is a copy.
+- **Cover-the-icon test:** cover the paired icon beside the picture. Does the picture still say something the icon doesn't?
 
 Generate a brief and prompt directly from the recipe:
 
@@ -83,10 +90,11 @@ See [IMAGE-PIPELINE.md](IMAGE-PIPELINE.md) for full details. Produce black-ink-o
 
    ```sh
    npm run pipeline:image -- "an empty notifications page" --kind page --name no-notifications \
-     --from ./raw-pngs --parts body.png,clapper.png,wave.png --joints center,top,bottom
+     --from ./raw-pngs --parts body.png,clapper.png,wave.png --joints center,top,bottom \
+     [--work .local/pipeline/no-notifications]
    ```
 
-   Defaults: `2x` enlarge, `1.8 px` Gaussian blur, threshold `132`, speckles under `24 px` dropped, deterministic Potrace. Inspect `.local/pipeline/no-notifications/preview.svg` and copy its 12-character `previewHash`.
+   Defaults: `2x` enlarge, `1.8 px` Gaussian blur, threshold `132`, speckles under `24 px` dropped, deterministic Potrace. Pass `--work <dir>` to override the scratch directory (default: `.local/pipeline/<name>`). When `--from` holds a single PNG without `--parts`, it is auto-selected and written to `<work>/preview.svg` without `--choose`. Inspect `<work>/preview.svg` and copy its 12-character `previewHash`.
 
 2. **Optionally author motion:** edit `.local/pipeline/no-notifications/parts-template.motion.json` (empty `tracks: {}` — the pipeline never invents fake motion) into a real cause-and-effect `motion.json` v1.
 
@@ -130,3 +138,19 @@ Then verify by eye (a number is a guard, not taste):
 - In a neutral page, light and dark (or in the interactive [set browser](../sets/index.html)): the heading is seen first.
 - Run a **blind 2-second test** with at least 3 fresh viewers who have not read the brief (pass when `≥ 2/3` match a pre-registered rubric for *"What is this screen telling you?"* and *"What would you do next?"*). Publish verbatim answers, including misses.
 - Fill out [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) with your brief, sheet, motion strip, check table, and provenance.
+
+---
+
+## 5. Fresh-maker trial results
+
+Timed trials of this guide from a single sentence alone (zero-context coding agents; **no human participant was tested in this session**). Gate: at least `2/3` pass visual review.
+
+### Round 1 — 3/3 measured check, 1/3 visual review (gate not yet met)
+
+| Trial | Kind & route | Time | Rounds | `set:check` | Visual review | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `maker-1-bookmarks` | `page` · program | `172.4 s` | 3 | PASS (`141.5 pt`, `13.1%`, `3.75 strk`) | PASS (weak) | Good solid ribbon anchor and hand-drawn book, but little happens. |
+| `maker-2-inbox-spot` | `spot` · program | `136.8 s` | 2 | PASS (`34.0 pt`, `16.2%`, `2.25 strk`) | FAIL | Bare bookmark icon with a stray dash; no verb (also mismatched the `inbox-spot` label). |
+| `maker-3-downloads` | `page` · image-pipeline (script-rendered PNG) | `184.5 s` | 2 | PASS (`143.0 pt`, `11.8%`, `4.00 strk`, `5.69 gap`) | FAIL | Floating arrow over a tray reads as a download icon and closely copies released reference `A10`. Input PNG came from a local script (`make-sketch.mjs`), so this tested tracing rather than an image model. |
+
+The four subject checks in step 2 (and matching prompt lines in `npm run brief`) plus `--work <dir>` docs and explicit single-PNG auto-selection notes were added after Round 1; Round 2 will rerun the same three sentences with fresh makers.

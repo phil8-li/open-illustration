@@ -128,26 +128,26 @@ export function buildBrief({
     kind,
     message: cleanSentence,
     nextStep: nextStep || (kind === "spot" ? "none (verb beside list item)" : "Describe the primary action button or \"none\""),
-    action: action || "One physical action at its most telling moment (no duplicate of a released scene).",
+    action: action || "Write one sentence before drawing: who or what does what to what. If there is no verb, stop.",
     weight: weight || "State what presses, bends, hangs, or carries the load, and how it meets the ground.",
     solidShape: solid || (kind === "spot" ? "none (no large black area in spots)" : "One solid black shape anchoring the eye."),
     icon: resolvedIcon,
     iconNote: pair?.note ?? null,
-    omit: omit || "Extra objects, labels, smiling faces, sparkles, motion ticks, sign inside its own shape.",
+    omit: omit || "Arrows, plus signs, bare icon shapes as the main subject, extra objects, labels, smiling faces, sparkles, motion ticks, sign inside its own shape.",
   };
 
   const ref1 = reviewedRefs[0];
   const ref2 = reviewedRefs[1] ?? reviewedRefs[0];
 
   const promptSections = [
-    `1. References: "Picture 1 (${ref1.name}, ${ref1.id}): line and economy only. Picture 2 (${ref2.name}, ${ref2.id}): weight and contact only. Copy no subject from either."`,
-    `2. Subject: "${brief.message}" — ${brief.action} Weight: ${brief.weight} Anchor: ${brief.solidShape} Leave out: ${brief.omit}`,
+    `1. References: "Picture 1 (${ref1.name}, ${ref1.id}): line and economy only. Picture 2 (${ref2.name}, ${ref2.id}): weight and contact only. Compare your idea with the released scenes and with both references; the same object in the same pose is a copy — copy no subject from either."`,
+    `2. Subject: "${brief.message}" — Who or what does what to what: ${brief.action} Weight: ${brief.weight} Anchor: ${brief.solidShape} Leave out: ${brief.omit}`,
     kind === "spot"
       ? `3. Style: "Solid black ink on pure white. Square canvas. Every line is one confident gesture of one round brush: light landing, gentle swell in the turn, dry release. The two edges are never parallel. One line weight, about 5 percent of the canvas width. No large black area, no dry-brush slits, at most ${k.strokes} strokes. All spots of the set must look equally large and equally dark side by side at ${fw} × ${fh} pixels."`
       : `3. Style: "Solid black ink on pure white. Every line is one confident gesture of one round brush: light landing, loaded swell in the turn, dry release. The two edges are never parallel. One or two long white bristle slits, only inside the thickest strokes. One solid black shape anchors the eye. As few strokes as possible (at most ${k.strokes}). Large quiet white. Real weight, real contact, drawn from life."`,
-    '4. Never: "Grey, colour, gradient, shadow, frame, paper texture, hatching, splatter, even outlines, perfect circles, text, logos, app screens, sparkles, motion ticks, eyebrows, smiling cartoon faces, light bulbs, rockets, thumbs up, cute cartoon."',
+    '4. Never: "Arrows, plus signs, a bare icon shape as the main subject, grey, colour, gradient, shadow, frame, paper texture, hatching, splatter, even outlines, perfect circles, text, logos, app screens, sparkles, motion ticks, eyebrows, smiling cartoon faces, light bulbs, rockets, thumbs up, cute cartoon."',
     `5. Frame (${recipe.name} / ${kind}): Frame ${fw} × ${fh} pt (viewBox ${vbW} × ${vbH}, ${uPerPt} u/pt). Ink height ${k.inkHeight[0]}–${k.inkHeight[1]} pt. Ground gap (bottom) ${k.groundGap[0]}–${k.groundGap[1]} pt. Horizontal centre within ±${k.centre} pt (60% box, 40% mass). Darkness ${Math.round(k.darkness[0] * 100)}–${Math.round(k.darkness[1] * 100)}%. Stroke ${k.stroke[0]}–${k.stroke[1]} pt (${strokeLoU}–${strokeHiU} u). At most ${k.strokes} strokes. Min gap ≥ ${k.minGap ?? 1} pt. Duration ${k.seconds[0]}–${k.seconds[1]} s.`,
-    `6. Self-check: "Look at the result at delivery size (${fw} × ${fh} pt). If a stranger could not say the message in two seconds, or anatomy or contact is wrong, or it looks like stock clip art, make it again, at most twice."`,
+    `6. Self-check: "Look at the result at delivery size (${fw} × ${fh} pt). Cover the icon beside it — does the picture still say something the icon does not? If not, or if a stranger could not say the message in two seconds, or anatomy or contact is wrong, or it copies a released scene, make it again, at most twice."`,
   ];
 
   if (part) {
@@ -174,6 +174,13 @@ export function buildBrief({
     `- **Solid shape:** ${brief.solidShape}`,
     `- **Icon:** ${brief.icon ? `\`${brief.icon}\`` : "none"}${brief.iconNote ? ` (${brief.iconNote})` : ""}`,
     `- **What is left out:** ${brief.omit}`,
+    "",
+    "## Subject gate (answer before drawing)",
+    "",
+    "1. **One sentence with a verb:** Write *who or what* does *what* to *what*. If there is no verb, stop.",
+    "2. **No bare icon clichés:** No arrows, plus signs, or a bare icon shape as the main subject.",
+    "3. **Not a copy:** Compare the idea with the released scenes and with both reference pictures below. The same object in the same pose is a copy.",
+    "4. **Cover-the-icon test:** Cover the icon beside it. Does the picture still say something the icon doesn't?",
     "",
     "## Reviewed references to attach",
     "",

@@ -18,7 +18,9 @@
 //
 //   Notes:
 //   - No motion is fabricated automatically. Without --motion, the still SVG is registered with no motion field.
-//   - When more than one candidate PNG is present (without --parts), --choose is required.
+//   - Use --work <dir> to choose the scratch/review directory (default: .local/pipeline/<slug>).
+//   - When --from holds exactly one candidate PNG (without --parts), it is auto-selected and written to
+//     <work>/preview.svg without requiring --choose. When more than one candidate PNG is present, --choose is required.
 //   - --tool-kind is required on --approve (e.g. image-model, scan, hand-drawn, program); transport names
 //     such as local-folder or folder-adapter are rejected so provenance records how the picture was made.
 //   - Pictures that fail set:check are never registered.
@@ -269,30 +271,14 @@ export async function runImagePipeline({
   // Review step: write previews (including assembled preview.svg for parts or selected candidate) and stop before registering.
   if (!approve) {
     const previews = [];
-    if (partEntries.length === 0) {
-      for (const file of candidateFiles) {
-        const traced = await tracePng(file, mergedTraceOpts);
-        const fitted = fitPathToRecipe(traced.d, kindSpec);
-        const cleanSvg = stripSvgMetadata(fitted.svg);
-        const check = await checkPicture(file, rule, { svgText: cleanSvg, strictViewBox: true });
-        const previewName = `${basename(file, extname(file))}.svg`;
-        writeIfChanged(join(outWork, "candidates", previewName), cleanSvg);
-        previews.push({
-          file: basename(file),
-          sha256: sha256File(file),
-          previewHash: sha256(cleanSvg),
-          contours: traced.contours,
-          ok: check.ok,
-          findings: check.findings.map((f) => f.code),
-        });
-      }
-    }
-
     let assembledPreview = null;
     let assembledHash = null;
     let assembledOk = null;
     let assembledFindings = [];
     let templatePath = null;
+    let selectedCandidate = null;
+    let autoSelectedCandidate = false;
+
     if (partEntries.length > 0) {
       const assembled = await assembleFromParts(partEntries, kindSpec, mergedTraceOpts, { joints, occlusion });
       assembledPreview = join(outWork, "preview.svg");
@@ -307,23 +293,66 @@ export async function runImagePipeline({
         templatePath = join(outWork, "parts-template.motion.json");
         writeIfChanged(templatePath, serializeCanonicalJson(tmpl));
       }
-    } else if (choose || candidateFiles.length === 1) {
-      const chosenFile = pickCandidate(candidateFiles, choose, { allowSingleDefault: true });
-      const assembled = await assembleFromCandidate(chosenFile, kindSpec, mergedTraceOpts, { joints });
-      assembledPreview = join(outWork, "preview.svg");
-      assembledHash = assembled.previewHash;
-      writeIfChanged(assembledPreview, assembled.cleanSvg);
-      const check = await checkPicture(assembledPreview, rule, { svgText: assembled.cleanSvg, strictViewBox: true });
-      assembledOk = check.ok;
-      assembledFindings = check.findings.map((f) => f.code);
+    } else {
+      const singleAuto = !choose && candidateFiles.length === 1;
+      const chosenFile = choose || singleAuto ? pickCandidate(candidateFiles, choose, { allowSingleDefault: true }) : null;
+      let chosenAssembled = null;
+      if (chosenFile) {
+        selectedCandidate = basename(chosenFile);
+        autoSelectedCandidate = singleAuto;
+        chosenAssembled = await assembleFromCandidate(chosenFile, kindSpec, mergedTraceOpts, { joints });
+        assembledPreview = join(outWork, "preview.svg");
+        assembledHash = chosenAssembled.previewHash;
+        writeIfChanged(assembledPreview, chosenAssembled.cleanSvg);
+        const check = await checkPicture(assembledPreview, rule, { svgText: chosenAssembled.cleanSvg, strictViewBox: true });
+        assembledOk = check.ok;
+        assembledFindings = check.findings.map((f) => f.code);
+        if (kind !== "spot") {
+          const dur = durationMs ?? Math.round(((kindSpec.seconds[0] + kindSpec.seconds[1]) / 2) * 1000);
+          const tmpl = buildMotionTemplate({ name: slug, idPrefix, kind, viewBox, parts: chosenAssembled.fittedParts, durationMs: dur });
+          templatePath = join(outWork, "parts-template.motion.json");
+          writeIfChanged(templatePath, serializeCanonicalJson(tmpl));
+        }
+      }
+      for (const file of candidateFiles) {
+        const previewName = `${basename(file, extname(file))}.svg`;
+        if (chosenAssembled && resolve(file) === resolve(chosenFile)) {
+          writeIfChanged(join(outWork, "candidates", previewName), chosenAssembled.cleanSvg);
+          previews.push({
+            file: basename(file),
+            sha256: sha256File(file),
+            previewHash: chosenAssembled.previewHash,
+            contours: chosenAssembled.fittedParts.length,
+            ok: assembledOk,
+            findings: assembledFindings,
+          });
+          continue;
+        }
+        const traced = await tracePng(file, mergedTraceOpts);
+        const fitted = fitPathToRecipe(traced.d, kindSpec);
+        const cleanSvg = stripSvgMetadata(fitted.svg);
+        const check = await checkPicture(file, rule, { svgText: cleanSvg, strictViewBox: true });
+        writeIfChanged(join(outWork, "candidates", previewName), cleanSvg);
+        previews.push({
+          file: basename(file),
+          sha256: sha256File(file),
+          previewHash: sha256(cleanSvg),
+          contours: traced.contours,
+          ok: check.ok,
+          findings: check.findings.map((f) => f.code),
+        });
+      }
     }
 
+    const autoNote = autoSelectedCandidate ? ` (auto-selected sole candidate ${selectedCandidate})` : "";
     return {
       status: "awaiting-review",
       id,
       name: slug,
       kind,
       workDir: outWork,
+      selectedCandidate,
+      autoSelectedCandidate,
       previewSvg: assembledPreview,
       previewHash: assembledHash,
       previewOk: assembledOk,
@@ -333,7 +362,7 @@ export async function runImagePipeline({
       parts: partEntries.map((p) => ({ id: p.id, file: basename(p.file), joint: p.joint })),
       changed: false,
       message: assembledHash
-        ? `Review step: inspect ${assembledPreview} (hash ${assembledHash.slice(0, 12)}) and re-run with --approve --preview-hash ${assembledHash.slice(0, 12)} --tool-kind <image-model|scan|hand-drawn|program> --reviewer <handle> to register.`
+        ? `Review step${autoNote}: inspect ${assembledPreview} (hash ${assembledHash.slice(0, 12)}) and re-run with --approve --preview-hash ${assembledHash.slice(0, 12)} --tool-kind <image-model|scan|hand-drawn|program> --reviewer <handle> to register.`
         : `Review step: inspect candidate previews in ${join(outWork, "candidates")} and re-run with --choose <file> first to inspect the assembled preview, or approve with --choose <file> --preview-hash <hash> --tool-kind <kind> --reviewer <handle> --approve.`,
     };
   }
@@ -559,7 +588,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
     const opts = parseCliArgs(process.argv.slice(2));
     if (opts.help || !opts.sentence) {
       console.log(
-        'Usage: node scripts/pipeline/run-pipeline.mjs "<sentence>" --kind <page|sheet|spot> --from <png-dir> [--name <slug>] [--parts a.png,b.png,c.png] [--joints left,top,right] [--choose <file>] [--motion authored.json] [--approve --preview-hash <sha> --tool-kind <image-model|scan|hand-drawn|program> --reviewer <handle> --date YYYY-MM-DD] [--set <dir>] [--json]'
+        'Usage: node scripts/pipeline/run-pipeline.mjs "<sentence>" --kind <page|sheet|spot> --from <png-dir> [--name <slug>] [--work <dir>] [--parts a.png,b.png,c.png] [--joints left,top,right] [--choose <file>] [--motion authored.json] [--approve --preview-hash <sha> --tool-kind <image-model|scan|hand-drawn|program> --reviewer <handle> --date YYYY-MM-DD] [--set <dir>] [--json]'
       );
       process.exit(opts.help ? 0 : 2);
     }

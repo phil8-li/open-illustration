@@ -51,7 +51,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 28px clamp(16px, 4vw, 48px) 64px;
+      padding: 28px clamp(16px, 3vw, 32px) 64px;
       background: var(--chrome-bg);
       color: var(--chrome-ink);
       font-family: var(--font-sans);
@@ -59,7 +59,7 @@
       line-height: 1.5;
     }
     header {
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 0 auto 24px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--chrome-border);
@@ -75,7 +75,7 @@
     h1 { margin: 0; font-size: clamp(22px, 3vw, 28px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
     .lede { margin: 6px 0 0; color: var(--chrome-muted); max-width: 60ch; }
     .controls {
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 0 auto 24px;
       display: flex;
       flex-wrap: wrap;
@@ -97,44 +97,66 @@
       padding: 5px 10px;
     }
     .check-pill { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
-    main { max-width: 1280px; margin: 0 auto; }
+    main { max-width: 1360px; margin: 0 auto; }
     .status-bar { font-family: var(--font-mono); font-size: 12px; color: var(--chrome-muted); margin-bottom: 18px; }
-    .recipe-table {
+    .table-wrap {
       width: 100%;
-      border-collapse: collapse;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--chrome-card);
       border: 1px solid var(--chrome-border);
       border-radius: 8px;
-      overflow: hidden;
-      font-size: 12px;
-      font-family: var(--font-mono);
       margin-bottom: 24px;
     }
-    .recipe-table th, .recipe-table td { padding: 8px 10px; border-bottom: 1px solid var(--chrome-border); text-align: left; }
+    .recipe-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    .recipe-table th, .recipe-table td { padding: 8px 10px; border-bottom: 1px solid var(--chrome-border); text-align: left; white-space: nowrap; }
     .recipe-table th { background: var(--light-bg); font-weight: 600; }
+    .recipe-table tbody tr:last-child td { border-bottom: none; }
     .kind-heading { margin: 28px 0 12px; font-size: 16px; font-weight: 600; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
     .kind-heading .meta { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--chrome-muted); }
-    .grid { display: flex; flex-wrap: wrap; gap: 18px; }
+    .grid { display: grid; gap: 16px; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); }
+    .grid--single { grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); }
+    .grid--sheet { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+    .grid--sheet.grid--single { grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr)); }
+    .grid--micro-spot { grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
+    .grid--micro-spot.grid--single { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+    .grid--canvas { grid-template-columns: minmax(0, 1fr); }
+    .grid--canvas.grid--single { grid-template-columns: repeat(auto-fill, minmax(min(100%, 576px), 1fr)); }
     .entry-card {
       background: var(--chrome-card);
       border: 1px solid var(--chrome-border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
+      max-width: 100%;
     }
-    .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    .entry-name { font-weight: 600; font-size: 13px; }
-    .entry-id { font-family: var(--font-mono); font-size: 11px; color: var(--chrome-muted); }
-    .pair { display: flex; flex-wrap: wrap; border-radius: 8px; overflow: hidden; border: 1px solid var(--chrome-border); }
-    .surface { padding: 24px 20px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; width: 292px; }
-    .surface--sheet { width: 264px; padding: 20px 18px 18px; }
-    .surface--compact { width: 292px; }
-    .surface--canvas { width: 380px; }
+    .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; }
+    .entry-name { font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+    .entry-id { font-family: var(--font-mono); font-size: 11px; color: var(--chrome-muted); flex-shrink: 0; }
+    .pair { display: flex; flex-wrap: wrap; width: 100%; min-width: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--chrome-border); }
+    .pair--spot { max-width: 920px; }
+    .surface { flex: 1 1 252px; min-width: 0; padding: 20px 16px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .surface--sheet { flex-basis: 212px; padding: 18px 16px 16px; }
+    .surface--compact { flex-basis: 252px; }
+    .surface--micro-spot { flex-basis: 168px; padding: 18px 12px 16px; }
+    .surface--canvas { flex-basis: 552px; padding: 20px 16px 18px; }
     .surface--light { background: var(--light-bg); color: var(--light-ink); }
     .surface--dark { background: var(--dark-bg); color: var(--dark-ink); }
-    .frame { position: relative; flex-shrink: 0; margin-bottom: 14px; }
+    .frame { position: relative; flex-shrink: 0; max-width: 100%; height: auto; margin-bottom: 14px; }
+    .scale-note { display: none; margin: -8px 0 10px; font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
+    @media (max-width: 616px) {
+      .surface--canvas .scale-note { display: block; }
+    }
     .frame svg, .frame img { display: block; width: 100%; height: 100%; }
     .art-mask {
       display: block;
@@ -160,7 +182,7 @@
     .ui-btn { display: inline-block; padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; }
     .surface--light .ui-btn { background: var(--light-ink); color: var(--light-bg); }
     .surface--dark .ui-btn { background: var(--dark-ink); color: var(--dark-bg); }
-    .spot-list { width: 380px; padding: 12px 18px; align-items: stretch; text-align: left; }
+    .spot-list { flex: 1 1 320px; min-width: 0; padding: 12px 18px; align-items: stretch; text-align: left; }
     .spot-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(128, 128, 128, 0.22); }
     .spot-row:last-child { border-bottom: none; }
     .spot-art { width: 40px; height: 40px; flex-shrink: 0; position: relative; }
@@ -293,8 +315,12 @@
     function frameDims(setObj, kind) {
       if (setObj.recipe && setObj.recipe.kinds[kind]) return setObj.recipe.kinds[kind].frame;
       if (kind === "micro-spot") return [64, 48];
-      if (kind === "canvas") return [320, 240];
+      if (kind === "canvas") return [520, 390];
       return [224, 168];
+    }
+
+    function pct(val, total) {
+      return `${((val / total) * 100).toFixed(4)}%`;
     }
 
     function guidesHtml(setObj, kind) {
@@ -306,10 +332,10 @@
       const topHigh = Math.max(0, h - bMax - hMax);
       const topLow = Math.max(topHigh, h - bMin - hMin);
       return `<div class="guides" aria-hidden="true">
-        <div class="g-centre" style="left:${w / 2 - spec.centre}px;width:${spec.centre * 2}px"></div>
+        <div class="g-centre" style="left:${pct(w / 2 - spec.centre, w)};width:${pct(spec.centre * 2, w)}"></div>
         <div class="g-centre-line"></div>
-        <div class="g-band g-top" style="top:${topHigh}px;height:${Math.max(1, topLow - topHigh)}px"></div>
-        <div class="g-band g-ground" style="bottom:${bMin}px;height:${Math.max(1, bMax - bMin)}px"></div>
+        <div class="g-band g-top" style="top:${pct(topHigh, h)};height:${pct(Math.max(1, topLow - topHigh), h)}"></div>
+        <div class="g-band g-ground" style="bottom:${pct(bMin, h)};height:${pct(Math.max(1, bMax - bMin), h)}"></div>
       </div>`;
     }
 
@@ -326,10 +352,10 @@
           return `<tr><td>${esc(k)}</td><td>${s.frame[0]}×${s.frame[1]} pt</td><td>${vb}</td><td>${s.inkHeight[0]}–${s.inkHeight[1]} pt</td><td>${s.groundGap[0]}–${s.groundGap[1]} pt</td><td>±${s.centre} pt</td><td>${Math.round(s.darkness[0] * 100)}–${Math.round(s.darkness[1] * 100)}%</td><td>${s.stroke[0]}–${s.stroke[1]} pt</td><td>≤ ${s.strokes}</td></tr>`;
         })
         .join("");
-      return `<table class="recipe-table">
+      return `<div class="table-wrap" tabindex="0" role="region" aria-label="Set limits table"><table class="recipe-table">
         <thead><tr><th>Kind</th><th>Frame</th><th>ViewBox</th><th>Ink height</th><th>Ground gap</th><th>Centre</th><th>Darkness</th><th>Stroke (p15)</th><th>Strokes</th></tr></thead>
         <tbody>${rows}</tbody>
-      </table>`;
+      </table></div>`;
     }
 
     function render() {
@@ -372,14 +398,18 @@
               </div>`
             )
             .join("");
-          parts.push(`<div class="pair">${lists}</div>`);
+          parts.push(`<div class="pair pair--spot">${lists}</div>`);
         } else {
+          const activeModes = modes();
+          const gridClass = `grid grid--${esc(kind)}${activeModes.length === 1 ? " grid--single" : ""}`;
+          const scaleNote = kind === "canvas" ? `<span class="scale-note">Scaled to fit narrow screen · real size ${w}×${h} pt</span>` : "";
           const cards = group
             .map((e) => {
-              const sides = modes()
+              const sides = activeModes
                 .map(
                   (m) => `<div class="surface surface--${m} surface--${esc(kind)}">
-                    <div class="frame" style="width:${w}px;height:${h}px">${maskArt(e.src)}${guidesHtml(setObj, kind)}</div>
+                    <div class="frame" style="width:${w}px;aspect-ratio:${w}/${h}">${maskArt(e.src)}${guidesHtml(setObj, kind)}</div>
+                    ${scaleNote}
                     <h3 class="ui-title">${esc(e.title)}</h3>
                     <p class="ui-body">${esc(e.description)}</p>
                     <span class="ui-btn">Continue</span>
@@ -392,7 +422,7 @@
               </article>`;
             })
             .join("");
-          parts.push(`<div class="grid">${cards}</div>`);
+          parts.push(`<div class="${gridClass}">${cards}</div>`);
         }
       }
       app.innerHTML = parts.join("");
