@@ -81,6 +81,8 @@
     "guide:check": "node scripts/build-guide.mjs --check",
     "set:check": "node scripts/set/check-set.mjs",
     "set:sheet": "node scripts/set/build-set-sheet.mjs",
+    "brief": "node scripts/pipeline/brief.mjs",
+    "pipeline:image": "node scripts/pipeline/run-pipeline.mjs",
     "check:static": "node check.mjs --only static",
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc --removeComments --declaration false && tsc --emitDeclarationOnly"
   },
