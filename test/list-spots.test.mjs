@@ -127,7 +127,7 @@ test("lookup, listQuietInk, and prototype-safety", () => {
   assert.equal(getListSpot("welcome", { catalog: MOCK_CATALOG }), null);
   assert.equal(getQuietInkIllustration("quiet/welcome", { catalog: MOCK_CATALOG }).kind, "page");
   assert.equal(getListSpot("quiet/write", { catalog: MOCK_CATALOG }).id, "quiet/write");
-  assert.equal(getListSpot("write", { includePlanned: true }).status, "planned");
+  assert.equal(getListSpot("write", { includePlanned: true, catalog: {} }).status, "planned");
 
   assert.equal(listQuietInk({ kind: "spot", catalog: MOCK_CATALOG }).length, 12);
   assert.equal(listQuietInk({ kind: "page", catalog: MOCK_CATALOG }).length, 1);

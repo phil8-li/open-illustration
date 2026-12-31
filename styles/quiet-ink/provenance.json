@@ -1,5 +1,247 @@
 {
-  "version": 1,
+  "assets": {
+    "ask": {
+      "brief": "briefs/ask.md",
+      "id": "quiet/ask",
+      "kind": "spot",
+      "outputs": {
+        "spot/ask.svg": "413a9c58ddcd39d7bf9b9cd72f4748781f778830a3bc56cc0ddaa4644f8ead6b"
+      },
+      "reviewer": null,
+      "source": "scenes/ask.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "assign": {
+      "brief": "briefs/assign.md",
+      "id": "quiet/assign",
+      "kind": "spot",
+      "outputs": {
+        "spot/assign.svg": "72b80964b7486cc8d2f3ebc880b5b8e9e78f7b63427f9dbcec0889a74f2b4467"
+      },
+      "reviewer": null,
+      "source": "scenes/assign.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "create-folder": {
+      "brief": "briefs/create-folder.md",
+      "id": "quiet/create-folder",
+      "kind": "sheet",
+      "outputs": {
+        "motion/create-folder.json": "d77c2af84dec43debde404288d036672235c9b7c5e036cabb4db4ff048927e12",
+        "sheet/create-folder.svg": "754c7373349a2dfc5f9b2bb64bc81e980a002d0323c3f0c4b966c5082387c1c4"
+      },
+      "reviewer": null,
+      "source": "scenes/create-folder.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "create-note": {
+      "brief": "briefs/create-note.md",
+      "id": "quiet/create-note",
+      "kind": "sheet",
+      "outputs": {
+        "motion/create-note.json": "e863f4bad4e9d0d635b01324bd8acbe9bda0f4d03959cfe1e419ddeb62e409eb",
+        "sheet/create-note.svg": "7f2bdff44aaf2a10577df43297016b75e18501e27f258e7937967918a70095a0"
+      },
+      "reviewer": null,
+      "source": "scenes/create-note.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "empty-board": {
+      "brief": "briefs/empty-board.md",
+      "id": "quiet/empty-board",
+      "kind": "page",
+      "outputs": {
+        "motion/empty-board.json": "3f6dac1f936a534c4a83155f57e0ad58ca273cc0e76953048a2b6837a4973f09",
+        "page/empty-board.svg": "61a6aedfb1a1928d0655359b803a4660d19aa6f5ffa0c6594845762ed101170e"
+      },
+      "reviewer": null,
+      "source": "scenes/empty-board.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "empty-folder": {
+      "brief": "briefs/empty-folder.md",
+      "id": "quiet/empty-folder",
+      "kind": "page",
+      "outputs": {
+        "motion/empty-folder.json": "9c39e6784a3df2931931f9807eca409b83bcbd11b64a62c8758830d86d551f32",
+        "page/empty-folder.svg": "5a66c915376eb0d5465b6e67cf8393d9b77e1da03fa8ab5537054e06bf7c7133"
+      },
+      "reviewer": null,
+      "source": "scenes/empty-folder.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "file-away": {
+      "brief": "briefs/file-away.md",
+      "id": "quiet/file-away",
+      "kind": "spot",
+      "outputs": {
+        "spot/file-away.svg": "8218b1658b17ec3212fd69d9dd2a1a851b62681156624cf67a1ccdfa38d7b16f"
+      },
+      "reviewer": null,
+      "source": "scenes/file-away.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "invite-by-link": {
+      "brief": "briefs/invite-by-link.md",
+      "id": "quiet/invite-by-link",
+      "kind": "sheet",
+      "outputs": {
+        "motion/invite-by-link.json": "573045d92f8beb07be2d8b44866462e35f53c7994459c63749baba210302dd19",
+        "sheet/invite-by-link.svg": "cef53205cbe32ec88dbb864df309821d697393395ff957dd4d5b337985acc277"
+      },
+      "reviewer": null,
+      "source": "scenes/invite-by-link.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "keep-a-passage": {
+      "brief": "briefs/keep-a-passage.md",
+      "id": "quiet/keep-a-passage",
+      "kind": "sheet",
+      "outputs": {
+        "motion/keep-a-passage.json": "08ac98a53fe40a64952093432b66b2bd9c7d30e1b60a97883621b36ebcd318d9",
+        "sheet/keep-a-passage.svg": "db0fb2462b3cfc02937bfe59740460eb83adba4dfcc1e16bef5f74ebbbabc61e"
+      },
+      "reviewer": null,
+      "source": "scenes/keep-a-passage.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "loading-failed": {
+      "brief": "briefs/loading-failed.md",
+      "id": "quiet/loading-failed",
+      "kind": "page",
+      "outputs": {
+        "motion/loading-failed.json": "49f9b833f951ac1014b565ef2a97375df71ea9a613ec301926455872b9e601f2",
+        "page/loading-failed.svg": "a22b43ae88cb8858ae649a6805f4fd186395ec2a582bd4d8e1fce4974fff9298"
+      },
+      "reviewer": null,
+      "source": "scenes/loading-failed.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "move-a-card": {
+      "brief": "briefs/move-a-card.md",
+      "id": "quiet/move-a-card",
+      "kind": "sheet",
+      "outputs": {
+        "motion/move-a-card.json": "eb7cb506073c7d1eb0a05830c0bb546a9bdb433201e14e311f3ed4acfd972b0c",
+        "sheet/move-a-card.svg": "43e7f2e062385ac57cdbe58ad71d2ce20d7102ab41582bbf0af1b43a84076094"
+      },
+      "reviewer": null,
+      "source": "scenes/move-a-card.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "no-documents": {
+      "brief": "briefs/no-documents.md",
+      "id": "quiet/no-documents",
+      "kind": "page",
+      "outputs": {
+        "motion/no-documents.json": "54382619f0cf1eced1151c9ab0032ac720eb51f7a0be66538263930d8a7a5590",
+        "page/no-documents.svg": "61e9effcf80e353ce2c16f670510fc33a543c82977a92ed4794467180bdf0382"
+      },
+      "reviewer": null,
+      "source": "scenes/no-documents.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "no-open-tasks": {
+      "brief": "briefs/no-open-tasks.md",
+      "id": "quiet/no-open-tasks",
+      "kind": "page",
+      "outputs": {
+        "motion/no-open-tasks.json": "314c58940a64401d0552ebaff4a8f97c6763b027f4d7994726a1f87147da86bb",
+        "page/no-open-tasks.svg": "413fd0665e47616c536390d121ed25e7e434b2a81e15b5223fbf108a677fdeb3"
+      },
+      "reviewer": null,
+      "source": "scenes/no-open-tasks.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "no-search-result": {
+      "brief": "briefs/no-search-result.md",
+      "id": "quiet/no-search-result",
+      "kind": "page",
+      "outputs": {
+        "motion/no-search-result.json": "1a2ec75032733f8b9a7bb48be0cc4e2ab10cd1f2d76ac7f093cddef06dd13356",
+        "page/no-search-result.svg": "eceb418260aec1827673e6c9859db2036c8d45f1dbe2c7220828578bf7dabd59"
+      },
+      "reviewer": null,
+      "source": "scenes/no-search-result.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "schedule": {
+      "brief": "briefs/schedule.md",
+      "id": "quiet/schedule",
+      "kind": "spot",
+      "outputs": {
+        "spot/schedule.svg": "bffa469408a6909ca2d9b6cb132ddc660eb7062dc4ce14003898eafd884b5d4b"
+      },
+      "reviewer": null,
+      "source": "scenes/schedule.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "signed-out": {
+      "brief": "briefs/signed-out.md",
+      "id": "quiet/signed-out",
+      "kind": "page",
+      "outputs": {
+        "motion/signed-out.json": "a127635ca87e69563d96ced7af8d246ded5631ad38d93a9d1cd3085fc6040a16",
+        "page/signed-out.svg": "2274a5f0c2691634e874614f2ef4267ec58946c5e23fdbc251f0b1028f758cf4"
+      },
+      "reviewer": null,
+      "source": "scenes/signed-out.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "undo": {
+      "brief": "briefs/undo.md",
+      "id": "quiet/undo",
+      "kind": "spot",
+      "outputs": {
+        "spot/undo.svg": "ab9c8f8b9ca4732fe56c3c57faa361088f6ecb336a94854fe77fbc86a35ba434"
+      },
+      "reviewer": null,
+      "source": "scenes/undo.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "welcome": {
+      "brief": "briefs/welcome.md",
+      "id": "quiet/welcome",
+      "kind": "page",
+      "outputs": {
+        "motion/welcome.json": "40432553054d05e0828733c1ceeb4e788980e3baeb318c12a02554eecabf7fa4",
+        "page/welcome.svg": "d82f0b2396091a27a85695e86e8274679b4401608e62c07c80268319e6692b18"
+      },
+      "reviewer": null,
+      "source": "scenes/welcome.mjs",
+      "tool": "program",
+      "traced": false
+    },
+    "write": {
+      "brief": "briefs/write.md",
+      "id": "quiet/write",
+      "kind": "spot",
+      "outputs": {
+        "spot/write.svg": "63b28f1b1fbb6e6f411560e64bf0b9d6c00beb90bb1cb7c3ef41352b7ce5d24b"
+      },
+      "reviewer": null,
+      "source": "scenes/write.mjs",
+      "tool": "program",
+      "traced": false
+    }
+  },
   "set": "quiet-ink",
-  "assets": {}
+  "version": 1
 }
