@@ -8,7 +8,8 @@ export function approachScale(from, to, progress) {
 }
 
 let nextStage = 0;
-export function createInterruptibleStory(motion, { reducedMotion = false, exitMs = 480 } = {}) {
+const groups = new Map();
+export function createInterruptibleStory(motion, { reducedMotion = false, exitMs = 480, exclusiveGroup } = {}) {
   const { durationMs } = motion;
   if (!(exitMs > 0 && Number.isFinite(exitMs))) throw new RangeError('Expected positive exitMs');
   const pose = ms => poseAt(motion, reducedMotion ? 0 : ms);
@@ -43,6 +44,12 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
     function detach() {
       if (done) return;
       done = true;
+      const queue = groups.get(exclusiveGroup);
+      if (queue) {
+        queue.delete(visibility);
+        if (!queue.size) groups.delete(exclusiveGroup);
+        else if (paint) queueMicrotask(() => queue.values().next().value?.());
+      }
       if (frame != null) view.cancelAnimationFrame(frame);
       observer?.disconnect();
       changes?.disconnect();
@@ -64,10 +71,17 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
     function visibility() {
       if (done) return;
       if (covered || !visible || doc.hidden) {
+        const queue = groups.get(exclusiveGroup);
         if (paint) detach();
+        else if (queue?.delete(visibility) && !queue.size) groups.delete(exclusiveGroup);
         return;
       }
       if (paint) return;
+      if (exclusiveGroup != null) {
+        const queue = groups.get(exclusiveGroup) ?? new Set();
+        groups.set(exclusiveGroup,queue.add(visibility));
+        if (queue.values().next().value !== visibility) return;
+      }
       defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
       svg.append(defs);
       const stage = { svg, defs, uid: `story-${++nextStage}`, layers: { base } };
