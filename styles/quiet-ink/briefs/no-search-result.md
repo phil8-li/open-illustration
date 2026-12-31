@@ -1,11 +1,11 @@
 # No search result
 
 - **Message:** Not under this one.
-- **Next step:** Clear the search.
-- **Action:** The biggest of three cups is tipped up, and nothing is under it. In the story it sits down almost flat and tips up again on the same empty place.
-- **Weight:** The cup stands on one point of its rim and leans on its neighbour, which gives.
-- **Solid shape:** The dark inside of the cup.
-- **Left out:** Hand, ball, lens, torch, question mark.
-- **Icon:** None that agrees. The page stands beside `search`, a lens. The cup says what the lens does not: nothing was there.
-- **Tried and dropped:** A cup in the air, because nothing would hold it.
+- **Next step:** Clear search.
+- **Action:** A chunky magnifying glass peers into the empty space under an overturned tilted cup. In the story the cup dips and tips open again, and the magnifying glass leans in to inspect the empty spot underneath.
+- **Weight:** The overturned cup balances on its left rim; the magnifying glass pivots on the tip of its heavy handle.
+- **Solid shape:** The heavy tapered handle of the magnifying glass.
+- **Left out:** Hand, glass reflections, extra cups, question mark, text lines.
+- **Icon:** `search`: round lens with handle angled down-right.
+- **Tried and dropped:** Three overturned cups without a magnifying glass, because fresh blind viewers saw empty cups without connecting them to search.
 - **Made with:** Drawn by program: `scenes/no-search-result.mjs`. No image model, no traced picture.

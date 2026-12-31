@@ -68,8 +68,8 @@
       "id": "quiet/empty-folder",
       "kind": "page",
       "outputs": {
-        "motion/empty-folder.json": "9c39e6784a3df2931931f9807eca409b83bcbd11b64a62c8758830d86d551f32",
-        "page/empty-folder.svg": "5a66c915376eb0d5465b6e67cf8393d9b77e1da03fa8ab5537054e06bf7c7133"
+        "motion/empty-folder.json": "de56ee0fd3767b8cb629790ccdb8b7c68d4c5fc40e5177779acc4a2f2e94b744",
+        "page/empty-folder.svg": "1203ebb992669d94b3cf426e0151a24e5880c438ae19f24d28717f35aab75895"
       },
       "reviewer": null,
       "source": "scenes/empty-folder.mjs",
@@ -171,8 +171,8 @@
       "id": "quiet/no-search-result",
       "kind": "page",
       "outputs": {
-        "motion/no-search-result.json": "1a2ec75032733f8b9a7bb48be0cc4e2ab10cd1f2d76ac7f093cddef06dd13356",
-        "page/no-search-result.svg": "eceb418260aec1827673e6c9859db2036c8d45f1dbe2c7220828578bf7dabd59"
+        "motion/no-search-result.json": "9ec249c5b3a38678a97b8f11618942da4d9a25287ef465d12b1c000ad619ffbc",
+        "page/no-search-result.svg": "9076d6fa4302a868a75248b61f5f34d18050b96259fa42922b52666122ac988b"
       },
       "reviewer": null,
       "source": "scenes/no-search-result.mjs",
