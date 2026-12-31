@@ -40,7 +40,7 @@ export function remake(program) {
       }
       // Quadratic load towards the free edge. Both position and slope stay
       // fixed where the sheet first bends, well below the pencil contact.
-      const weight = curl.corner ? Math.max(0,(x-y-px+py-410)/curl.length)**2 : Math.max(0,(y-py)/curl.length)**2;
+      const weight = curl.corner ? Math.max(0,(x-y-px+py-curl.origin)/curl.length)**2 : Math.max(0,(y-py)/curl.length)**2;
       return [x+curl.dx*weight,y+curl.dy*weight];
     };
     part.bend = Array.from({length:count},(_,i) => {

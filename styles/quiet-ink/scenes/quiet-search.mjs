@@ -1,12 +1,11 @@
 /** A wrist turns the torch. The paper corner curls where the beam reaches it. */
 const line = (name,d,width,tooth) => ({name,d,width,tooth});
-const edge = 'M450 728 C684 705 889 605 1152 488 Q1262 596 1325 810 Q1329 833 1302 844 C1083 891 890 973 642 1016 Q558 890 450 728Z';
+const edge = 'M450 728 C684 705 889 598 1097 511 Q1148 486 1184 540 Q1275 681 1325 810 Q1329 833 1302 844 C1083 891 890 973 642 1016 Q558 890 450 728Z';
 export default () => ({
   version:1, name:'quiet-search', family:'compact', seed:913, duration:4000,
   parts:{
     light:{use:'custom', at:[0,0], depth:1, parent:'torch', pivot:[756,442], strokes:[
       line('high','M876 368 Q979 388 1089 422',[22,20,17,9]),
-      line('low','M762 550 Q779 574 813 604',[22,24,18,11]),
     ]},
     page:{use:'custom', at:[0,0], depth:2, pivot:[740,900], anchors:{foot:[642,1016]}, silhouette:edge,
       strokes:[
@@ -24,6 +23,6 @@ export default () => ({
   motion:{torch:{rotate:[[0,0],[200,0],[880,-16],[1170,-16],[1820,4],[2320,4],[3330,0,'soft'],[4000,0]]}},
   meta:{frameWidth:220, deformations:{
     light:{approach:[6,5],bend:[[0,0],[260,0],[1790,1],[2220,1],[3390,0],[4000,0]]},
-    page:{curl:{length:412,dx:-80,dy:-145,corner:true},bend:[[0,0],[1770,0],[2240,1],[2520,1],[3450,0],[4000,0]]},
+    page:{curl:{length:498,dx:-74,dy:-163,corner:true,origin:320},bend:[[0,0],[1770,0],[2240,1],[2520,1],[3450,0],[4000,0]]},
   },links:[{cause:'torch',answer:'light'},{cause:'light',answer:'page',at:1710}]},
 });

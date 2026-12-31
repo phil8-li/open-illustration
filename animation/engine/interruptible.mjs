@@ -38,13 +38,14 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
     const doc = svg.ownerDocument, view = doc.defaultView;
     const media = view.matchMedia?.('(prefers-reduced-motion: reduce)');
     const previous = base.style.display;
-    let frame, observer, defs, layers, paint, start, returning;
+    let frame, observer, changes, defs, layers, paint, start, returning;
     let covered = false, visible = false, done = false, ms = 0;
     function detach() {
       if (done) return;
       done = true;
       if (frame != null) view.cancelAnimationFrame(frame);
       observer?.disconnect();
+      changes?.disconnect();
       media?.removeEventListener('change', preference);
       doc.removeEventListener('visibilitychange', visibility);
       defs?.remove(); layers?.remove();
@@ -77,6 +78,21 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
     function preference(event) { if (event.matches) detach(); }
     if (reducedMotion || media?.matches) detach();
     else {
+      if (view.MutationObserver) {
+        // Watch just the source geometry and each ancestor's immediate children,
+        // not the animated subtree. A replacement wins before the next paint.
+        const ancestry = new Set();
+        changes = new view.MutationObserver(records => {
+          if (base.parentNode !== svg || svg.isConnected === false || records.some(record =>
+            record.type === 'attributes' || record.target === base || base.contains(record.target) ||
+            [...record.removedNodes].some(node => ancestry.has(node)))) detach();
+        });
+        changes.observe(base, { attributes:true, attributeFilter:['d','points','href','transform','viewBox'], subtree:true, childList:true });
+        for (let node = svg; node; node = node.parentNode ?? node.host) {
+          ancestry.add(node);
+          changes.observe(node, { childList:true });
+        }
+      }
       media?.addEventListener('change', preference);
       doc.addEventListener('visibilitychange', visibility);
       if (view.IntersectionObserver) {

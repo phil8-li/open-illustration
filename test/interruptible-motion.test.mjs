@@ -46,8 +46,18 @@ test('perspective interpolates log distance, not scale', () => {
 function host(reduced = false) {
   const svg = new Node('svg'), base = new Node('g');
   svg.append(base);
-  let frame, observer, change, hidden;
+  const slot = new Node('div'), root = new Node('main');
+  root.append(slot); slot.append(svg);
+  base.append(new Node('path'));
+  base.contains = node => base.all().includes(node);
+  let frame, observer, change, hidden, changes;
+  const watched = new Map();
   const view = {
+    MutationObserver: class {
+      constructor(fn) { changes = fn; }
+      observe(node, options) { watched.set(node,options); }
+      disconnect() { changes = undefined; watched.clear(); }
+    },
     IntersectionObserver: class {
       constructor(fn) { observer = fn; }
       observe() {} disconnect() { observer = undefined; }
@@ -60,8 +70,36 @@ function host(reduced = false) {
   return { svg, base, see: value => observer?.([{ isIntersecting: value }]),
     tick(ms) { const fn = frame; frame = undefined; fn?.(ms); },
     reduce: () => change?.({ matches: true }),
-    idle() { assert.ok(!frame && !observer && !change && !hidden); assert.deepEqual(svg.children, [base]); assert.notEqual(base.style.display, 'none'); },
+    slot, root,
+    notify(target, removedNodes = []) {
+      const attribute = target.tagName === 'path';
+      const options = watched.get(attribute ? base : target);
+      assert.ok(attribute ? options?.subtree && options.attributeFilter.includes('d') : options?.childList);
+      changes([{ type:attribute ? 'attributes' : 'childList', target, removedNodes }]);
+    },
+    idle(source = base) { assert.ok(!frame && !observer && !changes && !change && !hidden); assert.deepEqual(svg.children, [source]); assert.notEqual(base.style.display, 'none'); },
   };
+}
+
+for (const change of ['replace still','edit path','remove container']) {
+  test(`host wins before another frame: ${change}`, () => {
+    const h = host();
+    createInterruptibleStory(motion).mount(h.svg,h.base);
+    h.see(true); h.tick(20); h.tick(330);
+    let current = h.base;
+    assert.equal(h.base.style.display, 'none');
+    if (change === 'replace still') {
+      h.base.remove(); current = new Node('path'); h.svg.append(current);
+      h.notify(h.svg,[h.base]);
+    } else if (change === 'edit path') {
+      h.base.firstChild.setAttribute('d','M1 2L3 4Z');
+      h.notify(h.base.firstChild);
+      assert.equal(h.base.firstChild.getAttribute('d'),'M1 2L3 4Z');
+    } else {
+      h.slot.remove(); h.notify(h.root,[h.slot]);
+    }
+    h.idle(current);
+  });
 }
 
 // Inspect what was painted, not what the evaluator or a tween spy says it painted.
