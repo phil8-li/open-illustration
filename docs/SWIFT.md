@@ -1,52 +1,58 @@
-# Swift / CoreGraphics implementation specification
+# Native and offline delivery
 
-The package is not built and nobody has run this code. No `.swift` files are committed because the current build environment is Linux without macOS, Xcode, or the iOS Simulator. Implement and verify the zero-dependency Swift package (Swift 5.9+, iOS 16+ / macOS 13+) on a macOS host against `motion.json` v1 (`animation/motion.schema.json`).
+[OpenIllustration](../swift/OpenIllustration/Package.swift) is a dependency-free Swift 5.9+ package for the repository's layered motion format. Its portable evaluator, software renderer and command-line sample have run on Linux. **The conditional SwiftUI and Core Graphics code has not been built or run on an Apple platform.** There is no phone frame-time measurement yet.
 
-## 1. Codable model (`MotionScene.swift`)
+## Export one film
 
-Match `animation/motion.schema.json` directly:
+```sh
+npm run film:export -- quiet-search --out .local/search
+```
 
-- `MotionScene`: `version: Int` (`1`), `name: String`, `format: MotionFormat` (`micro-spot`, `compact`, `canvas`), `width: Double` (`1448`), `height: Double` (`1086`), `durationMs: Int`, `loop: Bool`, `parts: [MotionPart]` (ordered back to front; there is no `depth` field).
-- `MotionPart`: `id: String`, `parent: String?`, `pivot: [Double]` (2 elements, rest master coordinates), `ink: String`, `hide: String?`, `draw: DrawReveal?` (`d: String`, `width: Double`), `bend: [BendShape]?` (`ink: String`, `hide: String?`), `tracks: MotionTracks`.
-- `MotionTracks`: optional `x`, `y`, `rotate`, `opacity`, `drawOn`, `bend` arrays of `MotionKeyframe`.
-- `MotionKeyframe`: decodes `[ms, value]` (linear) or `[ms, value, x1, y1, x2, y2]` where `x1, y1, x2, y2` are all in `0...1` and define the cubic Bézier curve for the segment **arriving** at this keyframe.
+This uses the same master and motion file as `motion:strip`. Use `--fps 24` for another whole frame rate, or `--no-video` to omit the optional external `ffmpeg` encoder.
 
-## 2. Evaluation (`MotionEvaluator.swift`)
+| File | Use |
+| --- | --- |
+| `still.svg`, `still@3x.png` | Unmodified master and transparent raster at three times the delivery size |
+| `motion.json` | Canonical back-to-front v1 layers with tracks, bends and erase masks |
+| `poses.csv`, `outlines.json` | Plain numeric rows and vector geometry for a custom player. The row's `part` is the zero-based index into `parts`. Columns `a,b,c,d,tx,ty` give the complete world matrix, followed by opacity, draw share and bend index. Do **not** apply parents a second time. |
+| `story.mov` | Lossless alpha movie (`qtrle`, ARGB) at the requested rate, ending on the still. Check decoder support before using it as a fallback. |
+| `delivery.json` | SVG and compressed story size, pixels, frame count and rate |
 
-- Missing tracks are constant: `x = 0`, `y = 0`, `rotate = 0`, `opacity = 1`, `drawOn = 1`, `bend = 0`.
-- First keyframe is at `0`, last is at `durationMs`, with identical values. At `ms <= 0` or `ms >= durationMs`, render the scene's master still path directly so rest is exact.
-- Local transform around rest pivot `(px, py)` with `(tx, ty)` and `deg` (clockwise positive in y-down coordinates):
-  ```swift
-  let r = deg * .pi / 180, c = cos(r), s = sin(r)
-  let local = CGAffineTransform(a: c, b: s, c: -s, d: c,
-                                tx: px + tx - c * px + s * py,
-                                ty: py + ty - s * px - c * py)
-  ```
-- World transform: `world = local.concatenating(parentWorld)`. `parent` carries position and rotation, **not** opacity.
-- `bend`: `0` is the rest shape (`ink` / `hide`) and `n` is `bend[n - 1]`. Interpolate matching SVG command coordinates linearly between `floor(bend)` and `ceil(bend)`.
+The CSV includes the exact duration row. A fixed-rate movie rounds duration to a whole number of frames and uses the last sample for the exact rest still. The exporter rejects a still at or above 60,000 bytes or motion data at or above 40,000 gzip bytes. This does not relax any original format limit. In a 30 fps export the two remakes were 660 × 495; `quiet-search` used 14,571 B SVG / 6,685 B story and `quiet-all-done` 11,068 B SVG / 6,602 B story. Movies are generated locally, not shipped in the package.
 
-## 3. Paint rule (`MotionRenderer.swift`)
+## Run the sample
 
-- Scale uniformly to fit the view inside an isolated `context.beginTransparencyLayer(auxiliaryInfo: nil)` (flip `CGContext` vertically on macOS AppKit where origin is bottom-left).
-- Iterate `parts` back to front:
-  1. If `hide` is non-empty and earlier ink was drawn, draw the transformed `hide` path with `CGBlendMode.destinationOut`, `evenOdd` fill rule, and `alpha = opacity` (so `opacity` scales how much `hide` erases).
-  2. Paint the transformed `ink` path with `CGBlendMode.normal`, resolved foreground ink color, and `alpha = opacity`.
-- Because `hide` runs inside a transparency layer, the rendered output stays truly transparent with zero paper-colored patches.
-- `hide` edges follow the midline of each outline stroke, never outside the ink, avoiding halos.
-- **Trimming (`drawOn`):**
-  - `drawOn <= 1e-4`: skip painting `ink`.
-  - `drawOn >= 0.9999`: paint full `ink` with **no** clip.
-  - Otherwise, measure arc length `L` of `draw.d`, open a nested transparency layer, fill `ink`, and apply `CGBlendMode.destinationIn` using `draw.d` stroked at `draw.width` with `.round` line cap and `setLineDash(phase: L * (1 - drawOn), lengths: [L, L + 4])`.
+From `swift/OpenIllustration/`, with a working Swift package manager:
 
-## 4. SwiftUI view (`IllustrationView.swift`)
+```sh
+swift test
+swift run StorySample ../../.local/search/motion.json ../../.local/search/still.svg ../../.local/frames 672 504
+```
 
-- Lock geometry with `.aspectRatio(scene.width / scene.height, contentMode: .fit)` for zero layout shift.
-- Render in `Canvas` driven by `TimelineView(.animation(paused: isPaused))`, resolving ink color from the SwiftUI foreground style (`.foreground` / `.primary`) for automatic light and dark mode.
-- Read `@Environment(\.accessibilityReduceMotion)`: when `true`, render only `t = 0` (master still) and keep `isPaused = true`.
-- Pause when off-screen or inactive using `.onAppear` / `.onDisappear` and `@Environment(\.scenePhase) != .active`.
+The [portable sample](../swift/OpenIllustration/Sources/StorySample/main.swift) renders five transparent alpha planes and matching poses, light/dark PGM previews and an interrupted frame. It checks reduced motion at every sample and 50 handoffs to an exit. Supply a single-path, even-odd master with the same view box as the motion data. This is a renderer for trusted repository exports, not a general-purpose SVG file loader.
 
-## 5. Verification on macOS (not yet run)
+For an app, add the local package in an iOS 16+ or macOS 13+ project. Use [StoryDemo.swift](../swift/OpenIllustration/Examples/StoryDemo.swift) as the app entry point, with the two exported files `motion.json` and `still.svg` as bundle resources. Try **Play once**, **Interrupt**, **Covered**, **Still only** and **Dark mode**. System Reduce Motion always takes precedence. Playback starts on appearance; a host overlay must signal coverage. Recreate the view identity to replay. The view uses an isolated transparency layer in a y-down drawing context.
 
-1. `swift test` inside `swift/OpenIllustration/` (zero package dependencies).
-2. Render `672 × 504` transparent frames at `0, 1/8, …, 8/8` plus every changing `drawOn` frame in an iOS Simulator test; confirm `Σ|α_target − α_reference| / Σ α_reference <= 0.015` on every frame against `scripts/scene-compiler/exporters/reference.mjs`.
-3. Update the first sentence of this file and `docs/ROADMAP.md` only after both checks pass.
+## How the frames work
+
+- `MotionClip(json:stillSVG:)` parses once and orders the parent graph. `pose(at:)` evaluates milliseconds and returns a dictionary of world matrices, opacity, draw and bend. The arriving key supplies the cubic easing. Rotation and translation are inherited, opacity is not. `beginExit(from:)` uses the same cubic clock as the web host.
+- `alpha(at:width:height:)` paints 8-bit coverage in pure Swift. Fill with even-odd ink, erase below using each transformed `hide` before painting the layer, and restrict reveals to a round-ended arc-length stroke. Shape keys interpolate corresponding Bézier controls. `draw(in:size:at:ink:)` uses the same prepared geometry with Core Graphics instead of the software coverage integrator.
+- The exact still is used at both endpoints and for reduced motion. Masks erase; there are no paper-colored patches.
+
+## Verification and limits
+
+From the checkout root, `npm run native:check -- --browser` compiles a static Swift library and sample with `swiftc`, runs XCTest on Linux, captures the actual layered player in headless Chrome and compares it with Swift. Omit `--browser` for the independent reference SVG check alone. Pass one or more scene names to change the selection. The report is `.local/native/parity.json` by default.
+
+Linux, Swift 6.4.4, Chrome 159, 672 × 504 transparent pixels. Each number is `Σ|αSwift − αbrowser| / Σαbrowser` as a percentage. Gate: at most 1.5% **on each frame**, not the average. The gate also rejects frozen output. The software renderer's worst error against an independent SVG raster of the reference evaluator was 0.359%.
+
+| Story | Start | 25% | 50% | 75% | End |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| quiet-search | 0.882 | 0.810 | 0.791 | 0.886 | 0.882 |
+| quiet-all-done | 0.664 | 0.677 | 0.695 | 0.672 | 0.664 |
+| search | 1.201 | 1.177 | 1.130 | 1.253 | 1.201 |
+| missing-page | 1.491 | 1.376 | 1.311 | 1.335 | 1.491 |
+| all-done | 0.986 | 1.034 | 0.984 | 1.014 | 0.986 |
+| invite-micro | 1.018 | 1.161 | 1.064 | 1.014 | 1.018 |
+| add-link-micro | 1.098 | 1.110 | 1.088 | 1.012 | 1.098 |
+
+This is **not** a Core Graphics screenshot test. The Linux package manager could not start because `libxml2.so.2` was missing; the tests used `swiftc` directly. Remaining platform checks: build with SwiftPM, render the app on a simulator including changing draw-on frames, and measure every frame on a named mid-range phone against the 8 ms budget. Do not infer device performance from desktop rendering.

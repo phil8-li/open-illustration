@@ -171,7 +171,7 @@ Your picture stays in the page, and the animation lies on top of it. A click or 
 | [API](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md) | See every export and option of `./catalog`, `./html`, `./email` and `./react` |
 | [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) | Play scenes, with every export of `./animation` and `./animation/lazy`, plus `motion.json`, offline SVG and Lottie |
 | [Micro-spots](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md) | Where 64 × 48 micro-spots fit, where `placement` refuses them, and spacing rules |
-| [Swift](https://github.com/phil8-li/open-illustration/blob/main/docs/SWIFT.md) | Unbuilt specification for an iOS / macOS `OpenIllustration` Swift package |
+| [Swift](https://github.com/phil8-li/open-illustration/blob/main/docs/SWIFT.md) | Swift package, portable parity checks and an iOS / macOS sample awaiting device verification |
 | [Troubleshooting](https://github.com/phil8-li/open-illustration/blob/main/docs/TROUBLESHOOTING.md) | Find an error message or a symptom, and what to do |
 | [Migration](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md) | Go from 0.1 to 0.2, or back |
 | [Compatibility](https://github.com/phil8-li/open-illustration/blob/main/docs/COMPATIBILITY.md) and [Performance](https://github.com/phil8-li/open-illustration/blob/main/docs/PERFORMANCE.md) | See what was tested and measured, and what was not |

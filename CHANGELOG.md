@@ -19,6 +19,7 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 
 ### Added
 
+- **Native and offline delivery:** [Swift evaluation, rendering and layered sample](docs/SWIFT.md), browser comparison and an exporter for transparent stills, pose tables and alpha video. SwiftUI and on-device performance remain unverified.
 - **Character rig:** [make a character from one drawing](docs/CHARACTERS.md), with two independent examples, eight poses each and a test for planted feet and held objects.
 - **Interruptible one-shot films:** [mount, inspect and interrupt](docs/MOTION.md#interruptible-one-shot-films) layered stories, including two standalone remakes and a 24-frame strip command.
 - **Opt-in gesture brush:** pressure from turns and contacts, independent edges, open contours, a transparent overlap gap and a reproducible [blind review](docs/GESTURE.md). Published illustrations and compiler defaults are unchanged.

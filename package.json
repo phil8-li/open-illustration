@@ -74,6 +74,8 @@
     "scenes:pack": "node scripts/scene-compiler/cli.mjs pack",
     "scenes:dev": "node scripts/scene-compiler/cli.mjs dev",
     "motion:strip": "node scripts/motion-strip.mjs",
+    "film:export": "node scripts/export-film.mjs",
+    "native:check": "node scripts/verify-native.mjs",
     "variants": "node scripts/build-variants.mjs",
     "variants:check": "node scripts/build-variants.mjs --check",
     "assets:verify": "node scripts/assets.mjs verify",

@@ -255,7 +255,7 @@ Compiled scenes share one layered format, validated against `animation/motion.sc
 | Browser (`motion.json` v1) | `animation/engine/motion-player.mjs` (`playMotion`, `poseAt`) | `<= 4,000 B` player only, plus the separate story payload | Imported only by compiled story modules (`rig: {}`); adds 0 bytes to `./animation/lazy` and existing scenes. Uses nested `userSpaceOnUse` luminance `<mask>` elements prefixed with `stage.uid` and zero WAAPI |
 | Offline / zero-network SVG | `styles/ink-illustration/offline/search.mjs` (one module per compiled scene) | `<= 35,000 B` animated SVG | Synchronized SMIL animation with a reduced-motion still. Each module exports `name`, `width`, `height`, `stillSvg`, `animatedSvg`, and `renderOfflineHtml({ idPrefix, ... })` with the same family and `targetWidth` bounds as `./html` |
 | Lottie JSON | `styles/ink-illustration/lottie/search.json` (one file per compiled scene) | `<= 20,000 B` JSON | Fixed ink fill. The exporter and recoloring helper are repository tools only. |
-| Swift (iOS / macOS) | [SWIFT.md](SWIFT.md) | — | Written specification only; the package is not built and nobody has run Swift code yet |
+| Swift | [SWIFT.md](SWIFT.md) | — | Portable evaluator and software renderer verified against the browser. Core Graphics, SwiftUI and device performance still need platform testing. |
 
 ### Lottie required features and tested renderers
 
