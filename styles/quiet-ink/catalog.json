@@ -293,7 +293,7 @@
   },
   "offline": {
     "brief": "briefs/offline.md",
-    "description": "An unplugged cord rests apart from a socket block and safe upright notebook.",
+    "description": "An unplugged cord and solid black plug droop beside an empty wall outlet.",
     "height": 1086,
     "icon": "wifi-off",
     "id": "quiet/offline",
@@ -438,7 +438,7 @@
   },
   "work-together": {
     "brief": "briefs/work-together.md",
-    "description": "One hand steadies a tilted sheet while a second hand guides a pen across the same page.",
+    "description": "Two hands with pens write together on one tilted sheet of paper.",
     "height": 1086,
     "icon": "users",
     "id": "quiet/work-together",

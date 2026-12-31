@@ -356,13 +356,13 @@
     "offline": {
       "date": "2026-12-31",
       "id": "quiet/offline",
-      "inputSha256": "98047de9641eb35356da628ea80ac852d3343024967810801fffac388744e2a7",
+      "inputSha256": "2b71cae8ecb6684377eac962cf5f3c369b4597135427e62a8a004c983d2826cd",
       "kind": "page",
       "motion": "motion/offline.json",
-      "motionSha256": "e3ab0571b6036591641dfbd5ff18de567ebdbc643cff6d4404964c62a19eb89f",
-      "outputSha256": "a3f08aae3b6ce59ed62c41d52b6d9fa08db648fc9f707180156a7bbf85205e9a",
-      "prompt": "Quiet-ink page (The line is cut, your work is safe): The loose plug swings slightly toward the socket, stops short at the gap, and drops gently back while the socket and notebook stand steady. Solid black ink on pure white, bold fude brush contours, The heavy solid-black plug head on the right., left out: Tin cans, sparks, lightning, X marks, wifi icons, hands..",
-      "promptHash": "e20438b37a4732df5fb3cbce1c5db902eafbc35d28f52c9189493b3a868b869e",
+      "motionSha256": "3aece000955eb931dc72409932b8df8d6631f3205ffc74f24d496fa798842d3c",
+      "outputSha256": "05fbdde7bb3075696e3b8bda8226fa4373eafb11c30c89d0071fcd25bfe02d10",
+      "prompt": "Quiet-ink page (Offline): Empty upright wall outlet faceplate on left ground line with a smooth curving cord from the right ending in a solid black unplugged plug head drooping cleanly away from the socket.",
+      "promptHash": "0ee53c1bced8b41797bef9c61dd5f945e45b08e84f7fe3b6a240889cb8fd2c91",
       "references": [
         "artifacts",
         "notifications"
@@ -534,13 +534,13 @@
     "work-together": {
       "date": "2026-12-31",
       "id": "quiet/work-together",
-      "inputSha256": "be768433945ab2aaec04c61ce21b4427314c6c11d9bec6618f032138466331e2",
+      "inputSha256": "b2761d36f9577f45c9f297995844fb536636802084d657eaa7140df8d3497bcd",
       "kind": "sheet",
       "motion": "motion/work-together.json",
-      "motionSha256": "035fd25c5e07dd0c14c5cc485aa894803bd36635db961e583c028ee84cb3449a",
-      "outputSha256": "1273348da105d3abccf917723e098ec1c707050adccf0b9de6896f7b21aa2404",
-      "prompt": "Quiet-ink sheet (Work together on one page): The left hand presses the page steady, the sheet settles into angle, and the right hand glides its pen tip across the page before both return to rest. Solid black ink on pure white, bold fude brush contours, The solid-black sleeve cuff of the writing hand on the right., left out: Cursors, avatars, motion ticks, sparkles, text lines, UI chrome..",
-      "promptHash": "509577a81c4c023678c06f4a761c20be958f587eb78ea127bda07c666fa74863",
+      "motionSha256": "c587f6790e95bcf79d70aea5db82cbfb93dc6fae51d48034ec5dc6657f2e1e39",
+      "outputSha256": "ecd39d1f0e081d0ba4daf76eaf23f1fc80d61bed39ec57d86678cda0d993869b",
+      "prompt": "Quiet-ink sheet (Work together): Two hands with fountain pens entering from opposite corners (open cuff upper-left, solid black cuff lower-right) writing simultaneously on one tilted blank sheet of paper.",
+      "promptHash": "d15d6c09e1394a05bd8eac5f688248533f25ebd4e7ca42fbdf4d06adb3d4e644",
       "references": [
         "artifacts",
         "notifications"

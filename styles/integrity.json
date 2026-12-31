@@ -6533,9 +6533,9 @@
       "type": "text/markdown"
     },
     "quiet-ink/briefs/empty-folder.md": {
-      "bytes": 747,
+      "bytes": 891,
       "role": "doc",
-      "sha256": "88e40940da4c6f12f9f412b6e8bf069b9ca3986be94bca8472de02cdf5e929c3",
+      "sha256": "922a94dbe81187b63afa3e1f4b46cdd61e8f9737ef81402c32bf534ccf4a8185",
       "type": "text/markdown"
     },
     "quiet-ink/briefs/file-away.md": {
@@ -6617,9 +6617,9 @@
       "type": "text/markdown"
     },
     "quiet-ink/briefs/no-search-result.md": {
-      "bytes": 749,
+      "bytes": 890,
       "role": "doc",
-      "sha256": "c8388992ad8773a330d8dabea81b49ad9fce01cdf9c0e38643c500ce443a11ba",
+      "sha256": "cd723995eb78c309ba84e8a58ba0c5dc66bd94dfe92f570d75980c520dc82f65",
       "type": "text/markdown"
     },
     "quiet-ink/briefs/no-team.md": {
@@ -6641,9 +6641,9 @@
       "type": "text/markdown"
     },
     "quiet-ink/briefs/offline.md": {
-      "bytes": 810,
+      "bytes": 541,
       "role": "doc",
-      "sha256": "972a3885ec09995cbcc01088cfa05e00201a1ba50b0bdd8930d6330d49cc7e04",
+      "sha256": "8073d3b764775594cc5917cc6128ede3c3ab58f92c8a772e78048db6df11e689",
       "type": "text/markdown"
     },
     "quiet-ink/briefs/quiet-all-done.md": {
@@ -6713,9 +6713,9 @@
       "type": "text/markdown"
     },
     "quiet-ink/briefs/work-together.md": {
-      "bytes": 807,
+      "bytes": 547,
       "role": "doc",
-      "sha256": "5025af14c13da0df91ae6547284ec555cd57baac5404d434c3057ead40b63261",
+      "sha256": "c705f775c5aa8a583a14edbec05caaf969cf1ac4ac1c3e071f699ee01ae7fc34",
       "type": "text/markdown"
     },
     "quiet-ink/briefs/write.md": {
@@ -6725,9 +6725,9 @@
       "type": "text/markdown"
     },
     "quiet-ink/catalog.json": {
-      "bytes": 12744,
+      "bytes": 12722,
       "role": "record",
-      "sha256": "2c0097ba859b8aa3f13e726754b8058a39f31509c14c3f6db5648b3e3f52b288",
+      "sha256": "8928ad9f51528b8a5f2d47850c42bb92064e1c29158ed982ccc591b443c4bd89",
       "type": "application/json"
     },
     "quiet-ink/characters/animal.mjs": {
@@ -6773,9 +6773,9 @@
       "type": "application/json"
     },
     "quiet-ink/motion/empty-folder.json": {
-      "bytes": 9086,
+      "bytes": 5828,
       "role": "record",
-      "sha256": "9c39e6784a3df2931931f9807eca409b83bcbd11b64a62c8758830d86d551f32",
+      "sha256": "de56ee0fd3767b8cb629790ccdb8b7c68d4c5fc40e5177779acc4a2f2e94b744",
       "type": "application/json"
     },
     "quiet-ink/motion/invite-by-link.json": {
@@ -6839,9 +6839,9 @@
       "type": "application/json"
     },
     "quiet-ink/motion/no-search-result.json": {
-      "bytes": 8548,
+      "bytes": 8733,
       "role": "record",
-      "sha256": "1a2ec75032733f8b9a7bb48be0cc4e2ab10cd1f2d76ac7f093cddef06dd13356",
+      "sha256": "9ec249c5b3a38678a97b8f11618942da4d9a25287ef465d12b1c000ad619ffbc",
       "type": "application/json"
     },
     "quiet-ink/motion/no-team.json": {
@@ -6863,9 +6863,9 @@
       "type": "application/json"
     },
     "quiet-ink/motion/offline.json": {
-      "bytes": 24833,
+      "bytes": 18381,
       "role": "record",
-      "sha256": "e3ab0571b6036591641dfbd5ff18de567ebdbc643cff6d4404964c62a19eb89f",
+      "sha256": "3aece000955eb931dc72409932b8df8d6631f3205ffc74f24d496fa798842d3c",
       "type": "application/json"
     },
     "quiet-ink/motion/quiet-all-done.json": {
@@ -6905,9 +6905,9 @@
       "type": "application/json"
     },
     "quiet-ink/motion/work-together.json": {
-      "bytes": 32577,
+      "bytes": 42818,
       "role": "record",
-      "sha256": "035fd25c5e07dd0c14c5cc485aa894803bd36635db961e583c028ee84cb3449a",
+      "sha256": "c587f6790e95bcf79d70aea5db82cbfb93dc6fae51d48034ec5dc6657f2e1e39",
       "type": "application/json"
     },
     "quiet-ink/page/empty-board.svg": {
@@ -6917,9 +6917,9 @@
       "type": "image/svg+xml"
     },
     "quiet-ink/page/empty-folder.svg": {
-      "bytes": 5519,
+      "bytes": 4610,
       "role": "source",
-      "sha256": "5a66c915376eb0d5465b6e67cf8393d9b77e1da03fa8ab5537054e06bf7c7133",
+      "sha256": "1203ebb992669d94b3cf426e0151a24e5880c438ae19f24d28717f35aab75895",
       "type": "image/svg+xml"
     },
     "quiet-ink/page/loading-failed.svg": {
@@ -6965,9 +6965,9 @@
       "type": "image/svg+xml"
     },
     "quiet-ink/page/no-search-result.svg": {
-      "bytes": 6540,
+      "bytes": 5196,
       "role": "source",
-      "sha256": "eceb418260aec1827673e6c9859db2036c8d45f1dbe2c7220828578bf7dabd59",
+      "sha256": "9076d6fa4302a868a75248b61f5f34d18050b96259fa42922b52666122ac988b",
       "type": "image/svg+xml"
     },
     "quiet-ink/page/no-team.svg": {
@@ -6989,9 +6989,9 @@
       "type": "image/svg+xml"
     },
     "quiet-ink/page/offline.svg": {
-      "bytes": 24189,
+      "bytes": 12808,
       "role": "source",
-      "sha256": "a3f08aae3b6ce59ed62c41d52b6d9fa08db648fc9f707180156a7bbf85205e9a",
+      "sha256": "05fbdde7bb3075696e3b8bda8226fa4373eafb11c30c89d0071fcd25bfe02d10",
       "type": "image/svg+xml"
     },
     "quiet-ink/page/signed-out.svg": {
@@ -7007,9 +7007,9 @@
       "type": "image/svg+xml"
     },
     "quiet-ink/provenance.json": {
-      "bytes": 25817,
+      "bytes": 25472,
       "role": "record",
-      "sha256": "41aed2fecc7ad563fc6022e862d6058d22ae5dfd205d93b08e0eb57afb86d07c",
+      "sha256": "5b21e5d1be231bbdac082d637077cc256c4d59878d001ad0130b35db21c89275",
       "type": "application/json"
     },
     "quiet-ink/recipe.d.mts": {
@@ -7067,9 +7067,9 @@
       "type": "text/javascript"
     },
     "quiet-ink/scenes/empty-folder.mjs": {
-      "bytes": 2933,
+      "bytes": 2407,
       "role": "source",
-      "sha256": "bc68378971eaae5f6012cc7f07daaab80d9ce4669b5f2aa8d781ed91469e323f",
+      "sha256": "3f555671f1d7bac51b9cadb5913d46ba893ca018a4d0c4cfc269fd5cd1bf0592",
       "type": "text/javascript"
     },
     "quiet-ink/scenes/file-away.mjs": {
@@ -7115,9 +7115,9 @@
       "type": "text/javascript"
     },
     "quiet-ink/scenes/no-search-result.mjs": {
-      "bytes": 2585,
+      "bytes": 3002,
       "role": "source",
-      "sha256": "46ada166d73ee0ff4cedb2cfd5e08d0d886e2a9c9e12c578fad1b67d840b960a",
+      "sha256": "511c4d6f7d31829611ec86b0e93c399f2fac5893b74fd64d04a1855bdc4ce21a",
       "type": "text/javascript"
     },
     "quiet-ink/scenes/quiet-all-done.mjs": {
@@ -7205,9 +7205,9 @@
       "type": "image/svg+xml"
     },
     "quiet-ink/sheet/work-together.svg": {
-      "bytes": 29921,
+      "bytes": 31388,
       "role": "source",
-      "sha256": "1273348da105d3abccf917723e098ec1c707050adccf0b9de6896f7b21aa2404",
+      "sha256": "ecd39d1f0e081d0ba4daf76eaf23f1fc80d61bed39ec57d86678cda0d993869b",
       "type": "image/svg+xml"
     },
     "quiet-ink/spot/ask.svg": {

@@ -1,10 +1,9 @@
-# sheet/work-together — Work together on one page
+# Work together on one page
 
-- **Message:** Work together on one page
-- **Next step:** Collaborate
-- **Physical action:** The left hand presses the page steady, the sheet settles into angle, and the right hand glides its pen tip across the page before both return to rest.
-- **Weight:** Both hands rest squarely against the paper surface with real contact.
-- **Solid shape:** The solid-black sleeve cuff of the writing hand on the right.
-- **Left out:** Cursors, avatars, motion ticks, sparkles, text lines, UI chrome.
-- **Paired icon:** `users` (from [open-icon-library](https://github.com/phil8-li/open-icon-library))
-- **Route:** image-model -> deterministic trace & recipe fit ([IMAGE-PIPELINE.md](https://github.com/phil8-li/open-illustration/blob/main/docs/IMAGE-PIPELINE.md))
+- **Message:** Two people can write on the same page at once.
+- **Next step:** Start collaborating.
+- **Action:** Two hands enter from opposite corners holding fountain pens and write together on one shared sheet.
+- **Weight:** The shared paper settles slightly under alternating strokes from the two pens.
+- **Solid shape:** The solid black sleeve cuff on the lower-right hand.
+- **Icon:** `users` (two collaborators sharing one sheet).
+- **Left out:** Avatars, cursors, text lines, speech bubbles, and motion ticks.
