@@ -11,11 +11,14 @@
  *
  * A module may also export `bend`: for a part, a list of functions from a point to a point. The builder moves
  * every point of the compiled outline through them, so a sheet or a tuft of hairs bends along its length.
+ * `options` goes to the compiler: the brush (`engine`) and the air around single layers (`breathingGap`).
+ * Modules without `kind` belong to another builder and are left alone.
  */
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile } from "../scene-compiler/compiler.mjs";
+import { writeKeys } from "../scene-compiler/motion.mjs";
 import { assertValidMotion } from "../scene-compiler/exporters/motion-schema.mjs";
 
 const SET = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../styles/quiet-ink");
@@ -32,18 +35,20 @@ export function warp(d, move) {
   }).trim();
 }
 
-/** Compile, and once more with the bent outlines when the scene has any. */
-export function compileScene({ default: program, bend = {} }) {
-  const draft = { ...program() };
-  if (!Object.keys(bend).length) return compile(draft);
-  const { duration, motion, ...still } = draft;
-  const { layers } = compile(still);
-  const parts = Object.fromEntries(Object.entries(draft.parts).map(([id, part]) => {
-    if (!bend[id]) return [id, part];
-    const layer = layers.find((item) => item.id === id);
-    return [id, { ...part, bend: bend[id].map((move) => ({ ink: warp(layer.ink, move), ...(layer.silhouette ? { hide: warp(layer.silhouette, move) } : {}) })) }];
+/** Compile. The bent outlines need the finished ink and its mask, so they are added after that. */
+export function compileScene({ default: program, bend = {}, options = {} }) {
+  const draft = program();
+  const motion = Object.fromEntries(Object.entries(draft.motion ?? {}).map(([id, { bend: keys, ...tracks }]) => {
+    if (keys && !bend[id]) throw new Error(`${draft.name}: "${id}" has a bend track. Export its shapes in "bend"`);
+    return [id, tracks];
   }));
-  return compile({ ...draft, parts });
+  const scene = compile({ ...draft, ...(draft.motion ? { motion } : {}) }, options);
+  for (const [id, moves] of Object.entries(bend)) {
+    const part = scene.motion.parts.find((item) => item.id === id);
+    part.bend = moves.map((move) => ({ ink: warp(part.ink, move), ...(part.hide ? { hide: warp(part.hide, move) } : {}) }));
+    part.tracks.bend = writeKeys(draft.motion[id].bend);
+  }
+  return scene;
 }
 
 export async function buildScene(file) {
@@ -66,10 +71,17 @@ export async function buildScene(file) {
   return { name, kind, scene, files };
 }
 
+/** The names of the scenes that this file builds. */
+export async function sceneNames() {
+  const files = (await readdir(path.join(SET, "scenes"))).filter((file) => file.endsWith(".mjs")).sort();
+  const own = await Promise.all(files.map(async (file) => (await import(pathToFileURL(path.join(SET, "scenes", file)).href)).kind));
+  return files.filter((_, i) => own[i]).map((file) => file.slice(0, -4));
+}
+
 async function main(args) {
   const check = args.includes("--check");
   const wanted = args.filter((arg) => !arg.startsWith("--"));
-  const all = (await readdir(path.join(SET, "scenes"))).filter((file) => file.endsWith(".mjs")).map((file) => file.slice(0, -4)).sort();
+  const all = await sceneNames();
   const missing = wanted.filter((name) => !all.includes(name));
   if (missing.length) throw new Error(`No scene named ${missing.join(", ")}. There are ${all.join(", ")}`);
   let stale = 0;

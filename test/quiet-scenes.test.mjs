@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildScene, warp } from "../scripts/quiet-ink/build-scenes.mjs";
+import { buildScene, sceneNames, warp } from "../scripts/quiet-ink/build-scenes.mjs";
 
 const SET = path.join(path.dirname(fileURLToPath(import.meta.url)), "../styles/quiet-ink");
-const names = (await readdir(path.join(SET, "scenes"))).filter((file) => file.endsWith(".mjs")).map((file) => file.slice(0, -4));
+const names = await sceneNames();
 
 for (const name of names) {
   test(`quiet-ink ${name}: the files are what the program draws`, async () => {

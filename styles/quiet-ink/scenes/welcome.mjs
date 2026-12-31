@@ -1,8 +1,9 @@
-/** A heavy mat has rolled out of the open doorway of a small house, over the step and towards us. */
+/** A wide mat has rolled out of the dark open doorway of a small house and lies in front of us. */
 export const kind = "page";
+export const options = { engine: "gesture" };
 
 /** Starts late, runs, and comes to rest slowly. */
-const HEAVY = [0.5, 0, 0.2, 1];
+const HEAVY = [0.4, 0, 0.35, 1];
 
 export default () => ({
   version: 1, name: "quiet-welcome", family: "compact", seed: 71, duration: 4400,
@@ -10,48 +11,44 @@ export default () => ({
     house: {
       use: "custom", at: [0, 0], depth: 1,
       strokes: [
-        { name: "left-wall", d: "M 429 448 C 424 540 426 650 432 752 C 434 780 446 792 474 792 C 524 794 568 794 616 794", width: [16, 22, 32, 26, 38, 30, 18] },
-        { name: "right-wall", d: "M 1035 434 C 1042 540 1040 650 1034 746 C 1032 776 1020 790 992 790 C 948 792 900 792 850 794", width: [18, 28, 36, 28, 42, 32, 18] },
-        { name: "arch", d: "M 614 796 C 606 720 606 660 614 606 C 634 494 822 488 840 602 C 848 660 850 730 850 796", width: [18, 24, 34, 28, 36, 24, 18] },
+        { name: "left-wall", d: "M 448 462 C 446 560 452 640 462 716 C 466 744 480 754 508 752 C 560 748 606 744 652 740", width: [16, 19, 25, 30, 32, 26, 18] },
+        { name: "right-wall", d: "M 1042 406 C 1056 504 1064 600 1064 682 C 1064 710 1052 722 1024 724 C 976 728 920 730 868 732", width: [18, 21, 27, 32, 34, 26, 16] },
       ],
+      // The doorway stands open and dark.
+      fills: ["M 640 746 C 630 670 630 600 640 540 C 662 430 840 416 862 524 C 872 590 876 660 878 738 Z"],
     },
     roof: {
       use: "custom", at: [0, 0], depth: 2,
-      strokes: [{ name: "sweep", d: "M 312 492 C 454 372 588 256 704 148 C 724 130 746 130 766 148 C 892 250 1016 352 1146 462", width: [18, 36, 52, 42, 46, 60, 50, 38, 18] }],
-    },
-    door: {
-      use: "custom", at: [0, 0], depth: 3, pivot: [850, 720],
-      silhouette: "M 850 556 C 900 564 946 612 952 684 L 950 884 L 854 822 Z",
-      strokes: [{ name: "leaf", d: "M 846 570 C 902 576 946 624 950 690 C 954 760 952 826 948 886 C 916 866 884 846 854 824", width: [16, 26, 32, 24, 34, 24, 16] }],
-      fills: ["M 896 722 C 898 706 918 706 920 724 C 920 744 898 744 896 722 Z"],
+      strokes: [{ name: "sweep", d: "M 318 536 C 448 404 566 276 672 158 C 690 138 712 136 732 152 C 872 256 1010 350 1168 440", width: [16, 25, 38, 49, 51, 34, 16], tooth: [0.72] }],
     },
     mat: {
-      use: "custom", at: [0, 0], depth: 4, pivot: [730, 800],
-      strokes: [],
-      silhouette: "M 646 716 L 818 716 L 838 796 L 846 836 L 862 960 L 440 972 C 500 930 590 900 606 840 L 618 796 Z",
-      // The mat bends over the step. Two thin white lines are its border.
-      fills: ["M 650 722 C 700 716 764 716 814 722 L 834 794 C 840 808 842 818 844 834 C 848 878 856 920 864 962 L 436 976 C 500 936 588 900 604 838 C 608 820 614 808 622 794 Z M 626 806 C 700 816 768 816 836 804 C 768 826 700 828 626 806 Z M 634 842 C 622 896 560 930 510 956 C 574 936 640 904 634 842 Z M 812 840 C 816 880 820 916 830 950 C 834 914 828 876 812 840 Z"],
+      use: "custom", at: [0, 0], depth: 4, pivot: [750, 740],
+      silhouette: "M 648 728 L 872 720 C 900 800 960 880 1040 950 L 330 978 C 480 900 600 820 648 728 Z",
+      strokes: [
+        { name: "left-edge", d: "M 648 724 C 612 812 500 896 352 964", width: [16, 21, 29, 32, 29, 23, 18] },
+        { name: "right-edge", d: "M 872 716 C 896 800 950 880 1024 944", width: [16, 21, 27, 30, 28, 22, 18] },
+      ],
     },
     roll: {
-      use: "custom", at: [0, 0], depth: 5, pivot: [650, 990],
-      silhouette: "M 436 952 L 862 940 C 912 944 912 1024 866 1030 L 438 1034 C 394 1026 394 960 436 952 Z",
-      strokes: [{ name: "body", d: "M 862 948 C 720 948 580 952 438 962 C 398 968 398 1018 438 1024 C 580 1028 720 1024 864 1020", width: [16, 20, 22, 20, 28, 34, 30, 18] }],
+      use: "custom", at: [0, 0], depth: 6, pivot: [690, 980],
+      silhouette: "M 338 942 L 1040 922 C 1092 928 1092 1010 1042 1014 L 340 1034 C 294 1026 294 950 338 942 Z",
+      strokes: [{ name: "body", d: "M 1036 924 C 800 926 560 934 342 946 C 300 952 300 1014 342 1022 C 580 1026 810 1016 1040 1002", width: [16, 20, 27, 33, 36, 30, 18] }],
     },
     curl: {
-      use: "custom", at: [864, 984], depth: 6, pivot: [864, 984], parent: "roll",
-      silhouette: "M -40 0 C -40 -53 40 -53 40 0 C 40 53 -40 53 -40 0 Z",
-      strokes: [{ name: "spiral", d: "M -6 40 C 52 48 56 -40 0 -41 C -54 -40 -52 38 -8 38 C 20 34 20 -8 0 -9 C -10 -8 -10 4 -4 6", width: [18, 24, 20, 24, 20, 15, 14] }],
+      use: "custom", at: [1040, 963], depth: 7, pivot: [1040, 963], parent: "roll",
+      silhouette: "M -42 0 C -42 -55 42 -55 42 0 C 42 55 -42 55 -42 0 Z",
+      strokes: [{ name: "spiral", d: "M -6 40 C 52 48 56 -40 0 -41 C -54 -40 -52 38 -8 38 C 20 34 20 -8 0 -9 C -10 -8 -10 4 -4 6", width: [18, 23, 23, 21, 18, 15, 14] }],
     },
   },
-  // The mat gathers at the step, lets go and rolls out again. Its loose end turns with it.
+  // The mat gathers at the door, lets go and rolls out again. Its loose end turns with it.
   motion: {
-    roll: { y: [[0, 0], [180, 0], [1000, -78, "inOut"], [1320, -78], [2700, 0, HEAVY], [4400, 0]] },
-    mat: { bend: [[0, 0], [210, 0], [1030, 1, "inOut"], [1350, 1], [2740, 0, HEAVY], [4400, 0]] },
-    curl: { rotate: [[0, 0], [240, 0], [1060, -116, "inOut"], [1390, -116], [2780, 0, HEAVY], [4400, 0]] },
+    roll: { y: [[0, 0], [180, 0], [1240, -105, "inOut"], [1500, -105], [2900, 0, HEAVY], [4400, 0]] },
+    mat: { bend: [[0, 0], [210, 0], [1270, 1, "inOut"], [1530, 1], [2930, 0, HEAVY], [4400, 0]] },
+    curl: { rotate: [[0, 0], [240, 0], [1300, -145, "inOut"], [1560, -145], [2970, 0, HEAVY], [4400, 0]] },
   },
 });
 
-/** The mat drawn in: what lies on the ground comes back towards the step at 838. */
+/** The mat drawn in: what lies on the ground comes back towards the door at 736. */
 export const bend = {
-  mat: [([x, y]) => (y <= 838 ? [x, y] : [x, 838 + (y - 838) * 0.38])],
+  mat: [([x, y]) => (y <= 736 ? [x, y] : [x, 736 + (y - 736) * 0.53])],
 };
