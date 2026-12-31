@@ -99,9 +99,9 @@
     "packageExports": 9,
     "inkSizeTokens": 6,
     "runtimeDependencies": 0,
-    "packedFiles": 662,
-    "packedSizeMb": "14.2 MB",
-    "unpackedSizeMb": "19.0 MB"
+    "packedFiles": 672,
+    "packedSizeMb": "14.20 MB",
+    "unpackedSizeMb": "19.08 MB"
   },
   "featureList": [
     "{{totalScenes}} editable Ink Illustration scenes in three optical sizes: {{inkMicroSpot}} micro-spot, {{inkCompact}} compact, and {{inkCanvas}} canvas",
@@ -114,7 +114,10 @@
     "React-free ./catalog, ./html, and ./email entries plus an optional React 18+ entry (./react) and ./animation/lazy with TypeScript declarations and enforced micro-spot vs non-micro sizing",
     "3 MIT-licensed Markdown AI agent skills (10 files) for creating, reviewing, tracing, and animating matching illustrations"
   ],
-  "welcomeMask": { "file": "styles/ink-illustration/variants/webp/welcome-320w.webp", "bytes": 4500 },
+  "welcomeMask": {
+    "file": "styles/ink-illustration/variants/webp/welcome-320w.webp",
+    "bytes": 4500
+  },
   "opticalSizes": [
     {
       "name": "Micro-spot",

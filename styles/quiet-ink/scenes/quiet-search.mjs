@@ -4,9 +4,6 @@ const edge = 'M450 728 C684 705 889 598 1097 511 Q1148 486 1184 540 Q1275 681 13
 export default () => ({
   version:1, name:'quiet-search', family:'compact', seed:913, duration:4000,
   parts:{
-    light:{use:'custom', at:[0,0], depth:1, parent:'torch', pivot:[756,442], strokes:[
-      line('high','M876 368 Q979 388 1089 422',[22,20,17,9]),
-    ]},
     page:{use:'custom', at:[0,0], depth:2, pivot:[740,900], anchors:{foot:[642,1016]}, silhouette:edge,
       strokes:[
         line('sheet',edge,[23,26,32,25,31,39,27,24],[.64]),
@@ -22,7 +19,6 @@ export default () => ({
   contacts:[{plant:'page.foot'},{hold:'hand.grip',on:'torch.grip',turn:true}],
   motion:{torch:{rotate:[[0,0],[200,0],[880,-16],[1170,-16],[1820,4],[2320,4],[3330,0,'soft'],[4000,0]]}},
   meta:{frameWidth:220, deformations:{
-    light:{approach:[6,5],bend:[[0,0],[260,0],[1790,1],[2220,1],[3390,0],[4000,0]]},
-    page:{curl:{length:498,dx:-74,dy:-163,corner:true,origin:320},bend:[[0,0],[1770,0],[2240,1],[2520,1],[3450,0],[4000,0]]},
-  },links:[{cause:'torch',answer:'light'},{cause:'light',answer:'page',at:1710}]},
+    page:{approach:[6,5],curl:{length:498,dx:-74,dy:-163,corner:true,origin:320},bend:[[0,0],[1770,0],[2240,1],[2520,1],[3390,0],[4000,0]]},
+  },links:[{cause:'torch',answer:'page',at:1710}]},
 });

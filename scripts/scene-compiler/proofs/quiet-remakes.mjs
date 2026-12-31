@@ -34,14 +34,13 @@ export function remake(program) {
     }
     part.tracks.bend = writeKeys(steps);
     const warp = progress => (x,y) => {
-      if (approach) {
-        const scale = approachScale(approach[0],approach[1],progress);
-        return [px+(x-px)*scale,py+(y-py)*scale];
-      }
+      // Only the free corner approaches. Convert its logarithmic distance
+      // to displacement; the fixed edge and grip stay exactly in place.
+      const amount = approach ? (approachScale(...approach,progress)-1)/(approachScale(...approach,1)-1) : progress;
       // Quadratic load towards the free edge. Both position and slope stay
       // fixed where the sheet first bends, well below the pencil contact.
       const weight = curl.corner ? Math.max(0,(x-y-px+py-curl.origin)/curl.length)**2 : Math.max(0,(y-py)/curl.length)**2;
-      return [x+curl.dx*weight,y+curl.dy*weight];
+      return [x+curl.dx*weight*amount,y+curl.dy*weight*amount];
     };
     part.bend = Array.from({length:count},(_,i) => {
       const map = warp((i+1)/count);
