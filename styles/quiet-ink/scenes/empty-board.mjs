@@ -20,11 +20,11 @@ export default () => ({
       ],
     },
     card: {
-      use: "custom", at: [496, 330], tilt: 6, depth: 3, pivot: [496, 330], parent: "board",
+      use: "custom", at: [506, 372], tilt: 6, depth: 3, pivot: [506, 372], parent: "board",
       silhouette: false,
-      strokes: [],
-      // A dark card, its lower corner a little lifted, under a light round magnet. Two dry slits follow the hand.
-      fills: ["M -132 -80 C -40 -88 50 -86 128 -76 C 146 -74 154 -64 154 -46 C 160 60 158 160 146 262 C 140 300 118 318 84 322 C 14 332 -60 334 -122 326 C -144 324 -152 312 -154 292 C -164 180 -162 60 -156 -50 C -154 -70 -146 -78 -132 -80 Z M -54 -26 C -52 32 52 30 52 -28 C 48 -80 -52 -76 -54 -26 Z M -24 -26 C -22 -48 22 -48 22 -26 C 20 -2 -22 -2 -24 -26 Z M -104 276 C -50 288 10 288 66 280 C 10 296 -52 298 -104 276 Z M 112 60 C 120 110 118 160 108 206 C 110 160 114 110 112 60 Z"],
+      strokes: [{ name: "corner", d: "M 190 128 C 164 160 134 190 98 216", width: [17, 20, 22, 20, 17] }],
+      // A dark card under a white magnet. One lower corner is turned up and shows its light back.
+      fills: ["M -156 -78 C -50 -88 70 -88 164 -76 C 184 -74 192 -64 192 -44 C 198 20 198 78 194 128 L 100 220 C 10 226 -80 226 -158 218 C -180 216 -190 204 -190 184 C -196 110 -194 30 -188 -44 C -186 -68 -176 -76 -156 -78 Z M -40 -22 C -40 26 48 26 48 -24 C 44 -68 -38 -66 -40 -22 Z M 170 130 L 98 200 C 100 172 100 148 98 124 C 122 128 146 130 170 130 Z"],
     },
   },
   // The card slips under its own weight. The magnet catches it, pulls it back, and the board nods.
@@ -33,7 +33,10 @@ export default () => ({
       y: [[0, 0], [180, 0], [980, 70, "in"], [1160, 64, "out"], [1300, 66], [1540, -6, "in"], [1800, 2, "out"], [2300, 0, "soft"], [4000, 0]],
       rotate: [[0, 0], [180, 0], [980, 9, "in"], [1300, 8, "soft"], [1540, -4, "in"], [1860, 1.4, "out"], [2300, 0, "soft"], [4000, 0]],
     },
-    board: { rotate: [[0, 0], [1530, 0], [1740, -1.3, "out"], [2060, 0.5, "soft"], [2370, 0, "soft"], [4000, 0]] },
+    board: { rotate: [[0, 0], [1530, 0], [1740, -1.1, "out"], [2060, 0.5, "soft"], [2370, 0, "soft"], [4000, 0]] },
   },
   meta: { links: [{ cause: "card", answer: "board", at: 1480 }] },
 });
+
+/** The board stays on its legs. */
+export const contacts = [{ part: "board", at: [432, 800] }, { part: "board", at: [1040, 772] }];

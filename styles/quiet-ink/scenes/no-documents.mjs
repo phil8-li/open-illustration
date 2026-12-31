@@ -14,7 +14,8 @@ export default () => ({
     },
     dab: {
       use: "custom", at: [0, 0], depth: 2, pivot: [600, 860],
-      strokes: [{ name: "mark", d: "M 424 872 C 500 838 600 832 742 852", width: [46, 59, 76, 84, 79, 69, 62] }],
+      strokes: [],
+      fills: ["M 416 878 C 430 846 500 826 580 820 C 650 816 716 820 746 828 C 772 836 774 878 748 888 C 690 898 560 886 486 892 C 456 896 440 908 426 904 C 414 900 410 890 416 878 Z"],
     },
     brush: {
       use: "custom", at: [742, 826], tilt: 8, depth: 3, pivot: [742, 826],
@@ -49,3 +50,6 @@ export const bend = {
   // The sheet lies flat again: its middle comes up.
   sheet: [([x, y]) => [x, y - 20 * Math.exp(-(((x - 640) / 300) ** 2)) * Math.min(1, Math.max(0, (y - 400) / 300))]],
 };
+
+/** While the brush draws, its hairs follow the middle of the dab. */
+export const contacts = [{ part: "brush", at: [700, 826], along: "M 424 872 C 500 838 600 832 742 852", from: 1180, to: 4000 }];

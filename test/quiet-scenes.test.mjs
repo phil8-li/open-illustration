@@ -3,6 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { evalReferencePose } from "../scripts/scene-compiler/exporters/reference.mjs";
+import { flatten } from "../scripts/scene-compiler/geometry.mjs";
+import { apply } from "../scripts/scene-compiler/transform.mjs";
 import { buildScene, sceneNames, warp } from "../scripts/quiet-ink/build-scenes.mjs";
 
 const SET = path.join(path.dirname(fileURLToPath(import.meta.url)), "../styles/quiet-ink");
@@ -24,6 +27,30 @@ for (const name of names) {
     assert.ok(movers.length >= 2 && movers.length <= 3, `${movers.length} parts move`);
     assert.ok(movers.length < motion.parts.length, "every part moves, so this is an entrance and not a story");
     assert.ok(scene.duration >= 2500 && scene.duration <= 8000);
+  });
+
+  test(`quiet-ink ${name}: what touches stays together within 1 pt`, async () => {
+    const { bend = {}, contacts, kind } = await import(`../styles/quiet-ink/scenes/${name}.mjs`);
+    if (kind === "spot") return;
+    assert.ok(contacts?.length, 'export the contacts of the story: [{ part, at, on?, along?, axis?, from?, to? }]');
+    const motion = JSON.parse(await readFile(path.join(SET, `motion/${name}.json`), "utf8"));
+    const unit = 1448 / { page: 220, sheet: 176 }[kind];
+    const where = (pose, id, at) => {
+      const { matrix, bend: share } = pose.get(id);
+      const bent = share ? bend[id][0](at) : at;
+      return apply(matrix, at.map((n, i) => n + (bent[i] - n) * share));
+    };
+    for (const { part, at, on, along, axis, from = 0, to = motion.durationMs } of contacts) {
+      const line = along && flatten(along, 0.05)[0];
+      const height = ([x]) => line.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a))[1];
+      for (let ms = from; ms <= to; ms += 1000 / 60) {
+        const pose = evalReferencePose(motion, ms);
+        const here = where(pose, part, at);
+        const there = along ? [here[0], height(here) + at[1] - height(at)] : on ? where(pose, on, at) : at;
+        const slip = Math.hypot(axis === "y" ? 0 : here[0] - there[0], here[1] - there[1]) / unit;
+        assert.ok(slip <= 1, `${part} slips ${slip.toFixed(2)} pt from ${on ?? (along ? "its line" : "its place")} at ${Math.round(ms)} ms`);
+      }
+    }
   });
 
   test(`quiet-ink ${name}: has a brief`, async () => {

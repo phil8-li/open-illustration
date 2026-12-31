@@ -45,3 +45,6 @@ export default () => ({
 export const bend = {
   leaf: [([x, y]) => { const t = Math.max(0, (x - 476) / 540); return [x - 18 * t, y + (420 - y) * 0.035 * t]; }],
 };
+
+/** The knob stays on the door. */
+export const contacts = [{ part: "knob", at: [866, 420], on: "leaf" }];

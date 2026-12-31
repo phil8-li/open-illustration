@@ -19,7 +19,7 @@ export default () => ({
     },
     roof: {
       use: "custom", at: [0, 0], depth: 2,
-      strokes: [{ name: "sweep", d: "M 318 536 C 448 404 566 276 672 158 C 690 138 712 136 732 152 C 872 256 1010 350 1168 440", width: [16, 25, 38, 49, 51, 34, 16], tooth: [0.72] }],
+      strokes: [{ name: "sweep", d: "M 318 536 C 448 404 566 276 672 158 C 690 138 712 136 732 152 C 872 256 1010 350 1168 440", width: [16, 25, 38, 49, 51, 34, 16] }],
     },
     mat: {
       use: "custom", at: [0, 0], depth: 4, pivot: [750, 740],
@@ -42,13 +42,16 @@ export default () => ({
   },
   // The mat gathers at the door, lets go and rolls out again. Its loose end turns with it.
   motion: {
-    roll: { y: [[0, 0], [180, 0], [1280, -105, "inOut"], [1500, -105], [2900, 0, HEAVY], [4400, 0]] },
-    mat: { bend: [[0, 0], [210, 0], [1310, 1, "inOut"], [1530, 1], [2930, 0, HEAVY], [4400, 0]] },
-    curl: { rotate: [[0, 0], [240, 0], [1340, -145, "inOut"], [1560, -145], [2970, 0, HEAVY], [4400, 0]] },
+    roll: { y: [[0, 0], [180, 0], [1240, -98, "soft"], [1500, -98], [2900, 0, HEAVY], [4400, 0]] },
+    mat: { bend: [[0, 0], [210, 0], [1270, 1, "soft"], [1530, 1], [2930, 0, HEAVY], [4400, 0]] },
+    curl: { rotate: [[0, 0], [240, 0], [1300, -138, "soft"], [1560, -138], [2970, 0, HEAVY], [4400, 0]] },
   },
 });
 
 /** The mat drawn in: what lies on the ground comes back towards the door at 736. */
 export const bend = {
-  mat: [([x, y]) => (y <= 736 ? [x, y] : [x, 736 + (y - 736) * 0.53])],
+  mat: [([x, y]) => (y <= 736 ? [x, y] : [x, 736 + (y - 736) * 0.55])],
 };
+
+/** The roll lies on the end of the mat. */
+export const contacts = [{ part: "roll", at: [700, 955], on: "mat", axis: "y" }];

@@ -40,3 +40,6 @@ export default () => ({
     folder: { rotate: [[0, 0], [240, 0], [640, 5, "in"], [760, 4.2, "out"], [900, 5, "in"], [1560, 5], [1840, -3.2, "out"], [2240, 1.1, "soft"], [2660, 0, "soft"], [4000, 0]] },
   },
 });
+
+/** The folder never leaves the corner that it stands on. */
+export const contacts = [{ part: "folder", at: CORNER }];
