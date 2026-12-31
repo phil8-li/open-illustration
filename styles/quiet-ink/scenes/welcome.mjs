@@ -42,9 +42,9 @@ export default () => ({
   },
   // The mat gathers at the door, lets go and rolls out again. Its loose end turns with it.
   motion: {
-    roll: { y: [[0, 0], [180, 0], [1240, -105, "inOut"], [1500, -105], [2900, 0, HEAVY], [4400, 0]] },
-    mat: { bend: [[0, 0], [210, 0], [1270, 1, "inOut"], [1530, 1], [2930, 0, HEAVY], [4400, 0]] },
-    curl: { rotate: [[0, 0], [240, 0], [1300, -145, "inOut"], [1560, -145], [2970, 0, HEAVY], [4400, 0]] },
+    roll: { y: [[0, 0], [180, 0], [1280, -105, "inOut"], [1500, -105], [2900, 0, HEAVY], [4400, 0]] },
+    mat: { bend: [[0, 0], [210, 0], [1310, 1, "inOut"], [1530, 1], [2930, 0, HEAVY], [4400, 0]] },
+    curl: { rotate: [[0, 0], [240, 0], [1340, -145, "inOut"], [1560, -145], [2970, 0, HEAVY], [4400, 0]] },
   },
 });
 
