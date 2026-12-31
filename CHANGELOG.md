@@ -19,6 +19,7 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 
 ### Added
 
+- **Character rig:** [make a character from one drawing](docs/CHARACTERS.md), with two independent examples, eight poses each and a test for planted feet and held objects.
 - **Interruptible one-shot films:** [mount, inspect and interrupt](docs/MOTION.md#interruptible-one-shot-films) layered stories, including two standalone remakes and a 24-frame strip command.
 - **Opt-in gesture brush:** pressure from turns and contacts, independent edges, open contours, a transparent overlap gap and a reproducible [blind review](docs/GESTURE.md). Published illustrations and compiler defaults are unchanged.
 - **`open-illustration` skill 2.2.0:** Part B explains how an action gets weight, contact and depth, and Part A explains how to align a set of pictures by their ink. The rules are written guidance. No scene, export or renderer changed.

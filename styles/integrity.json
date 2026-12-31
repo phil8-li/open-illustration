@@ -6508,6 +6508,18 @@
       "sha256": "8f3da63543819edfe5058ce0a627beee996433ef8022fa9114b5765e3a421878",
       "type": "text/markdown"
     },
+    "quiet-ink/characters/animal.mjs": {
+      "bytes": 3474,
+      "role": "source",
+      "sha256": "3e09351a076b51ef14382d634ec17caef53e68d97e2de5eb6d9179f97c978d53",
+      "type": "text/javascript"
+    },
+    "quiet-ink/characters/person.mjs": {
+      "bytes": 3784,
+      "role": "source",
+      "sha256": "5c924ce0e513f823ba3ff8a90f86fcf5084223594552310d5d393e9614d72f3b",
+      "type": "text/javascript"
+    },
     "quiet-ink/motion/quiet-all-done.json": {
       "bytes": 15559,
       "role": "record",
