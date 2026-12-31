@@ -1,10 +1,9 @@
-# spot/share — Share
+# Share
 
-- **Message:** Share an item
-- **Next step:** Share
-- **Physical action:** Still list spot: upward curving stroke lifts cleanly out of the open tray.
-- **Weight:** Weighted flat base of the shallow tray.
-- **Solid shape:** None (open list-spot weight).
-- **Left out:** People, hands, extra boxes, dry-brush slits.
-- **Paired icon:** `share` (from [open-icon-library](https://github.com/phil8-li/open-icon-library))
-- **Route:** image-model -> deterministic trace & recipe fit ([IMAGE-PIPELINE.md](https://github.com/phil8-li/open-illustration/blob/main/docs/IMAGE-PIPELINE.md))
+- **Message:** Send it out.
+- **Next step:** Share.
+- **Action:** A hand-folded paper airplane glides upward to the right on its open wings.
+- **Weight:** Folded central belly keel balancing the two wide wings.
+- **Solid shape:** None (open 40×40 list-spot weight).
+- **Icon:** `share` (physical send-out verb replacing a bare tray-and-arrow glyph).
+- **Left out:** UI arrows, trays, motion trails, sparkles, and dry-brush slits.

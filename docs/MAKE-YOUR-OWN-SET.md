@@ -153,4 +153,14 @@ Timed trials of this guide from a single sentence alone (zero-context coding age
 | `maker-2-inbox-spot` | `spot` · program | `136.8 s` | 2 | PASS (`34.0 pt`, `16.2%`, `2.25 strk`) | FAIL | Bare bookmark icon with a stray dash; no verb (also mismatched the `inbox-spot` label). |
 | `maker-3-downloads` | `page` · image-pipeline (script-rendered PNG) | `184.5 s` | 2 | PASS (`143.0 pt`, `11.8%`, `4.00 strk`, `5.69 gap`) | FAIL | Floating arrow over a tray reads as a download icon and closely copies released reference `A10`. Input PNG came from a local script (`make-sketch.mjs`), so this tested tracing rather than an image model. |
 
-The four subject checks in step 2 (and matching prompt lines in `npm run brief`) plus `--work <dir>` docs and explicit single-PNG auto-selection notes were added after Round 1; Round 2 will rerun the same three sentences with fresh makers.
+### Round 2 — 3/3 measured check, 3/3 visual review (gate ≥ 2/3 met)
+
+After adding the four subject checks in step 2 (and matching prompt lines in `npm run brief`), explicit single-PNG auto-selection, and `--work <dir>` docs, three new zero-context coding agents (Gemini models; **no human participant was tested in this session**) ran the exact three prompts from this guide alone:
+
+| Trial | Kind & route | Time | Rounds | `set:check` | Visual review | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `r2-maker-1-bookmarks` | `page` · program (`compile()`) | `181.9 s` | 2 | PASS (`138.5 pt`, `10.4%`, `3.25 strk`) | **PASS** | Hand lowering a solid black ribbon bookmark into an open tilted book gutter; strong fude voice and clear action at 1x and 3x. |
+| `r2-maker-2-bookmark-spot` | `spot` · program (`brush.mjs`) | `173.3 s` | 2 | PASS (`32.3 pt`, `22.0%`, `2.00 strk`) | **PASS** | Tilted open book with cloth ribbon draped over the bottom lip; tactile physical verb, clean at 40×40 (resolved Round 1's bare icon). |
+| `r2-maker-3-downloads` | `page` · image-model (`image-generator` + `pipeline:image`) | `335.6 s` | 2 | PASS (`143.0 pt`, `13.8%`, `2.25 strk`, `1.55 gap`) | **PASS** | Hand pulling an empty desk drawer open by its solid black knob via a real image model + `pipeline:image` (`--threshold 155 --close 4`); original subject with zero arrow or A10-tray copy. |
+
+All three makers converged in 2 rounds without human help (`npm run quiet:build` was wired after Round 2 so program-route makers no longer need to hunt for scene examples).

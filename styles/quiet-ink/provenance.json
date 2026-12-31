@@ -400,11 +400,11 @@
     "record": {
       "date": "2026-12-31",
       "id": "quiet/record",
-      "inputSha256": "c9466a7f5bf10a256b492965d5e1835f2b931130f1cbba4defd1200beaa62255",
+      "inputSha256": "46d1880b3dd601b89986445ee97da5bb8f4610b3a9336c241e1d76c09ae9a924",
       "kind": "spot",
-      "outputSha256": "1bf8eb8d86bddd11b5dad1c25bdc65adf02e5fbf57c5f9e8b7694b5103d351c3",
-      "prompt": "Quiet-ink spot (Record): Still list spot: upright capsule rests inside its cradle ready to record. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: Grille lines, sound waves, ticks, dry-brush slits..",
-      "promptHash": "da463f961059064c6c8451b9caa80e472fc55dda0597bf2b93226634c98131d4",
+      "outputSha256": "9adc908b199ec39a3075fa19f2cd32578af333f412ca443e000e632ad981c29f",
+      "prompt": "Quiet-ink spot (Record): Tilted vintage studio microphone capsule in a U-cradle on a short desk base with a curved cord tail sweeping bottom-left. Pure solid black fude brush ink on pure white, bold open contours, no grille dots, no sound waves, no dry-brush slits.",
+      "promptHash": "d13e64ba3c8045411168d004b73deff2cc6cdfd709e3126963cdfe86dc309bfe",
       "references": [
         "add-note-micro",
         "first-project-micro"
@@ -430,9 +430,9 @@
       "id": "quiet/search",
       "inputSha256": "183ce38ece4b329e9297c5f7a62ead455bd2e91ba981affed0b767ea33f81777",
       "kind": "spot",
-      "outputSha256": "acfa8eb2cddec92c025fe8a8d3b763fe09666213f5602c606cf881d47da0a345",
-      "prompt": "Quiet-ink spot (Search): Still list spot: angled lens and handle sweep down-right matching the search icon. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: Lens glare marks, ticks, dry-brush slits..",
-      "promptHash": "041a3344f1acdf8036fd19ee56b200bd69c876d6e53a42beeb9b917a1f30d24f",
+      "outputSha256": "193191564e7b0e91b00824d0a0a552048b8c27063b951878c4324207c5118232",
+      "prompt": "Quiet-ink spot (Search): Bold hand-brushed magnifying glass angled down-right with thickened rim matching list-spot optical weight. Pure solid black fude brush ink on pure white, no dry-brush slits.",
+      "promptHash": "a571802988e87348a365505b1c654e9906cd5e46595caa788bc2157b51ea796d",
       "references": [
         "add-note-micro",
         "first-project-micro"
@@ -444,11 +444,11 @@
     "share": {
       "date": "2026-12-31",
       "id": "quiet/share",
-      "inputSha256": "e5d12ed0a4970b8155098f7fdf157d7b65728b7cf16227e245aa154c02d040f8",
+      "inputSha256": "f195cdcb5e9595724a02753d4373c17f2f3ee978cce8d3df02c76ad02f060309",
       "kind": "spot",
-      "outputSha256": "4a3a6983284e643f237854f4c1bb44a42016b96aa0e5de6023db0ab01481ee6a",
-      "prompt": "Quiet-ink spot (Share): Still list spot: upward curving stroke lifts cleanly out of the open tray. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: People, hands, extra boxes, dry-brush slits..",
-      "promptHash": "0a15512df33383292761555585b86f1624529a059a05ce72a47f84a4c5041505",
+      "outputSha256": "81dba8ba998768f8d806b6dfbf44c06c9854dec4b7c192be8ef178b37d458bf8",
+      "prompt": "Quiet-ink spot (Share): Chunky tilted hand-folded paper airplane gliding upward-right with open wing interiors and a single central belly crease. Pure solid black fude brush ink on pure white, no UI arrow, no tray, no motion lines, no dry-brush slits.",
+      "promptHash": "3a89d94e5eb776336a0a1afdead6761aeacde946b7aef8023a7e2bd418c72776",
       "references": [
         "add-note-micro",
         "first-project-micro"

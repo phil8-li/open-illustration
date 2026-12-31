@@ -23,7 +23,7 @@
   },
   "comment": {
     "brief": "briefs/comment.md",
-    "description": "A rounded speech bubble with a bottom-right tail and two short brushed lines.",
+    "description": "Leave a short reply.",
     "height": 1086,
     "icon": "message-circle",
     "id": "quiet/comment",
@@ -94,7 +94,7 @@
   },
   "invite": {
     "brief": "briefs/invite.md",
-    "description": "A tilted open envelope with a blank invitation card corner peeking out.",
+    "description": "Bring someone in.",
     "height": 1086,
     "icon": "invite-person",
     "id": "quiet/invite",
@@ -142,7 +142,7 @@
   },
   "mention": {
     "brief": "briefs/mention.md",
-    "description": "A single warm hand-brushed @ spiral drawn in one fluid gesture.",
+    "description": "Call someone by name.",
     "height": 1086,
     "icon": "at-sign",
     "id": "quiet/mention",
@@ -330,7 +330,7 @@
   },
   "record": {
     "brief": "briefs/record.md",
-    "description": "An open microphone capsule nestled in a curved cradle on a weighted stand.",
+    "description": "Capture a voice note.",
     "height": 1086,
     "icon": "microphone",
     "id": "quiet/record",
@@ -353,7 +353,7 @@
   },
   "search": {
     "brief": "briefs/search.md",
-    "description": "A hand-brushed magnifying glass with a fuller lower rim and angled handle.",
+    "description": "Look for something.",
     "height": 1086,
     "icon": "search",
     "id": "quiet/search",
@@ -365,7 +365,7 @@
   },
   "share": {
     "brief": "briefs/share.md",
-    "description": "A bold curving brush arrow lifting out of an open shallow tray.",
+    "description": "Send it out.",
     "height": 1086,
     "icon": "share",
     "id": "quiet/share",
