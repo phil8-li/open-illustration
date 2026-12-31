@@ -6515,9 +6515,9 @@
       "type": "application/json"
     },
     "quiet-ink/motion/quiet-search.json": {
-      "bytes": 26757,
+      "bytes": 26823,
       "role": "record",
-      "sha256": "c1b40b851fbfbd7d89e2a2c00b7ced3b3370ccbbdf7f371c357036e8ed89b963",
+      "sha256": "386d3566c64864eabd070ac85504f143e576f3a3f24f858c74467dbc961e4442",
       "type": "application/json"
     },
     "quiet-ink/remakes/quiet-all-done.svg": {
@@ -6527,9 +6527,9 @@
       "type": "image/svg+xml"
     },
     "quiet-ink/remakes/quiet-search.svg": {
-      "bytes": 15065,
+      "bytes": 15041,
       "role": "source",
-      "sha256": "9c9a9ed5a00a9018fe427dbf97ea4ed5ea962fc6d9b70bcae35f438096bfa0c4",
+      "sha256": "1677920e96860fa5e8c925a54b5ce7e215207a26f8fc78fa0ed7dd0767e7a407",
       "type": "image/svg+xml"
     },
     "quiet-ink/scenes/quiet-all-done.mjs": {
@@ -6541,7 +6541,7 @@
     "quiet-ink/scenes/quiet-search.mjs": {
       "bytes": 1938,
       "role": "source",
-      "sha256": "a35056789b31ea7da66af10aba3163416157da4ab4575a562d282e7d60a0431e",
+      "sha256": "73a700485942841b1b9ae0aa6a1eb9741341990f51470e828dca261562c48390",
       "type": "text/javascript"
     }
   },
