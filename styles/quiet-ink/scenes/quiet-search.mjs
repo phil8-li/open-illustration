@@ -5,7 +5,7 @@ export default () => ({
   version:1, name:'quiet-search', family:'compact', seed:913, duration:4000,
   parts:{
     light:{use:'custom', at:[0,0], depth:1, parent:'torch', pivot:[756,442], strokes:[
-      line('high','M879 311 Q949 297 1035 264',[22,20,17,9]),
+      line('high','M850 359 Q890 365 928 379',[22,20,17,9]),
     ]},
     page:{use:'custom', at:[0,0], depth:2, pivot:[740,900], anchors:{foot:[642,1016]}, silhouette:edge,
       strokes:[
