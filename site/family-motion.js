@@ -92,8 +92,9 @@ export function initScroll() {
     const top = paper.getBoundingClientRect().top, end = main.getBoundingClientRect().bottom;
     if (nav) {
       const line = nav.offsetHeight;
-      const under = chapters.find((el) => { const r = el.getBoundingClientRect(); return r.top <= line && r.bottom > line; });
-      const on = end <= line ? "end" : top > line ? "stage" : under?.dataset.scheme ?? "white";
+      const probeY = line + 1;
+      const under = chapters.find((el) => { const r = el.getBoundingClientRect(); return r.top <= probeY && r.bottom > probeY; });
+      const on = end <= line ? "end" : top > probeY ? "stage" : under?.dataset.scheme ?? "white";
       if (nav.dataset.on !== on) nav.dataset.on = on;
     }
     if (hero) {

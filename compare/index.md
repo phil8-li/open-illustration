@@ -1,6 +1,6 @@
 # Compare Open Illustration with peer SVG and animation tools
 
-> Open Illustration is an open-source SVG illustration library by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`) under the MIT License. It ships 35 editable scenes, 35 PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and 3 Markdown agent skills.
+> Open Illustration is an open-source SVG illustration library by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`) under the MIT License. It ships 73 editable monochrome drawings across 2 sets (35 looping Ink scenes + 38 Quiet Ink drawings), 35 PNG masters, lossless topology maps, zero-dependency JS and Swift 5.9+ animation runtimes, optional React 18+ renderers, and 3 Markdown agent skills.
 
 - **Canonical comparison page:** https://phil8-li.github.io/open-illustration/compare/
 - **Homepage:** https://phil8-li.github.io/open-illustration/
@@ -8,7 +8,7 @@
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8`
-- **Last updated:** 2026-12-29
+- **Last updated:** 2026-12-31
 
 ## Side-by-side comparison
 
@@ -47,9 +47,12 @@
 
 | Optical size | Scenes | Frame | Typical `size` | Use |
 | --- | --- | --- | --- | --- |
-| Micro-spot | 7 scenes | 64 x 48 px | micro-spot | One object and at most one helper, for compact empty panels, cards, and onboarding slots (not menus, table rows, dialogs, or settings) |
-| Compact | 23 scenes | 224 x 168 px | inline, compact, spot (default), hero | One physical story, for empty states, UI states, cards and feature pages |
-| Canvas | 5 scenes | 520 x 390 px | canvas | A person at work in a full setting, for onboarding and first-run pages |
+| List spot (Quiet Ink) | 12 spots | 40 x 40 px | list-spot | One still verb beside two lines of 15 to 16 pt text in how-to lists and first-run checklists (refused in menus, tables, dialogs, settings) |
+| Micro-spot (Ink) | 7 scenes | 64 x 48 px | micro-spot | One object and at most one helper, for compact empty panels, cards, and onboarding slots (not menus, table rows, dialogs, or settings) |
+| Sheet (Quiet Ink) | 8 sheets | 176 x 132 px | sheet | One action close up above a short how-to or paired create-card prompt (play-once motion) |
+| Page (Quiet Ink) | 16 pages + 2 remakes | 220 x 165 px | page | One quiet empty-state or error story above a heading (play-once motion, single solid black anchor) |
+| Compact (Ink) | 23 scenes | 224 x 168 px | inline, compact, spot (default), hero | One physical story, for empty states, UI states, cards and feature pages (looping motion) |
+| Canvas (Ink) | 5 scenes | 520 x 390 px | canvas | A person at work in a full setting, for onboarding and first-run pages |
 
 ## Package subpath exports
 
@@ -72,6 +75,7 @@
 | Plain HTML and static sites | Serve SVGs from a same-origin path and mount <svg><use href=".../file.svg#ink"/></svg> or inline SVG | Serve animation/ and styles/, and call attachIllustrationAnimation from animation/lazy.mjs | Requires HTTP/HTTPS for SVG <use> and fetch() (not file://) |
 | React 18+ (Next.js, Vite, Remix) | Import Illustration or MicroSpotIllustration from @phil8-li/open-illustration/react | Put the scene in a slot element and call attachIllustrationAnimation inside useEffect | The entry point includes "use client"; pass assetBase pointing to hosted SVGs |
 | Email and static raster outputs | Use @phil8-li/open-illustration/email for an HTML table with a transparent 2x PNG (1 to 19 KB up to size spot, up to 35 KB for hero and canvas) with explicit width and height | Static raster only | No real mail client was tested. The PNG files match the master SVGs pixel for pixel |
+| Swift & offline film delivery | Use swift/OpenIllustration (Swift 5.9+, zero deps) or run npm run film:export for still SVGs, 3x PNGs, pose tables, and clear-background .mov/.webm video | Plays motion.json v1 clips with interruptible beginExit parity | Verified on Linux software raster against Chrome (35/35 frames <= 1.49%). Apple CoreGraphics/SwiftUI compilation and on-device frame timing remain unverified on Linux. |
 | AI coding and design agents | Load Markdown skill files from skills/ (Claude Code, Cursor, Codex, Gemini CLI, Copilot, Antigravity, OpenCode) | Follow Part B of skills/open-illustration or skills/ink-illustration-animation | No MCP server or daemon; plain MIT Markdown files bundled in the package |
 
 ## Bundled AI agent skills
@@ -86,7 +90,7 @@
 
 ### What is Open Illustration?
 
-Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 35 editable SVG scenes, 35 matching PNG masters, 35 lossless topology JSON maps, a zero-dependency interactive hover and click animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.
+Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 73 editable monochrome drawings across two sets — 35 looping Ink Illustration scenes (with 35 PNG masters and 35 lossless topology maps) and 38 recipe-checked Quiet Ink drawings (16 pages, 8 sheets, 12 40 x 40 list spots, 2 remakes) — plus zero-dependency looping and interruptible one-shot motion engines, a character rig, a Swift renderer, optional React 18+ renderers, and 3 Markdown AI agent skills.
 
 ### What problems does Open Illustration solve?
 
@@ -98,7 +102,7 @@ It is built for product designers, design-system engineers, frontend and React d
 
 ### What artwork and capabilities are included?
 
-The catalog contains 35 Ink Illustration scenes, all monochrome fude-ink drawings: 7 micro-spot (64 x 48), 23 compact (224 x 168) and 5 canvas (520 x 390), with 35 PNG masters. Every scene includes an interactive animation story.
+The library ships two monochrome fude-ink sets: Ink Illustration (35 looping scenes: 7 micro-spot 64 x 48, 23 compact 224 x 168, 5 canvas 520 x 390, with 35 PNG masters) and Quiet Ink (38 recipe-checked drawings: 16 pages 220 x 165, 8 sheets 176 x 132 including paired create cards, 12 still 40 x 40 list spots, and 2 motion remakes, plus two 8-pose characters). Both sets share one recipe checker, icon-match check, image-model pipeline, and Swift/film exporter.
 
 ### How do the animation engine and reduced motion work?
 

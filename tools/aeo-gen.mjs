@@ -30,6 +30,7 @@ const ROOT = path.resolve(HERE, "..");
 const ENTITY_PATH = path.join(HERE, "entity.json");
 const INDEX_PATH = path.join(ROOT, "index.html");
 const CATALOG_PATH = path.join(ROOT, "styles", "ink-illustration", "catalog.json");
+const QUIET_CATALOG_PATH = path.join(ROOT, "styles", "quiet-ink", "catalog.json");
 const MANIFEST_PATH = path.join(ROOT, "animation", "manifest.json");
 const LAB_PATH = path.join(ROOT, "animation", "lab.html");
 const CHECK_MODE = process.argv.includes("--check");
@@ -42,6 +43,8 @@ const INSTALL_START = "<!-- AEO:INSTALL:START -->";
 const INSTALL_END = "<!-- AEO:INSTALL:END -->";
 const SCENES_START = "<!-- AEO:SCENES:START -->";
 const SCENES_END = "<!-- AEO:SCENES:END -->";
+const QUIET_START = "<!-- AEO:QUIET:START -->";
+const QUIET_END = "<!-- AEO:QUIET:END -->";
 const FACTS_START = "<!-- AEO:FACTS:START -->";
 const FACTS_END = "<!-- AEO:FACTS:END -->";
 
@@ -256,7 +259,7 @@ function buildHomeJsonLd(html, entity, dateModified) {
   };
 }
 
-function buildNoscriptCatalog(scenes, c) {
+function buildNoscriptCatalog(scenes, c, quietItems = []) {
   const tables = [
     ["Compact", "compact"],
     ["Canvas", "canvas"],
@@ -278,10 +281,29 @@ function buildNoscriptCatalog(scenes, c) {
     ].join("\n");
   });
 
+  if (quietItems.length > 0) {
+    const qRows = quietItems.map(
+      (item) =>
+        `            <tr><th scope="row">${escapeHtml(item.id)}</th><td>${escapeHtml(item.title)}</td><td>${escapeHtml(item.description)}</td><td>${item.durationMs ? `${item.durationMs} ms` : "Still"}</td><td><a href="${escapeHtml(item.svgRel)}">SVG</a></td></tr>`
+    );
+    tables.push([
+      `          <table>`,
+      `            <caption>Quiet Ink: ${quietItems.length} recipe-checked drawings (${c.quietInkPages} pages, ${c.quietInkSheets} sheets, ${c.quietInkSpots} list spots, ${c.quietInkRemakes} remakes)</caption>`,
+      `            <thead><tr><th scope="col">ID</th><th scope="col">Title</th><th scope="col">Description</th><th scope="col">Motion</th><th scope="col">File</th></tr></thead>`,
+      `            <tbody>`,
+      ...qRows,
+      `            </tbody>`,
+      `          </table>`,
+    ].join("\n"));
+  }
+
+  const totalText = quietItems.length > 0 ? `${c.totalDrawings} drawings across both sets` : `${c.totalScenes} drawings`;
+  const quietNote = quietItems.length > 0 ? `, the <a href="./styles/quiet-ink/catalog.json">Quiet Ink catalog</a>` : "";
+
   return [
     NOSCRIPT_START,
     `      <noscript>`,
-    `        <p class="after">JavaScript is off, so here are all ${c.totalScenes} drawings as plain files. You can also read the <a href="./index.md">Markdown page</a>, the <a href="./styles/ink-illustration/catalog.json">catalog JSON</a> or the <a href="./animation/manifest.json">animation manifest</a>.</p>`,
+    `        <p class="after">JavaScript is off, so here are all ${totalText} as plain files. You can also read the <a href="./index.md">Markdown page</a>, the <a href="./styles/ink-illustration/catalog.json">catalog JSON</a>${quietNote} or the <a href="./animation/manifest.json">animation manifest</a>.</p>`,
     `        <div class="table scene-list">`,
     ...tables,
     `        </div>`,
@@ -336,6 +358,69 @@ function buildInstallBlock(entity) {
   ].join("\n");
 }
 
+function collectQuietInk(quietCatalog) {
+  if (!quietCatalog || typeof quietCatalog !== "object") return [];
+  const entries = Object.entries(quietCatalog).map(([name, asset]) => {
+    const isRemake = name.startsWith("quiet-") || String(asset.src || "").startsWith("remakes/");
+    const group = isRemake ? "remake" : asset.kind || "page";
+    let durationMs = 0;
+    if (asset.motion) {
+      const mPath = path.join(ROOT, "styles", "quiet-ink", asset.motion);
+      if (fs.existsSync(mPath)) {
+        try {
+          durationMs = JSON.parse(fs.readFileSync(mPath, "utf8")).durationMs || 0;
+        } catch {}
+      }
+    }
+    return {
+      name,
+      id: asset.id || `quiet/${name}`,
+      kind: asset.kind || "page",
+      group,
+      title: asset.title || name.replaceAll("-", " "),
+      description: asset.description || "",
+      svgRel: `./styles/quiet-ink/${asset.src}`,
+      motionRel: asset.motion ? `./styles/quiet-ink/${asset.motion}` : "",
+      durationMs,
+    };
+  });
+  const order = { page: 0, sheet: 1, remake: 2, spot: 3 };
+  entries.sort((a, b) => (order[a.group] ?? 9) - (order[b.group] ?? 9) || a.name.localeCompare(b.name));
+  return entries;
+}
+
+function buildQuietIndex(quietItems) {
+  if (!quietItems.length) return null;
+  const kindLabel = { page: "Page (220×165)", sheet: "Sheet (176×132)", remake: "Remake (220×165)", spot: "List spot (40×40)" };
+  const visual = quietItems.filter((x) => x.group !== "spot");
+  const spots = quietItems.filter((x) => x.group === "spot");
+  const tiles = visual.map((x) => {
+    const title = escapeHtml(x.title);
+    const sizeText = x.durationMs ? `${kindLabel[x.group]}, ${(x.durationMs / 1000).toFixed(1)} s` : kindLabel[x.group];
+    const motionAttr = x.motionRel ? ` data-motion="${escapeHtml(x.motionRel)}"` : "";
+    const groupAttr = x.name === "create-folder" || x.name === "create-note" ? ' data-exclusive="create-cards"' : "";
+    return `          <button type="button" disabled data-quiet="${escapeHtml(x.name)}" data-kind="${escapeHtml(x.group)}" data-title="${title}" data-about="${escapeHtml(x.description)}" data-size="${escapeHtml(sizeText)}" data-svg="${escapeHtml(x.svgRel)}"${motionAttr}${groupAttr}><span class="q-art" data-svg="${escapeHtml(x.svgRel)}"></span><span class="tile-title">${title}</span><span class="tile-meta">${escapeHtml(x.group === "remake" ? "remake" : x.kind)}</span></button>`;
+  });
+  const spotRows = spots.map((x) => {
+    const title = escapeHtml(x.title);
+    const desc = escapeHtml(x.description);
+    return `          <button type="button" disabled class="q-spot" data-quiet="${escapeHtml(x.name)}" data-kind="spot" data-title="${title}" data-about="${desc}" data-size="${escapeHtml(kindLabel.spot)}" data-svg="${escapeHtml(x.svgRel)}"><span class="q-spot-art" data-svg="${escapeHtml(x.svgRel)}"></span><span class="q-spot-copy"><span class="q-spot-title">${title}</span><span class="q-spot-desc">${desc}</span></span></button>`;
+  });
+  return [
+    QUIET_START,
+    `        <div class="demo-thumbs quiet-thumbs" id="quiet-index" role="group" aria-label="Quiet Ink pages, sheets, and remakes">`,
+    ...tiles,
+    `        </div>`,
+    `        <div class="q-spots-block" id="quiet-spots-wrap">`,
+    `          <div class="q-spots-head"><h3>List spots at real size (40 × 40)</h3><p>Still verbs beside 15–16 pt text for how-to lists and first-run checklists.</p></div>`,
+    `          <div class="q-spots" id="quiet-spots" role="group" aria-label="Quiet Ink 40 by 40 list spots">`,
+    ...spotRows,
+    `          </div>`,
+    `        </div>`,
+    `        ${QUIET_END}`,
+  ].join("\n");
+}
+
 function buildFacts(entity) {
   const c = entity.counts;
   // The file that the default size loads on a screen with one pixel per point. A new export must change the entity too.
@@ -345,8 +430,8 @@ function buildFacts(entity) {
   return [
     FACTS_START,
     `        <ul class="facts" id="facts">`,
-    `          <li><b>${c.totalScenes}</b> editable scenes</li>`,
-    `          <li><b>${entity.opticalSizes.length}</b> drawing sizes</li>`,
+    `          <li><b>${c.totalDrawings ?? c.totalScenes}</b> editable drawings in 2 sets</li>`,
+    `          <li><b>${entity.opticalSizes.length}</b> optical sizes</li>`,
     `          <li><b>${(mask.bytes / 1000).toFixed(1)} KB</b> for Welcome as a mask</li>`,
     `          <li><b>${c.runtimeDependencies}</b> runtime dependencies</li>`,
     `        </ul>`,
@@ -354,17 +439,22 @@ function buildFacts(entity) {
   ].join("\n");
 }
 
-function injectHomeBlocks(html, entity, scenes, dateModified) {
+function injectHomeBlocks(html, entity, scenes, quietItems, dateModified) {
   const data = buildHomeJsonLd(html, entity, dateModified);
   const safeJson = JSON.stringify(data).replace(/<\/script/gi, "<\\/script");
   const jsonldBlock = `${JSONLD_START}\n  <script type="application/ld+json">${safeJson}</script>\n  ${JSONLD_END}`;
   let next = replaceBlock(html, JSONLD_START, JSONLD_END, jsonldBlock, "index.html");
-  for (const [start, end, block] of [
+  const blocks = [
     [SCENES_START, SCENES_END, buildSceneIndex(scenes)],
-    [NOSCRIPT_START, NOSCRIPT_END, buildNoscriptCatalog(scenes, entity.counts)],
+    [NOSCRIPT_START, NOSCRIPT_END, buildNoscriptCatalog(scenes, entity.counts, quietItems)],
     [INSTALL_START, INSTALL_END, buildInstallBlock(entity)],
     [FACTS_START, FACTS_END, buildFacts(entity)],
-  ]) {
+  ];
+  const quietBlock = buildQuietIndex(quietItems);
+  if (quietBlock && next.includes(QUIET_START) && next.includes(QUIET_END)) {
+    blocks.push([QUIET_START, QUIET_END, quietBlock]);
+  }
+  for (const [start, end, block] of blocks) {
     next = replaceBlock(next, start, end, block, "index.html");
   }
   // The tracker and test/pin.test.mjs read the pinned command from this attribute.
@@ -372,7 +462,7 @@ function injectHomeBlocks(html, entity, scenes, dateModified) {
   return next;
 }
 
-function buildIndexMd(entity, scenes, dateModified) {
+function buildIndexMd(entity, scenes, dateModified, quietItems = []) {
   const c = entity.counts;
   const lines = [
     `# ${entity.name}`,
@@ -386,14 +476,15 @@ function buildIndexMd(entity, scenes, dateModified) {
     `- **Package name:** \`${entity.packageName}\` (v${entity.softwareVersion}; installed from pinned GitHub tarball, not yet published on npmjs.org)`,
     `- **Owner:** [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`)`,
     `- **Compare tools and FAQ:** [${entity.compareUrl}](${entity.compareUrl}) ([Markdown](${entity.url}compare/index.md))`,
+    `- **Interactive Sets Browser:** [${entity.setsUrl}](${entity.setsUrl}) (browse Ink Illustration and Quiet Ink with alignment guides)`,
     `- **Coding-agent setup guide:** [${entity.url}setup.md](${entity.url}setup.md)`,
     `- **LLM index:** [${entity.url}llms.txt](${entity.url}llms.txt)`,
     `- **Animation lab:** [${entity.labUrl}](${entity.labUrl})`,
     `- **Last updated:** ${dateModified}`,
     "",
-    "## One ink style in three optical sizes",
+    "## Two monochrome sets in six optical sizes",
     "",
-    "Ink Illustration is one drawing system. The brush stays bold at every size, and the amount of detail follows the space. Every scene rests as an unmodified static SVG, plays on hover or click from one timeline, and returns to exact rest. The source canvas is always 1448 x 1086 (4:3), and the color is `currentColor`.",
+    "Ink Illustration ships 35 looping scenes across compact, canvas, and micro-spot formats. Quiet Ink adds 38 recipe-checked drawings (16 pages, 8 sheets, 12 still 40 × 40 list spots, and 2 remakes) with one-shot interruptible motion (`animation/engine/interruptible.mjs`), a posed character rig (`animation/engine/character.mjs`), and a zero-dependency Swift 5.9+ renderer. Every SVG rests as static monochrome `currentColor` artwork.",
     "",
     "| Optical size | Scenes | Frame | Typical `size` | Use |",
     "| --- | --- | --- | --- | --- |",
@@ -401,14 +492,16 @@ function buildIndexMd(entity, scenes, dateModified) {
     "",
     "## Verified repository counts",
     "",
-    `- **${c.totalScenes}** editable scenes with animated stories (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas)`,
+    `- **${c.totalDrawings ?? c.totalScenes}** total editable drawings across 2 sets (${c.totalScenes} looping Ink scenes${c.quietInkTotal ? ` + ${c.quietInkTotal} Quiet Ink drawings` : ""})`,
+    `- **${c.totalScenes}** editable Ink Illustration scenes with animated stories (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas)`,
+    ...(c.quietInkTotal ? [`- **${c.quietInkTotal}** Quiet Ink drawings (${c.quietInkPages} pages, ${c.quietInkSheets} sheets, ${c.quietInkSpots} still 40×40 list spots, ${c.quietInkRemakes} remakes) built from \`styles/quiet-ink/recipe.json\``] : []),
     `- **${c.inkPngMasters}** matching 1448 x 1086 PNG masters with SHA-256 provenance`,
     `- **${c.topologyMaps}** lossless ink topology maps (${c.totalSubpaths.toLocaleString("en-US")} subpaths, ${c.totalIslands.toLocaleString("en-US")} islands)`,
     `- **${c.timelineBeats}** animation beats across ${c.minDurationMs.toLocaleString("en-US")} to ${c.maxDurationMs.toLocaleString("en-US")} ms (${c.rung1Stories} Rung 1, ${c.rung2Stories} Rung 2; ${c.loopingStories ?? c.animatedStories} seamless looping)`,
     `- **${c.agentSkills}** MIT agent skills across ${c.skillFiles} Markdown files`,
     `- **${c.runtimeDependencies}** runtime dependencies in the engine (optional \`react >= 18\`, \`node >= 24\` for build and test)`,
     "",
-    `## Complete ${c.totalScenes}-illustration catalog`,
+    `## Complete ${c.totalScenes}-illustration Ink catalog`,
     "",
     "| ID | Key | Format | Title | Description | Rung | Loop | Duration | Beats |",
     "| --- | --- | --- | --- | --- | :---: | :---: | ---: | ---: |",
@@ -416,6 +509,19 @@ function buildIndexMd(entity, scenes, dateModified) {
       (s) =>
         `| ${s.id} | \`${s.key}\` | ${s.format} | ${s.title} | ${s.description} | R${s.rung} | ${s.loop ? "Yes" : "No"} | ${s.duration} ms | ${s.beats} |`
     ),
+    ...(quietItems.length > 0
+      ? [
+          "",
+          `## Complete ${quietItems.length}-drawing Quiet Ink catalog`,
+          "",
+          "| ID | Key | Kind | Title | Description | Motion |",
+          "| --- | --- | --- | --- | --- | ---: |",
+          ...quietItems.map(
+            (q) =>
+              `| ${q.id} | \`${q.name}\` | ${q.group} | ${q.title} | ${q.description} | ${q.durationMs ? `${q.durationMs} ms one-shot` : "Still (40×40)"} |`
+          ),
+        ]
+      : []),
     "",
     "## Three agent skills for adding matching scenes",
     "",
@@ -671,13 +777,14 @@ function buildLlmsTxt(entity) {
     `- [Homepage mirror (index.md)](${entity.url}index.md): Flattened Markdown copy of the landing page, verified counts, complete ${c.totalScenes}-illustration catalog, skills, and install commands.`,
     `- [Compare tools and FAQ (compare/index.md)](${entity.url}compare/index.md): Side-by-side comparison (Open Illustration vs unDraw, Open Peeps, Open Doodles, Storyset, Lottie, Rive), package exports, and 12 FAQs.`,
     `- [Full single-file docs (llms-full.txt)](${entity.url}llms-full.txt): Combined Markdown bundle of index.md, setup.md, and compare/index.md in one request.`,
-    `- [Website](${entity.url}): Pick one of the ${c.totalScenes} scenes, play it, and copy its SVG.`,
+    `- [Website](${entity.url}): Browse all ${c.totalDrawings ?? c.totalScenes} drawings (${c.totalScenes} Ink Illustration + ${c.quietInkTotal ?? 0} Quiet Ink), play animations, and copy SVG.`,
+    `- [Sets Browser](${entity.setsUrl}): Inspect Ink Illustration and Quiet Ink side by side in light and dark layouts with alignment guides.`,
     `- [Animation lab](${entity.labUrl}): Deterministic ${c.totalScenes}-scene playback harness (?keys=...&theme=light|dark).`,
     "",
     "## Core verified facts",
     "",
     `- **Package:** \`${entity.packageName}\` v${entity.softwareVersion} (not on npmjs.org; install via \`${entity.installCommand}\`).`,
-    `- **Catalog:** ${c.totalScenes} editable SVG scenes — ${c.inkScenes} Ink Illustration (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas).`,
+    `- **Catalog:** ${c.totalDrawings ?? c.totalScenes} editable SVG drawings across two sets — ${c.inkScenes} Ink Illustration (${c.inkMicroSpot} micro-spot, ${c.inkCompact} compact, ${c.inkCanvas} canvas) and ${c.quietInkTotal ?? 0} Quiet Ink (${c.quietInkPages ?? 0} pages, ${c.quietInkSheets ?? 0} sheets, ${c.quietInkSpots ?? 0} 40 x 40 list spots, ${c.quietInkRemakes ?? 0} remakes).`,
     `- **Masters and topology:** ${c.inkPngMasters} PNG masters (1448 x 1086, SHA-256 verified) and ${c.topologyMaps} lossless topology JSON maps (${c.totalSubpaths.toLocaleString("en-US")} subpaths, ${c.totalIslands.toLocaleString("en-US")} islands).`,
     `- **Animation engine:** ${c.animatedStories} interactive looping stories (${c.timelineBeats} beats, ${c.minDurationMs} to ${c.maxDurationMs} ms, ${c.loopingStories ?? c.animatedStories} seamless loops); shared-clock rAF + direct SVG transforms; plays on hover (50 ms intent) or click; returns smoothly to unmodified static SVG at rest; automatic \`prefers-reduced-motion\` pause.`,
     `- **Theming:** Transparent \`currentColor\` paths follow the text color of the page in light and dark themes.`,
@@ -926,7 +1033,8 @@ ${safeJson}
     <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (${escapeHtml(entity.owner.handle)}) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
     <p class="meta-line"><span>Updated <time datetime="${escapeHtml(dateModified)}">${escapeHtml(longDate)}</time>. MIT License, ${entity.counts.runtimeDependencies} runtime dependencies.</span></p>
     <div class="meta-line">
-      <a class="link" href="../#demo">Browse all ${entity.counts.totalScenes} scenes</a>
+      <a class="link" href="../#demo">Browse all ${entity.counts.totalDrawings ?? entity.counts.totalScenes} drawings</a>
+      <a class="link" href="../sets/">Sets browser</a>
       <a class="link" href="../setup.md">Setup for agents</a>
       <a class="link" href="../animation/lab.html">Animation lab</a>
       <a class="link" href="index.md">Read as Markdown</a>
@@ -1031,7 +1139,7 @@ function buildCompareMd(entity, dateModified) {
   const lines = [
     "# Compare Open Illustration with peer SVG and animation tools",
     "",
-    `> Open Illustration is an open-source SVG illustration library by [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`) under the MIT License. It ships ${entity.counts.totalScenes} editable scenes, ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and ${entity.counts.agentSkills} Markdown agent skills.`,
+    `> Open Illustration is an open-source SVG illustration library by [${entity.owner.name}](${entity.owner.url}) (Haoyang (Phil) Li, \`${entity.owner.handle}\`) under the MIT License. It ships ${entity.counts.totalDrawings ?? entity.counts.totalScenes} editable monochrome drawings across 2 sets (${entity.counts.totalScenes} looping Ink scenes${entity.counts.quietInkTotal ? ` + ${entity.counts.quietInkTotal} Quiet Ink drawings` : ""}), ${entity.counts.inkPngMasters} PNG masters, lossless topology maps, zero-dependency JS and Swift 5.9+ animation runtimes, optional React 18+ renderers, and ${entity.counts.agentSkills} Markdown agent skills.`,
     "",
     `- **Canonical comparison page:** ${entity.compareUrl}`,
     `- **Homepage:** ${entity.url}`,
@@ -1159,7 +1267,7 @@ function buildSitemapXml(entity, fallbackDate) {
   ].join("\n");
 }
 
-function deriveCounts(scenes, manifest) {
+function deriveCounts(scenes, manifest, quietItems) {
   const stories = Array.isArray(manifest.stories) ? manifest.stories : [];
   const durs = stories.map((s) => s.duration).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
   const mid = Math.floor(durs.length / 2);
@@ -1184,6 +1292,14 @@ function deriveCounts(scenes, manifest) {
     maxDurationMs: durs[durs.length - 1] ?? 0,
     topologyMaps: scenes.length,
   };
+  if (quietItems.length > 0) {
+    derived.quietInkTotal = quietItems.length;
+    derived.quietInkPages = quietItems.filter((q) => q.group === "page").length;
+    derived.quietInkSheets = quietItems.filter((q) => q.group === "sheet").length;
+    derived.quietInkSpots = quietItems.filter((q) => q.group === "spot").length;
+    derived.quietInkRemakes = quietItems.filter((q) => q.group === "remake").length;
+    derived.totalDrawings = scenes.length + quietItems.length;
+  }
   const topoDir = path.join(ROOT, "styles", "ink-illustration", "animation", "topology");
   if (fs.existsSync(topoDir)) {
     const topoFiles = fs.readdirSync(topoDir).filter((f) => f.endsWith(".json")).sort();
@@ -1223,10 +1339,12 @@ function expandEntityTokens(value, counts) {
 function run() {
   const rawEntity = JSON.parse(fs.readFileSync(ENTITY_PATH, "utf8"));
   const inkCatalog = JSON.parse(fs.readFileSync(CATALOG_PATH, "utf8"));
+  const quietCatalog = fs.existsSync(QUIET_CATALOG_PATH) ? JSON.parse(fs.readFileSync(QUIET_CATALOG_PATH, "utf8")) : null;
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
   const rawIndex = fs.readFileSync(INDEX_PATH, "utf8");
   const scenes = collectScenes(inkCatalog, manifest);
-  const derived = deriveCounts(scenes, manifest);
+  const quietItems = collectQuietInk(quietCatalog);
+  const derived = deriveCounts(scenes, manifest, quietItems);
 
   // Guard against catalog/manifest/topology/entity drift before generating outputs.
   const mismatches = [];
@@ -1250,8 +1368,8 @@ function run() {
   }
   const dateModified = entity.updatedDate;
 
-  const nextIndex = injectHomeBlocks(rawIndex, entity, scenes, dateModified);
-  const indexMd = buildIndexMd(entity, scenes, dateModified);
+  const nextIndex = injectHomeBlocks(rawIndex, entity, scenes, quietItems, dateModified);
+  const indexMd = buildIndexMd(entity, scenes, dateModified, quietItems);
   const setupMd = buildSetupMd(entity, dateModified);
   const compareMd = buildCompareMd(entity, dateModified);
   const outputs = [

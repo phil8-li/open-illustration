@@ -5,7 +5,7 @@ hero_archetype: monochrome-print-room
 footer_archetype: standing-line
 closing_device: "Five standing scenes walk into place on one ink line as the page lifts off, with one quiet hand at each edge of an empty black sky; the center scene is the last drawing the visitor opened"
 ground_temp: neutral
-description: "A monochrome print room. Tall white type and the chats-canvas centerpiece stand on pure architectural black with four quiet companions around them, followed by all 35 drawings on white paper with a matching white zoom detail stage, and a finale of five standing scenes over black. Tokens below mirror the :root block of site/styles.css."
+description: "A monochrome print room. Tall white type and the chats-canvas centerpiece stand on pure architectural black with four quiet companions around them, followed by all 35 looping Ink Illustration scenes and the 38-drawing Quiet Ink set on white paper with a matching zoom detail stage, and a finale of five standing scenes over black. Tokens below mirror the :root block of site/styles.css."
 colors:
   stage: "#0a0a0a"
   stage-raised: "#171717"
@@ -62,7 +62,8 @@ The page is a monochrome print room: pure architectural black (`#0a0a0a`) and cr
 | Part | Ground | What it shows | Why |
 | --- | --- | --- | --- |
 | Hero (`monochrome-print-room`) | Black | **Ink that moves.** in three tall white lines beside `chats-canvas` and four companions of similar size and one tone (hover plays, a click opens the stage; one or two on upright screens), one sentence, one white pill button | The title makes a promise, and every small drawing on the dark field answers to touch |
-| Gallery | White or black | All 35 scenes, five in a row, with a filter, a white/black surface switch and **Play all** | A visitor came to see the drawings. Nothing stands before them |
+| Gallery (`#demo`) | White or black | All 35 looping Ink Illustration scenes, five in a row, with a filter, a white/black surface switch and **Play all** | A visitor came to see the drawings. Nothing stands before them |
+| Quiet Ink (`#quiet-ink`) | White or black | All 38 recipe-checked Quiet Ink drawings (16 pages, 8 sheets, 12 still 40 × 40 list spots at real size, 2 remakes), live play-once hover/click motion via `interruptible.mjs`, white/black surface switch, and toolkit specs | Surfaces the second monochrome set, 40 × 40 list-spot sizing, character rig, and Swift delivery without adding first-screen bytes |
 | Stage | Matches gallery (white by default, black on night surface) | One scene in matching ink on pure white (or pure black on night surface), with time, speed, Copy React and Copy SVG | Expanding a tile keeps surface continuity with zero black flash, giving the drawing full room to play |
 | Install | White | The pinned install and `welcome.mjs` | The blocks run as printed, in this order |
 | Facts | White | Four numbers, one limit, links to the full list | The limit is as easy to find as the numbers |

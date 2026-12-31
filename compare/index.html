@@ -59,8 +59,8 @@
       "@type": "SoftwareApplication",
       "@id": "https://phil8-li.github.io/open-illustration/#open-illustration",
       "name": "Open Illustration",
-      "description": "Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 35 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
-      "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 35 editable Ink Illustration scenes: transparent currentColor fude-ink SVGs in three optical sizes (7 micro-spot, 23 compact, 5 canvas) with 35 PNG masters and lossless topology maps, plus a zero-dependency single-clock hover and click animation engine, optional React 18+ renderers, and 3 reusable AI agent skills.",
+      "description": "Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.",
+      "disambiguatingDescription": "Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 73 editable monochrome fude-ink drawings across two sets: 35 Ink Illustration looping scenes (7 micro-spot, 23 compact, 5 canvas) with 35 PNG masters and lossless topology maps, plus 38 Quiet Ink recipe-checked drawings (16 pages, 8 sheets, 12 40x40 list spots, 2 remakes) with interruptible one-shot motion, a character rig, a Swift renderer, optional React 18+ renderers, and 3 reusable AI agent skills.",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Open-source SVG illustration library",
       "operatingSystem": "Cross-platform (web browsers, macOS, Linux, Windows)",
@@ -77,15 +77,15 @@
       "downloadUrl": "https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8",
       "codeRepository": "https://github.com/phil8-li/open-illustration",
       "featureList": [
-        "35 editable Ink Illustration scenes in three optical sizes: 7 micro-spot, 23 compact, and 5 canvas",
-        "Transparent currentColor fude-ink SVGs (1448 x 1086, 4:3, evenodd paths) that adapt automatically to light and dark surfaces",
-        "35 matching PNG masters with SHA-256 checksum provenance verified by npm test",
+        "35 editable Ink Illustration looping scenes in three optical sizes (7 micro-spot, 23 compact, 5 canvas) plus 38 recipe-checked Quiet Ink drawings (16 pages, 8 sheets, 12 still 40 x 40 list spots, 2 remakes)",
+        "Transparent currentColor fude-ink SVGs (evenodd paths) that adapt automatically to light and dark surfaces",
+        "35 matching PNG masters and 100% SHA-256 provenance across both sets verified by npm test",
         "35 lossless ink topology JSON maps preserving 4,205 subpaths across 1,233 atomic islands",
-        "Zero-dependency shared-clock SVG animation engine (player.mjs, cinema.mjs, cinema-fx.mjs, entrance.mjs, motion-player.mjs, physics.mjs, svg-rig.mjs) driving direct crisp SVG transforms, adaptive bend deformation, reveal clips, luminance masks, and calligraphic ink accents",
-        "35 seamless looping interactive animation stories (228 beats, 3,300 to 5,600 ms) with grounded editorial choreography, zero camera zoom, and calm endings that play on hover (50 ms intent) or click and settle smoothly onto the unmodified static SVG rest state, plus a snappy clipped-ink contour draw-on entrance animation (300 to 460 ms)",
-        "Automatic prefers-reduced-motion shutdown plus explicit static mode support",
-        "React-free ./catalog, ./html, and ./email entries plus an optional React 18+ entry (./react) and ./animation/lazy with TypeScript declarations and enforced micro-spot vs non-micro sizing",
-        "3 MIT-licensed Markdown AI agent skills (10 files) for creating, reviewing, tracing, and animating matching illustrations"
+        "Zero-dependency browser motion engines: shared-clock looping player (player.mjs, cinema.mjs, motion-player.mjs) plus interruptible one-shot motion (interruptible.mjs) and a one-drawing character rig (character.mjs, 2 characters x 8 poses)",
+        "35 seamless looping interactive animation stories (228 beats, 3,300 to 5,600 ms) plus 26 play-once Quiet Ink stories, with automatic prefers-reduced-motion shutdown",
+        "Single-source set recipe system (recipe.json, set:check, set:icons, set:sheet), vendor-independent image-model-to-vector pipeline (pipeline:image), and interactive Sets Browser (sets/index.html)",
+        "Dependency-free Swift 5.9+ motion evaluator and renderer (35/35 frames <= 1.49% vs Chrome in Linux software raster) plus alpha .mov/.webm film export",
+        "React-free ./catalog, ./html, and ./email entries plus optional React 18+ (./react), ./animation/lazy, and 3 MIT Markdown AI agent skills (10 files)"
       ],
       "author": {
         "@id": "https://phil8-li.github.io/open-illustration/#author"
@@ -97,13 +97,13 @@
         "https://github.com/phil8-li/open-illustration",
         "https://phil8-li.github.io/open-illustration/"
       ],
-      "dateModified": "2026-12-29"
+      "dateModified": "2026-12-31"
     },
     {
       "@type": "SoftwareSourceCode",
       "@id": "https://phil8-li.github.io/open-illustration/#source-code",
       "name": "Open Illustration",
-      "description": "Open Illustration by Haoyang (Phil) Li: 35 MIT-licensed editable SVG scenes, 35 PNG masters, a zero-dependency animation engine, React renderers, and 3 skills.",
+      "description": "Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.",
       "codeRepository": "https://github.com/phil8-li/open-illustration",
       "programmingLanguage": [
         "TypeScript",
@@ -120,7 +120,7 @@
         "@id": "https://phil8-li.github.io/open-illustration/#author"
       },
       "url": "https://phil8-li.github.io/open-illustration/",
-      "dateModified": "2026-12-29"
+      "dateModified": "2026-12-31"
     },
     {
       "@type": "WebPage",
@@ -135,7 +135,7 @@
         "@id": "https://phil8-li.github.io/open-illustration/#open-illustration"
       },
       "inLanguage": "en",
-      "dateModified": "2026-12-29"
+      "dateModified": "2026-12-31"
     },
     {
       "@type": "BreadcrumbList",
@@ -167,7 +167,7 @@
           "name": "What is Open Illustration?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 35 editable SVG scenes, 35 matching PNG masters, 35 lossless topology JSON maps, a zero-dependency interactive hover and click animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills."
+            "text": "Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 73 editable monochrome drawings across two sets — 35 looping Ink Illustration scenes (with 35 PNG masters and 35 lossless topology maps) and 38 recipe-checked Quiet Ink drawings (16 pages, 8 sheets, 12 40 x 40 list spots, 2 remakes) — plus zero-dependency looping and interruptible one-shot motion engines, a character rig, a Swift renderer, optional React 18+ renderers, and 3 Markdown AI agent skills."
           }
         },
         {
@@ -191,7 +191,7 @@
           "name": "What artwork and capabilities are included?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The catalog contains 35 Ink Illustration scenes, all monochrome fude-ink drawings: 7 micro-spot (64 x 48), 23 compact (224 x 168) and 5 canvas (520 x 390), with 35 PNG masters. Every scene includes an interactive animation story."
+            "text": "The library ships two monochrome fude-ink sets: Ink Illustration (35 looping scenes: 7 micro-spot 64 x 48, 23 compact 224 x 168, 5 canvas 520 x 390, with 35 PNG masters) and Quiet Ink (38 recipe-checked drawings: 16 pages 220 x 165, 8 sheets 176 x 132 including paired create cards, 12 still 40 x 40 list spots, and 2 motion remakes, plus two 8-pose characters). Both sets share one recipe checker, icon-match check, image-model pipeline, and Swift/film exporter."
           }
         },
         {
@@ -283,9 +283,10 @@
   <article class="wrap doc">
     <h1 class="section-title">Compare Open Illustration with peer SVG and animation tools</h1>
     <p class="lead">Open Illustration is an open-source SVG illustration library by Haoyang (Phil) Li (phil8-li) under the MIT License. It ships 35 editable scenes, 35 PNG masters, lossless topology maps, a zero-dependency hover and click animation engine, optional React 18+ renderers, and 3 Markdown agent skills.</p>
-    <p class="meta-line"><span>Updated <time datetime="2026-12-29">December 29, 2026</time>. MIT License, 0 runtime dependencies.</span></p>
+    <p class="meta-line"><span>Updated <time datetime="2026-12-31">December 31, 2026</time>. MIT License, 0 runtime dependencies.</span></p>
     <div class="meta-line">
-      <a class="link" href="../#demo">Browse all 35 scenes</a>
+      <a class="link" href="../#demo">Browse all 73 drawings</a>
+      <a class="link" href="../sets/">Sets browser</a>
       <a class="link" href="../setup.md">Setup for agents</a>
       <a class="link" href="../animation/lab.html">Animation lab</a>
       <a class="link" href="index.md">Read as Markdown</a>
@@ -458,21 +459,42 @@
         <thead><tr><th scope="col">Optical size</th><th scope="col">Scenes</th><th scope="col">Frame</th><th scope="col">Typical size option</th><th scope="col">Use</th></tr></thead>
         <tbody>
             <tr>
-              <th scope="row">Micro-spot</th>
+              <th scope="row">List spot (Quiet Ink)</th>
+              <td>12 spots</td>
+              <td>40 x 40 px</td>
+              <td>list-spot</td>
+              <td>One still verb beside two lines of 15 to 16 pt text in how-to lists and first-run checklists (refused in menus, tables, dialogs, settings)</td>
+            </tr>
+            <tr>
+              <th scope="row">Micro-spot (Ink)</th>
               <td>7 scenes</td>
               <td>64 x 48 px</td>
               <td>micro-spot</td>
               <td>One object and at most one helper, for compact empty panels, cards, and onboarding slots (not menus, table rows, dialogs, or settings)</td>
             </tr>
             <tr>
-              <th scope="row">Compact</th>
+              <th scope="row">Sheet (Quiet Ink)</th>
+              <td>8 sheets</td>
+              <td>176 x 132 px</td>
+              <td>sheet</td>
+              <td>One action close up above a short how-to or paired create-card prompt (play-once motion)</td>
+            </tr>
+            <tr>
+              <th scope="row">Page (Quiet Ink)</th>
+              <td>16 pages + 2 remakes</td>
+              <td>220 x 165 px</td>
+              <td>page</td>
+              <td>One quiet empty-state or error story above a heading (play-once motion, single solid black anchor)</td>
+            </tr>
+            <tr>
+              <th scope="row">Compact (Ink)</th>
               <td>23 scenes</td>
               <td>224 x 168 px</td>
               <td>inline, compact, spot (default), hero</td>
-              <td>One physical story, for empty states, UI states, cards and feature pages</td>
+              <td>One physical story, for empty states, UI states, cards and feature pages (looping motion)</td>
             </tr>
             <tr>
-              <th scope="row">Canvas</th>
+              <th scope="row">Canvas (Ink)</th>
               <td>5 scenes</td>
               <td>520 x 390 px</td>
               <td>canvas</td>
@@ -571,6 +593,12 @@
               <td>No real mail client was tested. The PNG files match the master SVGs pixel for pixel</td>
             </tr>
             <tr>
+              <th scope="row">Swift &amp; offline film delivery</th>
+              <td>Use swift/OpenIllustration (Swift 5.9+, zero deps) or run npm run film:export for still SVGs, 3x PNGs, pose tables, and clear-background .mov/.webm video</td>
+              <td>Plays motion.json v1 clips with interruptible beginExit parity</td>
+              <td>Verified on Linux software raster against Chrome (35/35 frames &lt;= 1.49%). Apple CoreGraphics/SwiftUI compilation and on-device frame timing remain unverified on Linux.</td>
+            </tr>
+            <tr>
               <th scope="row">AI coding and design agents</th>
               <td>Load Markdown skill files from skills/ (Claude Code, Cursor, Codex, Gemini CLI, Copilot, Antigravity, OpenCode)</td>
               <td>Follow Part B of skills/open-illustration or skills/ink-illustration-animation</td>
@@ -612,7 +640,7 @@
     <p>Direct answers covering scope, dark mode, the animation engine, installation, licensing, peer comparisons, and contributing.</p>
         <article class="qa-item">
           <h3>What is Open Illustration?</h3>
-          <p class="qa-a">Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 35 editable SVG scenes, 35 matching PNG masters, 35 lossless topology JSON maps, a zero-dependency interactive hover and click animation engine, optional React 18+ renderers, and 3 Markdown AI agent skills.</p>
+          <p class="qa-a">Open Illustration is an MIT-licensed open-source SVG illustration library created by Haoyang (Phil) Li (phil8-li). It includes 73 editable monochrome drawings across two sets — 35 looping Ink Illustration scenes (with 35 PNG masters and 35 lossless topology maps) and 38 recipe-checked Quiet Ink drawings (16 pages, 8 sheets, 12 40 x 40 list spots, 2 remakes) — plus zero-dependency looping and interruptible one-shot motion engines, a character rig, a Swift renderer, optional React 18+ renderers, and 3 Markdown AI agent skills.</p>
         </article>
         <article class="qa-item">
           <h3>What problems does Open Illustration solve?</h3>
@@ -624,7 +652,7 @@
         </article>
         <article class="qa-item">
           <h3>What artwork and capabilities are included?</h3>
-          <p class="qa-a">The catalog contains 35 Ink Illustration scenes, all monochrome fude-ink drawings: 7 micro-spot (64 x 48), 23 compact (224 x 168) and 5 canvas (520 x 390), with 35 PNG masters. Every scene includes an interactive animation story.</p>
+          <p class="qa-a">The library ships two monochrome fude-ink sets: Ink Illustration (35 looping scenes: 7 micro-spot 64 x 48, 23 compact 224 x 168, 5 canvas 520 x 390, with 35 PNG masters) and Quiet Ink (38 recipe-checked drawings: 16 pages 220 x 165, 8 sheets 176 x 132 including paired create cards, 12 still 40 x 40 list spots, and 2 motion remakes, plus two 8-pose characters). Both sets share one recipe checker, icon-match check, image-model pipeline, and Swift/film exporter.</p>
         </article>
         <article class="qa-item">
           <h3>How do the animation engine and reduced motion work?</h3>
@@ -666,6 +694,7 @@
     <nav aria-label="Project">
       <ul>
         <li><a href="https://github.com/phil8-li/open-illustration">GitHub</a></li>
+        <li><a href="../sets/">Sets browser</a></li>
         <li><a href="../setup.md">Setup guide</a></li>
         <li><span aria-current="page">Compare</span></li>
         <li><a href="../index.md">Markdown page</a></li>

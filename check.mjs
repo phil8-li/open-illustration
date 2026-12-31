@@ -337,15 +337,21 @@ check("page-parts", () => {
   assert(count(/\sdata-paper(?=[\s>])/g) === 1, "Expected data-paper once");
   assert(count(/\bid="footer-stage"/g) === 1, "Expected #footer-stage once");
   const sections = [...html.matchAll(/<section class="chapter(?: beat)?" id="([^"]+)"/g)].map((m) => m[1]);
-  assert(sections.join() === "demo,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
+  assert(sections.join() === "demo,quiet-ink,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
   assert(count(/\bid="contribute"/g) === 1, "Expected #contribute once");
   // The gallery comes directly after the hero, and the stage loads no drawing before somebody opens it.
   assert(/<div class="rise" data-paper>\s*<section class="chapter" id="demo"/.test(html), "Expected #demo as the first part of the paper");
   assert(/<dialog\b[^>]*\bid="stage"/.test(html) && /<div\b[^>]*\bid="demo-slot"[^>]*><\/div>/.test(html), "Expected dialog#stage with an empty #demo-slot");
   const catalog = JSON.parse(readUtf8("styles/ink-illustration/catalog.json"));
+  const quietCatalog = JSON.parse(readUtf8("styles/quiet-ink/catalog.json"));
   const sceneCount = Object.keys(catalog).length;
+  const quietCount = Object.keys(quietCatalog).length;
   const tiles = html.match(/<!-- AEO:SCENES:START -->([\s\S]*?)<!-- AEO:SCENES:END -->/)?.[1] || "";
   assert((tiles.match(/<span class="tile-art"><img [^>]*\bsrcset=[^>]*\bloading="lazy"/g) || []).length === sceneCount, `Expected ${sceneCount} lazy tiles with srcset`);
+  const quietTiles = html.match(/<!-- AEO:QUIET:START -->([\s\S]*?)<!-- AEO:QUIET:END -->/)?.[1] || "";
+  assert((quietTiles.match(/data-quiet="[^"]+"/g) || []).length === quietCount, `Expected ${quietCount} quiet-ink entries in #quiet-ink`);
+  const missingQuiet = Object.keys(quietCatalog).filter((name) => !quietTiles.includes(`data-quiet="${name}"`));
+  assert(missingQuiet.length === 0, `Quiet Ink entries missing from #quiet-ink: ${missingQuiet.join(", ")}`);
   assert(count(/<span class="figure[ "]/g) === 5, "Expected five scenes in the footer row");
   const facts = html.match(/<ul class="facts" id="facts">([\s\S]*?)<\/ul>/)?.[1].match(/<li\b/g) || [];
   assert(facts.length === 4, `Expected 4 items in #facts, found ${facts.length}`);
@@ -354,7 +360,7 @@ check("page-parts", () => {
   const fonts = fs.readdirSync(path.join(ROOT, "site/fonts")).filter((f) => f.endsWith(".woff2")).sort();
   assert(fonts.join() === "FragmentMono-latin.woff2,InstrumentSans-wdth-wght-latin.woff2", `Unexpected fonts: ${fonts.join(", ")}`);
   assert(!/data-theme-toggle|theme-toggle/.test(html), "Residual theme toggle in index.html");
-  return `${sections.length} paper sections, ${Object.keys(catalog).length} scenes, ${fonts.length} fonts`;
+  return `${sections.length} paper sections, ${sceneCount}+${quietCount} drawings, ${fonts.length} fonts`;
 });
 
 check("no-orphaned-shaders", () => {
