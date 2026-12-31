@@ -1,5 +1,289 @@
 {
-  "version": 1,
+  "assets": {
+    "comment": {
+      "date": "2026-12-31",
+      "id": "quiet/comment",
+      "inputSha256": "e9494d9d16118fdd752b7ea0c65b9476ada1d44c9f2aca72db9160c61d5f27af",
+      "kind": "spot",
+      "outputSha256": "14cfb24a19c0880797d96ec95e8dd821d8563fa6f1408ae29cb423801d078e59",
+      "prompt": "Quiet-ink spot (Comment): Still list spot: speech bubble holds two fresh strokes, tail bottom-right matching message-circle. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: Three dots, dry-brush slits, second bubble..",
+      "promptHash": "12c80bb88d9373d85ff242bd5c26dbe8fb525a18f26b1224d7836f52384a6512",
+      "references": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "spot/comment.svg",
+      "tool": "image-model"
+    },
+    "invite": {
+      "date": "2026-12-31",
+      "id": "quiet/invite",
+      "inputSha256": "628704767c736e37b36da4b6838f3b485cd94d19ed7016ca1d65a12b176997ec",
+      "kind": "spot",
+      "outputSha256": "549a7cb3624d2a935ac0f2f6f9c0f220246ff8be54e777279b98e5fdce40c45d",
+      "prompt": "Quiet-ink spot (Invite): Still list spot: open flap welcomes a rising blank card corner. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: Eyes, wax seal, plus signs, ticks, dry-brush slits..",
+      "promptHash": "6630f6bb83cc2903c1d479107907dc54d4a9f3f87d53e3303578955580e0004d",
+      "references": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "spot/invite.svg",
+      "tool": "image-model"
+    },
+    "mention": {
+      "date": "2026-12-31",
+      "id": "quiet/mention",
+      "inputSha256": "819fc6b32d9ffe98332a151cd4a9dfbfabdf8044bc46081580b4f8d44c8ac20c",
+      "kind": "spot",
+      "outputSha256": "f974ec64129e72c399136686777398eca7911a98b7ec9c14a274971926025e39",
+      "prompt": "Quiet-ink spot (Mention): Still list spot: one looping brush sweep wraps into the @ spiral. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: Dry-brush slits, thin hairlines, background circle..",
+      "promptHash": "c366e8fc0c72b79c852e4db3dc2f99405e7460f23bad5e91f1ae98c9cff1c01e",
+      "references": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "spot/mention.svg",
+      "tool": "image-model"
+    },
+    "no-access": {
+      "date": "2026-12-31",
+      "id": "quiet/no-access",
+      "inputSha256": "b579e604c7a9727f5f29b362108c7ffe719664ea801ad868cbbcc0c48dc58002",
+      "kind": "page",
+      "motion": "motion/no-access.json",
+      "outputSha256": "01e990f0d2f3c4db13b103db84d71f80d9c7963c8c1bbc6802a937b94a1f1d4f",
+      "prompt": "Quiet-ink page (This one is closed for you): The heavy padlock tugs against its clasp strap, the bound folio resists and tilts slightly, and both settle firmly shut. Solid black ink on pure white, bold fude brush contours, The solid-black padlock body centered on the clasp., left out: Key, hand, door, warning sign, chains, motion ticks..",
+      "promptHash": "6faab5e9709a214b9735e2b75d04f93abe1fc165e72821b9e5ff6493a1039419",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "page/no-access.svg",
+      "tool": "image-model"
+    },
+    "no-conversations": {
+      "date": "2026-12-31",
+      "id": "quiet/no-conversations",
+      "inputSha256": "4e87e5fe9bf5d4f7e5495a4f3a6f5e87a44e7db9c4f162dd8bdc7660eae91743",
+      "kind": "page",
+      "motion": "motion/no-conversations.json",
+      "outputSha256": "7ede54a39496415d1185aafe089f0bce608738ef201aa98a1a95ad0ed42f9cf8",
+      "prompt": "Quiet-ink page (Someone is listening): The open speech bubble leans gently toward the waiting teacup; the cup rocks softly in answer and both settle back to rest. Solid black ink on pure white, bold fude brush contours, The dark ceramic teacup on the right., left out: Hands, dots inside the bubble, steam lines, faces, motion ticks..",
+      "promptHash": "fd3e0230e7b06e74591dbc0c90f186ee8fce694e20670dd30e13dbd7d3233fa6",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "page/no-conversations.svg",
+      "tool": "image-model"
+    },
+    "no-files": {
+      "date": "2026-12-31",
+      "id": "quiet/no-files",
+      "inputSha256": "84cc3c3714f634a36f9ef05ca0f20ff3f86bda59cf18fb6545715d51583c0151",
+      "kind": "page",
+      "motion": "motion/no-files.json",
+      "outputSha256": "baac48613276213545dc91473bd32b5d1ea631f8dcf66c7e759545b481358276",
+      "prompt": "Quiet-ink page (They gather here): The blank sheet dips gently deeper into the open cradle, the weighted cradle rocks slightly as it catches the sheet, and both settle back to rest. Solid black ink on pure white, bold fude brush contours, The solid-black weighted base beneath the cradle., left out: Cloud icons, arrows, text lines, hands, folders, motion ticks..",
+      "promptHash": "e98d9186bf242958b9fd4b8fcf24b4fb907572c198cbd4ae89e3660850c8995b",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "page/no-files.svg",
+      "tool": "image-model"
+    },
+    "no-notifications": {
+      "date": "2026-12-31",
+      "id": "quiet/no-notifications",
+      "inputSha256": "8b28704873d1e62a6041c3238cf0bb73d09086de4533b50947d84ec77ff79417",
+      "kind": "page",
+      "motion": "motion/no-notifications.json",
+      "outputSha256": "9d9207aec4cba73d0f60c275521d4e7b2c3610ad3058ad5ae052b52a23fc451f",
+      "prompt": "Quiet-ink page (Quiet, we will tell you): The draped ribbon settles gently down over the bell dome, nudging the bell slightly as the resting feather beside it shifts and comes back to rest. Solid black ink on pure white, bold fude brush contours, The dark underside cavity and clapper of the bell., left out: Hand, inbox tray, paper, sound waves, motion ticks, sparkles, faces..",
+      "promptHash": "06bb588b77ac8eb4083bf48469fa0ece41786840436acb30b9a909f9718552d8",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "page/no-notifications.svg",
+      "tool": "image-model"
+    },
+    "no-team": {
+      "date": "2026-12-31",
+      "id": "quiet/no-team",
+      "inputSha256": "d0ce3cf3ffbc6505a3cee0a42d5c5234eb720953f24998a1cddc336b030627ca",
+      "kind": "page",
+      "motion": "motion/no-team.json",
+      "outputSha256": "e3057593cd86ee6a91966af04731ea3115cb625ec1db76c1455479a405e3eb17",
+      "prompt": "Quiet-ink page (Bring someone in): The hanging coat swings gently with its own weight from the leftmost peg, slightly loading the wooden rail as the two open pegs wait. Solid black ink on pure white, bold fude brush contours, The dark hooded coat hanging on the left., left out: People, faces, plus signs, envelopes, wall frames, motion ticks..",
+      "promptHash": "927404a7988ab2a0bb7f5645fa310be236505b76b603b7c2b92d89a9198d23e6",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "page/no-team.svg",
+      "tool": "image-model"
+    },
+    "nothing-scheduled": {
+      "date": "2026-12-31",
+      "id": "quiet/nothing-scheduled",
+      "inputSha256": "03d168d1e133b05bd0f8c0b67fc15a0ccb61ace8d5d7f648b62327255a6446d3",
+      "kind": "page",
+      "motion": "motion/nothing-scheduled.json",
+      "outputSha256": "3d4b9065e1314f163adb750013245eb73045ed6619e8011842b9545fedc56e99",
+      "prompt": "Quiet-ink page (Give it a day): The resting pebble nudges forward toward the open calendar, the easel nods gently back in answer, and both settle to rest. Solid black ink on pure white, bold fude brush contours, The heavy dark header bar across the top of the calendar., left out: Clocks, dates, numbers, hands, pens, motion ticks..",
+      "promptHash": "a1583a47923f1fc7fd60f9e34141dbd09bb1676789b7315383e2c0a0d75fb840",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "page/nothing-scheduled.svg",
+      "tool": "image-model"
+    },
+    "nothing-shared": {
+      "date": "2026-12-31",
+      "id": "quiet/nothing-shared",
+      "inputSha256": "b1635fc796459710ffc9bb8edc6d283b0d3810993e0a34db8f1133bf967ab0f7",
+      "kind": "page",
+      "motion": "motion/nothing-shared.json",
+      "outputSha256": "8f7044c0eb7b7d39c07e424ba1fe42fb187466e9a4f0afc3cbc68fa885372440",
+      "prompt": "Quiet-ink page (Better with two): The empty right stool nudges invitingly closer toward the first stool, which nods gently under its folded cushion before both return calmly to rest. Solid black ink on pure white, bold fude brush contours, The heavy solid-black folded cushion resting on the left stool., left out: People, tables, cups, arrows, share icons, text, motion ticks..",
+      "promptHash": "cbcde03f3c8cae1d2d640f81e6440a8069aa87ea2eb9533ba446199d9ae5d927",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "page/nothing-shared.svg",
+      "tool": "image-model"
+    },
+    "offline": {
+      "date": "2026-12-31",
+      "id": "quiet/offline",
+      "inputSha256": "98047de9641eb35356da628ea80ac852d3343024967810801fffac388744e2a7",
+      "kind": "page",
+      "motion": "motion/offline.json",
+      "outputSha256": "a3f08aae3b6ce59ed62c41d52b6d9fa08db648fc9f707180156a7bbf85205e9a",
+      "prompt": "Quiet-ink page (The line is cut, your work is safe): The loose plug swings slightly toward the socket, stops short at the gap, and drops gently back while the socket and notebook stand steady. Solid black ink on pure white, bold fude brush contours, The heavy solid-black plug head on the right., left out: Tin cans, sparks, lightning, X marks, wifi icons, hands..",
+      "promptHash": "e20438b37a4732df5fb3cbce1c5db902eafbc35d28f52c9189493b3a868b869e",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "page/offline.svg",
+      "tool": "image-model"
+    },
+    "record": {
+      "date": "2026-12-31",
+      "id": "quiet/record",
+      "inputSha256": "c9466a7f5bf10a256b492965d5e1835f2b931130f1cbba4defd1200beaa62255",
+      "kind": "spot",
+      "outputSha256": "1bf8eb8d86bddd11b5dad1c25bdc65adf02e5fbf57c5f9e8b7694b5103d351c3",
+      "prompt": "Quiet-ink spot (Record): Still list spot: upright capsule rests inside its cradle ready to record. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: Grille lines, sound waves, ticks, dry-brush slits..",
+      "promptHash": "da463f961059064c6c8451b9caa80e472fc55dda0597bf2b93226634c98131d4",
+      "references": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "spot/record.svg",
+      "tool": "image-model"
+    },
+    "search": {
+      "date": "2026-12-31",
+      "id": "quiet/search",
+      "inputSha256": "183ce38ece4b329e9297c5f7a62ead455bd2e91ba981affed0b767ea33f81777",
+      "kind": "spot",
+      "outputSha256": "acfa8eb2cddec92c025fe8a8d3b763fe09666213f5602c606cf881d47da0a345",
+      "prompt": "Quiet-ink spot (Search): Still list spot: angled lens and handle sweep down-right matching the search icon. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: Lens glare marks, ticks, dry-brush slits..",
+      "promptHash": "041a3344f1acdf8036fd19ee56b200bd69c876d6e53a42beeb9b917a1f30d24f",
+      "references": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "spot/search.svg",
+      "tool": "image-model"
+    },
+    "share": {
+      "date": "2026-12-31",
+      "id": "quiet/share",
+      "inputSha256": "e5d12ed0a4970b8155098f7fdf157d7b65728b7cf16227e245aa154c02d040f8",
+      "kind": "spot",
+      "outputSha256": "4a3a6983284e643f237854f4c1bb44a42016b96aa0e5de6023db0ab01481ee6a",
+      "prompt": "Quiet-ink spot (Share): Still list spot: upward curving stroke lifts cleanly out of the open tray. Solid black ink on pure white, bold fude brush contours, None (open list-spot weight)., left out: People, hands, extra boxes, dry-brush slits..",
+      "promptHash": "0a15512df33383292761555585b86f1624529a059a05ce72a47f84a4c5041505",
+      "references": [
+        "add-note-micro",
+        "first-project-micro"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "spot/share.svg",
+      "tool": "image-model"
+    },
+    "speak-to-write": {
+      "date": "2026-12-31",
+      "id": "quiet/speak-to-write",
+      "inputSha256": "6bcb34a1e9da52ed70a77e98c2ef7fa7e69ffb98b677c4e57c6fb3a49e2d2d46",
+      "kind": "sheet",
+      "motion": "motion/speak-to-write.json",
+      "outputSha256": "409f57890c67ebd1ff2311a8113c026167092a6185937666a84f8a79d8e5c1f7",
+      "prompt": "Quiet-ink sheet (Speak to write): The microphone leans slightly forward toward the page, the brushed line glides across the sheet in response, and both return calmly to rest. Solid black ink on pure white, bold fude brush contours, The weighted black microphone stand base., left out: Sound waves, letters, motion ticks, sparkles, UI buttons..",
+      "promptHash": "f779b8f0e1c9c64ad0751072969815cc1679cde396e2af39fd1bc188748c8e2f",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "sheet/speak-to-write.svg",
+      "tool": "image-model"
+    },
+    "turn-on-notifications": {
+      "date": "2026-12-31",
+      "id": "quiet/turn-on-notifications",
+      "inputSha256": "5fdda4acc16cb93154f9546f7c4fc6e9a498d12e2edce45afc6a747a39e917fa",
+      "kind": "sheet",
+      "motion": "motion/turn-on-notifications.json",
+      "outputSha256": "3f2782d4938e227021ded9406a2973cdb5507fbbdee47ed1e29748eccada3986",
+      "prompt": "Quiet-ink sheet (Turn on notifications): The fingers lift and tilt the bell loop upward; the hanging bell answers 55 ms later with a gentle swing around the pinched ring before settling. Solid black ink on pure white, bold fude brush contours, The dark underside cavity and clapper of the bell., left out: Sound waves, motion ticks, sparkles, toggles, inbox tray, text..",
+      "promptHash": "97a71f6b279afc590152daeaf14792bf115999087181a9749ff1d1d31f04619e",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "sheet/turn-on-notifications.svg",
+      "tool": "image-model"
+    },
+    "work-together": {
+      "date": "2026-12-31",
+      "id": "quiet/work-together",
+      "inputSha256": "be768433945ab2aaec04c61ce21b4427314c6c11d9bec6618f032138466331e2",
+      "kind": "sheet",
+      "motion": "motion/work-together.json",
+      "outputSha256": "1273348da105d3abccf917723e098ec1c707050adccf0b9de6896f7b21aa2404",
+      "prompt": "Quiet-ink sheet (Work together on one page): The left hand presses the page steady, the sheet settles into angle, and the right hand glides its pen tip across the page before both return to rest. Solid black ink on pure white, bold fude brush contours, The solid-black sleeve cuff of the writing hand on the right., left out: Cursors, avatars, motion ticks, sparkles, text lines, UI chrome..",
+      "promptHash": "509577a81c4c023678c06f4a761c20be958f587eb78ea127bda07c666fa74863",
+      "references": [
+        "artifacts",
+        "notifications"
+      ],
+      "reviewer": "phil8-li",
+      "svg": "sheet/work-together.svg",
+      "tool": "image-model"
+    }
+  },
   "set": "quiet-ink",
-  "assets": {}
+  "version": 1
 }
