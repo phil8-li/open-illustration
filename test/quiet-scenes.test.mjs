@@ -9,6 +9,7 @@ import { apply } from "../scripts/scene-compiler/transform.mjs";
 import { buildScene, sceneNames, warp } from "../scripts/quiet-ink/build-scenes.mjs";
 
 const SET = path.join(path.dirname(fileURLToPath(import.meta.url)), "../styles/quiet-ink");
+const recipe = JSON.parse(await readFile(path.join(SET, "recipe.json"), "utf8"));
 const names = await sceneNames();
 
 for (const name of names) {
@@ -26,7 +27,10 @@ for (const name of names) {
     const movers = motion.parts.filter((part) => Object.keys(part.tracks).length);
     assert.ok(movers.length >= 2 && movers.length <= 3, `${movers.length} parts move`);
     assert.ok(movers.length < motion.parts.length, "every part moves, so this is an entrance and not a story");
-    assert.ok(scene.duration >= 2500 && scene.duration <= 8000);
+    const { default: program } = await import(`../styles/quiet-ink/scenes/${name}.mjs`);
+    const { motionProfile } = program().meta ?? {};
+    const [shortest, longest] = (motionProfile ? recipe.motionProfiles[motionProfile] : recipe.kinds[kind]).seconds;
+    assert.ok(scene.duration >= shortest * 1000 && scene.duration <= longest * 1000, `${scene.duration} ms is outside ${shortest} to ${longest} s`);
   });
 
   test(`quiet-ink ${name}: what touches stays together within 1 pt`, async () => {
