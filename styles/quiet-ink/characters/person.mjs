@@ -32,6 +32,6 @@ export default {
     push:{lean:30,shift:[2,4],turn:-18,squash:.09,targets:{grip:[146,98],rear:[77,151]},roll:{rear:19},object:'push'},
     walk:{lean:7,shift:[5,-1],targets:{rear:[71,151],grip:[155,82],wrist:[62,92]},roll:{rear:32}},
     jump:{air:true,shift:[3,-10],turn:-17,targets:{rear:[61,125],front:[140,121],grip:[158,47],wrist:[40,53]},roll:{rear:48,front:27}},
-    sit:{seat:true,shift:[-22,26],squash:.1,turn:8,targets:{grip:[111,113],wrist:[28,119]}},
+    sit:{seat:true,shift:[-22,26],squash:.1,turn:8,targets:{grip:[111,113],wrist:[97,114]}},
   },
 };
