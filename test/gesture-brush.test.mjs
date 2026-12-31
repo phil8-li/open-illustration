@@ -43,14 +43,17 @@ test('breathing gap cuts real transparency in the master and moving silhouette',
     far:fill(1,'M200 400L900 400L900 440L200 440Z'),
     near:fill(2,'M500 200L530 200L530 700L500 700Z'),
   } };
-  const result = compile(program, { engine:'gesture', breathingGap:8 });
+  const result = compile(program, { engine:'gesture', breathingGap:{near:22} });
   const shape = flatten(result.still), mask = flatten(result.motion.parts[1].hide);
   assert.equal(inside([496,420],shape),false);
-  assert.equal(inside([491,420],shape),true);
+  assert.equal(inside([477,420],shape),true);
   assert.equal(inside([501,420],shape),true);
   assert.equal(inside([496,420],mask),true);
-  assert.equal(inside([491,420],mask),false);
-  assert.throws(() => compile(program,{breathingGap:-1}),RangeError);
+  assert.equal(inside([477,420],mask),false);
+  assert.throws(() => compile(program,{breathingGap:{near:-1}}),RangeError);
+  assert.throws(() => compile(program,{breathingGap:8}),TypeError);
+  program.parts.near.silhouette = false;
+  assert.equal(compile(program,{breathingGap:{near:22}}).motion.parts[1].hide,undefined);
 });
 
 test('blind rows contain six distinct examples per route, matched by family, at 1x and 3x', async t => {
@@ -64,6 +67,7 @@ test('blind rows contain six distinct examples per route, matched by family, at 
   await blindRow(out, 107);
   const { answers } = JSON.parse(await readFile(join(out,'answer-key.json')));
   assert.equal(answers.length, 12);
+  assert.equal(new Set(answers.map(r => r.name)).size, 12);
   for (const route of ['gesture','GOLD']) {
     const rows = answers.filter(item => item.source === route);
     assert.equal(new Set(rows.map(r => r.name)).size, 6);
@@ -75,4 +79,32 @@ test('blind rows contain six distinct examples per route, matched by family, at 
     assert.deepEqual([image.width,image.height],[914*k,516*k]);
   }
   await assert.rejects(blindRow(out),/empty output/);
+});
+
+test('other engines reject a gesture-only opening; a closed width profile blends its seam', () => {
+  const line = { name:'join', d:'M300 170C380 40 720 283 690 450C660 700 338 780 286 516Q237 329 300 170Z', width:[14,18,25,40] };
+  for (const engine of ['harvested','synthetic']) {
+    assert.throws(() => createBrush({engine}).stroke({...line,open:.05}), /gesture/);
+  }
+  const profile = createBrush({engine:'gesture'}).stroke(line).profile;
+  const load = r => r.left + r.right;
+  assert.ok(Math.abs(load(profile[0])-load(profile.at(-1))) < 1);
+});
+
+test('all five scene programs pass geometry and style; a gap targets one real layer, never a weave patch or accent', async () => {
+  const { checkGeometry } = await import('../scripts/scene-compiler/quality/geometry-check.mjs');
+  const { styleMeter } = await import('../scripts/scene-compiler/quality/style-meter.mjs');
+  for (const name of ['search','missing-page','all-done','invite-micro','add-link-micro']) {
+    const program = (await import(`../styles/ink-illustration/scenes/${name}.mjs`)).default();
+    const draw = breathingGap => compile(program, { engine:'gesture', breathingGap });
+    const scene = draw();
+    assert.deepEqual(checkGeometry(scene).issues, [], name);
+    assert.deepEqual(styleMeter({family:scene.family,d:scene.still}).issues, [], name);
+    if (name === 'search') {
+      const separated = draw({find:22});
+      assert.notEqual(separated.still,scene.still);
+      assert.deepEqual(checkGeometry(separated).issues, []);
+    }
+    if (name === 'add-link-micro') assert.deepEqual(draw({'ringB:front':42, marks:42}).motion, scene.motion);
+  }
 });

@@ -17,7 +17,7 @@ const stroke = {
 
 - `width` is a single load or a profile in master units. The nib slows for curves and at `contact` fractions. Landing and lift lighten the line; the two sides carry pressure for different distances. The faster side dries first. A straight gesture stays straight unless you give it a `bow`. Renaming or reseeding doesn't change the resulting mark.
 - `open` leaves the final fraction of a **closed centreline** undrawn. Put the seam where the eye can complete the shape. The final ink is always filled and closed. `tooth` takes small slits out of the dragged ink. Keep it away from contact points.
-- `compile(program, { engine: 'gesture', breathingGap: 8 })` cuts eight source units of clear air around nearer layers using the same silhouette for the still and the animated erase mask. Use it for separated overlaps, not parts that have to touch. A bending part needs matching hand-authored bend masks instead.
+- `compile(program, { engine: 'gesture', breathingGap: { find: 22 } })` cuts 22 source units of transparent air around just the `find` layer in the `search` program. It uses the same silhouette for the still and the animated erase mask. Choose a distance above the family's minimum (compact 18, micro 34, canvas 7) to allow for curve fitting. Run `checkGeometry` on the result. Accent marks, weave patches and parts with `silhouette: false` never cut gaps. Use this option for separated overlaps, not parts that have to touch. A bending part needs matching hand-authored bend masks instead.
 
 ## What is measured
 
@@ -25,6 +25,6 @@ const stroke = {
 
 ## Blind review
 
-Run `node scripts/build-brush-blind-row.mjs --out .local/brush-row` in a checkout. Use an empty directory. Share **only** `blind/`. The two sheets have the same order; count 1–12 left to right in reading order. Both routes have four compact and two micro examples. Some are paired pressure studies of the same subject. The compiler can reuse reviewed hand cuts; this is not a pure test of previously unseen silhouettes.
+Run `node scripts/build-brush-blind-row.mjs --out .local/brush-row` in a checkout. Use an empty directory. Share **only** `blind/`. The two sheets have the same order; count 1–12 left to right in reading order. Both routes have four compact and two micro examples. Each subject appears only once; a judge cannot compare a rebuild to its traced twin. The compiler can reuse reviewed hand cuts; this is not a pure test of previously unseen silhouettes.
 
 Ask two fresh judges independently to pick the six compiled examples. Keep their answers before opening `answer-key.json`. Count both correct labels, out of 12. The goal is at most eight correct for **each** judge. Use `--seed` with the key's seed to reproduce a row. Publish answers after judging even on a miss; a pass is about this sample, not proof of indistinguishability.

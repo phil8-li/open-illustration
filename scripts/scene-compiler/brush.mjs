@@ -226,17 +226,18 @@ function cutTeeth(spine, places, pigment, size, rings, random) {
     for (let lane=0; lane<lanes; lane++) {
       const sign = random() < .5 ? -1 : 1
       const offset = lane === 0 ? baseOffset : Math.max(-size.slitMax, Math.min(size.slitMax, baseOffset + sign*(.22+random()*.18)))
-      const dashes = 1 + Math.floor(random()*(length >= 220 ? 3 : 2))
+      const broken = pigment.source === 'gesture'
+      const dashes = (broken ? 2 : 1) + Math.floor(random()*(length >= 220 ? 3 : 2))
       const window = Math.min(size.streak*(.55+.45*random()), length*.48)
       let cursor = centre*length - window/2 + random()*18
       for (let d=0; d<dashes; d++) {
-        const span = 18 + random()*42
+        const span = broken ? 15 + random()*29 : 18 + random()*42
         const at = cursor + span/2
-        cursor += span + 14 + random()*26
+        cursor += broken ? span + 4 + random()*17 : span + 14 + random()*26
         if (at + span/2 > length - 10 || at - span/2 < 10) continue
         const wide = size.slit*(.76+.48*random())*(donor ? .86+Math.min(.28,donor[3]) : 1)
         const taper = .30 + random()*.40
-        const jitter = offset + (random()-.5)*.06
+        const jitter = offset + (random()-.5)*(broken ? .15 : .06)
         if (record(makeSlit(samples, at, span, jitter, wide, taper, rings, cuts, random))) added++
       }
     }
@@ -257,6 +258,7 @@ export function createBrush({engine='synthetic',family='compact',seed=0,excludeS
     if (!size) throw new TypeError('Unknown brush size family')
     if (!stroke.name) throw new TypeError('Stroke name required')
     const gestural = make === gesture
+    if (!gestural && stroke.open != null) throw new TypeError('open requires the gesture brush')
     // Only the cap and dry-slit tools use a stream, keyed to geometry.
     const random=prng(gestural ? hashSeed(0,stroke.d) : options.seed ?? hashSeed(seed,stroke.name))
     const widths=[stroke.width ?? (gestural && fam !== 'canvas' ? calibration(fam).load : size.load)].flat()

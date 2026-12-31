@@ -8,8 +8,6 @@ import { prng } from './scene-compiler/brush.mjs';
 import { compile, toSvg } from './scene-compiler/compiler.mjs';
 import { renderStudy } from './scene-compiler/proofs/brush-gate.mjs';
 import chats from './scene-compiler/proofs/chats.mjs';
-import notice from './scene-compiler/proofs/notifications.mjs';
-import note from './scene-compiler/proofs/add-note-micro.mjs';
 
 const style = new URL('../styles/ink-illustration/', import.meta.url);
 const text = file => readFile(new URL(file,style),'utf8');
@@ -17,15 +15,14 @@ const familyOf = name => name.endsWith('-micro') ? 'micro-spot' : 'compact';
 export async function blindItems(seed) {
   const catalog = JSON.parse(await text('catalog.json'));
   const items = [];
-  for (const name of ['artifacts','sign-in','chats','notifications','first-project-micro','add-note-micro']) {
+  for (const name of ['artifacts','sign-in','welcome','notifications','first-project-micro','add-note-micro']) {
     items.push({ source:'GOLD', name, family:familyOf(name), svg:await text(catalog[name].src) });
   }
   // These are pressure studies. As with the existing brush gate, hands are
   // reviewed grip cuts; not every part in a compiled picture is a stroke.
-  for (const scene of [chats(), notice(), note()]) {
-    items.push({ source:'gesture', name:scene.name, family:scene.family, svg:renderStudy(scene,'gesture').svg });
-  }
-  for (const name of ['search','missing-page','invite-micro']) {
+  const scene = chats();
+  items.push({ source:'gesture', name:scene.name, family:scene.family, svg:renderStudy(scene,'gesture').svg });
+  for (const name of ['search','missing-page','all-done','invite-micro','add-link-micro']) {
     const program = (await import(new URL(`scenes/${name}.mjs`,style))).default();
     const { still, family } = compile(program, { engine:'gesture' });
     items.push({ source:'gesture', name, family, svg:toSvg(still) });

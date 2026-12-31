@@ -31,6 +31,11 @@ export function gesture(path, stroke, family, width) {
   const { samples, length, closed } = path;
   const { light, swell, drag, slit } = calibration(family);
   const profile = [stroke.width ?? width].flat();
+  const explicit = profile.length > 1;
+  // A supplied profile already carries a landing and a lift. Preserve blunt
+  // micro ends and skip double taper on short, angled dabs.
+  const taper = explicit ? (family === 'micro-spot' ? .18 : .38) : 1;
+  const endLoad = 1 - (1-light)*taper;
   const radius = Math.min(length*.22, width*3.2);
   const delta = (a,b) => {
     const d = Math.abs(a-b);
@@ -44,7 +49,13 @@ export function gesture(path, stroke, family, width) {
     const contact = Math.max(0,...(stroke.contact ?? []).map(u => smooth(1-delta(s,u*length)/radius)));
     const brake = Math.max(contact,clamp(Math.abs(turn)*1.25));
     const speed = (1 - .57*brake) * (1 + drag*Math.abs(n[1])*.6);
-    const pressure = interpolate(profile,t) * (1 + (swell-1)*brake) / Math.sqrt(speed + brake*.55);
+    // Rolling the nib around a turn already adds ink area. Reserve the full
+    // swell for a planted contact; knees and notches need much less.
+    const gain = explicit ? .25 : .55;
+    const load = (swell-1) * Math.max(contact, gain * brake / Math.max(1,Math.abs(turn)));
+    const blend = closed ? smooth(1 - (length-s)/radius) : 0;
+    const target = (1-blend)*interpolate(profile,t) + blend*profile[0];
+    const pressure = target * (1 + load) / Math.sqrt(speed + brake*.55);
     return { pressure, speed, turn };
   });
   // Integrate a short memory along each edge. Warm up the closed loop once
@@ -57,15 +68,15 @@ export function gesture(path, stroke, family, width) {
     const pull = (load,lag) => load + (pressure-load)*(1-Math.exp(-step/(width*lag*speed)));
     left = pull(left,.28); right = pull(right,.74);
     const shoulder = drag * (Math.tanh(turn) + .42*row.n[0]);
-    const wet = closed ? 1 : light + (1-light)*smooth(s/radius);
+    const wet = closed ? 1 : endLoad + (1-endLoad)*smooth(s/radius);
     const run = Math.min(radius*1.4,length*.26);
-    const dry = offset => closed ? 1 : light + (1-light)*smooth((length-s-offset)/run);
+    const dry = offset => closed ? 1 : endLoad + (1-endLoad)*smooth((length-s-offset)/run);
     const lift = closed ? 0 : smooth((s-length+run)/run);
     // The exposed side catches, separates and lifts first. A single cut-in
     // leads into the release; the trailing edge stays loaded a little longer.
     const breakup = smooth((lift-.15)/.32)*(1-smooth((lift-.47)/.28));
-    row.left = left*.5 * wet * dry(.22*run) * (1 + shoulder - drag*breakup - .26*lift);
-    row.right = right*.5 * wet * dry(-.16*run) * (1 - shoulder + .09*lift);
+    row.left = left*.5 * wet * dry(.22*run) * (1 + shoulder - drag*breakup - .26*lift*taper);
+    row.right = right*.5 * wet * dry(-.16*run) * (1 - shoulder + .09*lift*taper);
     row.speed = speed;
   }
   return { source:'gesture', profile:samples, slits:[], slit:slit*width };

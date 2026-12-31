@@ -142,8 +142,10 @@ function weave(layer, layers, scene) {
   layer.silhouette = toPath(intersection(flatten(own.silhouette, 0.1), hidePatch));
 }
 
-export function compile(program, { engine, excludeScene, breathingGap = 0 } = {}) {
-  if (!Number.isFinite(breathingGap) || breathingGap < 0) throw new RangeError('Expected a nonnegative breathing gap');
+export function compile(program, { engine, excludeScene, breathingGap = {} } = {}) {
+  if (!breathingGap || typeof breathingGap !== 'object' || Array.isArray(breathingGap)) {
+    throw new TypeError('Expected breathingGap: { layerId: distance }');
+  }
   checkFormat(program);
   const { name: scene, family, seed } = program;
   const { layers, anchors } = layout(program);
@@ -171,9 +173,16 @@ export function compile(program, { engine, excludeScene, breathingGap = 0 } = {}
   for (const layer of layers) if (!layer.weave) trim(layer);
   for (const layer of layers) if (layer.weave) weave(layer, layers, scene);
   layers.sort((a, b) => a.depth - b.depth);
-  if (breathingGap) for (const layer of layers.slice(1)) {
-    if (program.parts[layer.id]?.bend) throw new TypeError('Supply a matching bend mask instead of a fixed breathing gap');
-    layer.silhouette = breathingMask(layer, breathingGap);
+  // An author selects the near layers. A weave patch is not a physical
+  // object; expanding it would cut across its own chain. Respect opt-outs.
+  for (const [id, gap] of Object.entries(breathingGap)) {
+    if (!Number.isFinite(gap) || gap <= 0) throw new RangeError(`Expected a positive gap on ${id}`);
+    const layer = layers.find(item => item.id === id);
+    if (!layer) throw new TypeError(`Unknown breathing-gap layer: ${id}`);
+    const spec = program.parts[id.split(':')[0]];
+    if (layer === layers[0] || layer.weave || layer.accent || spec.silhouette === false) continue;
+    if (spec.bend) throw new TypeError('Supply a matching bend mask instead of a fixed breathing gap');
+    layer.silhouette = breathingMask(layer, gap);
   }
 
   const contacts = (program.contacts ?? []).map((line, i) => {
