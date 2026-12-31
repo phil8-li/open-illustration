@@ -7,7 +7,7 @@
 - **Coding-agent setup:** https://phil8-li.github.io/open-illustration/setup.md
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
-- **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8`
+- **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9`
 - **Last updated:** 2026-12-31
 
 ## Side-by-side comparison
@@ -118,7 +118,7 @@ The shipped assets, animation engine, and topology maps have zero runtime depend
 
 ### How do I install Open Illustration?
 
-Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/.
+Install @phil8-li/open-illustration from the pinned GitHub tarball URL because it is not published on registry.npmjs.org yet: run npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9. You can also clone https://github.com/phil8-li/open-illustration.git directly or copy individual SVG and PNG files from styles/.
 
 ### How do I use Open Illustration in plain HTML, React, or with AI coding agents?
 

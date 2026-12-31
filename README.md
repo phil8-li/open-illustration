@@ -20,7 +20,7 @@ It does not do this:
 The package is not on the npm registry. Install the pinned commit, then copy the pictures to the folder that your server publishes:
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/6d601026ffc275440cdce964081dff77e70a93e8
+npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9
 mkdir -p public/illustrations
 cp -R node_modules/@phil8-li/open-illustration/styles/ink-illustration/variants public/illustrations/
 ```
