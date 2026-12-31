@@ -5,7 +5,7 @@
   "description": "Single source of truth for one illustration set's frames, optical proportions, stroke budgets, polarity surfaces, delivery checks, and optional paired-icon metadata.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "name", "kinds"],
+  "required": ["version", "name", "centreWeights", "edgeMargin", "surfaces", "delivery", "kinds"],
   "properties": {
     "$schema": { "type": "string", "minLength": 1 },
     "version": { "const": 1 },
@@ -92,7 +92,7 @@
     "surfaces": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["light", "dark"],
+      "required": ["minContrast", "light", "dark"],
       "properties": {
         "minContrast": {
           "type": "number",
@@ -120,7 +120,7 @@
     "delivery": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["scales"],
+      "required": ["scales", "minDarkRetention", "maxDarkGrowth", "minPeakAlpha", "minComponentSurvival"],
       "properties": {
         "scales": {
           "type": "array",
@@ -137,7 +137,7 @@
     "kindSpec": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["frame", "inkHeight", "groundGap", "centre", "darkness", "stroke", "strokes", "seconds"],
+      "required": ["frame", "inkHeight", "groundGap", "centre", "darkness", "stroke", "strokes", "minGap", "minComponentArea", "seconds"],
       "properties": {
         "frame": {
           "$ref": "#/$defs/positivePair",

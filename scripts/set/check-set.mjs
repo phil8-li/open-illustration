@@ -29,29 +29,8 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DEFAULT_RECIPE_PATH = resolve(REPO_ROOT, "styles/quiet-ink/recipe.json");
 const K = 4; // pixels per pt for primary raster measurement
 const RATIO_TOLERANCE = 0.005;
-
-const DEFAULT_SURFACES = {
-  minContrast: 7,
-  light: [
-    { name: "light-warm", ink: "#292620", background: "#fdfbf6" },
-    { name: "light-white", ink: "#292620", background: "#ffffff" },
-  ],
-  dark: [
-    { name: "dark-warm", ink: "#fdfbf6", background: "#292620" },
-    { name: "dark-black", ink: "#fdfbf6", background: "#111111" },
-  ],
-};
-
-const DEFAULT_DELIVERY = {
-  scales: [1, 2, 3],
-  minDarkRetention: { "1": 0.45, "2": 0.7, "3": 0.8 },
-  maxDarkGrowth: { "1": 1.45, "2": 1.25, "3": 1.15 },
-  minPeakAlpha: { "1": 90, "2": 140, "3": 180 },
-  minComponentSurvival: { "1": 0.7, "2": 0.85, "3": 0.9 },
-};
-
-const DEFAULT_MIN_GAP = { page: 1.5, sheet: 1.25, spot: 1.0 };
-const DEFAULT_MIN_COMP_AREA = { page: 2.0, sheet: 1.5, spot: 0.75 };
+const FORBIDDEN_ELEMENTS = ["script", "image", "text", "tspan", "foreignObject", "iframe", "object", "embed"];
+const DELIVERY_MAP_FIELDS = ["minDarkRetention", "maxDarkGrowth", "minPeakAlpha", "minComponentSurvival"];
 
 let _sharp = null;
 export function getSharp() {
@@ -92,41 +71,49 @@ export function validateRecipe(recipe) {
   if (typeof recipe.name !== "string" || !KEBAB_RE.test(recipe.name)) {
     errors.push(`recipe.name must be kebab-case (got ${JSON.stringify(recipe.name)}).`);
   }
-  if (recipe.centreWeights !== undefined) {
-    if (!isPair(recipe.centreWeights) || recipe.centreWeights.some((w) => w < 0 || w > 1)) {
-      errors.push("recipe.centreWeights must be a 2-number tuple in 0..1.");
-    } else if (Math.abs(recipe.centreWeights[0] + recipe.centreWeights[1] - 1) > 1e-6) {
-      errors.push(`recipe.centreWeights must sum to 1 (got ${recipe.centreWeights.join(" + ")}).`);
-    }
+  if (!isPair(recipe.centreWeights) || recipe.centreWeights.some((w) => w < 0 || w > 1)) {
+    errors.push("recipe.centreWeights is required and must be a 2-number tuple in 0..1.");
+  } else if (Math.abs(recipe.centreWeights[0] + recipe.centreWeights[1] - 1) > 1e-6) {
+    errors.push(`recipe.centreWeights must sum to 1 (got ${recipe.centreWeights.join(" + ")}).`);
   }
-  if (recipe.edgeMargin !== undefined && (typeof recipe.edgeMargin !== "number" || recipe.edgeMargin < 0)) {
-    errors.push("recipe.edgeMargin must be a non-negative number.");
+  if (typeof recipe.edgeMargin !== "number" || !Number.isFinite(recipe.edgeMargin) || recipe.edgeMargin < 0) {
+    errors.push("recipe.edgeMargin is required and must be a non-negative number.");
   }
-  if (recipe.surfaces !== undefined) {
-    if (!isPlainObject(recipe.surfaces) || !Array.isArray(recipe.surfaces.light) || !Array.isArray(recipe.surfaces.dark)) {
-      errors.push("recipe.surfaces must contain light and dark arrays.");
-    } else {
-      for (const mode of ["light", "dark"]) {
-        if (recipe.surfaces[mode].length === 0) errors.push(`recipe.surfaces.${mode} must be non-empty.`);
-        for (const s of recipe.surfaces[mode]) {
-          if (!isPlainObject(s) || !s.name || !HEX_RE.test(s.ink || "") || !HEX_RE.test(s.background || "")) {
-            errors.push(`Invalid surface entry in recipe.surfaces.${mode}: expected { name, ink, background } with #rrggbb.`);
-          }
+  if (!isPlainObject(recipe.surfaces) || !Array.isArray(recipe.surfaces.light) || !Array.isArray(recipe.surfaces.dark)) {
+    errors.push("recipe.surfaces is required and must contain light and dark arrays.");
+  } else {
+    for (const mode of ["light", "dark"]) {
+      if (recipe.surfaces[mode].length === 0) errors.push(`recipe.surfaces.${mode} must be non-empty.`);
+      for (const s of recipe.surfaces[mode]) {
+        if (!isPlainObject(s) || !s.name || !HEX_RE.test(s.ink || "") || !HEX_RE.test(s.background || "")) {
+          errors.push(`Invalid surface entry in recipe.surfaces.${mode}: expected { name, ink, background } with #rrggbb.`);
         }
       }
-      if (
-        recipe.surfaces.minContrast !== undefined &&
-        (typeof recipe.surfaces.minContrast !== "number" || recipe.surfaces.minContrast < 1 || recipe.surfaces.minContrast > 21)
-      ) {
-        errors.push("recipe.surfaces.minContrast must be between 1 and 21.");
-      }
+    }
+    if (
+      typeof recipe.surfaces.minContrast !== "number" ||
+      recipe.surfaces.minContrast < 1 ||
+      recipe.surfaces.minContrast > 21
+    ) {
+      errors.push("recipe.surfaces.minContrast is required and must be between 1 and 21.");
     }
   }
-  if (recipe.delivery !== undefined) {
-    if (!isPlainObject(recipe.delivery) || !Array.isArray(recipe.delivery.scales) || recipe.delivery.scales.length === 0) {
-      errors.push("recipe.delivery.scales must be a non-empty array of integers.");
-    } else if (recipe.delivery.scales.some((s) => !Number.isInteger(s) || s < 1 || s > 8)) {
-      errors.push("recipe.delivery.scales entries must be integers from 1 to 8.");
+  if (!isPlainObject(recipe.delivery) || !Array.isArray(recipe.delivery.scales) || recipe.delivery.scales.length === 0) {
+    errors.push("recipe.delivery is required and must contain a non-empty scales array of integers.");
+  } else if (recipe.delivery.scales.some((s) => !Number.isInteger(s) || s < 1 || s > 8)) {
+    errors.push("recipe.delivery.scales entries must be integers from 1 to 8.");
+  } else {
+    for (const field of DELIVERY_MAP_FIELDS) {
+      const map = recipe.delivery[field];
+      if (!isPlainObject(map)) {
+        errors.push(`recipe.delivery.${field} is required.`);
+        continue;
+      }
+      for (const s of recipe.delivery.scales) {
+        if (typeof map[String(s)] !== "number" || !Number.isFinite(map[String(s)]) || map[String(s)] < 0) {
+          errors.push(`recipe.delivery.${field}["${s}"] is required and must be a non-negative number.`);
+        }
+      }
     }
   }
   if (!isPlainObject(recipe.kinds)) {
@@ -165,8 +152,11 @@ export function validateRecipe(recipe) {
       }
       if (typeof k.centre !== "number" || k.centre < 0) errors.push(`recipe.kinds.${kind}.centre must be >= 0.`);
       if (!Number.isInteger(k.strokes) || k.strokes < 1) errors.push(`recipe.kinds.${kind}.strokes must be an integer >= 1.`);
-      if (k.minGap !== undefined && (typeof k.minGap !== "number" || k.minGap < 0)) {
-        errors.push(`recipe.kinds.${kind}.minGap must be >= 0.`);
+      if (typeof k.minGap !== "number" || !Number.isFinite(k.minGap) || k.minGap < 0) {
+        errors.push(`recipe.kinds.${kind}.minGap is required and must be >= 0.`);
+      }
+      if (typeof k.minComponentArea !== "number" || !Number.isFinite(k.minComponentArea) || k.minComponentArea < 0) {
+        errors.push(`recipe.kinds.${kind}.minComponentArea is required and must be >= 0.`);
       }
     }
   }
@@ -203,19 +193,19 @@ export function loadRecipe(recipePath = DEFAULT_RECIPE_PATH) {
 }
 
 export function buildRules(recipe) {
-  const centreWeights = recipe.centreWeights ?? [0.6, 0.4];
-  const defaultEdge = recipe.edgeMargin ?? 0.5;
+  const centreWeights = recipe.centreWeights;
+  const defaultEdge = recipe.edgeMargin;
   const surfaces = {
-    minContrast: recipe.surfaces?.minContrast ?? DEFAULT_SURFACES.minContrast,
-    light: recipe.surfaces?.light ?? DEFAULT_SURFACES.light,
-    dark: recipe.surfaces?.dark ?? DEFAULT_SURFACES.dark,
+    minContrast: recipe.surfaces.minContrast,
+    light: recipe.surfaces.light,
+    dark: recipe.surfaces.dark,
   };
   const delivery = {
-    scales: recipe.delivery?.scales ?? DEFAULT_DELIVERY.scales,
-    minDarkRetention: { ...DEFAULT_DELIVERY.minDarkRetention, ...(recipe.delivery?.minDarkRetention ?? {}) },
-    maxDarkGrowth: { ...DEFAULT_DELIVERY.maxDarkGrowth, ...(recipe.delivery?.maxDarkGrowth ?? {}) },
-    minPeakAlpha: { ...DEFAULT_DELIVERY.minPeakAlpha, ...(recipe.delivery?.minPeakAlpha ?? {}) },
-    minComponentSurvival: { ...DEFAULT_DELIVERY.minComponentSurvival, ...(recipe.delivery?.minComponentSurvival ?? {}) },
+    scales: recipe.delivery.scales,
+    minDarkRetention: recipe.delivery.minDarkRetention,
+    maxDarkGrowth: recipe.delivery.maxDarkGrowth,
+    minPeakAlpha: recipe.delivery.minPeakAlpha,
+    minComponentSurvival: recipe.delivery.minComponentSurvival,
   };
   const rules = {};
   for (const [kind, r] of Object.entries(recipe.kinds)) {
@@ -232,8 +222,8 @@ export function buildRules(recipe) {
       dark: r.darkness,
       stroke: r.stroke,
       strokes: r.strokes,
-      minGap: r.minGap ?? DEFAULT_MIN_GAP[kind] ?? 1.0,
-      minComponentArea: r.minComponentArea ?? DEFAULT_MIN_COMP_AREA[kind] ?? 1.0,
+      minGap: r.minGap,
+      minComponentArea: r.minComponentArea,
       edgeMargin: r.edgeMargin ?? defaultEdge,
       seconds: r.seconds,
       job: r.job ?? "",
@@ -304,9 +294,12 @@ export function discoverPictures(setDir, recipe, { scan = false, kindFilter = nu
           name,
           ...val,
         }));
+    const registeredSrcs = new Set();
     for (const entry of entries) {
       if (!isPlainObject(entry) || !entry.src || !entry.kind) continue;
       if (!validKinds.has(entry.kind)) continue;
+      const normSrc = entry.src.replaceAll("\\", "/");
+      registeredSrcs.add(normSrc);
       if (kindFilter && entry.kind !== kindFilter) continue;
       const abs = isAbsolute(entry.src) ? entry.src : resolve(setDir, entry.src);
       const name = entry.name || basename(entry.src, extname(entry.src));
@@ -314,7 +307,7 @@ export function discoverPictures(setDir, recipe, { scan = false, kindFilter = nu
         id: entry.id || `${recipe.idPrefix ?? recipe.name}/${name}`,
         name,
         kind: entry.kind,
-        src: entry.src.replaceAll("\\", "/"),
+        src: normSrc,
         file: abs,
         title: entry.title || null,
         description: entry.description || null,
@@ -324,7 +317,19 @@ export function discoverPictures(setDir, recipe, { scan = false, kindFilter = nu
       });
     }
     items.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
-    return { source, items };
+    const unregistered = [];
+    const scanDirs = kindFilter ? (kindFilter === "page" ? ["page", "remakes"] : [kindFilter]) : [...validKinds, "remakes"];
+    for (const sub of scanDirs) {
+      const dir = join(setDir, sub);
+      if (!existsSync(dir)) continue;
+      for (const f of readdirSync(dir)
+        .filter((n) => n.endsWith(".svg"))
+        .sort()) {
+        const rel = `${sub}/${f}`;
+        if (!registeredSrcs.has(rel)) unregistered.push(rel);
+      }
+    }
+    return { source, items, unregistered };
   }
 
   for (const kind of Object.keys(recipe.kinds)) {
@@ -350,7 +355,7 @@ export function discoverPictures(setDir, recipe, { scan = false, kindFilter = nu
       });
     }
   }
-  return { source, items };
+  return { source, items, unregistered: [] };
 }
 
 export function parseSvgHeader(svgText) {
@@ -358,7 +363,7 @@ export function parseSvgHeader(svgText) {
   if (!tagMatch) return null;
   const attrs = tagMatch[1];
   const getNum = (name) => {
-    const m = attrs.match(new RegExp(`\\b${name}\\s*=\\s*["']\\s*([+-]?(?:\\d+\\.?\\d*|\\.\\d+))(?:px)?\\s*["']`, "i"));
+    const m = attrs.match(new RegExp(`(?<=^|\\s)${name}\\s*=\\s*["']\\s*([+-]?(?:\\d+\\.?\\d*|\\.\\d+))(?:px)?\\s*["']`, "i"));
     return m ? Number(m[1]) : null;
   };
   const width = getNum("width");
@@ -437,9 +442,24 @@ export function inspectSvgMarkup(svgText) {
     }
   }
 
+  const noComments = svgText.replace(/<!--[\s\S]*?-->/g, "");
+  const forbiddenTags = new Set();
+  const forbiddenRe = new RegExp(`<(${FORBIDDEN_ELEMENTS.join("|")})(?=[\\s/>])`, "gi");
+  for (const m of noComments.matchAll(forbiddenRe)) forbiddenTags.add(m[1].toLowerCase());
+  const eventHandlers = new Set();
+  for (const m of noComments.matchAll(/\s(on[a-z]+)\s*=/gi)) eventHandlers.add(m[1].toLowerCase());
+  const externalRefs = new Set();
+  for (const m of noComments.matchAll(/\b(?:xlink:)?href\s*=\s*["']([^"']+)["']/gi)) {
+    const val = m[1].trim();
+    if (/^(?:https?:|data:|javascript:|\/\/)/i.test(val)) externalRefs.add(val.slice(0, 64));
+  }
+
   return {
     usesCurrentColor,
     hardcodedColors: [...hardcoded].sort(),
+    forbiddenTags: [...forbiddenTags].sort(),
+    eventHandlers: [...eventHandlers].sort(),
+    externalRefs: [...externalRefs].sort(),
     elementCount,
     vectorMarks,
     subpathCount,
@@ -450,8 +470,8 @@ function prepareSvgForRaster(svgText, width, height, color = "#000000") {
   let out = svgText.replace(/<\?xml[\s\S]*?\?>/gi, "").replace(/\bcurrentColor\b/gi, color);
   out = out.replace(/<svg\b([^>]*)>/i, (_, attrs) => {
     const cleaned = attrs
-      .replace(/\bwidth\s*=\s*["'][^"']*["']/gi, "")
-      .replace(/\bheight\s*=\s*["'][^"']*["']/gi, "")
+      .replace(/(?<=^|\s)width\s*=\s*["'][^"']*["']/gi, "")
+      .replace(/(?<=^|\s)height\s*=\s*["'][^"']*["']/gi, "")
       .trim();
     return `<svg width="${width}" height="${height}"${cleaned ? " " + cleaned : ""}>`;
   });
@@ -1148,6 +1168,41 @@ export async function checkPicture(
   const frameRatio = rule.w / rule.h;
   const vbHint = rule.viewBox ? `0 0 ${rule.viewBox[0]} ${rule.viewBox[1]}` : `0 0 ${rule.w} ${rule.h}`;
 
+  // 0. Disallowed embedded SVG elements, external references, and inline event handlers.
+  if (m.markup.forbiddenTags.length > 0) {
+    addFinding(
+      findings,
+      "error",
+      "FORBIDDEN_SVG_ELEMENT",
+      `Disallowed SVG element(s) found: ${m.markup.forbiddenTags.map((t) => `<${t}>`).join(", ")}.`,
+      `Remove all ${m.markup.forbiddenTags.map((t) => `<${t}>`).join(", ")} elements so the illustration contains only pure vector ink paths (no scripts, bitmaps, or text).`,
+      m.markup.forbiddenTags,
+      []
+    );
+  }
+  if (m.markup.eventHandlers.length > 0) {
+    addFinding(
+      findings,
+      "error",
+      "FORBIDDEN_EVENT_HANDLER",
+      `Inline event handler attribute(s) found: ${m.markup.eventHandlers.join(", ")}.`,
+      "Remove all inline on* event handler attributes from the SVG.",
+      m.markup.eventHandlers,
+      []
+    );
+  }
+  if (m.markup.externalRefs.length > 0) {
+    addFinding(
+      findings,
+      "error",
+      "FORBIDDEN_EXTERNAL_REF",
+      `External or data href reference(s) found: ${m.markup.externalRefs.join(", ")}.`,
+      "Remove external, data:, or javascript: href/xlink:href URLs; keep all ink self-contained as vector paths.",
+      m.markup.externalRefs,
+      []
+    );
+  }
+
   // 1. viewBox & aspect ratio (never silently letterbox).
   if (!m.header || !m.header.viewBox || m.header.viewBox.width <= 0 || m.header.viewBox.height <= 0) {
     addFinding(
@@ -1503,6 +1558,18 @@ export async function checkPicture(
     }
   }
 
+  if (m.style && typeof m.style.mirror === "number" && m.style.mirror > 0.6) {
+    addFinding(
+      warnings,
+      "warning",
+      "MIRROR_SYMMETRY",
+      `Advisory mirror overlap is ${m.style.mirror.toFixed(2)} (style guide ceiling 0.60).`,
+      "Tilt or offset secondary marks slightly so the drawing feels hand-drawn rather than mirrored.",
+      m.style.mirror,
+      0.6
+    );
+  }
+
   // Optional paired icon availability check when --icons is provided.
   if (iconsDir && iconPair) {
     const slug = iconPair.icon || iconPair.fallbackIcon;
@@ -1532,6 +1599,7 @@ export async function checkSet(
     iconsDir = null,
     strictViewBox = false,
     includeStyle = false,
+    failUnregistered = false,
   } = {}
 ) {
   const setDir = setInput ? resolveSetDir(setInput) : null;
@@ -1543,11 +1611,17 @@ export async function checkSet(
   const resolvedRecipe = resolveRecipePath(setDir, recipePath);
   const recipe = loadRecipe(resolvedRecipe);
   const rules = buildRules(recipe);
+  if (kind && !Object.hasOwn(rules, kind)) {
+    const err = new Error(`Unknown kind "${kind}". Valid kinds: ${Object.keys(rules).join(", ")}.`);
+    err.code = "ERR_USAGE";
+    throw err;
+  }
   const iconPairs = loadIconPairs(setDir, recipe);
   const resolvedIconsDir = iconsDir ? resolve(iconsDir) : null;
 
   let source = "file";
   let items = [];
+  let unregistered = [];
   if (file) {
     const abs = resolve(file);
     if (!existsSync(abs)) {
@@ -1569,6 +1643,7 @@ export async function checkSet(
     const discovered = discoverPictures(setDir, recipe, { scan, kindFilter: kind });
     source = discovered.source;
     items = discovered.items;
+    unregistered = discovered.unregistered ?? [];
   }
 
   const results = [];
@@ -1618,13 +1693,15 @@ export async function checkSet(
 
   const passed = results.filter((r) => r.ok).length;
   const failed = results.length - passed;
+  const unregisteredFailed = Boolean(failUnregistered && unregistered.length > 0);
   return {
     set: recipe.name,
     setDir,
     recipePath: resolvedRecipe,
     source,
-    ok: failed === 0,
-    summary: { total: results.length, passed, failed },
+    ok: failed === 0 && !unregisteredFailed,
+    summary: { total: results.length, passed, failed, unregistered: unregistered.length },
+    unregistered,
     results,
   };
 }
@@ -1635,6 +1712,12 @@ function formatTable(report) {
     lines.push(
       `No SVG pictures found for set "${report.set}" (source: ${report.source}). Recipe is valid.`
     );
+    if (report.unregistered?.length) {
+      lines.push(
+        `Unregistered SVG file(s) skipped (${report.unregistered.length}): ${report.unregistered.join(", ")}`
+      );
+      lines.push("  Tip: register them in catalog.json or pass --scan to inspect folders directly.");
+    }
     return lines.join("\n");
   }
   const nameWidth = Math.max(18, ...report.results.map((r) => `${r.kind}/${r.name}`.length));
@@ -1698,6 +1781,12 @@ function formatTable(report) {
   lines.push(
     `Checked ${report.summary.total} picture(s) in "${report.set}" (source: ${report.source}): ${report.summary.passed} passed, ${report.summary.failed} failed.`
   );
+  if (report.unregistered?.length) {
+    lines.push(
+      `Unregistered SVG file(s) left out of catalog.json (${report.unregistered.length}): ${report.unregistered.join(", ")}`
+    );
+    lines.push("  Tip: register them in catalog.json (or pass --fail-unregistered / --strict to enforce completeness).");
+  }
   return lines.join("\n");
 }
 
@@ -1712,6 +1801,7 @@ function parseCliArgs(argv) {
     strictViewBox: false,
     includeStyle: false,
     requireNonEmpty: false,
+    failUnregistered: false,
     json: false,
     help: false,
   };
@@ -1724,6 +1814,12 @@ function parseCliArgs(argv) {
     else if (arg === "--strict-viewbox") opts.strictViewBox = true;
     else if (arg === "--style") opts.includeStyle = true;
     else if (arg === "--require-non-empty") opts.requireNonEmpty = true;
+    else if (arg === "--fail-unregistered") opts.failUnregistered = true;
+    else if (arg === "--strict") {
+      opts.strictViewBox = true;
+      opts.requireNonEmpty = true;
+      opts.failUnregistered = true;
+    }
     else if (arg === "--recipe" && argv[i + 1]) opts.recipePath = argv[++i];
     else if (arg === "--file" && argv[i + 1]) opts.file = argv[++i];
     else if (arg === "--kind" && argv[i + 1]) opts.kind = argv[++i];
@@ -1744,7 +1840,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
     const opts = parseCliArgs(process.argv.slice(2));
     if (opts.help || (!opts.setInput && !opts.file)) {
       console.log(
-        "Usage: node scripts/set/check-set.mjs <set-dir-or-name> [recipe.json] [--kind <k>] [--file <svg>] [--scan] [--icons <dir>] [--strict-viewbox] [--style] [--require-non-empty] [--json]"
+        "Usage: node scripts/set/check-set.mjs <set-dir-or-name> [recipe.json] [--kind <k>] [--file <svg>] [--scan] [--icons <dir>] [--strict-viewbox] [--fail-unregistered] [--require-non-empty] [--strict] [--style] [--json]"
       );
       process.exit(opts.help ? 0 : 2);
     }

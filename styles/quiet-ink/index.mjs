@@ -6,11 +6,20 @@ import catalogData from "./catalog.json" with { type: "json" };
 import provenanceData from "./provenance.json" with { type: "json" };
 import recipeData from "./recipe.json" with { type: "json" };
 
+function deepFreeze(value, seen = new WeakSet()) {
+  if (value === null || typeof value !== "object" || seen.has(value)) return value;
+  seen.add(value);
+  for (const key of Object.keys(value)) {
+    deepFreeze(value[key], seen);
+  }
+  return Object.freeze(value);
+}
+
 export const SET_NAME = recipeData.name;
 export const SET_ID_PREFIX = recipeData.idPrefix ?? recipeData.name;
-export const quietInkRecipe = Object.freeze(recipeData);
-export const quietInkCatalog = Object.freeze(catalogData);
-export const quietInkProvenance = Object.freeze(provenanceData);
+export const quietInkRecipe = deepFreeze(recipeData);
+export const quietInkCatalog = deepFreeze(catalogData);
+export const quietInkProvenance = deepFreeze(provenanceData);
 
 const spotKind = recipeData.kinds.spot;
 
@@ -61,7 +70,7 @@ const RAW_LIST_SPOT_SPECS = [
   { name: "assign", title: "Assign", description: "Hand a task or owner card to someone.", keywords: ["assign", "owner", "delegate", "task", "handoff"] },
   { name: "mention", title: "Mention", description: "Call attention to a person or reference.", keywords: ["mention", "at", "tag", "notify", "ping", "person"] },
   { name: "invite", title: "Invite", description: "Bring a collaborator into a shared space.", keywords: ["invite", "join", "member", "add-person", "team", "guest"] },
-  { name: "comment", title: "Comment", description: "Leave feedback or a short note beside work.", keywords: ["comment", "reply", "feedback", "discuss", "message", "note"] },
+  { name: "comment", title: "Comment", description: "Leave feedback or a short reply beside work.", keywords: ["comment", "reply", "feedback", "discuss", "message", "thread"] },
   { name: "schedule", title: "Schedule", description: "Pick a date or time for upcoming work.", keywords: ["schedule", "calendar", "date", "time", "plan", "due", "remind"] },
   { name: "share", title: "Share", description: "Send a link or grant access to others.", keywords: ["share", "send", "link", "publish", "collaborate"] },
   { name: "search", title: "Search", description: "Look through pages, tasks, or files.", keywords: ["search", "find", "lookup", "filter", "query", "magnifier"] },
@@ -322,11 +331,32 @@ export function findListSpots(query = {}, options = {}) {
       reasons.push(`matches name "${entry.name}"`);
     }
     if (queryWords.length > 0) {
-      const known = wordsOf([entry.name, entry.title, entry.description, ...entry.keywords].join(" "));
-      const hits = queryWords.filter((w) => known.has(w) || entry.keywords.includes(w));
+      const nameWords = wordsOf(entry.name);
+      const titleWords = wordsOf(entry.title);
+      const keywordWords = wordsOf(entry.keywords.join(" "));
+      const descWords = wordsOf(entry.description);
+      const hits = [];
+      let wordScore = 0;
+      for (const w of queryWords) {
+        if (w === entry.name || nameWords.has(w)) {
+          wordScore += 12;
+          hits.push(w);
+        } else if (entry.keywords.includes(w)) {
+          wordScore += 8;
+          hits.push(w);
+        } else if (titleWords.has(w)) {
+          wordScore += 6;
+          hits.push(w);
+        } else if (keywordWords.has(w)) {
+          wordScore += 4;
+          hits.push(w);
+        } else if (descWords.has(w)) {
+          wordScore += 2;
+          hits.push(w);
+        }
+      }
       if (hits.length === 0) continue;
-      score += hits.length * 3;
-      if (hits.includes(entry.name)) score += 4;
+      score += wordScore;
       reasons.push(`matches ${hits.map((w) => `"${w}"`).join(", ")}`);
     } else if (!targetName) {
       score += 1;
@@ -387,6 +417,7 @@ export function renderListSpotHtml(
 ) {
   const asset = selectListSpotAsset(nameOrId, { assetBase, placement, token, targetWidth, catalog });
   const cls = ["oi-list-spot", className].filter(Boolean).join(" ");
+  const cssUrl = `url("${String(asset.src).replaceAll("\\", "\\\\").replaceAll('"', '\\"')}")`;
   const style = [
     "display:inline-block",
     `width:${asset.width}px`,
@@ -394,14 +425,17 @@ export function renderListSpotHtml(
     "aspect-ratio:1/1",
     "flex-shrink:0",
     "background-color:currentColor",
-    `mask:url("${escAttr(asset.src)}") center/contain no-repeat`,
-    `-webkit-mask:url("${escAttr(asset.src)}") center/contain no-repeat`,
+    "forced-color-adjust:preserve-parent-color",
+    "-webkit-print-color-adjust:exact",
+    "print-color-adjust:exact",
+    `-webkit-mask:${cssUrl} center/contain no-repeat`,
+    `mask:${cssUrl} center/contain no-repeat`,
   ].join(";");
   const a11y = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${escAttr(alt ?? asset.alt)}"`;
   return Object.freeze({
     ...asset,
     decorative: Boolean(decorative),
-    html: `<span class="${escAttr(cls)}" data-size="${LIST_SPOT_TOKEN}" data-id="${escAttr(asset.id)}" ${a11y} style="${style}"></span>`,
+    html: `<span class="${escAttr(cls)}" data-size="${LIST_SPOT_TOKEN}" data-id="${escAttr(asset.id)}" ${a11y} style="${escAttr(style)}"></span>`,
   });
 }
 

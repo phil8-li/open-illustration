@@ -76,7 +76,7 @@ test("quiet-ink recipe.json holds exact starting values and valid schema", () =>
 
   const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, "utf8"));
   assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
-  assert.deepEqual(schema.required, ["version", "name", "kinds"]);
+  assert.deepEqual(schema.required, ["version", "name", "centreWeights", "edgeMargin", "surfaces", "delivery", "kinds"]);
 });
 
 test("validateRecipe rejects malformed recipes", () => {
@@ -291,6 +291,11 @@ test("catalog.json is authoritative when present and supports remakes/ with kind
     assert.equal(report.source, "catalog.json");
     assert.equal(report.ok, true, JSON.stringify(report.results.map((r) => r.findings)));
     assert.equal(report.summary.total, 2);
+    assert.deepEqual(report.unregistered, ["page/unlisted-bad.svg"]);
+
+    const strictReport = await checkSet(tmp, { failUnregistered: true });
+    assert.equal(strictReport.ok, false);
+    assert.equal(strictReport.summary.unregistered, 1);
 
     // With --scan, the unlisted failing file is picked up instead.
     const scanned = await checkSet(tmp, { scan: true });
@@ -384,6 +389,40 @@ test("delivery survival keeps hollow enclosing frame distinct from inner compone
     assert.equal(d.tracked, 3, `scale ${d.scale}x tracked`);
     assert.equal(d.distinct, 3, `scale ${d.scale}x distinct (got ${d.distinct}/${d.tracked})`);
   }
+});
+
+test("hardening (#42): rejects unknown --kind, missing required recipe fields, and forbidden SVG tags", async () => {
+  const badKind = spawnSync(process.execPath, [CHECK_CLI, FIXTURES_DIR, "--kind", "pagee"], {
+    cwd: REPO_ROOT,
+    encoding: "utf8",
+  });
+  assert.equal(badKind.status, 2);
+  assert.match(badKind.stderr, /Unknown kind "pagee"/);
+
+  const missingFields = structuredClone(recipe);
+  delete missingFields.surfaces;
+  delete missingFields.delivery;
+  delete missingFields.kinds.page.minGap;
+  const errs = validateRecipe(missingFields);
+  assert.ok(errs.some((e) => e.includes("surfaces")));
+  assert.ok(errs.some((e) => e.includes("delivery")));
+  assert.ok(errs.some((e) => e.includes("minGap")));
+
+  const base = fs.readFileSync(path.join(FIXTURES_DIR, "page/baseline.svg"), "utf8");
+  const evil = base.replace(
+    "</svg>",
+    '<script>alert(1)</script><image href="https://example.org/a.png" width="1" height="1"/><text x="0" y="0">hi</text><g onload="x()"/></svg>'
+  );
+  const res = await checkPicture("evil.svg", rules.page, { svgText: evil });
+  const codes = new Set(res.findings.map((f) => f.code));
+  assert.ok(codes.has("FORBIDDEN_SVG_ELEMENT"));
+  assert.ok(codes.has("FORBIDDEN_EVENT_HANDLER"));
+  assert.ok(codes.has("FORBIDDEN_EXTERNAL_REF"));
+  const tagFinding = res.findings.find((f) => f.code === "FORBIDDEN_SVG_ELEMENT");
+  assert.deepEqual(tagFinding.measured, ["image", "script", "text"]);
+
+  const docs = fs.readFileSync(path.join(REPO_ROOT, "docs/SETS.md"), "utf8");
+  assert.match(docs, /\| Check by eye \|/);
 });
 
 test("generated docs and recipe stay free of local paths and private emails", () => {

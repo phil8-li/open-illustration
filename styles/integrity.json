@@ -6509,9 +6509,9 @@
       "type": "application/octet-stream"
     },
     "quiet-ink/index.mjs": {
-      "bytes": 16930,
+      "bytes": 17913,
       "role": "source",
-      "sha256": "e342e719a066d01b5822443f92c6d810ba8c67851dbe7be0fb22315acc6e8969",
+      "sha256": "5529ec8ac4141993e7ec12ac38e5d435549423fe5a310043ba78fdcebf19d16a",
       "type": "text/javascript"
     },
     "quiet-ink/provenance.json": {
@@ -6521,15 +6521,15 @@
       "type": "application/json"
     },
     "quiet-ink/recipe.d.mts": {
-      "bytes": 10817,
+      "bytes": 10836,
       "role": "source",
-      "sha256": "7d3bfb3b1f84231fcb74370dc0a6d52d524b17b80e1d807ef7c51a7658612de8",
+      "sha256": "0dd77ae85a9c609eaafd17cc56ce93f7fee4f8789d3874ccd679eb0d862dfc10",
       "type": "application/octet-stream"
     },
     "quiet-ink/recipe.json": {
-      "bytes": 6031,
+      "bytes": 6050,
       "role": "record",
-      "sha256": "74262eec3b8e1dba3478d994e13f366d5d0e9faf749c74cf544ecd7987fe71a2",
+      "sha256": "2115589a217e12e5f4e29036aeedf054c9c808368f4529882db0456a8797a8d8",
       "type": "application/json"
     }
   },

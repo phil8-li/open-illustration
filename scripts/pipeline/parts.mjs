@@ -243,76 +243,13 @@ export function mergePartsToSvg(parts, viewBox) {
 }
 
 /**
- * Build a deterministic, play-once motion.json v1 from fitted parts.
- * Applies a subtle cause-and-effect stagger (60 ms apart) between independently moving
- * parts (never a whole-picture scale/fade/slide), starting and ending on the exact rest still.
+ * Build a static motion.json v1 template (empty tracks, exact rest still) from fitted parts.
+ * Does NOT invent motion: authors add real cause-and-effect tracks in a dedicated file and
+ * pass it via `--motion <file.json>` when registering.
  */
-export function buildDefaultMotion({ name, idPrefix = "quiet", kind = "page", viewBox = [1448, 1086], parts, durationMs = 3200 }) {
+export function buildMotionTemplate({ name, idPrefix = "quiet", kind = "page", viewBox = [1448, 1086], parts, durationMs = 3200 }) {
   const format = kind === "spot" ? "micro-spot" : "compact";
   const motionName = `${idPrefix}-${name}`;
-  const motionParts = parts.map((p, idx) => {
-    const tracks = {};
-    if (kind !== "spot") {
-      const start = 200 + idx * 60; // 30-90 ms follow-through stagger
-      const prep = start + 280;
-      const act = start + 760;
-      const hold = start + 1240;
-      const settle = Math.min(durationMs - 160, 2680 + idx * 60);
-      if (idx === 0) {
-        // Primary anchor: subtle settle/give downward then return.
-        tracks.y = [
-          [0, 0],
-          [start, 0],
-          [prep, -3, 0.4, 0, 0.6, 1],
-          [act, 5, 0.2, 0, 0.2, 1],
-          [hold, 5],
-          [settle, 0, 0.4, 0, 0.2, 1],
-          [durationMs, 0],
-        ];
-      } else if (idx === 1) {
-        // Main mover: prepares against direction, acts, rests.
-        tracks.y = [
-          [0, 0],
-          [start, 0],
-          [prep, 6, 0.4, 0, 0.6, 1],
-          [act, -14, 0.2, 0, 0.2, 1],
-          [hold, -14],
-          [settle, 0, 0.4, 0, 0.2, 1],
-          [durationMs, 0],
-        ];
-        tracks.rotate = [
-          [0, 0],
-          [start, 0],
-          [prep, -1.2, 0.4, 0, 0.6, 1],
-          [act, 2.4, 0.2, 0, 0.2, 1],
-          [hold, 2.4],
-          [settle, 0, 0.4, 0, 0.2, 1],
-          [durationMs, 0],
-        ];
-      } else {
-        // Answering secondary part.
-        const sign = idx % 2 === 0 ? 1 : -1;
-        tracks.rotate = [
-          [0, 0],
-          [start, 0],
-          [prep, -0.8 * sign, 0.4, 0, 0.6, 1],
-          [act, 1.8 * sign, 0.2, 0, 0.2, 1],
-          [hold, 1.8 * sign],
-          [settle, 0, 0.4, 0, 0.2, 1],
-          [durationMs, 0],
-        ];
-      }
-    }
-    return {
-      id: p.id,
-      parent: p.parent ?? null,
-      pivot: p.pivot,
-      ink: p.ink,
-      hide: p.hide ?? null,
-      tracks,
-    };
-  });
-
   return {
     version: 1,
     name: motionName,
@@ -321,6 +258,13 @@ export function buildDefaultMotion({ name, idPrefix = "quiet", kind = "page", vi
     height: viewBox[1],
     durationMs,
     loop: false,
-    parts: motionParts,
+    parts: parts.map((p) => ({
+      id: p.id,
+      parent: p.parent ?? null,
+      pivot: p.pivot,
+      ink: p.ink,
+      hide: p.hide ?? null,
+      tracks: {},
+    })),
   };
 }

@@ -86,9 +86,9 @@ function scopeSvgForInline(svgText, prefix, width, height) {
   }
   out = out.replace(/<svg\b([^>]*)>/i, (_, attrs) => {
     const cleaned = attrs
-      .replace(/\bwidth\s*=\s*["'][^"']*["']/gi, "")
-      .replace(/\bheight\s*=\s*["'][^"']*["']/gi, "")
-      .replace(/\bclass\s*=\s*["'][^"']*["']/gi, "")
+      .replace(/(?<=^|\s)width\s*=\s*["'][^"']*["']/gi, "")
+      .replace(/(?<=^|\s)height\s*=\s*["'][^"']*["']/gi, "")
+      .replace(/(?<=^|\s)class\s*=\s*["'][^"']*["']/gi, "")
       .trim();
     return `<svg class="art-svg" width="${width}" height="${height}" aria-hidden="true"${cleaned ? " " + cleaned : ""}>`;
   });
@@ -592,8 +592,8 @@ async function renderPngViaSharp(recipe, rules, entries, pngPath) {
         .replace(/\bcurrentColor\b/gi, ink)
         .replace(/<svg\b([^>]*)>/i, (_, attrs) => {
           const cleaned = attrs
-            .replace(/\bwidth\s*=\s*["'][^"']*["']/gi, "")
-            .replace(/\bheight\s*=\s*["'][^"']*["']/gi, "")
+            .replace(/(?<=^|\s)width\s*=\s*["'][^"']*["']/gi, "")
+            .replace(/(?<=^|\s)height\s*=\s*["'][^"']*["']/gi, "")
             .trim();
           return `<svg width="${r.w}" height="${r.h}"${cleaned ? " " + cleaned : ""}>`;
         });

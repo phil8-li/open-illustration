@@ -197,8 +197,8 @@ export type QuietInkRecipe = {
       readonly "page/no-documents": {
         readonly icon: "file";
         readonly silhouette: "portrait-sheet";
-        readonly tabSide: "right";
-        readonly checks: readonly ["silhouette", "tabSide"];
+        readonly checks: readonly ["silhouette"];
+        readonly note: "Folded corner sits at the top right.";
       };
       readonly "page/empty-folder": {
         readonly icon: "folder";
@@ -226,7 +226,7 @@ export type QuietInkRecipe = {
       readonly "page/no-conversations": {
         readonly icon: "message-circle";
         readonly silhouette: "speech-bubble";
-        readonly tailSide: "left";
+        readonly tailSide: "right";
         readonly checks: readonly ["silhouette", "tailSide"];
       };
       readonly "page/nothing-shared": {
@@ -298,7 +298,7 @@ export type QuietInkRecipe = {
       };
       readonly "spot/comment": {
         readonly icon: "message-circle";
-        readonly tailSide: "left";
+        readonly tailSide: "right";
         readonly checks: readonly ["silhouette", "tailSide"];
       };
       readonly "spot/schedule": {

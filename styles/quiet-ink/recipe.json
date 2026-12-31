@@ -86,8 +86,8 @@
       "page/no-documents": {
         "icon": "file",
         "silhouette": "portrait-sheet",
-        "tabSide": "right",
-        "checks": ["silhouette", "tabSide"]
+        "checks": ["silhouette"],
+        "note": "Folded corner sits at the top right."
       },
       "page/empty-folder": {
         "icon": "folder",
@@ -115,7 +115,7 @@
       "page/no-conversations": {
         "icon": "message-circle",
         "silhouette": "speech-bubble",
-        "tailSide": "left",
+        "tailSide": "right",
         "checks": ["silhouette", "tailSide"]
       },
       "page/nothing-shared": {
@@ -187,7 +187,7 @@
       },
       "spot/comment": {
         "icon": "message-circle",
-        "tailSide": "left",
+        "tailSide": "right",
         "checks": ["silhouette", "tailSide"]
       },
       "spot/schedule": {

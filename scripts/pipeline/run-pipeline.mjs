@@ -5,15 +5,23 @@
 //
 // Two-step usage (one review step, then one registration command; second run changes nothing):
 //
-//   1. Generate brief, prompt, and traced previews without registering:
-//      npm run pipeline:image -- "an empty notifications page" --kind page --name no-notifications --from ./raw-pngs
+//   1. Generate brief, prompt, candidate traces, and assembled preview.svg (with its SHA-256) without registering:
+//      npm run pipeline:image -- "an empty notifications page" --kind page --name no-notifications \
+//        --from ./raw-pngs --parts body.png,clapper.png,wave.png --joints center,top,bottom
 //
-//   2. After inspecting the preview/candidates, approve and register:
+//   2. Inspect the assembled preview.svg, optionally author motion.json from parts-template.motion.json,
+//      then approve using the exact previewHash, an explicit --tool-kind, and --reviewer:
 //      npm run pipeline:image -- "an empty notifications page" --kind page --name no-notifications \
 //        --from ./raw-pngs --parts body.png,clapper.png,wave.png --joints center,top,bottom \
-//        --reviewer "reviewer-handle" --date 2026-12-31 --approve
+//        --tool-kind image-model --reviewer handle --preview-hash <sha256-prefix> --date 2026-12-31 \
+//        [--motion ./authored-motion.json] --approve
 //
-//   (Or pick one whole candidate PNG with --choose candidate-1.png; it splits by contour automatically.)
+//   Notes:
+//   - No motion is fabricated automatically. Without --motion, the still SVG is registered with no motion field.
+//   - When more than one candidate PNG is present (without --parts), --choose is required.
+//   - --tool-kind is required on --approve (e.g. image-model, scan, hand-drawn, program); transport names
+//     such as local-folder or folder-adapter are rejected so provenance records how the picture was made.
+//   - Pictures that fail set:check are never registered.
 
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
@@ -22,11 +30,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildRules, checkPicture, loadRecipe, resolveRecipePath, resolveSetDir } from "../set/check-set.mjs";
 import { loadAdapter } from "./adapter.mjs";
 import { buildBrief } from "./brief.mjs";
-import { buildDefaultMotion, fitPartsTogether, mergePartsToSvg, splitPathByContour } from "./parts.mjs";
+import { buildMotionTemplate, fitPartsTogether, mergePartsToSvg, splitPathByContour } from "./parts.mjs";
 import { recordProvenance, serializeCanonicalJson, sha256, sha256File, stripSvgMetadata, writeIfChanged } from "./provenance.mjs";
 import { DEFAULT_TRACE_OPTIONS, computeRecipeFit, fitPathToRecipe, tracePng } from "./trace.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const DISALLOWED_TOOL_KINDS = new Set(["local-folder", "folder-adapter", "folder", "unknown", "none", ""]);
+const ALLOWED_TRACKS = new Set(["x", "y", "rotate", "opacity", "drawOn", "bend"]);
 
 function unionBounds(list) {
   let minX = Infinity;
@@ -48,6 +58,128 @@ function sanitizePartId(raw, fallback) {
   return stem || fallback;
 }
 
+function validateAuthoredMotion(motion, { expectedName, viewBox }) {
+  if (!motion || typeof motion !== "object" || Array.isArray(motion)) {
+    throw new Error("Authored motion file must contain a JSON object.");
+  }
+  if (motion.version !== 1) throw new Error(`motion.version must be 1 (got ${JSON.stringify(motion.version)}).`);
+  if (motion.name !== expectedName) {
+    throw new Error(`motion.name must be "${expectedName}" (got ${JSON.stringify(motion.name)}).`);
+  }
+  if (!["micro-spot", "compact", "canvas"].includes(motion.format)) {
+    throw new Error(`motion.format must be micro-spot, compact, or canvas (got ${JSON.stringify(motion.format)}).`);
+  }
+  if (motion.width !== viewBox[0] || motion.height !== viewBox[1]) {
+    throw new Error(`motion dimensions ${motion.width}×${motion.height} must match viewBox ${viewBox[0]}×${viewBox[1]}.`);
+  }
+  if (!Number.isInteger(motion.durationMs) || motion.durationMs < 1) {
+    throw new Error("motion.durationMs must be a positive integer.");
+  }
+  if (typeof motion.loop !== "boolean") throw new Error("motion.loop must be a boolean.");
+  if (!Array.isArray(motion.parts) || motion.parts.length === 0) {
+    throw new Error("motion.parts must be a non-empty array.");
+  }
+  for (const p of motion.parts) {
+    if (!p || typeof p.id !== "string" || !p.id) throw new Error("Each motion part needs a non-empty id.");
+    if (!Array.isArray(p.pivot) || p.pivot.length !== 2 || !p.pivot.every(Number.isFinite)) {
+      throw new Error(`motion part "${p.id}" pivot must be [x, y].`);
+    }
+    if (typeof p.ink !== "string") throw new Error(`motion part "${p.id}" ink must be a string.`);
+    if (!p.tracks || typeof p.tracks !== "object" || Array.isArray(p.tracks)) {
+      throw new Error(`motion part "${p.id}" tracks must be an object.`);
+    }
+    for (const [trackName, kfs] of Object.entries(p.tracks)) {
+      if (!ALLOWED_TRACKS.has(trackName)) {
+        throw new Error(`motion part "${p.id}" has unknown track "${trackName}".`);
+      }
+      if (!Array.isArray(kfs) || kfs.length < 2) {
+        throw new Error(`motion part "${p.id}" track "${trackName}" needs at least 2 keyframes.`);
+      }
+      let prevT = -1;
+      for (const kf of kfs) {
+        if (!Array.isArray(kf) || (kf.length !== 2 && kf.length !== 6)) {
+          throw new Error(`motion part "${p.id}" track "${trackName}" keyframes must have 2 or 6 entries.`);
+        }
+        if (!Number.isInteger(kf[0]) || kf[0] <= prevT) {
+          throw new Error(`motion part "${p.id}" track "${trackName}" keyframe times must be strictly increasing integers.`);
+        }
+        if (typeof kf[1] !== "number" || !Number.isFinite(kf[1])) {
+          throw new Error(`motion part "${p.id}" track "${trackName}" keyframe value must be finite.`);
+        }
+        if (kf.length === 6 && kf.slice(2).some((v) => typeof v !== "number" || v < 0 || v > 1)) {
+          throw new Error(`motion part "${p.id}" track "${trackName}" cubic Bezier handles must be in 0..1.`);
+        }
+        prevT = kf[0];
+      }
+      if (kfs[0][0] !== 0 || kfs.at(-1)[0] !== motion.durationMs) {
+        throw new Error(`motion part "${p.id}" track "${trackName}" must start at 0 and end at ${motion.durationMs}.`);
+      }
+      if (kfs[0][1] !== kfs.at(-1)[1]) {
+        throw new Error(`motion part "${p.id}" track "${trackName}" must return to its exact start value at rest.`);
+      }
+    }
+  }
+}
+
+async function assembleFromParts(partEntries, kindSpec, mergedTraceOpts, { joints, occlusion }) {
+  const tracedParts = [];
+  const inputRecords = [];
+  for (let i = 0; i < partEntries.length; i += 1) {
+    const pe = partEntries[i];
+    const traced = await tracePng(pe.file, mergedTraceOpts);
+    tracedParts.push({ ...pe, joint: joints?.[i] ?? pe.joint ?? "center", d: traced.d, bounds: traced.bounds, contours: traced.contours });
+    inputRecords.push({
+      role: `part:${pe.id}`,
+      file: basename(pe.file),
+      sha256: sha256File(pe.file),
+    });
+  }
+  const combinedBounds = unionBounds(tracedParts.map((t) => t.bounds));
+  const fit = computeRecipeFit(combinedBounds, kindSpec);
+  const fittedParts = fitPartsTogether(tracedParts, fit, { occlusion });
+  const viewBox = kindSpec.viewBox ?? kindSpec.frame;
+  const cleanSvg = stripSvgMetadata(mergePartsToSvg(fittedParts, viewBox));
+  return { fittedParts, inputRecords, cleanSvg, previewHash: sha256(cleanSvg) };
+}
+
+async function assembleFromCandidate(chosenFile, kindSpec, mergedTraceOpts, { joints }) {
+  const traced = await tracePng(chosenFile, mergedTraceOpts);
+  const islands = splitPathByContour(traced.d);
+  const fit = computeRecipeFit(traced.bounds, kindSpec);
+  const fittedParts = fitPartsTogether(
+    islands.map((isl, i) => ({
+      id: isl.id,
+      d: isl.ink,
+      bounds: isl.bounds,
+      joint: joints?.[i] ?? "center",
+      depth: i,
+    })),
+    fit,
+    { occlusion: false }
+  );
+  const viewBox = kindSpec.viewBox ?? kindSpec.frame;
+  const cleanSvg = stripSvgMetadata(mergePartsToSvg(fittedParts, viewBox));
+  const inputRecords = [{ role: "candidate", file: basename(chosenFile), sha256: sha256File(chosenFile) }];
+  return { fittedParts, inputRecords, cleanSvg, previewHash: sha256(cleanSvg) };
+}
+
+function pickCandidate(candidateFiles, choose, { allowSingleDefault }) {
+  if (candidateFiles.length === 0) {
+    throw new Error("No candidate PNGs or part PNGs were provided.");
+  }
+  if (!choose) {
+    if (allowSingleDefault && candidateFiles.length === 1) return candidateFiles[0];
+    throw new Error(
+      `Multiple candidate PNGs found (${candidateFiles.map((f) => basename(f)).join(", ")}). Pass --choose <filename> so you explicitly approve the picture you inspected.`
+    );
+  }
+  const byIndex = /^\d+$/.test(choose) ? candidateFiles[Number(choose) - 1] : null;
+  const byName = candidateFiles.find((f) => basename(f) === choose || basename(f, extname(f)) === choose);
+  const chosenFile = byName || byIndex || (existsSync(resolve(choose)) ? resolve(choose) : null);
+  if (!chosenFile) throw new Error(`Chosen candidate "${choose}" not found.`);
+  return chosenFile;
+}
+
 export async function runImagePipeline({
   sentence,
   kind = "page",
@@ -59,8 +191,10 @@ export async function runImagePipeline({
   choose = null,
   parts = null,
   joints = null,
+  motionFile = null,
   workDir = null,
   approve = false,
+  previewHash = null,
   reviewer = null,
   date = null,
   toolKind = null,
@@ -69,7 +203,6 @@ export async function runImagePipeline({
   refs = null,
   durationMs = null,
   traceOptions = {},
-  force = false,
   occlusion = true,
 } = {}) {
   const setDir = resolveSetDir(setInput);
@@ -89,6 +222,8 @@ export async function runImagePipeline({
   const slug = briefResult.brief.name;
   const idPrefix = recipe.idPrefix ?? recipe.name;
   const id = `${idPrefix}/${slug}`;
+  const kindSpec = recipe.kinds[kind];
+  const viewBox = kindSpec.viewBox ?? kindSpec.frame;
   const outWork = resolve(workDir || join(REPO_ROOT, ".local/pipeline", slug));
   mkdirSync(outWork, { recursive: true });
   writeIfChanged(join(outWork, "brief.md"), briefResult.markdown);
@@ -131,100 +266,136 @@ export async function runImagePipeline({
     }
   }
 
-  // Review step: if neither approved nor explicitly chosen with --approve, write previews and stop before registering.
+  // Review step: write previews (including assembled preview.svg for parts or selected candidate) and stop before registering.
   if (!approve) {
     const previews = [];
-    for (const file of candidateFiles) {
-      const traced = await tracePng(file, mergedTraceOpts);
-      const fitted = fitPathToRecipe(traced.d, recipe.kinds[kind]);
-      const cleanSvg = stripSvgMetadata(fitted.svg);
-      const check = await checkPicture(file, rule, { svgText: cleanSvg });
-      const previewName = `${basename(file, extname(file))}.svg`;
-      writeIfChanged(join(outWork, "candidates", previewName), cleanSvg);
-      previews.push({
-        file: basename(file),
-        sha256: sha256File(file),
-        contours: traced.contours,
-        ok: check.ok,
-        findings: check.findings.map((f) => f.code),
-      });
+    if (partEntries.length === 0) {
+      for (const file of candidateFiles) {
+        const traced = await tracePng(file, mergedTraceOpts);
+        const fitted = fitPathToRecipe(traced.d, kindSpec);
+        const cleanSvg = stripSvgMetadata(fitted.svg);
+        const check = await checkPicture(file, rule, { svgText: cleanSvg, strictViewBox: true });
+        const previewName = `${basename(file, extname(file))}.svg`;
+        writeIfChanged(join(outWork, "candidates", previewName), cleanSvg);
+        previews.push({
+          file: basename(file),
+          sha256: sha256File(file),
+          previewHash: sha256(cleanSvg),
+          contours: traced.contours,
+          ok: check.ok,
+          findings: check.findings.map((f) => f.code),
+        });
+      }
     }
+
+    let assembledPreview = null;
+    let assembledHash = null;
+    let assembledOk = null;
+    let assembledFindings = [];
+    let templatePath = null;
+    if (partEntries.length > 0) {
+      const assembled = await assembleFromParts(partEntries, kindSpec, mergedTraceOpts, { joints, occlusion });
+      assembledPreview = join(outWork, "preview.svg");
+      assembledHash = assembled.previewHash;
+      writeIfChanged(assembledPreview, assembled.cleanSvg);
+      const check = await checkPicture(assembledPreview, rule, { svgText: assembled.cleanSvg, strictViewBox: true });
+      assembledOk = check.ok;
+      assembledFindings = check.findings.map((f) => f.code);
+      if (kind !== "spot") {
+        const dur = durationMs ?? Math.round(((kindSpec.seconds[0] + kindSpec.seconds[1]) / 2) * 1000);
+        const tmpl = buildMotionTemplate({ name: slug, idPrefix, kind, viewBox, parts: assembled.fittedParts, durationMs: dur });
+        templatePath = join(outWork, "parts-template.motion.json");
+        writeIfChanged(templatePath, serializeCanonicalJson(tmpl));
+      }
+    } else if (choose || candidateFiles.length === 1) {
+      const chosenFile = pickCandidate(candidateFiles, choose, { allowSingleDefault: true });
+      const assembled = await assembleFromCandidate(chosenFile, kindSpec, mergedTraceOpts, { joints });
+      assembledPreview = join(outWork, "preview.svg");
+      assembledHash = assembled.previewHash;
+      writeIfChanged(assembledPreview, assembled.cleanSvg);
+      const check = await checkPicture(assembledPreview, rule, { svgText: assembled.cleanSvg, strictViewBox: true });
+      assembledOk = check.ok;
+      assembledFindings = check.findings.map((f) => f.code);
+    }
+
     return {
       status: "awaiting-review",
       id,
       name: slug,
       kind,
       workDir: outWork,
+      previewSvg: assembledPreview,
+      previewHash: assembledHash,
+      previewOk: assembledOk,
+      previewFindings: assembledFindings,
+      motionTemplate: templatePath,
       candidates: previews,
-      parts: partEntries.map((p) => ({ id: p.id, file: basename(p.file) })),
+      parts: partEntries.map((p) => ({ id: p.id, file: basename(p.file), joint: p.joint })),
       changed: false,
-      message: `Review step: inspect ${outWork} and re-run with --approve --reviewer <handle> (plus --choose <file> or --parts <a,b,c>) to register.`,
+      message: assembledHash
+        ? `Review step: inspect ${assembledPreview} (hash ${assembledHash.slice(0, 12)}) and re-run with --approve --preview-hash ${assembledHash.slice(0, 12)} --tool-kind <image-model|scan|hand-drawn|program> --reviewer <handle> to register.`
+        : `Review step: inspect candidate previews in ${join(outWork, "candidates")} and re-run with --choose <file> first to inspect the assembled preview, or approve with --choose <file> --preview-hash <hash> --tool-kind <kind> --reviewer <handle> --approve.`,
     };
   }
 
+  // Approval guards (C2 & C3).
   if (!reviewer || !String(reviewer).trim()) {
     throw new Error("A reviewer name (--reviewer <handle>) is required when using --approve.");
   }
-
-  // 3. Trace & split into parts
-  const kindSpec = recipe.kinds[kind];
-  const viewBox = kindSpec.viewBox ?? kindSpec.frame;
-  let fittedParts = [];
-  let inputRecords = [];
-
-  if (partEntries.length > 0) {
-    const tracedParts = [];
-    for (const pe of partEntries) {
-      const traced = await tracePng(pe.file, mergedTraceOpts);
-      tracedParts.push({ ...pe, d: traced.d, bounds: traced.bounds, contours: traced.contours });
-      inputRecords.push({
-        role: `part:${pe.id}`,
-        file: basename(pe.file),
-        sha256: sha256File(pe.file),
-      });
-    }
-    const combinedBounds = unionBounds(tracedParts.map((t) => t.bounds));
-    const fit = computeRecipeFit(combinedBounds, kindSpec);
-    fittedParts = fitPartsTogether(tracedParts, fit, { occlusion });
-  } else {
-    if (candidateFiles.length === 0) {
-      throw new Error("No candidate PNGs or part PNGs were provided.");
-    }
-    let chosenFile = candidateFiles[0];
-    if (choose) {
-      const byIndex = /^\d+$/.test(choose) ? candidateFiles[Number(choose) - 1] : null;
-      const byName = candidateFiles.find((f) => basename(f) === choose || basename(f, extname(f)) === choose);
-      chosenFile = byName || byIndex || (existsSync(resolve(choose)) ? resolve(choose) : null);
-      if (!chosenFile) throw new Error(`Chosen candidate "${choose}" not found.`);
-    }
-    const traced = await tracePng(chosenFile, mergedTraceOpts);
-    const islands = splitPathByContour(traced.d);
-    const fit = computeRecipeFit(traced.bounds, kindSpec);
-    fittedParts = fitPartsTogether(
-      islands.map((isl, i) => ({
-        id: isl.id,
-        d: isl.ink,
-        bounds: isl.bounds,
-        joint: joints?.[i] ?? "center",
-        depth: i,
-      })),
-      fit,
-      { occlusion: false }
+  const normalizedToolKind = String(toolKind ?? "").trim().toLowerCase();
+  if (DISALLOWED_TOOL_KINDS.has(normalizedToolKind)) {
+    throw new Error(
+      `An explicit --tool-kind (for example "image-model", "scan", "hand-drawn", or "program") is required when using --approve. Transport names like "${normalizedToolKind || "(missing)"}" cannot stand in for how the picture was made.`
     );
-    inputRecords.push({
-      role: "candidate",
-      file: basename(chosenFile),
-      sha256: sha256File(chosenFile),
-    });
+  }
+  if (!previewHash || !/^[0-9a-f]{12,64}$/i.test(String(previewHash).trim())) {
+    throw new Error(
+      "Approval requires --preview-hash <12..64 hex chars> matching the assembled preview.svg you inspected in the review step."
+    );
+  }
+  const expectedHashPrefix = String(previewHash).trim().toLowerCase();
+
+  // 3. Assemble & check exact match against the inspected preview hash
+  let assembled;
+  if (partEntries.length > 0) {
+    assembled = await assembleFromParts(partEntries, kindSpec, mergedTraceOpts, { joints, occlusion });
+  } else {
+    const chosenFile = pickCandidate(candidateFiles, choose, { allowSingleDefault: true });
+    assembled = await assembleFromCandidate(chosenFile, kindSpec, mergedTraceOpts, { joints });
   }
 
-  // 4. Clean & strip metadata
-  const rawSvg = mergePartsToSvg(fittedParts, viewBox);
-  const cleanSvg = stripSvgMetadata(rawSvg);
+  if (!assembled.previewHash.startsWith(expectedHashPrefix)) {
+    const actualPreviewPath = join(outWork, "preview.svg");
+    writeIfChanged(actualPreviewPath, assembled.cleanSvg);
+    const err = new Error(
+      `Preview hash mismatch: --preview-hash "${expectedHashPrefix}" does not match assembled preview "${assembled.previewHash.slice(0, 12)}". Inspect ${actualPreviewPath} before approving.`
+    );
+    err.code = "ERR_PREVIEW_MISMATCH";
+    throw err;
+  }
 
-  // 5. Check against set recipe
+  const { fittedParts, inputRecords, cleanSvg } = assembled;
+
+  // 4. Optional authored motion file (C1: never fabricate motion automatically).
+  let motionRel = null;
+  let motionJson = null;
+  let motionSha = null;
+  if (motionFile) {
+    if (kind === "spot") {
+      throw new Error("List spots (kind: spot) are still-only and cannot register a motion file.");
+    }
+    const absMotion = resolve(motionFile);
+    if (!existsSync(absMotion)) throw new Error(`Authored motion file does not exist: ${motionFile}`);
+    const parsedMotion = JSON.parse(readFileSync(absMotion, "utf8"));
+    validateAuthoredMotion(parsedMotion, { expectedName: `${idPrefix}-${slug}`, viewBox });
+    motionRel = `motion/${slug}.json`;
+    motionJson = serializeCanonicalJson(parsedMotion);
+    motionSha = sha256(motionJson);
+  }
+
+  // 5. Check against set recipe (no --force bypass).
   const check = await checkPicture(`${slug}.svg`, rule, { svgText: cleanSvg, strictViewBox: true });
-  if (!check.ok && !force) {
+  if (!check.ok) {
     writeIfChanged(join(outWork, `${slug}.rejected.svg`), cleanSvg);
     const summary = check.findings.map((f) => `${f.code}: ${f.message} Fix: ${f.fix}`).join("\n");
     const err = new Error(`Refusing to register ${id}: failed set:check (${check.findings.length} finding(s)):\n${summary}`);
@@ -242,24 +413,8 @@ export async function runImagePipeline({
 
   if (writeIfChanged(svgAbs, cleanSvg)) changedFiles.push(svgRel);
   if (writeIfChanged(briefAbs, briefResult.markdown)) changedFiles.push(briefRel);
-
-  let motionRel = null;
-  let motionSha = null;
-  if (kind !== "spot") {
-    const dur = durationMs ?? Math.round(((kindSpec.seconds[0] + kindSpec.seconds[1]) / 2) * 1000);
-    const clampedDur = Math.max(Math.round(kindSpec.seconds[0] * 1000), Math.min(Math.round(kindSpec.seconds[1] * 1000), dur));
-    const motion = buildDefaultMotion({
-      name: slug,
-      idPrefix,
-      kind,
-      viewBox,
-      parts: fittedParts,
-      durationMs: clampedDur,
-    });
-    motionRel = `motion/${slug}.json`;
-    const motionJson = serializeCanonicalJson(motion);
-    motionSha = sha256(motionJson);
-    if (writeIfChanged(join(setDir, motionRel), motionJson)) changedFiles.push(motionRel);
+  if (motionRel && motionJson && writeIfChanged(join(setDir, motionRel), motionJson)) {
+    changedFiles.push(motionRel);
   }
 
   const catalogPath = join(setDir, "catalog.json");
@@ -284,19 +439,20 @@ export async function runImagePipeline({
   };
   if (writeIfChanged(catalogPath, serializeCanonicalJson(catalog))) changedFiles.push("catalog.json");
 
-  const svgSha = sha256(cleanSvg);
+  const svgSha = assembled.previewHash;
   const provChanged = recordProvenance(join(setDir, "provenance.json"), {
     set: recipe.name,
     name: slug,
     record: {
       id,
       kind,
-      tool: toolKind || generated.toolKind || adapter.kind || "unknown",
+      tool: normalizedToolKind,
       adapter: generated.tool || adapter.name,
       prompt: briefResult.prompt,
       promptHash: sha256(briefResult.prompt),
       date: date || null,
       reviewer: String(reviewer).trim(),
+      approvedPreviewHash: svgSha,
       status: "approved-for-registration",
       traceOptions: {
         scale: mergedTraceOpts.scale,
@@ -325,6 +481,7 @@ export async function runImagePipeline({
     brief: briefRel,
     parts: fittedParts.length,
     sha256: svgSha,
+    tool: normalizedToolKind,
     check: { ok: check.ok, findings: check.findings.length, warnings: check.warnings.length },
     changed: changedFiles.length > 0,
     changedFiles,
@@ -343,8 +500,10 @@ function parseCliArgs(argv) {
     choose: null,
     parts: null,
     joints: null,
+    motionFile: null,
     workDir: null,
     approve: false,
+    previewHash: null,
     reviewer: null,
     date: null,
     toolKind: null,
@@ -353,7 +512,6 @@ function parseCliArgs(argv) {
     refs: null,
     durationMs: null,
     traceOptions: {},
-    force: false,
     occlusion: true,
     json: false,
     help: false,
@@ -363,7 +521,6 @@ function parseCliArgs(argv) {
     const a = argv[i];
     if (a === "--help" || a === "-h") opts.help = true;
     else if (a === "--approve") opts.approve = true;
-    else if (a === "--force") opts.force = true;
     else if (a === "--no-occlusion") opts.occlusion = false;
     else if (a === "--json") opts.json = true;
     else if (a === "--kind" && argv[i + 1]) opts.kind = argv[++i];
@@ -375,7 +532,9 @@ function parseCliArgs(argv) {
     else if (a === "--choose" && argv[i + 1]) opts.choose = argv[++i];
     else if (a === "--parts" && argv[i + 1]) opts.parts = argv[++i].split(",").map((s) => s.trim()).filter(Boolean);
     else if (a === "--joints" && argv[i + 1]) opts.joints = argv[++i].split(",").map((s) => s.trim()).filter(Boolean);
+    else if (a === "--motion" && argv[i + 1]) opts.motionFile = argv[++i];
     else if (a === "--work" && argv[i + 1]) opts.workDir = argv[++i];
+    else if (a === "--preview-hash" && argv[i + 1]) opts.previewHash = argv[++i];
     else if (a === "--reviewer" && argv[i + 1]) opts.reviewer = argv[++i];
     else if (a === "--date" && argv[i + 1]) opts.date = argv[++i];
     else if (a === "--tool-kind" && argv[i + 1]) opts.toolKind = argv[++i];
@@ -400,7 +559,7 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
     const opts = parseCliArgs(process.argv.slice(2));
     if (opts.help || !opts.sentence) {
       console.log(
-        'Usage: node scripts/pipeline/run-pipeline.mjs "<sentence>" --kind <page|sheet|spot> --from <png-dir> [--name <slug>] [--parts a.png,b.png,c.png] [--joints left,top,right] [--choose <file>] [--approve --reviewer <handle> --date YYYY-MM-DD] [--set <dir>] [--json]'
+        'Usage: node scripts/pipeline/run-pipeline.mjs "<sentence>" --kind <page|sheet|spot> --from <png-dir> [--name <slug>] [--parts a.png,b.png,c.png] [--joints left,top,right] [--choose <file>] [--motion authored.json] [--approve --preview-hash <sha> --tool-kind <image-model|scan|hand-drawn|program> --reviewer <handle> --date YYYY-MM-DD] [--set <dir>] [--json]'
       );
       process.exit(opts.help ? 0 : 2);
     }
@@ -409,19 +568,27 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
       console.log(JSON.stringify(res, null, 2));
     } else if (res.status === "awaiting-review") {
       console.log(res.message);
+      if (res.previewSvg) {
+        console.log(
+          `  Assembled preview: ${res.previewSvg} (hash ${res.previewHash.slice(0, 12)}, ${res.previewOk ? "ok" : `MISS: ${res.previewFindings.join(", ")}`})`
+        );
+      }
+      if (res.motionTemplate) {
+        console.log(`  Static motion template (empty tracks): ${res.motionTemplate}`);
+      }
       for (const c of res.candidates) {
-        console.log(`  - ${c.file}: ${c.ok ? "ok" : `MISS (${c.findings.join(", ")})`} · ${c.contours} contours`);
+        console.log(`  - ${c.file}: ${c.ok ? "ok" : `MISS (${c.findings.join(", ")})`} · previewHash ${c.previewHash.slice(0, 12)} · ${c.contours} contours`);
       }
       if (res.parts.length) {
-        console.log(`  Parts detected: ${res.parts.map((p) => p.file).join(", ")}`);
+        console.log(`  Parts: ${res.parts.map((p) => `${p.id} (${p.file}, joint: ${p.joint})`).join(", ")}`);
       }
     } else {
       console.log(
-        `${res.changed ? "Registered" : "Up to date (0 bytes changed)"} ${res.id}: ${res.svg}${res.motion ? ` + ${res.motion}` : ""} (${res.parts} part(s), sha256 ${res.sha256.slice(0, 12)})`
+        `${res.changed ? "Registered" : "Up to date (0 bytes changed)"} ${res.id}: ${res.svg}${res.motion ? ` + ${res.motion}` : " (still only)"} (${res.parts} part(s), tool ${res.tool}, sha256 ${res.sha256.slice(0, 12)})`
       );
     }
   } catch (err) {
     console.error(err.message || String(err));
-    process.exit(err.code === "ERR_CHECK_FAILED" ? 1 : 2);
+    process.exit(err.code === "ERR_CHECK_FAILED" || err.code === "ERR_PREVIEW_MISMATCH" ? 1 : 2);
   }
 }

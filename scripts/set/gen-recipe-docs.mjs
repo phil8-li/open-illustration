@@ -189,7 +189,7 @@ export function renderSetsDocs(recipe, recipeRel = "styles/quiet-ink/recipe.json
       : [
           `Default reference library: \`${recipe.icons.defaultLibrary ?? "unspecified"}\`. Pass \`--icons <dir>\` to \`set:sheet\` or \`set:check\` to supply any folder of SVG icons.`,
           "",
-          "| Picture | Icon | Fallback | Checks | Note |",
+          "| Picture | Icon | Fallback | Check by eye | Note |",
           "| --- | --- | --- | --- | --- |",
           ...pairEntries.map(([key, p]) => {
             const icon = p.icon ? `\`${p.icon}\`` : "*(none)*";
@@ -286,6 +286,12 @@ export function renderSetsDocs(recipe, recipeRel = "styles/quiet-ink/recipe.json
     "# Include paired interface icons from any folder of SVGs",
     `npm run set:sheet -- ${recipe.name} --icons /path/to/icons/svg`,
     "",
+    "# Check strictly (canonical viewBox, non-empty, fail on unregistered SVGs)",
+    `npm run set:check -- ${recipe.name} --strict`,
+    "",
+    "# Check paired interface icons (tail/tab side, repeated dots/marks, silhouette)",
+    `npm run set:icons -- ${recipe.name} --icons /path/to/icons/svg`,
+    "",
     "# Verify generated types and docs match recipe.json",
     "node scripts/set/gen-recipe-docs.mjs --check",
     "```",
@@ -296,7 +302,7 @@ export function renderSetsDocs(recipe, recipeRel = "styles/quiet-ink/recipe.json
     "",
     "## What Checks Prove (and Do Not)",
     "",
-    "A number is a guard, not taste. `set:check` verifies frame ratio, ink height, ground gap, horizontal centre (box and weighted), darkness, thin-end stroke width (15th percentile so one solid anchor shape does not hide the lines), edge margin, stroke/mark count (`max(visible vector marks, significant connected ink components)`), smallest gap between non-touching ink components, light/dark `currentColor` polarity and contrast, and `1x`/`2x`/`3x` retention. It does not judge silhouette clarity, physical weight, brush hand, or meaning — review every picture in the set sheet at real size and `4x` on light and dark grounds.",
+    "A number is a guard, not taste. `set:check` verifies frame ratio, ink height, ground gap, horizontal centre (box and weighted), darkness, thin-end stroke width (15th percentile so one solid anchor shape does not hide the lines), edge margin, stroke/mark count (`max(visible vector marks, significant connected ink components)`), smallest gap between non-touching ink components, light/dark `currentColor` polarity and contrast, forbidden embedded SVG elements (`<script>`, `<image>`, `<text>`, `<foreignObject>`, external `href`, inline `on*` handlers), unregistered files outside `catalog.json`, and `1x`/`2x`/`3x` retention. Note on stroke count: on merged single-path `evenodd` SVGs (such as compiled or Potrace-traced output), touching strokes merge into one connected component, so `strokes` cannot separate them inside a single path; count strokes in the source program for compiled scenes, and count by eye for spots. With `--style`, mirror overlap above `0.60` is listed as an advisory warning. Run `npm run set:icons` for automated paired-icon checks (tail/tab side and repeated marks); the table above marks traits to verify by eye. Checks do not judge silhouette clarity, physical weight, brush hand, or meaning — review every picture in the set sheet at real size and `4x` on light and dark grounds.",
     "",
   ].join("\n");
 }

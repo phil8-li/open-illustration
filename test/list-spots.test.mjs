@@ -98,7 +98,8 @@ test("findListSpots respects placement, registered catalog, text ranking, and ne
   // includePlanned exposes all 12 canonical specs.
   assert.equal(findListSpots({ includePlanned: true }).length, 12);
 
-  // Text search ranks the right verb first.
+  // Text search ranks keywords above descriptions and exact verbs first.
+  assert.equal(findListSpots({ text: "add a note", includePlanned: true })[0].name, "write");
   assert.equal(findListSpots({ text: "archive" }, { catalog: MOCK_CATALOG })[0].name, "file-away");
   assert.equal(findListSpots({ text: "voice memo" }, { catalog: MOCK_CATALOG })[0].name, "record");
   assert.equal(findListSpots({ text: "rollback" }, { catalog: MOCK_CATALOG })[0].name, "undo");
@@ -178,12 +179,31 @@ test("listSpotSizeFor, selectListSpotAsset, and renderListSpotHtml enforce token
     catalog: MOCK_CATALOG,
   });
   assert.match(rendered.html, /data-size="list-spot"/);
-  assert.match(rendered.html, /width:40px;height:40px/);
-  assert.match(rendered.html, /background-color:currentColor/);
   assert.match(rendered.html, /aria-label="Write &quot;notes&quot;"/);
+  // Parse the double-quoted style attribute as an HTML parser does (B1: no unescaped inner quotes).
+  const styleMatch = rendered.html.match(/\bstyle="([^"]*)"/);
+  assert.ok(styleMatch, "style attribute must be cleanly enclosed in double quotes");
+  const decodedStyle = styleMatch[1]
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
+  assert.match(decodedStyle, /width:40px;height:40px/);
+  assert.match(decodedStyle, /background-color:currentColor/);
+  assert.match(decodedStyle, /mask:url\("\/a\/spot\/write\.svg"\) center\/contain no-repeat/);
+  assert.match(decodedStyle, /-webkit-mask:url\("\/a\/spot\/write\.svg"\) center\/contain no-repeat/);
 
   const deco = renderListSpotHtml("write", { decorative: true, catalog: MOCK_CATALOG });
   assert.match(deco.html, /aria-hidden="true"/);
+
+  // quietInkRecipe, quietInkCatalog, and quietInkProvenance are deeply frozen.
+  assert.throws(() => {
+    quietInkRecipe.kinds.spot.frame[0] = 99;
+  }, TypeError);
+  assert.throws(() => {
+    quietInkRecipe.kinds.spot.centre = 99;
+  }, TypeError);
 });
 
 test("styles/quiet-ink/index.mjs has no Node-only imports and index.d.mts compiles under strict NodeNext", () => {

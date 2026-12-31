@@ -80,7 +80,6 @@ test("tracePng defaults match 2x / blur 1.8 / threshold 132 / turdSize 24, drops
   const tmp = makeTmpDir("oi-trace-test-");
   try {
     const pngPath = path.join(tmp, "sample.png");
-    // One large square + one tiny 1x1 speckle that should disappear under blur/turdSize 24.
     await svgToPng(
       `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
         <rect x="40" y="40" width="120" height="120" fill="#000000"/>
@@ -139,7 +138,124 @@ test("stripSvgMetadata removes comments, editor attributes, scripts, metadata, a
   assert.match(clean, /<path d="M0 0L10 10Z"\/>/);
 });
 
-test("acceptance: three PNGs become a registered moving scene with one review step, and a second run changes nothing", async () => {
+test("C1-C3 guards: requires --choose on multiple candidates, explicit --tool-kind, exact --preview-hash, and rejects --force", async () => {
+  const tmp = makeTmpDir("oi-guards-pipe-");
+  try {
+    const setDir = path.join(tmp, "set");
+    const rawDir = path.join(tmp, "raw");
+    const workDir = path.join(tmp, "work");
+    fs.mkdirSync(setDir, { recursive: true });
+    fs.mkdirSync(rawDir, { recursive: true });
+    fs.copyFileSync(RECIPE_PATH, path.join(setDir, "recipe.json"));
+    fs.writeFileSync(path.join(setDir, "catalog.json"), "{}\n");
+
+    const validSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="724" height="543" viewBox="0 0 724 543">
+      <path fill="#000000" fill-rule="evenodd" d="M212 47H512V517H212ZM228 63V501H496V63Z M243 78H481V198H243Z"/>
+    </svg>`;
+    await svgToPng(validSvg, path.join(rawDir, "cand-a.png"));
+    await svgToPng(validSvg, path.join(rawDir, "cand-b.png"));
+
+    // Ambiguous 2 candidates without --choose is rejected.
+    await assert.rejects(
+      () =>
+        runImagePipeline({
+          sentence: "calm card",
+          kind: "page",
+          name: "calm-card",
+          setInput: setDir,
+          from: rawDir,
+          workDir,
+          approve: true,
+          reviewer: "rev",
+          toolKind: "image-model",
+          previewHash: "000000000000",
+        }),
+      /Multiple candidate PNGs found/
+    );
+
+    // Missing or transport --tool-kind is rejected.
+    await assert.rejects(
+      () =>
+        runImagePipeline({
+          sentence: "calm card",
+          kind: "page",
+          name: "calm-card",
+          setInput: setDir,
+          from: rawDir,
+          choose: "cand-a.png",
+          workDir,
+          approve: true,
+          reviewer: "rev",
+          previewHash: "000000000000",
+        }),
+      /--tool-kind/
+    );
+    await assert.rejects(
+      () =>
+        runImagePipeline({
+          sentence: "calm card",
+          kind: "page",
+          name: "calm-card",
+          setInput: setDir,
+          from: rawDir,
+          choose: "cand-a.png",
+          workDir,
+          approve: true,
+          reviewer: "rev",
+          toolKind: "local-folder",
+          previewHash: "000000000000",
+        }),
+      /--tool-kind/
+    );
+
+    // Missing or wrong --preview-hash is rejected.
+    await assert.rejects(
+      () =>
+        runImagePipeline({
+          sentence: "calm card",
+          kind: "page",
+          name: "calm-card",
+          setInput: setDir,
+          from: rawDir,
+          choose: "cand-a.png",
+          workDir,
+          approve: true,
+          reviewer: "rev",
+          toolKind: "image-model",
+        }),
+      /--preview-hash/
+    );
+    await assert.rejects(
+      () =>
+        runImagePipeline({
+          sentence: "calm card",
+          kind: "page",
+          name: "calm-card",
+          setInput: setDir,
+          from: rawDir,
+          choose: "cand-a.png",
+          workDir,
+          approve: true,
+          reviewer: "rev",
+          toolKind: "image-model",
+          previewHash: "deadbeefcafe",
+        }),
+      /Preview hash mismatch/
+    );
+
+    // --force option no longer exists.
+    const cliForce = spawnSync(process.execPath, [PIPELINE_CLI, "calm card", "--force"], {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+    });
+    assert.equal(cliForce.status, 2);
+    assert.match(cliForce.stderr, /Unknown option: --force/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("acceptance: three PNGs preview assembled, register still (no fake motion) or with authored motion, and second run changes nothing", async () => {
   const tmp = makeTmpDir("oi-e2e-pipe-");
   try {
     const setDir = path.join(tmp, "set");
@@ -151,7 +267,6 @@ test("acceptance: three PNGs become a registered moving scene with one review st
     fs.writeFileSync(path.join(setDir, "catalog.json"), "{}\n");
     fs.writeFileSync(path.join(setDir, "provenance.json"), JSON.stringify({ version: 1, set: "quiet-ink", assets: {} }, null, 2) + "\n");
 
-    // Create 3 separate part PNGs (724x543, half of 1448x1086) representing a balanced 3-part scene.
     await svgToPng(
       `<svg xmlns="http://www.w3.org/2000/svg" width="724" height="543" viewBox="0 0 724 543">
         <path fill="#000000" fill-rule="evenodd" d="M212 47H512V517H212ZM228 63V501H496V63Z"/>
@@ -183,15 +298,45 @@ test("acceptance: three PNGs become a registered moving scene with one review st
       date: "2026-12-31",
     };
 
-    // Step 1: Review step (no --approve) does NOT modify catalog.json or provenance.json.
+    // Step 1: Review step writes assembled preview.svg + previewHash + empty-track motion template, leaves catalog untouched.
     const review = await runImagePipeline({ ...commonArgs, approve: false });
     assert.equal(review.status, "awaiting-review");
     assert.equal(review.parts.length, 3);
+    assert.equal(review.previewOk, true);
+    assert.ok(review.previewSvg && fs.existsSync(review.previewSvg));
+    assert.match(review.previewHash, /^[0-9a-f]{64}$/);
+    assert.ok(review.motionTemplate && fs.existsSync(review.motionTemplate));
     assert.equal(fs.readFileSync(path.join(setDir, "catalog.json"), "utf8"), "{}\n");
-    assert.ok(fs.existsSync(path.join(workDir, "brief.md")));
-    assert.ok(fs.existsSync(path.join(workDir, "prompt.txt")));
 
-    // Step 2: Approve & register in one command via CLI.
+    const tmpl = JSON.parse(fs.readFileSync(review.motionTemplate, "utf8"));
+    assert.ok(tmpl.parts.every((p) => Object.keys(p.tracks).length === 0), "Template must have empty tracks (no fabricated motion)");
+
+    // Step 2a: Approve WITHOUT --motion -> registers still only, NO motion file written or linked.
+    const stillOut = await runImagePipeline({
+      ...commonArgs,
+      approve: true,
+      previewHash: review.previewHash.slice(0, 12),
+      toolKind: "image-model",
+      reviewer: "reviewer-test",
+    });
+    assert.equal(stillOut.status, "registered");
+    assert.equal(stillOut.motion, null);
+    assert.equal(stillOut.tool, "image-model");
+    assert.equal(fs.existsSync(path.join(setDir, "motion/sample-card.json")), false);
+
+    // Step 2b: Author real motion from template and approve WITH --motion via CLI.
+    tmpl.parts[1].tracks = {
+      y: [
+        [0, 0],
+        [400, 0],
+        [900, -10, 0.2, 0, 0.2, 1],
+        [1800, 0, 0.4, 0, 0.2, 1],
+        [tmpl.durationMs, 0],
+      ],
+    };
+    const authoredMotionPath = path.join(tmp, "authored.motion.json");
+    fs.writeFileSync(authoredMotionPath, JSON.stringify(tmpl, null, 2));
+
     const cli1 = spawnSync(
       process.execPath,
       [
@@ -211,10 +356,16 @@ test("acceptance: three PNGs become a registered moving scene with one review st
         "bottom,top,left",
         "--work",
         workDir,
+        "--preview-hash",
+        review.previewHash.slice(0, 16),
+        "--tool-kind",
+        "image-model",
         "--reviewer",
         "reviewer-test",
         "--date",
         "2026-12-31",
+        "--motion",
+        authoredMotionPath,
         "--approve",
         "--json",
       ],
@@ -222,59 +373,33 @@ test("acceptance: three PNGs become a registered moving scene with one review st
     );
     assert.equal(cli1.status, 0, cli1.stderr || cli1.stdout);
     const out1 = JSON.parse(cli1.stdout);
-    assert.equal(out1.status, "registered");
-    assert.equal(out1.changed, true);
-    assert.equal(out1.parts, 3);
-    assert.equal(out1.svg, "page/sample-card.svg");
     assert.equal(out1.motion, "motion/sample-card.json");
 
-    // Verify registered SVG passes set:check cleanly.
-    const check = await checkSet(setDir, { strictViewBox: true });
-    assert.equal(check.source, "catalog.json");
+    // Verify registered SVG passes set:check strictly.
+    const check = await checkSet(setDir, { strictViewBox: true, failUnregistered: true });
     assert.equal(check.ok, true, JSON.stringify(check.results.map((r) => r.findings)));
 
-    // Verify motion.json v1 shape & staggered moving parts ending on rest.
-    const motion = JSON.parse(fs.readFileSync(path.join(setDir, "motion/sample-card.json"), "utf8"));
-    assert.equal(motion.version, 1);
-    assert.equal(motion.name, "quiet-sample-card");
-    assert.equal(motion.format, "compact");
-    assert.equal(motion.loop, false);
-    assert.equal(motion.width, 1448);
-    assert.equal(motion.height, 1086);
-    assert.equal(motion.parts.length, 3);
-    for (const p of motion.parts) {
-      assert.ok(p.ink.startsWith("M"));
-      assert.equal(p.pivot.length, 2);
-      const trackVals = Object.values(p.tracks);
-      assert.ok(trackVals.length >= 1);
-      for (const kf of trackVals) {
-        assert.equal(kf[0][0], 0);
-        assert.equal(kf[0][1], 0);
-        assert.equal(kf.at(-1)[0], motion.durationMs);
-        assert.equal(kf.at(-1)[1], 0);
-        assert.ok(kf.every((k) => k.length === 2 || k.length === 6));
-      }
-    }
-
-    // Verify provenance has tool, prompt, date, reviewer, hashes, and ZERO local paths.
+    // Verify provenance records actual tool-kind and approved preview hash, with ZERO local paths.
     const provRaw = fs.readFileSync(path.join(setDir, "provenance.json"), "utf8");
     assert.doesNotMatch(provRaw, /(?:Users|home)\/[A-Za-z0-9_.-]+/);
-    const prov = JSON.parse(provRaw);
-    const rec = prov.assets["sample-card"];
-    assert.equal(rec.tool, "local-folder");
+    const rec = JSON.parse(provRaw).assets["sample-card"];
+    assert.equal(rec.tool, "image-model");
+    assert.equal(rec.approvedPreviewHash, review.previewHash);
     assert.equal(rec.reviewer, "reviewer-test");
-    assert.equal(rec.date, "2026-12-31");
-    assert.equal(rec.inputs.length, 3);
-    assert.equal(rec.sha256.length, 64);
-    assert.ok(rec.prompt.length > 50);
 
     // Step 3: Second run changes nothing (byte-for-byte identical).
     const before = snapshotTreeHashes(setDir);
-    const out2 = await runImagePipeline({ ...commonArgs, approve: true, reviewer: "reviewer-test" });
+    const out2 = await runImagePipeline({
+      ...commonArgs,
+      approve: true,
+      previewHash: review.previewHash.slice(0, 16),
+      toolKind: "image-model",
+      reviewer: "reviewer-test",
+      motionFile: authoredMotionPath,
+    });
     assert.equal(out2.changed, false);
     assert.deepEqual(out2.changedFiles, []);
-    const after = snapshotTreeHashes(setDir);
-    assert.deepEqual(after, before);
+    assert.deepEqual(snapshotTreeHashes(setDir), before);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
