@@ -190,7 +190,7 @@
   "undo": {
     "description": "Take it back.",
     "height": 1086,
-    "icon": "corner-up-left",
+    "icon": null,
     "id": "quiet/undo",
     "kind": "spot",
     "src": "spot/undo.svg",
