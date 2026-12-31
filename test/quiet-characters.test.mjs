@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCharacter, bendAlong } from '../animation/engine/character.mjs';
 import { examples, characterSvg } from '../scripts/characters.mjs';
-import { bounds, crossings, flatten } from '../scripts/scene-compiler/geometry.mjs';
+import { bounds, crossings, flatten, inside } from '../scripts/scene-compiler/geometry.mjs';
+import { ringDistance } from '../scripts/scene-compiler/quality/geometry-check.mjs';
 import sharp from 'sharp';
 
 const distance = ([x,y],[u,v]) => Math.hypot(x-u,y-v);
@@ -13,13 +14,31 @@ for (const master of examples) {
     assert.deepEqual(Object.keys(master.poses), ['rest','look','reach','carry','push','walk','jump','sit']);
     for (const [name,control] of Object.entries(master.poses)) {
       const result = rig.pose(control);
+      const outlines = id => flatten(result.parts.find(part => part.id === id).ink,.01);
+      for (const part of master.parts.filter(p => p.middle)) {
+        const [a,b] = part.bone;
+        const length = part.length ?? distance(master.joints[a],master.joints[b]);
+        const ratio = distance(result.joints[a],result.joints[b])/length;
+        assert.ok(ratio <= 1.05, `${name}: ${part.id} extended to ${ratio*100}%`);
+        if (part.middle === 'elbow') assert.deepEqual(crossings(outlines(part.id)),[],`Folded sleeve: ${name}`);
+      }
       for (const foot of master.plants) {
         if (control.targets?.[foot]) continue;
         assert.ok(distance(result.joints[foot],master.joints[foot]) <= 1, `${name}: ${foot}`);
+        const shoe = outlines(master.parts.find(p => p.pin === foot).id);
+        const toe = master.joints[foot];
+        const slip = inside(toe,shoe) ? 0 : Math.min(...shoe.map(r => ringDistance(r,[toe]).gap));
+        assert.ok(slip <= 1, `${name}: ${foot} ink ${slip} pt off ground pin`);
       }
       if (name === 'carry' || name === 'push') {
         assert.ok(distance(result.objectGrip,result.joints.grip) <= 1, name);
         assert.ok(distance(result.objectGrips.wrist,result.joints.wrist) <= 1, name);
+        const object = outlines(master.parts.find(p => p.when === name).id);
+        for (const id of master.name === 'person' ? ['hand','farHand'] : ['claw','leftArm']) {
+          const hand = outlines(id);
+          const gap = Math.min(...hand.flatMap(r => object.map(q => ringDistance(r,q).gap)));
+          assert.ok(gap <= 1, `${name}: ${id} is ${gap} pt away from actual object ink`);
+        }
       }
       const svg = characterSvg(master,control);
       assert.match(svg,/fill="currentColor"/);

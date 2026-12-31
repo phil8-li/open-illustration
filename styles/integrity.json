@@ -6509,15 +6509,15 @@
       "type": "text/markdown"
     },
     "quiet-ink/characters/animal.mjs": {
-      "bytes": 3474,
+      "bytes": 3553,
       "role": "source",
-      "sha256": "3e09351a076b51ef14382d634ec17caef53e68d97e2de5eb6d9179f97c978d53",
+      "sha256": "57148c84524bb4be37cdc8fd02a0f5a6c9ce4f6a3e884e19b8dd6c1278e72925",
       "type": "text/javascript"
     },
     "quiet-ink/characters/person.mjs": {
-      "bytes": 3784,
+      "bytes": 3893,
       "role": "source",
-      "sha256": "5c924ce0e513f823ba3ff8a90f86fcf5084223594552310d5d393e9614d72f3b",
+      "sha256": "dec5d40f6bfb5728082726cbaa18f767fde46b6172beaade472034fe25402cb2",
       "type": "text/javascript"
     },
     "quiet-ink/motion/quiet-all-done.json": {

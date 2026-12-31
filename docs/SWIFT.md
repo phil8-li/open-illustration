@@ -8,14 +8,14 @@
 npm run film:export -- quiet-search --out .local/search
 ```
 
-This uses the same master and motion file as `motion:strip`. Use `--fps 24` for another whole frame rate, or `--no-video` to omit the optional external `ffmpeg` encoder.
+This uses the same master and motion file as `motion:strip`. Use `--fps 24` for another whole frame rate, `--video mov|webm|both` to select clear-background video container(s), or `--no-video` to omit the optional external `ffmpeg` encoder.
 
 | File | Use |
 | --- | --- |
 | `still.svg`, `still@3x.png` | Unmodified master and transparent raster at three times the delivery size |
 | `motion.json` | Canonical back-to-front v1 layers with tracks, bends and erase masks |
 | `poses.csv`, `outlines.json` | Plain numeric rows and vector geometry for a custom player. The row's `part` is the zero-based index into `parts`. Columns `a,b,c,d,tx,ty` give the complete world matrix, followed by opacity, draw share and bend index. Do **not** apply parents a second time. |
-| `story.mov` | Lossless alpha movie (`qtrle`, ARGB) at the requested rate, ending on the still. Check decoder support before using it as a fallback. |
+| `story.mov` / `story.webm` | Clear-background video fallback at the requested rate, ending on the still: lossless `qtrle` (ARGB) for `.mov` and compact `libvpx-vp9` (`yuva420p`, `alpha_mode=1`) for `.webm`. Check decoder support before using either as a fallback. |
 | `delivery.json` | SVG and compressed story size, pixels, frame count and rate |
 
 The CSV includes the exact duration row. A fixed-rate movie rounds duration to a whole number of frames and uses the last sample for the exact rest still. The exporter rejects a still at or above 60,000 bytes or motion data at or above 40,000 gzip bytes. This does not relax any original format limit. In a 30 fps export the two remakes were 660 × 495; `quiet-search` used 14,571 B SVG / 6,685 B story and `quiet-all-done` 11,068 B SVG / 6,602 B story. Movies are generated locally, not shipped in the package.

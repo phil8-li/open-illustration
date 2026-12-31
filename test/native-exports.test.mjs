@@ -26,6 +26,7 @@ test('transparent export, numeric tracks and outlines come from the same master'
   assert.equal(rows.length,49*motion.parts.length);
   assert.deepEqual(rows.slice(0,motion.parts.length).map(r=>r.slice(1)),rows.slice(-motion.parts.length).map(r=>r.slice(1)));
   assert.deepEqual(JSON.parse(await read('outlines.json')).parts,motion.parts.map(({tracks,...p})=>p));
+  await assert.rejects(() => exportFilm('quiet-search',out,{fps:12,video:'mp4'}),RangeError);
 });
 
 test('native gate rejects frozen pictures, even when their frames individually clear tolerance', () => {

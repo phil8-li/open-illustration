@@ -246,6 +246,10 @@ Use one actor, up to two responses and a pause: notice, prepare against the acti
 
 Independent movers stagger starts and stops by 30–90 ms. For a late impact, specify the cause's contact and release times: `links: [{cause: 'tool', answer: 'sheet', at: 950, until: 2100}]`. This checks the timing of a declared link; judge the physical cause by eye. An entrance alone, static children carried as one, sudden steps and a non-resting seam fail. Watch the strip as well: the step check samples box corners and track changes, not every outline point.
 
+### Preference checks on the two remakes
+
+Two fresh automated viewers per comparison judged clarity, weight and overall preference. These small diagnostic votes do not measure a human preference rate. In round 1, **0/2 preferred each remake overall**. Both viewers liked the weight of the sweeping wrist, but the lifting paper read as wind. Retracing a finished check made no visible difference. In round 2, two new automated viewers per pair saw a stationary page with writing revealed by the beam, and a pencil erasing and redrawing one large check. **2/2 preferred each remake** on clarity, weight and overall. The judge model changed for round 2 (Gemini Pro Next), so the differences do not isolate the effect of the revisions. Both films also ran in a headless browser at authored speed; no person was observed watching them.
+
 ## Portable formats (`motion.json`, offline SVG, Lottie, Swift)
 
 Compiled scenes share one layered format, validated against `animation/motion.schema.json` (JSON Schema Draft 2020-12, `additionalProperties: false`, at most `20,000 B` gzipped per scene). Every renderer applies the same paint rule back to front: erase below with `hide` (scaled by the part's own `opacity`), then paint `ink` (clipped by `drawOn` when `< 1`). Parent links carry position and rotation, never opacity. Keyframes are `[ms, value]` or `[ms, value, x1, y1, x2, y2]` where all four Bézier handles lie in `0..1` and describe the segment arriving at that keyframe. At `0` and `durationMs`, browser and offline targets show the unmodified master path so rest is exact.
