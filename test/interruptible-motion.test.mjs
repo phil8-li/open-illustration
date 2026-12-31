@@ -224,6 +224,21 @@ test('exclusive create cards take turns; a hidden waiting card owns no frame', a
   b.tick(2500); b.idle();
 });
 
+test('faulty cards release the group during startup and during painting', async () => {
+  for (const fault of ['start','paint']) {
+    const a = host(), b = host(), options = {exclusiveGroup:Symbol('cards')};
+    const bad = structuredClone(motion);
+    if (fault === 'start') bad.parts = null;
+    else bad.parts[0].parent = 'missing';
+    createInterruptibleStory(bad, options).mount(a.svg,a.base);
+    createInterruptibleStory(motion, options).mount(b.svg,b.base);
+    assert.throws(() => { a.see(true); b.see(true); a.tick(0); }, TypeError);
+    a.idle(); b.see(true); await Promise.resolve();
+    b.tick(50); b.tick(460); assert.equal(b.base.style.display,'none');
+    b.tick(1060); b.idle();
+  }
+});
+
 test('compiler duration override does not relax the default or a different call', async () => {
   const { compile } = await import('../scripts/scene-compiler/compiler.mjs');
   const program = {version:1,name:'sample',seed:1,family:'compact',duration:1000,

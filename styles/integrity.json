@@ -6497,15 +6497,15 @@
       "width": 640
     },
     "quiet-ink/briefs/quiet-all-done.md": {
-      "bytes": 515,
+      "bytes": 495,
       "role": "doc",
-      "sha256": "e2157d13aca10202763cd3c40888e85a69cf87391e87076330d11decdd68de40",
+      "sha256": "41a9a24b422cedefc6c25967b73d36a50ea66a2544d42b270c7707bc5e8455d2",
       "type": "text/markdown"
     },
     "quiet-ink/briefs/quiet-search.md": {
-      "bytes": 535,
+      "bytes": 496,
       "role": "doc",
-      "sha256": "8f3da63543819edfe5058ce0a627beee996433ef8022fa9114b5765e3a421878",
+      "sha256": "1b082538ad2fa3d1ef4091060fb6df665b01c05f651dc4eed2bd4a85bb8d38d9",
       "type": "text/markdown"
     },
     "quiet-ink/characters/animal.mjs": {
@@ -6521,15 +6521,15 @@
       "type": "text/javascript"
     },
     "quiet-ink/motion/quiet-all-done.json": {
-      "bytes": 15559,
+      "bytes": 20120,
       "role": "record",
-      "sha256": "52057155b7c7a7579a00b7e157202b11b6a8f38726246619398a471eec2d6f54",
+      "sha256": "97e49e0e118422fdaba9aa4dd2bdbdff88ed2a79ab59a629b293e8615b04f476",
       "type": "application/json"
     },
     "quiet-ink/motion/quiet-search.json": {
-      "bytes": 42514,
+      "bytes": 16215,
       "role": "record",
-      "sha256": "3d0ce93944c2397de48be825c8df6197707cc2f51ceaa5fa5fb6d212b0b72d99",
+      "sha256": "dfe3d2593e3f76f64b1547ab4947898aeff88c983e67d560a8a99fa2ddded3ff",
       "type": "application/json"
     },
     "quiet-ink/remakes/quiet-all-done.svg": {
@@ -6539,21 +6539,21 @@
       "type": "image/svg+xml"
     },
     "quiet-ink/remakes/quiet-search.svg": {
-      "bytes": 14552,
+      "bytes": 14571,
       "role": "source",
-      "sha256": "06abddfe0788649c8a09a3e2e305bfcbf0ca52fa4c6b5d3a5115a76c9dda61e9",
+      "sha256": "9f8a3a5a45aa744d2fa48552a446edd263931c3ff7ee29f36c3c48a781088b59",
       "type": "image/svg+xml"
     },
     "quiet-ink/scenes/quiet-all-done.mjs": {
-      "bytes": 2773,
+      "bytes": 3033,
       "role": "source",
-      "sha256": "a43cb198be56500c777d80f0c870693843649a271947bccaa0234934541bdd7a",
+      "sha256": "054096860f2b9cbb6b6e2b0b69cc2397c215d65dcc9817b8f9fdedc435b63f3a",
       "type": "text/javascript"
     },
     "quiet-ink/scenes/quiet-search.mjs": {
-      "bytes": 1680,
+      "bytes": 1931,
       "role": "source",
-      "sha256": "fe6a2d46fd66c5739e23781fa30fd42f7e5be1f444ee212d5bb25aa2d644148a",
+      "sha256": "6cfa341eb667f259b564717150acc94176d1b0a0eeedb6e29b545394be4a8076",
       "type": "text/javascript"
     }
   },

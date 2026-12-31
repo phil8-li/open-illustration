@@ -48,7 +48,7 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
       if (queue) {
         queue.delete(visibility);
         if (!queue.size) groups.delete(exclusiveGroup);
-        else if (paint) queueMicrotask(() => queue.values().next().value?.());
+        else queueMicrotask(() => queue.values().next().value?.());
       }
       if (frame != null) view.cancelAnimationFrame(frame);
       observer?.disconnect();
@@ -65,8 +65,10 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
       const elapsed = now - start;
       if (elapsed >= (returning?.durationMs ?? durationMs)) return detach();
       ms = returning ? returning.timeAt(elapsed) : elapsed;
-      paint(ms / durationMs, ms);
-      frame = view.requestAnimationFrame(tick);
+      try {
+        paint(ms / durationMs, ms);
+        frame = view.requestAnimationFrame(tick);
+      } catch (error) { detach(); throw error; }
     }
     function visibility() {
       if (done) return;
@@ -82,12 +84,14 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
         groups.set(exclusiveGroup,queue.add(visibility));
         if (queue.values().next().value !== visibility) return;
       }
-      defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
-      svg.append(defs);
-      const stage = { svg, defs, uid: `story-${++nextStage}`, layers: { base } };
-      playMotion(stage, { tween({ onUpdate }) { paint = onUpdate; } }, motion);
-      layers = svg.children[svg.children.length - 1];
-      frame = view.requestAnimationFrame(tick);
+      try {
+        defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        svg.append(defs);
+        const stage = { svg, defs, uid: `story-${++nextStage}`, layers: { base } };
+        playMotion(stage, { tween({ onUpdate }) { paint = onUpdate; } }, motion);
+        layers = svg.children[svg.children.length - 1];
+        frame = view.requestAnimationFrame(tick);
+      } catch (error) { detach(); throw error; }
     }
     function preference(event) { if (event.matches) detach(); }
     if (reducedMotion || media?.matches) detach();

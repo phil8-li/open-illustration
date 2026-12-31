@@ -2,6 +2,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { compile, toSvg } from '../compiler.mjs';
 import { writeKeys } from '../motion.mjs';
+import { difference, flatten, toPath } from '../geometry.mjs';
 import { approachScale } from '../../../animation/engine/interruptible.mjs';
 import { checkQuietMotion } from '../quality/quiet-motion-check.mjs';
 import done from '../../../styles/quiet-ink/scenes/quiet-all-done.mjs';
@@ -16,36 +17,32 @@ export function remake(program) {
   const scene = compile(program, {engine:'gesture'});
   const { motion, contacts, still } = scene;
   motion.loop = false;
-  for (const part of motion.parts) {
-    if (!Object.hasOwn(program.meta.deformations,part.id)) continue;
-    const [px,py] = part.pivot;
-    const { approach, curl, bend } = program.meta.deformations[part.id];
-    // v1 bend keys are integer indices. Sample the logarithmic approach at
-    // five distances and reverse the indices on the withdrawal.
-    const count = approach ? 4 : 1;
-    const steps = [];
-    for (let i = 0; i < bend.length; i++) {
-      const [ms,value] = bend[i];
-      if (i && value !== bend[i-1][1]) {
-        const [prev] = bend[i-1];
-        for (let n = 1; n < count; n++) steps.push([prev+(ms-prev)*n/count,value ? n : count-n,'linear']);
-      }
-      steps.push([ms,value*count,approach ? 'linear' : 'soft']);
-    }
-    part.tracks.bend = writeKeys(steps);
-    const warp = progress => (x,y) => {
-      // Only the free corner approaches. Convert its logarithmic distance
-      // to displacement; the fixed edge and grip stay exactly in place.
-      const amount = approach ? (approachScale(...approach,progress)-1)/(approachScale(...approach,1)-1) : progress;
-      // Quadratic load towards the free edge. Both position and slope stay
-      // fixed where the sheet first bends, well below the pencil contact.
-      const weight = curl.corner ? Math.max(0,(x-y-px+py-curl.origin)/curl.length)**2 : Math.max(0,(y-py)/curl.length)**2;
-      return [x+curl.dx*weight*amount,y+curl.dy*weight*amount];
-    };
-    part.bend = Array.from({length:count},(_,i) => {
-      const map = warp((i+1)/count);
-      return { ink:deform(part.ink,map), ...(part.hide && { hide:deform(part.hide,map) }) };
+  // The hand and torch share the same transform at every instant. Trim the
+  // barrel behind the fingers once instead of masking the entire page, which
+  // can change browser coverage far beyond the grip on a moving frame.
+  if (program.meta.rigidGrip) {
+    const torch = motion.parts.find(p => p.id === 'torch');
+    const hand = motion.parts.find(p => p.id === 'hand');
+    if (hand.parent !== torch.id || Object.keys(hand.tracks).length) throw new Error('Expected a fixed grip');
+    torch.ink = toPath(difference(flatten(torch.ink),flatten(hand.hide)));
+    delete hand.hide;
+  }
+  // The board and sheet are one moving actor. The board stays rigid while
+  // the loose corner lifts toward us, with no slip at the clip or the mark.
+  if (program.meta.curl) {
+    const { approach, bend } = program.meta.curl;
+    const board = motion.parts.find(p => p.id === 'board');
+    const sheet = motion.parts.find(p => p.id === 'sheet');
+    motion.parts = motion.parts.filter(p => p !== sheet);
+    const [px,py] = sheet.pivot;
+    const lift = approachScale(...approach,.5)-1;
+    const corner = deform(sheet.ink,(x,y) => {
+      const weight = Math.max(0,(y-py)/340)**2;
+      return [x+(x-px)*lift*weight,y-610*lift*weight];
     });
+    board.bend = [{ink:board.ink+' '+corner}];
+    board.ink += ' '+sheet.ink;
+    board.tracks.bend = writeKeys(bend);
   }
   const report = checkQuietMotion(motion, { contacts, deliveryWidth:program.meta.frameWidth,links:program.meta.links });
   if (!report.ok) throw new Error(JSON.stringify(report.issues));
