@@ -1,35 +1,29 @@
-/** The tilted glass carries its handle at the joint; print responds only inside the glass. */
-const line = (name,d,width,tooth) => ({ name,d,width,tooth });
-const neck = [931,664];
-const rim = 'M946 645 C835 782 587 750 509 610 C392 402 558 193 783 219 C1009 245 1090 474 946 645Z';
+/** A wrist turns the torch. The paper corner curls where the beam reaches it. */
+const line = (name,d,width,tooth) => ({name,d,width,tooth});
+const edge = 'M450 728 C684 705 889 605 1152 488 Q1262 596 1325 810 Q1329 833 1302 844 C1083 891 890 973 642 1016 Q558 890 450 728Z';
 export default () => ({
   version:1, name:'quiet-search', family:'compact', seed:913, duration:4000,
   parts:{
-    page:{ use:'custom', depth:1, at:[0,0], pivot:'foot', anchors:{foot:[305,1016]}, strokes:[
-      line('sheet','M800 107 Q786 105 765 108 C598 137 406 151 194 207 Q146 216 161 267 C228 566 238 762 287 990 Q291 1019 322 1016 C557 965 724 956 935 926 C966 921 975 910 966 870 Q933 695 920 582 Q910 441 941 205',[20,22,26,29,24,32,25,27,20,21],[.48]),
-      line('fold','M798 106 L941 205 C892 194 844 215 829 204 Q809 176 798 106',[18,22,20,21]),
-      line('margin','M264 376 Q470 331 732 316',[16,21,18,17]),
-      line('middle','M298 537 Q567 483 731 482',[20,27,23]),
-      line('last','M332 738 Q593 674 765 656',[15,20,26,19]),
-      line('post','M357 846 Q516 818 628 813',[19,25,22,14]),
-    ] },
-    lens:{ use:'custom', depth:2, at:[0,0], pivot:[743,473], anchors:{socket:neck}, silhouette:rim,
-      strokes:[line('glass',rim,[46,59,48,35,41,43,49],[.17])] },
-    type:{ use:'custom', depth:3, at:[0,0], pivot:[727,472], strokes:[
-      line('near','M587 440 Q703 413 815 403',[24,38,36,24]),
-      line('result','M624 556 Q738 523 792 522',[20,42,32,19]),
-    ] },
-    handle:{ use:'custom', depth:4, parent:'lens', at:[0,0], anchors:{joint:neck}, pivot:'joint',
-      silhouette:'M923 639 L998 684 L944 736 L901 687Z',
-      strokes:[line('socket','M934 628 Q982 651 1004 682 L944 743 L887 684',[28,25,32,22])],
-      fills:['M942 749 C931 733 1001 660 1019 672 C1118 736 1230 823 1289 881 C1325 917 1251 1015 1201 985 C1129 941 1010 818 942 749Z M1137 891 Q1188 940 1230 953 Q1190 932 1137 891Z'] },
+    light:{use:'custom', at:[0,0], depth:1, parent:'torch', pivot:[756,442], strokes:[
+      line('high','M876 368 Q979 388 1089 422',[22,20,17,9]),
+      line('low','M762 550 Q779 574 813 604',[22,24,18,11]),
+    ]},
+    page:{use:'custom', at:[0,0], depth:2, pivot:[740,900], anchors:{foot:[642,1016]}, silhouette:edge,
+      strokes:[
+        line('sheet',edge,[23,26,32,25,31,39,27,24],[.64]),
+        line('title','M768 720 Q892 666 1009 626',[20,40,36,16]),
+        line('line','M686 811 Q901 734 1125 664',[18,27,22,12]),
+        line('short','M721 885 Q840 835 1015 787',[16,24,28,13]),
+      ]},
+    torch:{use:'custom', at:[760,442], tilt:28, depth:3, pivot:[310,410], anchors:{grip:[-376,0]},
+      strokes:[line('barrel','M-158 -70 C-280 -76 -457 -70 -551 -76 C-598 -80 -622 71 -570 73 Q-392 84 -157 70',[22,25,31,24,33,25],[.68])],
+      fills:['M-183 -65 Q-111 -152 -39 -164 C84 -188 35 178 -44 165 Q-122 158 -185 67Z M-30 -128 C-76 -93 -90 142 -42 129 C-2 118 24 -149 -30 -128Z']},
+    hand:{use:'hand',grip:'wrap-edge',scale:1.25,tilt:28,depth:4},
   },
-  contacts:[{plant:'page.foot'},{hinge:'handle.joint',on:'lens.socket'}],
-  motion:{
-    handle:{rotate:[[0,0],[200,0],[650,3],[900,3],[1470,-7],[2120,-7],[3220,0,'soft'],[4000,0]]},
-    lens:{x:[[0,0],[265,0],[770,20],[955,20],[1650,-59],[2200,-59],[3285,0,'soft'],[4000,0]],
-      y:[[0,0],[265,0],[770,-12],[955,-12],[1650,41],[2200,41],[3285,0,'soft'],[4000,0]]},
-  },
-  meta:{ frameWidth:220, deform:'type', approach:[6,5],
-    bend:[[0,0],[335,0],[1740,1],[2280,1],[3350,0,'soft'],[4000,0]] },
+  contacts:[{plant:'page.foot'},{hold:'hand.grip',on:'torch.grip',turn:true}],
+  motion:{torch:{rotate:[[0,0],[200,0],[880,-16],[1170,-16],[1820,4],[2320,4],[3330,0,'soft'],[4000,0]]}},
+  meta:{frameWidth:220, deformations:{
+    light:{approach:[6,5],bend:[[0,0],[260,0],[1790,1],[2220,1],[3390,0],[4000,0]]},
+    page:{curl:{length:412,dx:-80,dy:-145,corner:true},bend:[[0,0],[1770,0],[2240,1],[2520,1],[3450,0],[4000,0]]},
+  },links:[{cause:'torch',answer:'light'},{cause:'light',answer:'page',at:1710}]},
 });

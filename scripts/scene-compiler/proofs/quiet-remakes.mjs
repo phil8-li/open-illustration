@@ -17,9 +17,9 @@ export function remake(program) {
   const { motion, contacts, still } = scene;
   motion.loop = false;
   for (const part of motion.parts) {
-    if (part.id !== program.meta.deform) continue;
+    if (!Object.hasOwn(program.meta.deformations,part.id)) continue;
     const [px,py] = part.pivot;
-    const { approach, curl, bend } = program.meta;
+    const { approach, curl, bend } = program.meta.deformations[part.id];
     // v1 bend keys are integer indices. Sample the logarithmic approach at
     // five distances and reverse the indices on the withdrawal.
     const count = approach ? 4 : 1;
@@ -40,7 +40,7 @@ export function remake(program) {
       }
       // Quadratic load towards the free edge. Both position and slope stay
       // fixed where the sheet first bends, well below the pencil contact.
-      const weight = Math.max(0,(y-py)/curl.length)**2;
+      const weight = curl.corner ? Math.max(0,(x-y-px+py-410)/curl.length)**2 : Math.max(0,(y-py)/curl.length)**2;
       return [x+curl.dx*weight,y+curl.dy*weight];
     };
     part.bend = Array.from({length:count},(_,i) => {
@@ -48,7 +48,7 @@ export function remake(program) {
       return { ink:deform(part.ink,map), ...(part.hide && { hide:deform(part.hide,map) }) };
     });
   }
-  const report = checkQuietMotion(motion, { contacts, deliveryWidth:program.meta.frameWidth });
+  const report = checkQuietMotion(motion, { contacts, deliveryWidth:program.meta.frameWidth,links:program.meta.links });
   if (!report.ok) throw new Error(JSON.stringify(report.issues));
   return { motion, contacts, svg:toSvg(still), report };
 }

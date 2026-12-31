@@ -1,8 +1,8 @@
-# Close reading — a second take on search
+# Shine here — a second take on search
 
-- Message: Look more closely at this page.
-- Next step: Search within the document.
-- Action: A lens passes over the page and brings a line of ink closer.
-- Weight: The heavy glass trails the initial pull and settles after the handle moves.
-- Solid shape: The dark handle of the magnifier. Icon: a round lens with the handle at lower right.
-- Left out: Flashlight rays, loose pages, labels and motion ticks. Tried a beam across two corners; the lens keeps the action together.
+- Message: The search found this page.
+- Next step: Read the result.
+- Action: A hand sweeps the torch across a sheet and the corner rises into the light.
+- Weight: A short pull back, a quick turn, then the heavy head settles; the corner trails the sweep.
+- Solid shape: A loaded black torch head. Icon: search, sharing the downward diagonal of a magnifier handle.
+- Left out: Motion ticks, a stack of papers and a fan of rays. Dropped a literal magnifying glass because it repeated the icon.
