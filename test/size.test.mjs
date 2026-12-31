@@ -49,6 +49,7 @@ const ON_DEMAND = {
   "animation/engine/cinema-fx.mjs": 4450,
   "animation/engine/entrance.mjs": 7800,
   "animation/engine/motion-player.mjs": 4000,
+  "animation/engine/character.mjs": 2700,
 };
 
 for (const [file, limit] of Object.entries(ON_DEMAND)) {
