@@ -142,11 +142,11 @@ function weave(layer, layers, scene) {
   layer.silhouette = toPath(intersection(flatten(own.silhouette, 0.1), hidePatch));
 }
 
-export function compile(program, { engine, excludeScene, breathingGap = {} } = {}) {
+export function compile(program, { engine, excludeScene, breathingGap = {}, durationRange } = {}) {
   if (!breathingGap || typeof breathingGap !== 'object' || Array.isArray(breathingGap)) {
     throw new TypeError('Expected breathingGap: { layerId: distance }');
   }
-  checkFormat(program);
+  checkFormat(program, {durationRange});
   const { name: scene, family, seed } = program;
   const { layers, anchors } = layout(program);
   if (layers.length > MOST_LAYERS) throw new SceneError("TOO_MANY_LAYERS", "parts", `make ${layers.length} layers`, { scene, hint: `Use at most ${MOST_LAYERS}` });

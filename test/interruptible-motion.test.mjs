@@ -204,3 +204,48 @@ test('a motion strip includes both still frames and an unambiguous 24-frame cloc
   assert.deepEqual(await cell(0,0),await cell(5,3));
   assert.notDeepEqual(await cell(0,0),await cell(4,1));
 });
+
+test('exclusive create cards take turns; a hidden waiting card owns no frame', async () => {
+  const options = {exclusiveGroup:Symbol('create')};
+  const [a,b,c] = [host(),host(),host()];
+  for (const h of [a,b,c]) {
+    createInterruptibleStory(motion,options).mount(h.svg,h.base);
+    h.see(true); h.tick(0); h.tick(400);
+  }
+  assert.equal(a.base.style.display,'none');
+  for (const h of [b,c]) assert.equal(h.svg.children.length,1);
+  b.see(false);
+  a.tick(1001); await Promise.resolve(); a.idle();
+  b.tick(1300); assert.equal(b.svg.children.length,1);
+  c.tick(1001); c.tick(1401); assert.equal(c.base.style.display,'none');
+  b.see(true); assert.equal(b.svg.children.length,1);
+  c.see(false); await Promise.resolve(); c.idle();
+  b.tick(1500); b.tick(1800); assert.equal(b.base.style.display,'none');
+  b.tick(2500); b.idle();
+});
+
+test('faulty cards release the group during startup and during painting', async () => {
+  for (const fault of ['start','paint']) {
+    const a = host(), b = host(), options = {exclusiveGroup:Symbol('cards')};
+    const bad = structuredClone(motion);
+    if (fault === 'start') bad.parts = null;
+    else bad.parts[0].parent = 'missing';
+    createInterruptibleStory(bad, options).mount(a.svg,a.base);
+    createInterruptibleStory(motion, options).mount(b.svg,b.base);
+    assert.throws(() => { a.see(true); b.see(true); a.tick(0); }, TypeError);
+    a.idle(); b.see(true); await Promise.resolve();
+    b.tick(50); b.tick(460); assert.equal(b.base.style.display,'none');
+    b.tick(1060); b.idle();
+  }
+});
+
+test('compiler duration override does not relax the default or a different call', async () => {
+  const { compile } = await import('../scripts/scene-compiler/compiler.mjs');
+  const program = {version:1,name:'sample',seed:1,family:'compact',duration:1000,
+    parts:{sheet:{use:'sheet',at:[700,520],depth:1}}};
+  assert.throws(()=>compile(program),/duration/i);
+  assert.equal(compile(program,{durationRange:[900,1300]}).motion.durationMs,1000);
+  assert.throws(()=>compile(program,{durationRange:[2500,5000]}),/duration/i);
+  assert.throws(()=>compile(program,{durationRange:[1300,900]}),RangeError);
+  assert.throws(()=>compile(program),/duration/i);
+});

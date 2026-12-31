@@ -39,9 +39,30 @@ Create `.local/` first. To make another pose, change just `look` and the output 
 
 ## Controls and checks
 
-See the [type declarations](../animation/engine/character.d.mts). A body part needs only `id` and `ink`. `shift` moves the hip; `lean` and `turn` are clockwise degrees. `breath` and `squash` are fractional changes along the spine. `look` is an eye offset; `blink` is 0–1. A limb's `bone:[start,end]` follows both pins. `bends:{tail:8}` bows an unjointed part eight points along its normal at mid-length. `middle:'knee'` instead solves equal upper and lower lengths; `length` defaults to the rest span and `side` selects a bend direction (1 or −1). An unreachable target keeps the contact and extends the limb; reject visibly stretched poses by eye.
+See the [type declarations](../animation/engine/character.d.mts). A body part needs only `id` and `ink`. `shift` moves the hip; `lean` and `turn` are clockwise degrees. `breath` and `squash` are fractional changes along the spine. `look` is an eye offset; `blink` is 0–1. A limb's `bone:[start,end]` follows both pins. `bends:{tail:8}` bows an unjointed part eight points along its normal at mid-length. `middle:'knee'` instead solves equal upper and lower lengths; `length` defaults to the rest span and `side` selects a bend direction (1 or −1). In y-down coordinates `side:1` bows along `[-dy,dx]`, clockwise from start→end (down for a rightward arm); `side:-1` bows the other way. An unreachable target keeps contact but stretches the limb: lean the body or step closer. The examples fail above 105% of full reach.
 
-- `plants` lists fixed contact points. Move one only via `targets:{toe:[x,y]}`. `ankles:{toe:'ankle'}` carries the ankle, and `roll:{toe:18}` rotates the shoe around the planted toe. Pin the shoe to the toe, not to the ankle.
-- `pin:'grip'` moves the hand rigidly. Add a `region:'object'` layer with `when:'carry'`, `pin:'grip'`, `contact:[x,y]`, and `grips:{wrist:[u,v]}` in the object's coordinates. Set `object:'carry'` and target only `grip`. The solver places the second wrist. An object layer is not a second character drawing.
+- `plants` lists fixed contact points. Move one only via `targets:{toe:[x,y]}`. `ankles:{toe:'ankle'}` carries the ankle, and `roll:{toe:18}` rotates the shoe around the planted toe. Place the toe at the front tip on the sole and pin the shoe there, not at the ankle. Positive roll is clockwise: the heel of a right-facing shoe lifts.
+- `pin:'grip'` moves the hand rigidly. Add a `region:'object'` layer with `when:'carry'`, `pin:'grip'`, `contact:[x,y]`, and `grips:{wrist:[u,v]}` in the object's coordinates. Use `bone:['shoulder','grip']` for the primary arm; the second arm ends at `wrist`. Other parts live in the master's 220 × 165 coordinates. An object may instead be drawn around `[0,0]` as in the examples: the engine maps `contact` to `grip`, so any local origin works if `ink`, `hide` and `grips` share it. Set `object:'carry'` and target only `grip`. The solver places the second wrist. An object layer is not a second character drawing.
 - Optional `fastView:{ink,hide}` replaces that part only at absolute `speed` ≥ `swapSpeed` (default 1, in design points/ms). Never crossfade. Use `seat:true` or `air:true` to include a static environmental layer marked `when:'seat'` or `when:'air'`.
-- Inspect every pose large and at 1× in both polarities. Check whether the soles and object really touch the drawn contacts. Sample the pose controls between frames and compare `frame.joints` with the planted points and `frame.objectGrips`; the error must stay within one point. The tests measure joints, not whether an anatomically convincing shape was drawn around each one. Run `node --test test/quiet-characters.test.mjs` and add your character to the test while reviewing it.
+- Inspect every pose large and at 1× in both polarities. Check whether the soles and object really touch the drawn contacts. Sample the pose controls between frames and compare `frame.joints` with the planted points and `frame.objectGrips`; the error must stay within one point. The tests measure joints and check the actual shoe and hand outlines against the ground pins and object contours. They cannot judge anatomy or gesture. Run `node --test test/quiet-characters.test.mjs` and add your character to the test while reviewing it.
+
+## Paint without the checkout tools
+
+For each nearer layer with `hide`, wrap **all earlier ink** in a masked group. Paint that nearer layer after the group. Here a simple foreground outline covers the middle of one far line. Use a unique mask ID for each such layer and instance. Black and white occur only in the luminance mask; they never paint the page.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 165" fill="currentColor" fill-rule="evenodd">
+  <defs>
+    <mask id="cover" maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="165">
+      <rect width="220" height="165" fill="white"/>
+      <path fill="black" d="M80 40 L140 40 L140 120 L80 120 Z"/>
+    </mask>
+  </defs>
+  <g mask="url(#cover)"><path d="M30 75 L190 76 L190 80 L30 82 Z"/></g>
+  <path d="M78 38 L142 38 L142 122 L78 122 Z M82 42 L138 42 L138 118 L82 118 Z"/>
+</svg>
+```
+
+## Early trials
+
+Before the final limb-length and sleeve adjustments, one fresh automated viewer named 16/16 shuffled, unlabelled poses without a list (8/8 per character). This is a diagnostic, not a human recognition rate. A separate fresh maker used this guide alone to make a third character with four poses in two attempts. The longest pose took nine lines, with zero reported joint drift. The maker flagged ambiguity about arm endpoints, bend direction, object coordinates, toe roll and masks; the examples above clarify those points.

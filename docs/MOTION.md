@@ -234,13 +234,21 @@ The mount plays once on first intersection, including when `motion.loop` is true
 
 `story.pose(ms)` is independent of the mount. For an exit, evaluate `const exit = story.beginExit(ms)` once, then sample `exit.pose(elapsed)` through `exit.durationMs`. The clock follows a cubic to the closer resting endpoint with unit initial rate and zero final rate. That keeps the same contacts and, on smooth tracks, the same velocity at handoff. It cannot mend a velocity kink authored in the film. The maximum exit length is `exitMs` (480 by default). `approachScale(startDistance, endDistance, progress)` returns relative size along a log-distance approach.
 
+For a pair of create cards, pass the same `exclusiveGroup` string or symbol to both `createInterruptibleStory` calls. Only the first visible mount plays. The other waits on its still without a frame callback; when the first finishes or disappears, the next visible card can play. Use a different group for each independent pair.
+
 ### Authoring and checking
+
+`compile(program, { durationRange })` accepts `[minimum, maximum]` in whole milliseconds for a single scene. Read the set recipe's selected duration profile and convert seconds to milliseconds. Omit the option to keep the original family limits.
 
 Use one actor, up to two responses and a pause: notice, prepare against the action, act, show the result and settle. Put the weight on the last mover. Work backwards from a planted foot or grip. Deform a sheet along its length instead of turning a rigid plate. The [two remake programs](../styles/quiet-ink/scenes/) rebuild via `node scripts/scene-compiler/proofs/quiet-remakes.mjs`; run `npm run motion:strip -- quiet-search` to write 24 frames and a millisecond timing table to `.local/strips/`. Use `--out` to choose another directory.
 
 `checkQuietMotion(motion, { deliveryWidth, contacts, faces, links })` in [quiet-motion-check.mjs](../scripts/scene-compiler/quality/quiet-motion-check.mjs) samples at 60 Hz plus keys and contact boundaries. Supply the displayed width in points. A plant or grip may move at most one point relative to its target. For a face, name its local rectangle and the parts to keep out: `{ part: 'head', box: [left, top, right, bottom], avoid: ['tool'] }`. Contacts use `{kind: 'plant', a: {part: 'foot', at: [x, y]}}` or a second `b` anchor for a grip. Both use world transforms of the authored points; for bending contacts supply `at(ms)` returning the actual bent point.
 
 Independent movers stagger starts and stops by 30–90 ms. For a late impact, specify the cause's contact and release times: `links: [{cause: 'tool', answer: 'sheet', at: 950, until: 2100}]`. This checks the timing of a declared link; judge the physical cause by eye. An entrance alone, static children carried as one, sudden steps and a non-resting seam fail. Watch the strip as well: the step check samples box corners and track changes, not every outline point.
+
+### Preference checks on the two remakes
+
+Two fresh automated viewers per comparison judged clarity, weight and overall preference. These small diagnostic votes do not measure a human preference rate. In round 1, **0/2 preferred each remake overall**. Both viewers liked the weight of the sweeping wrist, but the lifting paper read as wind. Retracing a finished check made no visible difference. In round 2, two new automated viewers per pair saw a stationary page with writing revealed by the beam, and a pencil erasing and redrawing one large check. **2/2 preferred each remake** on clarity, weight and overall. The judge model changed for round 2 (Gemini Pro Next), so the differences do not isolate the effect of the revisions. Both films also ran in a headless browser at authored speed; no person was observed watching them.
 
 ## Portable formats (`motion.json`, offline SVG, Lottie, Swift)
 
@@ -251,7 +259,7 @@ Compiled scenes share one layered format, validated against `animation/motion.sc
 | Browser (`motion.json` v1) | `animation/engine/motion-player.mjs` (`playMotion`, `poseAt`) | `<= 4,000 B` player only, plus the separate story payload | Imported only by compiled story modules (`rig: {}`); adds 0 bytes to `./animation/lazy` and existing scenes. Uses nested `userSpaceOnUse` luminance `<mask>` elements prefixed with `stage.uid` and zero WAAPI |
 | Offline / zero-network SVG | `styles/ink-illustration/offline/search.mjs` (one module per compiled scene) | `<= 35,000 B` animated SVG | Synchronized SMIL animation with a reduced-motion still. Each module exports `name`, `width`, `height`, `stillSvg`, `animatedSvg`, and `renderOfflineHtml({ idPrefix, ... })` with the same family and `targetWidth` bounds as `./html` |
 | Lottie JSON | `styles/ink-illustration/lottie/search.json` (one file per compiled scene) | `<= 20,000 B` JSON | Fixed ink fill. The exporter and recoloring helper are repository tools only. |
-| Swift (iOS / macOS) | [SWIFT.md](SWIFT.md) | — | Written specification only; the package is not built and nobody has run Swift code yet |
+| Swift | [SWIFT.md](SWIFT.md) | — | Portable evaluator and software renderer verified against the browser. Core Graphics, SwiftUI and device performance still need platform testing. |
 
 ### Lottie required features and tested renderers
 

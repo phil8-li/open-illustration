@@ -8,7 +8,8 @@ export function approachScale(from, to, progress) {
 }
 
 let nextStage = 0;
-export function createInterruptibleStory(motion, { reducedMotion = false, exitMs = 480 } = {}) {
+const groups = new Map();
+export function createInterruptibleStory(motion, { reducedMotion = false, exitMs = 480, exclusiveGroup } = {}) {
   const { durationMs } = motion;
   if (!(exitMs > 0 && Number.isFinite(exitMs))) throw new RangeError('Expected positive exitMs');
   const pose = ms => poseAt(motion, reducedMotion ? 0 : ms);
@@ -43,6 +44,12 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
     function detach() {
       if (done) return;
       done = true;
+      const queue = groups.get(exclusiveGroup);
+      if (queue) {
+        queue.delete(visibility);
+        if (!queue.size) groups.delete(exclusiveGroup);
+        else queueMicrotask(() => queue.values().next().value?.());
+      }
       if (frame != null) view.cancelAnimationFrame(frame);
       observer?.disconnect();
       changes?.disconnect();
@@ -58,22 +65,33 @@ export function createInterruptibleStory(motion, { reducedMotion = false, exitMs
       const elapsed = now - start;
       if (elapsed >= (returning?.durationMs ?? durationMs)) return detach();
       ms = returning ? returning.timeAt(elapsed) : elapsed;
-      paint(ms / durationMs, ms);
-      frame = view.requestAnimationFrame(tick);
+      try {
+        paint(ms / durationMs, ms);
+        frame = view.requestAnimationFrame(tick);
+      } catch (error) { detach(); throw error; }
     }
     function visibility() {
       if (done) return;
       if (covered || !visible || doc.hidden) {
+        const queue = groups.get(exclusiveGroup);
         if (paint) detach();
+        else if (queue?.delete(visibility) && !queue.size) groups.delete(exclusiveGroup);
         return;
       }
       if (paint) return;
-      defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
-      svg.append(defs);
-      const stage = { svg, defs, uid: `story-${++nextStage}`, layers: { base } };
-      playMotion(stage, { tween({ onUpdate }) { paint = onUpdate; } }, motion);
-      layers = svg.children[svg.children.length - 1];
-      frame = view.requestAnimationFrame(tick);
+      if (exclusiveGroup != null) {
+        const queue = groups.get(exclusiveGroup) ?? new Set();
+        groups.set(exclusiveGroup,queue.add(visibility));
+        if (queue.values().next().value !== visibility) return;
+      }
+      try {
+        defs = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        svg.append(defs);
+        const stage = { svg, defs, uid: `story-${++nextStage}`, layers: { base } };
+        playMotion(stage, { tween({ onUpdate }) { paint = onUpdate; } }, motion);
+        layers = svg.children[svg.children.length - 1];
+        frame = view.requestAnimationFrame(tick);
+      } catch (error) { detach(); throw error; }
     }
     function preference(event) { if (event.matches) detach(); }
     if (reducedMotion || media?.matches) detach();

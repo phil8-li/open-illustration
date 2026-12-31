@@ -55,7 +55,7 @@ function checkKeys(add, path, keys, track, duration, bends) {
 }
 
 /** Check a program and throw all its problems together. */
-export function checkFormat(program) {
+export function checkFormat(program, {durationRange} = {}) {
   const errors = [];
   const add = (code, path, text, hint) => { errors.push(new SceneError(code, path, text, { scene: program?.name, hint })); };
   const unknown = (object, allowed, path) => {
@@ -69,7 +69,11 @@ export function checkFormat(program) {
   if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(program.name ?? "")) add("UNKNOWN_FIELD", "name", `is ${JSON.stringify(program.name)}`, "Use lowercase words with dashes");
   if (!FAMILIES.includes(program.family)) add("UNKNOWN_FAMILY", "family", `is ${JSON.stringify(program.family)}`, choose(FAMILIES));
   if (!Number.isInteger(program.seed)) add("NOT_FINITE", "seed", `is ${JSON.stringify(program.seed)} and not a whole number`);
-  const [shortest, longest] = FAMILIES.includes(program.family) ? DURATION[program.family] : [1, Infinity];
+  if (durationRange !== undefined && (!Array.isArray(durationRange) || durationRange.length !== 2 ||
+      !durationRange.every(n => Number.isInteger(n) && n > 0) || durationRange[1] < durationRange[0])) {
+    throw new RangeError('durationRange must be a pair of increasing positive whole milliseconds');
+  }
+  const [shortest, longest] = durationRange ?? (FAMILIES.includes(program.family) ? DURATION[program.family] : [1, Infinity]);
   if (program.duration !== undefined && !(program.duration >= shortest && program.duration <= longest)) add("DURATION_OUT_OF_RANGE", "duration", `is ${program.duration} ms`, `Use ${shortest} to ${longest} for ${program.family}`);
 
   const parts = program.parts ?? {};
