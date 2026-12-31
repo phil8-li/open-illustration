@@ -25,7 +25,7 @@ export default {
   poses:{
     rest:{},
     look:{turn:-23,lean:-9,shift:[-3,3],look:[1,-1],targets:{grip:[138,101]},bends:{tail:7}},
-    reach:{lean:24,shift:[1,6],turn:-34,targets:{grip:[156,95]},bends:{tail:-8}},
+    reach:{lean:26,shift:[5,7],turn:-50,targets:{grip:[163,103],wrist:[151,102]},bends:{tail:-10}},
     carry:{lean:-6.5,shift:[-1,2],turn:6,targets:{grip:[136,113]},bends:{arm:5,tail:-6},object:'carry'},
     push:{lean:28,shift:[5,8],turn:-42,squash:.18,targets:{grip:[152,115],tip:[37,73]},bends:{tail:4},object:'push'},
     walk:{lean:9,shift:[2,2],targets:{rear:[91,148],tip:[26,72],grip:[151,110]},roll:{rear:24},bends:{tail:8}},

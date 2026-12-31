@@ -31,7 +31,7 @@ swift run StorySample ../../.local/search/motion.json ../../.local/search/still.
 
 The [portable sample](../swift/OpenIllustration/Sources/StorySample/main.swift) renders five transparent alpha planes and matching poses, light/dark PGM previews and an interrupted frame. It checks reduced motion at every sample and 50 handoffs to an exit. Supply a single-path, even-odd master with the same view box as the motion data. This is a renderer for trusted repository exports, not a general-purpose SVG file loader.
 
-For an app, add the local package in an iOS 16+ or macOS 13+ project. Use [StoryDemo.swift](../swift/OpenIllustration/Examples/StoryDemo.swift) as the app entry point, with the two exported files `motion.json` and `still.svg` as bundle resources. Try **Play once**, **Interrupt**, **Covered**, **Still only** and **Dark mode**. System Reduce Motion always takes precedence. Playback starts on appearance; a host overlay must signal coverage. Recreate the view identity to replay. The view uses an isolated transparency layer in a y-down drawing context.
+For an app, add the local package in an iOS 16+ or macOS 13+ project. Use [StoryDemo.swift](../swift/OpenIllustration/Examples/StoryDemo.swift) as the app entry point, with the two exported files `motion.json` and `still.svg` as bundle resources. Try **Play once**, **Interrupt**, **Covered**, **Still only** and **Dark mode**. System Reduce Motion always takes precedence. Playback starts on appearance; a host overlay must signal coverage. Recreate the view identity to replay. The view uses an isolated transparency layer in a y-down drawing context, defaulting to scheme monochrome or accepting an optional `ink: CGColor?` for warm-ink palettes.
 
 ## How the frames work
 

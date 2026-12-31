@@ -36,6 +36,7 @@ extension MotionClip {
 public struct IllustrationView: View {
     let clip: MotionClip
     let exitRequested, covered, stillOnly: Bool
+    let ink: CGColor?
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var phase
@@ -43,8 +44,8 @@ public struct IllustrationView: View {
     @State private var returning: Exit?
     @State private var seen = false
 
-    public init(_ clip: MotionClip, exitRequested: Bool = false, covered: Bool = false, stillOnly: Bool = false) {
-        self.clip = clip; self.exitRequested = exitRequested; self.covered = covered; self.stillOnly = stillOnly
+    public init(_ clip: MotionClip, exitRequested: Bool = false, covered: Bool = false, stillOnly: Bool = false, ink: CGColor? = nil) {
+        self.clip = clip; self.exitRequested = exitRequested; self.covered = covered; self.stillOnly = stillOnly; self.ink = ink
     }
     private var active: Bool { phase == .active && !covered && !reduce && !stillOnly }
     private func stop() { began = nil; returning = nil }
@@ -60,7 +61,8 @@ public struct IllustrationView: View {
             Canvas { graphics,size in
                 let ms = finished || !active ? 0 : returning?.time(elapsed) ?? elapsed
                 graphics.withCGContext { context in
-                    clip.draw(in:context,size:size,at:ms,ink:CGColor(gray:scheme == .dark ? 1 : 0,alpha:1),reducedMotion:reduce)
+                    let color = ink ?? CGColor(gray:scheme == .dark ? 1 : 0,alpha:1)
+                    clip.draw(in:context,size:size,at:ms,ink:color,reducedMotion:reduce)
                 }
             }
             .onChange(of:finished) { if $0 { stop() } }
