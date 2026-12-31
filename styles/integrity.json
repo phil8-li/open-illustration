@@ -6496,6 +6496,156 @@
       "type": "image/webp",
       "width": 640
     },
+    "quiet-ink/briefs/ask.md": {
+      "bytes": 616,
+      "role": "doc",
+      "sha256": "70d3f905d22b76d46224f9268e520b0bf6d70bf316572c6de9a6e25ee1f7b87d",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/assign.md": {
+      "bytes": 813,
+      "role": "doc",
+      "sha256": "7e2cfd338e2c24869f4a76f79d9867f01421ec3f4885ac5c8d4ed105af5ec7d5",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/comment.md": {
+      "bytes": 665,
+      "role": "doc",
+      "sha256": "dc836e19affb80ff35712973342227608cfbfb914551b9092e453301eff6c917",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/create-folder.md": {
+      "bytes": 736,
+      "role": "doc",
+      "sha256": "44a70137a1fc6279b97320493e9f93d123ada4c7e090ff2eaabfe177afaf711a",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/create-note.md": {
+      "bytes": 972,
+      "role": "doc",
+      "sha256": "001a833cea2d0d5697e060cb2f5826634526ed87ac7b39176c87eb0bfb5bd65a",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/empty-board.md": {
+      "bytes": 768,
+      "role": "doc",
+      "sha256": "71a4e8bb7996ae560764c57a130c6caf34eea145f1674af7f66fa3e3d6c29ee9",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/empty-folder.md": {
+      "bytes": 747,
+      "role": "doc",
+      "sha256": "88e40940da4c6f12f9f412b6e8bf069b9ca3986be94bca8472de02cdf5e929c3",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/file-away.md": {
+      "bytes": 586,
+      "role": "doc",
+      "sha256": "161ccf21ec41c164603b315c937c5289bc1ee7123faa83d31181ad70d5eec37f",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/invite-by-link.md": {
+      "bytes": 774,
+      "role": "doc",
+      "sha256": "8371a01a0199f9ca60549912765bbb489140d9fea6366193ba14ea4a0817dcd5",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/invite.md": {
+      "bytes": 615,
+      "role": "doc",
+      "sha256": "664c16922dd4e51ad0e799abf41568931d1d5f2df437ab4c84a8d454775093bc",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/keep-a-passage.md": {
+      "bytes": 628,
+      "role": "doc",
+      "sha256": "2dcf4fa7d909917eb8bb660b433294c7d65e12de6a627348bf1312c71bfdc48a",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/loading-failed.md": {
+      "bytes": 708,
+      "role": "doc",
+      "sha256": "48d86026a30c75fd47e080f4fcf3c4a0225a760d1e9da5a1853290c326a80ba3",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/mention.md": {
+      "bytes": 615,
+      "role": "doc",
+      "sha256": "ddf310ebb3a0ac686c5b27b7db01171eb3c289e01a496ad5c927b01e35c32e92",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/move-a-card.md": {
+      "bytes": 663,
+      "role": "doc",
+      "sha256": "bb10e95c1a7a896a0f3821f65e39697cf1b07d170c9665c0039247008bff8039",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/no-access.md": {
+      "bytes": 754,
+      "role": "doc",
+      "sha256": "ce56e316a5be82f6ec62a7ce373e0f487fa243e28111b0ee20066f34ae2f0734",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/no-conversations.md": {
+      "bytes": 765,
+      "role": "doc",
+      "sha256": "29a33dbcd34206111d18b671c3fb28e82b13d275e593c9a22c775207c1efee4f",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/no-documents.md": {
+      "bytes": 749,
+      "role": "doc",
+      "sha256": "9984525874c210cbe59bc80d86026bb34cfed0a0e2dd7d60a2f6258e6b5e2a97",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/no-files.md": {
+      "bytes": 773,
+      "role": "doc",
+      "sha256": "9df4266e4ee36f3acd12fece4c858a515f02cdd443149863b479137859dec9dd",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/no-notifications.md": {
+      "bytes": 804,
+      "role": "doc",
+      "sha256": "c01fe497e1cb21c5a54d57d5174c653aec55a2158482842b4acf7f3fd886342c",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/no-open-tasks.md": {
+      "bytes": 643,
+      "role": "doc",
+      "sha256": "1d897e620da19d8ee6630a14d3337d7be2bfff6ee717a5c2c43007e91886cf5b",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/no-search-result.md": {
+      "bytes": 749,
+      "role": "doc",
+      "sha256": "c8388992ad8773a330d8dabea81b49ad9fce01cdf9c0e38643c500ce443a11ba",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/no-team.md": {
+      "bytes": 741,
+      "role": "doc",
+      "sha256": "90f6bc2377af74bafdb30995e25bc2a2a113d4520f3f661f6f85b1db08fe13f2",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/nothing-scheduled.md": {
+      "bytes": 742,
+      "role": "doc",
+      "sha256": "52ac7db98025e3152974e5e1c5971fb170424e40ceeeb9583e8058c58e9d6510",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/nothing-shared.md": {
+      "bytes": 810,
+      "role": "doc",
+      "sha256": "1634d25006e710d77a22d36922bb16ec616499d711407caed183b18c4d2e64f6",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/offline.md": {
+      "bytes": 810,
+      "role": "doc",
+      "sha256": "972a3885ec09995cbcc01088cfa05e00201a1ba50b0bdd8930d6330d49cc7e04",
+      "type": "text/markdown"
+    },
     "quiet-ink/briefs/quiet-all-done.md": {
       "bytes": 495,
       "role": "doc",
@@ -6508,10 +6658,76 @@
       "sha256": "1b082538ad2fa3d1ef4091060fb6df665b01c05f651dc4eed2bd4a85bb8d38d9",
       "type": "text/markdown"
     },
+    "quiet-ink/briefs/record.md": {
+      "bytes": 453,
+      "role": "doc",
+      "sha256": "91f03257bd30bf0e1fd18a249826a4e98ffa29d30a3ccb31451aaca1d239567d",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/schedule.md": {
+      "bytes": 552,
+      "role": "doc",
+      "sha256": "241aa7a683bd441d84b01713f976db499e82aa998111f495638114527b1993d3",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/search.md": {
+      "bytes": 625,
+      "role": "doc",
+      "sha256": "27e472e75ffc5d5d7b7347fe748ebcb5412e171065d8504c62fe3807ae0025b3",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/share.md": {
+      "bytes": 440,
+      "role": "doc",
+      "sha256": "5361d7df753d22afe764d305cfbc068f373059e3a67da7750d047fa01a155a66",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/signed-out.md": {
+      "bytes": 879,
+      "role": "doc",
+      "sha256": "6eb43e7d1d976c086bb03a245d1cf549f43bbc365268735e6b3bc0e9d41a418b",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/speak-to-write.md": {
+      "bytes": 745,
+      "role": "doc",
+      "sha256": "8460406d5304f9338ddc8217ff1af9ed551522401548bfb178f1870f374d734e",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/turn-on-notifications.md": {
+      "bytes": 788,
+      "role": "doc",
+      "sha256": "965049e0a93447e9689522d2d1c582c04822f789f3ce84feeb50f20c786fb200",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/undo.md": {
+      "bytes": 730,
+      "role": "doc",
+      "sha256": "031825963b5990180682f7b69314ad7e9ddcc8f0fbdfa5bef45e14434241f15c",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/welcome.md": {
+      "bytes": 832,
+      "role": "doc",
+      "sha256": "6aad8a1992c1f4c2ffe59828df3da68272367a4eb6e48209ae1cad7ec8f9c5b8",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/work-together.md": {
+      "bytes": 807,
+      "role": "doc",
+      "sha256": "5025af14c13da0df91ae6547284ec555cd57baac5404d434c3057ead40b63261",
+      "type": "text/markdown"
+    },
+    "quiet-ink/briefs/write.md": {
+      "bytes": 488,
+      "role": "doc",
+      "sha256": "ffd4140561609e4e5ea53be297abe20add0b0ea62f8015c9395eec30b44f0400",
+      "type": "text/markdown"
+    },
     "quiet-ink/catalog.json": {
-      "bytes": 3,
+      "bytes": 12744,
       "role": "record",
-      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "sha256": "2c0097ba859b8aa3f13e726754b8058a39f31509c14c3f6db5648b3e3f52b288",
       "type": "application/json"
     },
     "quiet-ink/characters/animal.mjs": {
@@ -6538,6 +6754,120 @@
       "sha256": "5529ec8ac4141993e7ec12ac38e5d435549423fe5a310043ba78fdcebf19d16a",
       "type": "text/javascript"
     },
+    "quiet-ink/motion/create-folder.json": {
+      "bytes": 9599,
+      "role": "record",
+      "sha256": "34d2cf677de0af143a65fb559ab54091ba8f045bae5ef47949d6efe47bf092c7",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/create-note.json": {
+      "bytes": 6444,
+      "role": "record",
+      "sha256": "151dab0dc3546233e2ab1db9f474d4e479e01f9b269f8c04944a42182f9c2103",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/empty-board.json": {
+      "bytes": 7368,
+      "role": "record",
+      "sha256": "3f6dac1f936a534c4a83155f57e0ad58ca273cc0e76953048a2b6837a4973f09",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/empty-folder.json": {
+      "bytes": 9086,
+      "role": "record",
+      "sha256": "9c39e6784a3df2931931f9807eca409b83bcbd11b64a62c8758830d86d551f32",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/invite-by-link.json": {
+      "bytes": 10304,
+      "role": "record",
+      "sha256": "573045d92f8beb07be2d8b44866462e35f53c7994459c63749baba210302dd19",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/keep-a-passage.json": {
+      "bytes": 13942,
+      "role": "record",
+      "sha256": "08ac98a53fe40a64952093432b66b2bd9c7d30e1b60a97883621b36ebcd318d9",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/loading-failed.json": {
+      "bytes": 12992,
+      "role": "record",
+      "sha256": "49f9b833f951ac1014b565ef2a97375df71ea9a613ec301926455872b9e601f2",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/move-a-card.json": {
+      "bytes": 12073,
+      "role": "record",
+      "sha256": "eb7cb506073c7d1eb0a05830c0bb546a9bdb433201e14e311f3ed4acfd972b0c",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/no-access.json": {
+      "bytes": 30541,
+      "role": "record",
+      "sha256": "3860f074d3d4108c668e8681700a8aa3eaf1e90152d142f25448af7b020d743e",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/no-conversations.json": {
+      "bytes": 20941,
+      "role": "record",
+      "sha256": "84552c5a306c00d7808de245b4a8ad710323bd347037c2a824c8510122bddb92",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/no-documents.json": {
+      "bytes": 13179,
+      "role": "record",
+      "sha256": "54382619f0cf1eced1151c9ab0032ac720eb51f7a0be66538263930d8a7a5590",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/no-files.json": {
+      "bytes": 31828,
+      "role": "record",
+      "sha256": "7cf83469c41cc1c1708b871f4f859cb00ac1813246edf42ef43b7f6e779d81c8",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/no-notifications.json": {
+      "bytes": 28241,
+      "role": "record",
+      "sha256": "cca23c8d7ba6f82715563a404a9248b4ac62bd24f461b8a730bb4da5a7e3d1b4",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/no-open-tasks.json": {
+      "bytes": 14893,
+      "role": "record",
+      "sha256": "314c58940a64401d0552ebaff4a8f97c6763b027f4d7994726a1f87147da86bb",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/no-search-result.json": {
+      "bytes": 8548,
+      "role": "record",
+      "sha256": "1a2ec75032733f8b9a7bb48be0cc4e2ab10cd1f2d76ac7f093cddef06dd13356",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/no-team.json": {
+      "bytes": 19052,
+      "role": "record",
+      "sha256": "a27daa57c84ab4d74ef7814ce8954c6cd80568894b28e11eca5fe1f72306dd9c",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/nothing-scheduled.json": {
+      "bytes": 37003,
+      "role": "record",
+      "sha256": "84e00e5e0e852c6f8715f1e680528146052515a7917013bd51f0f5983457084b",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/nothing-shared.json": {
+      "bytes": 34186,
+      "role": "record",
+      "sha256": "646f17baff777f159b39ec13670b2a293703920ebf97a9717808f42b213c1fb3",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/offline.json": {
+      "bytes": 24833,
+      "role": "record",
+      "sha256": "e3ab0571b6036591641dfbd5ff18de567ebdbc643cff6d4404964c62a19eb89f",
+      "type": "application/json"
+    },
     "quiet-ink/motion/quiet-all-done.json": {
       "bytes": 20120,
       "role": "record",
@@ -6550,22 +6880,148 @@
       "sha256": "dfe3d2593e3f76f64b1547ab4947898aeff88c983e67d560a8a99fa2ddded3ff",
       "type": "application/json"
     },
-    "quiet-ink/provenance.json": {
-      "bytes": 57,
+    "quiet-ink/motion/signed-out.json": {
+      "bytes": 9643,
       "role": "record",
-      "sha256": "2e073eabf0a45ac3ce7d21dd13bc019015881076def8513cd5d54fd5faf798cf",
+      "sha256": "a127635ca87e69563d96ced7af8d246ded5631ad38d93a9d1cd3085fc6040a16",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/speak-to-write.json": {
+      "bytes": 33127,
+      "role": "record",
+      "sha256": "f664de740f5ec0be227904a5c8d65c1d44345bb66c4b52f64f16eb3a6642a309",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/turn-on-notifications.json": {
+      "bytes": 21956,
+      "role": "record",
+      "sha256": "95babf8322aae56a043ef04b322673c431a569b6d3347e964ae5a347d222551d",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/welcome.json": {
+      "bytes": 11122,
+      "role": "record",
+      "sha256": "40432553054d05e0828733c1ceeb4e788980e3baeb318c12a02554eecabf7fa4",
+      "type": "application/json"
+    },
+    "quiet-ink/motion/work-together.json": {
+      "bytes": 32577,
+      "role": "record",
+      "sha256": "035fd25c5e07dd0c14c5cc485aa894803bd36635db961e583c028ee84cb3449a",
+      "type": "application/json"
+    },
+    "quiet-ink/page/empty-board.svg": {
+      "bytes": 6199,
+      "role": "source",
+      "sha256": "61a6aedfb1a1928d0655359b803a4660d19aa6f5ffa0c6594845762ed101170e",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/empty-folder.svg": {
+      "bytes": 5519,
+      "role": "source",
+      "sha256": "5a66c915376eb0d5465b6e67cf8393d9b77e1da03fa8ab5537054e06bf7c7133",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/loading-failed.svg": {
+      "bytes": 9222,
+      "role": "source",
+      "sha256": "a22b43ae88cb8858ae649a6805f4fd186395ec2a582bd4d8e1fce4974fff9298",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/no-access.svg": {
+      "bytes": 29063,
+      "role": "source",
+      "sha256": "01e990f0d2f3c4db13b103db84d71f80d9c7963c8c1bbc6802a937b94a1f1d4f",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/no-conversations.svg": {
+      "bytes": 19636,
+      "role": "source",
+      "sha256": "7ede54a39496415d1185aafe089f0bce608738ef201aa98a1a95ad0ed42f9cf8",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/no-documents.svg": {
+      "bytes": 5886,
+      "role": "source",
+      "sha256": "61e9effcf80e353ce2c16f670510fc33a543c82977a92ed4794467180bdf0382",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/no-files.svg": {
+      "bytes": 30163,
+      "role": "source",
+      "sha256": "baac48613276213545dc91473bd32b5d1ea631f8dcf66c7e759545b481358276",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/no-notifications.svg": {
+      "bytes": 25554,
+      "role": "source",
+      "sha256": "9d9207aec4cba73d0f60c275521d4e7b2c3610ad3058ad5ae052b52a23fc451f",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/no-open-tasks.svg": {
+      "bytes": 6274,
+      "role": "source",
+      "sha256": "413fd0665e47616c536390d121ed25e7e434b2a81e15b5223fbf108a677fdeb3",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/no-search-result.svg": {
+      "bytes": 6540,
+      "role": "source",
+      "sha256": "eceb418260aec1827673e6c9859db2036c8d45f1dbe2c7220828578bf7dabd59",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/no-team.svg": {
+      "bytes": 18479,
+      "role": "source",
+      "sha256": "e3057593cd86ee6a91966af04731ea3115cb625ec1db76c1455479a405e3eb17",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/nothing-scheduled.svg": {
+      "bytes": 36308,
+      "role": "source",
+      "sha256": "3d4b9065e1314f163adb750013245eb73045ed6619e8011842b9545fedc56e99",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/nothing-shared.svg": {
+      "bytes": 33441,
+      "role": "source",
+      "sha256": "8f7044c0eb7b7d39c07e424ba1fe42fb187466e9a4f0afc3cbc68fa885372440",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/offline.svg": {
+      "bytes": 24189,
+      "role": "source",
+      "sha256": "a3f08aae3b6ce59ed62c41d52b6d9fa08db648fc9f707180156a7bbf85205e9a",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/signed-out.svg": {
+      "bytes": 7038,
+      "role": "source",
+      "sha256": "2274a5f0c2691634e874614f2ef4267ec58946c5e23fdbc251f0b1028f758cf4",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/page/welcome.svg": {
+      "bytes": 7136,
+      "role": "source",
+      "sha256": "d82f0b2396091a27a85695e86e8274679b4401608e62c07c80268319e6692b18",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/provenance.json": {
+      "bytes": 25817,
+      "role": "record",
+      "sha256": "41aed2fecc7ad563fc6022e862d6058d22ae5dfd205d93b08e0eb57afb86d07c",
       "type": "application/json"
     },
     "quiet-ink/recipe.d.mts": {
-      "bytes": 11417,
+      "bytes": 12687,
       "role": "source",
-      "sha256": "79c8570ae85d4bb7f14896166af4f406d05d5310ac6d5742add0bbd1116e4089",
+      "sha256": "904900103b97d252e30f6d8aa00d564b18e0110103efcaea7914b9c111a81864",
       "type": "application/octet-stream"
     },
     "quiet-ink/recipe.json": {
-      "bytes": 6363,
+      "bytes": 7346,
       "role": "record",
-      "sha256": "fe7851fb89f396b76af5eba5e5a4a2515959905ce753b95849cff88c91cece22",
+      "sha256": "19ea0be9d71b5f695532caafaf5008b137b2b76c07dbaef72ddba5b7bbd29ccc",
       "type": "application/json"
     },
     "quiet-ink/remakes/quiet-all-done.svg": {
@@ -6580,6 +7036,90 @@
       "sha256": "9f8a3a5a45aa744d2fa48552a446edd263931c3ff7ee29f36c3c48a781088b59",
       "type": "image/svg+xml"
     },
+    "quiet-ink/scenes/ask.mjs": {
+      "bytes": 1151,
+      "role": "source",
+      "sha256": "d77cb6f06932220d9f2acd81843f09199d98dd438a07243de5fa1c6bf5a7aa39",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/assign.mjs": {
+      "bytes": 1181,
+      "role": "source",
+      "sha256": "5e91fc21910a805edafa84347d944a51877668a07b4d50f6fee9051fa8141921",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/create-folder.mjs": {
+      "bytes": 2351,
+      "role": "source",
+      "sha256": "aecbe89f65688b58f2b0837109c1860146a46f7a3bdc8ef8318b6f4cb733555f",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/create-note.mjs": {
+      "bytes": 2769,
+      "role": "source",
+      "sha256": "b7cea7b780ecac8a788942576ff57a3ae2cdf00bbc844690a4a3ab5d4f6d3cd9",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/empty-board.mjs": {
+      "bytes": 2553,
+      "role": "source",
+      "sha256": "4ca83acff7f82477a1ca2dcc27bb1e45e0f6890893e3610ff95fe1e3f7d10545",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/empty-folder.mjs": {
+      "bytes": 2933,
+      "role": "source",
+      "sha256": "bc68378971eaae5f6012cc7f07daaab80d9ce4669b5f2aa8d781ed91469e323f",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/file-away.mjs": {
+      "bytes": 1128,
+      "role": "source",
+      "sha256": "22b96dbdd2172ce72dfdaf93562fbfdb4de072b6b0a94c4b9a9ddb6c4517ee9f",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/invite-by-link.mjs": {
+      "bytes": 3080,
+      "role": "source",
+      "sha256": "906efd169fd24fdf03023101a539132ba759ed880feda8a1bc498a5b3d75c749",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/keep-a-passage.mjs": {
+      "bytes": 3597,
+      "role": "source",
+      "sha256": "0e32e5608d4fa977a23d21f5bffaf749e21c78cc00dbb3d81eda58cf597223b8",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/loading-failed.mjs": {
+      "bytes": 4118,
+      "role": "source",
+      "sha256": "d44ad310f1c333edb8745230ad7486bbb95c0ae6b808837bfa2b391bcdde22c0",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/move-a-card.mjs": {
+      "bytes": 3068,
+      "role": "source",
+      "sha256": "b82a14189bf060e4f04818e57ff7783a1b0be8831938238f8087a388c9ce9dfe",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/no-documents.mjs": {
+      "bytes": 3743,
+      "role": "source",
+      "sha256": "479bf14d9e1798cdee16104b6dfb1f01494f5bd7d63bdc4b633c8211e5796458",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/no-open-tasks.mjs": {
+      "bytes": 2385,
+      "role": "source",
+      "sha256": "54b088e6ca764527f11bba22f337d731738a82e5d40ee80aaa292d5f0e056c7f",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/no-search-result.mjs": {
+      "bytes": 2585,
+      "role": "source",
+      "sha256": "46ada166d73ee0ff4cedb2cfd5e08d0d886e2a9c9e12c578fad1b67d840b960a",
+      "type": "text/javascript"
+    },
     "quiet-ink/scenes/quiet-all-done.mjs": {
       "bytes": 3033,
       "role": "source",
@@ -6591,6 +7131,156 @@
       "role": "source",
       "sha256": "6cfa341eb667f259b564717150acc94176d1b0a0eeedb6e29b545394be4a8076",
       "type": "text/javascript"
+    },
+    "quiet-ink/scenes/schedule.mjs": {
+      "bytes": 1157,
+      "role": "source",
+      "sha256": "09fa8731a7e4ec993b9dde6381516941431a601aa917eb00c038294f2c6aab27",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/signed-out.mjs": {
+      "bytes": 2818,
+      "role": "source",
+      "sha256": "4feb3cbc0d9645ad6ae00ff64e157868ce5299cd8e5e57e51da05b2ac94224fe",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/undo.mjs": {
+      "bytes": 1130,
+      "role": "source",
+      "sha256": "f143b159e9c0dd5147e92815ecc408752557dd82641792a59ced67d9b96076ac",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/welcome.mjs": {
+      "bytes": 3063,
+      "role": "source",
+      "sha256": "21b93ae95cd6fcca742e08901bec490a5b5928989fabbd160ee00be2f4aa3538",
+      "type": "text/javascript"
+    },
+    "quiet-ink/scenes/write.mjs": {
+      "bytes": 1036,
+      "role": "source",
+      "sha256": "9082a597b72422398975538893606780af392815e7fa061faea2849e02b7d41c",
+      "type": "text/javascript"
+    },
+    "quiet-ink/sheet/create-folder.svg": {
+      "bytes": 4089,
+      "role": "source",
+      "sha256": "1fa26ed4f98ca380875a1c61413ae180e6fe70a403303140019e87bac962b085",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/sheet/create-note.svg": {
+      "bytes": 4149,
+      "role": "source",
+      "sha256": "375fcd71ee44c44a4ad9b77fa95b8069746519b6549f2ca883f7c65874c0a51e",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/sheet/invite-by-link.svg": {
+      "bytes": 10772,
+      "role": "source",
+      "sha256": "cef53205cbe32ec88dbb864df309821d697393395ff957dd4d5b337985acc277",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/sheet/keep-a-passage.svg": {
+      "bytes": 9496,
+      "role": "source",
+      "sha256": "db0fb2462b3cfc02937bfe59740460eb83adba4dfcc1e16bef5f74ebbbabc61e",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/sheet/move-a-card.svg": {
+      "bytes": 9694,
+      "role": "source",
+      "sha256": "43e7f2e062385ac57cdbe58ad71d2ce20d7102ab41582bbf0af1b43a84076094",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/sheet/speak-to-write.svg": {
+      "bytes": 29985,
+      "role": "source",
+      "sha256": "409f57890c67ebd1ff2311a8113c026167092a6185937666a84f8a79d8e5c1f7",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/sheet/turn-on-notifications.svg": {
+      "bytes": 21005,
+      "role": "source",
+      "sha256": "3f2782d4938e227021ded9406a2973cdb5507fbbdee47ed1e29748eccada3986",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/sheet/work-together.svg": {
+      "bytes": 29921,
+      "role": "source",
+      "sha256": "1273348da105d3abccf917723e098ec1c707050adccf0b9de6896f7b21aa2404",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/ask.svg": {
+      "bytes": 5432,
+      "role": "source",
+      "sha256": "413a9c58ddcd39d7bf9b9cd72f4748781f778830a3bc56cc0ddaa4644f8ead6b",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/assign.svg": {
+      "bytes": 4536,
+      "role": "source",
+      "sha256": "72b80964b7486cc8d2f3ebc880b5b8e9e78f7b63427f9dbcec0889a74f2b4467",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/comment.svg": {
+      "bytes": 15538,
+      "role": "source",
+      "sha256": "14cfb24a19c0880797d96ec95e8dd821d8563fa6f1408ae29cb423801d078e59",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/file-away.svg": {
+      "bytes": 4759,
+      "role": "source",
+      "sha256": "8218b1658b17ec3212fd69d9dd2a1a851b62681156624cf67a1ccdfa38d7b16f",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/invite.svg": {
+      "bytes": 21855,
+      "role": "source",
+      "sha256": "549a7cb3624d2a935ac0f2f6f9c0f220246ff8be54e777279b98e5fdce40c45d",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/mention.svg": {
+      "bytes": 11857,
+      "role": "source",
+      "sha256": "f974ec64129e72c399136686777398eca7911a98b7ec9c14a274971926025e39",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/record.svg": {
+      "bytes": 34374,
+      "role": "source",
+      "sha256": "9adc908b199ec39a3075fa19f2cd32578af333f412ca443e000e632ad981c29f",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/schedule.svg": {
+      "bytes": 5888,
+      "role": "source",
+      "sha256": "bffa469408a6909ca2d9b6cb132ddc660eb7062dc4ce14003898eafd884b5d4b",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/search.svg": {
+      "bytes": 7828,
+      "role": "source",
+      "sha256": "193191564e7b0e91b00824d0a0a552048b8c27063b951878c4324207c5118232",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/share.svg": {
+      "bytes": 6080,
+      "role": "source",
+      "sha256": "81dba8ba998768f8d806b6dfbf44c06c9854dec4b7c192be8ef178b37d458bf8",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/undo.svg": {
+      "bytes": 4293,
+      "role": "source",
+      "sha256": "2e724c51522e942221a71918b1dd095ed0dc434352b5d43a09e7af9c053ccb16",
+      "type": "image/svg+xml"
+    },
+    "quiet-ink/spot/write.svg": {
+      "bytes": 3691,
+      "role": "source",
+      "sha256": "3424d5599becca2b0847edad5fa69120427fe86c96c6b93df6930133c8e73a2f",
+      "type": "image/svg+xml"
     }
   },
   "hash": "sha256",
