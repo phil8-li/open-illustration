@@ -1,17 +1,23 @@
-/** A strip of paper turns round and points back to where it came from. */
+/** A chunky block eraser leans back and wipes the end of a curved stroke. */
 export const kind = "spot";
 export const options = { engine: "gesture" };
 
 export default () => ({
-  version: 1, name: "quiet-undo", family: "micro-spot", seed: 32,
+  version: 1, name: "quiet-undo", family: "micro-spot", seed: 35,
   parts: {
-    strip: {
+    mark: {
       use: "custom", at: [0, 0], depth: 1,
       strokes: [
-        { name: "outer", d: "M 396 232 C 402 170 398 120 384 80 C 270 170 160 270 76 384 C 180 480 290 562 408 630 C 412 590 412 552 406 510", width: [50, 56, 64, 72, 66, 56, 50] },
-        { name: "back", d: "M 398 250 C 560 236 740 246 868 340 C 1010 450 1020 700 890 850 C 820 930 700 980 560 996", width: [50, 56, 64, 72, 68, 58, 50] },
-        { name: "belly", d: "M 408 508 C 540 482 660 490 716 560 C 776 640 730 740 540 772", width: [50, 56, 64, 60, 50] },
-        { name: "end", d: "M 540 774 C 580 846 584 920 556 996", width: [50, 56, 50] },
+        { name: "stroke", d: "M 80 908 C 190 822 300 790 406 854 C 476 896 544 946 632 938", width: [52, 60, 68, 60, 48] },
+        { name: "wisp", d: "M 768 954 C 840 960 912 950 976 922", width: [46, 54, 46] },
+      ],
+    },
+    eraser: {
+      use: "custom", at: [536, 514], tilt: -33, depth: 2,
+      silhouette: "M -204 -352 L 204 -352 L 214 362 L -214 362 Z",
+      strokes: [
+        { name: "block", d: "M -66 -344 C -140 -348 -198 -338 -208 -276 C -222 -90 -222 120 -208 298 C -204 344 -178 364 -128 366 C -20 372 78 372 158 358 C 202 350 214 326 218 278 C 226 100 224 -100 210 -280 C 206 -330 182 -348 134 -350 C 54 -352 -12 -348 -70 -344", width: [50, 56, 64, 72, 64, 56, 50] },
+        { name: "sleeve", d: "M -212 36 C -86 58 76 58 214 28", width: [52, 64, 54] },
       ],
     },
   },

@@ -45,8 +45,8 @@
       "id": "quiet/create-folder",
       "kind": "sheet",
       "outputs": {
-        "motion/create-folder.json": "d77c2af84dec43debde404288d036672235c9b7c5e036cabb4db4ff048927e12",
-        "sheet/create-folder.svg": "754c7373349a2dfc5f9b2bb64bc81e980a002d0323c3f0c4b966c5082387c1c4"
+        "motion/create-folder.json": "34d2cf677de0af143a65fb559ab54091ba8f045bae5ef47949d6efe47bf092c7",
+        "sheet/create-folder.svg": "1fa26ed4f98ca380875a1c61413ae180e6fe70a403303140019e87bac962b085"
       },
       "reviewer": null,
       "source": "scenes/create-folder.mjs",
@@ -58,8 +58,8 @@
       "id": "quiet/create-note",
       "kind": "sheet",
       "outputs": {
-        "motion/create-note.json": "e863f4bad4e9d0d635b01324bd8acbe9bda0f4d03959cfe1e419ddeb62e409eb",
-        "sheet/create-note.svg": "7f2bdff44aaf2a10577df43297016b75e18501e27f258e7937967918a70095a0"
+        "motion/create-note.json": "151dab0dc3546233e2ab1db9f474d4e479e01f9b269f8c04944a42182f9c2103",
+        "sheet/create-note.svg": "375fcd71ee44c44a4ad9b77fa95b8069746519b6549f2ca883f7c65874c0a51e"
       },
       "reviewer": null,
       "source": "scenes/create-note.mjs",
@@ -511,7 +511,7 @@
       "id": "quiet/undo",
       "kind": "spot",
       "outputs": {
-        "spot/undo.svg": "ab9c8f8b9ca4732fe56c3c57faa361088f6ecb336a94854fe77fbc86a35ba434"
+        "spot/undo.svg": "2e724c51522e942221a71918b1dd095ed0dc434352b5d43a09e7af9c053ccb16"
       },
       "reviewer": null,
       "source": "scenes/undo.mjs",
@@ -554,7 +554,7 @@
       "id": "quiet/write",
       "kind": "spot",
       "outputs": {
-        "spot/write.svg": "63b28f1b1fbb6e6f411560e64bf0b9d6c00beb90bb1cb7c3ef41352b7ce5d24b"
+        "spot/write.svg": "3424d5599becca2b0847edad5fa69120427fe86c96c6b93df6930133c8e73a2f"
       },
       "reviewer": null,
       "source": "scenes/write.mjs",
