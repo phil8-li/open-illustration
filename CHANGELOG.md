@@ -19,6 +19,7 @@ All notable changes to `@phil8-li/open-illustration` are documented in this file
 
 ### Added
 
+- **Interruptible one-shot films:** [mount, inspect and interrupt](docs/MOTION.md#interruptible-one-shot-films) layered stories, including two standalone remakes and a 24-frame strip command.
 - **Opt-in gesture brush:** pressure from turns and contacts, independent edges, open contours, a transparent overlap gap and a reproducible [blind review](docs/GESTURE.md). Published illustrations and compiler defaults are unchanged.
 - **`open-illustration` skill 2.2.0:** Part B explains how an action gets weight, contact and depth, and Part A explains how to align a set of pictures by their ink. The rules are written guidance. No scene, export or renderer changed.
 - **Deterministic scene compiler, dual-engine fude brush, and 20-part library (`scripts/scene-compiler/`, `npm run scenes:{build,dev,pack}`):** builds `1448 × 1086` SVG and PNG masters directly from geometry (never rasterized and traced), with provisional brush defaults awaiting blind evaluation (`harvested` for `micro-spot`, `synthetic` for `compact` and `canvas`), compile-time contact solver (`hold`, `follow`, `hinge`, `behind`, `plant`), geometry/motion/style checkers, automated registration (refusing to touch A01–A30), live reload preview (`scenes:dev`), and deterministic offline builds (`scenes:build -- --check` and `-- --out`, enforced by a network-blocked Linux double-build CI job and macOS `--check` in `.github/workflows/test.yml`).

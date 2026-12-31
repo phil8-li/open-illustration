@@ -99,9 +99,9 @@
     "packageExports": 9,
     "inkSizeTokens": 6,
     "runtimeDependencies": 0,
-    "packedFiles": 652,
-    "packedSizeMb": "14.1 MB",
-    "unpackedSizeMb": "18.9 MB"
+    "packedFiles": 662,
+    "packedSizeMb": "14.2 MB",
+    "unpackedSizeMb": "19.0 MB"
   },
   "featureList": [
     "{{totalScenes}} editable Ink Illustration scenes in three optical sizes: {{inkMicroSpot}} micro-spot, {{inkCompact}} compact, and {{inkCanvas}} canvas",
