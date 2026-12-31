@@ -17,4 +17,5 @@ export interface InterruptibleStory extends StoryTimeline {
 export function createInterruptibleStory(motion: MotionScene, options?: {
   reducedMotion?: boolean;
   exitMs?: number;
+  exclusiveGroup?: string | symbol;
 }): InterruptibleStory;

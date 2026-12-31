@@ -234,7 +234,11 @@ The mount plays once on first intersection, including when `motion.loop` is true
 
 `story.pose(ms)` is independent of the mount. For an exit, evaluate `const exit = story.beginExit(ms)` once, then sample `exit.pose(elapsed)` through `exit.durationMs`. The clock follows a cubic to the closer resting endpoint with unit initial rate and zero final rate. That keeps the same contacts and, on smooth tracks, the same velocity at handoff. It cannot mend a velocity kink authored in the film. The maximum exit length is `exitMs` (480 by default). `approachScale(startDistance, endDistance, progress)` returns relative size along a log-distance approach.
 
+For a pair of create cards, pass the same `exclusiveGroup` string or symbol to both `createInterruptibleStory` calls. Only the first visible mount plays. The other waits on its still without a frame callback; when the first finishes or disappears, the next visible card can play. Use a different group for each independent pair.
+
 ### Authoring and checking
+
+`compile(program, { durationRange })` accepts `[minimum, maximum]` in whole milliseconds for a single scene. Read the set recipe's selected duration profile and convert seconds to milliseconds. Omit the option to keep the original family limits.
 
 Use one actor, up to two responses and a pause: notice, prepare against the action, act, show the result and settle. Put the weight on the last mover. Work backwards from a planted foot or grip. Deform a sheet along its length instead of turning a rigid plate. The [two remake programs](../styles/quiet-ink/scenes/) rebuild via `node scripts/scene-compiler/proofs/quiet-remakes.mjs`; run `npm run motion:strip -- quiet-search` to write 24 frames and a millisecond timing table to `.local/strips/`. Use `--out` to choose another directory.
 
