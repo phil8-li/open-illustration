@@ -73,6 +73,8 @@ test("quiet-ink recipe.json holds exact starting values and valid schema", () =>
   assert.deepEqual(recipe.kinds.spot.stroke, [1.9, 2.8]);
   assert.equal(recipe.kinds.spot.strokes, 5);
   assert.deepEqual(recipe.kinds.spot.seconds, [0, 0]);
+  assert.deepEqual(recipe.motionProfiles.invite.seconds, [0.9, 1.3]);
+  assert.deepEqual(recipe.motionProfiles.invite.allowedIds, ["quiet/create-folder", "quiet/create-note"]);
 
   const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, "utf8"));
   assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");

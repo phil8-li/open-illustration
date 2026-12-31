@@ -108,13 +108,50 @@ test("checkSetIcons works with a host-provided icon folder and recipe pairs (plu
     const folder = report.results.find((r) => r.key === "page/empty-folder");
     assert.equal(folder.ok, true);
 
-    const cli = spawnSync(process.execPath, [ICONS_CLI, setDir, "--icons", iconsDir, "--json"], {
+    const cli = spawnSync(process.execPath, [ICONS_CLI, setDir, "--icons", iconsDir], {
       cwd: REPO_ROOT,
       encoding: "utf8",
     });
     assert.equal(cli.status, 1);
-    assert.equal(JSON.parse(cli.stdout).summary.failed, 1);
+    assert.match(cli.stdout, /icon=message-circle/);
+    assert.match(cli.stdout, /icon=folder/);
+    assert.doesNotMatch(cli.stdout, /\[object Object\]/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("G1 & G2: secondary prop beside subject does not flip tail/tab, and silhouette-only reports check-by-eye", async () => {
+  // G1: Left-tabbed folder with a second separate object (e.g. a flying shape) on the upper right.
+  const folderWithProp = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+    <path d="M14 28h18l8 10h36v38H14Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="88,10 112,20 94,30" fill="currentColor"/>
+  </svg>`;
+  const folderIcon = makeFolder({ tab: "left" });
+  const rFolder = await checkIconMatch({ pictureSvg: folderWithProp, iconSvg: folderIcon });
+  assert.equal(rFolder.picture.tabSide, "left", `Expected left tab despite upper-right prop, got ${rFolder.picture.tabSide}`);
+  assert.equal(rFolder.ok, true);
+
+  // G1: Right-tailed speech bubble with a pencil on the far left.
+  const bubbleWithPencil = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
+    <path d="M98 56A28 28 0 1 0 82 72L106 78Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="66" cy="46" r="3" fill="currentColor"/>
+    <circle cx="78" cy="46" r="3" fill="currentColor"/>
+    <circle cx="90" cy="46" r="3" fill="currentColor"/>
+    <rect x="8" y="42" width="12" height="36" fill="currentColor"/>
+  </svg>`;
+  const bubbleIcon = makeSpeechBubble({ tail: "right", dots: 3 });
+  const rBubble = await checkIconMatch({ pictureSvg: bubbleWithPencil, iconSvg: bubbleIcon });
+  assert.equal(rBubble.picture.tailSide, "right");
+  assert.equal(rBubble.ok, true);
+
+  // G2: Silhouette-only check does NOT count as an automated "ok" pass.
+  const rSil = await checkIconMatch({
+    pictureSvg: makeFolder({ tab: "left" }),
+    iconSvg: makeFolder({ tab: "left" }),
+    expected: { silhouette: "pitched-roof-house", checks: ["silhouette"] },
+  });
+  assert.equal(rSil.status, "check-by-eye");
+  assert.equal(rSil.automatedChecks, 0);
+  assert.ok(rSil.eyeChecks.some((e) => e.trait === "silhouette"));
 });

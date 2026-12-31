@@ -77,7 +77,7 @@ Ink Illustration is one drawing system. The brush stays bold at every size, and 
 
 Reusable MIT-licensed Markdown skills ship inside the package so design and coding agents follow the same visual grammar, rigging checks, and provenance rules when authoring new artwork.
 
-- **[`open-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md)** (v2.2.0, 5 files, MIT): Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, zero-WAAPI cinema kernel, physics, rigging, blind-eval rubric).
+- **[`open-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md)** (v2.3.0, 5 files, MIT): Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, zero-WAAPI cinema kernel, physics, rigging, blind-eval rubric).
 - **[`ink-illustration`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration/SKILL.md)** (1 file, MIT): Ink drawing rules, optical size review checklist, Potrace tracing flags, and catalog/provenance registration.
 - **[`ink-illustration-animation`](https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration-animation/SKILL.md)** (4 files, MIT): 12-principles choreography, zero-WAAPI cinema kernel, spring preset mapping, hierarchical SVG rigging, and 5-dimension blind cinema evaluation framework.
 

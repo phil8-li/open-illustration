@@ -160,6 +160,28 @@ export function validateRecipe(recipe) {
       }
     }
   }
+  if (recipe.motionProfiles !== undefined) {
+    if (!isPlainObject(recipe.motionProfiles)) errors.push("recipe.motionProfiles must be an object.");
+    else {
+      for (const [key, mp] of Object.entries(recipe.motionProfiles)) {
+        if (!KEBAB_RE.test(key)) errors.push(`recipe.motionProfiles key "${key}" must be kebab-case.`);
+        if (!isPlainObject(mp)) {
+          errors.push(`recipe.motionProfiles.${key} must be an object.`);
+          continue;
+        }
+        if (!isPair(mp.seconds) || mp.seconds[0] < 0 || mp.seconds[0] > mp.seconds[1]) {
+          errors.push(`recipe.motionProfiles.${key}.seconds must be [min, max] with 0 <= min <= max.`);
+        }
+        if (
+          !Array.isArray(mp.allowedIds) ||
+          mp.allowedIds.length === 0 ||
+          mp.allowedIds.some((id) => typeof id !== "string" || !/^[a-z0-9-]+\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id))
+        ) {
+          errors.push(`recipe.motionProfiles.${key}.allowedIds must be a non-empty array of "<prefix>/<name>" IDs.`);
+        }
+      }
+    }
+  }
   if (recipe.icons !== undefined) {
     if (!isPlainObject(recipe.icons)) errors.push("recipe.icons must be an object.");
     else if (recipe.icons.pairs !== undefined) {

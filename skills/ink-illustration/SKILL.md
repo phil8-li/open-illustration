@@ -11,7 +11,7 @@ An Ink Illustration scene is a physical story that needs no caption, drawn with 
 This is the short working guide for the style. The owners of the rules are:
 
 - **[GOLD Ink Grammar](../../styles/ink-illustration/references/gold-ink-grammar.md): required reading before you draw or revise a master.** It owns anchors, brush pressure, dry-brush tooth, organic form, simplification, ticks and the rejection gate.
-- [Open Illustration skill](../open-illustration/SKILL.md) 2.2.0 and its [Part A guide](../open-illustration/references/part-a-illustration-design.md): face canon, registers, anti-repetition, prompt blueprint. The [evaluation protocol](../open-illustration/references/evolution-and-evaluation.md) covers blind tests and scores.
+- [Open Illustration skill](../open-illustration/SKILL.md) 2.3.0 and its [Part A guide](../open-illustration/references/part-a-illustration-design.md): face canon, registers, anti-repetition, prompt blueprint. The [evaluation protocol](../open-illustration/references/evolution-and-evaluation.md) covers blind tests and scores.
 - [Style guide](../../styles/ink-illustration/README.md) and [catalog](../../styles/ink-illustration/catalog.json): the scenes that exist.
 - [Animation skill](../ink-illustration-animation/SKILL.md): what happens after the trace.
 

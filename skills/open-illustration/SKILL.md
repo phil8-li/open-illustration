@@ -3,7 +3,7 @@ name: open-illustration
 description: Create, review, animate, and evolve domain-agnostic monochrome currentColor editorial illustrations for Open Illustration across Part A (GOLD-anchored fude-ink drawing, face canon, anti-repetition, rejection gate, tracing) and Part B (Pixar/Disney 12-principles mini-movies of several seconds that loop without a seam on hover and click, seam-safe rigging, film-strip verification). Use when commissioning, revising, critiquing, or animating editorial ink illustrations across any product domain (casual, knowledge work, technical, legal/formal). Do not use for 16-24 px geometric UI navigation icons, raster photography, decorative ambient background motion, or routine inline status/error chrome.
 license: MIT
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # Open Illustration Design System
@@ -30,7 +30,17 @@ The system takes structure, not surface, from Sutter Health Scout (expressive dr
 | [Evaluation and changelog](references/evolution-and-evaluation.md) | You run a blind test, score a batch, or change this skill. |
 | [Cinematic evaluation framework](../ink-illustration-animation/references/cinematic-eval-framework.md) | You run 9-frame blind vision scoring or kinematic telemetry on animated scenes. |
 
-Contracts and quickstarts: [style guide](../../styles/ink-illustration/README.md), [engine contract](../../animation/engine/README.md), [ink-illustration](../ink-illustration/SKILL.md), [ink-illustration-animation](../ink-illustration-animation/SKILL.md), and the [scene compiler guide](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) / [micro-spot placement rules](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md).
+Contracts and quickstarts: [style guide](../../styles/ink-illustration/README.md), [engine contract](../../animation/engine/README.md), [ink-illustration](../ink-illustration/SKILL.md), [ink-illustration-animation](../ink-illustration-animation/SKILL.md), [make your own set](https://github.com/phil8-li/open-illustration/blob/main/docs/MAKE-YOUR-OWN-SET.md), [sets & recipe](https://github.com/phil8-li/open-illustration/blob/main/docs/SETS.md), [list spots](https://github.com/phil8-li/open-illustration/blob/main/docs/LIST-SPOTS.md), [image pipeline](https://github.com/phil8-li/open-illustration/blob/main/docs/IMAGE-PIPELINE.md), and the [scene compiler guide](https://github.com/phil8-li/open-illustration/blob/main/CONTRIBUTING.md#add-an-ink-scene) / [micro-spot placement rules](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md).
+
+### Pick the right route
+
+| Task | Set | Route | Key command / contract |
+| --- | --- | --- | --- |
+| New calm `page` (220×165) or `sheet` (176×132) from code | `styles/quiet-ink/` | Program | `scenes/<name>.mjs` (no imports), `compile()`, `1448×1086` viewBox, `loop: false` `motion.json`, `npm run set:check -- quiet-ink --strict` |
+| New calm `spot` (40×40, still, `list-spot` token) | `styles/quiet-ink/` | Program or image | `1086×1086` viewBox, `≤ 5` strokes, no slits, `styles/quiet-ink/index.mjs` placement rules |
+| New picture from PNGs (image model, scan, hand drawing) | `styles/quiet-ink/` (or custom) | Image pipeline | `npm run brief -- "<sentence>" --kind <k>` → `npm run pipeline:image` (preview hash + `--tool-kind` + optional authored `--motion`) |
+| Legacy 4:3 looping scene (`64×48`, `224×168`, `520×390`) | `styles/ink-illustration/` | Compiler / trace | `npm run scenes:build <name>` (or `npm run trace`), `src/ink-core.ts`, `guide.json` |
+| Brand-new custom set | `styles/<set>/` | Either | Copy `styles/quiet-ink/recipe.json` (single owner); follow [MAKE-YOUR-OWN-SET.md](https://github.com/phil8-li/open-illustration/blob/main/docs/MAKE-YOUR-OWN-SET.md) |
 
 ---
 

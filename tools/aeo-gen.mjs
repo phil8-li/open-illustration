@@ -1143,6 +1143,7 @@ function buildSitemapXml(entity, fallbackDate) {
     { loc: `${entity.url}llms.txt`, lastmod },
     { loc: `${entity.url}llms-full.txt`, lastmod },
     { loc: entity.labUrl, lastmod },
+    { loc: `${entity.url}sets/`, lastmod },
   ];
 
   const rows = entries.map(
