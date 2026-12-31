@@ -171,6 +171,8 @@ Your picture stays in the page, and the animation lies on top of it. A click or 
 | [API](https://github.com/phil8-li/open-illustration/blob/main/docs/API.md) | See every export and option of `./catalog`, `./html`, `./email` and `./react` |
 | [Motion](https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md) | Play scenes, with every export of `./animation` and `./animation/lazy`, plus `motion.json`, offline SVG and Lottie |
 | [Micro-spots](https://github.com/phil8-li/open-illustration/blob/main/docs/MICRO-SPOTS.md) | Where 64 × 48 micro-spots fit, where `placement` refuses them, and spacing rules |
+| [Sets](https://github.com/phil8-li/open-illustration/blob/main/docs/SETS.md) and [List spots](https://github.com/phil8-li/open-illustration/blob/main/docs/LIST-SPOTS.md) | Generated `quiet-ink` recipe limits, `set:check`/`set:sheet`/`set:icons`, and the 40 × 40 `list-spot` family |
+| [Make your own set](https://github.com/phil8-li/open-illustration/blob/main/docs/MAKE-YOUR-OWN-SET.md) and [Image pipeline](https://github.com/phil8-li/open-illustration/blob/main/docs/IMAGE-PIPELINE.md) | One-page guide from first sentence to merged picture (program and image-model routes) |
 | [Swift](https://github.com/phil8-li/open-illustration/blob/main/docs/SWIFT.md) | Unbuilt specification for an iOS / macOS `OpenIllustration` Swift package |
 | [Troubleshooting](https://github.com/phil8-li/open-illustration/blob/main/docs/TROUBLESHOOTING.md) | Find an error message or a symptom, and what to do |
 | [Migration](https://github.com/phil8-li/open-illustration/blob/main/docs/MIGRATION.md) | Go from 0.1 to 0.2, or back |

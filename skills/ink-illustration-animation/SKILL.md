@@ -9,7 +9,7 @@ license: MIT
 Animate the **meaning and physical weight** of the illustration, not its bounding box. Each scene is a short film in three acts. It starts on the static drawing, tells one physical story, and lands on the same drawing, ready to begin again.
 
 Read before you write a story:
-- [Part B — Illustration Animation Guide](../open-illustration/references/part-b-illustration-animation.md) of [Open Illustration](../open-illustration/SKILL.md) 2.2.0: acts, durations, loop contract, loop primitives, hover and click
+- [Part B — Illustration Animation Guide](../open-illustration/references/part-b-illustration-animation.md) of [Open Illustration](../open-illustration/SKILL.md) 2.3.0: acts, durations, loop contract, loop primitives, hover and click
 - [Engine contract](../../animation/engine/README.md), with the shape of a story
 - [Disney 12 principles for ink](references/disney-12-principles.md)
 - [Rigging, physics and film-strip review](references/rigging-and-physics.md)
