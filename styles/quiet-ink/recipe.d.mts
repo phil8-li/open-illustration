@@ -283,6 +283,42 @@ export type QuietInkRecipe = {
         readonly silhouette: "file-upload";
         readonly checks: readonly ["silhouette"];
       };
+      readonly "page/quiet-search": {
+        readonly icon: "search";
+        readonly silhouette: "magnifier";
+        readonly checks: readonly ["silhouette"];
+      };
+      readonly "page/quiet-all-done": {
+        readonly icon: "check";
+        readonly silhouette: "check-mark";
+        readonly checks: readonly ["silhouette"];
+      };
+      readonly "sheet/create-folder": {
+        readonly icon: "folder";
+        readonly silhouette: "folder";
+        readonly tabSide: "left";
+        readonly checks: readonly ["silhouette", "tabSide"];
+      };
+      readonly "sheet/move-a-card": {
+        readonly icon: "columns-2";
+        readonly silhouette: "board-columns";
+        readonly checks: readonly ["silhouette"];
+      };
+      readonly "sheet/speak-to-write": {
+        readonly icon: "microphone";
+        readonly silhouette: "microphone";
+        readonly checks: readonly ["silhouette"];
+      };
+      readonly "sheet/turn-on-notifications": {
+        readonly icon: "bell";
+        readonly silhouette: "bell";
+        readonly checks: readonly ["silhouette"];
+      };
+      readonly "sheet/work-together": {
+        readonly icon: "users";
+        readonly silhouette: "two-people";
+        readonly checks: readonly ["silhouette"];
+      };
       readonly "spot/write": {
         readonly icon: "pencil";
         readonly facing: "left";

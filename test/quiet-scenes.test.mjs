@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { assertValidMotion } from "../scripts/scene-compiler/exporters/motion-schema.mjs";
 import { evalReferencePose } from "../scripts/scene-compiler/exporters/reference.mjs";
 import { flatten } from "../scripts/scene-compiler/geometry.mjs";
 import { checkQuietMotion } from "../scripts/scene-compiler/quality/quiet-motion-check.mjs";
@@ -84,4 +86,42 @@ test("create-folder and create-note match in kind, frame, and invite duration", 
 
 test("a bend moves the points of a path and keeps its commands", () => {
   assert.equal(warp("M 0 0 L 10 5 C 1 2 3 4 5 6 Z", ([x, y]) => [x + 1, y * 2]), "M 1 0 L 11 10 C 2 4 4 8 6 12 Z");
+});
+
+test("quiet-ink catalog and provenance stay in lockstep and every master matches its recorded hash", async () => {
+  const catalog = JSON.parse(await readFile(path.join(SET, "catalog.json"), "utf8"));
+  const provenance = JSON.parse(await readFile(path.join(SET, "provenance.json"), "utf8"));
+  const sha = (buf) => createHash("sha256").update(buf).digest("hex");
+
+  const catNames = Object.keys(catalog).sort();
+  const provNames = Object.keys(provenance.assets).sort();
+  assert.deepEqual(catNames, provNames, "catalog.json and provenance.json must list the exact same entries");
+  assert.equal(catNames.length, 38, "quiet-ink set should contain 16 pages + 6 sheets + 2 create cards + 12 spots + 2 remakes");
+
+  for (const name of catNames) {
+    const entry = catalog[name];
+    const prov = provenance.assets[name];
+    const svgBuf = await readFile(path.join(SET, entry.src));
+    const expectedSvgHash = prov.outputs?.[entry.src] ?? prov.outputSha256;
+    assert.ok(expectedSvgHash, `${name}: missing recorded SVG SHA-256 in provenance.json`);
+    assert.equal(sha(svgBuf), expectedSvgHash, `${name}: ${entry.src} hash changed without updating provenance.json`);
+
+    if (entry.motion) {
+      const motBuf = await readFile(path.join(SET, entry.motion));
+      const motion = JSON.parse(motBuf.toString("utf8"));
+      assertValidMotion(motion);
+      assert.equal(motion.loop, false, `${name}: quiet-ink motion must play once (loop: false)`);
+      const expectedMotHash = prov.outputs?.[entry.motion] ?? prov.motionSha256;
+      if (expectedMotHash) {
+        assert.equal(sha(motBuf), expectedMotHash, `${name}: ${entry.motion} hash mismatch`);
+      }
+      if (!name.startsWith("quiet-") && !names.includes(name)) {
+        const deliveryWidth = recipe.kinds[entry.kind].frame[0];
+        const check = checkQuietMotion(motion, { deliveryWidth });
+        assert.equal(check.ok, true, `${name}: ${check.issues.map((i) => `${i.code}: ${i.message}`).join("; ")}`);
+      }
+    } else {
+      assert.equal(entry.kind, "spot", `${name}: pages and sheets must include a play-once motion story`);
+    }
+  }
 });

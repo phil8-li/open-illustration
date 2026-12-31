@@ -154,4 +154,19 @@ test("G1 & G2: secondary prop beside subject does not flip tail/tab, and silhoue
   assert.equal(rSil.status, "check-by-eye");
   assert.equal(rSil.automatedChecks, 0);
   assert.ok(rSil.eyeChecks.some((e) => e.trait === "silhouette"));
+
+  // Multi-part icon whose tailSide/tabSide is "cant-tell" never demands matching "cant-tell".
+  const cantTellIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <rect x="8" y="6" width="8" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="7" y1="2" x2="17" y2="2" stroke="currentColor" stroke-width="2"/>
+    <line x1="7" y1="22" x2="17" y2="22" stroke="currentColor" stroke-width="2"/>
+  </svg>`;
+  const rCantTell = await checkIconMatch({
+    pictureSvg: makeFolder({ tab: "left" }),
+    iconSvg: cantTellIcon,
+  });
+  assert.equal(rCantTell.icon.tabSide, "cant-tell");
+  assert.equal(rCantTell.icon.tailSide, "cant-tell");
+  assert.equal(rCantTell.ok, true, `Expected cant-tell icon to avoid false mismatch: ${JSON.stringify(rCantTell.findings)}`);
+  assert.equal(rCantTell.status, "check-by-eye");
 });

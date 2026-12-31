@@ -165,6 +165,42 @@
         "silhouette": "file-upload",
         "checks": ["silhouette"]
       },
+      "page/quiet-search": {
+        "icon": "search",
+        "silhouette": "magnifier",
+        "checks": ["silhouette"]
+      },
+      "page/quiet-all-done": {
+        "icon": "check",
+        "silhouette": "check-mark",
+        "checks": ["silhouette"]
+      },
+      "sheet/create-folder": {
+        "icon": "folder",
+        "silhouette": "folder",
+        "tabSide": "left",
+        "checks": ["silhouette", "tabSide"]
+      },
+      "sheet/move-a-card": {
+        "icon": "columns-2",
+        "silhouette": "board-columns",
+        "checks": ["silhouette"]
+      },
+      "sheet/speak-to-write": {
+        "icon": "microphone",
+        "silhouette": "microphone",
+        "checks": ["silhouette"]
+      },
+      "sheet/turn-on-notifications": {
+        "icon": "bell",
+        "silhouette": "bell",
+        "checks": ["silhouette"]
+      },
+      "sheet/work-together": {
+        "icon": "users",
+        "silhouette": "two-people",
+        "checks": ["silhouette"]
+      },
       "spot/write": {
         "icon": "pencil",
         "facing": "left",

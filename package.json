@@ -73,6 +73,7 @@
     "scenes:build": "node scripts/scene-compiler/cli.mjs build",
     "scenes:pack": "node scripts/scene-compiler/cli.mjs pack",
     "scenes:dev": "node scripts/scene-compiler/cli.mjs dev",
+    "quiet:build": "node scripts/quiet-ink/build-scenes.mjs",
     "motion:strip": "node scripts/motion-strip.mjs",
     "film:export": "node scripts/export-film.mjs",
     "native:check": "node scripts/verify-native.mjs",

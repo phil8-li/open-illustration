@@ -128,6 +128,13 @@ Default reference library: `open-icon-library`. Pass `--icons <dir>` to `set:she
 | `page/no-access` | `lock` | — | `silhouette` | — |
 | `page/nothing-scheduled` | `calendar` | — | `silhouette` | — |
 | `page/no-files` | `upload-cloud` | — | `silhouette` | — |
+| `page/quiet-search` | `search` | — | `silhouette` | — |
+| `page/quiet-all-done` | `check` | — | `silhouette` | — |
+| `sheet/create-folder` | `folder` | — | `silhouette`, `tabSide`, `tab:left` | — |
+| `sheet/move-a-card` | `columns-2` | — | `silhouette` | — |
+| `sheet/speak-to-write` | `microphone` | — | `silhouette` | — |
+| `sheet/turn-on-notifications` | `bell` | — | `silhouette` | — |
+| `sheet/work-together` | `users` | — | `silhouette` | — |
 | `spot/write` | `pencil` | — | `silhouette`, `facing`, `facing:left` | — |
 | `spot/file-away` | `archive` | — | `silhouette` | — |
 | `spot/ask` | `hand` | — | `silhouette` | Open palm with thumb on the left; avoid lifebuoy-style help glyphs. |

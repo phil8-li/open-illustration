@@ -73,12 +73,12 @@ npm run brief -- "an empty notifications page" --kind page --part clapper --join
 
 ## 3A. Program route
 
-1. Write a declarative scene program in `styles/<set>/scenes/<name>.mjs` (no imports; reuse the scene compiler's `compile()` helper and optional `engine: "gesture"`).
+1. Write a declarative scene program in `styles/<set>/scenes/<name>.mjs` (no imports; export `kind` as `"page"`, `"sheet"`, or `"spot"`, plus a default function returning a scene compiler program, using optional `engine: "gesture"`).
 2. Keep one rise and one fall per stroke (avoid lumpy multi-swell width arrays) and at most one or two long dry-brush slits inside the thickest stroke (none in spots).
 3. Canonical `viewBox`: `1448×1086` for `page` (`220×165 pt`, `6.58 u/pt`) and `sheet` (`176×132 pt`, `8.23 u/pt`); `1086×1086` for `spot` (`40×40 pt`, `27.15 u/pt`).
-4. Write the still SVG to `styles/<set>/<kind>/<name>.svg` using `<g id="ink" fill="currentColor">` and `fill-rule="evenodd"`, with no opaque white patches, `<script>`, `<image>`, `<text>`, or inline `on*` handlers.
-5. For `page` and `sheet`, write a play-once `motion.json` v1 (`loop: false`, `name: "<idPrefix>-<name>"`, starting and ending on the exact still, never whole-picture scale/fade/slide only) to `styles/<set>/motion/<name>.json`.
-6. Register the entry in `styles/<set>/catalog.json` (ID `<idPrefix>/<name>`) and `styles/<set>/provenance.json`. Any links inside `styles/<set>/briefs/*.md` pointing outside `styles/` must use full GitHub URLs.
+4. Build the still SVG (`styles/<set>/<kind>/<name>.svg`), play-once `motion.json` v1 (`loop: false`, starting and ending on the exact still, never whole-picture scale/fade/slide only), and matching `catalog.json` + `provenance.json` entries with `npm run quiet:build` (or `npm run quiet:build -- --set styles/<your-set>` for another set; add `--check` in CI).
+5. Still SVGs use `<g id="ink" fill="currentColor">` and `fill-rule="evenodd"`, with no opaque white patches, `<script>`, `<image>`, `<text>`, or inline `on*` handlers.
+6. Any links inside `styles/<set>/briefs/*.md` pointing outside `styles/` must use full GitHub URLs.
 
 ---
 

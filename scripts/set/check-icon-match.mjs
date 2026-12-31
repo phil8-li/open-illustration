@@ -368,8 +368,8 @@ export async function checkIconMatch({
   if (expected.repeatedMarks !== undefined) activeChecks.add("repeatedMarks");
   if (expected.silhouette !== undefined && ico) activeChecks.add("silhouette");
   if (activeChecks.size === 0 && ico) {
-    if (ico.tailSide !== "none") activeChecks.add("tailSide");
-    if (ico.tabSide !== "none") activeChecks.add("tabSide");
+    if (ico.tailSide === "left" || ico.tailSide === "right") activeChecks.add("tailSide");
+    if (ico.tabSide === "left" || ico.tabSide === "right") activeChecks.add("tabSide");
     if (ico.repeatedMarks > 0) activeChecks.add("repeatedMarks");
   }
 
@@ -379,7 +379,14 @@ export async function checkIconMatch({
 
   if (activeChecks.has("tailSide")) {
     const targetTail = expected.tailSide ?? ico?.tailSide ?? null;
-    if (targetTail) {
+    if (targetTail === "cant-tell") {
+      eyeChecks.push({
+        trait: "tailSide",
+        expected: "cant-tell",
+        actual: pic.tailSide,
+        reason: `Could not isolate tail side on ${iconLabel}; verify by eye.`,
+      });
+    } else if (targetTail) {
       if (pic.tailSide === "cant-tell") {
         eyeChecks.push({
           trait: "tailSide",
@@ -405,7 +412,14 @@ export async function checkIconMatch({
 
   if (activeChecks.has("tabSide")) {
     const targetTab = expected.tabSide ?? ico?.tabSide ?? null;
-    if (targetTab && targetTab !== "top") {
+    if (targetTab === "cant-tell") {
+      eyeChecks.push({
+        trait: "tabSide",
+        expected: "cant-tell",
+        actual: pic.tabSide,
+        reason: `Could not isolate tab side on ${iconLabel}; verify by eye.`,
+      });
+    } else if (targetTab && targetTab !== "top") {
       if (pic.tabSide === "cant-tell") {
         eyeChecks.push({
           trait: "tabSide",
