@@ -31,7 +31,8 @@ export function createFolderAdapter(folderPath) {
       const partsDir = join(abs, "parts");
       const candidatesDir = join(abs, "candidates");
       const rootPngs = listPngs(abs);
-      const candidates = existsSync(candidatesDir) ? listPngs(candidatesDir) : rootPngs;
+      const candDirPngs = listPngs(candidatesDir);
+      const candidates = candDirPngs.length ? candDirPngs : rootPngs;
       const partFiles = listPngs(partsDir);
       const parts = {};
       for (const file of partFiles) {

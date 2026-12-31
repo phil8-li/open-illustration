@@ -58,6 +58,8 @@ jobs:
             --include '/LICENSE' \
             --include '/compare/' \
             --include '/compare/**' \
+            --include '/sets/' \
+            --include '/sets/**' \
             --include '/site/' \
             --include '/site/**' \
             --include '/animation/' \
@@ -74,6 +76,8 @@ jobs:
             --include '/styles/ink-illustration/variants/**' \
             --include '/styles/ink-illustration/animation/' \
             --include '/styles/ink-illustration/animation/**' \
+            --include '/styles/quiet-ink/' \
+            --include '/styles/quiet-ink/**' \
             --exclude '/src/**' \
             --exclude '/dist/**' \
             --exclude '/scripts/**' \

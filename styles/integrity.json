@@ -6557,15 +6557,15 @@
       "type": "application/json"
     },
     "quiet-ink/recipe.d.mts": {
-      "bytes": 10836,
+      "bytes": 11417,
       "role": "source",
-      "sha256": "0dd77ae85a9c609eaafd17cc56ce93f7fee4f8789d3874ccd679eb0d862dfc10",
+      "sha256": "79c8570ae85d4bb7f14896166af4f406d05d5310ac6d5742add0bbd1116e4089",
       "type": "application/octet-stream"
     },
     "quiet-ink/recipe.json": {
-      "bytes": 6050,
+      "bytes": 6363,
       "role": "record",
-      "sha256": "2115589a217e12e5f4e29036aeedf054c9c808368f4529882db0456a8797a8d8",
+      "sha256": "fe7851fb89f396b76af5eba5e5a4a2515959905ce753b95849cff88c91cece22",
       "type": "application/json"
     },
     "quiet-ink/remakes/quiet-all-done.svg": {

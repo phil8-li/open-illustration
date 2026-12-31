@@ -44,7 +44,7 @@ The same input bytes and options always produce byte-identical SVG output.
 `scripts/pipeline/parts.mjs` supports two modes:
 
 - **Separate part PNGs** (`--parts a.png,b.png,c.png` or a `parts/` subfolder): traces each complete part PNG, fits all parts with **one shared uniform transform** computed from their combined bounding box so registration stays exact, resolves named joint pivots (`left`, `right`, `top`, `bottom`, `center`, via `--joints`), and computes outer-contour `hide` silhouettes for destination-out occlusion.
-- **Single candidate PNG** (`--choose file.png`): splits the traced even-odd compound path into atomic ink islands (outer contour + direct interior holes). When a folder has more than one candidate PNG, `--choose` is required.
+- **Single candidate PNG** (`--choose file.png`, or omitted when `--from` contains exactly one PNG): splits the traced even-odd compound path into atomic ink islands (outer contour + direct interior holes) and writes `<work>/preview.svg` automatically when only one PNG is present. When a folder has more than one candidate PNG, `--choose` is required.
 
 **No fabricated motion:** the pipeline never invents animation tracks. For `page` and `sheet` scenes, the review step writes a static `parts-template.motion.json` (with exact fitted `ink`, `hide`, `pivot`, and empty `tracks: {}`). Without `--motion`, registration stores the still SVG with no `motion` field. To attach motion, author real cause-and-effect tracks in a `motion.json` v1 file and pass `--motion <file.json>` (validated for schema shape, `quiet-<name>`, strictly increasing integer timestamps, and exact rest return).
 
@@ -54,10 +54,11 @@ The same input bytes and options always produce byte-identical SVG output.
 
    ```sh
    npm run pipeline:image -- "an empty notifications page" --kind page --name no-notifications \
-     --from ./raw-pngs --parts body.png,clapper.png,wave.png --joints center,top,bottom
+     --from ./raw-pngs --parts body.png,clapper.png,wave.png --joints center,top,bottom \
+     [--work .local/pipeline/no-notifications]
    ```
 
-   This writes the **assembled** `preview.svg` (not just individual parts), prints its SHA-256 `previewHash`, and writes `parts-template.motion.json` if the kind supports motion.
+   Pass `--work <dir>` to override the scratch directory (default: `.local/pipeline/<name>`). This writes `brief.md`, `prompt.txt`, the **assembled** `preview.svg` (not just individual parts), prints its SHA-256 `previewHash`, and writes `parts-template.motion.json` if the kind supports motion.
 
 2. **Approve and register (one command; second run changes nothing):**
 

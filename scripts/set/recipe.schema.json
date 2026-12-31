@@ -44,6 +44,12 @@
       "propertyNames": { "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
       "additionalProperties": { "$ref": "#/$defs/kindSpec" }
     },
+    "motionProfiles": {
+      "type": "object",
+      "description": "Named motion-duration exceptions scoped to explicit picture IDs, avoiding widening a whole kind.",
+      "propertyNames": { "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+      "additionalProperties": { "$ref": "#/$defs/motionProfile" }
+    },
     "icons": { "$ref": "#/$defs/icons" }
   },
   "$defs": {
@@ -193,6 +199,28 @@
           "description": "Allowed motion duration [min, max] in seconds ([0, 0] for still-only kinds)."
         },
         "job": { "type": "string" }
+      }
+    },
+    "motionProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seconds", "allowedIds"],
+      "properties": {
+        "seconds": {
+          "$ref": "#/$defs/nonNegativeRange",
+          "description": "Allowed motion duration [min, max] in seconds for pictures listed in allowedIds."
+        },
+        "allowedIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+/[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "description": "Explicit picture IDs permitted to use this motion-duration exception."
+        },
+        "note": { "type": "string" }
       }
     },
     "iconPair": {

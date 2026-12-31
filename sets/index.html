@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fdfbf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#292620" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <title>Sets Browser · Open Illustration</title>
+  <meta name="description" content="Browse Open Illustration sets by kind (page, sheet, spot, compact, micro-spot, canvas) in light and dark mode inside neutral product layouts with alignment guides.">
+  <link rel="canonical" href="https://phil8-li.github.io/open-illustration/sets/">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../site/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Open Illustration">
+  <meta property="og:title" content="Sets Browser · Open Illustration">
+  <meta property="og:description" content="Browse Open Illustration sets by kind in light and dark mode inside neutral product layouts with alignment guides.">
+  <meta property="og:url" content="https://phil8-li.github.io/open-illustration/sets/">
+  <meta property="og:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Open Illustration hero on warm archival paper with monochrome fude-ink scenes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sets Browser · Open Illustration">
+  <meta name="twitter:description" content="Browse Open Illustration sets by kind in light and dark mode inside neutral product layouts with alignment guides.">
+  <meta name="twitter:image" content="https://phil8-li.github.io/open-illustration/site/assets/og.jpg">
+  <meta name="twitter:image:alt" content="Open Illustration hero on warm archival paper with monochrome fude-ink scenes.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-illustration/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-illustration/#website","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"}},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-illustration/sets/#webpage","url":"https://phil8-li.github.io/open-illustration/sets/","name":"Sets Browser · Open Illustration","description":"Browse Open Illustration sets by kind in light and dark mode inside neutral product layouts with alignment guides.","isPartOf":{"@id":"https://phil8-li.github.io/open-illustration/#website"},"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"inLanguage":"en","dateModified":"2026-12-31"},{"@type":"BreadcrumbList","@id":"https://phil8-li.github.io/open-illustration/sets/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Open Illustration","item":"https://phil8-li.github.io/open-illustration/"},{"@type":"ListItem","position":2,"name":"Sets Browser","item":"https://phil8-li.github.io/open-illustration/sets/"}]}]}</script>
+  <style>
+    :root {
+      --chrome-bg: #f3f0e8;
+      --chrome-card: #ffffff;
+      --chrome-border: #d8d3c6;
+      --chrome-ink: #292620;
+      --chrome-muted: #5c574d;
+      --light-bg: #fdfbf6;
+      --light-ink: #292620;
+      --dark-bg: #292620;
+      --dark-ink: #fdfbf6;
+      --guide-ground: rgba(205, 62, 42, 0.24);
+      --guide-ground-line: rgba(205, 62, 42, 0.55);
+      --guide-top: rgba(34, 118, 210, 0.22);
+      --guide-top-line: rgba(34, 118, 210, 0.55);
+      --guide-centre: rgba(34, 148, 92, 0.14);
+      --guide-centre-line: rgba(34, 148, 92, 0.45);
+      --guide-frame: rgba(128, 128, 128, 0.35);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px clamp(16px, 3vw, 32px) 64px;
+      background: var(--chrome-bg);
+      color: var(--chrome-ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    header {
+      max-width: 1360px;
+      margin: 0 auto 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--chrome-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px 28px;
+    }
+    .crumb { font-size: 12px; color: var(--chrome-muted); margin-bottom: 6px; }
+    .crumb a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--chrome-border); }
+    .crumb a:hover { color: var(--chrome-ink); border-bottom-color: var(--chrome-ink); }
+    h1 { margin: 0; font-size: clamp(22px, 3vw, 28px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+    .lede { margin: 6px 0 0; color: var(--chrome-muted); max-width: 60ch; }
+    .controls {
+      max-width: 1360px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--chrome-card);
+      border: 1px solid var(--chrome-border);
+      border-radius: 10px;
+    }
+    .control-group { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--chrome-muted); }
+    select, .check-pill {
+      font: inherit;
+      font-size: 13px;
+      color: var(--chrome-ink);
+      background: var(--light-bg);
+      border: 1px solid var(--chrome-border);
+      border-radius: 6px;
+      padding: 5px 10px;
+    }
+    .check-pill { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    main { max-width: 1360px; margin: 0 auto; }
+    .status-bar { font-family: var(--font-mono); font-size: 12px; color: var(--chrome-muted); margin-bottom: 18px; }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--chrome-card);
+      border: 1px solid var(--chrome-border);
+      border-radius: 8px;
+      margin-bottom: 24px;
+    }
+    .recipe-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+    .recipe-table th, .recipe-table td { padding: 8px 10px; border-bottom: 1px solid var(--chrome-border); text-align: left; white-space: nowrap; }
+    .recipe-table th { background: var(--light-bg); font-weight: 600; }
+    .recipe-table tbody tr:last-child td { border-bottom: none; }
+    .kind-heading { margin: 28px 0 12px; font-size: 16px; font-weight: 600; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .kind-heading .meta { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--chrome-muted); }
+    .grid { display: grid; gap: 16px; min-width: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); }
+    .grid--single { grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); }
+    .grid--sheet { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+    .grid--sheet.grid--single { grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr)); }
+    .grid--micro-spot { grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); }
+    .grid--micro-spot.grid--single { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+    .grid--canvas { grid-template-columns: minmax(0, 1fr); }
+    .grid--canvas.grid--single { grid-template-columns: repeat(auto-fill, minmax(min(100%, 576px), 1fr)); }
+    .entry-card {
+      background: var(--chrome-card);
+      border: 1px solid var(--chrome-border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; }
+    .entry-name { font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+    .entry-id { font-family: var(--font-mono); font-size: 11px; color: var(--chrome-muted); flex-shrink: 0; }
+    .pair { display: flex; flex-wrap: wrap; width: 100%; min-width: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--chrome-border); }
+    .pair--spot { max-width: 920px; }
+    .surface { flex: 1 1 252px; min-width: 0; padding: 20px 16px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .surface--sheet { flex-basis: 212px; padding: 18px 16px 16px; }
+    .surface--compact { flex-basis: 252px; }
+    .surface--micro-spot { flex-basis: 168px; padding: 18px 12px 16px; }
+    .surface--canvas { flex-basis: 552px; padding: 20px 16px 18px; }
+    .surface--light { background: var(--light-bg); color: var(--light-ink); }
+    .surface--dark { background: var(--dark-bg); color: var(--dark-ink); }
+    .frame { position: relative; flex-shrink: 0; max-width: 100%; height: auto; margin-bottom: 14px; }
+    .scale-note { display: none; margin: -8px 0 10px; font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
+    @media (max-width: 616px) {
+      .surface--canvas .scale-note { display: block; }
+    }
+    .frame svg, .frame img { display: block; width: 100%; height: 100%; }
+    .art-mask {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: currentColor;
+      -webkit-mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-size: contain;
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-size: contain;
+    }
+    .guides { position: absolute; inset: 0; pointer-events: none; border: 1px dashed var(--guide-frame); }
+    body.hide-guides .guides { display: none; }
+    .g-band { position: absolute; left: 0; right: 0; }
+    .g-top { background: var(--guide-top); border-top: 1px solid var(--guide-top-line); border-bottom: 1px solid var(--guide-top-line); }
+    .g-ground { background: var(--guide-ground); border-top: 1px solid var(--guide-ground-line); border-bottom: 1px solid var(--guide-ground-line); }
+    .g-centre { position: absolute; top: 0; bottom: 0; background: var(--guide-centre); }
+    .g-centre-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--guide-centre-line); }
+    .ui-title { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+    .ui-body { margin: 0 0 14px; font-size: 14px; opacity: 0.78; max-width: 28ch; }
+    .ui-btn { display: inline-block; padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .surface--light .ui-btn { background: var(--light-ink); color: var(--light-bg); }
+    .surface--dark .ui-btn { background: var(--dark-ink); color: var(--dark-bg); }
+    .spot-list { flex: 1 1 320px; min-width: 0; padding: 12px 18px; align-items: stretch; text-align: left; }
+    .spot-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(128, 128, 128, 0.22); }
+    .spot-row:last-child { border-bottom: none; }
+    .spot-art { width: 40px; height: 40px; flex-shrink: 0; position: relative; }
+    .spot-title { font-size: 16px; font-weight: 600; line-height: 1.3; }
+    .spot-desc { font-size: 15px; line-height: 1.35; opacity: 0.76; }
+    .empty-box {
+      padding: 20px 22px;
+      background: var(--chrome-card);
+      border: 1px solid var(--chrome-border);
+      border-radius: 10px;
+      color: var(--chrome-muted);
+      margin-bottom: 18px;
+    }
+    .empty-box code { font-family: var(--font-mono); color: var(--chrome-ink); }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill { font-family: var(--font-mono); font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--chrome-border); color: var(--chrome-ink); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="../">Open Illustration</a> / Sets Browser</nav>
+      <h1>Sets Browser</h1>
+      <p class="lede">Inspect every set and kind in light and dark mode inside neutral product layouts. Check that headings read first and neighbouring pictures share height and ground line.</p>
+    </div>
+    <nav class="crumb" aria-label="Related pages">
+      <a href="../compare/">Compare</a> · <a href="../animation/lab.html">Animation Lab</a> · <a href="https://github.com/phil8-li/open-illustration/blob/main/docs/MAKE-YOUR-OWN-SET.md" target="_blank" rel="noopener">Make your own set</a>
+    </nav>
+  </header>
+
+  <section class="controls" aria-label="Filter set browser">
+    <label class="control-group">Set
+      <select id="set-select">
+        <option value="quiet-ink">quiet-ink</option>
+        <option value="ink-illustration">ink-illustration</option>
+      </select>
+    </label>
+    <label class="control-group">Kind
+      <select id="kind-select"></select>
+    </label>
+    <label class="control-group">Polarity
+      <select id="mode-select">
+        <option value="both">Light &amp; dark side-by-side</option>
+        <option value="light">Light only</option>
+        <option value="dark">Dark only</option>
+      </select>
+    </label>
+    <label class="check-pill"><input type="checkbox" id="guides-toggle" checked> Show guides</label>
+  </section>
+
+  <main id="app">
+    <p class="empty-box">Loading set catalog…</p>
+  </main>
+
+  <script type="module">
+    const app = document.getElementById("app");
+    const setSelect = document.getElementById("set-select");
+    const kindSelect = document.getElementById("kind-select");
+    const modeSelect = document.getElementById("mode-select");
+    const guidesToggle = document.getElementById("guides-toggle");
+
+    const PLANNED_SPOTS = ["write", "file-away", "ask", "assign", "mention", "invite", "comment", "schedule", "share", "search", "record", "undo"];
+
+    const state = {
+      sets: {},
+      set: "quiet-ink",
+      kind: "all",
+      mode: "both",
+    };
+
+    function esc(s) {
+      return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    function modes() {
+      if (state.mode === "light") return ["light"];
+      if (state.mode === "dark") return ["dark"];
+      return ["light", "dark"];
+    }
+
+    async function loadSets() {
+      const [qiRecipe, qiCatalog, inkCatalog] = await Promise.all([
+        fetch("../styles/quiet-ink/recipe.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        fetch("../styles/quiet-ink/catalog.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+        fetch("../styles/ink-illustration/catalog.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+      ]);
+
+      const qiItems = Object.entries(qiCatalog || {}).map(([name, e]) => ({
+        name,
+        id: e.id || `quiet/${name}`,
+        kind: e.kind || "page",
+        src: `../styles/quiet-ink/${e.src}`,
+        title: e.title || name.replaceAll("-", " "),
+        description: e.description || "Short neutral body copy supporting the heading.",
+      }));
+
+      const inkItems = Object.entries(inkCatalog || {}).map(([name, e]) => ({
+        name,
+        id: e.id || name,
+        kind: name.endsWith("-micro") ? "micro-spot" : name.endsWith("-canvas") ? "canvas" : "compact",
+        src: `../styles/ink-illustration/${e.src}`,
+        title: e.title || name,
+        description: e.description || "",
+      }));
+
+      state.sets["quiet-ink"] = {
+        name: "quiet-ink",
+        recipe: qiRecipe,
+        kinds: qiRecipe ? Object.keys(qiRecipe.kinds) : ["page", "sheet", "spot"],
+        items: qiItems,
+      };
+      state.sets["ink-illustration"] = {
+        name: "ink-illustration",
+        recipe: null,
+        kinds: ["compact", "micro-spot", "canvas"],
+        items: inkItems,
+      };
+      populateKinds();
+      render();
+    }
+
+    function populateKinds() {
+      const current = state.sets[state.set];
+      const opts = ["all", ...current.kinds];
+      kindSelect.innerHTML = opts.map((k) => `<option value="${esc(k)}">${k === "all" ? "All kinds" : esc(k)}</option>`).join("");
+      if (!opts.includes(state.kind)) state.kind = "all";
+      kindSelect.value = state.kind;
+    }
+
+    function frameDims(setObj, kind) {
+      if (setObj.recipe && setObj.recipe.kinds[kind]) return setObj.recipe.kinds[kind].frame;
+      if (kind === "micro-spot") return [64, 48];
+      if (kind === "canvas") return [520, 390];
+      return [224, 168];
+    }
+
+    function pct(val, total) {
+      return `${((val / total) * 100).toFixed(4)}%`;
+    }
+
+    function guidesHtml(setObj, kind) {
+      const spec = setObj.recipe && setObj.recipe.kinds[kind];
+      if (!spec) return "";
+      const [w, h] = spec.frame;
+      const [hMin, hMax] = spec.inkHeight;
+      const [bMin, bMax] = spec.groundGap;
+      const topHigh = Math.max(0, h - bMax - hMax);
+      const topLow = Math.max(topHigh, h - bMin - hMin);
+      return `<div class="guides" aria-hidden="true">
+        <div class="g-centre" style="left:${pct(w / 2 - spec.centre, w)};width:${pct(spec.centre * 2, w)}"></div>
+        <div class="g-centre-line"></div>
+        <div class="g-band g-top" style="top:${pct(topHigh, h)};height:${pct(Math.max(1, topLow - topHigh), h)}"></div>
+        <div class="g-band g-ground" style="bottom:${pct(bMin, h)};height:${pct(Math.max(1, bMax - bMin), h)}"></div>
+      </div>`;
+    }
+
+    function maskArt(src) {
+      const safe = esc(src);
+      return `<span class="art-mask" style="-webkit-mask-image:url(&quot;${safe}&quot;);mask-image:url(&quot;${safe}&quot;)"></span>`;
+    }
+
+    function renderRecipeTable(recipe) {
+      if (!recipe) return "";
+      const rows = Object.entries(recipe.kinds)
+        .map(([k, s]) => {
+          const vb = s.viewBox ? `${s.viewBox[0]}×${s.viewBox[1]}` : "—";
+          return `<tr><td>${esc(k)}</td><td>${s.frame[0]}×${s.frame[1]} pt</td><td>${vb}</td><td>${s.inkHeight[0]}–${s.inkHeight[1]} pt</td><td>${s.groundGap[0]}–${s.groundGap[1]} pt</td><td>±${s.centre} pt</td><td>${Math.round(s.darkness[0] * 100)}–${Math.round(s.darkness[1] * 100)}%</td><td>${s.stroke[0]}–${s.stroke[1]} pt</td><td>≤ ${s.strokes}</td></tr>`;
+        })
+        .join("");
+      return `<div class="table-wrap" tabindex="0" role="region" aria-label="Set limits table"><table class="recipe-table">
+        <thead><tr><th>Kind</th><th>Frame</th><th>ViewBox</th><th>Ink height</th><th>Ground gap</th><th>Centre</th><th>Darkness</th><th>Stroke (p15)</th><th>Strokes</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+    }
+
+    function render() {
+      const setObj = state.sets[state.set];
+      if (!setObj) return;
+      const visibleKinds = state.kind === "all" ? setObj.kinds : [state.kind];
+      const filtered = setObj.items.filter((i) => visibleKinds.includes(i.kind));
+      const parts = [];
+      parts.push(`<div class="status-bar">set: ${esc(setObj.name)} · showing ${filtered.length} of ${setObj.items.length} registered picture(s) · polarity: ${esc(state.mode)}</div>`);
+      parts.push(renderRecipeTable(setObj.recipe));
+
+      if (setObj.items.length === 0) {
+        parts.push(`<div class="empty-box">No pictures are registered yet in <code>styles/${esc(setObj.name)}/catalog.json</code>. Switch to <strong>ink-illustration</strong> to browse 35 released scenes, or add pictures following <code>docs/MAKE-YOUR-OWN-SET.md</code>.
+          <div class="pill-list">${PLANNED_SPOTS.map((v) => `<span class="pill">spot/${esc(v)}</span>`).join("")}</div>
+        </div>`);
+        app.innerHTML = parts.join("");
+        return;
+      }
+
+      for (const kind of visibleKinds) {
+        const group = filtered.filter((i) => i.kind === kind);
+        const [w, h] = frameDims(setObj, kind);
+        parts.push(`<h2 class="kind-heading">${esc(kind)} <span class="meta">${w}×${h} pt · ${group.length} picture(s)</span></h2>`);
+        if (group.length === 0) {
+          parts.push(`<p class="empty-box">No registered ${esc(kind)} pictures yet.</p>`);
+          continue;
+        }
+        if (kind === "spot") {
+          const lists = modes()
+            .map(
+              (m) => `<div class="spot-list surface surface--${m}">
+                ${group
+                  .map(
+                    (e) => `<div class="spot-row">
+                      <div class="spot-art">${maskArt(e.src)}${guidesHtml(setObj, kind)}</div>
+                      <div><div class="spot-title">${esc(e.title)}</div><div class="spot-desc">${esc(e.description)}</div></div>
+                    </div>`
+                  )
+                  .join("")}
+              </div>`
+            )
+            .join("");
+          parts.push(`<div class="pair pair--spot">${lists}</div>`);
+        } else {
+          const activeModes = modes();
+          const gridClass = `grid grid--${esc(kind)}${activeModes.length === 1 ? " grid--single" : ""}`;
+          const scaleNote = kind === "canvas" ? `<span class="scale-note">Scaled to fit narrow screen · real size ${w}×${h} pt</span>` : "";
+          const cards = group
+            .map((e) => {
+              const sides = activeModes
+                .map(
+                  (m) => `<div class="surface surface--${m} surface--${esc(kind)}">
+                    <div class="frame" style="width:${w}px;aspect-ratio:${w}/${h}">${maskArt(e.src)}${guidesHtml(setObj, kind)}</div>
+                    ${scaleNote}
+                    <h3 class="ui-title">${esc(e.title)}</h3>
+                    <p class="ui-body">${esc(e.description)}</p>
+                    <span class="ui-btn">Continue</span>
+                  </div>`
+                )
+                .join("");
+              return `<article class="entry-card">
+                <div class="entry-head"><span class="entry-name">${esc(e.name)}</span><span class="entry-id">${esc(e.id)}</span></div>
+                <div class="pair">${sides}</div>
+              </article>`;
+            })
+            .join("");
+          parts.push(`<div class="${gridClass}">${cards}</div>`);
+        }
+      }
+      app.innerHTML = parts.join("");
+    }
+
+    setSelect.addEventListener("change", () => {
+      state.set = setSelect.value;
+      populateKinds();
+      render();
+    });
+    kindSelect.addEventListener("change", () => {
+      state.kind = kindSelect.value;
+      render();
+    });
+    modeSelect.addEventListener("change", () => {
+      state.mode = modeSelect.value;
+      render();
+    });
+    guidesToggle.addEventListener("change", () => {
+      document.body.classList.toggle("hide-guides", !guidesToggle.checked);
+    });
+
+    loadSets();
+  </script>
+</body>
+</html>

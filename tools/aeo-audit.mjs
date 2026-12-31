@@ -607,6 +607,7 @@ function auditGeneratedTextArtifacts() {
     `${SITE_ORIGIN}llms.txt`,
     `${SITE_ORIGIN}llms-full.txt`,
     `${SITE_ORIGIN}animation/lab.html`,
+    `${SITE_ORIGIN}sets/`,
   ];
   const missingLocs = expectedLocs.filter((u) => !locs.includes(u));
   const badDates = lastmods.filter((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d));
@@ -715,6 +716,7 @@ function auditForbiddenStrings() {
     "sitemap.xml",
     "compare/index.html",
     "compare/index.md",
+    "sets/index.html",
     "README.md",
     "DESIGN.md",
     "package.json",
@@ -880,6 +882,7 @@ async function main() {
     checkInlineCss: true,
   });
   subpage("animation/lab.html", `${SITE_ORIGIN}animation/lab.html`);
+  subpage("sets/index.html", `${SITE_ORIGIN}sets/`);
   auditGeneratedTextArtifacts();
   auditForbiddenStrings();
   if (BASE_URL) await auditHttp(BASE_URL);
