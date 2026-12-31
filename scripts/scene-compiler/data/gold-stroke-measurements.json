@@ -1,0 +1,127 @@
+{
+  "units": "1448 × 1086 source units; paired edge widths with narrow slits closed",
+  "method": "Scan every 4 units. widthChange: upper quartile of fractional change over 40 units. Segments exclude junctions; imbalance = |L−R|/(L+R). Fit: median per family, not a distribution.",
+  "masters": {
+    "A01": {
+      "name": "artifacts",
+      "sha256": "aff152cd6d3b2cec47bdc2cae66b7a3a2c5e2667b1f8f91ddaf63628a1143815",
+      "family": "compact",
+      "p10": 9.3216,
+      "p50": 12.8751,
+      "p90": 23.9688,
+      "p98": 30.2011,
+      "widthChange": 0.148,
+      "segments": 34,
+      "medianLength": 126.085,
+      "medianImbalance": 0.0073,
+      "slits": 47,
+      "medianSlitRatio": 0.09
+    },
+    "A04": {
+      "name": "welcome",
+      "sha256": "d9377253770506b5e9c0077327a53b28294e106e438214c4ad01265b020f463c",
+      "family": "compact",
+      "p10": 8.4871,
+      "p50": 12.4121,
+      "p90": 32.7102,
+      "p98": 73.6957,
+      "widthChange": 0.1657,
+      "segments": 39,
+      "medianLength": 80.63,
+      "medianImbalance": 0.0011,
+      "slits": 72,
+      "medianSlitRatio": 0.06
+    },
+    "A09": {
+      "name": "sign-in",
+      "sha256": "a81e44d5cb18540698488c07ad164c2b32487bcf39f0befc158d58bf95b057eb",
+      "family": "compact",
+      "p10": 6.0887,
+      "p50": 17.2958,
+      "p90": 24.6756,
+      "p98": 46.5796,
+      "widthChange": 0.1294,
+      "segments": 55,
+      "medianLength": 95.93,
+      "medianImbalance": 0.0049,
+      "slits": 40,
+      "medianSlitRatio": 0.07
+    },
+    "A10": {
+      "name": "notifications",
+      "sha256": "456d3210f4cfb1b5c3a9f3bd4586891269da3d0251912487a1a62cc8b655e91d",
+      "family": "compact",
+      "p10": 9.8867,
+      "p50": 15.1431,
+      "p90": 23.8333,
+      "p98": 45.2485,
+      "widthChange": 0.1345,
+      "segments": 42,
+      "medianLength": 92.04,
+      "medianImbalance": 0.0023,
+      "slits": 23,
+      "medianSlitRatio": 0.06
+    },
+    "A11": {
+      "name": "chats",
+      "sha256": "82a75a377cc7e02e0ff903799fbff97f2cefe4195506375947eef5416d4313af",
+      "family": "compact",
+      "p10": 11.1168,
+      "p50": 18.7461,
+      "p90": 23.834,
+      "p98": 49.1885,
+      "widthChange": 0.1161,
+      "segments": 34,
+      "medianLength": 75.245,
+      "medianImbalance": 0.0141,
+      "slits": 82,
+      "medianSlitRatio": 0.06
+    },
+    "A19": {
+      "name": "first-project-micro",
+      "sha256": "9c95501a787fd2cc959b9e356ecbcf591f2a1a3a546d716e139bbb6da1d99662",
+      "family": "micro-spot",
+      "p10": 14.4812,
+      "p50": 18.3752,
+      "p90": 24.8271,
+      "p98": 30.9801,
+      "widthChange": 0.0817,
+      "segments": 34,
+      "medianLength": 107.97,
+      "medianImbalance": 0.0013,
+      "slits": 76,
+      "medianSlitRatio": 0.06
+    },
+    "A20": {
+      "name": "add-note-micro",
+      "sha256": "f200206d33fb42f85850dc0880b4cb1223f82d5e6f407ece43577226d407c03f",
+      "family": "micro-spot",
+      "p10": 16.9655,
+      "p50": 25.3063,
+      "p90": 31.4836,
+      "p98": 38.6711,
+      "widthChange": 0.0533,
+      "segments": 21,
+      "medianLength": 100.78,
+      "medianImbalance": 0.001,
+      "slits": 38,
+      "medianSlitRatio": 0.05
+    }
+  },
+  "fit": {
+    "compact": {
+      "load": 15.1431,
+      "light": 0.6529,
+      "swell": 1.5739,
+      "drag": 0.1345,
+      "slit": 0.06
+    },
+    "micro-spot": {
+      "load": 21.8407,
+      "light": 0.7292,
+      "swell": 1.2976,
+      "drag": 0.0675,
+      "slit": 0.055
+    }
+  }
+}

@@ -215,6 +215,33 @@ node scripts/verify-browser-cdp.mjs --only stateTransitions # Chromium: loading,
 
 The browser check needs Chrome or Chromium; set `CHROME_PATH` if it is not in a usual place. [Compatibility](COMPATIBILITY.md) says where the stage was tested.
 
+## Interruptible one-shot films
+
+For a layered one-shot, use the separate `animation/engine/interruptible.mjs` entry. It does not change the built-in hover player. Give it the `motion.json` object and its inline still SVG. The still should have one direct child group with `id="ink"`, or pass that group as the second argument to `mount`.
+
+```js
+import { createInterruptibleStory } from '@phil8-li/open-illustration/animation/engine/interruptible.mjs';
+
+const story = createInterruptibleStory(motion);
+const run = story.mount(svg);
+// On dismissal, request a graceful exit without blocking navigation:
+run.exit();
+// If a dialog obscures the picture, use run.setCovered(true) instead.
+// On unmount call run.detach() to release everything immediately.
+```
+
+The mount plays once on first intersection, including when `motion.loop` is true. Leaving the screen, hiding the document or switching on Reduce Motion ends playback immediately and restores the original still. The host signals overlays; a viewport observer cannot see them. With no intersection observer, mounting counts as first sight. With reduced motion active, no layers or frame callbacks are created. In a custom host, pass `{ reducedMotion: true }` to make even explicit `story.pose(ms)` calls return the rest pose.
+
+`story.pose(ms)` is independent of the mount. For an exit, evaluate `const exit = story.beginExit(ms)` once, then sample `exit.pose(elapsed)` through `exit.durationMs`. The clock follows a cubic to the closer resting endpoint with unit initial rate and zero final rate. That keeps the same contacts and, on smooth tracks, the same velocity at handoff. It cannot mend a velocity kink authored in the film. The maximum exit length is `exitMs` (480 by default). `approachScale(startDistance, endDistance, progress)` returns relative size along a log-distance approach.
+
+### Authoring and checking
+
+Use one actor, up to two responses and a pause: notice, prepare against the action, act, show the result and settle. Put the weight on the last mover. Work backwards from a planted foot or grip. Deform a sheet along its length instead of turning a rigid plate. The [two remake programs](../styles/quiet-ink/scenes/) rebuild via `node scripts/scene-compiler/proofs/quiet-remakes.mjs`; run `npm run motion:strip -- quiet-search` to write 24 frames and a millisecond timing table to `.local/strips/`. Use `--out` to choose another directory.
+
+`checkQuietMotion(motion, { deliveryWidth, contacts, faces, links })` in [quiet-motion-check.mjs](../scripts/scene-compiler/quality/quiet-motion-check.mjs) samples at 60 Hz plus keys and contact boundaries. Supply the displayed width in points. A plant or grip may move at most one point relative to its target. For a face, name its local rectangle and the parts to keep out: `{ part: 'head', box: [left, top, right, bottom], avoid: ['tool'] }`. Contacts use `{kind: 'plant', a: {part: 'foot', at: [x, y]}}` or a second `b` anchor for a grip. Both use world transforms of the authored points; for bending contacts supply `at(ms)` returning the actual bent point.
+
+Independent movers stagger starts and stops by 30–90 ms. For a late impact, specify the cause's contact and release times: `links: [{cause: 'tool', answer: 'sheet', at: 950, until: 2100}]`. This checks the timing of a declared link; judge the physical cause by eye. An entrance alone, static children carried as one, sudden steps and a non-resting seam fail. Watch the strip as well: the step check samples box corners and track changes, not every outline point.
+
 ## Portable formats (`motion.json`, offline SVG, Lottie, Swift)
 
 Compiled scenes share one layered format, validated against `animation/motion.schema.json` (JSON Schema Draft 2020-12, `additionalProperties: false`, at most `20,000 B` gzipped per scene). Every renderer applies the same paint rule back to front: erase below with `hide` (scaled by the part's own `opacity`), then paint `ink` (clipped by `drawOn` when `< 1`). Parent links carry position and rotation, never opacity. Keyframes are `[ms, value]` or `[ms, value, x1, y1, x2, y2]` where all four Bézier handles lie in `0..1` and describe the segment arriving at that keyframe. At `0` and `durationMs`, browser and offline targets show the unmodified master path so rest is exact.

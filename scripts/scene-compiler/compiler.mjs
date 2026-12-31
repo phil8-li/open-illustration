@@ -1,5 +1,6 @@
 /** Scene program → layers in master coordinates. The program is data; every gesture is in `parts/`, the ink is the brush's. */
 import { createBrush, hashSeed } from "./brush.mjs";
+import { breathingMask } from "./brush-gesture.mjs";
 import { SceneError, choose } from "./errors.mjs";
 import { assertValidMotion } from "./exporters/motion-schema.mjs";
 import { checkFormat, contactOf, reference } from "./format.mjs";
@@ -141,7 +142,10 @@ function weave(layer, layers, scene) {
   layer.silhouette = toPath(intersection(flatten(own.silhouette, 0.1), hidePatch));
 }
 
-export function compile(program, { engine, excludeScene } = {}) {
+export function compile(program, { engine, excludeScene, breathingGap = {} } = {}) {
+  if (!breathingGap || typeof breathingGap !== 'object' || Array.isArray(breathingGap)) {
+    throw new TypeError('Expected breathingGap: { layerId: distance }');
+  }
   checkFormat(program);
   const { name: scene, family, seed } = program;
   const { layers, anchors } = layout(program);
@@ -169,6 +173,17 @@ export function compile(program, { engine, excludeScene } = {}) {
   for (const layer of layers) if (!layer.weave) trim(layer);
   for (const layer of layers) if (layer.weave) weave(layer, layers, scene);
   layers.sort((a, b) => a.depth - b.depth);
+  // An author selects the near layers. A weave patch is not a physical
+  // object; expanding it would cut across its own chain. Respect opt-outs.
+  for (const [id, gap] of Object.entries(breathingGap)) {
+    if (!Number.isFinite(gap) || gap <= 0) throw new RangeError(`Expected a positive gap on ${id}`);
+    const layer = layers.find(item => item.id === id);
+    if (!layer) throw new TypeError(`Unknown breathing-gap layer: ${id}`);
+    const spec = program.parts[id.split(':')[0]];
+    if (layer === layers[0] || layer.weave || layer.accent || spec.silhouette === false) continue;
+    if (spec.bend) throw new TypeError('Supply a matching bend mask instead of a fixed breathing gap');
+    layer.silhouette = breathingMask(layer, gap);
+  }
 
   const contacts = (program.contacts ?? []).map((line, i) => {
     const { kind, a, b } = contactOf(line);

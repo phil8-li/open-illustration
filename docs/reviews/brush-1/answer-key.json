@@ -1,0 +1,77 @@
+{
+  "seed": 700908650,
+  "answers": [
+    {
+      "id": 1,
+      "name": "artifacts",
+      "source": "GOLD",
+      "family": "compact"
+    },
+    {
+      "id": 2,
+      "name": "chats",
+      "source": "GOLD",
+      "family": "compact"
+    },
+    {
+      "id": 3,
+      "name": "first-project-micro",
+      "source": "GOLD",
+      "family": "micro-spot"
+    },
+    {
+      "id": 4,
+      "name": "search",
+      "source": "gesture",
+      "family": "compact"
+    },
+    {
+      "id": 5,
+      "name": "missing-page",
+      "source": "gesture",
+      "family": "compact"
+    },
+    {
+      "id": 6,
+      "name": "notifications",
+      "source": "GOLD",
+      "family": "compact"
+    },
+    {
+      "id": 7,
+      "name": "sign-in",
+      "source": "GOLD",
+      "family": "compact"
+    },
+    {
+      "id": 8,
+      "name": "add-note-micro",
+      "source": "gesture",
+      "family": "micro-spot"
+    },
+    {
+      "id": 9,
+      "name": "invite-micro",
+      "source": "gesture",
+      "family": "micro-spot"
+    },
+    {
+      "id": 10,
+      "name": "add-note-micro",
+      "source": "GOLD",
+      "family": "micro-spot"
+    },
+    {
+      "id": 11,
+      "name": "chats",
+      "source": "gesture",
+      "family": "compact"
+    },
+    {
+      "id": 12,
+      "name": "notifications",
+      "source": "gesture",
+      "family": "compact"
+    }
+  ]
+}
