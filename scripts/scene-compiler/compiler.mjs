@@ -1,5 +1,6 @@
 /** Scene program → layers in master coordinates. The program is data; every gesture is in `parts/`, the ink is the brush's. */
 import { createBrush, hashSeed } from "./brush.mjs";
+import { breathingMask } from "./brush-gesture.mjs";
 import { SceneError, choose } from "./errors.mjs";
 import { assertValidMotion } from "./exporters/motion-schema.mjs";
 import { checkFormat, contactOf, reference } from "./format.mjs";
@@ -141,7 +142,8 @@ function weave(layer, layers, scene) {
   layer.silhouette = toPath(intersection(flatten(own.silhouette, 0.1), hidePatch));
 }
 
-export function compile(program, { engine, excludeScene } = {}) {
+export function compile(program, { engine, excludeScene, breathingGap = 0 } = {}) {
+  if (!Number.isFinite(breathingGap) || breathingGap < 0) throw new RangeError('Expected a nonnegative breathing gap');
   checkFormat(program);
   const { name: scene, family, seed } = program;
   const { layers, anchors } = layout(program);
@@ -169,6 +171,10 @@ export function compile(program, { engine, excludeScene } = {}) {
   for (const layer of layers) if (!layer.weave) trim(layer);
   for (const layer of layers) if (layer.weave) weave(layer, layers, scene);
   layers.sort((a, b) => a.depth - b.depth);
+  if (breathingGap) for (const layer of layers.slice(1)) {
+    if (program.parts[layer.id]?.bend) throw new TypeError('Supply a matching bend mask instead of a fixed breathing gap');
+    layer.silhouette = breathingMask(layer, breathingGap);
+  }
 
   const contacts = (program.contacts ?? []).map((line, i) => {
     const { kind, a, b } = contactOf(line);

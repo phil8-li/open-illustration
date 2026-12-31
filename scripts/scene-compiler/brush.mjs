@@ -1,6 +1,7 @@
 import { add, area, bounds, cross, crossings, difference, dot, flatten, inside, lerp, norm, normal, repair, sub, toPath, union, unit } from './geometry.mjs'
 import { interpolate, synthetic } from './brush-synthetic.mjs'
 import { harvested } from './brush-harvested.mjs'
+import { calibration, gesture } from './brush-gesture.mjs'
 
 export function hashSeed(sceneSeed, strokeName) {
   let h = 2166136261
@@ -248,23 +249,26 @@ function cutTeeth(spine, places, pigment, size, rings, random) {
 }
 
 export function createBrush({engine='synthetic',family='compact',seed=0,excludeScene}={}) {
-  const make = {synthetic,harvested}[engine]
+  const make = {synthetic,harvested,gesture}[engine]
   if (!make) throw new TypeError(`Unknown brush: ${engine}`)
   return {stroke(stroke,options={}) {
     const fam = options.family ?? family
     const size=sizes[fam]
     if (!size) throw new TypeError('Unknown brush size family')
     if (!stroke.name) throw new TypeError('Stroke name required')
-    const random=prng(options.seed ?? hashSeed(seed,stroke.name))
-    const widths=[stroke.width ?? size.load].flat()
+    const gestural = make === gesture
+    // Only the cap and dry-slit tools use a stream, keyed to geometry.
+    const random=prng(gestural ? hashSeed(0,stroke.d) : options.seed ?? hashSeed(seed,stroke.name))
+    const widths=[stroke.width ?? (gestural && fam !== 'canvas' ? calibration(fam).load : size.load)].flat()
     if (!widths.length || !widths.every(v => Number.isFinite(v) && v>0)) throw new TypeError(`Invalid width for ${stroke.name}`)
     const width=widths.reduce((a,b)=>a+b,0)/widths.length
-    const path=spine(stroke,random)
+    const path=spine(gestural ? {bow:0,...stroke} : stroke,random)
     const places=stroke.tooth===true ? [null] : stroke.tooth || []
-    const pigment=make(random,{width,length:path.length,family:fam,excludeScene,dry:places.length>0})
-    load(path,stroke,size,pigment,width,places,random)
+    const pigment=gestural ? gesture(path,stroke,fam,width) : make(random,{width,length:path.length,family:fam,excludeScene,dry:places.length>0})
+    if (!gestural) load(path,stroke,size,pigment,width,places,random)
     const outlineRings=outline(path,stroke.fray,size,random)
-    const {ink,texture}=cutTeeth(path,places,pigment,size,outlineRings,random)
+    const tooth = gestural ? {...size, slit:pigment.slit*1.8} : size
+    const {ink,texture}=cutTeeth(path,places,pigment,tooth,outlineRings,random)
     return {ink,texture,rings:ink,source:pigment.source,profile:pigment.profile,get d(){return toPath(ink)}}
   }}
 }
