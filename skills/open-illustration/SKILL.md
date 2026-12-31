@@ -3,7 +3,7 @@ name: open-illustration
 description: Create, review, animate, and evolve domain-agnostic monochrome currentColor editorial illustrations for Open Illustration across Part A (GOLD-anchored fude-ink drawing, face canon, anti-repetition, rejection gate, tracing) and Part B (Pixar/Disney 12-principles mini-movies of several seconds that loop without a seam on hover and click, seam-safe rigging, film-strip verification). Use when commissioning, revising, critiquing, or animating editorial ink illustrations across any product domain (casual, knowledge work, technical, legal/formal). Do not use for 16-24 px geometric UI navigation icons, raster photography, decorative ambient background motion, or routine inline status/error chrome.
 license: MIT
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Open Illustration Design System

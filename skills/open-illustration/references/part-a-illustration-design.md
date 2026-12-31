@@ -109,8 +109,6 @@ Authoring resolution is always `1448 × 1086`. Three composition families map to
 
 **Simplify the subject, never the quality of the hand.** The rules for each family are in [Optical families](../../../styles/ink-illustration/references/gold-ink-grammar.md#7-optical-families).
 
----
-
 ### Align a set by its ink, not by its frame
 Pictures that appear on sibling pages are compared with each other. Equal frames are not enough.
 
@@ -118,6 +116,8 @@ Pictures that appear on sibling pages are compared with each other. Equal frames
 - Center each picture between the middle of its outline and its center of mass, so that a heavy side does not pull it off the axis.
 - When one picture still looks small, a thin part is using up its height (a pole, a handle, a tail). Shorten that part and let the main object grow.
 - Check all pages side by side with guide lines at the top of the ink, at the baseline and at the title.
+
+---
 
 ## 7. Cross-Domain Scalability & Anti-Repetition Matrix
 

@@ -23,7 +23,7 @@
     "JavaScript",
     "SVG"
   ],
-  "skillVersion": "2.1.0",
+  "skillVersion": "2.2.0",
   "pinnedCommit": "6d601026ffc275440cdce964081dff77e70a93e8",
   "pinnedCommitShort": "6d60102",
   "pinnedCommitDate": "2026-12-27",
@@ -223,7 +223,7 @@
   "skills": [
     {
       "name": "open-illustration",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "files": 5,
       "path": "skills/open-illustration/SKILL.md",
       "scope": "Unified Part A (gold ink grammar, face canon, anti-repetition, tracing) and Part B (12-principles looping films, zero-WAAPI cinema kernel, physics, rigging, blind-eval rubric)"
