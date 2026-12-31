@@ -3,7 +3,7 @@ name: open-illustration
 description: Create, review, animate, and evolve domain-agnostic monochrome currentColor editorial illustrations for Open Illustration across Part A (GOLD-anchored fude-ink drawing, face canon, anti-repetition, rejection gate, tracing) and Part B (Pixar/Disney 12-principles mini-movies of several seconds that loop without a seam on hover and click, seam-safe rigging, film-strip verification). Use when commissioning, revising, critiquing, or animating editorial ink illustrations across any product domain (casual, knowledge work, technical, legal/formal). Do not use for 16-24 px geometric UI navigation icons, raster photography, decorative ambient background motion, or routine inline status/error chrome.
 license: MIT
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Open Illustration Design System
@@ -133,6 +133,7 @@ Every scene is a **Pixar/Disney 12-principles mini-movie in three acts that loop
 - **All 12 principles** are answered in every scene, at the amplitude of its register ([table](references/part-b-illustration-animation.md#4-the-12-principles-in-constant-weight-ink)).
 - **Constant brush weight:** never scale ink. Squash and stretch happen in joints (`bend()`); `scaleX` `0.84–1.03` or `hingeAffine` only on a real hinge.
 - **Honest FX & contact shadows:** match `inkStroke` widths to fude brush weight (never hairline `chime`/`gust`); use `mountContactShadow` only for real height/load shifts with `show === 0` by `88%`; use `ctx.sweepReveal` rather than double-ink overlays; never delete or pop immutable static ticks — stage trajectories cleanly clear of them.
+- **Organic action:** solve the body from the contact, line up before going in, let the load resist before it gives way, and turn flat props in space ([rules](references/part-b-illustration-animation.md#weight-contact-and-depth-how-an-action-becomes-organic)).
 - **Contacts, rigs, and truth:** locked feet, grips and nibs; whole islands first; integer pivots; `basePivot: [0, 0]` for a still base; luminance masks, never white patches; `validateRig` passes; the film ends on a still-true picture.
 
 ### Verify
