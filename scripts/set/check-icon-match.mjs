@@ -159,51 +159,129 @@ export async function measureSvgTraits(svgText) {
   const inkAspect = bw / bh;
   const aspectClass = inkAspect > 1.25 ? "wide" : inkAspect < 0.8 ? "tall" : "square";
 
-  // 1. Tail side (bottom corner/protrusion asymmetry in the lowest 22% of ink bbox).
-  const botCut = y1 - Math.max(3, Math.floor(bh * 0.22));
-  const midX = (x0 + x1) / 2;
-  const leftCut = x0 + bw * 0.42;
-  const rightCut = x1 - bw * 0.42;
-  let bl = 0;
-  let br = 0;
-  for (let y = botCut; y <= y1; y += 1) {
-    const wy = (y - botCut + 1) / (y1 - botCut + 1);
-    const wy2 = wy * wy;
-    const row = y * W;
-    for (let x = x0; x <= x1; x += 1) {
-      if (!ink[row + x]) continue;
-      if (x <= leftCut) bl += wy2 * ((midX - x) / (bw / 2));
-      else if (x >= rightCut) br += wy2 * ((x - midX) / (bw / 2));
-    }
-  }
-  const tailAsym = bl + br > 0 ? (br - bl) / (bl + br) : 0;
-  const tailSide = tailAsym < -ASYM_THRESHOLD ? "left" : tailAsym > ASYM_THRESHOLD ? "right" : "none";
-
-  // 2. Tab side (top corner/protrusion asymmetry in the top 22% of ink bbox).
-  const topCut = y0 + Math.max(3, Math.floor(bh * 0.22));
-  let tl = 0;
-  let tr = 0;
-  for (let y = y0; y <= topCut; y += 1) {
-    const wy = (topCut - y + 1) / (topCut - y0 + 1);
-    const wy2 = wy * wy;
-    const row = y * W;
-    for (let x = x0; x <= x1; x += 1) {
-      if (!ink[row + x]) continue;
-      if (x <= leftCut) tl += wy2 * ((midX - x) / (bw / 2));
-      else if (x >= rightCut) tr += wy2 * ((x - midX) / (bw / 2));
-    }
-  }
-  const tabAsym = tl + tr > 0 ? (tr - tl) / (tl + tr) : 0;
-  const tabSide = tabAsym < -ASYM_THRESHOLD ? "left" : tabAsym > ASYM_THRESHOLD ? "right" : "none";
-
-  // 3. Repeated interior marks (dots and short horizontal bars inside the primary enclosing shape).
+  // Find connected components first so tail/tab asymmetry is measured strictly on the
+  // primary enclosing component (not a second object like a pencil or plane beside it).
   const comps = connectedComponents(ink, W, H);
   const bboxArea = bw * bh;
   const minSpeck = Math.max(4, Math.floor(bboxArea * 0.0005));
   const realComps = comps.filter((c) => c.area >= minSpeck);
   realComps.sort((a, b) => b.w * b.h - a.w * a.h || b.area - a.area);
+  const outer = realComps[0] ?? { label: 0, x0, x1, y0, y1, w: bw, h: bh, area: totalInk };
 
-  const outer = realComps[0];
+  // Build label lookup so we only accumulate pixels belonging to `outer` (ignoring external props).
+  const labelMap = new Int32Array(W * H);
+  if (outer.label) {
+    const q = new Int32Array(W * H);
+    let seed = -1;
+    for (let y = outer.y0; y <= outer.y1 && seed === -1; y += 1) {
+      const row = y * W;
+      for (let x = outer.x0; x <= outer.x1; x += 1) {
+        if (!ink[row + x]) continue;
+        // Verify this pixel belongs to the outer component by quick flood check of its area.
+        const visited = [];
+        let h = 0;
+        let t = 0;
+        const start = row + x;
+        q[t++] = start;
+        labelMap[start] = -1;
+        while (h < t) {
+          const cur = q[h++];
+          visited.push(cur);
+          const cx = cur % W;
+          const cy = (cur / W) | 0;
+          for (let dy = -1; dy <= 1; dy += 1) {
+            const ny = cy + dy;
+            if (ny < 0 || ny >= H) continue;
+            const nr = ny * W;
+            for (let dx = -1; dx <= 1; dx += 1) {
+              if (!dx && !dy) continue;
+              const nx = cx + dx;
+              if (nx < 0 || nx >= W) continue;
+              const ni = nr + nx;
+              if (ink[ni] && labelMap[ni] === 0) {
+                labelMap[ni] = -1;
+                q[t++] = ni;
+              }
+            }
+          }
+        }
+        if (visited.length === outer.area) {
+          for (const v of visited) labelMap[v] = outer.label;
+          seed = start;
+          break;
+        }
+      }
+    }
+  }
+  const isOuter = (idx) => (outer.label ? labelMap[idx] === outer.label : ink[idx] === 1);
+
+  const obw = outer.w;
+  const obh = outer.h;
+  const midX = (outer.x0 + outer.x1) / 2;
+  const leftCut = outer.x0 + obw * 0.42;
+  const rightCut = outer.x1 - obw * 0.42;
+
+  // Detect any substantial separate external object sitting outside `outer`'s bbox.
+  const externalComps = realComps.slice(1).filter((c) => {
+    const inside =
+      c.x0 >= outer.x0 - obw * 0.05 &&
+      c.x1 <= outer.x1 + obw * 0.05 &&
+      c.y0 >= outer.y0 - obh * 0.05 &&
+      c.y1 <= outer.y1 + obh * 0.05;
+    return !inside && c.area >= outer.area * 0.15;
+  });
+
+  // 1. Tail side (bottom corner/protrusion asymmetry on the primary component only).
+  const botCut = outer.y1 - Math.max(3, Math.floor(obh * 0.22));
+  let bl = 0;
+  let br = 0;
+  for (let y = botCut; y <= outer.y1; y += 1) {
+    const wy = (y - botCut + 1) / (outer.y1 - botCut + 1);
+    const wy2 = wy * wy;
+    const row = y * W;
+    for (let x = outer.x0; x <= outer.x1; x += 1) {
+      if (!isOuter(row + x)) continue;
+      if (x <= leftCut) bl += wy2 * ((midX - x) / (obw / 2));
+      else if (x >= rightCut) br += wy2 * ((x - midX) / (obw / 2));
+    }
+  }
+  const tailAsym = bl + br > 0 ? (br - bl) / (bl + br) : 0;
+  const hasBottomExternal = externalComps.some((c) => c.y1 >= botCut - obh * 0.1);
+  const tailSide =
+    tailAsym < -ASYM_THRESHOLD
+      ? "left"
+      : tailAsym > ASYM_THRESHOLD
+        ? "right"
+        : hasBottomExternal
+          ? "cant-tell"
+          : "none";
+
+  // 2. Tab side (top corner/protrusion asymmetry on the primary component only).
+  const topCut = outer.y0 + Math.max(3, Math.floor(obh * 0.22));
+  let tl = 0;
+  let tr = 0;
+  for (let y = outer.y0; y <= topCut; y += 1) {
+    const wy = (topCut - y + 1) / (topCut - outer.y0 + 1);
+    const wy2 = wy * wy;
+    const row = y * W;
+    for (let x = outer.x0; x <= outer.x1; x += 1) {
+      if (!isOuter(row + x)) continue;
+      if (x <= leftCut) tl += wy2 * ((midX - x) / (obw / 2));
+      else if (x >= rightCut) tr += wy2 * ((x - midX) / (obw / 2));
+    }
+  }
+  const tabAsym = tl + tr > 0 ? (tr - tl) / (tl + tr) : 0;
+  const hasTopExternal = externalComps.some((c) => c.y0 <= topCut + obh * 0.1);
+  const tabSide =
+    tabAsym < -ASYM_THRESHOLD
+      ? "left"
+      : tabAsym > ASYM_THRESHOLD
+        ? "right"
+        : hasTopExternal
+          ? "cant-tell"
+          : "none";
+
+  // 3. Repeated interior marks (dots and short horizontal bars inside the primary enclosing shape).
   let repeatedDots = 0;
   let repeatedLines = 0;
   if (outer && realComps.length >= 2) {
@@ -270,6 +348,7 @@ export async function measureSvgTraits(svgText) {
     repeatedLines,
     repeatedMarks,
     components: realComps.length,
+    externalProps: externalComps.length,
   };
 }
 
@@ -296,20 +375,30 @@ export async function checkIconMatch({
 
   const findings = [];
   const checklist = [];
+  const eyeChecks = [];
 
   if (activeChecks.has("tailSide")) {
     const targetTail = expected.tailSide ?? ico?.tailSide ?? null;
     if (targetTail) {
-      checklist.push({ trait: "tailSide", expected: targetTail, actual: pic.tailSide, source: "pixels" });
-      if (pic.tailSide !== targetTail) {
-        findings.push({
-          code: "ICON_TAIL_SIDE",
+      if (pic.tailSide === "cant-tell") {
+        eyeChecks.push({
           trait: "tailSide",
-          message: `${pictureLabel} tail is on the ${pic.tailSide} side (asym ${pic.tailAsym}), expected ${targetTail} to match ${iconLabel}.`,
-          fix: `Flip or redraw the tail on the ${targetTail} side so ${pictureLabel} agrees with ${iconLabel}.`,
           expected: targetTail,
-          actual: pic.tailSide,
+          actual: "cant-tell",
+          reason: `Could not isolate tail side (asym ${pic.tailAsym}, ${pic.externalProps} external prop(s)); verify by eye or pass isolated subject part.`,
         });
+      } else {
+        checklist.push({ trait: "tailSide", expected: targetTail, actual: pic.tailSide, source: "pixels" });
+        if (pic.tailSide !== targetTail) {
+          findings.push({
+            code: "ICON_TAIL_SIDE",
+            trait: "tailSide",
+            message: `${pictureLabel} tail is on the ${pic.tailSide} side (asym ${pic.tailAsym}), expected ${targetTail} to match ${iconLabel}.`,
+            fix: `Flip or redraw the tail on the ${targetTail} side so ${pictureLabel} agrees with ${iconLabel}.`,
+            expected: targetTail,
+            actual: pic.tailSide,
+          });
+        }
       }
     }
   }
@@ -317,16 +406,25 @@ export async function checkIconMatch({
   if (activeChecks.has("tabSide")) {
     const targetTab = expected.tabSide ?? ico?.tabSide ?? null;
     if (targetTab && targetTab !== "top") {
-      checklist.push({ trait: "tabSide", expected: targetTab, actual: pic.tabSide, source: "pixels" });
-      if (pic.tabSide !== targetTab) {
-        findings.push({
-          code: "ICON_TAB_SIDE",
+      if (pic.tabSide === "cant-tell") {
+        eyeChecks.push({
           trait: "tabSide",
-          message: `${pictureLabel} tab is on the ${pic.tabSide} side (asym ${pic.tabAsym}), expected ${targetTab} to match ${iconLabel}.`,
-          fix: `Move the tab to the ${targetTab} side so ${pictureLabel} agrees with ${iconLabel}.`,
           expected: targetTab,
-          actual: pic.tabSide,
+          actual: "cant-tell",
+          reason: `Could not isolate tab side (asym ${pic.tabAsym}, ${pic.externalProps} external prop(s)); verify by eye or pass isolated subject part.`,
         });
+      } else {
+        checklist.push({ trait: "tabSide", expected: targetTab, actual: pic.tabSide, source: "pixels" });
+        if (pic.tabSide !== targetTab) {
+          findings.push({
+            code: "ICON_TAB_SIDE",
+            trait: "tabSide",
+            message: `${pictureLabel} tab is on the ${pic.tabSide} side (asym ${pic.tabAsym}), expected ${targetTab} to match ${iconLabel}.`,
+            fix: `Move the tab to the ${targetTab} side so ${pictureLabel} agrees with ${iconLabel}.`,
+            expected: targetTab,
+            actual: pic.tabSide,
+          });
+        }
       }
     }
   }
@@ -356,40 +454,41 @@ export async function checkIconMatch({
     }
   }
 
-  if (activeChecks.has("silhouette")) {
+  // G2: semantic silhouette cannot be proved by bounding-box proportions alone.
+  // Keep it out of the automated pass count unless explicit actualSilhouette metadata disagrees.
+  if (activeChecks.has("silhouette") || expected.silhouette) {
     const targetLabel = expected.silhouette ?? (ico ? `${ico.aspectClass} (${ico.aspect})` : null);
-    checklist.push({
-      trait: "silhouette",
-      expected: targetLabel,
-      actual: `${pic.aspectClass} (${pic.aspect})`,
-      source: expected.actualSilhouette ? "metadata" : "aspect+eye",
-    });
-    if (expected.actualSilhouette && expected.silhouette && expected.actualSilhouette !== expected.silhouette) {
-      findings.push({
-        code: "ICON_SILHOUETTE",
+    if (expected.actualSilhouette && expected.silhouette) {
+      checklist.push({ trait: "silhouette", expected: expected.silhouette, actual: expected.actualSilhouette, source: "metadata" });
+      if (expected.actualSilhouette !== expected.silhouette) {
+        findings.push({
+          code: "ICON_SILHOUETTE",
+          trait: "silhouette",
+          message: `${pictureLabel} declares silhouette "${expected.actualSilhouette}", expected "${expected.silhouette}".`,
+          fix: `Align the primary silhouette of ${pictureLabel} with "${expected.silhouette}" or update its paired icon.`,
+          expected: expected.silhouette,
+          actual: expected.actualSilhouette,
+        });
+      }
+    } else if (targetLabel) {
+      eyeChecks.push({
         trait: "silhouette",
-        message: `${pictureLabel} declares silhouette "${expected.actualSilhouette}", expected "${expected.silhouette}".`,
-        fix: `Align the primary silhouette of ${pictureLabel} with "${expected.silhouette}" or update its paired icon.`,
-        expected: expected.silhouette,
-        actual: expected.actualSilhouette,
-      });
-    } else if (ico && ((ico.aspect >= 1.6 && pic.aspect <= 0.6) || (ico.aspect <= 0.6 && pic.aspect >= 1.6))) {
-      findings.push({
-        code: "ICON_SILHOUETTE_ASPECT",
-        trait: "silhouette",
-        message: `${pictureLabel} silhouette is ${pic.aspectClass} (aspect ${pic.aspect}) while ${iconLabel} is ${ico.aspectClass} (aspect ${ico.aspect}).`,
-        fix: `Check that ${pictureLabel} matches the overall silhouette orientation of ${iconLabel} (${ico.aspectClass}).`,
-        expected: ico.aspectClass,
-        actual: pic.aspectClass,
+        expected: targetLabel,
+        actual: `${pic.aspectClass} (${pic.aspect})`,
+        reason: "Shape is not compared from pixels alone; verify silhouette by eye.",
       });
     }
   }
 
+  const automatedCount = checklist.length;
   return {
     ok: findings.length === 0,
+    status: findings.length > 0 ? "miss" : automatedCount === 0 ? "check-by-eye" : "ok",
+    automatedChecks: automatedCount,
     picture: pic,
     icon: ico,
     checklist,
+    eyeChecks,
     findings,
   };
 }
@@ -424,15 +523,30 @@ export async function checkSetIcons(setInput, { iconsDir = null, recipePath = nu
       pictureLabel: key,
       iconLabel: `icon "${slug}"`,
     });
-    results.push({ id: item.id, key, icon: slug, iconFound: Boolean(iconFile), ...res });
+    results.push({
+      id: item.id,
+      key,
+      icon: slug,
+      iconFound: Boolean(iconFile),
+      ok: res.ok,
+      status: res.status,
+      automatedChecks: res.automatedChecks,
+      picture: res.picture,
+      iconTraits: res.icon,
+      checklist: res.checklist,
+      eyeChecks: res.eyeChecks,
+      findings: res.findings,
+    });
   }
 
   const failed = results.filter((r) => !r.ok).length;
+  const passed = results.filter((r) => r.ok && !r.skipped && r.status === "ok").length;
+  const eyeOnly = results.filter((r) => r.ok && !r.skipped && r.status === "check-by-eye").length;
   return {
     set: recipe.name,
     source,
     ok: failed === 0,
-    summary: { total: results.length, passed: results.length - failed, failed },
+    summary: { total: results.length, passed, eyeOnly, failed },
     results,
   };
 }
@@ -501,7 +615,8 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
       });
       if (opts.json) console.log(JSON.stringify(res, null, 2));
       else {
-        console.log(`${res.ok ? "ok  " : "MISS"} ${basename(opts.file)}  tail=${res.picture.tailSide} tab=${res.picture.tabSide} marks=${res.picture.repeatedMarks} (dots=${res.picture.repeatedDots}, lines=${res.picture.repeatedLines})`);
+        const badge = !res.ok ? "MISS" : res.status === "check-by-eye" ? "eye " : "ok  ";
+        console.log(`${badge} ${basename(opts.file)}  tail=${res.picture.tailSide} tab=${res.picture.tabSide} marks=${res.picture.repeatedMarks} (dots=${res.picture.repeatedDots}, lines=${res.picture.repeatedLines})`);
         for (const f of res.findings) {
           console.log(`  [${f.code}] ${f.message}`);
           console.log(`    Fix: ${f.fix}`);
@@ -519,14 +634,19 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
           console.log(`skip  ${r.key.padEnd(22)} (${r.reason})`);
           continue;
         }
+        const badge = !r.ok ? "MISS" : r.status === "check-by-eye" ? "eye " : "ok  ";
         const traits = r.checklist.map((c) => `${c.trait}:${c.actual}=${c.expected}`).join(" ");
-        console.log(`${r.ok ? "ok  " : "MISS"}  ${r.key.padEnd(22)} icon=${r.icon}  ${traits}`);
+        const eyes = (r.eyeChecks ?? []).map((e) => `eye:${e.trait}(${e.expected})`).join(" ");
+        const detail = [traits, eyes].filter(Boolean).join("  ");
+        console.log(`${badge}  ${r.key.padEnd(22)} icon=${r.icon}  ${detail || "check by eye"}`);
         for (const f of r.findings) {
           console.log(`      [${f.code}] ${f.message}`);
           console.log(`        Fix: ${f.fix}`);
         }
       }
-      console.log(`\nChecked ${report.summary.total} paired picture(s): ${report.summary.passed} passed, ${report.summary.failed} failed.`);
+      console.log(
+        `\nChecked ${report.summary.total} paired picture(s): ${report.summary.passed} passed, ${report.summary.eyeOnly} check-by-eye, ${report.summary.failed} failed.`
+      );
     }
     process.exit(report.ok ? 0 : 1);
   } catch (err) {
