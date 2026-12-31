@@ -2,6 +2,8 @@
 
 A micro-spot is a miniature editorial brush illustration drawn for a `64 × 48` CSS px frame (`micro-spot` token). It is never a scaled-down compact scene, a UI icon, or decorative filler for dense chrome.
 
+> **Separate family:** For `40 × 40` square **list spots** (`list-spot` token, used beside two lines of 15–16 pt text in how-to lists and first-run checklists), see [List spots](LIST-SPOTS.md) and `styles/quiet-ink/index.mjs`.
+
 ## When a micro-spot helps — and when it does not
 
 Use a micro-spot only when the user has room to pause and a physical story clarifies an empty or inviting moment. On dense, transactional, or repeated chrome, use plain text or a `16–24 px` interface glyph instead (for example from [Open Icon Library](https://phil8-li.github.io/open-icon-library/)).

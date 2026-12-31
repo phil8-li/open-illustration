@@ -6496,6 +6496,30 @@
       "type": "image/webp",
       "width": 640
     },
+    "quiet-ink/catalog.json": {
+      "bytes": 3,
+      "role": "record",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "type": "application/json"
+    },
+    "quiet-ink/index.d.mts": {
+      "bytes": 6115,
+      "role": "source",
+      "sha256": "a56424630a6ce75396cd3083c5ea4d373f397c42b269b55f5dc544fa0f83dbb2",
+      "type": "application/octet-stream"
+    },
+    "quiet-ink/index.mjs": {
+      "bytes": 16930,
+      "role": "source",
+      "sha256": "e342e719a066d01b5822443f92c6d810ba8c67851dbe7be0fb22315acc6e8969",
+      "type": "text/javascript"
+    },
+    "quiet-ink/provenance.json": {
+      "bytes": 57,
+      "role": "record",
+      "sha256": "2e073eabf0a45ac3ce7d21dd13bc019015881076def8513cd5d54fd5faf798cf",
+      "type": "application/json"
+    },
     "quiet-ink/recipe.d.mts": {
       "bytes": 10817,
       "role": "source",

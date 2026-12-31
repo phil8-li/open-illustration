@@ -20,7 +20,7 @@ Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`).
 - **Masters and topology:** 35 PNG masters (1448 x 1086, SHA-256 verified) and 35 lossless topology JSON maps (4,205 subpaths, 1,233 islands).
 - **Animation engine:** 35 interactive looping stories (228 beats, 3300 to 5600 ms, 35 seamless loops); shared-clock rAF + direct SVG transforms; plays on hover (50 ms intent) or click; returns smoothly to unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.
 - **Theming:** Transparent `currentColor` paths follow the text color of the page in light and dark themes.
-- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 14.1 MB packed (18.9 MB unpacked, 654 files).
+- **Dependencies and footprint:** 0 runtime dependencies; optional `react >= 18`; `node >= 24` for build/test; 14.1 MB packed (18.9 MB unpacked, 658 files).
 - **Exports:** `./catalog`, `./html`, `./email`, `./react`, `./animation`, `./animation/lazy`, `./animation/*`, `./styles/*`, `./package.json` (no root `"."` export).
 - **Agent skills:** 3 MIT Markdown skills (10 files): `open-illustration` (v2.2.0), `ink-illustration`, `ink-illustration-animation`.
 - **Non-goals:** Not a 16 to 24 px UI icon set; no Figma, Sketch, or Rive source files; no hosted CDN or API. Compiled scenes include Lottie JSON.
