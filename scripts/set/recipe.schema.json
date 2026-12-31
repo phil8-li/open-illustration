@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phil8-li.github.io/open-illustration/scripts/set/recipe.schema.json",
+  "title": "Open Illustration Set Recipe v1",
+  "description": "Single source of truth for one illustration set's frames, optical proportions, stroke budgets, polarity surfaces, delivery checks, and optional paired-icon metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "name", "centreWeights", "edgeMargin", "surfaces", "delivery", "kinds"],
+  "properties": {
+    "$schema": { "type": "string", "minLength": 1 },
+    "version": { "const": 1 },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Kebab-case set name matching styles/<name>/."
+    },
+    "idPrefix": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Short prefix used in set IDs (<idPrefix>/<name>) and motion names (<idPrefix>-<name>)."
+    },
+    "note": { "type": "string" },
+    "centreWeights": {
+      "type": "array",
+      "description": "Weights [box, mass] summing to 1 for horizontal optical centre.",
+      "prefixItems": [
+        { "$ref": "#/$defs/unit" },
+        { "$ref": "#/$defs/unit" }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "edgeMargin": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Default minimum clear margin in pt between ink and every frame edge."
+    },
+    "surfaces": { "$ref": "#/$defs/surfaces" },
+    "delivery": { "$ref": "#/$defs/delivery" },
+    "kinds": {
+      "type": "object",
+      "description": "Per-kind sizing and ink limits. Values are in real-size points (1 pt = 1 CSS px).",
+      "required": ["page", "sheet", "spot"],
+      "propertyNames": { "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+      "additionalProperties": { "$ref": "#/$defs/kindSpec" }
+    },
+    "icons": { "$ref": "#/$defs/icons" }
+  },
+  "$defs": {
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "positivePair": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "exclusiveMinimum": 0 },
+        { "type": "number", "exclusiveMinimum": 0 }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "nonNegativeRange": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": 0 },
+        { "type": "number", "minimum": 0 }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "unitRange": {
+      "type": "array",
+      "prefixItems": [
+        { "$ref": "#/$defs/unit" },
+        { "$ref": "#/$defs/unit" }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "hexColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "surfacePair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "ink", "background"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "ink": { "$ref": "#/$defs/hexColor" },
+        "background": { "$ref": "#/$defs/hexColor" }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minContrast", "light", "dark"],
+      "properties": {
+        "minContrast": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 21,
+          "description": "Minimum WCAG relative-luminance contrast ratio for core ink pixels."
+        },
+        "light": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/surfacePair" }
+        },
+        "dark": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/surfacePair" }
+        }
+      }
+    },
+    "scaleThresholdMap": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scales", "minDarkRetention", "maxDarkGrowth", "minPeakAlpha", "minComponentSurvival"],
+      "properties": {
+        "scales": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1, "maximum": 8 }
+        },
+        "minDarkRetention": { "$ref": "#/$defs/scaleThresholdMap" },
+        "maxDarkGrowth": { "$ref": "#/$defs/scaleThresholdMap" },
+        "minPeakAlpha": { "$ref": "#/$defs/scaleThresholdMap" },
+        "minComponentSurvival": { "$ref": "#/$defs/scaleThresholdMap" }
+      }
+    },
+    "kindSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frame", "inkHeight", "groundGap", "centre", "darkness", "stroke", "strokes", "minGap", "minComponentArea", "seconds"],
+      "properties": {
+        "frame": {
+          "$ref": "#/$defs/positivePair",
+          "description": "Delivery frame [width, height] in pt."
+        },
+        "viewBox": {
+          "$ref": "#/$defs/positivePair",
+          "description": "Canonical SVG viewBox [width, height] in source units."
+        },
+        "inkHeight": {
+          "$ref": "#/$defs/nonNegativeRange",
+          "description": "Allowed vertical span of ink [min, max] in pt."
+        },
+        "groundGap": {
+          "$ref": "#/$defs/nonNegativeRange",
+          "description": "Allowed distance [min, max] in pt from lowest ink pixel to bottom frame edge."
+        },
+        "centre": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Maximum absolute horizontal offset in pt for both box centre and weighted (box + mass) centre."
+        },
+        "darkness": {
+          "$ref": "#/$defs/unitRange",
+          "description": "Allowed fraction [min, max] of frame pixels covered by ink (0 to 1)."
+        },
+        "stroke": {
+          "$ref": "#/$defs/positivePair",
+          "description": "Allowed stroke thickness range [min, max] in pt (measured at the 15th percentile so solid anchor shapes do not hide lines)."
+        },
+        "strokes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum number of strokes or distinct ink marks."
+        },
+        "minGap": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minimum gap in pt between non-touching significant ink components."
+        },
+        "minComponentArea": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Minimum ink island area in pt^2 counted for stroke/component and gap checks (ignores sub-pixel dry-brush specks)."
+        },
+        "edgeMargin": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Per-kind override for minimum clear margin in pt from every frame edge."
+        },
+        "seconds": {
+          "$ref": "#/$defs/nonNegativeRange",
+          "description": "Allowed motion duration [min, max] in seconds ([0, 0] for still-only kinds)."
+        },
+        "job": { "type": "string" }
+      }
+    },
+    "iconPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["icon"],
+      "properties": {
+        "icon": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Paired interface icon slug (without .svg), or null when no matching icon exists."
+        },
+        "fallbackIcon": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "silhouette": { "type": "string" },
+        "tailSide": { "type": "string", "enum": ["left", "right", "none"] },
+        "tabSide": { "type": "string", "enum": ["left", "right", "top", "none"] },
+        "facing": { "type": "string", "enum": ["left", "right", "up", "down", "front"] },
+        "repeatedMarks": { "type": "integer", "minimum": 0 },
+        "checks": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["silhouette", "tailSide", "tabSide", "facing", "repeatedMarks"]
+          }
+        },
+        "note": { "type": "string" }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "defaultLibrary": { "type": "string", "minLength": 1 },
+        "pairs": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z0-9-]+/[a-z0-9]+(?:-[a-z0-9]+)*$" },
+          "additionalProperties": { "$ref": "#/$defs/iconPair" }
+        }
+      }
+    }
+  }
+}
