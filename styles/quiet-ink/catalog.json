@@ -243,7 +243,7 @@
   "no-search-result": {
     "description": "Not under this one.",
     "height": 1086,
-    "icon": null,
+    "icon": "search",
     "id": "quiet/no-search-result",
     "kind": "page",
     "motion": "motion/no-search-result.json",
