@@ -27,6 +27,14 @@ All measurements in the recipe use real-size points (`1 pt = 1 CSS px`). Set IDs
 
 Pictures of the same kind share ink height and ground gap so nothing jumps when switching between screens. Width may vary.
 
+### Named motion-duration exceptions
+
+Scoped to explicit picture IDs so a single pair never widens a whole kind's duration window:
+
+| Profile | Duration | Allowed IDs | Note |
+| --- | --- | --- | --- |
+| `invite` | 0.9–1.3 s | `quiet/create-folder`, `quiet/create-note` | Short one-shot invite motion for the paired create cards only (kind: sheet). Never widen sheet seconds globally; never move both cards at the same time. |
+
 ## Shared Checks and Polarity
 
 - **Horizontal centre:** `60%` ink bounding-box centre + `40%` ink centre of mass. Both the raw box centre and the weighted centre must stay within `±centre`, then judge by eye.

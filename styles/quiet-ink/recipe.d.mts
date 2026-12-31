@@ -63,6 +63,12 @@ export interface SetIcons {
   readonly pairs?: Readonly<Record<string, IconPairSpec>>;
 }
 
+export interface MotionProfileSpec {
+  readonly seconds: RangeTuple;
+  readonly allowedIds: readonly string[];
+  readonly note?: string;
+}
+
 export interface SetRecipe {
   readonly $schema?: string;
   readonly version: 1;
@@ -74,6 +80,7 @@ export interface SetRecipe {
   readonly surfaces?: SetSurfaces;
   readonly delivery?: SetDeliveryThresholds;
   readonly kinds: Readonly<Record<string, KindRecipe>>;
+  readonly motionProfiles?: Readonly<Record<string, MotionProfileSpec>>;
   readonly icons?: SetIcons;
 }
 
@@ -177,6 +184,13 @@ export type QuietInkRecipe = {
       readonly minComponentArea: 0.75;
       readonly seconds: readonly [0, 0];
       readonly job: "One verb beside two lines of 15 to 16 pt text";
+    };
+  };
+  readonly motionProfiles: {
+    readonly invite: {
+      readonly seconds: readonly [0.9, 1.3];
+      readonly allowedIds: readonly ["quiet/create-folder", "quiet/create-note"];
+      readonly note: "Short one-shot invite motion for the paired create cards only (kind: sheet). Never widen sheet seconds globally; never move both cards at the same time.";
     };
   };
   readonly icons: {
