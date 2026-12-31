@@ -6495,6 +6495,18 @@
       "sha256": "fa3e6e6f402d9718c64da272c7263bd5a614a5432782b47b371bbd1b332af5f2",
       "type": "image/webp",
       "width": 640
+    },
+    "quiet-ink/recipe.d.mts": {
+      "bytes": 10817,
+      "role": "source",
+      "sha256": "7d3bfb3b1f84231fcb74370dc0a6d52d524b17b80e1d807ef7c51a7658612de8",
+      "type": "application/octet-stream"
+    },
+    "quiet-ink/recipe.json": {
+      "bytes": 6031,
+      "role": "record",
+      "sha256": "74262eec3b8e1dba3478d994e13f366d5d0e9faf749c74cf544ecd7987fe71a2",
+      "type": "application/json"
     }
   },
   "hash": "sha256",

@@ -1,0 +1,215 @@
+{
+  "$schema": "https://phil8-li.github.io/open-illustration/scripts/set/recipe.schema.json",
+  "version": 1,
+  "name": "quiet-ink",
+  "idPrefix": "quiet",
+  "note": "Starting values. Change them here only: compiler, checks, prompts and documents read this file.",
+  "centreWeights": [0.6, 0.4],
+  "edgeMargin": 0.5,
+  "surfaces": {
+    "minContrast": 7,
+    "light": [
+      { "name": "light-warm", "ink": "#292620", "background": "#fdfbf6" },
+      { "name": "light-white", "ink": "#292620", "background": "#ffffff" }
+    ],
+    "dark": [
+      { "name": "dark-warm", "ink": "#fdfbf6", "background": "#292620" },
+      { "name": "dark-black", "ink": "#fdfbf6", "background": "#111111" }
+    ]
+  },
+  "delivery": {
+    "scales": [1, 2, 3],
+    "minDarkRetention": { "1": 0.45, "2": 0.70, "3": 0.80 },
+    "maxDarkGrowth": { "1": 1.45, "2": 1.25, "3": 1.15 },
+    "minPeakAlpha": { "1": 90, "2": 140, "3": 180 },
+    "minComponentSurvival": { "1": 0.70, "2": 0.85, "3": 0.90 }
+  },
+  "kinds": {
+    "page": {
+      "frame": [220, 165],
+      "viewBox": [1448, 1086],
+      "inkHeight": [138, 148],
+      "groundGap": [6.5, 9],
+      "centre": 8,
+      "darkness": [0.10, 0.28],
+      "stroke": [2.2, 8],
+      "strokes": 40,
+      "minGap": 1.5,
+      "minComponentArea": 2.0,
+      "seconds": [2.5, 8],
+      "job": "One small story above a heading"
+    },
+    "sheet": {
+      "frame": [176, 132],
+      "viewBox": [1448, 1086],
+      "inkHeight": [104, 118],
+      "groundGap": [5, 8],
+      "centre": 6,
+      "darkness": [0.08, 0.22],
+      "stroke": [2, 6],
+      "strokes": 30,
+      "minGap": 1.25,
+      "minComponentArea": 1.5,
+      "seconds": [2.5, 5],
+      "job": "One action, close up, above a short how-to"
+    },
+    "spot": {
+      "frame": [40, 40],
+      "viewBox": [1086, 1086],
+      "inkHeight": [28, 37],
+      "groundGap": [1.5, 6],
+      "centre": 3,
+      "darkness": [0.13, 0.23],
+      "stroke": [1.9, 2.8],
+      "strokes": 5,
+      "minGap": 1.0,
+      "minComponentArea": 0.75,
+      "seconds": [0, 0],
+      "job": "One verb beside two lines of 15 to 16 pt text"
+    }
+  },
+  "icons": {
+    "defaultLibrary": "open-icon-library",
+    "pairs": {
+      "page/welcome": {
+        "icon": "home",
+        "silhouette": "pitched-roof-house",
+        "checks": ["silhouette"]
+      },
+      "page/signed-out": {
+        "icon": null,
+        "fallbackIcon": "sign-in-door",
+        "silhouette": "key",
+        "checks": ["silhouette"],
+        "note": "No key icon in open-icon-library; nearest is sign-in-door or lock."
+      },
+      "page/no-documents": {
+        "icon": "file",
+        "silhouette": "portrait-sheet",
+        "tabSide": "right",
+        "checks": ["silhouette", "tabSide"]
+      },
+      "page/empty-folder": {
+        "icon": "folder",
+        "silhouette": "folder",
+        "tabSide": "left",
+        "checks": ["silhouette", "tabSide"]
+      },
+      "page/empty-board": {
+        "icon": null,
+        "fallbackIcon": "columns-2",
+        "silhouette": "board-columns",
+        "checks": ["silhouette"],
+        "note": "No dedicated board icon in open-icon-library; nearest is columns-2."
+      },
+      "page/no-open-tasks": {
+        "icon": "check",
+        "silhouette": "check-mark",
+        "checks": ["silhouette"]
+      },
+      "page/no-notifications": {
+        "icon": "bell",
+        "silhouette": "bell",
+        "checks": ["silhouette"]
+      },
+      "page/no-conversations": {
+        "icon": "message-circle",
+        "silhouette": "speech-bubble",
+        "tailSide": "left",
+        "checks": ["silhouette", "tailSide"]
+      },
+      "page/nothing-shared": {
+        "icon": "users",
+        "silhouette": "two-people",
+        "checks": ["silhouette"]
+      },
+      "page/no-team": {
+        "icon": "invite-person",
+        "silhouette": "person-with-plus",
+        "checks": ["silhouette"]
+      },
+      "page/no-search-result": {
+        "icon": "search",
+        "silhouette": "magnifier",
+        "checks": ["silhouette"]
+      },
+      "page/offline": {
+        "icon": "wifi-off",
+        "silhouette": "disconnected-signal",
+        "checks": ["silhouette"]
+      },
+      "page/loading-failed": {
+        "icon": "refresh-cw",
+        "silhouette": "retry-loop",
+        "checks": ["silhouette"]
+      },
+      "page/no-access": {
+        "icon": "lock",
+        "silhouette": "padlock",
+        "checks": ["silhouette"]
+      },
+      "page/nothing-scheduled": {
+        "icon": "calendar",
+        "silhouette": "calendar",
+        "checks": ["silhouette"]
+      },
+      "page/no-files": {
+        "icon": "upload-cloud",
+        "silhouette": "file-upload",
+        "checks": ["silhouette"]
+      },
+      "spot/write": {
+        "icon": "pencil",
+        "facing": "left",
+        "checks": ["silhouette", "facing"]
+      },
+      "spot/file-away": {
+        "icon": "archive",
+        "checks": ["silhouette"]
+      },
+      "spot/ask": {
+        "icon": "hand",
+        "silhouette": "raised-open-hand",
+        "checks": ["silhouette"],
+        "note": "Open palm with thumb on the left; avoid lifebuoy-style help glyphs."
+      },
+      "spot/assign": {
+        "icon": "invite-person",
+        "checks": ["silhouette"]
+      },
+      "spot/mention": {
+        "icon": "at-sign",
+        "checks": ["silhouette"]
+      },
+      "spot/invite": {
+        "icon": "invite-person",
+        "checks": ["silhouette"]
+      },
+      "spot/comment": {
+        "icon": "message-circle",
+        "tailSide": "left",
+        "checks": ["silhouette", "tailSide"]
+      },
+      "spot/schedule": {
+        "icon": "calendar",
+        "checks": ["silhouette"]
+      },
+      "spot/share": {
+        "icon": "share",
+        "checks": ["silhouette"]
+      },
+      "spot/search": {
+        "icon": "search",
+        "checks": ["silhouette"]
+      },
+      "spot/record": {
+        "icon": "microphone",
+        "checks": ["silhouette"]
+      },
+      "spot/undo": {
+        "icon": "rotate-ccw",
+        "checks": ["silhouette"]
+      }
+    }
+  }
+}
