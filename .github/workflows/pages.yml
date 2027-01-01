@@ -79,6 +79,12 @@ jobs:
             --include '/styles/quiet-ink/' \
             --include '/styles/quiet-ink/**' \
             --exclude '/src/**' \
+            --include '/dist/' \
+            --include '/dist/ink-catalog.js' \
+            --include '/dist/ink-core.js' \
+            --include '/dist/ink-guide.js' \
+            --include '/dist/ink-state.js' \
+            --include '/dist/ink-guide-data.js' \
             --exclude '/dist/**' \
             --exclude '/scripts/**' \
             --exclude '/tools/**' \

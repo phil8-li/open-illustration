@@ -1,0 +1,393 @@
+/* Loaded on first contact. A chapter can use the same still, film and strip independently. */
+import { announce, roll } from "./family-motion.js";
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const saves = () => navigator.connection?.saveData === true;
+const stage = document.querySelector("#stage");
+const covered = () => document.hidden || stage?.open;
+const files = new Map();
+function load(path) {
+  if (!files.has(path)) {
+    files.set(path, fetch(path).then((response) => {
+      if (!response.ok) throw new Error(`${path}: ${response.status}`);
+      return path.endsWith(".json") ? response.json() : response.text();
+    }).catch((error) => { files.delete(path); throw error; }));
+  }
+  return files.get(path);
+}
+
+async function drawing(path) {
+  const template = document.createElement("template");
+  template.innerHTML = await load(path);
+  const svg = template.content.querySelector("svg");
+  svg.setAttribute("aria-hidden", "true");
+  svg.querySelector('[id="ink"]')?.removeAttribute("id");
+  return svg;
+}
+
+function near(node, setup) {
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    setup();
+  }, { rootMargin: "320px" });
+  observer.observe(node);
+}
+
+// Share the floor across both engines. A new request supersedes any waiting request,
+// but never starts a second player while the previous one is settling.
+let current, waiting;
+function stop(owner, immediate = false) {
+  if (waiting && (!owner || owner === waiting.owner)) {
+    waiting.owner.label(false);
+    waiting = null;
+  }
+  if (!current || (owner && owner !== current.owner)) return;
+  const session = current;
+  session.returning = true;
+  session.owner.label(false);
+  session.end(immediate);
+  return session.done;
+}
+
+async function request(owner, mode, ms) {
+  if (reduce.matches || covered()) return;
+  if (saves()) return announce("Motion is off while data saver is on.");
+  if (mode === "hover" && (waiting ?? current)?.mode === "play") return;
+  if (mode === "seek" && current?.owner === owner && !current.returning) {
+    if (current.seek) {
+      current.mode = mode;
+      owner.label(false);
+      current.seek(ms);
+      return;
+    }
+    // During a lazy build, keep the last drag position instead of restarting the load.
+    if (current.mode === "seek") {
+      current.pendingTime = ms;
+      return;
+    }
+  }
+  const prior = stop(null, mode === "seek" && current?.owner === owner);
+  const next = waiting = { owner, mode };
+  owner.label(mode === "play");
+  await prior;
+  if (waiting !== next) return;
+  waiting = null;
+  let resolve;
+  const session = current = {
+    owner, mode: next.mode, done: new Promise((done) => { resolve = done; }),
+    end() { session.finish(); },
+    finish() {
+      if (current !== session) return;
+      current = null;
+      if (waiting?.owner !== owner) owner.label(false);
+      owner.rest();
+      resolve();
+    },
+  };
+  owner.label(session.mode === "play");
+  try {
+    await owner.start(session, ms);
+    if (current === session && session.pendingTime != null) session.seek(session.pendingTime);
+  } catch (error) {
+    if (current !== session) return;
+    session.end(true);
+    announce("The animation did not load. Press Play to try again.");
+    console.warn("[open-illustration] Could not play the story:", error);
+  }
+}
+
+// Ink: the host handles intent for both kinds of film, so bind only the slot here.
+async function ink(session, art, film, ms, mark) {
+  const { createLazyIllustrationPlayer } = await import("../animation/lazy.mjs");
+  if (current !== session) return;
+  const player = createLazyIllustrationPlayer({ pauseOffscreen: false });
+  player.bindHost(new EventTarget(), art, film.story, { playOnClick: false });
+  session.end = () => { player.destroy(); session.finish(); };
+  const run = await player.playSlot(art, { seekMs: ms });
+  if (current !== session) return;
+  if (!run) throw new Error(film.story);
+  run.onDone(() => { player.destroy(); session.finish(); });
+  const tick = (time) => mark(time, run.story.beats);
+  run.onTime(tick);
+  session.seek = (time) => run.seek(time);
+  session.end = (cut) => cut ? run.cancel() : run.release({ force: true });
+  tick(run.currentTime);
+}
+
+// Quiet Ink seeking paints once, without starting an animation clock.
+function seekQuiet(session, svg, motion, playMotion, story, ms, mark) {
+  const base = svg.firstElementChild;
+  const defs = document.createElementNS(svg.namespaceURI, "defs");
+  svg.append(defs);
+  let paint;
+  playMotion({ svg, defs, uid: "chapter-scrub", layers: { base } }, {
+    tween({ onUpdate }) { paint = onUpdate; },
+  }, motion);
+  const layers = svg.lastElementChild;
+  let time, frame;
+  session.seek = (value) => {
+    time = value;
+    paint(time / motion.durationMs, time);
+    mark(time);
+  };
+  session.seek(ms);
+  // Hand the frozen pose back to the very same return curve as a playing story.
+  session.end = (cut) => {
+    if (cut) return finish();
+    if (frame != null) return;
+    const exit = story.beginExit(time), start = performance.now();
+    function tick(now) {
+      if (now - start >= exit.durationMs) return finish();
+      session.seek(exit.timeAt(now - start));
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  function finish() {
+    cancelAnimationFrame(frame);
+    paint(0, 0);
+    layers.remove();
+    defs.remove();
+    session.finish();
+  }
+}
+
+async function quiet(session, svg, name, film, ms, mark, entrance) {
+  const [motion, { createInterruptibleStory }, { playMotion }] = await Promise.all([
+    load(`./styles/quiet-ink/motion/${name}.json`),
+    import("../animation/engine/interruptible.mjs"),
+    import("../animation/engine/motion-player.mjs"),
+  ]);
+  if (current !== session) return;
+  const story = createInterruptibleStory(motion, { exclusiveGroup: "story" });
+  if (ms != null) return seekQuiet(session, svg, motion, playMotion, story, ms, mark);
+
+  // The player owns all movement. Its layers are mounted on intersection, not on
+  // button press. Start the labels and the comparison entrance at that same moment.
+  let started = false, effect;
+  const cues = [];
+  const observer = new MutationObserver(() => {
+    if (svg.childElementCount === 1) return finish();
+    if (started) return;
+    started = true;
+    mark(0);
+    for (const time of film.frames) cues.push(setTimeout(() => mark(time), time));
+    effect = entrance?.animate([
+      { opacity: 0, transform: "scale(.75)" },
+      { opacity: 1, transform: "none" },
+    ], { duration: motion.durationMs, easing: "ease-out" });
+  });
+  function finish() {
+    observer.disconnect();
+    cues.forEach(clearTimeout);
+    effect?.cancel();
+    session.finish();
+  }
+  observer.observe(svg, { childList: true });
+  const run = story.mount(svg);
+  session.end = (cut) => {
+    if (cut || !started) {
+      if (covered()) run.setCovered(true);
+      run.detach();
+      finish();
+    } else {
+      run.exit();
+      cues.forEach(clearTimeout);
+      if (effect) {
+        // Carry the entrance to full size with the exit instead of snapping to 100%.
+        const { transform, opacity } = getComputedStyle(entrance);
+        effect.cancel();
+        entrance.animate([{ transform, opacity }, { transform: "none", opacity: 1 }], {
+          duration: 180, easing: "ease-out",
+        });
+        effect = null;
+      }
+    }
+  };
+}
+
+const names = ["Notice", "Prepare", "Act", "Result", "Rest"];
+const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`;
+function bindFilm(root, films) {
+  const find = (selector) => root.querySelector(selector);
+  const art = find(".film-art"), entrance = find("[data-entrance]");
+  const play = find("[data-film-play]"), buttonLabel = play.querySelector("span") ?? play;
+  const strip = find(".film-strip"), frames = [...root.querySelectorAll(".film-strip button")];
+  const beat = find("[data-film-beat]"), note = find("[data-film-note]"), time = find("[data-film-time]");
+  const tabs = find("[data-tabs]");
+  let scene, film, picked = -1, intent, pinned = false, version = 0;
+
+  function mark(ms, storyBeats) {
+    if (!strip) return;
+    const index = Math.max(0, film.frames.findLastIndex((start) => start <= ms));
+    if (beat) {
+      const cue = storyBeats?.findLast(({ at }) => at <= ms)?.label ?? film.beats[index];
+      const caption = `${names[index]} · ${cue}`;
+      if (beat.textContent !== caption) beat.textContent = caption;
+    }
+    if (picked === index) return;
+    picked = index;
+    frames.forEach((frame, i) => frame.setAttribute("aria-pressed", String(i === index)));
+  }
+  const owner = {
+    label(value) {
+      if (pinned === value) return;
+      pinned = value;
+      roll(buttonLabel, (value ? "Stop" : "Play") + (entrance ? " both" : ""));
+    },
+    rest() { mark(film.duration); },
+    start(session, ms) {
+      return film.story ? ink(session, art, film, ms, mark)
+        : quiet(session, art.firstElementChild, scene, film, ms, mark, entrance);
+    },
+  };
+  function preference() {
+    play.hidden = reduce.matches;
+    art.hidden = reduce.matches && !!strip;
+    if (strip && film) strip.setAttribute("aria-label", `Five moments from this film. ${reduce.matches || saves() ? film.label : "Choose one to hold it."}`);
+    for (const frame of frames) frame.disabled = reduce.matches || saves();
+  }
+  async function select(name) {
+    if (!films[name] || (scene === name && !play.disabled)) return;
+    const turn = ++version;
+    clearTimeout(intent);
+    play.disabled = true;
+    try {
+      const [svg] = await Promise.all([drawing(films[name].svg), stop(owner)]);
+      if (turn !== version) return;
+      scene = root.dataset.film = name;
+      film = films[name];
+      root.dataset.frames = film.frames.join(",");
+      art.replaceChildren(svg);
+      if (entrance) entrance.replaceChildren(svg.cloneNode(true));
+      art.setAttribute("aria-label", film.label);
+      if (note) note.textContent = film.label;
+      if (time) time.textContent = `${(film.duration / 1000).toFixed(1)} s`;
+      if (frames.length) {
+        strip.hidden = false;
+        strip.scrollLeft = 0;
+        frames.forEach((frame, i) => {
+          const image = new Image(400, 300);
+          image.alt = "";
+          image.draggable = false;
+          image.src = `./site/assets/chapters/${name}-${i + 1}.webp`;
+          frame.querySelector(".frame-art").replaceChildren(image);
+          frame.querySelector("time").textContent = seconds(film.frames[i]);
+          frame.setAttribute("aria-label", `${names[i]}, ${seconds(film.frames[i])}. ${film.beats[i]}`);
+        });
+      }
+      picked = -1;
+      owner.rest();
+      preference();
+      play.disabled = false;
+      if (turn > 1) announce(film.label);
+    } catch (error) {
+      if (turn !== version) return;
+      play.disabled = !scene;
+      announce("The drawing did not load. Choose it again to retry.");
+      console.warn("[open-illustration] Could not load the drawing:", error);
+    }
+  }
+  tabs?.querySelectorAll("button").forEach((choice) => { choice.disabled = false; });
+  tabs?.addEventListener("tabs:change", (event) => select(event.detail.value));
+  play.addEventListener("click", () => {
+    clearTimeout(intent);
+    if (pinned) return stop(owner);
+    const preview = waiting ?? current;
+    if (preview?.owner === owner && preview.mode === "hover" && !preview.returning) {
+      preview.mode = "play";
+      owner.label(true);
+    } else request(owner, "play");
+  });
+  art.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse" || play.disabled || pinned || saves() || reduce.matches) return;
+    intent = setTimeout(() => request(owner, "hover"), 50);
+  });
+  function leave(event) {
+    clearTimeout(intent);
+    if (event.relatedTarget instanceof Node && (play.contains(event.relatedTarget) || art.contains(event.relatedTarget))) return;
+    if ((waiting ?? current)?.mode === "hover") stop(owner);
+  }
+  art.addEventListener("pointerleave", leave);
+  play.addEventListener("pointerleave", leave);
+  function seek(frame, speak) {
+    if (!frame || frame.disabled || play.disabled) return;
+    const index = frames.indexOf(frame);
+    request(owner, "seek", film.frames[index]);
+    if (speak) announce(frame.getAttribute("aria-label"));
+  }
+  for (const frame of frames) frame.addEventListener("click", () => seek(frame, true));
+  // Drag between the frame centres. Native touch scrolling wins on a narrow strip;
+  // taps and keyboard activation always seek the exact sample printed below the frame.
+  let drag;
+  strip?.addEventListener("pointerdown", (event) => {
+    if (event.button || play.disabled || !frames.length || frames[0].disabled || !event.isPrimary) return;
+    if (event.pointerType === "touch" && strip.scrollWidth > strip.clientWidth) return;
+    drag = { id: event.pointerId, x: event.clientX };
+  });
+  strip?.addEventListener("pointermove", (event) => {
+    if (drag?.id !== event.pointerId || !event.buttons) return;
+    if (Math.abs(event.clientX - drag.x) < 4 && !strip.hasPointerCapture(drag.id)) return;
+    strip.setPointerCapture(drag.id);
+    const first = frames[0].getBoundingClientRect(), last = frames.at(-1).getBoundingClientRect();
+    const u = (event.clientX - first.left - first.width / 2) / (last.left - first.left);
+    const position = Math.min(4, Math.max(0, u * 4));
+    const i = Math.min(3, Math.floor(position));
+    const [a, b] = film.frames.slice(i, i + 2);
+    request(owner, "seek", a + (b - a) * (position - i));
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    strip?.addEventListener(type, () => { drag = null; });
+  }
+  const visibility = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .25) {
+      clearTimeout(intent);
+      stop(owner, !entry.isIntersecting);
+    }
+  }, { threshold: [0, .25] });
+  visibility.observe(art);
+  reduce.addEventListener("change", preference);
+  select(root.dataset.film);
+  return { select, stop: () => stop(owner) };
+}
+
+function places(root) {
+  const tabs = root.querySelector("[data-tabs]");
+  const result = root.querySelector("[data-result]");
+  const code = root.querySelector("[data-placement]");
+  for (const button of tabs.querySelectorAll("button")) button.disabled = false;
+  tabs.addEventListener("tabs:change", async ({ detail: { value: placement } }) => {
+    code.textContent = placement;
+    try {
+      const { findIllustrations } = await import("../dist/ink-catalog.js");
+      const matches = findIllustrations({ context: "micro", targetWidth: 64, placement });
+      result.textContent = JSON.stringify(matches.map((item) => item.name)).replaceAll(",", ", ");
+      announce(`${placement}: ${matches.length} matches.`);
+    } catch {
+      result.textContent = "Could not load the catalog. Try again.";
+      announce(result.textContent);
+    }
+  });
+}
+
+let initialized;
+export function initChapters() {
+  return initialized ??= load(new URL("./chapters-data.json", import.meta.url).href).then((data) => {
+    const halt = () => { if (covered() || reduce.matches) stop(null, true); };
+    document.addEventListener("visibilitychange", halt);
+    reduce.addEventListener("change", halt);
+    if (stage) new MutationObserver(halt).observe(stage, { attributes: true, attributeFilter: ["open"] });
+    for (const slot of document.querySelectorAll("[data-story] [data-svg]")) {
+      near(slot, async () => {
+        try { slot.replaceChildren(await drawing(slot.dataset.svg)); }
+        catch { slot.textContent = slot.getAttribute("aria-label") ?? "Drawing unavailable"; }
+      });
+    }
+    for (const film of document.querySelectorAll("#motion [data-film]")) {
+      near(film, () => bindFilm(film, data.motion));
+    }
+    const demo = document.querySelector("#places");
+    if (demo) places(demo);
+  }).catch((error) => { initialized = null; throw error; });
+}

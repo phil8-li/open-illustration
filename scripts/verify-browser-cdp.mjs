@@ -1493,7 +1493,7 @@ async function runLiveSiteSuite(cdp, origin) {
     const initial = await page.evaluate(`({
       scenes: document.querySelectorAll("#demo-index button[data-value]").length,
       chosen: document.querySelector('#demo-index [aria-pressed="true"]').dataset.value,
-      galleryTop: Math.round(document.querySelector("#demo").getBoundingClientRect().top + scrollY),
+      paperTop: Math.round(document.querySelector("[data-paper] > section:first-of-type").getBoundingClientRect().top + scrollY),
       stageEmpty: !document.querySelector("#stage").open && document.querySelector("#demo-slot").childElementCount === 0,
       last: document.querySelector("#last-art").dataset.scene,
       overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -1626,7 +1626,7 @@ async function runLiveSiteSuite(cdp, origin) {
         ready &&
         initial.scenes === SCENE_COUNT &&
         initial.chosen === "chats-canvas" &&
-        initial.galleryTop <= 900 &&
+        initial.paperTop <= 900 &&
         initial.stageEmpty &&
         initial.last === "chats-canvas" &&
         !initial.overflow &&

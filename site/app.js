@@ -877,11 +877,14 @@ function initFooterHydration() {
 }
 
 /* Start observing only after a real scroll: the next section can touch the viewport on load. */
-function onContact(selector, init) {
+function onContact(selector, init, margin) {
   const sections = document.querySelectorAll(selector);
   if (!sections.length) return;
-  let loading;
-  const load = () => loading ??= init().catch((error) => {
+  let loading, near, ready;
+  const load = () => loading ??= init().then(() => {
+    ready = true;
+    near?.disconnect();
+  }).catch((error) => {
     loading = undefined;
     announce("This section did not load. Return to it to retry");
     console.warn(`[open-illustration] Could not load ${selector}:`, error);
@@ -894,9 +897,17 @@ function onContact(selector, init) {
   };
   addEventListener("hashchange", checkHash);
   checkHash();
-  return load;
+  return () => {
+    if (ready) return;
+    // Keep observing after a failed import so returning to a section retries it.
+    near = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) void load();
+    }, { rootMargin: margin ?? "-1px 0px" });
+    for (const section of sections) near.observe(section);
+    if (!margin) void load();
+  };
 }
-const loadQuiet = onContact("#quiet-ink", async () => {
+const watchQuiet = onContact("#quiet-ink", async () => {
   const { initQuiet } = await import("./quiet.js");
   quiet = initQuiet({
     $, NS, GROUNDS, FAILED, reduce, saves, whyStill, onScreen, slide, say, label,
@@ -914,19 +925,13 @@ const loadQuiet = onContact("#quiet-ink", async () => {
       release(demoSlot);
     },
   });
-});
-const loadChapters = onContact("[data-story]", () => import("./chapters.js").then((m) => m.initChapters?.()));
+}, "640px 0px");
+const watchChapters = onContact("[data-story]", () => import("./chapters.js").then((m) => m.initChapters?.()));
 function firstScroll() {
   if (scrollY <= 0) return;
   removeEventListener("scroll", firstScroll);
-  void loadChapters?.();
-  if (!quietSection || quiet) return;
-  const near = new IntersectionObserver(async (entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    await loadQuiet();
-    if (quiet) near.disconnect();
-  }, { rootMargin: "640px 0px" });
-  near.observe(quietSection);
+  watchChapters?.();
+  watchQuiet?.();
 }
 addEventListener("scroll", firstScroll, { passive: true });
 firstScroll();

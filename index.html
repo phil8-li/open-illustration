@@ -34,7 +34,7 @@
   <link rel="preload" href="./site/fonts/InstrumentSans-wdth-wght-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./site/fonts/FragmentMono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./site/styles.css">
-  <noscript><style>.hero .btn, .footer .btn, .copy, .bar { display: none; }</style></noscript>
+  <noscript><style>.hero .btn, .footer .btn, .copy, .bar, .picks, [data-film-play], [data-tabs].choices { display: none; }</style></noscript>
 
   <!-- AEO:JSONLD:START -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-illustration/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-illustration/#website","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"}},{"@type":"SoftwareApplication","@id":"https://phil8-li.github.io/open-illustration/#open-illustration","name":"Open Illustration","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","disambiguatingDescription":"Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 73 editable monochrome fude-ink drawings across two sets: 35 Ink Illustration looping scenes (7 micro-spot, 23 compact, 5 canvas) with 35 PNG masters and lossless topology maps, plus 38 Quiet Ink recipe-checked drawings (16 pages, 8 sheets, 12 40x40 list spots, 2 remakes) with interruptible one-shot motion, a character rig, a Swift renderer, optional React 18+ renderers, and 3 reusable AI agent skills.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Open-source SVG illustration library","operatingSystem":"Cross-platform (web browsers, macOS, Linux, Windows)","softwareRequirements":"Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)","softwareVersion":"0.2.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://phil8-li.github.io/open-illustration/","downloadUrl":"https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9","codeRepository":"https://github.com/phil8-li/open-illustration","featureList":["35 editable Ink Illustration looping scenes in three optical sizes (7 micro-spot, 23 compact, 5 canvas) plus 38 recipe-checked Quiet Ink drawings (16 pages, 8 sheets, 12 still 40 x 40 list spots, 2 remakes)","Transparent currentColor fude-ink SVGs (evenodd paths) that adapt automatically to light and dark surfaces","35 matching PNG masters and 100% SHA-256 provenance across both sets verified by npm test","35 lossless ink topology JSON maps preserving 4,205 subpaths across 1,233 atomic islands","Zero-dependency browser motion engines: shared-clock looping player (player.mjs, cinema.mjs, motion-player.mjs) plus interruptible one-shot motion (interruptible.mjs) and a one-drawing character rig (character.mjs, 2 characters x 8 poses)","35 seamless looping interactive animation stories (228 beats, 3,300 to 5,600 ms) plus 26 play-once Quiet Ink stories, with automatic prefers-reduced-motion shutdown","Single-source set recipe system (recipe.json, set:check, set:icons, set:sheet), vendor-independent image-model-to-vector pipeline (pipeline:image), and interactive Sets Browser (sets/index.html)","Dependency-free Swift 5.9+ motion evaluator and renderer (35/35 frames <= 1.49% vs Chrome in Linux software raster) plus alpha .mov/.webm film export","React-free ./catalog, ./html, and ./email entries plus optional React 18+ (./react), ./animation/lazy, and 3 MIT Markdown AI agent skills (10 files)"],"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"sameAs":["https://github.com/phil8-li/open-illustration","https://phil8-li.github.io/open-illustration/"],"dateModified":"2026-12-31"},{"@type":"SoftwareSourceCode","@id":"https://phil8-li.github.io/open-illustration/#source-code","name":"Open Illustration","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","codeRepository":"https://github.com/phil8-li/open-illustration","programmingLanguage":["TypeScript","JavaScript","SVG"],"license":"https://opensource.org/licenses/MIT","version":"0.2.0","runtimePlatform":"Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)","targetProduct":{"@id":"https://phil8-li.github.io/open-illustration/#open-illustration"},"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"url":"https://phil8-li.github.io/open-illustration/","dateModified":"2026-12-31"},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-illustration/#webpage","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration: 73 open-source editable, animated SVG drawings","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","isPartOf":{"@id":"https://phil8-li.github.io/open-illustration/#website"},"about":{"@id":"https://phil8-li.github.io/open-illustration/#open-illustration"},"inLanguage":"en","dateModified":"2026-12-31"}]}</script>
@@ -49,7 +49,7 @@
     <a class="nav-name" href="#top">Open Illustration</a>
   </div>
   <nav class="nav-links" aria-label="Page">
-    <a href="#demo">Why</a>
+    <a href="#motion">Why</a>
     <a href="#demo">Drawings</a>
     <a href="#quiet-ink" data-wide>Quiet Ink</a>
     <a href="./sets/" data-wide>Sets</a>
@@ -80,6 +80,122 @@
   </section>
 
   <div class="rise" data-paper>
+    <section class="chapter" id="motion" data-story="motion" data-scheme="white" aria-labelledby="motion-title">
+      <div class="story">
+        <div class="story-copy">
+          <h2 id="motion-title">Motion that explains.</h2>
+          <p>A hand carries the card back, then sets it down again. Play the entrance beside it: same drawing, same four seconds, no action.</p>
+        </div>
+        <div class="story-show film" data-film="move-a-card" data-frames="560,1380,2100,2330,2830">
+          <div class="picks" data-tabs role="group" aria-label="What the motion does">
+            <button type="button" data-value="move-a-card" aria-pressed="true" disabled>Show how</button>
+            <button type="button" data-value="load-error" aria-pressed="false" disabled>Say what is going on</button>
+            <button type="button" data-value="welcome" aria-pressed="false" disabled>Set the scene</button>
+          </div>
+          <span class="film-art" role="img" aria-label="The card goes back to its old column, then over again."><noscript><img src="./styles/quiet-ink/sheet/move-a-card.svg" alt=""></noscript></span>
+          <div class="film-bar">
+            <p data-film-note>The card goes back to its old column, then over again.</p>
+            <span data-film-time>4.0 s</span>
+            <button class="btn" type="button" data-film-play disabled><span>Play</span></button>
+          </div>
+          <ol class="film-strip" aria-label="Five moments from this film">
+              <li><button type="button" disabled><span class="frame-art"><noscript><img src="./site/assets/chapters/move-a-card-1.webp" alt="The hand lifts the card."></noscript></span><span>Notice</span><time>0.56 s</time></button></li>
+              <li><button type="button" disabled><span class="frame-art"><noscript><img src="./site/assets/chapters/move-a-card-2.webp" alt="Back in its old place."></noscript></span><span>Prepare</span><time>1.38 s</time></button></li>
+              <li><button type="button" disabled><span class="frame-art"><noscript><img src="./site/assets/chapters/move-a-card-3.webp" alt="Across to the next column."></noscript></span><span>Act</span><time>2.10 s</time></button></li>
+              <li><button type="button" disabled><span class="frame-art"><noscript><img src="./site/assets/chapters/move-a-card-4.webp" alt="Over its new place."></noscript></span><span>Result</span><time>2.33 s</time></button></li>
+              <li><button type="button" disabled><span class="frame-art"><noscript><img src="./site/assets/chapters/move-a-card-5.webp" alt="Set down."></noscript></span><span>Rest</span><time>2.83 s</time></button></li>
+          </ol>
+          <p data-film-beat>Rest · Set down.</p>
+        </div>
+        <div class="film" data-film="move-a-card" data-comparison>
+          <figure>
+            <span class="entrance" data-entrance role="img" aria-label="The whole drawing grows and fades in."><noscript><img src="./styles/quiet-ink/sheet/move-a-card.svg" alt=""></noscript></span>
+            <figcaption><b>An entrance</b>The whole drawing grows and fades in.</figcaption>
+          </figure>
+          <figure>
+            <span class="film-art" role="img" aria-label="The hand moves the card."><noscript><img src="./styles/quiet-ink/sheet/move-a-card.svg" alt=""></noscript></span>
+            <figcaption><b>An explanation</b>The hand moves the card.</figcaption>
+          </figure>
+          <button class="btn" type="button" data-film-play disabled><span>Play both</span></button>
+          <p class="still-note">Both are still, because you asked for less motion. The five frames above show the explanation.</p>
+        </div>
+        <div class="story-end">
+          <p>35 Ink scenes loop while you hover, or after a click. 26 Quiet Ink pages and sheets play once. 12 list spots stay still.</p>
+          <p>With reduced motion, the package plays nothing. The still has to carry the message alone.</p>
+          <p class="story-rule">Move the part that carries the meaning.</p>
+          <details class="think">
+            <summary>Read the thinking</summary>
+            <p>The motion guide asks three questions of every moving part. Does it show what happens, or what causes it? Would the story be weaker without it? Does it leave the main part in charge? A part that fails stays still. The camera never moves. The guide for new films also rules out a picture that merely scales, fades or slides as a whole. That is the entrance on the left, and it is here so you can compare.</p>
+            <a class="link" href="https://github.com/phil8-li/open-illustration/blob/main/docs/MOTION.md">Read the motion guide</a>
+            <p>More instructions in Quiet Ink: <a href="./styles/quiet-ink/sheet/speak-to-write.svg">Speak to write</a> and <a href="./styles/quiet-ink/sheet/turn-on-notifications.svg">Turn on notifications</a>.</p>
+          </details>
+        </div>
+      </div>
+
+      <section id="places" aria-labelledby="places-title">
+        <div class="story-copy">
+          <h2 id="places-title">Where it belongs.</h2>
+          <p>Use a drawing where people can pause. For a menu, the package returns none.</p>
+        </div>
+        <ul class="sizes">
+            <li style="--w:220px;--h:165px">
+              <h3>An empty page</h3>
+              <code>Page · 220 × 165</code>
+              <span class="size-art" data-svg="./styles/quiet-ink/page/no-documents.svg" role="img" aria-label="An empty document"><noscript><img src="./styles/quiet-ink/page/no-documents.svg" alt=""></noscript></span>
+              <div><b>Notes</b><p>Nothing written yet.</p><span class="btn small">Write</span></div>
+            </li>
+            <li style="--w:176px;--h:132px">
+              <h3>Learning a feature</h3>
+              <code>Sheet · 176 × 132</code>
+              <span class="size-art" data-svg="./styles/quiet-ink/sheet/move-a-card.svg" role="img" aria-label="A hand moves a card to the next column"><noscript><img src="./styles/quiet-ink/sheet/move-a-card.svg" alt=""></noscript></span>
+              <div><b>Board</b><p>Take a card and set it down in another column.</p><span class="btn small">Try it</span></div>
+            </li>
+            <li style="--w:40px;--h:40px">
+              <h3>A list of steps</h3>
+              <code>List spot · 40 × 40</code>
+              <ul class="spot-list">
+                <li><b>Getting started</b></li>
+                <li><span class="size-art" data-svg="./styles/quiet-ink/spot/write.svg" role="img" aria-label="Write"><noscript><img src="./styles/quiet-ink/spot/write.svg" alt=""></noscript></span>Write a line.</li>
+                <li><span class="size-art" data-svg="./styles/quiet-ink/spot/schedule.svg" role="img" aria-label="Schedule"><noscript><img src="./styles/quiet-ink/spot/schedule.svg" alt=""></noscript></span>Choose a date.</li>
+                <li><span class="size-art" data-svg="./styles/quiet-ink/spot/search.svg" role="img" aria-label="Search"><noscript><img src="./styles/quiet-ink/spot/search.svg" alt=""></noscript></span>Look for something.</li>
+              </ul>
+            </li>
+            <li style="--w:220px;--h:165px">
+              <h3>Something went wrong</h3>
+              <code>Page · 220 × 165</code>
+              <span class="size-art" data-svg="./styles/quiet-ink/page/offline.svg" role="img" aria-label="A broken connection"><noscript><img src="./styles/quiet-ink/page/offline.svg" alt=""></noscript></span>
+              <div><b>Offline</b><p>The line is cut. Your work is safe.</p><span class="btn small">Try again</span></div>
+              <p class="sample-note">In the blind review, 1 of 3 automated viewers read this one as planned. It needs its heading.</p>
+            </li>
+            <li style="--w:224px;--h:168px">
+              <h3>A welcome</h3>
+              <code>Ink scene · 224 × 168</code>
+              <span class="size-art" data-svg="./styles/ink-illustration/variants/svg/welcome-v3.svg" role="img" aria-label="A person enters through an open door held by a pencil"><noscript><img src="./styles/ink-illustration/variants/svg/welcome-v3.svg" alt=""></noscript></span>
+              <div><b>Team</b><p>Come in, it is ready.</p><span class="btn small">Get started</span></div>
+            </li>
+        </ul>
+        <div class="refusal split">
+          <div>
+            <h3>Where not</h3>
+            <p>Menus, table rows, dialogs, settings and search fields. Use an icon from <a href="https://phil8-li.github.io/open-icon-library/">Open Icon Library</a>.</p>
+            <a class="link" href="#demo">See the 35 Ink drawings</a>
+          </div>
+          <div>
+            <h3 id="ask">Ask the package</h3>
+            <div class="choices" data-tabs role="group" aria-labelledby="ask">
+              <button type="button" data-value="menu" aria-pressed="true" disabled>Menu</button>
+              <button type="button" data-value="table-row" aria-pressed="false" disabled>Table row</button>
+              <button type="button" data-value="settings" aria-pressed="false" disabled>Settings</button>
+              <button type="button" data-value="search-field" aria-pressed="false" disabled>Search field</button>
+              <button type="button" data-value="empty-panel" aria-pressed="false" disabled>Empty panel</button>
+            </div>
+            <code>findIllustrations({ context: "micro", targetWidth: 64, placement: "<span data-placement>menu</span>" })</code>
+            <code data-result>[]</code>
+          </div>
+        </div>
+      </section>
+    </section>
+
     <section class="chapter" id="demo" data-scheme="white" data-surface="paper" aria-labelledby="demo-title">
       <h2 class="sr-only" id="demo-title">All 35 drawings</h2>
       <div class="bar">

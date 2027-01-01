@@ -13,7 +13,7 @@
  * - Local links, fragments, CSS url() references, and JS imports resolve inside repo root
  * - External target="_blank" links include rel="noopener"
  * - Zero orphaned WebGL shader files or canvas shader hosts
- * - The page: one hero, then the gallery as the first part of the paper, an empty stage dialog, four facts, one footer row of five scenes, all scenes in the static HTML, both fonts
+ * - The page: one hero, then the motion chapter as the first part of the paper, an empty stage dialog, four facts, one footer row of five scenes, all scenes in the static HTML, both fonts
  * - Core package.json#files untouched
  */
 
@@ -282,6 +282,9 @@ check("forbidden-strings-and-paths", () => {
     "DESIGN.md",
     "site/styles.css",
     "site/app.js",
+    "site/quiet.js",
+    "site/chapters.js",
+    "site/chapters-data.json",
     "compare/index.html",
     "index.md",
     "setup.md",
@@ -337,10 +340,10 @@ check("page-parts", () => {
   assert(count(/\sdata-paper(?=[\s>])/g) === 1, "Expected data-paper once");
   assert(count(/\bid="footer-stage"/g) === 1, "Expected #footer-stage once");
   const sections = [...html.matchAll(/<section class="chapter(?: beat)?" id="([^"]+)"/g)].map((m) => m[1]);
-  assert(sections.join() === "demo,quiet-ink,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
+  assert(sections.join() === "motion,demo,quiet-ink,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
   assert(count(/\bid="contribute"/g) === 1, "Expected #contribute once");
-  // The gallery comes directly after the hero, and the stage loads no drawing before somebody opens it.
-  assert(/<div class="rise" data-paper>\s*<section class="chapter" id="demo"/.test(html), "Expected #demo as the first part of the paper");
+  // The motion chapter comes directly after the hero, and the stage loads no drawing before somebody opens it.
+  assert(/<div class="rise" data-paper>\s*<section class="chapter" id="motion"/.test(html), "Expected #motion as the first part of the paper");
   assert(/<dialog\b[^>]*\bid="stage"/.test(html) && /<div\b[^>]*\bid="demo-slot"[^>]*><\/div>/.test(html), "Expected dialog#stage with an empty #demo-slot");
   const catalog = JSON.parse(readUtf8("styles/ink-illustration/catalog.json"));
   const quietCatalog = JSON.parse(readUtf8("styles/quiet-ink/catalog.json"));

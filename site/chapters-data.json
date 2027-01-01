@@ -1,0 +1,63 @@
+{
+  "motion": {
+    "move-a-card": {
+      "svg": "./styles/quiet-ink/sheet/move-a-card.svg",
+      "duration": 4000,
+      "frames": [
+        560,
+        1380,
+        2100,
+        2330,
+        2830
+      ],
+      "label": "The card goes back to its old column, then over again.",
+      "beats": [
+        "The hand lifts the card.",
+        "Back in its old place.",
+        "Across to the next column.",
+        "Over its new place.",
+        "Set down."
+      ]
+    },
+    "load-error": {
+      "svg": "./styles/ink-illustration/artwork/load-error-v3.svg",
+      "duration": 4600,
+      "frames": [
+        350,
+        560,
+        950,
+        1680,
+        3900
+      ],
+      "label": "The wheel rolls away and the cart sinks. At the end, the wheel is still off.",
+      "beats": [
+        "The wheel stirs.",
+        "The cart lifts a little.",
+        "The wheel rolls away.",
+        "The cart sinks.",
+        "The wheel is still off."
+      ],
+      "story": "ink/load-error"
+    },
+    "welcome": {
+      "svg": "./styles/ink-illustration/artwork/welcome-v3.svg",
+      "duration": 5200,
+      "frames": [
+        550,
+        1020,
+        1540,
+        2880,
+        4980
+      ],
+      "label": "A pencil holds the door, and an arm waves you in.",
+      "beats": [
+        "A palm rests on the door.",
+        "The front foot plants.",
+        "The pencil stops the door.",
+        "An arm waves you in.",
+        "Back at the door."
+      ],
+      "story": "ink/welcome"
+    }
+  }
+}
