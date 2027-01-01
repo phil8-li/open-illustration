@@ -1481,6 +1481,40 @@ async function runEmailSuite(cdp, origin) {
   return { pass, ...results };
 }
 
+async function checkDrawingPlan(cdp, origin) {
+  const page = await openPage(cdp, { width: 1440, height: 900 });
+  const checks = {};
+  const press = (selector) => page.evaluate(`document.querySelector("#why ${selector}").click()`);
+  const art = `document.querySelector("#why .film-art").getAttribute("aria-label")`;
+  const ready = `document.querySelector("[data-plan-toggle]:enabled")`;
+  try {
+    await page.goto(`${origin}/#why`);
+    checks.ready = await untilTrue(page, `${ready} && document.querySelector("#why .film-art svg")`);
+    if (!checks.ready) return checks;
+    checks.blind = await page.evaluate(`document.querySelector("[data-plan]").hidden && ${art}.startsWith("Drawing 1 of 3,") && !/card/.test(${art})`);
+    await press("[data-plan-toggle]");
+    checks.reveal = await page.evaluate(`!document.querySelector("[data-plan]").hidden &&
+      document.querySelectorAll("[data-plan-row]").length === 6 && ${art}.includes("card")`);
+    await page.evaluate(`document.querySelector("[data-plan-row]").focus()`);
+    checks.pointer = await untilTrue(page, `document.querySelector("#why .story-show > svg path[d]")?.getTotalLength() > 0`);
+    await press("[data-value=empty-folder]");
+    checks.folder = await untilTrue(page, `${ready} && ${art}.startsWith("Drawing 2 of 3,") && document.querySelector("[data-plan]").hidden`);
+    await press("[data-plan-toggle]");
+    checks.final = await page.evaluate(`${art}.includes("empty folder") && !document.querySelector("[data-plan-first]").hidden`);
+    await press("[data-plan-first]");
+    checks.first = await page.evaluate(`${art}.includes("paper plane")`);
+    await press("[data-plan-first]");
+    checks.restored = await page.evaluate(`${art}.includes("empty folder")`);
+    await press("[data-value=no-documents]");
+    checks.third = await untilTrue(page, `${ready} && ${art}.startsWith("Drawing 3 of 3,") && document.querySelector("[data-plan]").hidden`);
+    const { failed, pageErrors, consoleErrors } = page.network;
+    checks.clean = !failed.length && !pageErrors.length && !consoleErrors.length;
+    return checks;
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkMotionChapter(cdp, origin) {
   const page = await openPage(cdp, { width: 390, height: 844, mobile: true });
   const click = (selector) => page.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
@@ -1646,6 +1680,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
     const rmPage = await openPage(cdp, { width: 1440, height: 900, dpr: 2 });
     let rmSilent = false;
     let rmStoryRequests = 0;
+    const plan = await checkDrawingPlan(cdp, origin);
     const motion = await checkMotionChapter(cdp, origin);
     const retry = await checkStageRetry(cdp, origin, server);
     try {
@@ -1705,6 +1740,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
         initialEngineRequests === 0 &&
         initialDeferred.length === 0 &&
         Object.values(quiet).every(Boolean) &&
+        Object.values(plan).every(Boolean) &&
         Object.values(motion).every(Boolean) &&
         Object.values(retry).every(Boolean) &&
         heroPlays &&
@@ -1722,6 +1758,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
       initial,
       initialEngineRequests,
       initialDeferred,
+      plan,
       retry,
       motion,
       quiet,

@@ -34,7 +34,7 @@
   <link rel="preload" href="./site/fonts/InstrumentSans-wdth-wght-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./site/fonts/FragmentMono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./site/styles.css">
-  <noscript><style>.hero .btn, .footer .btn, .copy, .bar, .picks, [data-film-play], [data-film-beat], [data-tabs].choices { display: none; }</style></noscript>
+  <noscript><style>.hero .btn, .footer .btn, .copy, .bar, .picks, [data-film-play], [data-film-beat], [data-plan-toggle], #why .film-art, [data-tabs].choices { display: none; }</style></noscript>
 
   <!-- AEO:JSONLD:START -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-illustration/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-illustration/#website","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"}},{"@type":"SoftwareApplication","@id":"https://phil8-li.github.io/open-illustration/#open-illustration","name":"Open Illustration","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","disambiguatingDescription":"Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 73 editable monochrome fude-ink drawings across two sets: 35 Ink Illustration looping scenes (7 micro-spot, 23 compact, 5 canvas) with 35 PNG masters and lossless topology maps, plus 38 Quiet Ink recipe-checked drawings (16 pages, 8 sheets, 12 40x40 list spots, 2 remakes) with interruptible one-shot motion, a character rig, a Swift renderer, optional React 18+ renderers, and 3 reusable AI agent skills.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Open-source SVG illustration library","operatingSystem":"Cross-platform (web browsers, macOS, Linux, Windows)","softwareRequirements":"Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)","softwareVersion":"0.2.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://phil8-li.github.io/open-illustration/","downloadUrl":"https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9","codeRepository":"https://github.com/phil8-li/open-illustration","featureList":["35 editable Ink Illustration looping scenes in three optical sizes (7 micro-spot, 23 compact, 5 canvas) plus 38 recipe-checked Quiet Ink drawings (16 pages, 8 sheets, 12 still 40 x 40 list spots, 2 remakes)","Transparent currentColor fude-ink SVGs (evenodd paths) that adapt automatically to light and dark surfaces","35 matching PNG masters and 100% SHA-256 provenance across both sets verified by npm test","35 lossless ink topology JSON maps preserving 4,205 subpaths across 1,233 atomic islands","Zero-dependency browser motion engines: shared-clock looping player (player.mjs, cinema.mjs, motion-player.mjs) plus interruptible one-shot motion (interruptible.mjs) and a one-drawing character rig (character.mjs, 2 characters x 8 poses)","35 seamless looping interactive animation stories (228 beats, 3,300 to 5,600 ms) plus 26 play-once Quiet Ink stories, with automatic prefers-reduced-motion shutdown","Single-source set recipe system (recipe.json, set:check, set:icons, set:sheet), vendor-independent image-model-to-vector pipeline (pipeline:image), and interactive Sets Browser (sets/index.html)","Dependency-free Swift 5.9+ motion evaluator and renderer (35/35 frames <= 1.49% vs Chrome in Linux software raster) plus alpha .mov/.webm film export","React-free ./catalog, ./html, and ./email entries plus optional React 18+ (./react), ./animation/lazy, and 3 MIT Markdown AI agent skills (10 files)"],"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"sameAs":["https://github.com/phil8-li/open-illustration","https://phil8-li.github.io/open-illustration/"],"dateModified":"2026-12-31"},{"@type":"SoftwareSourceCode","@id":"https://phil8-li.github.io/open-illustration/#source-code","name":"Open Illustration","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","codeRepository":"https://github.com/phil8-li/open-illustration","programmingLanguage":["TypeScript","JavaScript","SVG"],"license":"https://opensource.org/licenses/MIT","version":"0.2.0","runtimePlatform":"Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)","targetProduct":{"@id":"https://phil8-li.github.io/open-illustration/#open-illustration"},"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"url":"https://phil8-li.github.io/open-illustration/","dateModified":"2026-12-31"},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-illustration/#webpage","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration: 73 open-source editable, animated SVG drawings","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","isPartOf":{"@id":"https://phil8-li.github.io/open-illustration/#website"},"about":{"@id":"https://phil8-li.github.io/open-illustration/#open-illustration"},"inLanguage":"en","dateModified":"2026-12-31"}]}</script>
@@ -49,7 +49,7 @@
     <a class="nav-name" href="#top">Open Illustration</a>
   </div>
   <nav class="nav-links" aria-label="Page">
-    <a href="#motion">Why</a>
+    <a href="#why">Why</a>
     <a href="#demo">Drawings</a>
     <a href="#quiet-ink" data-wide>Quiet Ink</a>
     <a href="./sets/" data-wide>Sets</a>
@@ -80,6 +80,49 @@
   </section>
 
   <div class="rise" data-paper>
+    <section class="chapter" id="why" data-story="why" data-scheme="white" aria-labelledby="why-title">
+      <div class="story story-show">
+        <div class="story-copy">
+          <h2 id="why-title">One message. One action.</h2>
+          <p>No caption, on purpose. Look, and say what it means. Each Quiet Ink brief names one message, one action, and what stays out. Select a row to see which part it points to.</p>
+        </div>
+        <div class="film">
+          <div class="picks" data-tabs role="group" aria-label="Choose a drawing">
+            <button type="button" data-value="move-a-card" aria-pressed="true" disabled>Drawing 1</button>
+            <button type="button" data-value="empty-folder" aria-pressed="false" disabled>Drawing 2</button>
+            <button type="button" data-value="no-documents" aria-pressed="false" disabled>Drawing 3</button>
+          </div>
+          <div class="film-art" role="img" aria-label="Drawing 1 of 3, without a description. Press Show the plan to read it."></div>
+          <noscript><img src="./styles/quiet-ink/sheet/move-a-card.svg" alt="A hand sets a card down in the second of two columns"></noscript>
+          <div class="film-bar">
+            <p>What is this telling you?</p>
+            <button class="btn" type="button" data-plan-toggle aria-controls="plan" aria-expanded="false" disabled><span>Show the plan</span></button>
+          </div>
+          <p class="say" data-film-status role="status"></p>
+        </div>
+        <div id="plan" data-plan>
+          <dl>
+            <div data-plan-row tabindex="0"><dt>Message</dt><dd data-plan-text>A card can go to another column.</dd></div>
+            <div data-plan-row tabindex="0"><dt>Next step</dt><dd data-plan-text>Take a card and set it down.</dd></div>
+            <div data-plan-row tabindex="0"><dt>Action</dt><dd data-plan-text>A hand sets a card down in the second column.</dd></div>
+            <div data-plan-row tabindex="0"><dt>Weight</dt><dd data-plan-text>The card hangs behind the hand.</dd></div>
+            <div data-plan-row tabindex="0"><dt>Left out</dt><dd data-plan-text>Arrow, text, other cards, arm.</dd></div>
+            <div data-plan-row tabindex="0"><dt>Tried and dropped</dt><dd data-plan-text>A card half way between the columns. A still must show where it ends.</dd></div>
+          </dl>
+          <button class="btn quiet" type="button" data-plan-first hidden disabled><span>First try</span></button>
+          <p data-plan-review>“Move or place an item into a column, board, or section.” 3 of 3 matched the plan.</p>
+        </div>
+        <div class="story-end">
+          <p>31 of 36 drawings passed the blind review. The viewers were automated. No people were tested. <a href="https://github.com/phil8-li/open-illustration/blob/main/docs/reviews/quiet-ink-blind-review.md">Read every answer</a></p>
+          <p class="story-rule">With one action, you know what should move.</p>
+          <details class="think">
+            <summary>Read the thinking</summary>
+            <p>Three automated viewers saw each picture without its name or brief. A picture passed when at least two gave the planned answer. The paper plane came out of the empty folder. The five misses are published with their answers. One shows a loose button for “loading failed”, and all three saw something unfinished. That does not prove that people read them the same way. All 38 briefs list what was left out, and 19 record an idea they dropped.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section class="chapter" id="motion" data-story="motion" data-scheme="white" aria-labelledby="motion-title">
       <div class="story">
         <div class="story-copy">

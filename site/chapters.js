@@ -434,6 +434,122 @@ function places(root) {
   });
 }
 
+// Every chapter uses the site's native pressed-button groups. Enable only the
+// controls that have a working handler, not every button in the chapter.
+function choices(group, choose) {
+  for (const button of group.querySelectorAll("button[data-value]")) button.disabled = false;
+  group.addEventListener("tabs:change", (event) => choose(event.detail.value));
+}
+
+function plan(root, { why }) {
+  const art = root.querySelector(".film-art"), panel = root.querySelector("[data-plan]");
+  const toggle = root.querySelector("[data-plan-toggle]"), tabs = root.querySelector("[data-tabs]");
+  const rows = [...root.querySelectorAll("[data-plan-row]")];
+  const holder = root.querySelector(".story-show");
+  const overlay = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.style.cssText = "position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none";
+  const path = document.createElementNS(overlay.namespaceURI, "path");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "currentColor");
+  overlay.append(path);
+  holder.append(overlay);
+  const first = root.querySelector("[data-plan-first]");
+  const status = filmStatus(holder);
+  let scene, serial = 0, target, original, final, showingFirst = false;
+
+  function compare(show, speak) {
+    showingFirst = show;
+    const version = show ? why.first : scene;
+    art.replaceChildren(show ? original : final);
+    art.setAttribute("aria-label", version.label);
+    const label = first.querySelector("span") ?? first;
+    label.textContent = show ? "Show the final folder" : "Show the first try";
+    if (speak) announce(show ? `First try. ${version.label} 0 of 3 matched the plan.` : `Final. ${version.label}. 3 of 3 matched the plan.`);
+    point();
+  }
+  first.addEventListener("click", () => compare(!showingFirst, true));
+
+  function point(row) {
+    target = row;
+    const svg = art.querySelector("svg");
+    if (!row || !svg || panel.hidden) return path.removeAttribute("d");
+    // Transform the authored point, not its percentage of a potentially letterboxed slot.
+    const coordinates = (showingFirst ? why.first : scene).targets[rows.indexOf(row)];
+    const point = new DOMPoint(...coordinates).matrixTransform(svg.getScreenCTM());
+    const box = overlay.getBoundingClientRect(), label = row.getBoundingClientRect();
+    const image = svg.getBoundingClientRect();
+    const stacked = label.top >= image.bottom;
+    const side = stacked ? label.right + 4 : label.right <= image.left ? label.right + 4 : label.left - 4;
+    const x = side - box.left, y = label.top + label.height / 2 - box.top;
+    let elbow = stacked ? `V${image.bottom - box.top}` : "";
+    const button = toggle.getBoundingClientRect();
+    if (!stacked && button.left > image.right && button.right < label.left) {
+      const bypass = label.top < button.top ? button.top - 6 : button.bottom + 6;
+      elbow = `V${bypass - box.top}H${image.right - box.left}`;
+    }
+    path.setAttribute("d", `M${x} ${y}${elbow}L${point.x - box.left} ${point.y - box.top}`);
+  }
+  for (const row of rows) {
+    row.addEventListener("pointerenter", () => point(row));
+    row.addEventListener("focusin", () => point(row));
+    row.addEventListener("pointerleave", () => point(rows.find((item) => item.contains(document.activeElement))));
+    row.addEventListener("focusout", () => point());
+  }
+  new ResizeObserver(() => point(target)).observe(holder);
+
+  function reveal(show, speak) {
+    if (!show && showingFirst) compare(false, false);
+    panel.hidden = !show;
+    toggle.setAttribute("aria-expanded", String(show));
+    const index = [...tabs.querySelectorAll("button[data-value]")].findIndex((button) => button.getAttribute("aria-pressed") === "true");
+    const prompt = `Drawing ${index + 1} of 3, without a description. Press Show the plan to read it.`;
+    art.setAttribute("aria-label", show ? scene.label : prompt);
+    const label = toggle.querySelector("span") ?? toggle;
+    const action = show ? "Hide the plan" : "Show the plan";
+    if (speak || serial > 1 || label.textContent !== action) roll(label, action);
+    if (!show) point();
+    if (speak) announce(show ? `Plan shown. ${scene.label}. ${scene.rows[0]}` : "Plan hidden.");
+  }
+  async function select(name) {
+    const request = ++serial;
+    toggle.disabled = true;
+    reveal(false, false);
+    try {
+      const [svg, prior] = await Promise.all([
+        drawing(why[name].svg),
+        name === "empty-folder" ? drawing(why.first.svg).catch(() => null) : null,
+      ]);
+      if (request !== serial) return;
+      final = svg;
+      original = prior;
+      first.hidden = first.disabled = !original;
+      status("");
+      scene = why[name];
+      art.replaceChildren(svg);
+      if (request > 1 && !reduce.matches) svg.animate({ opacity: [0, 1] }, { duration: 180 });
+      rows.forEach((row, i) => { row.querySelector("[data-plan-text]").textContent = scene.rows[i]; });
+      const review = root.querySelector("[data-plan-review]");
+      if (review) review.textContent = scene.review;
+      toggle.disabled = false;
+      if (request > 1) announce(art.getAttribute("aria-label"));
+    } catch {
+      if (request !== serial) return;
+      if (scene) {
+        for (const tab of tabs.querySelectorAll("button[data-value]")) {
+          tab.setAttribute("aria-pressed", String(why[tab.dataset.value] === scene));
+        }
+        reveal(false, false);
+        toggle.disabled = false;
+      }
+      status("The drawing did not load. Choose it again to retry.");
+    }
+  }
+  toggle.addEventListener("click", () => reveal(panel.hidden, true));
+  choices(tabs, select);
+  select("move-a-card");
+}
+
 let initialized;
 export function initChapters() {
   return initialized ??= load(new URL("./chapters-data.json", import.meta.url).href).then((data) => {
@@ -450,6 +566,8 @@ export function initChapters() {
     for (const film of document.querySelectorAll("#motion [data-film]")) {
       near(film, () => bindFilm(film, data.motion));
     }
+    const whyRoot = document.querySelector("#why");
+    if (whyRoot) near(whyRoot, () => plan(whyRoot, data));
     const demo = document.querySelector("#places");
     if (demo) places(demo);
   }).catch((error) => { initialized = null; throw error; });

@@ -79,5 +79,154 @@
       "frames": [],
       "label": "The hand lifts the bell."
     }
+  },
+  "why": {
+    "move-a-card": {
+      "svg": "./styles/quiet-ink/sheet/move-a-card.svg",
+      "label": "A hand sets a card down in the second of two columns",
+      "rows": [
+        "A card can go to another column.",
+        "Take a card and set it down.",
+        "A hand sets a card down in the second column.",
+        "The card hangs behind the hand.",
+        "Arrow, text, other cards, arm.",
+        "A card half way between the columns. A still must show where it ends."
+      ],
+      "targets": [
+        [
+          649,
+          564
+        ],
+        [
+          205,
+          399
+        ],
+        [
+          1135,
+          341
+        ],
+        [
+          932,
+          608
+        ],
+        [
+          469,
+          775
+        ],
+        [
+          664,
+          543
+        ]
+      ],
+      "review": "“Move or place an item into a column, board, or section.” 3 of 3 matched the plan."
+    },
+    "empty-folder": {
+      "svg": "./styles/quiet-ink/page/empty-folder.svg",
+      "label": "A wide-open, empty folder",
+      "rows": [
+        "Put something here.",
+        "Add.",
+        "The front cover stands open over a dark, empty pocket.",
+        "The folder balances on its lower-left spine.",
+        "Paper plane, hand, label, files, ground line.",
+        "A paper plane gliding in. Viewers thought of sent or shared files."
+      ],
+      "targets": [
+        [
+          633,
+          400
+        ],
+        [
+          732,
+          434
+        ],
+        [
+          777,
+          700
+        ],
+        [
+          254,
+          1018
+        ],
+        [
+          610,
+          253
+        ],
+        [
+          524,
+          442
+        ]
+      ],
+      "review": "With the plane, 0 of 3. Without it, 3 of 3: “This folder is empty—there are no files or items here yet.”"
+    },
+    "no-documents": {
+      "svg": "./styles/quiet-ink/page/no-documents.svg",
+      "label": "A brush has pressed one short, fat dab on a blank sheet",
+      "rows": [
+        "The first mark is easy.",
+        "Write.",
+        "A loaded brush has pressed one short, fat dab.",
+        "The hairs spread on the sheet, and the sheet gives.",
+        "Hand, inkwell, lines of text, pencil.",
+        "A falling drop, which can look like a spill."
+      ],
+      "targets": [
+        [
+          590,
+          862
+        ],
+        [
+          715,
+          712
+        ],
+        [
+          809,
+          349
+        ],
+        [
+          750,
+          681
+        ],
+        [
+          428,
+          651
+        ],
+        [
+          741,
+          820
+        ]
+      ],
+      "review": "“A blank canvas or page with nothing painted or created yet.” 3 of 3 matched the plan."
+    },
+    "first": {
+      "svg": "./site/assets/chapters/empty-folder-first.svg",
+      "label": "A paper plane lands in an open folder.",
+      "targets": [
+        [
+          604,
+          630
+        ],
+        [
+          524,
+          600
+        ],
+        [
+          865,
+          816
+        ],
+        [
+          323,
+          1020
+        ],
+        [
+          817,
+          336
+        ],
+        [
+          817,
+          336
+        ]
+      ]
+    }
   }
 }
