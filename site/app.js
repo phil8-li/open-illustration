@@ -438,9 +438,23 @@ function onContact(selector, init, margin) {
   const load = () => loading ??= init().then(() => {
     ready = true;
     near?.disconnect();
+    for (const section of sections) {
+      section.removeAttribute("data-load-error");
+      section.querySelector("[data-load-notice]")?.remove();
+    }
   }).catch((error) => {
     loading = undefined;
-    announce("This section did not load. Return to it to retry");
+    const message = "This section did not load. Return to it to retry";
+    announce(message);
+    for (const section of sections) {
+      if (section.hasAttribute("data-load-error")) continue;
+      section.setAttribute("data-load-error", "");
+      const line = document.createElement("p");
+      line.className = "say is-shown";
+      line.setAttribute("data-load-notice", "");
+      line.textContent = message;
+      (section.querySelector(".story-copy, .q-head-copy") ?? section).append(line);
+    }
     console.warn(`[open-illustration] Could not load ${selector}:`, error);
   });
   for (const section of sections) {

@@ -228,5 +228,274 @@
         ]
       ]
     }
+  },
+  "make": {
+    "check": {
+      "0.5:0": {
+        "svg": "./site/assets/chapters/move-a-card-right-light-0.svg",
+        "pressure": 0.5,
+        "tilt": 0,
+        "verdict": "Fail. The gap is too narrow.",
+        "rows": [
+          [
+            "Stroke",
+            "2.50 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "16.4%",
+            "8–22%",
+            true
+          ],
+          [
+            "Gap",
+            "0.25 pt",
+            "≥ 1.25 pt",
+            false
+          ],
+          [
+            "Shapes at 3×",
+            "6 of 7",
+            "≥ 90%",
+            false
+          ]
+        ],
+        "issues": [
+          "MIN_GAP",
+          "DELIVERY_MUDDY"
+        ]
+      },
+      "0.5:-7": {
+        "svg": "./site/assets/chapters/move-a-card-right-light-7.svg",
+        "pressure": 0.5,
+        "tilt": -7,
+        "verdict": "Fail. The gap is too narrow.",
+        "rows": [
+          [
+            "Stroke",
+            "2.50 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "16.4%",
+            "8–22%",
+            true
+          ],
+          [
+            "Gap",
+            "0.75 pt",
+            "≥ 1.25 pt",
+            false
+          ]
+        ],
+        "issues": [
+          "MIN_GAP"
+        ]
+      },
+      "0.5:-14": {
+        "svg": "./site/assets/chapters/move-a-card-right-light-14.svg",
+        "pressure": 0.5,
+        "tilt": -14,
+        "verdict": "Pass. Fits the set.",
+        "rows": [
+          [
+            "Stroke",
+            "2.50 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "16.4%",
+            "8–22%",
+            true
+          ],
+          [
+            "Gap",
+            "1.50 pt",
+            "≥ 1.25 pt",
+            true
+          ]
+        ],
+        "issues": []
+      },
+      "1:0": {
+        "svg": "./site/assets/chapters/move-a-card-tilt-0.svg",
+        "pressure": 1,
+        "tilt": 0,
+        "verdict": "Pass. Fits the set.",
+        "rows": [
+          [
+            "Stroke",
+            "3.00 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "18.0%",
+            "8–22%",
+            true
+          ],
+          [
+            "Gap",
+            "1.70 pt",
+            "≥ 1.25 pt",
+            true
+          ]
+        ],
+        "issues": []
+      },
+      "1:-7": {
+        "svg": "./styles/quiet-ink/sheet/move-a-card.svg",
+        "pressure": 1,
+        "tilt": -7,
+        "verdict": "Pass. Fits the set.",
+        "rows": [
+          [
+            "Stroke",
+            "3.00 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "18.1%",
+            "8–22%",
+            true
+          ],
+          [
+            "Gap",
+            "1.70 pt",
+            "≥ 1.25 pt",
+            true
+          ]
+        ],
+        "issues": []
+      },
+      "1:-14": {
+        "svg": "./site/assets/chapters/move-a-card-tilt-14.svg",
+        "pressure": 1,
+        "tilt": -14,
+        "verdict": "Fail. The gap is too narrow.",
+        "rows": [
+          [
+            "Stroke",
+            "3.00 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "18.0%",
+            "8–22%",
+            true
+          ],
+          [
+            "Gap",
+            "0.75 pt",
+            "≥ 1.25 pt",
+            false
+          ]
+        ],
+        "issues": [
+          "MIN_GAP"
+        ]
+      },
+      "2.5:0": {
+        "svg": "./site/assets/chapters/move-a-card-right-heavy-0.svg",
+        "pressure": 2.5,
+        "tilt": 0,
+        "verdict": "Fail. Too much ink.",
+        "rows": [
+          [
+            "Stroke",
+            "3.50 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "22.6%",
+            "8–22%",
+            false
+          ],
+          [
+            "Gap",
+            "1.70 pt",
+            "≥ 1.25 pt",
+            true
+          ]
+        ],
+        "issues": [
+          "DARKNESS"
+        ]
+      },
+      "2.5:-7": {
+        "svg": "./site/assets/chapters/move-a-card-right-heavy-7.svg",
+        "pressure": 2.5,
+        "tilt": -7,
+        "verdict": "Fail. Too much ink.",
+        "rows": [
+          [
+            "Stroke",
+            "3.50 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "22.9%",
+            "8–22%",
+            false
+          ],
+          [
+            "Gap",
+            "1.70 pt",
+            "≥ 1.25 pt",
+            true
+          ]
+        ],
+        "issues": [
+          "DARKNESS"
+        ]
+      },
+      "2.5:-14": {
+        "svg": "./site/assets/chapters/move-a-card-right-heavy-14.svg",
+        "pressure": 2.5,
+        "tilt": -14,
+        "verdict": "Fail. Too much ink.",
+        "rows": [
+          [
+            "Stroke",
+            "3.54 pt",
+            "2–6 pt",
+            true
+          ],
+          [
+            "Ink",
+            "23.0%",
+            "8–22%",
+            false
+          ],
+          [
+            "Gap",
+            "1.70 pt",
+            "≥ 1.25 pt",
+            true
+          ]
+        ],
+        "issues": [
+          "DARKNESS"
+        ]
+      }
+    },
+    "sentence": "A card can go to another column.",
+    "pose": "./site/assets/chapters/move-a-card-pose.svg",
+    "gesture": "./site/assets/chapters/move-a-card-gesture.svg"
   }
 }

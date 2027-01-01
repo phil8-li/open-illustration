@@ -34,7 +34,7 @@
   <link rel="preload" href="./site/fonts/InstrumentSans-wdth-wght-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./site/fonts/FragmentMono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./site/styles.css">
-  <noscript><style>.hero .btn, .footer .btn, .copy, .bar, .picks, [data-film-play], [data-film-beat], [data-plan-toggle], #why .film-art, [data-tabs].choices { display: none; }</style></noscript>
+  <noscript><style>.hero .btn, .footer .btn, .copy, .bar, .picks, [data-film-play], [data-film-beat], [data-plan-toggle], #why .film-art, #make [data-make-view], [data-tabs].choices { display: none; }</style></noscript>
 
   <!-- AEO:JSONLD:START -->
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://phil8-li.github.io/open-illustration/#author","name":"Phil Li","alternateName":"Haoyang Li","url":"https://www.haoyangli.com","sameAs":["https://github.com/phil8-li","https://www.linkedin.com/in/haoyang-li/"]},{"@type":"WebSite","@id":"https://phil8-li.github.io/open-illustration/#website","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration","inLanguage":"en","publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"}},{"@type":"SoftwareApplication","@id":"https://phil8-li.github.io/open-illustration/#open-illustration","name":"Open Illustration","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","disambiguatingDescription":"Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containing 73 editable monochrome fude-ink drawings across two sets: 35 Ink Illustration looping scenes (7 micro-spot, 23 compact, 5 canvas) with 35 PNG masters and lossless topology maps, plus 38 Quiet Ink recipe-checked drawings (16 pages, 8 sheets, 12 40x40 list spots, 2 remakes) with interruptible one-shot motion, a character rig, a Swift renderer, optional React 18+ renderers, and 3 reusable AI agent skills.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Open-source SVG illustration library","operatingSystem":"Cross-platform (web browsers, macOS, Linux, Windows)","softwareRequirements":"Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)","softwareVersion":"0.2.0","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://phil8-li.github.io/open-illustration/","downloadUrl":"https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9","codeRepository":"https://github.com/phil8-li/open-illustration","featureList":["35 editable Ink Illustration looping scenes in three optical sizes (7 micro-spot, 23 compact, 5 canvas) plus 38 recipe-checked Quiet Ink drawings (16 pages, 8 sheets, 12 still 40 x 40 list spots, 2 remakes)","Transparent currentColor fude-ink SVGs (evenodd paths) that adapt automatically to light and dark surfaces","35 matching PNG masters and 100% SHA-256 provenance across both sets verified by npm test","35 lossless ink topology JSON maps preserving 4,205 subpaths across 1,233 atomic islands","Zero-dependency browser motion engines: shared-clock looping player (player.mjs, cinema.mjs, motion-player.mjs) plus interruptible one-shot motion (interruptible.mjs) and a one-drawing character rig (character.mjs, 2 characters x 8 poses)","35 seamless looping interactive animation stories (228 beats, 3,300 to 5,600 ms) plus 26 play-once Quiet Ink stories, with automatic prefers-reduced-motion shutdown","Single-source set recipe system (recipe.json, set:check, set:icons, set:sheet), vendor-independent image-model-to-vector pipeline (pipeline:image), and interactive Sets Browser (sets/index.html)","Dependency-free Swift 5.9+ motion evaluator and renderer (35/35 frames <= 1.49% vs Chrome in Linux software raster) plus alpha .mov/.webm film export","React-free ./catalog, ./html, and ./email entries plus optional React 18+ (./react), ./animation/lazy, and 3 MIT Markdown AI agent skills (10 files)"],"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"publisher":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"sameAs":["https://github.com/phil8-li/open-illustration","https://phil8-li.github.io/open-illustration/"],"dateModified":"2026-12-31"},{"@type":"SoftwareSourceCode","@id":"https://phil8-li.github.io/open-illustration/#source-code","name":"Open Illustration","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","codeRepository":"https://github.com/phil8-li/open-illustration","programmingLanguage":["TypeScript","JavaScript","SVG"],"license":"https://opensource.org/licenses/MIT","version":"0.2.0","runtimePlatform":"Modern web browser for SVG and animation engine; Node.js 24+ for build and test scripts; React 18+ (optional peer dependency)","targetProduct":{"@id":"https://phil8-li.github.io/open-illustration/#open-illustration"},"author":{"@id":"https://phil8-li.github.io/open-illustration/#author"},"url":"https://phil8-li.github.io/open-illustration/","dateModified":"2026-12-31"},{"@type":"WebPage","@id":"https://phil8-li.github.io/open-illustration/#webpage","url":"https://phil8-li.github.io/open-illustration/","name":"Open Illustration: 73 open-source editable, animated SVG drawings","description":"Open Illustration by Haoyang (Phil) Li: 35 Ink scenes and 38 Quiet Ink drawings, zero-dependency looping and one-shot motion, React, Swift, and 3 skills.","isPartOf":{"@id":"https://phil8-li.github.io/open-illustration/#website"},"about":{"@id":"https://phil8-li.github.io/open-illustration/#open-illustration"},"inLanguage":"en","dateModified":"2026-12-31"}]}</script>
@@ -84,7 +84,7 @@
       <div class="story story-show">
         <div class="story-copy">
           <h2 id="why-title">One message. One action.</h2>
-          <p>No caption, on purpose. Look, and say what it means. Each Quiet Ink brief names one message, one action, and what stays out. Select a row to see which part it points to.</p>
+          <p>No caption, on purpose. Look, and say what it means. Each Quiet Ink brief names one message, one action, and what stays out.</p>
         </div>
         <div class="film">
           <div class="picks" data-tabs role="group" aria-label="Choose a drawing">
@@ -101,6 +101,7 @@
           <p class="say" data-film-status role="status"></p>
         </div>
         <div id="plan" data-plan>
+          <p class="plan-hint">Select a row to see which part it points to.</p>
           <dl>
             <div data-plan-row tabindex="0"><dt>Message</dt><dd data-plan-text>A card can go to another column.</dd></div>
             <div data-plan-row tabindex="0"><dt>Next step</dt><dd data-plan-text>Take a card and set it down.</dd></div>
@@ -117,7 +118,7 @@
           <p class="story-rule">With one action, you know what should move.</p>
           <details class="think">
             <summary>Read the thinking</summary>
-            <p>Three automated viewers saw each picture without its name or brief. A picture passed when at least two gave the planned answer. The paper plane came out of the empty folder. The five misses are published with their answers. One shows a loose button for “loading failed”, and all three saw something unfinished. That does not prove that people read them the same way. All 38 briefs list what was left out, and 19 record an idea they dropped.</p>
+            <p>Three automated viewers saw each picture without its name or brief. Two planned answers made a pass. 28 of 36 passed at once. Five were redrawn and tested again, and three of those passed. The folder was one: its paper plane came out. The five misses are published with their answers. A pass does not prove that people read them the same way. All 38 briefs list what was left out, and 19 record an idea they dropped.</p>
           </details>
         </div>
       </div>
@@ -503,6 +504,122 @@
           <h3>Swift &amp; film export</h3>
           <p>Zero-dependency Swift 5.9+ renderer (35/35 frames ≤ 1.49% vs Chrome on Linux software raster) plus transparent <code>.mov</code> and <code>.webm</code> export.</p>
           <a class="link" href="https://github.com/phil8-li/open-illustration/blob/main/docs/SWIFT.md">Swift &amp; film docs</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="make" data-story="make" data-scheme="white" aria-labelledby="make-title">
+      <div class="story">
+        <div class="story-copy">
+          <h2 id="make-title">From a sentence to ink.</h2>
+          <p>The plan starts with a sentence: “A card can go to another column.” Pose, gesture, ink and motion follow. An early pose with the card halfway across was dropped. Change the pressure or tilt and watch the check.</p>
+        </div>
+        <ol data-make-steps data-tabs aria-label="Making a drawing">
+          <li><button type="button" data-value="message" aria-pressed="true" disabled>Message</button><p>“A card can go to another column.”</p></li>
+          <li><button type="button" data-value="pose" aria-pressed="false" disabled>Pose</button><p>Three parts: columns, card, hand.</p></li>
+          <li><button type="button" data-value="gesture" aria-pressed="false" disabled>Gesture</button><p>Seven open strokes, each with its own width from end to end.</p></li>
+          <li><button type="button" data-value="ink" aria-pressed="false" disabled>Ink</button><p>Pressure turns the strokes into brush lines. The card is solid black.</p></li>
+          <li><button type="button" data-value="motion" aria-pressed="false" disabled>Motion</button><p>The card turns around the point where the hand holds it.</p></li>
+        </ol>
+        <div class="story-show" data-make-demo>
+          <p class="say" data-film-status role="status"></p>
+          <div data-make-view>A card can go to another column.</div>
+          <noscript><img src="./styles/quiet-ink/sheet/move-a-card.svg" alt="A hand sets a card down in the second column."></noscript>
+          <div data-make-check hidden>
+            <div class="picks" data-tabs data-pressure role="group" aria-labelledby="pressure-name">
+              <b id="pressure-name">Right column pressure</b>
+              <button type="button" data-value="0.5" aria-pressed="false" disabled>Light 0.5×</button>
+              <button type="button" data-value="1" aria-pressed="true" disabled>Drawn 1×</button>
+              <button type="button" data-value="2.5" aria-pressed="false" disabled>Heavy 2.5×</button>
+            </div>
+            <div class="picks" data-tabs data-tilt role="group" aria-labelledby="tilt-name">
+              <b id="tilt-name">Card tilt</b>
+              <button type="button" data-value="0" aria-pressed="false" disabled>0°</button>
+              <button type="button" data-value="-7" aria-pressed="true" disabled>−7° drawn</button>
+              <button type="button" data-value="-14" aria-pressed="false" disabled>−14°</button>
+            </div>
+            <p data-verdict></p>
+            <p>Line 2 to 6 pt · Ink 8 to 22% · Gap at least 1.25 pt</p>
+          </div>
+          <div class="film" data-film="move-a-card" hidden>
+            <div class="film-art" role="img" aria-label="A hand carries a card to the next column"></div>
+            <button class="btn" type="button" data-film-play disabled><span>Play</span></button>
+            <ol class="film-strip" tabindex="0" hidden></ol>
+            <p class="say" data-film-status role="status"></p>
+          </div>
+          <figure data-make-code>
+            <figcaption><a class="link" href="https://github.com/phil8-li/open-illustration/blob/main/styles/quiet-ink/scenes/move-a-card.mjs">move-a-card.mjs</a> · Selected lines</figcaption>
+            <code data-step="message">/** A hand sets a card down in the second column. Its place in the first one is empty. */</code>
+            <code data-step="pose">use: "custom", at: [1010, 452], tilt: -7, depth: 3, pivot: [1010, 452], parent: "hand",</code>
+            <code data-step="gesture">{ name: "cuff", d: "M 330 -334 C 352 -230 360 -120 356 -4", width: [24, 38, 46, 36, 22] },</code>
+            <code data-step="ink">export const options = { engine: "gesture", breathingGap: { hand: 16 } };</code>
+            <code data-step="motion">export const contacts = [{ part: "card", at: [1010, 452], on: "hand" }];</code>
+          </figure>
+        </div>
+        <div class="story-end">
+          <p class="story-rule">Write the sentence, then check the icon.</p>
+          <details class="think">
+            <summary>Read the thinking</summary>
+            <p>Of the 73 drawings, 26 were drawn by program. The other 47 were generated with an image model and traced to vectors. Each one has its source on record. The 38 Quiet Ink drawings pass one recipe, whichever way they were made. The 35 Ink scenes are older and have their own rules. A passing number is a guard, not taste: the rubber stamp passed every size check and still said the wrong thing.</p>
+            <div class="links"><a class="link" href="./styles/ink-illustration/provenance.json">Ink sources</a><a class="link" href="./styles/quiet-ink/provenance.json">Quiet Ink sources</a></div>
+          </details>
+        </div>
+      </div>
+
+      <h3 class="section-title">Make yours</h3>
+      <ol class="process">
+        <li><b>Plan</b>Write the brief.<code>npm run brief -- "&lt;sentence&gt;" --kind page --name &lt;name&gt;</code></li>
+        <li><b>Draw</b>Write code, or trace a picture.<code>npm run quiet:build</code>or <code>npm run pipeline:image</code></li>
+        <li><b>Check</b>Measure it at real size.<code>npm run set:check -- quiet-ink --strict --style</code></li>
+        <li><b>Watch</b>Look at the film as frames.<code>npm run motion:strip -- &lt;name&gt;</code></li>
+        <li><b>Compare</b>Put it beside its icon.<code>npm run set:icons -- quiet-ink --icons &lt;dir&gt;</code></li>
+      </ol>
+      <div class="recipes">
+        <div>
+          <h4>Use a picture</h4>
+          <!-- AEO:MAKE-INSTALL:START -->
+          <figure class="code">
+            <figcaption class="code-bar"><span>Terminal</span><button class="copy" type="button" data-copy data-copy-from="#make-install" data-copy-install="npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9" aria-label="Copy install command" disabled>Copy</button></figcaption>
+            <pre data-wrap><code id="make-install">npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9
+mkdir -p public/illustrations
+cp -R node_modules/@phil8-li/open-illustration/styles/ink-illustration/variants public/illustrations/</code></pre>
+          </figure>
+          <!-- AEO:MAKE-INSTALL:END -->
+          <figure class="code">
+            <figcaption class="code-bar"><span>welcome.mjs</span><button class="copy" type="button" data-copy data-copy-text data-copy-from="#make-example" aria-label="Copy welcome.mjs" disabled>Copy</button></figcaption>
+            <pre><code id="make-example">import { renderIllustrationHtml } from "@phil8-li/open-illustration/html";
+
+const { html } = renderIllustrationHtml({
+  name: "welcome",
+  delivery: "mask",
+  alt: "A person opens a door that a large pencil holds open",
+});
+console.log(`&lt;!doctype html&gt;&lt;title&gt;Welcome&lt;/title&gt;${html}`);</code></pre>
+          </figure>
+          <p>Run <code>node welcome.mjs &gt; public/welcome.html</code>, then open that page through a web server.</p>
+        </div>
+        <div>
+          <h4>Ask your agent for a new one</h4>
+          <figure class="code">
+            <figcaption class="code-bar"><span>Prompt</span><button class="copy" type="button" data-copy data-copy-text data-copy-from="#make-prompt" aria-label="Copy drawing prompt" disabled>Copy</button></figcaption>
+            <pre><code id="make-prompt">Read skills/open-illustration/SKILL.md and docs/MAKE-YOUR-OWN-SET.md in this repository. Plan one picture for an empty invoices page: message, action, weight, what you leave out. Show me the plan before you draw.</code></pre>
+          </figure>
+          <h4>Animate one</h4>
+          <figure class="code">
+            <figcaption class="code-bar"><span>Prompt</span><button class="copy" type="button" data-copy data-copy-text data-copy-from="#animate-prompt" aria-label="Copy animation prompt" disabled>Copy</button></figcaption>
+            <pre><code id="animate-prompt">Read skills/ink-illustration-animation/SKILL.md in this repository. Take one drawing that does not move yet: &lt;path to your SVG&gt;. Write the film in five sentences, as the skill asks. Then tell me what the movement explains, what stays still, what carries the weight, which frame says it, and whether the last frame is still true. Show me this before you animate.</code></pre>
+          </figure>
+          <p>The <a href="https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/references/part-b-illustration-animation.md">motion guide</a> also asks three things of each moving part: what does it cause, is the story weaker without it, and does it leave the main part in charge?</p>
+        </div>
+        <div>
+          <h4>What came back</h4>
+          <figure>
+            <div class="size-art" style="--w:220px;--h:165px" data-svg="./site/assets/chapters/trial-empty-invoices.svg" role="img" aria-label="A paper roll with a jagged top edge and five printed lines"><noscript><img src="./site/assets/chapters/trial-empty-invoices.svg" alt=""></noscript></div>
+            <figcaption>141.5 pt high · 10.5% ink · 3.0 pt line · Size checks passed</figcaption>
+          </figure>
+          <p>A fresh coding agent ran this prompt on 1 January 2027. It planned a hand with a rubber stamp. The drawing passed the size checks, but a blind judge saw an approvals screen. The agent drew it again as an invoice roll. A new judge read “receipts, invoices, or billing history”, and noted that it shows billing more than an empty page. Four drawing rounds, 370.4 seconds with planning and judging. Everyone here was an agent. No people were tested. This is a trial, not part of the set. <a href="https://github.com/phil8-li/open-illustration/blob/main/docs/reviews/empty-invoices-trial.md">Read the trial</a></p>
+          <p>In round one, 1 of 3 agent drawings passed visual review. The guide then got four subject checks and clearer tool notes. In round two, three new agents followed it, and 3 of 3 passed. These were coding agents. No people were tested. <a href="https://github.com/phil8-li/open-illustration/blob/main/docs/MAKE-YOUR-OWN-SET.md#5-fresh-maker-trial-results">See the trials</a></p>
+          <p>MIT skills: <a href="https://github.com/phil8-li/open-illustration/blob/main/skills/open-illustration/SKILL.md">open-illustration</a> for the whole system, <a href="https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration/SKILL.md">ink-illustration</a> for drawing and tracing, <a href="https://github.com/phil8-li/open-illustration/blob/main/skills/ink-illustration-animation/SKILL.md">ink-illustration-animation</a> for motion.</p>
         </div>
       </div>
     </section>

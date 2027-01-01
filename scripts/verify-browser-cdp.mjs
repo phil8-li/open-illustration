@@ -1481,6 +1481,40 @@ async function runEmailSuite(cdp, origin) {
   return { pass, ...results };
 }
 
+async function checkMaking(cdp, origin) {
+  const page = await openPage(cdp, { width: 1440, height: 900 });
+  const checks = {};
+  const pick = (group, value) => page.evaluate(`document.querySelector('#make [data-${group}] [data-value="${value}"]').click()`);
+  const selected = (step) => `document.querySelector('#make [data-step="${step}"][aria-current="step"]')`;
+  const verdict = (text) => untilTrue(page, `document.querySelector("#make [data-verdict]").textContent.includes(${JSON.stringify(text)})`);
+  try {
+    await page.goto(`${origin}/#make`);
+    checks.message = await untilTrue(page, `${selected("message")} && document.querySelector("[data-make-view]").textContent.includes("card")`);
+    if (!checks.message) return checks;
+    for (const step of ["pose", "gesture", "ink"]) {
+      await pick("make-steps", step);
+      checks[step] = await untilTrue(page, `${selected(step)} && document.querySelector("[data-make-view] svg")`);
+    }
+    checks.drawn = await verdict("Gap 1.70 pt");
+    await pick("pressure", "0.5");
+    checks.light = await verdict("Gap 0.75 pt");
+    await pick("tilt", "-14");
+    checks.combined = await verdict("Gap 1.50 pt");
+    await pick("pressure", "2.5");
+    checks.heavy = await verdict("Ink 23.0%");
+    await pick("make-steps", "motion");
+    checks.motion = await untilTrue(page, `${selected("motion")} && document.querySelector("#make [data-film-play]:enabled") &&
+      document.querySelector("#make [data-make-check]").hidden`);
+    checks.examples = await page.evaluate(`document.querySelector("#make-install").textContent === document.querySelector("#install-cmd").textContent &&
+      document.querySelector("#make-example").textContent === document.querySelector("#quickstart").textContent`);
+    const { failed, pageErrors, consoleErrors } = page.network;
+    checks.clean = !failed.length && !pageErrors.length && !consoleErrors.length;
+    return checks;
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkDrawingPlan(cdp, origin) {
   const page = await openPage(cdp, { width: 1440, height: 900 });
   const checks = {};
@@ -1548,6 +1582,29 @@ async function checkMotionChapter(cdp, origin) {
     checks.noStage = !requests.some((request) => request.pathname === "/site/stage.js");
     return checks;
   } finally {
+    await page.close();
+  }
+}
+
+async function checkChapterRetry(cdp, origin, server) {
+  const page = await openPage(cdp);
+  const checks = {};
+  const file = "/site/chapters.js";
+  try {
+    server.rules.set(file, { answer: "404" });
+    await page.goto(`${origin}/#why`);
+    checks.fallback = await untilTrue(page, `document.querySelector("[data-plan]").offsetHeight > 0 &&
+      [...document.querySelectorAll("[data-story]")].every((section) => section.querySelector("[data-load-notice].is-shown")?.offsetHeight > 0)`);
+    server.rules.delete(file);
+    await page.evaluate(`scrollTo({ top: 0, behavior: "instant" })`);
+    await page.evaluate(`new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))`);
+    await page.evaluate(`document.querySelector("#why").scrollIntoView({ behavior: "instant" })`);
+    checks.retry = await untilTrue(page, `document.querySelector("[data-plan-toggle]:enabled") && !document.querySelector("[data-load-notice]") &&
+      document.querySelector("[data-plan]").hidden && document.querySelector("#why .film-art svg")`);
+    checks.clean = !page.network.pageErrors.length && page.network.failed.length > 0 && page.network.failed.every((failure) => failure.startsWith(file + " "));
+    return checks;
+  } finally {
+    server.rules.delete(file);
     await page.close();
   }
 }
@@ -1680,8 +1737,10 @@ async function runLiveSiteSuite(cdp, origin, server) {
     const rmPage = await openPage(cdp, { width: 1440, height: 900, dpr: 2 });
     let rmSilent = false;
     let rmStoryRequests = 0;
+    const making = await checkMaking(cdp, origin);
     const plan = await checkDrawingPlan(cdp, origin);
     const motion = await checkMotionChapter(cdp, origin);
+    const chapterRetry = await checkChapterRetry(cdp, origin, server);
     const retry = await checkStageRetry(cdp, origin, server);
     try {
       await rmPage.setMedia([{ name: "prefers-reduced-motion", value: "reduce" }]);
@@ -1740,8 +1799,10 @@ async function runLiveSiteSuite(cdp, origin, server) {
         initialEngineRequests === 0 &&
         initialDeferred.length === 0 &&
         Object.values(quiet).every(Boolean) &&
+        Object.values(making).every(Boolean) &&
         Object.values(plan).every(Boolean) &&
         Object.values(motion).every(Boolean) &&
+        Object.values(chapterRetry).every(Boolean) &&
         Object.values(retry).every(Boolean) &&
         heroPlays &&
         heroRests &&
@@ -1758,7 +1819,9 @@ async function runLiveSiteSuite(cdp, origin, server) {
       initial,
       initialEngineRequests,
       initialDeferred,
+      making,
       plan,
+      chapterRetry,
       retry,
       motion,
       quiet,

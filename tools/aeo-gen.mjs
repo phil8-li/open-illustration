@@ -5,7 +5,7 @@
  * Reads tools/entity.json, animation/manifest.json,
  * styles/ink-illustration/catalog.json, and index.html, and generates:
  *   - index.html JSON-LD @graph between <!-- AEO:JSONLD:START --> and <!-- AEO:JSONLD:END -->
- *   - index.html scene index, install step and facts between their AEO:SCENES, AEO:INSTALL and AEO:FACTS comments
+ *   - index.html scene index, install step and facts between their AEO:SCENES, AEO:INSTALL, AEO:MAKE-INSTALL and AEO:FACTS comments
  *   - index.html static no-JS catalog between <!-- AEO:NOSCRIPT:START --> and <!-- AEO:NOSCRIPT:END -->
  *   - index.md
  *   - setup.md
@@ -41,6 +41,8 @@ const NOSCRIPT_START = "<!-- AEO:NOSCRIPT:START -->";
 const NOSCRIPT_END = "<!-- AEO:NOSCRIPT:END -->";
 const INSTALL_START = "<!-- AEO:INSTALL:START -->";
 const INSTALL_END = "<!-- AEO:INSTALL:END -->";
+const MAKE_INSTALL_START = "<!-- AEO:MAKE-INSTALL:START -->";
+const MAKE_INSTALL_END = "<!-- AEO:MAKE-INSTALL:END -->";
 const SCENES_START = "<!-- AEO:SCENES:START -->";
 const SCENES_END = "<!-- AEO:SCENES:END -->";
 const QUIET_START = "<!-- AEO:QUIET:START -->";
@@ -340,7 +342,7 @@ function buildSceneIndex(scenes) {
   ].join("\n");
 }
 
-function buildInstallBlock(entity) {
+function buildInstallBlock(entity, make = false) {
   const command = escapeHtml(
     [
       entity.installCommand,
@@ -348,13 +350,14 @@ function buildInstallBlock(entity) {
       `cp -R node_modules/${entity.packageName}/styles/ink-illustration/variants public/illustrations/`,
     ].join("\n")
   );
+  const copy = make ? 'data-copy data-copy-from="#make-install"' : `data-copy="${command.replaceAll("\n", "&#10;")}"`;
   return [
-    INSTALL_START,
+    make ? MAKE_INSTALL_START : INSTALL_START,
     `          <figure class="code">`,
-    `            <figcaption class="code-bar"><span>Terminal</span><button class="copy" type="button" data-copy="${command.replaceAll("\n", "&#10;")}" data-copy-install aria-label="Copy install command" disabled>Copy</button></figcaption>`,
-    `            <pre data-wrap><code id="install-cmd">${command}</code></pre>`,
+    `            <figcaption class="code-bar"><span>Terminal</span><button class="copy" type="button" ${copy} data-copy-install aria-label="Copy install command" disabled>Copy</button></figcaption>`,
+    `            <pre data-wrap><code id="${make ? "make-install" : "install-cmd"}">${command}</code></pre>`,
     `          </figure>`,
-    `          ${INSTALL_END}`,
+    `          ${make ? MAKE_INSTALL_END : INSTALL_END}`,
   ].join("\n");
 }
 
@@ -450,6 +453,9 @@ function injectHomeBlocks(html, entity, scenes, quietItems, dateModified) {
     [INSTALL_START, INSTALL_END, buildInstallBlock(entity)],
     [FACTS_START, FACTS_END, buildFacts(entity)],
   ];
+  if (next.includes(MAKE_INSTALL_START) || next.includes(MAKE_INSTALL_END)) {
+    blocks.push([MAKE_INSTALL_START, MAKE_INSTALL_END, buildInstallBlock(entity, true)]);
+  }
   const quietBlock = buildQuietIndex(quietItems);
   if (quietBlock && next.includes(QUIET_START) && next.includes(QUIET_END)) {
     blocks.push([QUIET_START, QUIET_END, quietBlock]);

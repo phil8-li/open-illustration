@@ -671,7 +671,9 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 #why .story-end a { white-space: nowrap; }
 #why .film-bar { justify-content: space-between; }
 #why .film-art { width: min(100%, 80svh); }
-.motion-ready #why:has([aria-expanded="false"]) [data-plan] { display: none; }
+.motion-ready #why:not([data-load-error]):has([aria-expanded="false"]) [data-plan],
+#why[data-load-error] .film, #why[data-load-error] .plan-hint, html:not(.motion-ready) .plan-hint { display: none; }
+.plan-hint { margin-bottom: 12px; color: var(--fg-2); }
 [data-plan] { font-size: 0.9375rem; }
 [data-plan-row] { display: grid; grid-template-columns: 9em 1fr; gap: 12px; align-items: baseline; padding-block: 10px; border-top: 1px solid var(--line-soft); }
 [data-plan-row] dt { font-weight: 600; }
@@ -680,7 +682,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 #motion { border-top: 1px solid var(--line-soft); }
 @media (min-width: 960px) {
   #why { padding-block: clamp(72px, 6vw, 88px); }
-  #why .film { grid-area: 1 / 2 / span 3; }
+  #why .film, #why[data-load-error] [data-plan] { grid-area: 1 / 2 / span 3; }
   #why .story { row-gap: 20px; }
 }
 @media (max-width: 719px) {
@@ -699,7 +701,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 .film-strip button { display: grid; width: 100%; padding-block: 12px; font-size: var(--text-meta); }
 .film-strip button:focus-visible { outline-offset: -3px; }
 .film-strip button:disabled { cursor: default; }
-.frame-art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 8px; }
+.frame-art, .film img.frame-art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; margin-bottom: 8px; }
 [data-film-beat] { min-height: 3em; text-align: center; font-size: var(--text-meta); }
 [data-comparison] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-comparison] figure { display: grid; align-content: start; gap: 12px; }
@@ -746,6 +748,40 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
   .sizes { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; }
   .sizes > li { flex: 0 0 272px; scroll-snap-align: start; }
   .sizes .btn { margin-block: 4px; }
+}
+
+/* The drawing recipe */
+#make, #start { border-top: 1px solid var(--line-soft); }
+[data-make-steps] li { display: grid; grid-template-columns: 6rem 1fr; align-items: center; border-top: 1px solid var(--line-soft); }
+[data-make-steps] button { padding: 0; min-height: 44px; background: none; border: 0; color: var(--fg-2); cursor: pointer; text-align: start; }
+[data-make-steps] [aria-pressed="true"] { color: var(--fg); font-weight: 600; text-decoration: underline 2px; text-underline-offset: 6px; }
+[data-make-steps] p { padding-block: 10px; font-size: 0.9375rem; }
+[data-make-view], #make .film-art { width: min(100%, 48svh); aspect-ratio: 4 / 3; margin-inline: auto; }
+[data-make-view] { display: grid; align-items: center; font-size: var(--text-section); font-weight: 600; font-stretch: 75%; line-height: 1; letter-spacing: -0.04em; text-wrap: balance; }
+[data-make-view] svg { width: 100%; height: 100%; }
+[data-story] [data-film-play] { justify-self: start; }
+[data-make-check], [data-make-code] { font-size: var(--text-meta); }
+[data-make-check] .picks { align-items: center; flex-wrap: wrap; row-gap: 0; }
+[data-make-check] b { width: 11rem; font-weight: 600; }
+[data-verdict] { margin-block: 12px 4px; font-weight: 600; }
+[data-make-code] { margin-top: 12px; }
+[data-make-code] code { display: block; padding: 6px 10px; border-left: 2px solid transparent; color: var(--fg-2); overflow-wrap: anywhere; }
+[data-make-code] [aria-current="step"] { border-color: var(--fg); color: var(--fg); background: var(--raised); }
+#make .section-title { margin-top: var(--chapter); }
+.process, .recipes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 32px; font-size: var(--text-meta); }
+.process li { display: grid; align-content: start; gap: 6px; padding-block: 12px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.process b { font-size: 1.125rem; font-weight: 600; }
+.process code, .recipes p, .recipes > div > figure:not(.code) figcaption { color: var(--fg-2); }
+.recipes { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 24px; border-top: 1px solid var(--line); }
+.recipes > div { display: grid; min-width: 0; align-content: start; gap: 16px; }
+.recipes h4 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; line-height: 1.25; }
+.recipes p { font-size: 0.9375rem; overflow-wrap: anywhere; }
+.recipes a { padding-block: 13px; }
+.recipes .code pre { font-size: 0.8125rem; line-height: 1.5; }
+@media (max-width: 959px) {
+  .process { grid-template-columns: repeat(auto-fit, minmax(224px, 1fr)); gap: 12px; }
+  .recipes { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  [data-make-check] b { width: 100%; margin-top: 8px; }
 }
 
 /* Fragment Mono joins two hyphens into one dash, which breaks flags and token names.

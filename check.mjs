@@ -341,7 +341,7 @@ check("page-parts", () => {
   assert(count(/\sdata-paper(?=[\s>])/g) === 1, "Expected data-paper once");
   assert(count(/\bid="footer-stage"/g) === 1, "Expected #footer-stage once");
   const sections = [...html.matchAll(/<section class="chapter(?: beat)?" id="([^"]+)"/g)].map((m) => m[1]);
-  assert(sections.join() === "why,motion,demo,quiet-ink,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
+  assert(sections.join() === "why,motion,demo,quiet-ink,make,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
   assert(count(/\bid="contribute"/g) === 1, "Expected #contribute once");
   // The drawing brief comes directly after the hero, and the stage loads no drawing before somebody opens it.
   assert(/<div class="rise" data-paper>\s*<section class="chapter" id="why"/.test(html), "Expected #why as the first part of the paper");

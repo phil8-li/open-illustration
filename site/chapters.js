@@ -550,6 +550,100 @@ function plan(root, { why }) {
   select("move-a-card");
 }
 
+// These frames share the same five samples as the motion chapter. No player or
+// animation data is needed when motion is reduced.
+function stillStrip(strip, name, film) {
+  strip.setAttribute("aria-label", `Five moments: ${film.label}`);
+  strip.replaceChildren(...film.frames.map((ms, i) => {
+    const item = document.createElement("li"), time = document.createElement("time");
+    const image = new Image(400, 300);
+    image.alt = film.beats[i];
+    image.src = `./site/assets/chapters/${name}-${i + 1}.webp`;
+    image.className = "frame-art";
+    time.textContent = seconds(ms);
+    item.append(image, time);
+    return item;
+  }));
+}
+
+function make(root, { make, motion }) {
+  const view = root.querySelector("[data-make-view]"), film = root.querySelector("[data-film]");
+  const check = root.querySelector("[data-make-check]"), output = root.querySelector("[data-verdict]");
+  const steps = root.querySelector("[data-make-steps]"), strip = film.querySelector(".film-strip");
+  const code = root.querySelectorAll("[data-make-code] [data-step]");
+  const pressureRow = root.querySelector("[data-pressure]"), tiltRow = root.querySelector("[data-tilt]");
+  const status = filmStatus(root.querySelector("[data-make-demo]"));
+  let version = 0, player, pressure = 1, tilt = -7;
+  let shown = { step: "message", pressure, tilt };
+  function syncControls() {
+    pressure = shown.pressure;
+    tilt = shown.tilt;
+    for (const [group, value] of [[steps, shown.step], [pressureRow, pressure], [tiltRow, tilt]]) {
+      for (const button of group.querySelectorAll("button[data-value]")) {
+        button.setAttribute("aria-pressed", String(button.dataset.value === String(value)));
+      }
+    }
+  }
+  function preference() {
+    if (!player) return;
+    strip.hidden = !reduce.matches;
+    if (reduce.matches && !strip.childElementCount) stillStrip(strip, "move-a-card", motion["move-a-card"]);
+  }
+  async function show(step) {
+    const turn = ++version;
+    const ink = step === "ink", movie = step === "motion";
+    const verdict = make.check[`${pressure}:${tilt}`];
+    const svg = ink ? verdict.svg : make[step];
+    const description = { pose: "The silhouettes of the columns, card and hand", gesture: "Seven brush paths and the outline of the card", ink: "A hand sets the card down in a column" };
+    let picture;
+    try {
+      const settle = movie ? null : player?.stop();
+      if (movie) await load(motion["move-a-card"].svg);
+      if (description[step]) picture = await drawing(svg);
+      await settle;
+    } catch {
+      if (turn !== version) return;
+      syncControls();
+      status("The drawing did not load. Choose the step again to retry.");
+      return;
+    }
+    if (turn !== version) return;
+    for (const line of code) {
+      if (line.dataset.step.split(" ").includes(step)) line.setAttribute("aria-current", "step");
+      else line.removeAttribute("aria-current");
+    }
+    shown = { step, pressure, tilt };
+    syncControls();
+    status("");
+    check.hidden = !ink;
+    film.hidden = !movie;
+    view.hidden = movie;
+    if (movie) {
+      player ??= bindFilm(film, motion);
+      preference();
+    } else if (picture) {
+      view.replaceChildren(picture);
+      view.setAttribute("role", "img");
+      view.setAttribute("aria-label", description[step]);
+    } else {
+      view.removeAttribute("role");
+      view.removeAttribute("aria-label");
+      view.textContent = make.sentence;
+    }
+    if (ink) {
+      const metrics = verdict.rows.map(([key, value]) => `${key} ${value}`).join(" · ");
+      const delivery = verdict.issues.includes("DELIVERY_MUDDY") ? " Also muddy at small size." : "";
+      output.textContent = `${verdict.verdict}${delivery} ${metrics}`;
+      announce(output.textContent);
+    } else if (turn > 1) announce(description[step] ?? (movie ? motion["move-a-card"].label : make.sentence));
+  }
+  choices(steps, show);
+  choices(pressureRow, (value) => { pressure = Number(value); show("ink"); });
+  choices(tiltRow, (value) => { tilt = Number(value); show("ink"); });
+  reduce.addEventListener("change", preference);
+  show("message");
+}
+
 let initialized;
 export function initChapters() {
   return initialized ??= load(new URL("./chapters-data.json", import.meta.url).href).then((data) => {
@@ -568,6 +662,8 @@ export function initChapters() {
     }
     const whyRoot = document.querySelector("#why");
     if (whyRoot) near(whyRoot, () => plan(whyRoot, data));
+    const makeRoot = document.querySelector("#make");
+    if (makeRoot) near(makeRoot, () => make(makeRoot, data));
     const demo = document.querySelector("#places");
     if (demo) places(demo);
   }).catch((error) => { initialized = null; throw error; });
