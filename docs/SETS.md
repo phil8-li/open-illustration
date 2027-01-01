@@ -116,7 +116,7 @@ Default reference library: `open-icon-library`. Pass `--icons <dir>` to `set:she
 | `page/signed-out` | *(none)* | `sign-in-door` | `silhouette` | No key icon in open-icon-library; nearest is sign-in-door or lock. |
 | `page/no-documents` | `file` | — | `silhouette` | Folded corner sits at the top right. |
 | `page/empty-folder` | `folder` | — | `silhouette`, `tabSide`, `tab:left` | — |
-| `page/empty-board` | *(none)* | `columns-2` | `silhouette` | No dedicated board icon in open-icon-library; nearest is columns-2. |
+| `page/empty-board` | `columns-2` | — | `silhouette` | Both show columns side by side. |
 | `page/no-open-tasks` | `check` | — | `silhouette` | — |
 | `page/no-notifications` | `bell` | — | `silhouette` | — |
 | `page/no-conversations` | `message-circle` | — | `silhouette`, `tailSide`, `tail:right` | — |
@@ -124,7 +124,7 @@ Default reference library: `open-icon-library`. Pass `--icons <dir>` to `set:she
 | `page/no-team` | `invite-person` | — | `silhouette` | — |
 | `page/no-search-result` | `search` | — | `silhouette` | — |
 | `page/offline` | `wifi-off` | — | `silhouette` | — |
-| `page/loading-failed` | `refresh-cw` | — | `silhouette` | — |
+| `page/loading-failed` | *(none)* | — | — | A loose button and thread do not match the retry arrow. |
 | `page/no-access` | `lock` | — | `silhouette` | — |
 | `page/nothing-scheduled` | `calendar` | — | `silhouette` | — |
 | `page/no-files` | `upload-cloud` | — | `silhouette` | — |
@@ -138,7 +138,7 @@ Default reference library: `open-icon-library`. Pass `--icons <dir>` to `set:she
 | `spot/write` | `pencil` | — | `silhouette`, `facing`, `facing:left` | — |
 | `spot/file-away` | `archive` | — | `silhouette` | — |
 | `spot/ask` | `hand` | — | `silhouette` | Open palm with thumb on the left; avoid lifebuoy-style help glyphs. |
-| `spot/assign` | `invite-person` | — | `silhouette` | — |
+| `spot/assign` | *(none)* | — | — | The drawing shows a hand with a card, not a person. |
 | `spot/mention` | `at-sign` | — | `silhouette` | — |
 | `spot/invite` | `invite-person` | — | `silhouette` | — |
 | `spot/comment` | `message-circle` | — | `silhouette`, `tailSide`, `tail:right` | — |
@@ -146,7 +146,7 @@ Default reference library: `open-icon-library`. Pass `--icons <dir>` to `set:she
 | `spot/share` | `share` | — | `silhouette` | — |
 | `spot/search` | `search` | — | `silhouette` | — |
 | `spot/record` | `microphone` | — | `silhouette` | — |
-| `spot/undo` | `rotate-ccw` | — | `silhouette` | — |
+| `spot/undo` | *(none)* | — | — | The eraser replaces an arrow instead of repeating it. |
 
 ## What Checks Prove (and Do Not)
 

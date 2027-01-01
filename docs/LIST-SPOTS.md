@@ -35,7 +35,7 @@ List spots are exported from `@phil8-li/open-illustration/styles/quiet-ink/index
 | `write` | `quiet/write` | Write | `pencil` |
 | `file-away` | `quiet/file-away` | File away | `archive` |
 | `ask` | `quiet/ask` | Ask | `hand` |
-| `assign` | `quiet/assign` | Assign | `invite-person` |
+| `assign` | `quiet/assign` | Assign | None that agrees |
 | `mention` | `quiet/mention` | Mention | `at-sign` |
 | `invite` | `quiet/invite` | Invite | `invite-person` |
 | `comment` | `quiet/comment` | Comment | `message-circle` |
@@ -43,6 +43,6 @@ List spots are exported from `@phil8-li/open-illustration/styles/quiet-ink/index
 | `share` | `quiet/share` | Share | `share` |
 | `search` | `quiet/search` | Search | `search` |
 | `record` | `quiet/record` | Record | `microphone` |
-| `undo` | `quiet/undo` | Undo | `rotate-ccw` |
+| `undo` | `quiet/undo` | Undo | None that agrees |
 
 Entries become active as soon as their SVG is registered in `styles/quiet-ink/catalog.json` (pass `includePlanned: true` to `findListSpots` or `getListSpot` only when inspecting planned metadata).

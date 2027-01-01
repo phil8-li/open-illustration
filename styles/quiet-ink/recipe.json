@@ -103,11 +103,10 @@
         "checks": ["silhouette", "tabSide"]
       },
       "page/empty-board": {
-        "icon": null,
-        "fallbackIcon": "columns-2",
+        "icon": "columns-2",
         "silhouette": "board-columns",
         "checks": ["silhouette"],
-        "note": "No dedicated board icon in open-icon-library; nearest is columns-2."
+        "note": "Both show columns side by side."
       },
       "page/no-open-tasks": {
         "icon": "check",
@@ -146,9 +145,9 @@
         "checks": ["silhouette"]
       },
       "page/loading-failed": {
-        "icon": "refresh-cw",
-        "silhouette": "retry-loop",
-        "checks": ["silhouette"]
+        "icon": null,
+        "checks": [],
+        "note": "A loose button and thread do not match the retry arrow."
       },
       "page/no-access": {
         "icon": "lock",
@@ -217,8 +216,9 @@
         "note": "Open palm with thumb on the left; avoid lifebuoy-style help glyphs."
       },
       "spot/assign": {
-        "icon": "invite-person",
-        "checks": ["silhouette"]
+        "icon": null,
+        "checks": [],
+        "note": "The drawing shows a hand with a card, not a person."
       },
       "spot/mention": {
         "icon": "at-sign",
@@ -250,8 +250,9 @@
         "checks": ["silhouette"]
       },
       "spot/undo": {
-        "icon": "rotate-ccw",
-        "checks": ["silhouette"]
+        "icon": null,
+        "checks": [],
+        "note": "The eraser replaces an arrow instead of repeating it."
       }
     }
   }

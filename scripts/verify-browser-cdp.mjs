@@ -1481,6 +1481,34 @@ async function runEmailSuite(cdp, origin) {
   return { pass, ...results };
 }
 
+async function checkIconPairs(cdp, origin) {
+  const page = await openPage(cdp, { width: 1440, height: 900 });
+  const checks = {};
+  const press = (selector) => page.evaluate(`document.querySelector("#origin ${selector}").click()`);
+  try {
+    await page.goto(`${origin}/#origin`);
+    checks.ready = await untilTrue(page, `document.querySelector("#origin [data-film-play]:enabled") &&
+      document.querySelectorAll("[data-pair-art] > svg").length === 2 && document.querySelector("[data-pair] > svg path[d]")`);
+    if (!checks.ready) return checks;
+    await page.evaluate(`document.querySelector("[data-pair]").scrollIntoView({ block: "center", behavior: "instant" })`);
+    await press("[data-film-play]");
+    checks.message = await untilTrue(page, `document.querySelectorAll("[data-pair-icon] circle").length === 3 &&
+      document.querySelector("[data-pair-art] svg defs")`);
+    await press("[data-value=bell]");
+    checks.bell = await untilTrue(page, `document.querySelector('[data-pair="bell"] [data-kind="sheet"]') &&
+      document.querySelector("#origin [data-film-play]").hidden`);
+    await press("[data-value=rotate-ccw]");
+    checks.undo = await untilTrue(page, `document.querySelector('[data-pair="rotate-ccw"] [data-kind="spot"]') &&
+      document.querySelectorAll("[data-pair-art]:not([hidden])").length === 1 && !document.querySelector("[data-pair] > svg path[d]") &&
+      document.querySelector("[data-pair-note]").textContent.includes("eraser")`);
+    const { failed, pageErrors, consoleErrors } = page.network;
+    checks.clean = !failed.length && !pageErrors.length && !consoleErrors.length;
+    return checks;
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkMaking(cdp, origin) {
   const page = await openPage(cdp, { width: 1440, height: 900 });
   const checks = {};
@@ -1737,6 +1765,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
     const rmPage = await openPage(cdp, { width: 1440, height: 900, dpr: 2 });
     let rmSilent = false;
     let rmStoryRequests = 0;
+    const pairs = await checkIconPairs(cdp, origin);
     const making = await checkMaking(cdp, origin);
     const plan = await checkDrawingPlan(cdp, origin);
     const motion = await checkMotionChapter(cdp, origin);
@@ -1799,6 +1828,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
         initialEngineRequests === 0 &&
         initialDeferred.length === 0 &&
         Object.values(quiet).every(Boolean) &&
+        Object.values(pairs).every(Boolean) &&
         Object.values(making).every(Boolean) &&
         Object.values(plan).every(Boolean) &&
         Object.values(motion).every(Boolean) &&
@@ -1819,6 +1849,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
       initial,
       initialEngineRequests,
       initialDeferred,
+      pairs,
       making,
       plan,
       chapterRetry,

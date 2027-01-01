@@ -644,6 +644,141 @@ function make(root, { make, motion }) {
   show("message");
 }
 
+// Open Icon Library, catalog/message-circle/story.mjs (MIT). Same tail pivot,
+// stagger and inOut curves; the browser plays the sampled keys beside the film.
+function typeReply(svg, motion, keys) {
+  const path = svg.querySelector("path"), box = path.getBBox();
+  const radius = Number(path.getAttribute("d").match(/A\s*([\d.]+)/)[1]);
+  const x = box.x + radius, y = box.y + radius;
+  const body = document.createElementNS(svg.namespaceURI, "g");
+  body.style.transformOrigin = `${box.x + box.width}px ${box.y + box.height}px`;
+  body.append(path);
+  svg.append(body);
+  const options = { duration: motion.duration, fill: "both" };
+  const samples = Array.from({ length: motion.duration / 10 + 1 }, (_, i) => 10 * i);
+  const rotate = keys(motion.rotate, motion.ease);
+  const effects = [body.animate(samples.map((ms) => ({ transform: `rotate(${rotate(ms)}deg)` })), options)];
+  motion.offsets.forEach((dx, index) => {
+    const dot = document.createElementNS(svg.namespaceURI, "circle");
+    dot.setAttribute("cx", (x + dx).toFixed(2));
+    dot.setAttribute("fill", "currentColor");
+    dot.setAttribute("stroke", "none");
+    body.append(dot);
+    const delay = index * motion.stagger;
+    const grow = keys([[0, 0], [motion.start + delay, 0], [motion.end + delay, 1]], motion.ease);
+    effects.push(dot.animate(samples.map((ms) => ({
+      r: `${motion.radius * grow(ms)}px`, cy: `${y + motion.rise * (1 - grow(ms))}px`,
+    })), options));
+  });
+  return () => {
+    for (const effect of effects) effect.cancel();
+    body.replaceWith(path);
+  };
+}
+
+function pairs(root, { origin }) {
+  const pair = root.querySelector("[data-pair]"), icon = root.querySelector("[data-pair-icon]");
+  const slots = [...root.querySelectorAll("[data-pair-art]")];
+  const play = root.querySelector("[data-film-play]"), strip = root.querySelector(".film-strip");
+  const chat = origin["message-circle"], tabs = root.querySelector("[data-tabs]");
+  let version = 0, pinned = false, shown;
+  const owner = {
+    art: slots[1], status: filmStatus(root),
+    label(active) {
+      if (pinned === active) return;
+      pinned = active;
+      roll(play.querySelector("span") ?? play, active ? "Stop both" : "Play both");
+    },
+    rest() {},
+    async start(session) {
+      const { keys } = await import("../animation/engine/physics.mjs");
+      if (current !== session) return;
+      let cleanup;
+      await quiet(session, slots[1].firstElementChild, "no-conversations", chat.film, null, () => {
+        if (!cleanup) {
+          cleanup = typeReply(icon.querySelector("svg"), chat.motion, keys);
+          announce("Three dots rise in the message icon.");
+        }
+      });
+      session.done.then(() => cleanup?.());
+    },
+  };
+  const links = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  links.setAttribute("aria-hidden", "true");
+  links.style.cssText = "position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none";
+  const path = document.createElementNS(links.namespaceURI, "path");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "currentColor");
+  links.append(path);
+  pair.append(links);
+  function connect() {
+    const landmarks = origin[shown]?.landmarks;
+    if (!landmarks) return path.removeAttribute("d");
+    const box = links.getBoundingClientRect();
+    const points = [icon, ...slots].map((slot, i) => {
+      const p = new DOMPoint(...landmarks[i]).matrixTransform(slot.querySelector("svg").getScreenCTM());
+      return `${p.x - box.left} ${p.y - box.top}`;
+    });
+    path.setAttribute("d", `M${points.join("L")}`);
+  }
+  function preference() {
+    const message = shown === "message-circle";
+    play.hidden = !message || reduce.matches;
+    strip.hidden = !message || !reduce.matches;
+    if (!strip.hidden && !strip.childElementCount) stillStrip(strip, "no-conversations", chat.film);
+  }
+  async function select(name) {
+    const turn = ++version, choice = origin[name];
+    play.disabled = true;
+    let pictures;
+    try {
+      [pictures] = await Promise.all([Promise.all(choice.art.map(drawing)), stop(owner)]);
+    } catch {
+      if (turn !== version) return;
+      if (shown) {
+        for (const tab of tabs.querySelectorAll("button[data-value]")) {
+          tab.setAttribute("aria-pressed", String(tab.dataset.value === shown));
+        }
+      }
+      play.disabled = !shown;
+      owner.status("The pair did not load. Choose it again to retry.");
+      return;
+    }
+    if (turn !== version) return;
+    owner.status("");
+    shown = pair.dataset.pair = name;
+    icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${choice.icon}</svg>`;
+    icon.setAttribute("role", "img");
+    icon.setAttribute("aria-label", `${name.replaceAll("-", " ")} icon`);
+    slots.forEach((slot, i) => {
+      slot.hidden = !pictures[i];
+      if (!pictures[i]) return slot.replaceChildren();
+      slot.replaceChildren(pictures[i]);
+      slot.dataset.kind = choice.art[i].split("/").at(-2);
+      slot.setAttribute("aria-label", choice.labels[i]);
+    });
+    root.querySelector("[data-pair-note]").textContent = choice.labels[2];
+    play.disabled = false;
+    preference();
+    connect();
+    if (turn > 1) announce(choice.labels[2]);
+  }
+  play.addEventListener("click", () => {
+    if (pinned) return stop(owner);
+    request(owner, "play");
+  });
+  const visibility = new IntersectionObserver(([entry]) => {
+    if (current?.owner === owner && entry.intersectionRatio < .25 && !inView(slots[1])) {
+      stop(owner, !entry.isIntersecting);
+    }
+  }, { threshold: [0, .25] });
+  visibility.observe(slots[1]);
+  new ResizeObserver(connect).observe(pair);
+  reduce.addEventListener("change", preference);
+  choices(tabs, select);
+  select("message-circle");
+}
+
 let initialized;
 export function initChapters() {
   return initialized ??= load(new URL("./chapters-data.json", import.meta.url).href).then((data) => {
@@ -664,6 +799,8 @@ export function initChapters() {
     if (whyRoot) near(whyRoot, () => plan(whyRoot, data));
     const makeRoot = document.querySelector("#make");
     if (makeRoot) near(makeRoot, () => make(makeRoot, data));
+    const originRoot = document.querySelector("#origin");
+    if (originRoot) near(originRoot, () => pairs(originRoot, data));
     const demo = document.querySelector("#places");
     if (demo) places(demo);
   }).catch((error) => { initialized = null; throw error; });

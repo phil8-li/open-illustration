@@ -221,11 +221,10 @@ export type QuietInkRecipe = {
         readonly checks: readonly ["silhouette", "tabSide"];
       };
       readonly "page/empty-board": {
-        readonly icon: null;
-        readonly fallbackIcon: "columns-2";
+        readonly icon: "columns-2";
         readonly silhouette: "board-columns";
         readonly checks: readonly ["silhouette"];
-        readonly note: "No dedicated board icon in open-icon-library; nearest is columns-2.";
+        readonly note: "Both show columns side by side.";
       };
       readonly "page/no-open-tasks": {
         readonly icon: "check";
@@ -264,9 +263,9 @@ export type QuietInkRecipe = {
         readonly checks: readonly ["silhouette"];
       };
       readonly "page/loading-failed": {
-        readonly icon: "refresh-cw";
-        readonly silhouette: "retry-loop";
-        readonly checks: readonly ["silhouette"];
+        readonly icon: null;
+        readonly checks: readonly [];
+        readonly note: "A loose button and thread do not match the retry arrow.";
       };
       readonly "page/no-access": {
         readonly icon: "lock";
@@ -335,8 +334,9 @@ export type QuietInkRecipe = {
         readonly note: "Open palm with thumb on the left; avoid lifebuoy-style help glyphs.";
       };
       readonly "spot/assign": {
-        readonly icon: "invite-person";
-        readonly checks: readonly ["silhouette"];
+        readonly icon: null;
+        readonly checks: readonly [];
+        readonly note: "The drawing shows a hand with a card, not a person.";
       };
       readonly "spot/mention": {
         readonly icon: "at-sign";
@@ -368,8 +368,9 @@ export type QuietInkRecipe = {
         readonly checks: readonly ["silhouette"];
       };
       readonly "spot/undo": {
-        readonly icon: "rotate-ccw";
-        readonly checks: readonly ["silhouette"];
+        readonly icon: null;
+        readonly checks: readonly [];
+        readonly note: "The eraser replaces an arrow instead of repeating it.";
       };
     };
   };

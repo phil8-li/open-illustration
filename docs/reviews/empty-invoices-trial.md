@@ -1,8 +1,12 @@
 # Trial: an empty invoices page
 
-One coding agent, 2027-01-01. It saw the repository and one prompt. No people were tested. The drawing is not part of a set.
+One coding agent, 2027-01-01. It had the repository and three prompts. No people were tested. The drawing is not part of a set.
 
-**Prompt:** "Read skills/open-illustration/SKILL.md and docs/MAKE-YOUR-OWN-SET.md in this repository. Plan one picture for an empty invoices page: message, action, weight, what you leave out. Show me the plan before you draw."
+**Prompt 1, the one on the website:** "Read skills/open-illustration/SKILL.md and docs/MAKE-YOUR-OWN-SET.md in this repository. Plan one picture for an empty invoices page: message, action, weight, what you leave out. Show me the plan before you draw."
+
+**Prompt 2, after the plan:** longer and more exact. It named the program route, the file format, the style rules and the `set:check` command. It asked the agent to look at its own pictures and allowed up to three drawing rounds.
+
+**Prompt 3, after the failed judge:** the judge's critique, and a request to make the invoice and the action clearer.
 
 | Step | Result |
 | --- | --- |

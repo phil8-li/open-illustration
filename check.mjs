@@ -341,7 +341,7 @@ check("page-parts", () => {
   assert(count(/\sdata-paper(?=[\s>])/g) === 1, "Expected data-paper once");
   assert(count(/\bid="footer-stage"/g) === 1, "Expected #footer-stage once");
   const sections = [...html.matchAll(/<section class="chapter(?: beat)?" id="([^"]+)"/g)].map((m) => m[1]);
-  assert(sections.join() === "why,motion,demo,quiet-ink,make,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
+  assert(sections.join() === "why,motion,demo,quiet-ink,make,origin,start,compatibility", `Unexpected paper sections: ${sections.join(", ")}`);
   assert(count(/\bid="contribute"/g) === 1, "Expected #contribute once");
   // The drawing brief comes directly after the hero, and the stage loads no drawing before somebody opens it.
   assert(/<div class="rise" data-paper>\s*<section class="chapter" id="why"/.test(html), "Expected #why as the first part of the paper");
@@ -365,6 +365,25 @@ check("page-parts", () => {
   assert(fonts.join() === "FragmentMono-latin.woff2,InstrumentSans-wdth-wght-latin.woff2", `Unexpected fonts: ${fonts.join(", ")}`);
   assert(!/data-theme-toggle|theme-toggle/.test(html), "Residual theme toggle in index.html");
   return `${sections.length} paper sections, ${sceneCount}+${quietCount} drawings, ${fonts.length} fonts`;
+});
+
+check("icon-records", () => {
+  const catalog = JSON.parse(readUtf8("styles/quiet-ink/catalog.json"));
+  const { pairs } = JSON.parse(readUtf8("styles/quiet-ink/recipe.json")).icons;
+  let count = 0;
+  for (const [name, scene] of Object.entries(catalog)) {
+    const brief = readUtf8(`styles/quiet-ink/briefs/${name}.md`);
+    const line = brief.match(/^- \*\*(?:Paired )?icon:\*\* (.+)$/im)?.[1];
+    assert(line, `Missing icon record for ${name}`);
+    const icon = line.match(/^`([^`]+)`/)?.[1] ?? null;
+    // A fallback is the nearest icon, not an agreeing one. Remakes retain their page kind.
+    const paired = pairs[`${scene.kind}/${name}`]?.icon ?? null;
+    assert(icon === paired && icon === (scene.icon ?? null), `Icon records disagree for ${name}`);
+    if (icon) count++;
+  }
+  const summary = `${count} of ${Object.keys(catalog).length} Quiet Ink drawings`;
+  assert(html.includes(summary), "Update the matching icon count in #origin");
+  return summary;
 });
 
 check("no-orphaned-shaders", () => {
