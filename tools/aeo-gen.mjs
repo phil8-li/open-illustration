@@ -1079,7 +1079,7 @@ ${altHtml}
     <h3>Optical sizes</h3>
     <div class="table" tabindex="0" role="region" aria-label="Optical sizes specification table">
       <table>
-        <caption>The three optical sizes of the Ink Illustration style</caption>
+        <caption>The six optical sizes of both sets</caption>
         <thead><tr><th scope="col">Optical size</th><th scope="col">Scenes</th><th scope="col">Frame</th><th scope="col">Typical size option</th><th scope="col">Use</th></tr></thead>
         <tbody>
 ${sizeRows}

@@ -381,7 +381,7 @@ check("icon-records", () => {
     assert(icon === paired && icon === (scene.icon ?? null), `Icon records disagree for ${name}`);
     if (icon) count++;
   }
-  const summary = `${count} of ${Object.keys(catalog).length} Quiet Ink briefs name an icon that agrees`;
+  const summary = `${count} of ${Object.keys(catalog).length} Quiet Ink briefs name an agreeing icon in`;
   assert(html.includes(summary), "Update the matching icon count in #origin");
   return summary;
 });

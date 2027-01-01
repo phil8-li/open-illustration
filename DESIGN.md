@@ -129,7 +129,7 @@ The page is a monochrome print room: pure architectural black (`#0a0a0a`) and cr
 ## Decisions
 
 - **Pinned install.** The package is not on the npm registry, so the page copies the GitHub address with a fixed commit from `tools/entity.json`.
-- **Chapters, not a scroll story.** The chapters are ordinary sections. Nothing is pinned, and nothing depends on the scroll position.
+- **Chapters, not a scroll story.** The chapters are ordinary sections. Nothing in them is pinned, and every text is readable without JavaScript.
 - **Filters are back.** They use the contexts of `guide.json`, the same data that the package searches. The page loads that file after everything else.
 - **The stage is a dialog, not a panel.** The drawing gets the screen, the browser keeps the focus inside, and Escape goes back to the tile.
 - **The stage is empty at first.** A closed dialog must not load a drawing with the first screen.

@@ -452,6 +452,9 @@ function plan(root, { why }) {
   const path = document.createElementNS(overlay.namespaceURI, "path");
   path.setAttribute("fill", "none");
   path.setAttribute("stroke", "currentColor");
+  const pin = document.createElementNS(overlay.namespaceURI, "circle");
+  pin.setAttribute("r", "3.5");
+  pin.setAttribute("fill", "currentColor");
   overlay.append(path);
   holder.append(overlay);
   const first = root.querySelector("[data-plan-first]");
@@ -473,7 +476,10 @@ function plan(root, { why }) {
   function point(row) {
     target = row;
     const svg = art.querySelector("svg");
-    if (!row || !svg || panel.hidden) return path.removeAttribute("d");
+    if (!row || !svg || panel.hidden) {
+      pin.remove();
+      return path.removeAttribute("d");
+    }
     // Transform the authored point, not its percentage of a potentially letterboxed slot.
     const coordinates = (showingFirst ? why.first : scene).targets[rows.indexOf(row)];
     const point = new DOMPoint(...coordinates).matrixTransform(svg.getScreenCTM());
@@ -488,7 +494,11 @@ function plan(root, { why }) {
       const bypass = label.top < button.top ? button.top - 6 : button.bottom + 6;
       elbow = `V${bypass - box.top}H${image.right - box.left}`;
     }
-    path.setAttribute("d", `M${x} ${y}${elbow}L${point.x - box.left} ${point.y - box.top}`);
+    const cx = point.x - box.left, cy = point.y - box.top;
+    path.setAttribute("d", `M${x} ${y}${elbow}L${cx} ${cy}`);
+    pin.setAttribute("cx", cx);
+    pin.setAttribute("cy", cy);
+    overlay.append(pin);
   }
   for (const row of rows) {
     row.addEventListener("pointerenter", () => point(row));

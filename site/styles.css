@@ -787,6 +787,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 
 /* An icon and the parts that keep its landmarks. */
 #origin .picks { flex-wrap: wrap; row-gap: 0; }
+#origin .story-copy a { padding-block: 13px; white-space: nowrap; }
 [data-pair] { position: relative; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(12px, 4vw, 64px); min-height: 280px; }
 [data-pair-icon] { width: 24px; height: 24px; }
 [data-pair-art] { width: 220px; height: 165px; }
@@ -797,7 +798,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 #origin .film-bar { justify-content: space-between; border-top: 1px solid var(--line-soft); padding-top: 16px; }
 @media (max-width: 719px) {
   [data-pair] { min-height: 210px; padding-block: 12px; }
-  #origin .picks { justify-content: start; gap: 0 10px; }
+  #origin .picks { justify-content: start; gap: 0 16px; }
 }
 
 /* Comparison */
@@ -810,7 +811,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 .proof :is(th, td):last-child { width: 9em; padding-right: 0; }
 .proof .picks { gap: 16px; border: 0; }
 .alternatives li { margin-top: 12px; }
-.alternatives li a { padding-block: 13px; color: var(--fg); font-weight: 600; }
+.alternatives li a { padding: 13px 8px; margin-inline: -8px; color: var(--fg); font-weight: 600; }
 .alternatives p { margin-top: 12px; font-size: var(--text-meta); }
 @media (max-width: 719px) {
   .proof thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }

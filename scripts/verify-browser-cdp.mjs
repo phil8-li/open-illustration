@@ -1586,7 +1586,13 @@ async function checkDrawingPlan(cdp, origin) {
     checks.reveal = await page.evaluate(`!document.querySelector("[data-plan]").hidden &&
       document.querySelectorAll("[data-plan-row]").length === 6 && ${art}.includes("card")`);
     await page.evaluate(`document.querySelector("[data-plan-row]").focus()`);
-    checks.pointer = await untilTrue(page, `document.querySelector("#why .story-show > svg path[d]")?.getTotalLength() > 0`);
+    checks.pointer = await untilTrue(page, `(() => {
+      const path = document.querySelector("#why .story-show > svg path[d]");
+      const pin = document.querySelector("#why .story-show > svg circle");
+      if (!path?.getTotalLength() || !pin) return false;
+      const end = path.getPointAtLength(path.getTotalLength());
+      return Math.hypot(end.x - pin.cx.baseVal.value, end.y - pin.cy.baseVal.value) < 1;
+    })()`);
     await press("[data-value=empty-folder]");
     checks.folder = await untilTrue(page, `${ready} && ${art}.startsWith("Drawing 2 of 3,") && document.querySelector("[data-plan]").hidden`);
     await press("[data-plan-toggle]");
