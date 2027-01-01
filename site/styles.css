@@ -795,6 +795,9 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 [data-pair-art][data-kind="sheet"] { width: 176px; height: 132px; }
 [data-pair-art] svg { width: 100%; height: 100%; }
 [data-pair-note] { max-width: 48ch; }
+/* The last pair stays in place, but faint, until the chosen one has loaded. */
+[data-pair] > * { transition: opacity 120ms linear; }
+[data-pair][aria-busy] > *, [data-pair][aria-busy] + .film-bar [data-pair-note] { opacity: .2; }
 #origin .film-bar { justify-content: space-between; border-top: 1px solid var(--line-soft); padding-top: 16px; }
 @media (max-width: 719px) {
   [data-pair] { min-height: 210px; padding-block: 12px; }
