@@ -348,9 +348,8 @@ const playButton = $("#demo-play"), scrub = $("#demo-scrub"), time = $("#demo-ti
 let shown = tiles.find((tile) => tile.getAttribute("aria-pressed") === "true");
 let wanted = shown; // the newest choice, also while its file loads
 let activeSet = "ink"; // "ink" or "quiet"
-let quietShown = null;
-let quietStageMount = null;
-let quietStageTimer = 0;
+const quietSection = $("#quiet-ink");
+let quiet;
 let asked = 0, turn = 0, rate = 1, closing = false, seekTo = null, resume = false;
 
 function showTime(ms, all) {
@@ -386,26 +385,8 @@ async function playStage() {
   if (seekTo !== null) { run.seek(seekTo); if (resume) run.resume(); }
   seekTo = null;
 }
-function stopQuietStage() {
-  clearTimeout(quietStageTimer);
-  quietStageTimer = 0;
-  if (quietStageMount) {
-    quietStageMount.detach();
-    quietStageMount = null;
-  }
-}
-
 playButton.addEventListener("click", () => {
-  if (activeSet === "quiet") {
-    if (quietStageMount) {
-      quietStageMount.exit();
-      quietStageMount = null;
-      setPlaying(false);
-    } else if (quietShown) {
-      void playQuietStage(quietShown);
-    }
-    return;
-  }
+  if (activeSet === "quiet") return quiet.play();
   const run = live.get(demoSlot);
   if (run?.state === "running") run.pause();
   else if (run) run.resume();
@@ -476,8 +457,7 @@ function takeAlong(tile, text) {
 function commit(tile, text) {
   const { value, file, title, about, size } = tile.dataset;
   activeSet = "ink";
-  quietShown = null;
-  stopQuietStage();
+  quiet?.stop();
   stage.dataset.set = "ink";
   stage.dataset.surface = demo.dataset.surface;
   stage.dataset.scheme = demo.dataset.scheme;
@@ -643,6 +623,9 @@ async function zoomOpen(tile, originEl) {
     stage.animate({ opacity: [0, 1] }, 120);
     return;
   }
+  await lift(el);
+}
+async function lift(el) {
   const start = placeOf(el);
   aim(el);
   chrome = 0;
@@ -657,13 +640,13 @@ async function closeStage(speed = leg?.speed ?? {}) {
   wanted = shown;
   pull = null;
   release(demoSlot);
-  stopQuietStage();
+  quiet?.stop();
   for (const old of demoSlot.getAnimations()) old.cancel();
   preview.querySelector(".ghost")?.remove();
   const back = returnEl && onScreen(returnEl) ? returnEl : null;
   if (!back) returnEl = null;
   const tile = activeSet === "ink" && !back && shown && !shown.hidden ? shown : null;
-  const quietEl = activeSet === "quiet" && !back && quietShown && !quietShown.hidden ? quietShown.querySelector(".q-art, .q-spot-art") : null;
+  const quietEl = activeSet === "quiet" && !back && quiet.shown && !quiet.shown.hidden ? quiet.shown.querySelector(".q-art, .q-spot-art") : null;
   if (!pose && stage.style.opacity === "0") {
     settle();
     stage.close();
@@ -690,15 +673,15 @@ async function closeStage(speed = leg?.speed ?? {}) {
 stage.addEventListener("close", () => {
   if (stage.open) return; // A new choice arrived before the queued close event.
   release(demoSlot);
-  stopQuietStage();
+  quiet?.stop();
   settle();
   for (const el of [stage, demoSlot]) for (const old of el.getAnimations()) old.cancel();
   player?.then((engine) => engine.setPlaybackRate(1)).catch(() => {});
   const target =
     returnEl && onScreen(returnEl) && !returnEl.disabled
       ? returnEl
-      : activeSet === "quiet" && quietShown && !quietShown.hidden
-        ? quietShown
+      : activeSet === "quiet" && quiet.shown && !quiet.shown.hidden
+        ? quiet.shown
         : shown && !shown.hidden
           ? shown
           : heroRun;
@@ -780,19 +763,12 @@ hero.addEventListener("click", (event) => {
 async function step(way) {
   if (arrival) await arrival;
   if (closing || !stage.open || pose) return;
-  if (activeSet === "quiet") {
-    const row = quietTiles.filter((tile) => !tile.hidden && !tile.closest("[hidden]"));
-    if (!row.length) return;
-    const at = row.indexOf(quietShown);
-    const next = at < 0 ? (way > 0 ? 0 : row.length - 1) : (at + way + row.length) % row.length;
-    void chooseQuiet(row[next], way);
-    return;
-  }
-  const row = tiles.filter((tile) => !tile.hidden);
+  const gallery = activeSet === "quiet" ? quiet : null;
+  const row = (gallery?.tiles ?? tiles).filter((tile) => !tile.closest("[hidden]"));
   if (!row.length) return;
-  const at = row.indexOf(wanted);
+  const at = row.indexOf(gallery?.shown ?? wanted);
   const next = at < 0 ? (way > 0 ? 0 : row.length - 1) : (at + way + row.length) % row.length;
-  void choose(row[next], way);
+  void (gallery?.choose ?? choose)(row[next], way);
 }
 $("#stage-prev").addEventListener("click", () => step(-1));
 $("#stage-next").addEventListener("click", () => step(1));
@@ -827,8 +803,8 @@ preview.addEventListener("pointermove", (event) => {
       pull.cy = b.top + b.height / 2;
       const back = returnEl && onScreen(returnEl)
         ? returnEl
-        : activeSet === "quiet" && quietShown && !quietShown.hidden
-          ? quietShown.querySelector(".q-art, .q-spot-art")
+        : activeSet === "quiet" && quiet.shown && !quiet.shown.hidden
+          ? quiet.shown.querySelector(".q-art, .q-spot-art")
           : shown && !shown.hidden
             ? artOf(shown)
             : null;
@@ -900,293 +876,59 @@ function initFooterHydration() {
   }, { passive: true });
 }
 
-/* ---------- Quiet Ink: lazy currentColor hydration, interruptible one-shot motion, and stage view ---------- */
-const quietSection = $("#quiet-ink");
-const quietFilter = $("#quiet-filter");
-const quietSurface = $("#quiet-surface");
-const quietWaveBtn = $("#quiet-wave");
-const quietSpotsWrap = $("#quiet-spots-wrap");
-const quietTiles = quietSection ? [...quietSection.querySelectorAll("button[data-quiet]")] : [];
-const quietVisualTiles = quietTiles.filter((t) => t.dataset.kind !== "spot");
-const quietSvgCache = new Map();
-const quietMotionCache = new Map();
-const quietLive = new Map(); // tile -> { mount, timer }
-let interruptibleMod;
-
-const getInterruptible = () =>
-  (interruptibleMod ??= import("../animation/engine/interruptible.mjs").catch((err) => {
-    interruptibleMod = undefined;
-    throw err;
-  }));
-
-async function readQuietSvg(url) {
-  if (quietSvgCache.has(url)) return quietSvgCache.get(url);
-  const res = await fetch(url);
-  const text = res.ok ? await res.text() : "";
-  if (!/^\s*<svg\b[\s\S]*<\/svg>\s*$/.test(text)) throw new Error(`Not a drawing: ${url}`);
-  quietSvgCache.set(url, text);
-  return text;
-}
-
-async function readQuietMotion(url) {
-  if (quietMotionCache.has(url)) return quietMotionCache.get(url);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`motion: ${res.status}`);
-  const data = await res.json();
-  quietMotionCache.set(url, data);
-  return data;
-}
-
-function makeQuietSvg(url, isSpot) {
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", isSpot ? "0 0 1086 1086" : "0 0 1448 1086");
-  svg.setAttribute("aria-hidden", "true");
-  const g = document.createElementNS(NS, "g");
-  g.setAttribute("fill", "currentColor");
-  const use = document.createElementNS(NS, "use");
-  use.setAttribute("href", `${url}#ink`);
-  g.append(use);
-  svg.append(g);
-  return svg;
-}
-
-function hydrateQuietArt(slot) {
-  if (!slot || slot.firstElementChild || !slot.dataset.svg) return;
-  const isSpot = slot.classList.contains("q-spot-art");
-  slot.append(makeQuietSvg(slot.dataset.svg, isSpot));
-}
-
-function stopQuietTile(tile, { exit = false } = {}) {
-  const active = quietLive.get(tile);
-  if (!active) return;
-  clearTimeout(active.timer);
-  quietLive.delete(tile);
-  if (exit) active.mount.exit();
-  else active.mount.detach();
-}
-
-async function playQuietTile(tile) {
-  if (whyStill() || !tile.dataset.motion) return null;
-  const art = tile.querySelector(".q-art");
-  hydrateQuietArt(art);
-  const svg = art?.querySelector("svg");
-  const base = svg?.firstElementChild;
-  if (!svg || !base) return null;
-  stopQuietTile(tile);
-  try {
-    const [{ createInterruptibleStory }, motion] = await Promise.all([
-      getInterruptible(),
-      readQuietMotion(tile.dataset.motion),
-    ]);
-    if (!svg.isConnected || stage.open) return null;
-    const opts = { reducedMotion: reduce.matches };
-    if (tile.dataset.exclusive) opts.exclusiveGroup = tile.dataset.exclusive;
-    const story = createInterruptibleStory(motion, opts);
-    const mount = story.mount(svg, base);
-    const timer = setTimeout(() => {
-      if (quietLive.get(tile)?.mount === mount) {
-        quietLive.delete(tile);
-        mount.detach();
-      }
-    }, motion.durationMs + 250);
-    quietLive.set(tile, { mount, timer });
-    return { mount, durationMs: motion.durationMs };
-  } catch (err) {
-    console.warn("[open-illustration] Quiet Ink motion did not load:", err);
-    return null;
+/* Start observing only after a real scroll: the next section can touch the viewport on load. */
+function onContact(selector, init) {
+  const sections = document.querySelectorAll(selector);
+  if (!sections.length) return;
+  let loading;
+  const load = () => loading ??= init().catch((error) => {
+    loading = undefined;
+    console.warn(`[open-illustration] Could not load ${selector}:`, error);
+  });
+  for (const section of sections) {
+    for (const type of ["pointerover", "pointerdown", "focusin"]) section.addEventListener(type, load);
   }
-}
-
-async function playQuietStage(tile) {
-  if (whyStill() || !tile?.dataset.motion) return;
-  stopQuietStage();
-  const svg = demoSlot.querySelector("svg");
-  const base = svg?.firstElementChild;
-  if (!svg || !base) return;
-  try {
-    const [{ createInterruptibleStory }, motion] = await Promise.all([
-      getInterruptible(),
-      readQuietMotion(tile.dataset.motion),
-    ]);
-    if (activeSet !== "quiet" || quietShown !== tile || !stage.open || closing) return;
-    const story = createInterruptibleStory(motion, { reducedMotion: reduce.matches });
-    quietStageMount = story.mount(svg, base);
-    setPlaying(true);
-    quietStageTimer = setTimeout(() => {
-      if (quietStageMount) {
-        quietStageMount.detach();
-        quietStageMount = null;
-        setPlaying(false);
-      }
-    }, motion.durationMs + 250);
-  } catch {
-    say(status, FAILED, true);
-    setPlaying(false);
-  }
-}
-
-async function chooseQuiet(tile, way = 1) {
-  const ask = ++asked;
-  const { quiet: name, kind, title, about, size, svg: svgUrl, motion: motionUrl } = tile.dataset;
-  let text;
-  try { text = await readQuietSvg(svgUrl); } catch {
-    if (ask !== asked) return;
-    say(status, `${title} did not load. Choose it again to retry`, true);
-    return;
-  }
-  if (ask !== asked || closing) return;
-  endWave();
-  endQuietWave();
-  for (const active of [...quietLive.keys()]) stopQuietTile(active);
-  const opened = stage.open;
-  const changed = activeSet !== "quiet" || quietShown !== tile;
-  const ghost = opened && changed && demoSlot.cloneNode(true);
-  activeSet = "quiet";
-  quietShown = tile;
-  returnEl = null;
-  stopQuietStage();
-  release(demoSlot);
-  stage.dataset.set = "quiet";
-  stage.dataset.surface = quietSection.dataset.surface;
-  stage.dataset.scheme = quietSection.dataset.scheme;
-  const isSpot = kind === "spot";
-  demoSlot.replaceChildren(makeQuietSvg(svgUrl, isSpot));
-  demoSlot.removeAttribute("data-micro");
-  demoSlot.toggleAttribute("data-spot", isSpot);
-  $("#stage-note").textContent = "Drawn for 40px · still list spot";
-  $("#stage-note").hidden = !isSpot;
-  demoSlot.setAttribute("aria-label", about || title);
-  $("#scene-source").textContent = text;
-  $("#stage-title").textContent = title;
-  $("#demo-react").querySelector("[data-copy-label]").textContent = "Copy HTML";
-  $("#demo-react").dataset.copy = isSpot
-    ? `<span class="oi-list-spot" data-size="list-spot" role="img" aria-label="${title}" style="display:inline-block;width:40px;height:40px;background-color:currentColor;-webkit-mask:url(&quot;/quiet-ink/spot/${name}.svg&quot;) center/contain no-repeat;mask:url(&quot;/quiet-ink/spot/${name}.svg&quot;) center/contain no-repeat"></span>`
-    : `<svg viewBox="0 0 1448 1086" width="${kind === "sheet" ? 176 : 220}" height="${kind === "sheet" ? 132 : 165}" role="img" aria-label="${title}" style="color:currentColor"><use href="/quiet-ink/${svgUrl.replace("./styles/quiet-ink/", "")}#ink"/></svg>`;
-  for (const id of ["#demo-copy", "#demo-react"]) $(id).disabled = false;
-  for (const el of [scrub.parentElement, time, $("#demo-rate")]) el.hidden = true;
-  playButton.hidden = !motionUrl;
-  playButton.disabled = !motionUrl || reduce.matches;
-  setPlaying(false);
-  say(status, `${title}. ${size}`);
-  if (!opened) {
-    const originSlot = tile.querySelector(".q-art, .q-spot-art");
-    hydrateQuietArt(originSlot);
-    stage.showModal();
-    (playButton.hidden ? $("#demo-copy") : playButton).focus({ preventScroll: true });
-    if (!reduce.matches && originSlot && originSlot.getBoundingClientRect().width > 0) {
-      const start = placeOf(originSlot);
-      aim(originSlot);
-      chrome = 0;
-      show(start);
-      if (await fly(FULL, OPEN)) settle();
-    }
-  } else if (ghost && !reduce.matches) {
-    await travel(way, ghost);
-  }
-  if (activeSet === "quiet" && quietShown === tile && stage.open && !closing && motionUrl && !whyStill()) {
-    void playQuietStage(tile);
-  }
-}
-
-let quietWave = null;
-function endQuietWave() {
-  if (!quietWave) return;
-  clearTimeout(quietWave.timer);
-  quietWave = null;
-  for (const tile of [...quietLive.keys()]) stopQuietTile(tile, { exit: true });
-  if (quietWaveBtn) label(quietWaveBtn, "Play visible");
-}
-
-async function playQuietWave() {
-  if (saves()) return announce("Data saver is on, so the drawings stay still");
-  const mine = (quietWave = { timer: 0 });
-  const queue = quietVisualTiles.filter((t) => !t.hidden && t.dataset.motion && onScreen(t));
-  if (!queue.length) { quietWave = null; return; }
-  label(quietWaveBtn, "Stop");
-  try { await getInterruptible(); } catch {
-    if (quietWave === mine) { endQuietWave(); announce("The animation did not load. Press Play visible to try again"); }
-    return;
-  }
-  let idx = 0;
-  const runNext = async () => {
-    if (quietWave !== mine) return;
-    if (idx >= queue.length) {
-      quietWave = null;
-      label(quietWaveBtn, "Play visible");
-      return;
-    }
-    const tile = queue[idx++];
-    void playQuietTile(tile);
-    mine.timer = setTimeout(runNext, 220);
+  const checkHash = () => {
+    if (document.getElementById(location.hash.slice(1))?.closest(selector)) void load();
   };
-  void runNext();
+  addEventListener("hashchange", checkHash);
+  checkHash();
+  return load;
 }
-
-if (quietSection) {
-  // Zero first-paint requests: hydrate Quiet Ink SVGs only when scrolled near them.
-  const qObserver = "IntersectionObserver" in window
-    ? new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            qObserver.unobserve(entry.target);
-            hydrateQuietArt(entry.target);
-          }
-        }
-      }, { rootMargin: "320px 0px" })
-    : null;
-  for (const slot of quietSection.querySelectorAll(".q-art[data-svg], .q-spot-art[data-svg]")) {
-    if (qObserver) qObserver.observe(slot);
-    else hydrateQuietArt(slot);
-  }
-
-  // Hover-to-play one-shot motion on Quiet Ink pages, sheets, and remakes (50 ms intent).
-  let qHoverTimer;
-  quietSection.addEventListener("pointerover", (event) => {
-    const tile = event.target.closest("button[data-quiet][data-motion]");
-    if (!tile || event.pointerType === "touch" || whyStill() || tile.contains(event.relatedTarget)) return;
-    clearTimeout(qHoverTimer);
-    qHoverTimer = setTimeout(() => {
-      if (stage.open || closing || !tile.matches(":hover")) return;
-      void playQuietTile(tile);
-    }, 50);
+const loadQuiet = onContact("#quiet-ink", async () => {
+  const { initQuiet } = await import("./quiet.js");
+  quiet = initQuiet({
+    $, NS, GROUNDS, FAILED, reduce, saves, whyStill, onScreen, slide, say, label,
+    quietSection, stage, demoSlot, playButton, scrub, time, status, setPlaying, travel, lift,
+    get closing() { return closing; },
+    get active() { return activeSet === "quiet"; },
+    request() {
+      const ask = ++asked;
+      return () => ask === asked && !closing;
+    },
+    activate() {
+      endWave();
+      activeSet = "quiet";
+      returnEl = null;
+      release(demoSlot);
+    },
   });
-  quietSection.addEventListener("pointerout", (event) => {
-    const tile = event.target.closest("button[data-quiet][data-motion]");
-    if (!tile || tile.contains(event.relatedTarget)) return;
-    clearTimeout(qHoverTimer);
-    stopQuietTile(tile, { exit: true });
-  });
-  quietSection.addEventListener("click", (event) => {
-    const tile = event.target.closest("button[data-quiet]");
-    if (tile) void chooseQuiet(tile);
-  });
-
-  // Surface toggle for Quiet Ink (pure white / pure black).
-  quietSurface?.addEventListener("tabs:change", ({ detail: { value } }) => {
-    quietSection.dataset.surface = value;
-    quietSection.dataset.scheme = GROUNDS[value];
-    dispatchEvent(new Event("scroll"));
-  });
-
-  // Kind filter tabs for Quiet Ink.
-  quietFilter?.addEventListener("tabs:change", ({ detail: { value } }) => {
-    endQuietWave();
-    for (const tile of quietVisualTiles) {
-      tile.hidden = value !== "all" && tile.dataset.kind !== value;
-    }
-    const gridEl = $("#quiet-index");
-    if (gridEl) gridEl.hidden = value === "spot";
-    if (quietSpotsWrap) quietSpotsWrap.hidden = value !== "all" && value !== "spot";
-    const visibleCount = value === "all"
-      ? quietTiles.length
-      : quietTiles.filter((t) => t.dataset.kind === value).length;
-    announce(`${visibleCount} Quiet Ink drawings`);
-  });
-
-  quietWaveBtn?.addEventListener("click", () => (quietWave ? endQuietWave() : playQuietWave()));
-  if (quietFilter) slide(quietFilter);
-  for (const button of [...quietTiles, ...quietSection.querySelectorAll(".bar button")]) button.disabled = false;
+});
+const loadChapters = onContact("[data-story]", () => import("./chapters.js").then((m) => m.initChapters?.()));
+function firstScroll() {
+  if (scrollY <= 0) return;
+  removeEventListener("scroll", firstScroll);
+  void loadChapters?.();
+  if (!quietSection || quiet) return;
+  const near = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    near.disconnect();
+    void loadQuiet();
+  }, { rootMargin: "640px 0px" });
+  near.observe(quietSection);
 }
+addEventListener("scroll", firstScroll, { passive: true });
+firstScroll();
 
 /* ---------- Start ---------- */
 initFamily();
@@ -1201,15 +943,6 @@ addEventListener("scroll", () => requestAnimationFrame(() => {
 for (const row of [filterRow, $("#demo-rate")]) slide(row);
 for (const button of [heroRun, waveButton, playButton, ...tiles, ...document.querySelectorAll("#demo .bar button")]) button.disabled = false;
 readMotion();
-if (quietWaveBtn) {
-  const syncQuietMotion = () => {
-    quietWaveBtn.disabled = reduce.matches;
-    if (reduce.matches) endQuietWave();
-    quietWaveBtn.querySelector("[data-label]").textContent = reduce.matches ? "Reduced motion is on" : "Play visible";
-  };
-  syncQuietMotion();
-  reduce.addEventListener("change", syncQuietMotion);
-}
 reduce.addEventListener("change", readMotion);
 // The copy button of the footer works before the visitor opens a scene.
 const ready = () =>
