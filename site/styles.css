@@ -567,7 +567,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
   .hero h1 { margin-left: -2px; }
   .hero-say { max-width: none; justify-items: stretch; gap: 14px; }
   .hero-lead { font-size: 1rem; }
-  #hero-slot { right: 50%; bottom: 202px; height: min(56vw, 31svh, calc((100svh - 2.46 * var(--text-hero) - 245px) / 0.75)); transform: translateX(50%); }
+  #hero-slot { right: 50%; bottom: 158px; height: min(56vw, 31svh, calc((100svh - 2.46 * var(--text-hero) - 245px) / 0.75)); transform: translateX(50%); }
   .u-o-notif, .u-o-done, .footer-universe .u-piece { display: none; }
   .u-o-collab { left: auto; right: 16px; top: 88px; width: 122px; }
   .u-o-memory { top: auto; left: 16px; bottom: 396px; width: 96px; }
@@ -583,6 +583,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
   .u-o-collab { right: 6vw; top: 11svh; width: 24vw; }
 }
 @media (max-width: 719px) {
+  #hero-slot { bottom: 202px; }
   .demo-thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .demo-thumbs button { padding: 10px; }
   .tile-title { font-size: 0.8125rem; }
@@ -635,11 +636,11 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
   .figure { width: min(72vw, 35svh); }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 389px) {
   .nav { gap: 0 8px; font-size: 0.8125rem; }
   .nav-links { gap: 10px; }
 }
-@media (max-width: 340px) { .nav [data-slim] { display: none; } }
+@media (max-width: 354px) { .nav [data-slim] { display: none; } }
 @media (max-width: 360px) {
   #hero-slot { bottom: 226px; height: min(52vw, calc(100svh - 2.46 * var(--text-hero) - 292px)); }
   .figure { width: min(72vw, 35svh); }

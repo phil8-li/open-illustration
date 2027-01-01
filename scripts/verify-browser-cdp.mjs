@@ -1501,6 +1501,8 @@ async function runLiveSiteSuite(cdp, origin) {
     const initialPaths = page.network.requests.map((r) => r.pathname);
     const initialEngineRequests = initialPaths.filter((p) => p.startsWith("/animation/") || p.includes("/animation/stories/")).length;
 
+    const initialDeferred = initialPaths.filter((p) => /^\/site\/(?:quiet\.js|chapters\.js|chapters-data\.json|assets\/chapters\/)/.test(p));
+
     // The hero plays one turn of its story and comes to rest by itself.
     await page.evaluate(`document.querySelector("#hero-run").click()`);
     const heroPlays = await untilTrue(page, `document.querySelector('#hero-slot [data-fx-active="true"]')`);
@@ -1594,6 +1596,31 @@ async function runLiveSiteSuite(cdp, origin) {
       await rmPage.close();
     }
 
+    // 3. Arriving directly at Quiet Ink must hydrate the gallery and connect the shared stage.
+    const quietPage = await openPage(cdp, { width: 390, height: 844, mobile: true });
+    const quiet = {};
+    try {
+      await quietPage.goto(`${origin}/#quiet-ink`);
+      quiet.ready = await untilTrue(quietPage, `document.querySelectorAll("[data-quiet]:enabled").length === 38 &&
+        document.querySelector("#quiet-index .q-art svg")?.getBBox().width > 0`);
+      if (quiet.ready) {
+        const click = (selector) => quietPage.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+        const showing = (n) => untilTrue(quietPage, `document.querySelector('#stage[open][data-set="quiet"]:not(.is-flying)') &&
+          document.querySelector("#demo-slot use")?.getAttribute("href") === document.querySelectorAll("#quiet-index button")[${n}].dataset.svg + "#ink"`);
+        await click("#quiet-index button");
+        quiet.opens = await showing(0);
+        await click("#stage-next");
+        quiet.steps = await showing(1);
+        await click("#stage-close");
+        quiet.closes = await untilTrue(quietPage, `!document.querySelector("#stage").open &&
+          document.activeElement === document.querySelectorAll("#quiet-index button")[1]`);
+      }
+      const { failed, consoleErrors, pageErrors } = quietPage.network;
+      quiet.clean = !failed.length && !consoleErrors.length && !pageErrors.length;
+    } finally {
+      await quietPage.close();
+    }
+
     return {
       pass:
         ready &&
@@ -1604,6 +1631,8 @@ async function runLiveSiteSuite(cdp, origin) {
         initial.last === "chats-canvas" &&
         !initial.overflow &&
         initialEngineRequests === 0 &&
+        initialDeferred.length === 0 &&
+        Object.values(quiet).every(Boolean) &&
         heroPlays &&
         heroRests &&
         Object.values(choice).every(Boolean) &&
@@ -1618,6 +1647,8 @@ async function runLiveSiteSuite(cdp, origin) {
       ready,
       initial,
       initialEngineRequests,
+      initialDeferred,
+      quiet,
       heroPlays,
       heroRests,
       choice,

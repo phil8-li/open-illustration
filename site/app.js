@@ -883,6 +883,7 @@ function onContact(selector, init) {
   let loading;
   const load = () => loading ??= init().catch((error) => {
     loading = undefined;
+    announce("This section did not load. Return to it to retry");
     console.warn(`[open-illustration] Could not load ${selector}:`, error);
   });
   for (const section of sections) {
@@ -920,10 +921,10 @@ function firstScroll() {
   removeEventListener("scroll", firstScroll);
   void loadChapters?.();
   if (!quietSection || quiet) return;
-  const near = new IntersectionObserver((entries) => {
+  const near = new IntersectionObserver(async (entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
-    near.disconnect();
-    void loadQuiet();
+    await loadQuiet();
+    if (quiet) near.disconnect();
   }, { rootMargin: "640px 0px" });
   near.observe(quietSection);
 }
