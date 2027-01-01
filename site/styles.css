@@ -658,7 +658,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 .story-rule { padding-top: 16px; border-top: 1px solid var(--line); font-size: 1.25rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; color: var(--fg); }
 .think summary { width: fit-content; min-height: 44px; padding-block: 11px; cursor: pointer; text-decoration: underline; text-underline-offset: 5px; color: var(--fg); }
 .think p { max-width: 56ch; font-size: 0.9375rem; }
-.think a, .refusal a { display: inline-flex; align-items: center; min-height: 44px; }
+.think a:not(.link), .refusal a:not(.link) { padding-block: 13px; }
 [data-story] [hidden], .still-note { display: none; }
 .picks, .choices { display: flex; align-items: stretch; }
 .picks { border-bottom: 1px solid var(--line-soft); gap: clamp(8px, 2vw, 28px); }
@@ -721,13 +721,9 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
   .film-strip li { scroll-snap-align: center; }
   [data-film-beat] { min-height: 4.5em; }
   #places { gap: 24px; }
-}
-@media (max-width: 530px) {
-  .sizes { gap: 16px; }
-  .sizes > li { grid-template: auto / minmax(0, 1fr) auto; align-items: baseline; gap: 2px 8px; }
-  .sizes > li > :is(.size-art, .spot-list, div) { grid-column: 1 / -1; }
+  .sizes { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; }
+  .sizes > li { flex: 0 0 272px; scroll-snap-align: start; }
   .sizes .btn { margin-block: 4px; }
-  .spot-list { grid-row: auto; margin-block: 12px; gap: 8px; }
 }
 
 /* Fragment Mono joins two hyphens into one dash, which breaks flags and token names.

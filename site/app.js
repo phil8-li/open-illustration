@@ -345,8 +345,9 @@ function slide(row) {
 /* No dialog or spring code until the first choice. Share the import across galleries. */
 const quietSection = $("#quiet-ink"), last = $("#last-art");
 let quiet, dialog, stageLoading;
-function getStage() {
-  return stageLoading ??= import("./stage.js").then(({ initStage }) => {
+const stageNotices = new WeakMap();
+async function getStage(source) {
+  stageLoading ??= import("./stage.js").then(({ initStage }) => {
     dialog = initStage({
       $, FILES, FAILED, OUT, reduce, whyStill, onScreen, move, say, label,
       demo, index, tiles, artOf, hero, heroRun, stage, quietSection, last,
@@ -357,12 +358,31 @@ function getStage() {
     return dialog;
   }).catch((error) => {
     stageLoading = undefined;
-    announce("The drawing did not open. Choose it again to retry");
     console.warn("[open-illustration] Could not load the stage:", error);
   });
+  const loaded = await stageLoading;
+  if (!source) return; // pointerdown only warms the import
+  const line = source.querySelector(".tile-title, .q-spot-title");
+  if (line && stageNotices.has(line)) {
+    clearTimeout(stageNotices.get(line));
+    stageNotices.delete(line);
+    line.textContent = source.dataset.title;
+  }
+  if (loaded) return loaded;
+  const message = "Did not load. Press to try again";
+  if (!line) return say(heroStatus, message, true);
+  announce(message);
+  line.textContent = message;
+  stageNotices.set(line, setTimeout(() => {
+    line.textContent = source.dataset.title;
+    stageNotices.delete(line);
+  }, 4000));
 }
+document.addEventListener("pointerdown", (event) => {
+  if (!stageLoading && event.target.closest("#demo-index button, [data-quiet], .hero .u-piece[data-interactive]")) void getStage();
+}, { passive: true });
 async function openInk(tile, origin) {
-  (await getStage())?.choose(tile, 1, origin);
+  (await getStage(origin ?? tile))?.choose(tile, 1, origin);
 }
 index.addEventListener("click", (event) => {
   const tile = event.target.closest("button[data-value]");

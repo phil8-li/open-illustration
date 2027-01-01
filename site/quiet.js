@@ -158,7 +158,7 @@ export function initQuiet(kit) {
   }
 
   async function chooseQuiet(tile, way = 1) {
-    dialog ??= await getStage();
+    dialog ??= await getStage(tile);
     if (!dialog) return;
     const { demoSlot, playButton, scrub, time, status, travel, lift } = dialog;
     const current = dialog.request();

@@ -1518,7 +1518,34 @@ async function checkMotionChapter(cdp, origin) {
   }
 }
 
-async function runLiveSiteSuite(cdp, origin) {
+async function checkStageRetry(cdp, origin, server) {
+  const page = await openPage(cdp);
+  const checks = {};
+  const file = "/site/stage.js";
+  try {
+    server.rules.set(file, { answer: "404" });
+    await page.goto(`${origin}/#quiet-ink`);
+    if (!await untilTrue(page, `document.querySelector("#quiet-index button:enabled")`)) return { ready: false };
+    for (const id of ["demo-index", "quiet-index"]) {
+      await page.evaluate(`document.querySelector("#${id} button").click()`);
+      checks[id] = await untilTrue(page, `(() => {
+        const title = document.querySelector("#${id} .tile-title");
+        return title.offsetHeight > 0 && title.textContent.includes("Press to try again") && !document.querySelector("#stage").open;
+      })()`);
+    }
+    server.rules.delete(file);
+    await page.evaluate(`document.querySelector("#quiet-index button").click()`);
+    checks.retry = await untilTrue(page, `document.querySelector("#stage").open &&
+      document.querySelector("#quiet-index .tile-title").textContent === document.querySelector("#quiet-index button").dataset.title`);
+    checks.clean = !page.network.pageErrors.length && page.network.failed.length > 0 && page.network.failed.every((failure) => failure.startsWith(file + " "));
+    return checks;
+  } finally {
+    server.rules.delete(file);
+    await page.close();
+  }
+}
+
+async function runLiveSiteSuite(cdp, origin, server) {
   // 1. Desktop 1440x900: nothing of the animation loads before it is asked for, and every control does what it says.
   const page = await openPage(cdp, { width: 1440, height: 900, dpr: 2 });
   const text = (selector) => page.evaluate(`document.querySelector(${JSON.stringify(selector)}).textContent`);
@@ -1620,6 +1647,7 @@ async function runLiveSiteSuite(cdp, origin) {
     let rmSilent = false;
     let rmStoryRequests = 0;
     const motion = await checkMotionChapter(cdp, origin);
+    const retry = await checkStageRetry(cdp, origin, server);
     try {
       await rmPage.setMedia([{ name: "prefers-reduced-motion", value: "reduce" }]);
       await rmPage.goto(`${origin}/`);
@@ -1678,6 +1706,7 @@ async function runLiveSiteSuite(cdp, origin) {
         initialDeferred.length === 0 &&
         Object.values(quiet).every(Boolean) &&
         Object.values(motion).every(Boolean) &&
+        Object.values(retry).every(Boolean) &&
         heroPlays &&
         heroRests &&
         Object.values(choice).every(Boolean) &&
@@ -1693,6 +1722,7 @@ async function runLiveSiteSuite(cdp, origin) {
       initial,
       initialEngineRequests,
       initialDeferred,
+      retry,
       motion,
       quiet,
       heroPlays,
