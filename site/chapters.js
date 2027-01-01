@@ -8,9 +8,12 @@ const covered = () => document.hidden || stage?.open;
 const files = new Map();
 function load(path) {
   if (!files.has(path)) {
-    files.set(path, fetch(path).then((response) => {
+    files.set(path, fetch(path).then(async (response) => {
       if (!response.ok) throw new Error(`${path}: ${response.status}`);
-      return path.endsWith(".json") ? response.json() : response.text();
+      if (path.endsWith(".json")) return response.json();
+      const text = await response.text();
+      if (!/^\s*<svg\b[\s\S]*<\/svg>\s*$/.test(text)) throw new Error(`Not a drawing: ${path}`);
+      return text;
     }).catch((error) => { files.delete(path); throw error; }));
   }
   return files.get(path);
@@ -34,6 +37,27 @@ function near(node, setup) {
   observer.observe(node);
 }
 
+function inView(art) {
+  const { top, bottom, height } = art.getBoundingClientRect();
+  return height > 0 && Math.min(innerHeight, bottom) - Math.max(0, top) >= height / 4;
+}
+
+// A button can still be visible when the drawing just above it is not. Only
+// an explicit play may move the page. Stop waiting if the scroll is interrupted.
+function bringIntoView(art) {
+  return new Promise((resolve) => {
+    const observer = new IntersectionObserver(() => { if (inView(art)) finish(); }, { threshold: .25 });
+    const timeout = setTimeout(finish, 1000);
+    function finish() {
+      clearTimeout(timeout);
+      observer.disconnect();
+      resolve();
+    }
+    observer.observe(art);
+    art.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+}
+
 // Share the floor across both engines. A new request supersedes any waiting request,
 // but never starts a second player while the previous one is settling.
 let current, waiting;
@@ -52,7 +76,9 @@ function stop(owner, immediate = false) {
 
 async function request(owner, mode, ms) {
   if (reduce.matches || covered()) return;
-  if (saves()) return announce("Motion is off while data saver is on.");
+  if (saves()) return owner.status("Motion is off while data saver is on.");
+  owner.status("");
+  if (mode === "hover" && !inView(owner.art)) return;
   if (mode === "hover" && (waiting ?? current)?.mode === "play") return;
   if (mode === "seek" && current?.owner === owner && !current.returning) {
     if (current.seek) {
@@ -69,9 +95,11 @@ async function request(owner, mode, ms) {
   }
   const prior = stop(null, mode === "seek" && current?.owner === owner);
   const next = waiting = { owner, mode };
+  const scroll = mode === "play" && !inView(owner.art) ? bringIntoView(owner.art) : null;
   owner.label(mode === "play");
-  await prior;
+  await Promise.all([prior, scroll]);
   if (waiting !== next) return;
+  if (mode !== "seek" && !inView(owner.art)) return stop(owner);
   waiting = null;
   let resolve;
   const session = current = {
@@ -92,7 +120,7 @@ async function request(owner, mode, ms) {
   } catch (error) {
     if (current !== session) return;
     session.end(true);
-    announce("The animation did not load. Press Play to try again.");
+    owner.status("The animation did not load. Press Play to try again.");
     console.warn("[open-illustration] Could not play the story:", error);
   }
 }
@@ -207,6 +235,20 @@ async function quiet(session, svg, name, film, ms, mark, entrance) {
   };
 }
 
+function filmStatus(root) {
+  let line = root.querySelector("[data-film-status]");
+  if (!line) {
+    line = document.createElement("p");
+    line.className = "say";
+    line.setAttribute("role", "status");
+    root.append(line);
+  }
+  return (text) => {
+    line.textContent = text;
+    line.classList.toggle("is-shown", Boolean(text));
+  };
+}
+
 const names = ["Notice", "Prepare", "Act", "Result", "Rest"];
 const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`;
 function bindFilm(root, films) {
@@ -219,8 +261,8 @@ function bindFilm(root, films) {
   let scene, film, picked = -1, intent, pinned = false, version = 0;
 
   function mark(ms, storyBeats) {
-    if (!strip) return;
-    const index = Math.max(0, film.frames.findLastIndex((start) => start <= ms));
+    if (!frames.length) return;
+    const index = Math.max(0, (film.phases ?? film.frames).findLastIndex((start) => start <= ms));
     if (beat) {
       const cue = storyBeats?.findLast(({ at }) => at <= ms)?.label ?? film.beats[index];
       const caption = `${names[index]} · ${cue}`;
@@ -229,14 +271,23 @@ function bindFilm(root, films) {
     if (picked === index) return;
     picked = index;
     frames.forEach((frame, i) => frame.setAttribute("aria-pressed", String(i === index)));
+    if (strip.scrollWidth > strip.clientWidth && !drag) {
+      const frame = frames[index].getBoundingClientRect(), box = strip.getBoundingClientRect();
+      strip.scrollTo({ left: strip.scrollLeft + frame.left - box.left + (frame.width - box.width) / 2, behavior: "smooth" });
+    }
   }
   const owner = {
+    art, status: filmStatus(root),
     label(value) {
       if (pinned === value) return;
       pinned = value;
       roll(buttonLabel, (value ? "Stop" : "Play") + (entrance ? " both" : ""));
     },
-    rest() { mark(film.duration); },
+    rest() {
+      picked = -1;
+      frames.forEach((frame) => frame.setAttribute("aria-pressed", "false"));
+      if (beat) beat.textContent = reduce.matches || saves() ? "Five moments from the film." : "Tap or drag a frame to scrub.";
+    },
     start(session, ms) {
       return film.story ? ink(session, art, film, ms, mark)
         : quiet(session, art.firstElementChild, scene, film, ms, mark, entrance);
@@ -247,6 +298,7 @@ function bindFilm(root, films) {
     art.hidden = reduce.matches && !!strip;
     if (strip && film) strip.setAttribute("aria-label", `Five moments from this film. ${reduce.matches || saves() ? film.label : "Choose one to hold it."}`);
     for (const frame of frames) frame.disabled = reduce.matches || saves();
+    if (picked === -1) owner.rest();
   }
   async function select(name) {
     if (!films[name] || (scene === name && !play.disabled)) return;
@@ -277,22 +329,31 @@ function bindFilm(root, films) {
           frame.setAttribute("aria-label", `${names[i]}, ${seconds(film.frames[i])}. ${film.beats[i]}`);
         });
       }
+      owner.status("");
       picked = -1;
-      owner.rest();
       preference();
       play.disabled = false;
       if (turn > 1) announce(film.label);
     } catch (error) {
       if (turn !== version) return;
-      play.disabled = !scene;
-      announce("The drawing did not load. Choose it again to retry.");
+      if (scene) {
+        for (const choice of tabs.querySelectorAll("button")) {
+          choice.setAttribute("aria-pressed", String(choice.dataset.value === scene));
+        }
+      }
+      play.disabled = false;
+      owner.status("The drawing did not load. Press Play or choose it again to retry.");
       console.warn("[open-illustration] Could not load the drawing:", error);
     }
   }
   tabs?.querySelectorAll("button").forEach((choice) => { choice.disabled = false; });
   tabs?.addEventListener("tabs:change", (event) => select(event.detail.value));
-  play.addEventListener("click", () => {
+  play.addEventListener("click", async () => {
     clearTimeout(intent);
+    if (!scene) {
+      await select(tabs?.querySelector('[aria-pressed="true"]')?.dataset.value ?? root.dataset.film);
+      if (!scene) return;
+    }
     if (pinned) return stop(owner);
     const preview = waiting ?? current;
     if (preview?.owner === owner && preview.mode === "hover" && !preview.returning) {
@@ -343,7 +404,7 @@ function bindFilm(root, films) {
   const visibility = new IntersectionObserver(([entry]) => {
     if (entry.intersectionRatio < .25) {
       clearTimeout(intent);
-      stop(owner, !entry.isIntersecting);
+      if (current?.owner === owner && !current.returning) stop(owner, !entry.isIntersecting);
     }
   }, { threshold: [0, .25] });
   visibility.observe(art);
@@ -354,7 +415,7 @@ function bindFilm(root, films) {
 
 function places(root) {
   const tabs = root.querySelector("[data-tabs]");
-  const result = root.querySelector("[data-result]");
+  const result = root.querySelector("[data-result]"), note = root.querySelector("[data-result-note]");
   const code = root.querySelector("[data-placement]");
   for (const button of tabs.querySelectorAll("button")) button.disabled = false;
   tabs.addEventListener("tabs:change", async ({ detail: { value: placement } }) => {
@@ -362,9 +423,11 @@ function places(root) {
     try {
       const { findIllustrations } = await import("../dist/ink-catalog.js");
       const matches = findIllustrations({ context: "micro", targetWidth: 64, placement });
-      result.textContent = JSON.stringify(matches.map((item) => item.name)).replaceAll(",", ", ");
+      result.textContent = JSON.stringify(matches.map(({ name }) => name)).replaceAll(",", ", ");
+      if (note) note.textContent = matches.length ? `${matches.length} drawings fit this place.` : "No drawing for this place.";
       announce(`${placement}: ${matches.length} matches.`);
     } catch {
+      if (note) note.textContent = "";
       result.textContent = "Could not load the catalog. Try again.";
       announce(result.textContent);
     }

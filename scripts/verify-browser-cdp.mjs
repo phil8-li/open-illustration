@@ -35,7 +35,7 @@ import { gzipSync } from "node:zlib";
 
 import { MIME, resolvePath } from "../serve.mjs";
 import { stopProcess } from "./stop-process.mjs";
-import { illustrationCatalog, illustrationNames, illustrationFormatFor } from "../dist/ink-catalog.js";
+import { findIllustrations, illustrationCatalog, illustrationNames, illustrationFormatFor } from "../dist/ink-catalog.js";
 import { renderIllustrationHtml } from "../dist/html.js";
 import { renderEmailIllustrationHtml } from "../dist/email.js";
 
@@ -1481,6 +1481,43 @@ async function runEmailSuite(cdp, origin) {
   return { pass, ...results };
 }
 
+async function checkMotionChapter(cdp, origin) {
+  const page = await openPage(cdp, { width: 390, height: 844, mobile: true });
+  const click = (selector) => page.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  const checks = {};
+  try {
+    await page.goto(`${origin}/#motion`);
+    checks.ready = await untilTrue(page, `document.querySelector("#motion [data-film-play]:enabled") &&
+      document.querySelectorAll("#motion .film-strip img").length === 5`);
+    if (!checks.ready) return checks;
+    await page.evaluate(`document.querySelector("#motion .film-art").scrollIntoView({ block: "center", behavior: "instant" })`);
+    const play = "#motion [data-film-play]";
+    await click(play);
+    checks.plays = await untilTrue(page, `document.querySelector("#motion .film-art svg defs") &&
+      document.querySelector("${play}").textContent === "Stop"`);
+    await click(play);
+    checks.stops = await untilTrue(page, `!document.querySelector("#motion .film-art svg defs") &&
+      document.querySelector("${play}").textContent === "Play"`);
+    await click("#motion .film-strip li:nth-child(3) button");
+    checks.seeks = await untilTrue(page, `document.querySelector('#motion .film-strip li:nth-child(3) button[aria-pressed="true"]') &&
+      document.querySelector("#motion .film-art svg defs")`);
+    await click('#motion [data-value="load-error"]');
+    checks.switches = await untilTrue(page, `document.querySelector('#motion [data-film="load-error"] [data-film-play]:enabled') &&
+      document.querySelector("#motion .film-strip img").src.endsWith("load-error-1.webp")`);
+    await click('#places [data-value="empty-panel"]');
+    const names = findIllustrations({ context: "micro", targetWidth: 64, placement: "empty-panel" }).map(({ name }) => name);
+    checks.panel = names.length === 5 && await untilTrue(page, `JSON.stringify(JSON.parse(document.querySelector("#places [data-result]").textContent)) === ${JSON.stringify(JSON.stringify(names))}`);
+    await click('#places [data-value="menu"]');
+    checks.menu = await untilTrue(page, `document.querySelector("#places [data-result]").textContent === "[]"`);
+    const { failed, consoleErrors, pageErrors, requests } = page.network;
+    checks.clean = !failed.length && !consoleErrors.length && !pageErrors.length;
+    checks.noStage = !requests.some((request) => request.pathname === "/site/stage.js");
+    return checks;
+  } finally {
+    await page.close();
+  }
+}
+
 async function runLiveSiteSuite(cdp, origin) {
   // 1. Desktop 1440x900: nothing of the animation loads before it is asked for, and every control does what it says.
   const page = await openPage(cdp, { width: 1440, height: 900, dpr: 2 });
@@ -1501,7 +1538,7 @@ async function runLiveSiteSuite(cdp, origin) {
     const initialPaths = page.network.requests.map((r) => r.pathname);
     const initialEngineRequests = initialPaths.filter((p) => p.startsWith("/animation/") || p.includes("/animation/stories/")).length;
 
-    const initialDeferred = initialPaths.filter((p) => /^\/site\/(?:quiet\.js|chapters\.js|chapters-data\.json|assets\/chapters\/)/.test(p));
+    const initialDeferred = initialPaths.filter((p) => /^\/site\/(?:stage\.js|quiet\.js|chapters\.js|chapters-data\.json|assets\/chapters\/)/.test(p));
 
     // The hero plays one turn of its story and comes to rest by itself.
     await page.evaluate(`document.querySelector("#hero-run").click()`);
@@ -1582,6 +1619,7 @@ async function runLiveSiteSuite(cdp, origin) {
     const rmPage = await openPage(cdp, { width: 1440, height: 900, dpr: 2 });
     let rmSilent = false;
     let rmStoryRequests = 0;
+    const motion = await checkMotionChapter(cdp, origin);
     try {
       await rmPage.setMedia([{ name: "prefers-reduced-motion", value: "reduce" }]);
       await rmPage.goto(`${origin}/`);
@@ -1591,6 +1629,12 @@ async function runLiveSiteSuite(cdp, origin) {
       rmSilent = await rmPage.evaluate(
         `!document.querySelector("[data-fx-active]") && /Reduced motion/.test(document.querySelector("#hero-status").textContent)`
       );
+      await rmPage.evaluate(`document.querySelector("#motion").scrollIntoView({ behavior: "instant" })`);
+      motion.reducedStrip = await untilTrue(rmPage, `document.querySelector("#motion .film-art").hidden &&
+        document.querySelector("#motion [data-film-play]").hidden &&
+        document.querySelectorAll("#motion .film-strip img").length === 5 &&
+        [...document.querySelectorAll("#motion .film-strip img")].every((image) => image.naturalWidth && image.offsetWidth)`);
+      motion.reducedSilent = !rmPage.network.requests.some((request) => request.pathname.startsWith("/animation/"));
       rmStoryRequests = rmPage.network.requests.filter((r) => r.pathname.includes("/animation/stories/")).length;
     } finally {
       await rmPage.close();
@@ -1633,6 +1677,7 @@ async function runLiveSiteSuite(cdp, origin) {
         initialEngineRequests === 0 &&
         initialDeferred.length === 0 &&
         Object.values(quiet).every(Boolean) &&
+        Object.values(motion).every(Boolean) &&
         heroPlays &&
         heroRests &&
         Object.values(choice).every(Boolean) &&
@@ -1648,6 +1693,7 @@ async function runLiveSiteSuite(cdp, origin) {
       initial,
       initialEngineRequests,
       initialDeferred,
+      motion,
       quiet,
       heroPlays,
       heroRests,

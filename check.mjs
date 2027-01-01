@@ -282,6 +282,7 @@ check("forbidden-strings-and-paths", () => {
     "DESIGN.md",
     "site/styles.css",
     "site/app.js",
+    "site/stage.js",
     "site/quiet.js",
     "site/chapters.js",
     "site/chapters-data.json",

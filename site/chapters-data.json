@@ -37,7 +37,14 @@
         "The cart sinks.",
         "The wheel is still off."
       ],
-      "story": "ink/load-error"
+      "story": "ink/load-error",
+      "phases": [
+        0,
+        560,
+        760,
+        1220,
+        3900
+      ]
     },
     "welcome": {
       "svg": "./styles/ink-illustration/artwork/welcome-v3.svg",
@@ -57,7 +64,20 @@
         "An arm waves you in.",
         "Back at the door."
       ],
-      "story": "ink/welcome"
+      "story": "ink/welcome",
+      "phases": [
+        0,
+        1020,
+        1540,
+        2120,
+        4980
+      ]
+    },
+    "turn-on-notifications": {
+      "svg": "./styles/quiet-ink/sheet/turn-on-notifications.svg",
+      "duration": 3200,
+      "frames": [],
+      "label": "The hand lifts the bell."
     }
   }
 }

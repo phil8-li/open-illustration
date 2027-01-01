@@ -1,12 +1,12 @@
 import { announce } from "./family-motion.js";
 
-// Keep the shared stage and its zoom in app.js. Read its changing state through kit.
+// Opening a tile loads the same stage as the Ink gallery.
 export function initQuiet(kit) {
   const {
     $, NS, GROUNDS, FAILED, reduce, saves, whyStill, onScreen, slide, say, label,
-    quietSection, stage, demoSlot, playButton, scrub, time, status, setPlaying, travel, lift,
+    quietSection, stage, getStage,
   } = kit;
-  let quietShown = null;
+  let dialog, quietShown = null;
   let quietStageMount = null;
   let quietStageTimer = 0;
 
@@ -23,7 +23,7 @@ export function initQuiet(kit) {
     if (quietStageMount) {
       quietStageMount.exit();
       quietStageMount = null;
-      setPlaying(false);
+      dialog.setPlaying(false);
     } else if (quietShown) {
       void playQuietStage(quietShown);
     }
@@ -132,7 +132,7 @@ export function initQuiet(kit) {
   async function playQuietStage(tile) {
     if (whyStill() || !tile?.dataset.motion) return;
     stopQuietStage();
-    const svg = demoSlot.querySelector("svg");
+    const svg = dialog.demoSlot.querySelector("svg");
     const base = svg?.firstElementChild;
     if (!svg || !base) return;
     try {
@@ -140,25 +140,28 @@ export function initQuiet(kit) {
         getInterruptible(),
         readQuietMotion(tile.dataset.motion),
       ]);
-      if (!kit.active || quietShown !== tile || !stage.open || kit.closing) return;
+      if (!dialog.active || quietShown !== tile || !stage.open || dialog.closing) return;
       const story = createInterruptibleStory(motion, { reducedMotion: reduce.matches });
       quietStageMount = story.mount(svg, base);
-      setPlaying(true);
+      dialog.setPlaying(true);
       quietStageTimer = setTimeout(() => {
         if (quietStageMount) {
           quietStageMount.detach();
           quietStageMount = null;
-          setPlaying(false);
+          dialog.setPlaying(false);
         }
       }, motion.durationMs + 250);
     } catch {
-      say(status, FAILED, true);
-      setPlaying(false);
+      say(dialog.status, FAILED, true);
+      dialog.setPlaying(false);
     }
   }
 
   async function chooseQuiet(tile, way = 1) {
-    const current = kit.request();
+    dialog ??= await getStage();
+    if (!dialog) return;
+    const { demoSlot, playButton, scrub, time, status, travel, lift } = dialog;
+    const current = dialog.request();
     const { quiet: name, kind, title, about, size, svg: svgUrl, motion: motionUrl } = tile.dataset;
     let text;
     try { text = await readQuietSvg(svgUrl); } catch {
@@ -170,9 +173,9 @@ export function initQuiet(kit) {
     endQuietWave();
     for (const active of [...quietLive.keys()]) stopQuietTile(active);
     const opened = stage.open;
-    const changed = !kit.active || quietShown !== tile;
+    const changed = !dialog.active || quietShown !== tile;
     const ghost = opened && changed && demoSlot.cloneNode(true);
-    kit.activate();
+    dialog.activate();
     quietShown = tile;
     stopQuietStage();
     stage.dataset.set = "quiet";
@@ -195,7 +198,7 @@ export function initQuiet(kit) {
     for (const el of [scrub.parentElement, time, $("#demo-rate")]) el.hidden = true;
     playButton.hidden = !motionUrl;
     playButton.disabled = !motionUrl || reduce.matches;
-    setPlaying(false);
+    dialog.setPlaying(false);
     say(status, `${title}. ${size}`);
     if (!opened) {
       const originSlot = tile.querySelector(".q-art, .q-spot-art");
@@ -208,7 +211,7 @@ export function initQuiet(kit) {
     } else if (ghost && !reduce.matches) {
       await travel(way, ghost);
     }
-    if (kit.active && quietShown === tile && stage.open && !kit.closing && motionUrl && !whyStill()) {
+    if (dialog.active && quietShown === tile && stage.open && !dialog.closing && motionUrl && !whyStill()) {
       void playQuietStage(tile);
     }
   }
@@ -269,7 +272,7 @@ export function initQuiet(kit) {
     if (!tile || whyStill()) return;
     clearTimeout(qHoverTimer);
     qHoverTimer = setTimeout(() => {
-      if (stage.open || kit.closing || !tile.matches(":hover")) return;
+      if (stage.open || dialog?.closing || !tile.matches(":hover")) return;
       void playQuietTile(tile);
     }, 50);
   }
