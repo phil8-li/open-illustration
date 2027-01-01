@@ -740,11 +740,13 @@ function pairs(root, { origin }) {
   async function select(name) {
     const turn = ++version, choice = origin[name];
     play.disabled = true;
+    pair.setAttribute("aria-busy", "true");
     let pictures;
     try {
       [pictures] = await Promise.all([Promise.all(choice.art.map(drawing)), stop(owner)]);
     } catch {
       if (turn !== version) return;
+      pair.removeAttribute("aria-busy");
       if (shown) {
         for (const tab of tabs.querySelectorAll("button[data-value]")) {
           tab.setAttribute("aria-pressed", String(tab.dataset.value === shown));
@@ -755,6 +757,7 @@ function pairs(root, { origin }) {
       return;
     }
     if (turn !== version) return;
+    pair.removeAttribute("aria-busy");
     owner.status("");
     shown = pair.dataset.pair = name;
     icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${choice.icon}</svg>`;
@@ -787,7 +790,11 @@ function pairs(root, { origin }) {
   new ResizeObserver(connect).observe(pair);
   reduce.addEventListener("change", preference);
   choices(tabs, select);
-  select("message-circle");
+  // Fetch the other pairs after the first one, so that a choice shows at once.
+  select("message-circle").then(() => {
+    if (saves()) return;
+    for (const { art } of Object.values(origin)) for (const path of art) load(path).catch(() => {});
+  });
 }
 
 function surface(root) {
