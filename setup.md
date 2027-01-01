@@ -9,7 +9,7 @@ For AI coding agents (Claude Code, Cursor, Codex, Gemini CLI, VS Code / GitHub C
 - Owner: [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`)
 - Pinned commit: `66f76a01bd213d69a1271fe4c1234825e064f2a9` (2026-12-31)
 - Runtime dependencies: 0 (packed tarball: 14.64 MB, 20.16 MB unpacked, 787 files)
-- Last updated: 2026-12-31
+- Last updated: 2027-01-01
 
 ## 1. Check prerequisites
 

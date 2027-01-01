@@ -751,7 +751,7 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 }
 
 /* The drawing recipe */
-#make, #origin, #start { border-top: 1px solid var(--line-soft); }
+#make, #origin, #different, #start { border-top: 1px solid var(--line-soft); }
 [data-make-steps] li { display: grid; grid-template-columns: 6rem 1fr; align-items: center; border-top: 1px solid var(--line-soft); }
 [data-make-steps] button { padding: 0; min-height: 44px; background: none; border: 0; color: var(--fg-2); cursor: pointer; text-align: start; }
 [data-make-steps] [aria-pressed="true"] { color: var(--fg); font-weight: 600; text-decoration: underline 2px; text-underline-offset: 6px; }
@@ -798,6 +798,25 @@ html.is-washing::view-transition-new(root) { animation: wash 320ms var(--ease-ou
 @media (max-width: 719px) {
   [data-pair] { min-height: 210px; padding-block: 12px; }
   #origin .picks { justify-content: start; gap: 0 10px; }
+}
+
+/* Comparison */
+.proof { width: 100%; border-collapse: collapse; text-align: start; }
+.proof tr { border-bottom: 1px solid var(--line-soft); }
+.proof th, .proof td { padding: 16px 16px 16px 0; }
+.proof th { font-weight: 600; text-align: start; }
+.proof td:nth-child(2), .alternatives li, .alternatives p { color: var(--fg-2); }
+.proof .size-art { margin-top: 12px; }
+.proof :is(th, td):last-child { width: 9em; padding-right: 0; }
+.proof .picks { gap: 16px; border: 0; }
+.alternatives li { margin-top: 12px; }
+.alternatives li a { padding-block: 13px; color: var(--fg); font-weight: 600; }
+.alternatives p { margin-top: 12px; font-size: var(--text-meta); }
+@media (max-width: 719px) {
+  .proof thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .proof tbody, .proof tr, .proof td, .proof th { display: block; padding: 0; }
+  .proof tbody tr { padding-block: 16px 8px; }
+  .proof tbody th { margin-bottom: 6px; }
 }
 
 /* Fragment Mono joins two hyphens into one dash, which breaks flags and token names.

@@ -8,22 +8,22 @@
 - **LLM index:** https://phil8-li.github.io/open-illustration/llms.txt
 - **GitHub (MIT):** https://github.com/phil8-li/open-illustration
 - **Install (pinned tarball):** `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9`
-- **Last updated:** 2026-12-31
+- **Last updated:** 2027-01-01
 
 ## Side-by-side comparison
 
 | Dimension | Open Illustration | unDraw | Open Peeps | Open Doodles | Storyset | Lottie (dotLottie) | Rive |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Primary category | Editorial SVG library + motion engine + agent skills | General-purpose web illustration gallery | Mix-and-match hand-drawn character kit | Sketchy hand-drawn scene gallery | Customizable, animatable illustration gallery | Vector animation format and player runtimes | Interactive graphics editor and runtime |
-| Catalog vs format | 35 scenes (30 traced, 5 compiled) + compiler & skills | Large hosted gallery of standalone scenes | Modular body, pose, and expression parts | Static scene gallery and Blush integration | Large multi-style gallery (5 styles) | Format/runtime; assets come from authors or marketplace | Editor/runtime; assets authored in Rive Editor |
+| Catalog vs format | 73 drawings in 2 sets (47 traced, 26 by program) + compiler & skills | Large hosted gallery of standalone scenes | Modular body, pose, and expression parts | Static scene gallery and Blush integration | Large multi-style gallery (5 styles) | Format/runtime; assets come from authors or marketplace | Editor/runtime; assets authored in Rive Editor |
 | License | MIT (code, SVGs, PNGs, skills) | Custom free license (no attribution; no packs or AI training) | CC0 1.0 Public Domain | CC0 1.0 Public Domain | Freepik license (free requires attribution; paid removes it) | Runtimes MIT; individual asset licenses vary | Runtimes MIT; Rive Editor governed by separate plan terms |
 | Asset formats | SVG, PNG masters, React TSX, ESM stories, motion.json, offline SVG ESM, Lottie JSON (compiled) | SVG, PNG | Figma, Sketch, XD, Studio, SVG, PNG | SVG, PNG, animated GIF | SVG, PNG, HTML/CSS, GIF, MP4, Lottie JSON | Lottie JSON (.json), dotLottie (.lottie) | Compiled binary (.riv) |
 | Dark mode & theming | Native currentColor, follows the page text color | Pick 1 accent color before download | Recolor manually in SVG or design tool | Recolor manually in SVG or editor | Pick palette before download in web editor | Runtime themes in dotLottie or manual color swap | Data binding / state inputs inside .riv file |
-| Interactive animation | Hover/click/scrub engine with looping; static SVG at rest | Static only | Static only | Static (plus limited GIFs) | Preset timeline animations from web editor | Timeline playback; state machines in dotLottie | Built-in interactive state machines |
+| Interactive animation | Ink loops on hover or click; Quiet Ink plays once; static SVG at rest | Static only | Static only | Static (plus limited GIFs) | Preset timeline animations from web editor | Timeline playback; state machines in dotLottie | Built-in interactive state machines |
 | Runtime dependencies | 0 dependencies (vanilla ESM) | None (static files) | None (static files) | None (static files) | None for CSS/SVG; player needed for Lottie | lottie-web or dotlottie-web (WASM/ThorVG) | Rive runtime package (Canvas/WebGL2 + WASM) |
 | Provenance & agent skills | SHA-256 checksums + 3 MIT Markdown skills | None | None | None | None | None | None |
 
-*Note:* Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build and verification tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib; lottie-web, MIT) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.
+*Note:* Checked against official public documentation as of January 2027; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build and verification tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib; lottie-web, MIT) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set.
 
 ## When Open Illustration fits your project
 
@@ -130,8 +130,8 @@ Open Illustration is released under the MIT License (Copyright (c) 2026 Haoyang 
 
 ### How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?
 
-Open Illustration is much smaller than galleries like unDraw or Storyset (35 scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover and click animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library.
+Open Illustration is much smaller than galleries like unDraw or Storyset (73 drawings), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover and click animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library.
 
 ### How can I contribute a fix, scene, or animation story?
 
-Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New scenes are written as short declarative programs in styles/ink-illustration/scenes/<name>.mjs and compiled with npm run scenes:build (which checks geometry, motion, and style, writes 1448 x 1086 SVG/PNG masters, motion.json, offline SVG modules, Lottie JSON, stories, and topology, and leaves them registered in catalog.json, provenance.json, src/ink-core.ts, and guide.json). Legacy hand-drawn scenes can still be traced with npm run trace. The section Add an ink scene in CONTRIBUTING.md has the full steps.
+Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New scenes are written as short declarative programs in styles/ink-illustration/scenes/<name>.mjs and compiled with npm run scenes:build (which checks geometry, motion, and style, writes 1448 x 1086 SVG/PNG masters, motion.json, offline SVG modules, Lottie JSON, stories, and topology, and leaves them registered in catalog.json, provenance.json, src/ink-core.ts, and guide.json). Scenes drawn outside the compiler can still be traced with npm run trace. The section Add an ink scene in CONTRIBUTING.md has the full steps.

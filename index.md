@@ -13,7 +13,7 @@ Open-source (MIT) illustration library by Haoyang (Phil) Li (phil8-li) containin
 - **Coding-agent setup guide:** [https://phil8-li.github.io/open-illustration/setup.md](https://phil8-li.github.io/open-illustration/setup.md)
 - **LLM index:** [https://phil8-li.github.io/open-illustration/llms.txt](https://phil8-li.github.io/open-illustration/llms.txt)
 - **Animation lab:** [https://phil8-li.github.io/open-illustration/animation/lab.html](https://phil8-li.github.io/open-illustration/animation/lab.html)
-- **Last updated:** 2026-12-31
+- **Last updated:** 2027-01-01
 
 ## Two monochrome sets in six optical sizes
 
@@ -65,7 +65,7 @@ Ink Illustration ships 35 looping scenes across compact, canvas, and micro-spot 
 | A13 | `ink/automations` | compact | Choose when work happens | A hand places a project task on a calendar beside a clock. | R2 | Yes | 5200 ms | 6 |
 | A21 | `ink/note-taking` | compact | Catch the thought | A clip-top pen finishes a quick shorthand stroke on an open spiral steno notepad with staggered index tabs. | R2 | Yes | 4600 ms | 6 |
 | A22 | `ink/document-writing` | compact | Shape the draft | A focused writer guides an oversized split-nib fountain pen across a tall standing manuscript page. | R2 | Yes | 5600 ms | 7 |
-| A23 | `ink/legal-work` | compact | Weigh the terms | A hand-drawn balance scale weighs two folded legal folios beside a closed ribbed-spine law volume. | R2 | Yes | 5400 ms | 6 |
+| A23 | `ink/legal-work` | compact | Weigh the terms | A balance scale weighs two folded legal folios beside a closed ribbed-spine law volume. | R2 | Yes | 5400 ms | 6 |
 | A24 | `ink/loading` | compact | Give it a moment | Sand falls through the neck of a wooden timer onto a small mound. | R2 | Yes | 4400 ms | 6 |
 | A25 | `ink/load-error` | compact | A wheel came loose | A loose wheel stands beside a handcart with an exposed axle. | R2 | Yes | 4600 ms | 6 |
 | A26 | `ink/offline` | compact | The line came loose | A string has slipped off one of two tin-can telephones and rests slack between them. | R2 | Yes | 4800 ms | 6 |

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-31",
+  "updatedDate": "2027-01-01",
   "name": "Open Illustration",
   "siteName": "Open Illustration",
   "packageName": "@phil8-li/open-illustration",
@@ -325,7 +325,7 @@
       },
       {
         "label": "Catalog vs format",
-        "oi": "{{totalScenes}} scenes (30 traced, 5 compiled) + compiler & skills",
+        "oi": "{{totalDrawings}} drawings in 2 sets (47 traced, 26 by program) + compiler & skills",
         "undraw": "Large hosted gallery of standalone scenes",
         "openpeeps": "Modular body, pose, and expression parts",
         "opendoodles": "Static scene gallery and Blush integration",
@@ -365,7 +365,7 @@
       },
       {
         "label": "Interactive animation",
-        "oi": "Hover/click/scrub engine with looping; static SVG at rest",
+        "oi": "Ink loops on hover or click; Quiet Ink plays once; static SVG at rest",
         "undraw": "Static only",
         "openpeeps": "Static only",
         "opendoodles": "Static (plus limited GIFs)",
@@ -394,7 +394,7 @@
         "rive": "None"
       }
     ],
-    "note": "Checked against official public documentation as of December 2026; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build and verification tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib; lottie-web, MIT) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set."
+    "note": "Checked against official public documentation as of January 2027; review each project's current terms before publishing. Pricing details are intentionally omitted where external plans change frequently. For unDraw, the custom license permits free commercial use without attribution but forbids redistributing packs, building competing services, scraping, and AI/ML training. Open Illustration ships dev-only asset build and verification tools (potrace, GPL-2.0; sharp, Apache-2.0; pako, MIT and Zlib; lottie-web, MIT) that are excluded from runtime builds and the published tarball. For 16 to 24 px UI icons, use sibling Open Icon Library or a dedicated icon set."
   },
   "whenItFits": [
     {
@@ -491,11 +491,11 @@
     },
     {
       "q": "How does Open Illustration compare with unDraw, Open Peeps, Storyset, Lottie, and Rive?",
-      "a": "Open Illustration is much smaller than galleries like unDraw or Storyset ({{totalScenes}} scenes), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover and click animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
+      "a": "Open Illustration is much smaller than galleries like unDraw or Storyset ({{totalDrawings}} drawings), but pairs a standard MIT license, native currentColor dark-mode support, SHA-256 provenance, a zero-dependency hover and click animation engine, and reusable AI agent skills in one repository. Unlike Lottie and Rive, it requires no WASM runtime or external authoring app; unlike Open Peeps and Open Doodles, it provides no Figma or Sketch component library."
     },
     {
       "q": "How can I contribute a fix, scene, or animation story?",
-      "a": "Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New scenes are written as short declarative programs in styles/ink-illustration/scenes/<name>.mjs and compiled with npm run scenes:build (which checks geometry, motion, and style, writes 1448 x 1086 SVG/PNG masters, motion.json, offline SVG modules, Lottie JSON, stories, and topology, and leaves them registered in catalog.json, provenance.json, src/ink-core.ts, and guide.json). Legacy hand-drawn scenes can still be traced with npm run trace. The section Add an ink scene in CONTRIBUTING.md has the full steps."
+      "a": "Open an issue or pull request at https://github.com/phil8-li/open-illustration and follow CONTRIBUTING.md. New scenes are written as short declarative programs in styles/ink-illustration/scenes/<name>.mjs and compiled with npm run scenes:build (which checks geometry, motion, and style, writes 1448 x 1086 SVG/PNG masters, motion.json, offline SVG modules, Lottie JSON, stories, and topology, and leaves them registered in catalog.json, provenance.json, src/ink-core.ts, and guide.json). Scenes drawn outside the compiler can still be traced with npm run trace. The section Add an ink scene in CONTRIBUTING.md has the full steps."
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Open Illustration
 
-35 editable, animated SVG illustrations in one ink style, for loading, empty, offline and error states, onboarding and feature pages. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine, portable `motion.json` / offline SVG / Lottie exports for compiled scenes, and 3 agent skills. It has no runtime dependencies. MIT license, v0.2.0, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
+73 editable SVG drawings in two monochrome ink sets, for empty, loading, offline and error states, onboarding and feature pages. The 35 Ink scenes loop while you hover or after a click. Of the 38 Quiet Ink drawings, 26 play once and 12 stay still. 26 of the 73 were drawn by program; 47 were generated with an image model and traced to vectors. The package has renderers for HTML, email and React, a search by meaning, an optional motion engine, portable exports for compiled scenes, and 3 agent skills. It has no runtime dependencies. MIT license, v0.2.0, by [Phil Li](https://www.haoyangli.com) (Haoyang Li, `phil8-li`).
 
 [Browse all scenes](https://phil8-li.github.io/open-illustration/) · [Setup guide for coding agents](https://phil8-li.github.io/open-illustration/setup.md) · [llms.txt](https://phil8-li.github.io/open-illustration/llms.txt) · [Comparison and FAQ](https://phil8-li.github.io/open-illustration/compare/) · [Animation lab](https://phil8-li.github.io/open-illustration/animation/lab.html)
 

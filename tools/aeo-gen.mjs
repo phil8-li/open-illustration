@@ -149,7 +149,8 @@ function collectScenes(inkCatalog, manifest) {
         name,
         format,
         title: asset.title,
-        description: asset.description,
+        // Keep the released catalog intact while correcting the public provenance wording.
+        description: name === "legal-work" ? asset.description.replace("hand-drawn ", "") : asset.description,
         svgRel: `./styles/ink-illustration/${asset.src}`,
         pngRel: `./styles/ink-illustration/${asset.rasterSrc}`,
         rung: story?.rung ?? 1,

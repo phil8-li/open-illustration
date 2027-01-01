@@ -749,7 +749,8 @@ function pairs(root, { origin }) {
     shown = pair.dataset.pair = name;
     icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${choice.icon}</svg>`;
     icon.setAttribute("role", "img");
-    icon.setAttribute("aria-label", `${name.replaceAll("-", " ")} icon`);
+    const tab = tabs.querySelector(`button[data-value="${name}"]`);
+    icon.setAttribute("aria-label", `${tab.textContent.trim()} icon`);
     slots.forEach((slot, i) => {
       slot.hidden = !pictures[i];
       if (!pictures[i]) return slot.replaceChildren();
@@ -779,6 +780,15 @@ function pairs(root, { origin }) {
   select("message-circle");
 }
 
+function surface(root) {
+  choices(root.querySelector("[data-ground]"), (value) => {
+    root.dataset.surface = value;
+    root.dataset.scheme = value === "night" ? "night" : "white";
+    dispatchEvent(new Event("scroll")); // Refresh the nav as well as the drawing.
+    announce(value === "night" ? "White ink on black." : "Black ink on white.");
+  });
+}
+
 let initialized;
 export function initChapters() {
   return initialized ??= load(new URL("./chapters-data.json", import.meta.url).href).then((data) => {
@@ -801,6 +811,8 @@ export function initChapters() {
     if (makeRoot) near(makeRoot, () => make(makeRoot, data));
     const originRoot = document.querySelector("#origin");
     if (originRoot) near(originRoot, () => pairs(originRoot, data));
+    const differentRoot = document.querySelector("#different");
+    if (differentRoot) near(differentRoot, () => surface(differentRoot));
     const demo = document.querySelector("#places");
     if (demo) places(demo);
   }).catch((error) => { initialized = null; throw error; });

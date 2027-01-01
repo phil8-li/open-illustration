@@ -1481,6 +1481,33 @@ async function runEmailSuite(cdp, origin) {
   return { pass, ...results };
 }
 
+async function checkProofSurface(cdp, origin) {
+  const page = await openPage(cdp, { width: 1440, height: 900 });
+  const checks = {};
+  try {
+    await page.goto(`${origin}/#different`);
+    checks.ready = await untilTrue(page, `document.querySelector("[data-ground] button:enabled") &&
+      document.querySelector("#different [data-svg] svg")?.getBBox().width > 0`);
+    if (!checks.ready) return checks;
+    for (const [surface, scheme, color, ink] of [["night", "night", "rgb(10, 10, 10)", "rgb(255, 255, 255)"],
+                                                ["paper", "white", "rgb(255, 255, 255)", "rgb(17, 17, 17)"]]) {
+      await page.evaluate(`document.querySelector('[data-ground] [data-value="${surface}"]').click()`);
+      checks[surface] = await untilTrue(page, `(() => {
+        const section = document.querySelector("#different");
+        const drawing = section.querySelector("[data-svg] svg path");
+        return section.dataset.surface === "${surface}" && section.dataset.scheme === "${scheme}" &&
+          section.querySelector('[data-ground] [aria-pressed="true"]').dataset.value === "${surface}" &&
+          getComputedStyle(section).backgroundColor === "${color}" && getComputedStyle(drawing).fill === "${ink}";
+      })()`);
+    }
+    const { failed, pageErrors, consoleErrors } = page.network;
+    checks.clean = !failed.length && !pageErrors.length && !consoleErrors.length;
+    return checks;
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkIconPairs(cdp, origin) {
   const page = await openPage(cdp, { width: 1440, height: 900 });
   const checks = {};
@@ -1500,6 +1527,7 @@ async function checkIconPairs(cdp, origin) {
     await press("[data-value=rotate-ccw]");
     checks.undo = await untilTrue(page, `document.querySelector('[data-pair="rotate-ccw"] [data-kind="spot"]') &&
       document.querySelectorAll("[data-pair-art]:not([hidden])").length === 1 && !document.querySelector("[data-pair] > svg path[d]") &&
+      document.querySelector("[data-pair-icon]").getAttribute("aria-label") === "Undo icon" &&
       document.querySelector("[data-pair-note]").textContent.includes("eraser")`);
     const { failed, pageErrors, consoleErrors } = page.network;
     checks.clean = !failed.length && !pageErrors.length && !consoleErrors.length;
@@ -1765,6 +1793,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
     const rmPage = await openPage(cdp, { width: 1440, height: 900, dpr: 2 });
     let rmSilent = false;
     let rmStoryRequests = 0;
+    const proof = await checkProofSurface(cdp, origin);
     const pairs = await checkIconPairs(cdp, origin);
     const making = await checkMaking(cdp, origin);
     const plan = await checkDrawingPlan(cdp, origin);
@@ -1828,6 +1857,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
         initialEngineRequests === 0 &&
         initialDeferred.length === 0 &&
         Object.values(quiet).every(Boolean) &&
+        Object.values(proof).every(Boolean) &&
         Object.values(pairs).every(Boolean) &&
         Object.values(making).every(Boolean) &&
         Object.values(plan).every(Boolean) &&
@@ -1849,6 +1879,7 @@ async function runLiveSiteSuite(cdp, origin, server) {
       initial,
       initialEngineRequests,
       initialDeferred,
+      proof,
       pairs,
       making,
       plan,
