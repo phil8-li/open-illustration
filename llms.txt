@@ -16,7 +16,7 @@ Created by [Phil Li](https://www.haoyangli.com) (Haoyang (Phil) Li, `phil8-li`).
 
 ## Core verified facts
 
-- **Package:** `@phil8-li/open-illustration` v0.2.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9`).
+- **Package:** `@phil8-li/open-illustration` v0.2.0 (not on npmjs.org; install via `npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0ac846cca2ce8c79dd585812816371f51f224976`).
 - **Catalog:** 73 editable SVG drawings across two sets — 35 Ink Illustration (7 micro-spot, 23 compact, 5 canvas) and 38 Quiet Ink (16 pages, 8 sheets, 12 40 x 40 list spots, 2 remakes).
 - **Masters and topology:** 35 PNG masters (1448 x 1086, SHA-256 verified) and 35 lossless topology JSON maps (4,205 subpaths, 1,233 islands).
 - **Animation engine:** 35 interactive looping stories (228 beats, 3300 to 5600 ms, 35 seamless loops); shared-clock rAF + direct SVG transforms; plays on hover (50 ms intent) or click; returns smoothly to unmodified static SVG at rest; automatic `prefers-reduced-motion` pause.

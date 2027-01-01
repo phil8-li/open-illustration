@@ -134,10 +134,10 @@ Skill references discuss established editorial illustration and animation lineag
 
 ## Install or run locally
 
-Install `@phil8-li/open-illustration` from the pinned GitHub tarball (not published on npmjs.org yet; pinned to commit `66f76a0` on `main`):
+Install `@phil8-li/open-illustration` from the pinned GitHub tarball (not published on npmjs.org yet; pinned to commit `0ac846c` on `main`):
 
 ```sh
-npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/66f76a01bd213d69a1271fe4c1234825e064f2a9
+npm install https://codeload.github.com/phil8-li/open-illustration/tar.gz/0ac846cca2ce8c79dd585812816371f51f224976
 ```
 
 Render an ink illustration in React (serve the SVGs from a same-origin URL and pass `assetBase`):
